@@ -69,7 +69,7 @@ Widget buildLearnPage({
 void openExistingLearnScreen(BuildContext context, LearnPlace place) {
   final Widget screen = switch (place) {
     LearnPlace.words => const WordsTab(),
-    LearnPlace.reviewRush => const GamifiedReviewScreen(),
+    LearnPlace.reviewRush => const GamifiedReviewScreen(wordReview: true),
     LearnPlace.listening => const ListeningPracticeScreen(),
     LearnPlace.writing => const WritingPracticeScreen(),
     LearnPlace.magazine => const CultureMagazineScreenEnhanced(),

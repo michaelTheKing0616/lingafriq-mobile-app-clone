@@ -3,8 +3,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/providers/onboarding_provider.dart';
+import 'package:lingafriq/screens/vocabulary/my_words_screen.dart';
 import 'package:lingafriq/services/learning/living_dictionary_service.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
+
+/// Honest copy when Living Dictionary has no stored learner language.
+const String kLivingDictionaryLanguageMissing =
+    'Choose a learning language to open Living Dictionary.';
+const String kLivingDictionaryLanguageLoadFailed =
+    'The learning language could not be loaded.';
+const String kLivingDictionaryLanguageRetry = 'Retry';
+
+/// Test hook: stored learner language without reading device prefs.
+typedef LivingDictionaryStoredLanguageLoader = Future<String?> Function();
 
 /// P7-919 branding for the shared personal word list endpoint.
 enum LivingDictionaryUiVariant { livingDictionary, myWords }
@@ -13,9 +24,15 @@ class LivingDictionaryScreen extends ConsumerStatefulWidget {
   const LivingDictionaryScreen({
     super.key,
     this.variant = LivingDictionaryUiVariant.livingDictionary,
+    this.dictionary,
+    this.languageCode,
+    this.loadStoredLanguage,
   });
 
   final LivingDictionaryUiVariant variant;
+  final LivingDictionaryService? dictionary;
+  final String? languageCode;
+  final LivingDictionaryStoredLanguageLoader? loadStoredLanguage;
 
   @override
   ConsumerState<LivingDictionaryScreen> createState() =>
@@ -24,7 +41,7 @@ class LivingDictionaryScreen extends ConsumerStatefulWidget {
 
 class _LivingDictionaryScreenState
     extends ConsumerState<LivingDictionaryScreen> {
-  final _svc = LivingDictionaryService();
+  late final LivingDictionaryService _svc;
   bool _loading = true;
   bool _loadingMore = false;
   String? _error;
@@ -32,6 +49,9 @@ class _LivingDictionaryScreenState
   String? _nextBefore;
   final _searchController = TextEditingController();
   String _query = '';
+  String? _languageCode;
+  bool _languageLoading = true;
+  bool _languageLoadFailed = false;
 
   /// `cache` when [LivingDictionaryService] served last successful snapshot (offline).
   String? _listDataSource;
@@ -51,17 +71,88 @@ class _LivingDictionaryScreenState
   String get _unverifiedBadgeLabel =>
       'Personal · unverified'; // copy key: mywords.unverified
 
-  String _defaultLanguageCode() {
-    final s = ref.read(onboardingProvider).selectedLanguage?.trim();
-    if (s == null || s.isEmpty) return 'yo';
-    return s.toLowerCase();
+  String? _normalizedLanguage(String? raw) {
+    final String trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+    return trimmed.toLowerCase();
   }
+
+  /// Stored learner language only. Missing stays missing. Does not invent Yoruba.
+  String? _storedLanguageCode() => _languageCode;
 
   @override
   void initState() {
     super.initState();
+    _svc = widget.dictionary ?? LivingDictionaryService();
     _searchController.addListener(_onSearchChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load(reset: true));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
+  }
+
+  Future<void> _bootstrap() async {
+    await _resolveLanguage();
+    if (!mounted) return;
+    if (_languageLoadFailed || _languageCode == null) return;
+    await _load(reset: true);
+  }
+
+  Future<void> _resolveLanguage() async {
+    final String? override = _normalizedLanguage(widget.languageCode);
+    if (override != null) {
+      if (!mounted) return;
+      setState(() {
+        _languageCode = override;
+        _languageLoading = false;
+        _languageLoadFailed = false;
+      });
+      return;
+    }
+
+    if (mounted) {
+      setState(() {
+        _languageLoading = true;
+        _languageLoadFailed = false;
+        _languageCode = null;
+        _loading = true;
+        _error = null;
+        _entries = const [];
+        _nextBefore = null;
+        _listDataSource = null;
+      });
+    }
+
+    late final String? resolved;
+    try {
+      final LivingDictionaryStoredLanguageLoader loader =
+          widget.loadStoredLanguage ?? resolveMyWordsStoredLanguage;
+      final String? stored = _normalizedLanguage(await loader());
+      resolved =
+          stored ??
+          _normalizedLanguage(ref.read(onboardingProvider).selectedLanguage);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _languageCode = null;
+        _languageLoading = false;
+        _languageLoadFailed = true;
+        _loading = false;
+        _entries = const [];
+      });
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _languageCode = resolved;
+      _languageLoading = false;
+      _languageLoadFailed = false;
+      _loading = resolved != null;
+    });
+  }
+
+  Future<void> _retryLanguage() async {
+    await _resolveLanguage();
+    if (!mounted) return;
+    if (_languageLoadFailed || _languageCode == null) return;
+    await _load(reset: true);
   }
 
   @override
@@ -83,6 +174,18 @@ class _LivingDictionaryScreenState
   }
 
   Future<void> _load({required bool reset}) async {
+    final String? language = _storedLanguageCode();
+    if (language == null) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = null;
+        _entries = const [];
+        _nextBefore = null;
+        _listDataSource = null;
+      });
+      return;
+    }
     setState(() {
       _loading = true;
       _error = null;
@@ -93,7 +196,6 @@ class _LivingDictionaryScreenState
       }
     });
     try {
-      final language = _defaultLanguageCode();
       final result = await _svc.listEntries(
         query: _query.isEmpty ? null : _query,
         language: language,
@@ -162,7 +264,12 @@ class _LivingDictionaryScreenState
       _error = null;
     });
     try {
-      final language = _defaultLanguageCode();
+      final String? language = _storedLanguageCode();
+      if (language == null) {
+        if (!mounted) return;
+        setState(() => _loadingMore = false);
+        return;
+      }
       final result = await _svc.listEntries(
         query: _query.isEmpty ? null : _query,
         language: language,
@@ -190,7 +297,9 @@ class _LivingDictionaryScreenState
     final messenger = ScaffoldMessenger.of(context);
     final lemmaCtrl = TextEditingController();
     final translationCtrl = TextEditingController();
-    final languageCtrl = TextEditingController(text: _defaultLanguageCode());
+    final languageCtrl = TextEditingController(
+      text: _storedLanguageCode() ?? '',
+    );
     var idiom = false;
     var consentStorage = true;
     var saving = false;
@@ -340,9 +449,11 @@ class _LivingDictionaryScreenState
       },
     );
 
-    lemmaCtrl.dispose();
-    translationCtrl.dispose();
-    languageCtrl.dispose();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      lemmaCtrl.dispose();
+      translationCtrl.dispose();
+      languageCtrl.dispose();
+    });
   }
 
   @override
@@ -358,21 +469,65 @@ class _LivingDictionaryScreenState
           IconButton(
             tooltip: 'Refresh',
             icon: const Icon(Icons.refresh_rounded),
-            onPressed: () {
-              HapticFeedback.lightImpact();
-              _load(reset: true);
-            },
+            onPressed: _languageCode == null
+                ? null
+                : () {
+                    HapticFeedback.lightImpact();
+                    _load(reset: true);
+                  },
           ),
         ],
       ),
-      floatingActionButton: _loading
+      floatingActionButton: _loading ||
+              _languageLoading ||
+              _languageLoadFailed ||
+              _languageCode == null
           ? null
           : FloatingActionButton(
               onPressed: _openAddEntrySheet,
               tooltip: 'Add entry',
               child: const Icon(Icons.add_rounded),
             ),
-      body: _loading
+      body: _languageLoading
+          ? const Center(
+              child: CircularProgressIndicator(
+                key: Key('living_dictionary_language_loading'),
+              ),
+            )
+          : _languageLoadFailed
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      kLivingDictionaryLanguageLoadFailed,
+                      key: Key('living_dictionary_language_error'),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      key: const Key('living_dictionary_language_retry'),
+                      onPressed: _retryLanguage,
+                      child: const Text(kLivingDictionaryLanguageRetry),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : _languageCode == null
+          ? const Center(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Text(
+                  kLivingDictionaryLanguageMissing,
+                  key: Key('living_dictionary_language_missing'),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
+          : _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
           ? Center(

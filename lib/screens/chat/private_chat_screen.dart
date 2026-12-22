@@ -738,10 +738,34 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
     super.dispose();
   }
 
+  String _cachedStoredLearningLanguage = '';
+
+  /// Profile or stored learner language. Missing stays missing. Does not invent Yoruba.
   String _learningLanguageCode(ProfileModel? me) {
-    final fromProfile = me?.learningLanguage?.trim();
-    if (fromProfile != null && fromProfile.isNotEmpty) return fromProfile;
-    return 'yo';
+    return chatStoredLearningLanguage(
+      profileLanguage: me?.learningLanguage,
+      storedLanguage: _cachedStoredLearningLanguage.trim().isNotEmpty
+          ? _cachedStoredLearningLanguage
+          : ref.read(onboardingProvider).selectedLanguage,
+    );
+  }
+
+  Future<void> _cacheStoredLearningLanguage(ProfileModel? me) async {
+    final fromProfile = me?.learningLanguage?.trim() ?? '';
+    if (fromProfile.isNotEmpty) {
+      _cachedStoredLearningLanguage = fromProfile;
+      return;
+    }
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String fromPrefs = prefs.getString('learning_language')?.trim() ?? '';
+      if (fromPrefs.isNotEmpty) {
+        _cachedStoredLearningLanguage = fromPrefs;
+        return;
+      }
+    } catch (_) {}
+    final fromOnboarding = ref.read(onboardingProvider).selectedLanguage?.trim();
+    _cachedStoredLearningLanguage = fromOnboarding ?? '';
   }
 
   bool get _learningUiEnabled =>
@@ -752,6 +776,8 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
     final me = ref.read(userProvider);
     final peer = _peerNumericId;
     if (me == null || peer == null || !mounted) return;
+    await _cacheStoredLearningLanguage(me);
+    if (!mounted) return;
     final service = ChatRoomLearningService(
       languageCode: _learningLanguageCode(me),
       learnerUserId: me.id.toString(),

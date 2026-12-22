@@ -6,6 +6,7 @@ import 'package:lingafriq/models/verified_lexeme.dart';
 import 'package:lingafriq/services/chat/chat_room_learning_service.dart';
 import 'package:lingafriq/services/lexicon_lookup_service.dart';
 import 'package:lingafriq/services/offline/local_database_service.dart';
+import 'package:lingafriq/services/offline/vocabulary_store.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -98,4 +99,47 @@ void main() {
     final second = await service.saveWordToReview(lookup: lookup);
     expect(second.created, isFalse);
   });
+
+  test(
+    'chat save with empty profile language and empty lexeme language does not save as yo',
+    () async {
+      await LocalDatabaseService().clearAll();
+      expect(
+        chatStoredLearningLanguage(profileLanguage: '', storedLanguage: ''),
+        isEmpty,
+      );
+      expect(
+        chatStoredLearningLanguage(profileLanguage: null, storedLanguage: null),
+        isNot('yo'),
+      );
+      final service = ChatRoomLearningService(
+        languageCode: chatStoredLearningLanguage(
+          profileLanguage: '',
+          storedLanguage: '',
+        ),
+        learnerUserId: 'learner-empty',
+      );
+      const lookup = LexiconLookupResult(
+        kind: LexiconLookupKind.hit,
+        surface: 'ọkọ',
+        lexeme: VerifiedLexeme(
+          lexemeId: 'missing-lang-lex-1',
+          language: '',
+          verificationStatus: 'expert_reviewed',
+          lemma: 'ọkọ',
+          standardOrthography: 'ọkọ',
+          exampleSentence: null,
+          audioUris: [],
+          raw: {},
+        ),
+        resolvedLemma: 'ọkọ',
+      );
+
+      await expectLater(
+        service.saveWordToReview(lookup: lookup),
+        throwsA(isA<StateError>()),
+      );
+      expect(VocabularyStore().getVocabulary('chat:missing-lang-lex-1'), isNull);
+    },
+  );
 }

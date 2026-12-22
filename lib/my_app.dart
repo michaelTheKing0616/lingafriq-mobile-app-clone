@@ -555,7 +555,7 @@ Route<dynamic>? generateAppRoute(RouteSettings settings) {
     LessonRecapScreen.routeKey: (_) =>
         const LessonRecapScreen(useLastFinishedLesson: true),
     // /learn/review-rush
-    'learn/review-rush': (_) => const GamifiedReviewScreen(),
+    'learn/review-rush': (_) => const GamifiedReviewScreen(wordReview: true),
     // /learn/downloads
     OfflineDownloadsScreen.routeKey: (_) => const OfflineDownloadsScreen(),
     // /village/radio/following
