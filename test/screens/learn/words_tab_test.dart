@@ -5,17 +5,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/providers/shared_preferences_provider.dart';
+import 'package:lingafriq/models/offline/local_vocabulary.dart';
 import 'package:lingafriq/models/verified_lexeme.dart';
 import 'package:lingafriq/screens/learn/words_tab.dart';
 import 'package:lingafriq/screens/lens/lens_results_lexicon_link.dart';
 import 'package:lingafriq/screens/village/contribute_hub.dart';
 import 'package:lingafriq/screens/village/verify_queue_screen.dart';
+import 'package:lingafriq/screens/vocabulary/my_words_screen.dart';
+import 'package:lingafriq/services/offline/vocabulary_store.dart';
 import 'package:lingafriq/widgets/word_card_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 VerifiedLexeme _fixtureLexeme() {
-  final fixturePath =
-      File('test/content/fixtures/lexeme_yo_oko.json').absolute.path;
+  final fixturePath = File(
+    'test/content/fixtures/lexeme_yo_oko.json',
+  ).absolute.path;
   final fixture =
       jsonDecode(File(fixturePath).readAsStringSync()) as Map<String, dynamic>;
   return VerifiedLexeme.fromApiJson({
@@ -26,13 +30,17 @@ VerifiedLexeme _fixtureLexeme() {
   });
 }
 
-Future<Widget> _app(Widget home) async {
-  SharedPreferences.setMockInitialValues({'learning_language': 'yoruba'});
+Future<Widget> _app(
+  Widget home, {
+  Map<String, Object> prefsValues = const {'learning_language': 'yoruba'},
+}) async {
+  SharedPreferences.setMockInitialValues(prefsValues);
   final prefs = await SharedPreferences.getInstance();
   return ProviderScope(
     overrides: [
-      sharedPreferencesProvider
-          .overrideWithValue(SharedPreferencesProvider(prefs)),
+      sharedPreferencesProvider.overrideWithValue(
+        SharedPreferencesProvider(prefs),
+      ),
     ],
     child: MaterialApp(home: home),
   );
@@ -52,6 +60,7 @@ void main() {
           ),
         ),
       );
+      await tester.pump();
       await tester.tap(find.byKey(const Key('learn_words_my_words')));
       expect(openedMyWords, isTrue);
     });
@@ -60,12 +69,10 @@ void main() {
       var openedRush = false;
       await tester.pumpWidget(
         await _app(
-          WordsTab(
-            dueWordsCount: (_) => 0,
-            onRushTap: () => openedRush = true,
-          ),
+          WordsTab(dueWordsCount: (_) => 0, onRushTap: () => openedRush = true),
         ),
       );
+      await tester.pump();
       await tester.tap(find.byKey(const Key('learn_words_review_rush')));
       expect(openedRush, isTrue);
     });
@@ -83,6 +90,142 @@ void main() {
       await tester.tap(find.byKey(const Key('learn_words_review')));
       await tester.pumpAndSettle();
       expect(find.text(kLearnWordsReviewEmpty), findsWidgets);
+    });
+
+    testWidgets(
+      'stored non-Yoruba language opens Words review for that language',
+      (tester) async {
+        final seen = <String>[];
+        await tester.pumpWidget(
+          await _app(
+            WordsTab(
+              dueWordsCount: (language) {
+                seen.add(language);
+                return 0;
+              },
+              dueWordsForReview: (language) {
+                seen.add(language);
+                return const [];
+              },
+            ),
+            prefsValues: const {'learning_language': 'hausa'},
+          ),
+        );
+        await tester.pump();
+        expect(seen, isNotEmpty);
+        expect(seen, everyElement('hausa'));
+        expect(seen, isNot(contains('yo')));
+        await tester.tap(find.byKey(const Key('learn_words_review')));
+        await tester.pumpAndSettle();
+        expect(seen, everyElement('hausa'));
+      },
+    );
+
+    testWidgets('Yoruba learner still sees yo and yoruba saves', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        await _app(
+          WordsTab(
+            dueWordsCount: (language) {
+              return VocabularyStore.sameLearnerLanguage(language, 'yo')
+                  ? 1
+                  : 0;
+            },
+            dueWordsForReview: (language) {
+              if (!VocabularyStore.sameLearnerLanguage(language, 'yo')) {
+                return const [];
+              }
+              return [
+                LocalVocabulary(
+                  id: 'chat:yo-lex-1',
+                  word: 'ọkọ',
+                  translation: '',
+                  language: 'yo',
+                ),
+              ];
+            },
+          ),
+          prefsValues: const {'learning_language': 'yoruba'},
+        ),
+      );
+      await tester.pump();
+      expect(find.text('1 due for spaced repetition'), findsOneWidget);
+    });
+
+    testWidgets('missing language does not silently become yo', (tester) async {
+      final seen = <String>[];
+      await tester.pumpWidget(
+        await _app(
+          WordsTab(
+            dueWordsCount: (language) {
+              seen.add(language);
+              return 3;
+            },
+          ),
+          prefsValues: const <String, Object>{},
+        ),
+      );
+      await tester.pump();
+      expect(
+        find.byKey(const Key('learn_words_language_missing')),
+        findsOneWidget,
+      );
+      expect(find.text(kLearnWordsLanguageMissing), findsOneWidget);
+      expect(find.byKey(const Key('learn_words_review')), findsNothing);
+      expect(seen, isEmpty);
+      expect(find.textContaining('yo'), findsNothing);
+    });
+
+    testWidgets('failed language load shows Retry and does not invent yo', (
+      tester,
+    ) async {
+      var attempts = 0;
+      await tester.pumpWidget(
+        await _app(
+          WordsTab(
+            dueWordsCount: (_) => 0,
+            loadStoredLanguage: () async {
+              attempts += 1;
+              if (attempts == 1) {
+                throw Exception('prefs unavailable');
+              }
+              return 'igbo';
+            },
+          ),
+          prefsValues: const <String, Object>{},
+        ),
+      );
+      await tester.pump();
+      expect(
+        find.byKey(const Key('learn_words_language_error')),
+        findsOneWidget,
+      );
+      expect(find.text(kLearnWordsLanguageLoadFailed), findsOneWidget);
+      expect(find.byKey(const Key('learn_words_review')), findsNothing);
+      await tester.tap(find.byKey(const Key('learn_words_language_retry')));
+      await tester.pump();
+      expect(find.byKey(const Key('learn_words_my_words')), findsOneWidget);
+      expect(attempts, 2);
+    });
+
+    testWidgets('My Words from the hub uses the stored language', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        await _app(
+          WordsTab(dueWordsCount: (_) => 0),
+          prefsValues: const {'learning_language': 'hausa'},
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('learn_words_my_words')));
+      await tester.pump();
+      await tester.pump();
+      final MyWordsScreen screen = tester.widget<MyWordsScreen>(
+        find.byType(MyWordsScreen),
+      );
+      expect(screen.languageCode, 'hausa');
     });
   });
 
