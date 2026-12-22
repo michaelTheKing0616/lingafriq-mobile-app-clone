@@ -38,10 +38,10 @@ final reminderRequestPermissionProvider = Provider<Future<bool> Function()>(
 
 const _navy = LingAfriqTokens.navy;
 const _gold = LingAfriqTokens.hexFFFFC53D;
-const _ink = Color(0xFF1F2340);
-const _muted = Color(0xFF5B607A);
-const _line = Color(0xFFE3E5EF);
-const _soft = Color(0xFFF4F5FA);
+const _ink = LingAfriqTokens.hexFF1F2340;
+const _muted = LingAfriqTokens.hexFF5B607A;
+const _line = LingAfriqTokens.hexFFE3E5EF;
+const _soft = LingAfriqTokens.hexFFF4F5FA;
 
 /// Preset reminder slots (hour, minute); all outside quiet hours.
 const _slots = [(7, 30), (12, 30), (18, 30)];
@@ -717,9 +717,9 @@ class _Banner extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: const Color(0xFFFFF4D6),
+      color: LingAfriqTokens.hexFFFFF4D6,
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFFE8C46A)),
+      border: Border.all(color: LingAfriqTokens.hexFFE8C46A),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -727,7 +727,7 @@ class _Banner extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: const Color(0xFF8C5A00)),
+            Icon(icon, color: LingAfriqTokens.hexFF8C5A00),
             const SizedBox(width: 10),
             Expanded(
               child: Text(

@@ -25,7 +25,7 @@ String _ltr(String s) => '\u2066$s\u2069';
 
 const _navy = LingAfriqTokens.navy;
 const _gold = LingAfriqTokens.hexFFFFC53D;
-const _goldText = Color(0xFF8C5A00);
+const _goldText = LingAfriqTokens.hexFF8C5A00;
 
 /// LingAfriq Plus (paywall pack recipe): visible close, value first with a
 /// "free forever" promise, plan cards with full store prices, a trial
@@ -425,7 +425,7 @@ class _Hero extends StatelessWidget {
           child: Text(
             l.subPlusBadge,
             style: PanAfricanTypography.labelLarge(context).copyWith(
-              color: const Color(0xFF3A2600),
+              color: LingAfriqTokens.hexFF3A2600,
               fontWeight: FontWeight.w900,
             ),
           ),
@@ -502,7 +502,7 @@ class _FreePromise extends StatelessWidget {
     key: const Key('sub-free-forever'),
     padding: EdgeInsets.all(PanAfricanSpacing.sm),
     decoration: BoxDecoration(
-      color: const Color(0xFFE6F4EA),
+      color: LingAfriqTokens.hexFFE6F4EA,
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: PanAfricanColors.primary, width: 2),
     ),
@@ -518,7 +518,7 @@ class _FreePromise extends StatelessWidget {
           child: Text(
             text,
             style: PanAfricanTypography.bodyMedium(context).copyWith(
-              color: const Color(0xFF0F3D22),
+              color: LingAfriqTokens.hexFF0F3D22,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -547,7 +547,7 @@ class _Benefits extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFFFF1CC),
+                    color: LingAfriqTokens.hexFFFFF1CC,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(icon, color: _goldText, size: 22),
@@ -595,7 +595,7 @@ class _PlanCard extends StatelessWidget {
       label: [title, price, detail, if (tag != null) tag!].join('. '),
       excludeSemantics: true,
       child: Material(
-        color: selected ? const Color(0xFFEFF8F1) : scheme.surface,
+        color: selected ? LingAfriqTokens.hexFFEFF8F1 : scheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: border, width: selected ? 3 : 2),
@@ -647,7 +647,7 @@ class _PlanCard extends StatelessWidget {
                                 tag!,
                                 style: PanAfricanTypography.labelSmall(context)
                                     .copyWith(
-                                      color: const Color(0xFF3A2600),
+                                      color: LingAfriqTokens.hexFF3A2600,
                                       fontWeight: FontWeight.w800,
                                     ),
                               ),
@@ -720,7 +720,7 @@ class _Timeline extends StatelessWidget {
                         height: 36,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: i == 0 ? _gold : const Color(0xFFFFF1CC),
+                          color: i == 0 ? _gold : LingAfriqTokens.hexFFFFF1CC,
                         ),
                         child: Icon(steps[i].$1, size: 20, color: _goldText),
                       ),
@@ -728,7 +728,7 @@ class _Timeline extends StatelessWidget {
                         Expanded(
                           child: Container(
                             width: 4,
-                            color: const Color(0xFFFFE08A),
+                            color: LingAfriqTokens.hexFFFFE08A,
                           ),
                         ),
                     ],
@@ -809,7 +809,7 @@ class _ParentCard extends StatelessWidget {
       key: const Key('sub-parent'),
       padding: EdgeInsets.all(PanAfricanSpacing.md),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9ECFA),
+        color: LingAfriqTokens.hexFFE9ECFA,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _navy.withValues(alpha: 0.35), width: 2),
       ),
