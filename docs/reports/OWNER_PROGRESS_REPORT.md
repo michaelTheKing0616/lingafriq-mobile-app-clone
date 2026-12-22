@@ -120,11 +120,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Starred Messages and Media gallery show stored chat items only. Sample phrases, placeholder tiles, fake links, and fake docs are gone. A failed load offers Retry.
 - Snaps and streaks show stored captions, usernames, and streak counts. A blank caption is not labeled Story update or Snap message. A nameless streak is not labeled Friend. A failed load offers Retry. A send without a stored created snap does not look posted.
 - Status shows stored captions or stored text only. A blank row stays hidden. A failed load offers Retry. A create without a stored status id does not look posted.
+- Community Feed shows stored names and stored profile counts. A nameless post is not labeled Learner. A nameless notification is not labeled Someone. A failed load offers Retry.
 
 ## Progress
 - Cards: 759 Done, 134 Partial, 150 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
 - Feature cards: 1 Done and 134 Partial out of 151.
-- Problems: 44 Fixed, 148 Partial, 4 Blocked, 24 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Problems: 44 Fixed, 149 Partial, 4 Blocked, 23 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -243,6 +244,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/wa/wa_starred_media_honesty_test.dart` passed (6 tests). Analyze of the Starred and Media Gallery Dart files: no issues.
 - `flutter test test/screens/snap/snaps_honesty_test.dart test/screens/snap/snap_viewer_actions_test.dart` passed (16 tests). Analyze of the Snaps Dart files: no issues.
 - `flutter test test/screens/wa/wa_status_honesty_test.dart` passed (9 tests). Analyze of the Status Dart files: no issues.
+- `flutter test test/screens/feed/community_feed_honesty_test.dart test/screens/feed/x_post_detail_screen_test.dart test/providers/social_feed_test.dart` passed (28 tests). Analyze of the Community Feed Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
