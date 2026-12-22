@@ -15,6 +15,7 @@ import 'package:lingafriq/screens/chat/tribe_chat_screen.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/widgets/error_state_widget.dart';
 
 class SocialHubScreen extends HookConsumerWidget {
   const SocialHubScreen({super.key});
@@ -334,32 +335,98 @@ class _FeedTab extends HookConsumerWidget {
   }
 }
 
+bool _isSuccessfulStatus(int? statusCode) {
+  return statusCode != null && statusCode >= 200 && statusCode < 300;
+}
+
+String? _storedNonEmpty(Object? raw) {
+  final value = raw?.toString().trim() ?? '';
+  if (value.isEmpty || value == 'null') return null;
+  return value;
+}
+
+String? _storedPersonLabel(Map<String, dynamic> data) {
+  for (final key in <String>[
+    'username',
+    'displayName',
+    'display_name',
+    'global_id',
+    'globalId',
+  ]) {
+    final value = _storedNonEmpty(data[key]);
+    if (value != null) return value;
+  }
+  return null;
+}
+
+num? _storedNum(Object? raw) {
+  if (raw is num) return raw;
+  if (raw is String) return num.tryParse(raw.trim());
+  return null;
+}
+
+bool? _storedBool(Object? raw) {
+  if (raw is bool) return raw;
+  return null;
+}
+
+List<Map<String, dynamic>>? _parseStoredMapList(
+  Object? raw, {
+  List<String> listKeys = const <String>[],
+}) {
+  Object? list = raw;
+  if (raw is Map) {
+    list = null;
+    for (final key in listKeys) {
+      if (raw[key] is List) {
+        list = raw[key];
+        break;
+      }
+    }
+    if (list == null) return null;
+  }
+  if (list is! List) return null;
+  return list
+      .whereType<Map>()
+      .map((entry) => Map<String, dynamic>.from(entry))
+      .toList();
+}
+
 class _FriendsTab extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final searchQuery = useState('');
     final friends = useState<List<Map<String, dynamic>>>([]);
     final isLoading = useState(true);
+    final loadFailed = useState(false);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     Future<void> loadFriends() async {
       isLoading.value = true;
+      loadFailed.value = false;
       try {
         final response = await ApiService.get(
           ApiContract.url('/api/social/friends'),
         );
 
-        if (response.statusCode == 200 && response.data != null) {
-          final data = response.data;
-          if (data is Map && data['friends'] is List) {
-            friends.value = (data['friends'] as List)
-                .map((f) => f as Map<String, dynamic>)
-                .toList();
-          } else if (data is List) {
-            friends.value = data.map((f) => f as Map<String, dynamic>).toList();
-          }
+        if (!_isSuccessfulStatus(response.statusCode) || response.data == null) {
+          loadFailed.value = true;
+          friends.value = [];
+          return;
         }
+
+        final parsed = _parseStoredMapList(
+          response.data,
+          listKeys: const ['friends', 'data'],
+        );
+        if (parsed == null) {
+          loadFailed.value = true;
+          friends.value = [];
+          return;
+        }
+        friends.value = parsed;
       } catch (e) {
+        loadFailed.value = true;
         friends.value = [];
       } finally {
         isLoading.value = false;
@@ -372,8 +439,9 @@ class _FriendsTab extends HookConsumerWidget {
     }, []);
 
     final filteredFriends = friends.value.where((friend) {
-      final name = friend['username']?.toString().toLowerCase() ?? '';
-      return name.contains(searchQuery.value.toLowerCase());
+      final name = _storedPersonLabel(friend);
+      if (name == null) return false;
+      return name.toLowerCase().contains(searchQuery.value.toLowerCase());
     }).toList();
 
     return Column(
@@ -405,6 +473,8 @@ class _FriendsTab extends HookConsumerWidget {
               ? const Center(
                   child: CircularProgressIndicator(color: PanAfricanColors.accent),
                 )
+              : loadFailed.value
+                  ? AppErrorState(onRetry: loadFriends)
               : filteredFriends.isEmpty
                   ? Center(
                       child: Column(
@@ -451,12 +521,17 @@ class _FriendsTab extends HookConsumerWidget {
 
   Widget _buildFriendCard(BuildContext context, Map<String, dynamic> friend, bool isDark) {
     final friendId = friend['id']?.toString() ?? friend['_id']?.toString() ?? '';
-    final username = friend['username']?.toString() ?? 'User';
-    final streak = friend['streak'] ?? 0;
-    final xp = friend['xp'] ?? 0;
-    final isOnline = friend['isOnline'] ?? false;
-    final learningLanguage = friend['learningLanguage']?.toString() ?? 'Yoruba';
-    final avatar = friend['avatar']?.toString();
+    final username = _storedPersonLabel(friend);
+    if (username == null) {
+      return const SizedBox.shrink();
+    }
+    final streak = _storedNum(friend['streak']);
+    final xp = _storedNum(friend['xp']);
+    final isOnline = _storedBool(friend['isOnline'] ?? friend['is_online']);
+    final learningLanguage = _storedNonEmpty(
+      friend['learningLanguage'] ?? friend['learning_language'],
+    );
+    final avatar = _storedNonEmpty(friend['avatar']);
 
     return Padding(
       padding: EdgeInsets.only(bottom: PanAfricanSpacing.md),
@@ -489,7 +564,7 @@ class _FriendsTab extends HookConsumerWidget {
                           )
                         : null,
                   ),
-                  if (isOnline)
+                  if (isOnline == true)
                     Positioned(
                       right: 0,
                       bottom: 0,
@@ -520,36 +595,45 @@ class _FriendsTab extends HookConsumerWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    SizedBox(height: PanAfricanSpacing.xs),
-                    Row(
-                      children: [
-                        Icon(Icons.local_fire_department, size: 14.sp, color: context.panError),
-                        SizedBox(width: PanAfricanSpacing.xs),
-                        Text(
-                          '$streak',
-                          style: PanAfricanTypography.bodySmall(context).copyWith(
-                            color: PanAfricanColors.textSecondary,
-                          ),
-                        ),
-                        SizedBox(width: PanAfricanSpacing.sm),
-                        Icon(Icons.star, size: 14.sp, color: PanAfricanColors.accent),
-                        SizedBox(width: PanAfricanSpacing.xs),
-                        Text(
-                          '$xp XP',
-                          style: PanAfricanTypography.bodySmall(context).copyWith(
-                            color: PanAfricanColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: PanAfricanSpacing.xs),
-                    Text(
-                      'Learning $learningLanguage',
-                      style: PanAfricanTypography.bodySmall(context).copyWith(
-                        color: PanAfricanColors.textSecondary,
-                        fontSize: 11.sp,
+                    if (streak != null || xp != null) ...[
+                      SizedBox(height: PanAfricanSpacing.xs),
+                      Row(
+                        children: [
+                          if (streak != null) ...[
+                            Icon(Icons.local_fire_department, size: 14.sp, color: context.panError),
+                            SizedBox(width: PanAfricanSpacing.xs),
+                            Text(
+                              '$streak',
+                              style: PanAfricanTypography.bodySmall(context).copyWith(
+                                color: PanAfricanColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                          if (streak != null && xp != null)
+                            SizedBox(width: PanAfricanSpacing.sm),
+                          if (xp != null) ...[
+                            Icon(Icons.star, size: 14.sp, color: PanAfricanColors.accent),
+                            SizedBox(width: PanAfricanSpacing.xs),
+                            Text(
+                              '$xp XP',
+                              style: PanAfricanTypography.bodySmall(context).copyWith(
+                                color: PanAfricanColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
-                    ),
+                    ],
+                    if (learningLanguage != null) ...[
+                      SizedBox(height: PanAfricanSpacing.xs),
+                      Text(
+                        'Learning $learningLanguage',
+                        style: PanAfricanTypography.bodySmall(context).copyWith(
+                          color: PanAfricanColors.textSecondary,
+                          fontSize: 11.sp,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -571,21 +655,48 @@ class _ChallengesTab extends HookConsumerWidget {
     final activeChallenges = useState<List<Map<String, dynamic>>>([]);
     final challengeResults = useState<List<Map<String, dynamic>>>([]);
     final isLoading = useState(true);
+    final loadFailed = useState(false);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     Future<void> loadChallenges() async {
       isLoading.value = true;
+      loadFailed.value = false;
       try {
         final response = await ApiService.get(
           ApiContract.url('/api/social/challenges'),
         );
 
-        if (response.statusCode == 200 && response.data != null) {
-          final data = response.data as Map<String, dynamic>;
-          activeChallenges.value = (data['active'] as List?)?.map((c) => c as Map<String, dynamic>).toList() ?? [];
-          challengeResults.value = (data['results'] as List?)?.map((c) => c as Map<String, dynamic>).toList() ?? [];
+        if (!_isSuccessfulStatus(response.statusCode) || response.data == null) {
+          loadFailed.value = true;
+          activeChallenges.value = [];
+          challengeResults.value = [];
+          return;
         }
+
+        final data = response.data;
+        if (data is! Map) {
+          loadFailed.value = true;
+          activeChallenges.value = [];
+          challengeResults.value = [];
+          return;
+        }
+
+        final active = data.containsKey('active')
+            ? _parseStoredMapList(data['active'])
+            : <Map<String, dynamic>>[];
+        final results = data.containsKey('results')
+            ? _parseStoredMapList(data['results'])
+            : <Map<String, dynamic>>[];
+        if (active == null || results == null) {
+          loadFailed.value = true;
+          activeChallenges.value = [];
+          challengeResults.value = [];
+          return;
+        }
+        activeChallenges.value = active;
+        challengeResults.value = results;
       } catch (e) {
+        loadFailed.value = true;
         activeChallenges.value = [];
         challengeResults.value = [];
       } finally {
@@ -602,6 +713,8 @@ class _ChallengesTab extends HookConsumerWidget {
         ? const Center(
             child: CircularProgressIndicator(color: PanAfricanColors.accent),
           )
+        : loadFailed.value
+            ? AppErrorState(onRetry: loadChallenges)
         : SingleChildScrollView(
             padding: EdgeInsets.all(PanAfricanSpacing.lg),
             child: Column(
@@ -687,12 +800,13 @@ class _ChallengesTab extends HookConsumerWidget {
   }
 
   Widget _buildChallengeCard(BuildContext context, Map<String, dynamic> challenge, bool isDark, {required bool isActive}) {
-    final friendName = challenge['friendName']?.toString() ?? 'Friend';
-    final challengeType = challenge['type']?.toString() ?? 'XP Race';
-    final progress = challenge['progress'] ?? 0.0;
-    final friendProgress = challenge['friendProgress'] ?? 0.0;
-    final won = challenge['won'] ?? false;
-    final ended = challenge['ended'] ?? false;
+    final friendName = _storedNonEmpty(challenge['friendName']) ??
+        _storedPersonLabel(challenge);
+    final challengeType = _storedNonEmpty(challenge['type']);
+    final progress = _storedNum(challenge['progress']);
+    final friendProgress = _storedNum(challenge['friendProgress']);
+    final won = _storedBool(challenge['won']);
+    final ended = _storedBool(challenge['ended']);
 
     return Padding(
       padding: EdgeInsets.only(bottom: PanAfricanSpacing.md),
@@ -704,14 +818,15 @@ class _ChallengesTab extends HookConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  challengeType,
-                  style: PanAfricanTypography.bodyMedium(context).copyWith(
-                    color: PanAfricanColors.textPrimary,
-                    fontWeight: FontWeight.bold,
+                if (challengeType != null)
+                  Text(
+                    challengeType,
+                    style: PanAfricanTypography.bodyMedium(context).copyWith(
+                      color: PanAfricanColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                if (!isActive && ended)
+                if (!isActive && ended == true && won != null)
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: PanAfricanSpacing.sm, vertical: 4),
                     decoration: BoxDecoration(
@@ -728,14 +843,16 @@ class _ChallengesTab extends HookConsumerWidget {
                   ),
               ],
             ),
-            SizedBox(height: PanAfricanSpacing.sm),
-            Text(
-              'vs $friendName',
-              style: PanAfricanTypography.bodySmall(context).copyWith(
-                color: PanAfricanColors.textSecondary,
+            if (friendName != null) ...[
+              SizedBox(height: PanAfricanSpacing.sm),
+              Text(
+                'vs $friendName',
+                style: PanAfricanTypography.bodySmall(context).copyWith(
+                  color: PanAfricanColors.textSecondary,
+                ),
               ),
-            ),
-            if (isActive) ...[
+            ],
+            if (isActive && progress != null && friendProgress != null) ...[
               SizedBox(height: PanAfricanSpacing.md),
               Text(
                 'You: ${progress.toStringAsFixed(0)}',
@@ -745,18 +862,22 @@ class _ChallengesTab extends HookConsumerWidget {
               ),
               SizedBox(height: PanAfricanSpacing.xs),
               LinearProgressIndicator(
-                value: progress / (progress + friendProgress).clamp(0.0, 1.0),
+                value: (progress + friendProgress) == 0
+                    ? 0
+                    : progress / (progress + friendProgress),
                 backgroundColor: PanAfricanColors.textSecondary.withValues(alpha: 0.2),
                 valueColor: const AlwaysStoppedAnimation<Color>(PanAfricanColors.accent),
                 minHeight: 6.h,
               ),
-              SizedBox(height: PanAfricanSpacing.xs),
-              Text(
-                '$friendName: ${friendProgress.toStringAsFixed(0)}',
-                style: PanAfricanTypography.bodySmall(context).copyWith(
-                  color: PanAfricanColors.textSecondary,
+              if (friendName != null) ...[
+                SizedBox(height: PanAfricanSpacing.xs),
+                Text(
+                  '$friendName: ${friendProgress.toStringAsFixed(0)}',
+                  style: PanAfricanTypography.bodySmall(context).copyWith(
+                    color: PanAfricanColors.textSecondary,
+                  ),
                 ),
-              ),
+              ],
             ],
           ],
         ),
@@ -770,46 +891,86 @@ class _TribesTab extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tribeData = useState<Map<String, dynamic>?>(null);
     final isLoading = useState(true);
+    final loadFailed = useState(false);
 
     Future<void> loadTribeData() async {
       isLoading.value = true;
+      loadFailed.value = false;
       try {
         final response = await ApiService.get(
           ApiContract.url(ApiContract.tribes.me),
         );
 
-        if (response.statusCode == 200 && response.data != null) {
-          final payload = response.data as Map<String, dynamic>;
-          final memberships = payload['data'];
-          if (memberships is List && memberships.isNotEmpty) {
-            final first = memberships.first as Map<String, dynamic>;
-            final tribe = (first['tribe'] is Map<String, dynamic>)
-                ? first['tribe'] as Map<String, dynamic>
-                : <String, dynamic>{};
-            final tribeId = tribe['id']?.toString() ?? first['tribe_id']?.toString() ?? '';
-            final leaderboardResponse = tribeId.isNotEmpty
-                ? await ApiService.get(ApiContract.url('/api/leaderboards/tribe/$tribeId'))
-                : null;
-            final leaderboardEntries =
-                leaderboardResponse?.data is Map<String, dynamic> &&
-                        (leaderboardResponse!.data['entries'] is List)
-                    ? List<Map<String, dynamic>>.from(leaderboardResponse.data['entries'])
-                    : <Map<String, dynamic>>[];
-
-            tribeData.value = {
-              'id': tribeId,
-              'name': tribe['name']?.toString() ?? 'My Tribe',
-              'memberCount': tribe['members_count'] ?? 0,
-              'rank': leaderboardEntries.isNotEmpty
-                  ? leaderboardEntries.first['rank'] ?? 'N/A'
-                  : 'N/A',
-              'leaderboardEntries': leaderboardEntries.take(3).toList(),
-            };
-          } else {
-            tribeData.value = null;
-          }
+        if (!_isSuccessfulStatus(response.statusCode) || response.data == null) {
+          loadFailed.value = true;
+          tribeData.value = null;
+          return;
         }
+
+        final payload = response.data;
+        if (payload is! Map) {
+          loadFailed.value = true;
+          tribeData.value = null;
+          return;
+        }
+        final memberships = payload['data'];
+        if (memberships is! List) {
+          loadFailed.value = true;
+          tribeData.value = null;
+          return;
+        }
+        if (memberships.isEmpty) {
+          tribeData.value = null;
+          return;
+        }
+
+        final firstRaw = memberships.first;
+        if (firstRaw is! Map) {
+          loadFailed.value = true;
+          tribeData.value = null;
+          return;
+        }
+        final first = Map<String, dynamic>.from(firstRaw);
+        final tribe = (first['tribe'] is Map)
+            ? Map<String, dynamic>.from(first['tribe'] as Map)
+            : <String, dynamic>{};
+        final tribeId = _storedNonEmpty(tribe['id']) ??
+            _storedNonEmpty(first['tribe_id']) ??
+            '';
+        List<Map<String, dynamic>> leaderboardEntries = <Map<String, dynamic>>[];
+        if (tribeId.isNotEmpty) {
+          final leaderboardResponse = await ApiService.get(
+            ApiContract.url('/api/leaderboards/tribe/$tribeId'),
+          );
+          if (!_isSuccessfulStatus(leaderboardResponse.statusCode) ||
+              leaderboardResponse.data == null) {
+            loadFailed.value = true;
+            tribeData.value = null;
+            return;
+          }
+          final parsedLeaderboard = _parseStoredMapList(
+            leaderboardResponse.data,
+            listKeys: const ['entries', 'data'],
+          );
+          if (parsedLeaderboard == null) {
+            loadFailed.value = true;
+            tribeData.value = null;
+            return;
+          }
+          leaderboardEntries = parsedLeaderboard;
+        }
+
+        tribeData.value = {
+          'id': tribeId,
+          'name': _storedNonEmpty(tribe['name']),
+          'memberCount': _storedNum(tribe['members_count'] ?? tribe['memberCount']),
+          'rank': leaderboardEntries.isNotEmpty
+              ? _storedNum(leaderboardEntries.first['rank'])
+              : null,
+          'leaderboardEntries': leaderboardEntries.take(3).toList(),
+        };
       } catch (e) {
+        loadFailed.value = true;
         tribeData.value = null;
       } finally {
         isLoading.value = false;
@@ -825,6 +986,8 @@ class _TribesTab extends HookConsumerWidget {
         ? const Center(
             child: CircularProgressIndicator(color: PanAfricanColors.accent),
           )
+        : loadFailed.value
+            ? AppErrorState(onRetry: loadTribeData)
         : tribeData.value == null
             ? Center(
                 child: Column(
@@ -882,34 +1045,41 @@ class _TribesTab extends HookConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            tribeData.value!['name']?.toString() ?? 'My Tribe',
-                            style: PanAfricanTypography.titleMedium(context).copyWith(
-                              color: PanAfricanColors.textPrimary,
-                              fontWeight: FontWeight.bold,
+                          if (_storedNonEmpty(tribeData.value!['name']) != null)
+                            Text(
+                              _storedNonEmpty(tribeData.value!['name'])!,
+                              style: PanAfricanTypography.titleMedium(context).copyWith(
+                                color: PanAfricanColors.textPrimary,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
                           SizedBox(height: PanAfricanSpacing.md),
                           Row(
                             children: [
-                              Icon(Icons.people, size: 16.sp, color: PanAfricanColors.textSecondary),
-                              SizedBox(width: PanAfricanSpacing.xs),
-                              Text(
-                                '${tribeData.value!['memberCount'] ?? 0} members',
-                                style: PanAfricanTypography.bodyMedium(context).copyWith(
-                                  color: PanAfricanColors.textSecondary,
+                              if (_storedNum(tribeData.value!['memberCount']) != null) ...[
+                                Icon(Icons.people, size: 16.sp, color: PanAfricanColors.textSecondary),
+                                SizedBox(width: PanAfricanSpacing.xs),
+                                Text(
+                                  '${_storedNum(tribeData.value!['memberCount'])} members',
+                                  style: PanAfricanTypography.bodyMedium(context).copyWith(
+                                    color: PanAfricanColors.textSecondary,
+                                  ),
                                 ),
-                              ),
-                              SizedBox(width: PanAfricanSpacing.lg),
-                              Icon(Icons.emoji_events, size: 16.sp, color: PanAfricanColors.accent),
-                              SizedBox(width: PanAfricanSpacing.xs),
-                              Text(
-                                'Rank #${tribeData.value!['rank'] ?? 'N/A'}',
-                                style: PanAfricanTypography.bodyMedium(context).copyWith(
-                                  color: PanAfricanColors.accent,
-                                  fontWeight: FontWeight.bold,
+                              ],
+                              if (_storedNum(tribeData.value!['memberCount']) != null &&
+                                  _storedNum(tribeData.value!['rank']) != null)
+                                SizedBox(width: PanAfricanSpacing.lg),
+                              if (_storedNum(tribeData.value!['rank']) != null) ...[
+                                Icon(Icons.emoji_events, size: 16.sp, color: PanAfricanColors.accent),
+                                SizedBox(width: PanAfricanSpacing.xs),
+                                Text(
+                                  'Rank #${_storedNum(tribeData.value!['rank'])}',
+                                  style: PanAfricanTypography.bodyMedium(context).copyWith(
+                                    color: PanAfricanColors.accent,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
-                              ),
+                              ],
                             ],
                           ),
                         ],
@@ -925,8 +1095,7 @@ class _TribesTab extends HookConsumerWidget {
                               tribeData.value!['tribeId']?.toString() ??
                               '';
                           final tribeName =
-                              tribeData.value!['name']?.toString() ??
-                              'My Tribe';
+                              _storedNonEmpty(tribeData.value!['name']) ?? '';
                           if (tribeId.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -986,17 +1155,31 @@ class _TribesTab extends HookConsumerWidget {
                           else
                             ...((tribeData.value!['leaderboardEntries'] as List)
                                 .cast<Map<String, dynamic>>()
-                                .map(
-                                  (entry) => Padding(
+                                .map((entry) {
+                                  final label = _storedPersonLabel(entry);
+                                  if (label == null) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  final parts = <String>[];
+                                  final rank = _storedNum(entry['rank']);
+                                  if (rank != null) {
+                                    parts.add('#$rank');
+                                  }
+                                  parts.add(label);
+                                  final score = _storedNum(entry['score']);
+                                  if (score != null) {
+                                    parts.add('$score XP');
+                                  }
+                                  return Padding(
                                     padding: EdgeInsets.only(bottom: PanAfricanSpacing.xs),
                                     child: Text(
-                                      '#${entry['rank'] ?? '-'}  ${entry['username'] ?? 'Learner'}  •  ${entry['score'] ?? 0} XP',
+                                      parts.join('  •  '),
                                       style: PanAfricanTypography.bodySmall(context).copyWith(
                                         color: PanAfricanColors.textSecondary,
                                       ),
                                     ),
-                                  ),
-                                )),
+                                  );
+                                })),
                         ],
                       ),
                     ),

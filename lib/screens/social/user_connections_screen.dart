@@ -15,6 +15,9 @@ import 'package:lingafriq/utils/performance_utils.dart';
 import 'package:lingafriq/screens/chat/private_chat_list_screen.dart';
 import 'package:lingafriq/screens/chat/private_chat_screen.dart';
 import 'package:lingafriq/models/private_chat_contact.dart';
+import 'package:lingafriq/config/api_contract.dart';
+import 'package:lingafriq/utils/api_service.dart';
+import 'package:lingafriq/widgets/error_state_widget.dart';
 
 class UserConnectionsScreen extends ConsumerStatefulWidget {
   const UserConnectionsScreen({super.key});
@@ -26,6 +29,9 @@ class UserConnectionsScreen extends ConsumerStatefulWidget {
 class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
   String _searchQuery = '';
   late final Debouncer _searchDebouncer;
+  bool _isLoading = true;
+  bool _loadFailed = false;
+  List<Map<String, dynamic>> _connections = const [];
 
   @override
   void initState() {
@@ -33,6 +39,7 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
     _searchDebouncer = Debouncer(delay: const Duration(milliseconds: 500));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initializeSocket();
+      _loadConnections();
     });
   }
 
@@ -58,6 +65,53 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
     }
   }
 
+  Future<void> _loadConnections() async {
+    setState(() {
+      _isLoading = true;
+      _loadFailed = false;
+    });
+    try {
+      final response = await ApiService.get(
+        ApiContract.url(ApiContract.social.connections),
+      );
+      if (response.statusCode == null ||
+          response.statusCode! < 200 ||
+          response.statusCode! >= 300 ||
+          response.data == null) {
+        if (!mounted) return;
+        setState(() {
+          _isLoading = false;
+          _loadFailed = true;
+          _connections = const [];
+        });
+        return;
+      }
+      final parsed = _parseStoredConnections(response.data);
+      if (parsed == null) {
+        if (!mounted) return;
+        setState(() {
+          _isLoading = false;
+          _loadFailed = true;
+          _connections = const [];
+        });
+        return;
+      }
+      if (!mounted) return;
+      setState(() {
+        _connections = parsed;
+        _isLoading = false;
+        _loadFailed = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _loadFailed = true;
+        _connections = const [];
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ErrorBoundary(
@@ -65,13 +119,13 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
       onRetry: () {
         setState(() {});
         _initializeSocket();
+        _loadConnections();
       },
       child: _buildContent(context),
     );
   }
 
   Widget _buildContent(BuildContext context) {
-    final onlineUsers = ref.watch(socketProvider.notifier).onlineUsers;
     final isConnected = ref.watch(socketProvider.notifier).isConnected;
     final currentUser = ref.watch(userProvider);
     final isDark = context.isDarkMode;
@@ -83,16 +137,16 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
       });
     }
 
-    final filteredUsers = onlineUsers.where((user) {
+    final filteredUsers = _connections.where((user) {
+      final label = _storedPersonLabel(user);
+      if (label == null) return false;
       if (_searchQuery.isEmpty) return true;
-      final username = (user['username'] ?? '').toString().toLowerCase();
-      final userId = (user['id'] ?? '').toString().toLowerCase();
-      final displayName = (user['displayName'] ?? '').toString().toLowerCase();
+      final userId = (user['id'] ?? user['userId'] ?? '').toString().toLowerCase();
       final query = _searchQuery.toLowerCase();
-      return username.contains(query) || 
-             userId.contains(query) || 
-             displayName.contains(query);
+      return label.toLowerCase().contains(query) || userId.contains(query);
     }).toList();
+    final storedOnlineCount =
+        filteredUsers.where((user) => _storedOnlineFlag(user) == true).length;
 
     return Scaffold(
       backgroundColor: isDark ? PanAfricanColors.backgroundDark : PanAfricanColors.backgroundLight,
@@ -182,9 +236,11 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
                 ),
                 SizedBox(width: PanAfricanSpacing.sm),
                 Text(
-                  isConnected
-                      ? '${onlineUsers.length} users online'
-                      : 'Connecting...',
+                  !isConnected
+                      ? 'Connecting...'
+                      : storedOnlineCount > 0
+                          ? '$storedOnlineCount users online'
+                          : 'Connected',
                   style: PanAfricanTypography.labelLarge(context).copyWith(
                     color: PanAfricanColors.textSecondary,
                   ),
@@ -215,26 +271,10 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
                       ],
                     ),
                   )
-                : !isConnected
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.wifi_off,
-                              size: 56.w,
-                              color: PanAfricanColors.textSecondary,
-                            ),
-                            SizedBox(height: PanAfricanSpacing.md),
-                            Text(
-                              'Connecting...',
-                              style: PanAfricanTypography.bodyMedium(context).copyWith(
-                                color: PanAfricanColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
+                : _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _loadFailed
+                    ? AppErrorState(onRetry: _loadConnections)
                     : filteredUsers.isEmpty
                         ? Center(
                             child: Column(
@@ -248,7 +288,7 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
                                 SizedBox(height: PanAfricanSpacing.md),
                                 Text(
                                   _searchQuery.isEmpty
-                                      ? 'No users online'
+                                      ? 'No connections yet'
                                       : 'No users found',
                                   style: PanAfricanTypography.bodyMedium(context).copyWith(
                                     color: PanAfricanColors.textSecondary,
@@ -275,8 +315,11 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
   }
 
   Widget _buildUserCard(BuildContext context, Map<String, dynamic> userData, bool isDark) {
-    final username = userData['username'] ?? 'Anonymous';
-    final isOnline = userData['isOnline'] ?? true;
+    final username = _storedPersonLabel(userData);
+    if (username == null) {
+      return const SizedBox.shrink();
+    }
+    final isOnline = _storedOnlineFlag(userData);
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
@@ -305,7 +348,7 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
                 ),
               ),
             ),
-            if (isOnline)
+            if (isOnline == true)
               Positioned(
                 right: 0,
                 bottom: 0,
@@ -330,12 +373,14 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
             fontWeight: FontWeight.w600,
           ),
         ),
-        subtitle: Text(
-          isOnline ? 'Online' : 'Offline',
-          style: PanAfricanTypography.labelLarge(context).copyWith(
-            color: isOnline ? context.panSuccess : PanAfricanColors.textSecondary,
-          ),
-        ),
+        subtitle: isOnline == null
+            ? null
+            : Text(
+                isOnline ? 'Online' : 'Offline',
+                style: PanAfricanTypography.labelLarge(context).copyWith(
+                  color: isOnline ? context.panSuccess : PanAfricanColors.textSecondary,
+                ),
+              ),
         trailing: Semantics(
           label: 'Start private chat with $username',
           button: true,
@@ -343,7 +388,9 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
           icon: const Icon(Icons.chat_bubble_outline_rounded, color: PanAfricanColors.primary, semanticLabel: 'Message'),
           onPressed: () {
             HapticFeedback.lightImpact();
-            final contact = PrivateChatContact.fromOnlineMap(userData);
+            final contactMap = Map<String, dynamic>.from(userData);
+            contactMap['username'] = username;
+            final contact = PrivateChatContact.fromOnlineMap(contactMap);
             if (contact.id < 0) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -381,6 +428,69 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
       ),
     );
   }
+}
+
+String? _storedNonEmpty(Object? raw) {
+  final value = raw?.toString().trim() ?? '';
+  if (value.isEmpty || value == 'null') return null;
+  return value;
+}
+
+bool? _storedOnlineFlag(Map<String, dynamic> data) {
+  final camel = data['isOnline'];
+  if (camel is bool) return camel;
+  final snake = data['is_online'];
+  if (snake is bool) return snake;
+  return null;
+}
+
+String? _storedPersonLabel(Map<String, dynamic> data) {
+  for (final key in <String>[
+    'username',
+    'displayName',
+    'display_name',
+    'global_id',
+    'globalId',
+  ]) {
+    final value = _storedNonEmpty(data[key]);
+    if (value != null) return value;
+  }
+  final nested = data['user'] ?? data['friend'] ?? data['connectedUser'];
+  if (nested is Map) {
+    return _storedPersonLabel(Map<String, dynamic>.from(nested));
+  }
+  return null;
+}
+
+Map<String, dynamic> _flattenConnection(Map<String, dynamic> row) {
+  final nested = row['user'] ?? row['friend'] ?? row['connectedUser'];
+  if (nested is Map) {
+    return <String, dynamic>{
+      ...Map<String, dynamic>.from(nested),
+      ...row,
+    };
+  }
+  return row;
+}
+
+List<Map<String, dynamic>>? _parseStoredConnections(Object? raw) {
+  Object? list = raw;
+  if (raw is Map) {
+    if (raw['connections'] is List) {
+      list = raw['connections'];
+    } else if (raw['data'] is List) {
+      list = raw['data'];
+    } else if (raw['users'] is List) {
+      list = raw['users'];
+    } else {
+      return null;
+    }
+  }
+  if (list is! List) return null;
+  return list
+      .whereType<Map>()
+      .map((entry) => _flattenConnection(Map<String, dynamic>.from(entry)))
+      .toList();
 }
 
 
