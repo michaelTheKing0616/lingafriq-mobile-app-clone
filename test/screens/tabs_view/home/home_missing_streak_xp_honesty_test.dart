@@ -8,7 +8,6 @@ import 'package:lingafriq/providers/base_provider.dart';
 import 'package:lingafriq/providers/daily_goals_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/tabs_view/home/home_tab_material3.dart';
-import 'package:lingafriq/services/age_tier_service.dart';
 import 'package:lingafriq/widgets/points_and_profile_image_builder.dart';
 import 'package:riverpod/misc.dart' show Override;
 import 'package:shared_preferences/shared_preferences.dart';

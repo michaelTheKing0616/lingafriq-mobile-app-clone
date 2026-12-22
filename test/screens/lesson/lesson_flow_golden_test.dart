@@ -102,7 +102,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(isAr ? 'متابعة' : 'Continue'), findsOneWidget);
-      expect(find.text(isAr ? '0 نقطة' : '0 Points'), findsOneWidget);
+      // Signed out: completed_point is missing, so the header stays unlabeled.
+      expect(find.text(isAr ? '0 نقطة' : '0 Points'), findsNothing);
+      expect(find.textContaining(isAr ? 'نقطة' : 'Points'), findsNothing);
       if (isAr) {
         // ✕ sits at the visual start (right edge) in RTL.
         expect(t.getCenter(close).dx, greaterThan(v.size.width / 2));
@@ -186,13 +188,9 @@ void main() {
 
   testWidgets('header text is white on the lesson gradient', (t) async {
     await pumpVariant(t, goldenVariants.first, _screen());
-    final pts = t.widget<Text>(find.text('0 Points'));
+    expect(find.text('0 Points'), findsNothing);
+    expect(find.textContaining('Points'), findsNothing);
     final title = t.widget<Text>(find.text('Greetings'));
-    expect(
-      pts.style?.color ??
-          DefaultTextStyle.of(t.element(find.text('0 Points'))).style.color,
-      Colors.white,
-    );
     expect(title.style?.color, Colors.white);
     final box = t.widget<Container>(
       find
