@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/providers/shared_preferences_provider.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/ugc/ugc_enhanced_rules.dart';
 import 'package:lingafriq/screens/ugc/ugc_quality_badges_widget.dart';
 import 'package:lingafriq/services/user_generated_content_service.dart';
@@ -17,14 +19,32 @@ class CreateQuizScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final titleController = useTextEditingController();
     final descriptionController = useTextEditingController();
-    final selectedLanguage = useState<String>('yoruba');
+    final selectedLanguage = useState<String?>(null);
+    final languageReady = useState(false);
+    final languageUnavailable = useState(false);
+    final languageReloadToken = useState(0);
     final questions = useState<List<Map<String, dynamic>>>([]);
     final isSubmitting = useState(false);
     final qualityBadges = useState<List<String>>(const <String>[]);
     final currentQuestion = useState<Map<String, dynamic>?>(null);
     
-    final languages = ['yoruba', 'hausa', 'igbo', 'swahili', 'zulu', 'afrikaans', 'nigerian_pidgin'];
+    final languages = kUgcCreateLanguages;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    useEffect(() {
+      languageReady.value = false;
+      languageUnavailable.value = false;
+      try {
+        selectedLanguage.value = resolveStoredUgcLearnerLanguage(
+          profileLanguage: ref.read(userProvider)?.learningLanguage,
+          prefs: ref.read(sharedPreferencesProvider).prefs,
+        );
+        languageReady.value = true;
+      } catch (_) {
+        languageUnavailable.value = true;
+      }
+      return null;
+    }, [languageReloadToken.value]);
 
     return Scaffold(
       backgroundColor: isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
@@ -54,14 +74,40 @@ class CreateQuizScreen extends HookConsumerWidget {
           ),
         ],
       ),
-      body: SingleChildScrollView(
+      body: languageUnavailable.value
+          ? Center(
+              child: Padding(
+                padding: EdgeInsets.all(PanAfricanSpacing.md),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Unavailable',
+                      style: PanAfricanTypography.titleMedium(context),
+                    ),
+                    SizedBox(height: PanAfricanSpacing.sm),
+                    TextButton(
+                      onPressed: () {
+                        languageReloadToken.value = languageReloadToken.value + 1;
+                      },
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : !languageReady.value
+              ? const Center(child: CircularProgressIndicator(color: PanAfricanColors.primary))
+              : SingleChildScrollView(
         padding: EdgeInsets.all(PanAfricanSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Language Selection
             DropdownButtonFormField<String>(
+              key: ValueKey<String?>(selectedLanguage.value),
               initialValue: selectedLanguage.value,
+              hint: Text('Select language', style: PanAfricanTypography.bodyMedium(context)),
               decoration: InputDecoration(
                 labelText: 'Language',
                 labelStyle: PanAfricanTypography.bodyMedium(context),
@@ -198,20 +244,35 @@ class CreateQuizScreen extends HookConsumerWidget {
                         return;
                       }
                       
+                      if (selectedLanguage.value == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Please choose a language', style: PanAfricanTypography.bodyMedium(context, color: Theme.of(context).colorScheme.onPrimary)),
+                            backgroundColor: context.panError,
+                          ),
+                        );
+                        return;
+                      }
+
                       isSubmitting.value = true;
                       
                       await safeAsync(
                         context: context,
                         operation: () async {
                           final ugcService = ref.read(userGeneratedContentServiceProvider);
-                          await ugcService.createQuiz(
-                            language: selectedLanguage.value,
-                            title: titleController.text,
-                            questions: questions.value,
-                            description: descriptionController.text.isEmpty
-                                ? null
-                                : descriptionController.text,
+                          final created = storedCreatedUgcItem(
+                            await ugcService.createQuiz(
+                              language: selectedLanguage.value!,
+                              title: titleController.text,
+                              questions: questions.value,
+                              description: descriptionController.text.isEmpty
+                                  ? null
+                                  : descriptionController.text,
+                            ),
                           );
+                          if (created == null) {
+                            throw Exception('Quiz was not stored');
+                          }
                           
                           if (context.mounted) {
                             HapticFeedback.heavyImpact();
@@ -221,7 +282,7 @@ class CreateQuizScreen extends HookConsumerWidget {
                                 backgroundColor: context.panSuccess,
                               ),
                             );
-                            Navigator.of(context).pop(true);
+                            Navigator.of(context).pop(created);
                           }
                         },
                         errorContext: 'createQuiz',
