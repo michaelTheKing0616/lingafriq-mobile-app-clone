@@ -163,6 +163,19 @@ class GameMasteryResultsPayload {
   }
 }
 
+/// Recovers shared results after [finishGame] failed.
+///
+/// If [alreadyEndedSession] is present, [endGame] is not called again. That
+/// matters because a successful end clears the active session.
+Future<GameMasteryResultsPayload> recoverMasteryResultsAfterFinishFailure({
+  backend.GameSession? alreadyEndedSession,
+  required Future<backend.GameSession> Function() endGame,
+}) async {
+  final backend.GameSession session =
+      alreadyEndedSession ?? await endGame();
+  return GameMasteryResultsPayload.fromEndedBackendSession(session);
+}
+
 /// Archived completed session for mastery-map indexing (P8-932).
 class GameMasterySessionRecord {
   const GameMasterySessionRecord({

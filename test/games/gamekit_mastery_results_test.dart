@@ -93,6 +93,29 @@ void main() {
     expect(payload.session.sessionId, 'backend-1');
   });
 
+  test('retry after finish reuses the ended session without a second endGame',
+      () async {
+    final ended = backend.GameSession(
+      sessionId: 'backend-ended',
+      userId: 'u1',
+      gameType: 'wordMatchAudio',
+      language: 'yoruba',
+      startTime: DateTime.utc(2026, 1, 1),
+      endTime: DateTime.utc(2026, 1, 1, 0, 1),
+    );
+    var endGameCalls = 0;
+    final payload = await recoverMasteryResultsAfterFinishFailure(
+      alreadyEndedSession: ended,
+      endGame: () async {
+        endGameCalls += 1;
+        throw StateError('No active session');
+      },
+    );
+    expect(endGameCalls, 0);
+    expect(payload.session.sessionId, 'backend-ended');
+    expect(payload.skillDeltas, isEmpty);
+  });
+
   testWidgets('shared mastery results list real skill snapshots', (tester) async {
     await tester.pumpWidget(
       _host(GameMasteryResultsScreen(payload: _payloadWithSnapshots())),
@@ -163,6 +186,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Skills this round'), findsOneWidget);
     expect(attempts, 2);
+  });
+
+  testWidgets('retry after a cleared session shows the ended round', (
+    tester,
+  ) async {
+    final ended = backend.GameSession(
+      sessionId: 'backend-retry',
+      userId: 'u1',
+      gameType: 'wordMatchAudio',
+      language: 'yoruba',
+      startTime: DateTime.utc(2026, 1, 1),
+      endTime: DateTime.utc(2026, 1, 1, 0, 1),
+      metadata: {
+        'skill_mastery_snapshots': {
+          'yo_tone': {'before': 0.2, 'after': 0.25},
+        },
+      },
+    );
+    var attempts = 0;
+    var endGameCalls = 0;
+    await tester.pumpWidget(
+      _host(
+        GameMasteryResultsScreen.play(
+          loadPayload: () async {
+            attempts += 1;
+            if (attempts == 1) {
+              throw const MasteryResultsUnavailable();
+            }
+            return recoverMasteryResultsAfterFinishFailure(
+              alreadyEndedSession: ended,
+              endGame: () async {
+                endGameCalls += 1;
+                throw StateError('No active session');
+              },
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(GameMasteryResultsScreen.errorKey), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(endGameCalls, 0);
+    expect(find.text('Skills this round'), findsOneWidget);
+    expect(find.text('yo tone'), findsOneWidget);
+    expect(find.byKey(GameMasteryResultsScreen.scoreKey), findsNothing);
   });
 
   testWidgets('offline result load shows retry', (tester) async {

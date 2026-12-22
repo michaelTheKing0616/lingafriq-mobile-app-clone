@@ -67,6 +67,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
   bool _isLoading = true;
   String? _error;
   bool _isFinishingGame = false;
+  GameSession? _endedSessionForResults;
 
   /// Plays [text] in the game's [widget.language] using the unified African
   /// TTS stack (CDN → MMS → XTTS). Safe to call from any game screen.
@@ -438,6 +439,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
     try {
       final gameProv = ref.read(gameProvider.notifier);
       final endedSession = await gameProv.endGame();
+      _endedSessionForResults = endedSession;
 
       final multiplier = _comboTracker.currentMultiplier;
 
@@ -465,7 +467,14 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
     } catch (_) {
       if (mounted) {
         _hasShownCompletionDialog = true;
-        await _openSharedMasteryResultsLoadFailure();
+        final GameSession? endedSession = _endedSessionForResults;
+        if (endedSession != null) {
+          await _openSharedMasteryResults(
+            GameMasteryResultsPayload.fromEndedBackendSession(endedSession),
+          );
+        } else {
+          await _openSharedMasteryResultsLoadFailure();
+        }
       }
     } finally {
       _isFinishingGame = false;
@@ -491,11 +500,15 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => GameMasteryResultsScreen.play(
-          loadPayload: () async {
-            final gameProv = ref.read(gameProvider.notifier);
-            final endedSession = await gameProv.endGame();
-            return GameMasteryResultsPayload.fromEndedBackendSession(
-              endedSession,
+          loadPayload: () {
+            return recoverMasteryResultsAfterFinishFailure(
+              alreadyEndedSession: _endedSessionForResults,
+              endGame: () async {
+                final gameProv = ref.read(gameProvider.notifier);
+                final endedSession = await gameProv.endGame();
+                _endedSessionForResults = endedSession;
+                return endedSession;
+              },
             );
           },
           onDone: widget.onBack,
