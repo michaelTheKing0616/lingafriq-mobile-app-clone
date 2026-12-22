@@ -6,10 +6,10 @@ class FeedPostModel {
   final String authorId;
   final String content;
   final String type;
-  final int likeCount;
-  final int replyCount;
-  final int repostCount;
-  final int viewCount;
+  final int? _likeCount;
+  final int? _replyCount;
+  final int? _repostCount;
+  final int? _viewCount;
   final DateTime? createdAt;
 
   /// Populated when `author_id` is expanded by the API; otherwise null.
@@ -21,15 +21,16 @@ class FeedPostModel {
   final String? audioUrl;
   final bool isBookmarked;
 
+  /// Missing engagement counts stay null. Pass a stored 0 to keep a zero count.
   const FeedPostModel({
     required this.id,
     required this.authorId,
     required this.content,
     required this.type,
-    required this.likeCount,
-    required this.replyCount,
-    required this.repostCount,
-    required this.viewCount,
+    this._likeCount,
+    this._replyCount,
+    this._repostCount,
+    this._viewCount,
     this.createdAt,
     this.authorDisplayName,
     this.authorUsername,
@@ -38,6 +39,25 @@ class FeedPostModel {
     this.audioUrl,
     this.isBookmarked = false,
   });
+
+  /// Stored like count, or 0 when the payload omitted the field.
+  ///
+  /// UI must use [storedLikeCount] so a missing count stays unlabeled.
+  int get likeCount => _likeCount ?? 0;
+
+  /// Stored reply count, or 0 when the payload omitted the field.
+  int get replyCount => _replyCount ?? 0;
+
+  /// Stored repost count, or 0 when the payload omitted the field.
+  int get repostCount => _repostCount ?? 0;
+
+  /// Stored view count, or 0 when the payload omitted the field.
+  int get viewCount => _viewCount ?? 0;
+
+  int? get storedLikeCount => _likeCount;
+  int? get storedReplyCount => _replyCount;
+  int? get storedRepostCount => _repostCount;
+  int? get storedViewCount => _viewCount;
 
   /// Stored display name or username only. Empty when neither is stored.
   String get displayName {
@@ -57,12 +77,15 @@ class FeedPostModel {
     return '';
   }
 
+  /// Stored language label. Empty when no language code is stored.
   String get languageChipLabel {
     final c = languageCode?.trim();
-    if (c == null || c.isEmpty) return 'General';
+    if (c == null || c.isEmpty) return '';
     if (c.length == 1) return c.toUpperCase();
     return '${c[0].toUpperCase()}${c.substring(1)}';
   }
+
+  bool get hasStoredLanguage => languageChipLabel.isNotEmpty;
 
   bool get hasAudio =>
       (audioUrl != null && audioUrl!.trim().isNotEmpty) || type == 'audio';
@@ -76,14 +99,19 @@ class FeedPostModel {
     return text.isEmpty ? null : text;
   }
 
-  factory FeedPostModel.fromJson(Map<String, dynamic> json) {
-    int readInt(dynamic value) {
-      if (value is int) return value;
-      if (value is num) return value.toInt();
-      if (value is String) return int.tryParse(value) ?? 0;
-      return 0;
+  static int? _readOptionalCount(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) {
+      final trimmed = value.trim();
+      if (trimmed.isEmpty) return null;
+      return int.tryParse(trimmed);
     }
+    return null;
+  }
 
+  factory FeedPostModel.fromJson(Map<String, dynamic> json) {
     bool readBool(dynamic value) {
       if (value is bool) return value;
       if (value is num) return value != 0;
@@ -144,10 +172,10 @@ class FeedPostModel {
       authorId: authorId,
       content: (json['content'] ?? '').toString(),
       type: (json['type'] ?? 'text').toString(),
-      likeCount: readInt(json['like_count'] ?? json['likeCount']),
-      replyCount: readInt(json['reply_count'] ?? json['replyCount']),
-      repostCount: readInt(json['repost_count'] ?? json['repostCount']),
-      viewCount: readInt(json['view_count'] ?? json['viewCount']),
+      likeCount: _readOptionalCount(json['like_count'] ?? json['likeCount']),
+      replyCount: _readOptionalCount(json['reply_count'] ?? json['replyCount']),
+      repostCount: _readOptionalCount(json['repost_count'] ?? json['repostCount']),
+      viewCount: _readOptionalCount(json['view_count'] ?? json['viewCount']),
       createdAt: DateTime.tryParse((json['created_at'] ?? json['createdAt'] ?? '').toString()),
       authorDisplayName: authorDisplayName,
       authorUsername: authorUsername,
@@ -182,10 +210,10 @@ class FeedPostModel {
       authorId: authorId ?? this.authorId,
       content: content ?? this.content,
       type: type ?? this.type,
-      likeCount: likeCount ?? this.likeCount,
-      replyCount: replyCount ?? this.replyCount,
-      repostCount: repostCount ?? this.repostCount,
-      viewCount: viewCount ?? this.viewCount,
+      likeCount: likeCount ?? storedLikeCount,
+      replyCount: replyCount ?? storedReplyCount,
+      repostCount: repostCount ?? storedRepostCount,
+      viewCount: viewCount ?? storedViewCount,
       createdAt: createdAt ?? this.createdAt,
       authorDisplayName: authorDisplayName ?? this.authorDisplayName,
       authorUsername: authorUsername ?? this.authorUsername,

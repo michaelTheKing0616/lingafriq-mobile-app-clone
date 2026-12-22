@@ -297,7 +297,8 @@ class _PostCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                GriotBadgePill(label: post.languageChipLabel),
+                if (post.hasStoredLanguage)
+                  GriotBadgePill(label: post.languageChipLabel),
               ],
             ),
             SizedBox(height: 12.h),
@@ -365,19 +366,19 @@ class _PostCard extends StatelessWidget {
               children: [
                 _EngageBtn(
                   icon: Icons.chat_bubble_outline_rounded,
-                  count: post.replyCount,
+                  count: post.storedReplyCount,
                   onTap: onOpenThread,
                 ),
                 SizedBox(width: 20.w),
                 _EngageBtn(
                   icon: Icons.repeat_rounded,
-                  count: post.repostCount,
+                  count: post.storedRepostCount,
                   onTap: onRepost,
                 ),
                 SizedBox(width: 20.w),
                 _EngageBtn(
                   icon: Icons.favorite_border_rounded,
-                  count: post.likeCount,
+                  count: post.storedLikeCount,
                   tint: LingAfriqTokens.hexFFE11D48,
                   onTap: onLike,
                 ),
@@ -386,14 +387,16 @@ class _PostCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.visibility_outlined, size: 16.sp, color: cs.onSurfaceVariant),
-                    SizedBox(width: 4.w),
-                    Text(
-                      _fmt(post.viewCount),
-                      style: ModernGriotTypography.labelSmall(
-                        context: context,
-                        color: cs.onSurfaceVariant,
+                    if (post.storedViewCount != null) ...[
+                      SizedBox(width: 4.w),
+                      Text(
+                        _fmt(post.storedViewCount!),
+                        style: ModernGriotTypography.labelSmall(
+                          context: context,
+                          color: cs.onSurfaceVariant,
+                        ),
                       ),
-                    ),
+                    ],
                     SizedBox(width: 12.w),
                     InkWell(
                       onTap: onShare,
@@ -423,7 +426,7 @@ class _EngageBtn extends StatelessWidget {
   });
 
   final IconData icon;
-  final int count;
+  final int? count;
   final Color? tint;
   final VoidCallback? onTap;
 
@@ -438,14 +441,16 @@ class _EngageBtn extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 18.sp, color: color),
-          SizedBox(width: 4.w),
-          Text(
-            _fmt(count),
-            style: ModernGriotTypography.labelSmall(
-              context: context,
-              color: cs.onSurfaceVariant,
+          if (count != null) ...[
+            SizedBox(width: 4.w),
+            Text(
+              _fmt(count!),
+              style: ModernGriotTypography.labelSmall(
+                context: context,
+                color: cs.onSurfaceVariant,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

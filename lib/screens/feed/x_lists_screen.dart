@@ -77,7 +77,7 @@ class _XListsScreenState extends ConsumerState<XListsScreen> {
           ...state.lists.map(
             (item) {
               final name = (item['name'] ?? '').toString().trim();
-              final description = (item['description'] ?? '').toString();
+              final description = (item['description'] ?? '').toString().trim();
               final followerIds = item['follower_ids'];
               final storedFollowers =
                   followerIds is List ? followerIds.length : null;
@@ -101,11 +101,13 @@ class _XListsScreenState extends ConsumerState<XListsScreen> {
                           Text('$storedFollowers followers', style: TextStyle(color: XUi.secondaryText(isDark))),
                       ],
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      description.isEmpty ? 'No description yet.' : description,
-                      style: TextStyle(color: XUi.secondaryText(isDark)),
-                    ),
+                    if (description.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        description,
+                        style: TextStyle(color: XUi.secondaryText(isDark)),
+                      ),
+                    ],
                   ],
                 ),
               );
