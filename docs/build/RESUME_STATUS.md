@@ -54,6 +54,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-145 Pronunciation Karaoke | partial | Play slugs map to catalog codes. Seed pieces without recordings stay under review with Retry. No invented contour or practice-mode score numbers. Verified F0 compare and licensed recordings remain |
 | P-146 Emoji Translator | partial | No reviewed emoji pack exists, so live play stays empty with Retry. Fallback riddles, invented emoji combos, accuracy percents, and TTS stay out. Lexicon sentences, audio preview, sticker share, and under-18 gates remain |
 | P-147 Elders' Blessings | partial | No expert-reviewed blessing pack exists, so live play shows content under review with Retry. Fallback scenes, invented answers, respect points, and ranks stay out. Elder animation, reviewed audio, and learner-model writeback remain |
+| P-148 Folktale Reconstruction | partial | No expert-reviewed folktale pack exists, so live play shows content under review with Retry. Fallback cards, invented captions, and numeric scores stay out. Living Archive reorder, narration scoring, and learner-model writeback remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -82,6 +83,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-075 Pronunciation Karaoke: Partial (honest empty and score states; licensed recordings and verified F0 compare remain)
 - F-076 Emoji Translator: Partial (honest empty state; reviewed emoji pack, audio preview, and sticker share remain)
 - F-077 Elders' Blessings: Partial (honest empty state; reviewed blessing packs, audio, and elder animation remain)
+- F-078 Folktale Reconstruction: Partial (honest empty state; reviewed folktale packs, Living Archive reorder, and narration scoring remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens

@@ -57,11 +57,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Pronunciation Karaoke maps the Play language to its own song list. Seed phrases without a real recording stay under review. Practice results do not show made-up Tone, Rhythm, or Fluency numbers.
 - Emoji Translator no longer uses hardcoded English riddles or invented emoji sets. No reviewed emoji pack is available yet, so the game says that and offers Retry. It does not show an accuracy percent.
 - Elders' Blessings no longer uses hardcoded etiquette scenes, invented answers, or respect points. No expert-reviewed blessing pack is available yet, so the game says the content is under review and offers Retry.
+- Folktale Reconstruction no longer treats fallback phrase cards as a tale or invents Swahili scene captions. No expert-reviewed folktale pack is available yet, so the game says the content is under review and offers Retry. It does not show a made-up score.
 
 ## Progress
-- Cards: 759 Done, 83 Partial, 201 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 83 Partial out of 151.
-- Problems: 38 Fixed, 91 Partial, 4 Blocked, 87 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 84 Partial, 200 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 84 Partial out of 151.
+- Problems: 38 Fixed, 92 Partial, 4 Blocked, 86 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -117,6 +118,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/games/p8_929_echo_karaoke_test.dart test/games/p145_echo_karaoke_honesty_test.dart` passed (14 tests). Analyze of the Echo Karaoke Dart files: no issues.
 - `flutter test test/screens/games/emoji_translator_screen_test.dart` passed (4 tests). Analyze of the Emoji Translator Dart files: no issues.
 - `flutter test test/screens/games/elders_blessings_screen_test.dart` passed (4 tests). Analyze of the Elders' Blessings Dart files: no issues.
+- `flutter test test/screens/games/folktale_reconstruction_screen_test.dart` passed (4 tests). Analyze of the Folktale Reconstruction Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
