@@ -16957,6 +16957,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Item {current} of {total}'**
   String emojiTranslator076Progress(int current, int total);
+
+  /// Elders' Blessings game title
+  ///
+  /// In en, this message translates to:
+  /// **'Elders\' Blessings'**
+  String get eldersBlessings077Title;
+
+  /// Elders' Blessings title when reviewed blessing or etiquette scenarios are missing
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get eldersBlessings077UnderReview;
+
+  /// Elders' Blessings empty what-happened copy
+  ///
+  /// In en, this message translates to:
+  /// **'Elders\' Blessings has no expert-reviewed blessing or etiquette scenarios for this language.'**
+  String get eldersBlessings077EmptyWhat;
+
+  /// Elders' Blessings empty why copy
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed blessing or etiquette scenarios already in the repo. It does not load unreviewed bundled EldersBlessings scenarios, hardcoded fallback scenes, invented answers, invented cultural notes, respect points, or ranks.'**
+  String get eldersBlessings077EmptyWhy;
+
+  /// Elders' Blessings empty next-step copy
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after reviewed blessing or etiquette scenarios are available.'**
+  String get eldersBlessings077EmptyNext;
+
+  /// Retry loading Elders' Blessings scenarios
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get eldersBlessings077Retry;
+
+  /// Elders' Blessings unavailable what-happened copy
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed blessing or etiquette scenarios could not be loaded.'**
+  String get eldersBlessings077UnavailableWhat;
+
+  /// Elders' Blessings unavailable why copy
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed scenario pack did not open.'**
+  String get eldersBlessings077UnavailableWhy;
+
+  /// Elders' Blessings unavailable next-step copy
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed blessing or etiquette scenarios.'**
+  String get eldersBlessings077UnavailableNext;
+
+  /// Shown when Elders' Blessings has no real recording
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is missing. This build has no real recording for these blessing or etiquette lines. Synthetic voice is not used.'**
+  String get eldersBlessings077AudioMissing;
+
+  /// Play the real recording for the current Elders' Blessings scenario
+  ///
+  /// In en, this message translates to:
+  /// **'Play audio'**
+  String get eldersBlessings077PlayAudio;
+
+  /// Elders' Blessings correct-answer feedback without a score or rank
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the reviewed response.'**
+  String get eldersBlessings077Correct;
+
+  /// Elders' Blessings incorrect-answer feedback showing the reviewed response
+  ///
+  /// In en, this message translates to:
+  /// **'That choice does not match the reviewed response: {choice}'**
+  String eldersBlessings077WrongFeedback(String choice);
+
+  /// Advance to the next reviewed Elders' Blessings scenario
+  ///
+  /// In en, this message translates to:
+  /// **'Next scenario'**
+  String get eldersBlessings077Next;
+
+  /// Finish a reviewed Elders' Blessings round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get eldersBlessings077Finish;
+
+  /// Title for a cultural note stored on a reviewed Elders' Blessings scenario
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed note'**
+  String get eldersBlessings077ReviewedNote;
+
+  /// Elders' Blessings round position without respect points or a rank
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario {current} of {total}'**
+  String eldersBlessings077Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate
