@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/chat/live_classroom_screen_material3.dart';
 import 'package:lingafriq/services/community/micro_mentor_service.dart';
@@ -28,9 +29,9 @@ class _MicroMentorSessionDetailScreenState extends ConsumerState<MicroMentorSess
 
   final _goals = TextEditingController();
   final _notes = TextEditingController();
-  double _r1 = 3;
-  double _r2 = 3;
-  double _r3 = 3;
+  double? _r1;
+  double? _r2;
+  double? _r3;
 
   final _rec = AudioRecordingService();
   bool _isRecording = false;
@@ -129,6 +130,36 @@ class _MicroMentorSessionDetailScreenState extends ConsumerState<MicroMentorSess
     }
   }
 
+  double? _storedRubricRating(dynamic raw) {
+    if (raw is num) return raw.toDouble();
+    if (raw is String) return double.tryParse(raw.trim());
+    return null;
+  }
+
+  void _applyStoredRubric(Map<String, dynamic> session) {
+    final rubric = session['rubric'];
+    if (rubric is! Map) {
+      _r1 = null;
+      _r2 = null;
+      _r3 = null;
+      return;
+    }
+    final ratings = rubric['ratings'];
+    if (ratings is! Map) {
+      _r1 = null;
+      _r2 = null;
+      _r3 = null;
+      return;
+    }
+    _r1 = _storedRubricRating(ratings['comprehensibility']);
+    _r2 = _storedRubricRating(ratings['confidence']);
+    _r3 = _storedRubricRating(ratings['politenessRegister']);
+    final goals = rubric['goals']?.toString();
+    final notes = rubric['notes']?.toString();
+    if (goals != null && _goals.text.isEmpty) _goals.text = goals;
+    if (notes != null && _notes.text.isEmpty) _notes.text = notes;
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
@@ -137,15 +168,18 @@ class _MicroMentorSessionDetailScreenState extends ConsumerState<MicroMentorSess
     try {
       final s = await ref.read(microMentorServiceProvider).getSession(widget.sessionId);
       final consent = Map<String, dynamic>.from(s['consent'] ?? const {});
+      if (!mounted) return;
       setState(() {
         _session = s;
         _mentorRecording = consent['mentorRecording'] == true;
         _learnerRecording = consent['learnerRecording'] == true;
+        _applyStoredRubric(s);
         _loading = false;
       });
-    } catch (e) {
+    } catch (_) {
+      if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = 'failed';
         _loading = false;
       });
     }
@@ -262,14 +296,26 @@ class _MicroMentorSessionDetailScreenState extends ConsumerState<MicroMentorSess
 
   Future<void> _submitRubric() async {
     if (!_isMentor()) return;
+    final l10n = AppLocalizations.of(context);
+    if (_r1 == null || _r2 == null || _r3 == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n?.microMentor124ChooseRatings ??
+                'Choose each rating before saving.',
+          ),
+        ),
+      );
+      return;
+    }
     try {
       final rubric = {
         'goals': _goals.text.trim(),
         'notes': _notes.text.trim(),
         'ratings': {
-          'comprehensibility': _r1.round(),
-          'confidence': _r2.round(),
-          'politenessRegister': _r3.round(),
+          'comprehensibility': _r1!.round(),
+          'confidence': _r2!.round(),
+          'politenessRegister': _r3!.round(),
         },
       };
       final res = await ref.read(microMentorServiceProvider).submitRubric(
@@ -290,13 +336,42 @@ class _MicroMentorSessionDetailScreenState extends ConsumerState<MicroMentorSess
     }
   }
 
+  Widget _ratingPicker({
+    required String label,
+    required double? value,
+    required ValueChanged<double> onChosen,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '$label: ${value == null ? (l10n?.microMentor124RatingUnset ?? 'Not chosen') : value.round()}',
+          style: PanAfricanTypography.bodySmall(context),
+        ),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (var score = 1; score <= 5; score++)
+              ChoiceChip(
+                label: Text('$score'),
+                selected: value?.round() == score,
+                onSelected: (_) => onChosen(score.toDouble()),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
       appBar: AppBar(
-        title: const Text('Session'),
+        title: Text(l10n?.microMentor124SessionTitle ?? 'Session'),
         actions: [
           if (!_loading && _error == null && _session != null)
             IconButton(
@@ -309,7 +384,26 @@ class _MicroMentorSessionDetailScreenState extends ConsumerState<MicroMentorSess
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Center(child: Padding(padding: EdgeInsets.all(PanAfricanSpacing.lg), child: Text(_error!)))
+              ? Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(PanAfricanSpacing.lg),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l10n?.microMentor124SessionLoadFailed ??
+                              'This session could not be loaded.',
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: PanAfricanSpacing.md),
+                        FilledButton(
+                          onPressed: _load,
+                          child: Text(l10n?.microMentor124Retry ?? 'Retry'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
               : ListView(
                   padding: EdgeInsets.all(PanAfricanSpacing.lg),
                   children: [
@@ -394,12 +488,23 @@ class _MicroMentorSessionDetailScreenState extends ConsumerState<MicroMentorSess
                         decoration: const InputDecoration(labelText: 'Session notes', border: OutlineInputBorder()),
                       ),
                       SizedBox(height: PanAfricanSpacing.sm),
-                      Text('Comprehensibility: ${_r1.round()}', style: PanAfricanTypography.bodySmall(context)),
-                      Slider(value: _r1, min: 1, max: 5, divisions: 4, onChanged: (v) => setState(() => _r1 = v)),
-                      Text('Confidence: ${_r2.round()}', style: PanAfricanTypography.bodySmall(context)),
-                      Slider(value: _r2, min: 1, max: 5, divisions: 4, onChanged: (v) => setState(() => _r2 = v)),
-                      Text('Politeness/register: ${_r3.round()}', style: PanAfricanTypography.bodySmall(context)),
-                      Slider(value: _r3, min: 1, max: 5, divisions: 4, onChanged: (v) => setState(() => _r3 = v)),
+                      _ratingPicker(
+                        label: l10n?.microMentor124Comprehensibility ??
+                            'Comprehensibility',
+                        value: _r1,
+                        onChosen: (v) => setState(() => _r1 = v),
+                      ),
+                      _ratingPicker(
+                        label: l10n?.microMentor124Confidence ?? 'Confidence',
+                        value: _r2,
+                        onChosen: (v) => setState(() => _r2 = v),
+                      ),
+                      _ratingPicker(
+                        label: l10n?.microMentor124Politeness ??
+                            'Politeness/register',
+                        value: _r3,
+                        onChosen: (v) => setState(() => _r3 = v),
+                      ),
                       SizedBox(height: PanAfricanSpacing.sm),
                       FilledButton(
                         onPressed: _submitRubric,

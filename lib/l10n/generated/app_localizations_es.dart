@@ -11530,4 +11530,106 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get whot100AudioMissing =>
       'This word has no real recording. Synthetic voice is not used.';
+
+  @override
+  String get microMentor124Title => 'Micro-Mentors';
+
+  @override
+  String get microMentor124FindMentors => 'Find mentors';
+
+  @override
+  String get microMentor124MySessions => 'My sessions';
+
+  @override
+  String get microMentor124Intro =>
+      'Short, structured 1:1 practice with a community mentor. Sessions are scheduled and can include optional consented recordings.';
+
+  @override
+  String get microMentor124FilterLanguage => 'Filter language';
+
+  @override
+  String get microMentor124LanguageHint => 'Language';
+
+  @override
+  String get microMentor124Search => 'Search';
+
+  @override
+  String get microMentor124BecomeMentor => 'Become a mentor';
+
+  @override
+  String get microMentor124DisplayName => 'Display name';
+
+  @override
+  String get microMentor124Bio => 'Bio';
+
+  @override
+  String get microMentor124Languages => 'Languages (comma-separated)';
+
+  @override
+  String get microMentor124Save => 'Save';
+
+  @override
+  String get microMentor124ProfileSaved => 'Mentor profile saved';
+
+  @override
+  String get microMentor124Unavailable => 'Unavailable';
+
+  @override
+  String get microMentor124UnavailableWhy =>
+      'No stored learner language is available, so mentors are not searched.';
+
+  @override
+  String get microMentor124Retry => 'Retry';
+
+  @override
+  String get microMentor124LoadFailed => 'Mentors could not be loaded.';
+
+  @override
+  String get microMentor124SessionsLoadFailed =>
+      'Sessions could not be loaded.';
+
+  @override
+  String get microMentor124SessionLoadFailed =>
+      'This session could not be loaded.';
+
+  @override
+  String get microMentor124NoMentors => 'No mentors found';
+
+  @override
+  String get microMentor124NoSessions => 'No sessions yet';
+
+  @override
+  String get microMentor124Queued =>
+      'Request queued. This is not a confirmed booking.';
+
+  @override
+  String microMentor124Requested(String id) {
+    return 'Requested session: $id';
+  }
+
+  @override
+  String get microMentor124Verified => 'Verified';
+
+  @override
+  String microMentor124Rating(String rating) {
+    return 'Rating $rating';
+  }
+
+  @override
+  String get microMentor124SessionTitle => 'Session';
+
+  @override
+  String get microMentor124RatingUnset => 'Not chosen';
+
+  @override
+  String get microMentor124ChooseRatings => 'Choose each rating before saving.';
+
+  @override
+  String get microMentor124Comprehensibility => 'Comprehensibility';
+
+  @override
+  String get microMentor124Confidence => 'Confidence';
+
+  @override
+  String get microMentor124Politeness => 'Politeness/register';
 }

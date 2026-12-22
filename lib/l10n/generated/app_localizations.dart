@@ -19759,6 +19759,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This word has no real recording. Synthetic voice is not used.'**
   String get whot100AudioMissing;
+
+  /// Title of the micro-mentor hub
+  ///
+  /// In en, this message translates to:
+  /// **'Micro-Mentors'**
+  String get microMentor124Title;
+
+  /// Tab label for browsing stored micro-mentors
+  ///
+  /// In en, this message translates to:
+  /// **'Find mentors'**
+  String get microMentor124FindMentors;
+
+  /// Tab label for the learner's stored micro-mentor sessions
+  ///
+  /// In en, this message translates to:
+  /// **'My sessions'**
+  String get microMentor124MySessions;
+
+  /// Intro copy on the micro-mentor hub
+  ///
+  /// In en, this message translates to:
+  /// **'Short, structured 1:1 practice with a community mentor. Sessions are scheduled and can include optional consented recordings.'**
+  String get microMentor124Intro;
+
+  /// Label for the mentor language filter
+  ///
+  /// In en, this message translates to:
+  /// **'Filter language'**
+  String get microMentor124FilterLanguage;
+
+  /// Hint for the mentor language filter when a stored language is shown
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get microMentor124LanguageHint;
+
+  /// Search mentors for the selected stored language
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get microMentor124Search;
+
+  /// Action that opens the mentor profile sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Become a mentor'**
+  String get microMentor124BecomeMentor;
+
+  /// Mentor profile display name field
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get microMentor124DisplayName;
+
+  /// Mentor profile bio field
+  ///
+  /// In en, this message translates to:
+  /// **'Bio'**
+  String get microMentor124Bio;
+
+  /// Mentor profile languages field
+  ///
+  /// In en, this message translates to:
+  /// **'Languages (comma-separated)'**
+  String get microMentor124Languages;
+
+  /// Save the mentor profile
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get microMentor124Save;
+
+  /// Confirmation after a mentor profile save succeeds
+  ///
+  /// In en, this message translates to:
+  /// **'Mentor profile saved'**
+  String get microMentor124ProfileSaved;
+
+  /// Title when no stored learner language is available for mentor search
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get microMentor124Unavailable;
+
+  /// Why mentor search stays unavailable without a stored language
+  ///
+  /// In en, this message translates to:
+  /// **'No stored learner language is available, so mentors are not searched.'**
+  String get microMentor124UnavailableWhy;
+
+  /// Retry resolving language or reloading micro-mentor data
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get microMentor124Retry;
+
+  /// Error state when the micro-mentor list request fails
+  ///
+  /// In en, this message translates to:
+  /// **'Mentors could not be loaded.'**
+  String get microMentor124LoadFailed;
+
+  /// Error state when the micro-mentor sessions request fails
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions could not be loaded.'**
+  String get microMentor124SessionsLoadFailed;
+
+  /// Error state when a micro-mentor session fails to load
+  ///
+  /// In en, this message translates to:
+  /// **'This session could not be loaded.'**
+  String get microMentor124SessionLoadFailed;
+
+  /// Empty state when the mentor API returns no named mentors
+  ///
+  /// In en, this message translates to:
+  /// **'No mentors found'**
+  String get microMentor124NoMentors;
+
+  /// Empty state when the learner has no stored micro-mentor sessions
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions yet'**
+  String get microMentor124NoSessions;
+
+  /// Notice that an offline session request is queued and not confirmed
+  ///
+  /// In en, this message translates to:
+  /// **'Request queued. This is not a confirmed booking.'**
+  String get microMentor124Queued;
+
+  /// Confirmation after the API returns a stored session id
+  ///
+  /// In en, this message translates to:
+  /// **'Requested session: {id}'**
+  String microMentor124Requested(String id);
+
+  /// Badge shown only when the mentor API row stores a true verified flag
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get microMentor124Verified;
+
+  /// Stored mentor rating from the API row
+  ///
+  /// In en, this message translates to:
+  /// **'Rating {rating}'**
+  String microMentor124Rating(String rating);
+
+  /// Title of the micro-mentor session detail screen
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get microMentor124SessionTitle;
+
+  /// Rubric rating label before the mentor chooses a score
+  ///
+  /// In en, this message translates to:
+  /// **'Not chosen'**
+  String get microMentor124RatingUnset;
+
+  /// Notice when a mentor tries to save a rubric without choosing ratings
+  ///
+  /// In en, this message translates to:
+  /// **'Choose each rating before saving.'**
+  String get microMentor124ChooseRatings;
+
+  /// Rubric dimension for comprehensibility
+  ///
+  /// In en, this message translates to:
+  /// **'Comprehensibility'**
+  String get microMentor124Comprehensibility;
+
+  /// Rubric dimension for confidence
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence'**
+  String get microMentor124Confidence;
+
+  /// Rubric dimension for politeness and register
+  ///
+  /// In en, this message translates to:
+  /// **'Politeness/register'**
+  String get microMentor124Politeness;
 }
 
 class _AppLocalizationsDelegate

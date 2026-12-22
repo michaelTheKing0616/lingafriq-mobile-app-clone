@@ -15028,5 +15028,139 @@
   "whot100AudioMissing": "This word has no real recording. Synthetic voice is not used.",
   "@whot100AudioMissing": {
     "description": "Notice when a reviewed Whot word has no stored recording"
+  },
+  "microMentor124Title": "Micro-Mentors",
+  "@microMentor124Title": {
+    "description": "Title of the micro-mentor hub"
+  },
+  "microMentor124FindMentors": "Find mentors",
+  "@microMentor124FindMentors": {
+    "description": "Tab label for browsing stored micro-mentors"
+  },
+  "microMentor124MySessions": "My sessions",
+  "@microMentor124MySessions": {
+    "description": "Tab label for the learner's stored micro-mentor sessions"
+  },
+  "microMentor124Intro": "Short, structured 1:1 practice with a community mentor. Sessions are scheduled and can include optional consented recordings.",
+  "@microMentor124Intro": {
+    "description": "Intro copy on the micro-mentor hub"
+  },
+  "microMentor124FilterLanguage": "Filter language",
+  "@microMentor124FilterLanguage": {
+    "description": "Label for the mentor language filter"
+  },
+  "microMentor124LanguageHint": "Language",
+  "@microMentor124LanguageHint": {
+    "description": "Hint for the mentor language filter when a stored language is shown"
+  },
+  "microMentor124Search": "Search",
+  "@microMentor124Search": {
+    "description": "Search mentors for the selected stored language"
+  },
+  "microMentor124BecomeMentor": "Become a mentor",
+  "@microMentor124BecomeMentor": {
+    "description": "Action that opens the mentor profile sheet"
+  },
+  "microMentor124DisplayName": "Display name",
+  "@microMentor124DisplayName": {
+    "description": "Mentor profile display name field"
+  },
+  "microMentor124Bio": "Bio",
+  "@microMentor124Bio": {
+    "description": "Mentor profile bio field"
+  },
+  "microMentor124Languages": "Languages (comma-separated)",
+  "@microMentor124Languages": {
+    "description": "Mentor profile languages field"
+  },
+  "microMentor124Save": "Save",
+  "@microMentor124Save": {
+    "description": "Save the mentor profile"
+  },
+  "microMentor124ProfileSaved": "Mentor profile saved",
+  "@microMentor124ProfileSaved": {
+    "description": "Confirmation after a mentor profile save succeeds"
+  },
+  "microMentor124Unavailable": "Unavailable",
+  "@microMentor124Unavailable": {
+    "description": "Title when no stored learner language is available for mentor search"
+  },
+  "microMentor124UnavailableWhy": "No stored learner language is available, so mentors are not searched.",
+  "@microMentor124UnavailableWhy": {
+    "description": "Why mentor search stays unavailable without a stored language"
+  },
+  "microMentor124Retry": "Retry",
+  "@microMentor124Retry": {
+    "description": "Retry resolving language or reloading micro-mentor data"
+  },
+  "microMentor124LoadFailed": "Mentors could not be loaded.",
+  "@microMentor124LoadFailed": {
+    "description": "Error state when the micro-mentor list request fails"
+  },
+  "microMentor124SessionsLoadFailed": "Sessions could not be loaded.",
+  "@microMentor124SessionsLoadFailed": {
+    "description": "Error state when the micro-mentor sessions request fails"
+  },
+  "microMentor124SessionLoadFailed": "This session could not be loaded.",
+  "@microMentor124SessionLoadFailed": {
+    "description": "Error state when a micro-mentor session fails to load"
+  },
+  "microMentor124NoMentors": "No mentors found",
+  "@microMentor124NoMentors": {
+    "description": "Empty state when the mentor API returns no named mentors"
+  },
+  "microMentor124NoSessions": "No sessions yet",
+  "@microMentor124NoSessions": {
+    "description": "Empty state when the learner has no stored micro-mentor sessions"
+  },
+  "microMentor124Queued": "Request queued. This is not a confirmed booking.",
+  "@microMentor124Queued": {
+    "description": "Notice that an offline session request is queued and not confirmed"
+  },
+  "microMentor124Requested": "Requested session: {id}",
+  "@microMentor124Requested": {
+    "description": "Confirmation after the API returns a stored session id",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "microMentor124Verified": "Verified",
+  "@microMentor124Verified": {
+    "description": "Badge shown only when the mentor API row stores a true verified flag"
+  },
+  "microMentor124Rating": "Rating {rating}",
+  "@microMentor124Rating": {
+    "description": "Stored mentor rating from the API row",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "microMentor124SessionTitle": "Session",
+  "@microMentor124SessionTitle": {
+    "description": "Title of the micro-mentor session detail screen"
+  },
+  "microMentor124RatingUnset": "Not chosen",
+  "@microMentor124RatingUnset": {
+    "description": "Rubric rating label before the mentor chooses a score"
+  },
+  "microMentor124ChooseRatings": "Choose each rating before saving.",
+  "@microMentor124ChooseRatings": {
+    "description": "Notice when a mentor tries to save a rubric without choosing ratings"
+  },
+  "microMentor124Comprehensibility": "Comprehensibility",
+  "@microMentor124Comprehensibility": {
+    "description": "Rubric dimension for comprehensibility"
+  },
+  "microMentor124Confidence": "Confidence",
+  "@microMentor124Confidence": {
+    "description": "Rubric dimension for confidence"
+  },
+  "microMentor124Politeness": "Politeness/register",
+  "@microMentor124Politeness": {
+    "description": "Rubric dimension for politeness and register"
   }
 }
