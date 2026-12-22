@@ -64,11 +64,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - The Cultural Games collection now uses translated shelf copy and does not show made-up scores or claim that a game has a reviewed pack or recording. Individual cultural games are still being fixed one by one.
 - Accent Puzzle no longer uses WordMatch words, generated puzzles, fallback words, or invented regions. No expert-reviewed accent pack with recordings is available yet, so the game says the content is under review and offers Retry. It does not show an accuracy percent.
 - Call & Response no longer uses unreviewed bundled prompts, generated calls, or fallback responses. No expert-reviewed call-and-response pack with recordings is available yet, so the game says the content is under review and offers Retry. It does not show an accuracy percent. If the scorer is unavailable, it says so and does not invent a score.
+- Cultural Etiquette no longer uses unreviewed bundled scenarios, generated scenes, or fallback greetings. No expert-reviewed etiquette pack with recordings is available yet, so the game says the content is under review and offers Retry. It does not show an accuracy percent.
 
 ## Progress
-- Cards: 759 Done, 90 Partial, 194 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 90 Partial out of 151.
-- Problems: 38 Fixed, 98 Partial, 4 Blocked, 80 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 91 Partial, 193 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 91 Partial out of 151.
+- Problems: 38 Fixed, 99 Partial, 4 Blocked, 79 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -131,6 +132,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/games/cultural_games_collection_test.dart` passed (4 tests). Analyze of the Cultural Games collection Dart files: no issues.
 - `flutter test test/screens/games/accent_puzzle_game_test.dart` passed (3 tests). Analyze of the Accent Puzzle Dart files: no issues.
 - `flutter test test/screens/games/call_response_game_test.dart` passed (3 tests). Analyze of the Call and Response Dart files: no issues.
+- `flutter test test/screens/games/cultural_etiquette_game_test.dart` passed (3 tests). Analyze of the Cultural Etiquette Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.

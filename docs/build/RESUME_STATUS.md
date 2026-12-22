@@ -61,6 +61,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-152 Cultural Games collection | partial | The collection launcher uses ARB copy and does not show scores, accuracy, reviewed-pack claims, or recording claims. Empty collections show content under review with Retry. Individual cultural games remain on later cards |
 | P-153 Accent Puzzle | partial | No expert-reviewed accent pack with recordings exists, so live play shows content under review with Retry and names missing audio. WordMatch words, Polie puzzles, fallback words, invented regions, and accuracy percents stay out. Multi-accent listening and learner-model writeback remain |
 | P-154 Call & Response | partial | No expert-reviewed call-and-response pack with recordings exists, so live play shows content under review with Retry and names missing audio. Unreviewed CallAndResponse rows, Polie content, fallback calls, fallback responses, and accuracy percents stay out. Scorer-unavailable shows an honest unavailable state. Musical stems, live Scorer rhythm and tone scoring, and learner-model writeback remain |
+| P-155 Cultural Etiquette | partial | No expert-reviewed cultural etiquette pack with recordings exists, so live play shows content under review with Retry and names missing audio. Unreviewed CulturalEtiquette rows, Polie content, fallback scenarios, fallback options, and accuracy percents stay out. Reviewed packs, bundled recordings, and learner-model writeback remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -96,6 +97,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-082 Cultural Games collection: Partial (honest launcher; individual cultural games, audio, and learner-model writeback remain)
 - F-083 Accent Puzzle: Partial (honest empty state; reviewed accent packs with recordings and learner-model writeback remain)
 - F-084 Call & Response: Partial (honest empty state; reviewed call-and-response packs, singer stems, and live Scorer remain)
+- F-085 Cultural Etiquette: Partial (honest empty state; reviewed etiquette packs, recordings, and learner-model writeback remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
