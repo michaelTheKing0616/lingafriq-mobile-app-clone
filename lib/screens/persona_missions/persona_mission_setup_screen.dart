@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/services/content/persona_mission_service.dart';
 import 'package:lingafriq/screens/persona_missions/persona_mission_session_screen.dart';
+import 'package:lingafriq/utils/connectivity_helper.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/widgets/ai/ai_disclosure.dart';
 
 /// User selects setting intensity and optional custom plot (blueprint §42).
 class PersonaMissionSetupScreen extends ConsumerStatefulWidget {
@@ -19,6 +22,7 @@ class _PersonaMissionSetupScreenState
     extends ConsumerState<PersonaMissionSetupScreen> {
   late String _selectedSetting;
   final _plotController = TextEditingController();
+  bool _offline = false;
 
   @override
   void initState() {
@@ -26,6 +30,13 @@ class _PersonaMissionSetupScreenState
     _selectedSetting = widget.mission.userSettingOptions.isNotEmpty
         ? widget.mission.userSettingOptions.first
         : widget.mission.historicalSetting;
+    _refreshOffline();
+  }
+
+  Future<void> _refreshOffline() async {
+    final online = await ConnectivityHelper.hasConnection();
+    if (!mounted) return;
+    setState(() => _offline = !online);
   }
 
   @override
@@ -37,6 +48,7 @@ class _PersonaMissionSetupScreenState
   @override
   Widget build(BuildContext context) {
     final m = widget.mission;
+    final l10n = l10nOf(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(m.personaTitle),
@@ -46,6 +58,20 @@ class _PersonaMissionSetupScreenState
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          const AiDisclosureBar(),
+          const SizedBox(height: 8),
+          Text(l10n.persona_ai_disclosure),
+          const SizedBox(height: 8),
+          Text(
+            m.hasSources
+                ? m.sources.join('; ')
+                : l10n.personaChipNoSource,
+          ),
+          if (_offline) ...[
+            const SizedBox(height: 8),
+            Text(l10n.homeOfflineTitle),
+          ],
+          const SizedBox(height: 12),
           Text(
             m.historicalSetting,
             style: Theme.of(context).textTheme.titleMedium,

@@ -201,6 +201,20 @@ class HistoricalPersonaRegistry {
     }
   }
 
+  /// True when the cached record lists at least one titled source.
+  /// Missing sources stay missing; this helper does not invent citations.
+  static bool hasDocumentedSources(HistoricalPersona persona) {
+    return persona.primarySources.any((source) => source.title.trim().isNotEmpty);
+  }
+
+  /// Existing source titles only. Empty when metadata has no citations.
+  static List<String> documentedSourceTitles(HistoricalPersona persona) {
+    return persona.primarySources
+        .map((source) => source.title.trim())
+        .where((title) => title.isNotEmpty)
+        .toList(growable: false);
+  }
+
   static List<HistoricalPersona> findByRegion(String region) {
     final r = region.toLowerCase();
     return all.where((p) => p.region.toLowerCase().contains(r)).toList();

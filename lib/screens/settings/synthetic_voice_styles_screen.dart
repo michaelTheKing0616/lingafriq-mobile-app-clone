@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/services/learning/synthetic_voice_style_service.dart';
+import 'package:lingafriq/utils/connectivity_helper.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 
 class SyntheticVoiceStylesScreen extends StatefulWidget {
@@ -19,6 +21,32 @@ class _SyntheticVoiceStylesScreenState extends State<SyntheticVoiceStylesScreen>
   bool _enabled = false;
   String _styleId = 'natural';
   String? _disclaimer;
+  bool _offline = false;
+
+  static const _blockedVoiceTokens = [
+    'mms',
+    'mms-tts',
+    'mms_tts',
+    'xtts',
+    'xtts-v2',
+    'xtts_v2',
+    'coqui',
+  ];
+
+  bool _isLicensedOrDeviceVoice(Map<String, dynamic> style) {
+    final blob = [
+      style['id'],
+      style['label'],
+      style['provider'],
+      style['engine'],
+      style['model'],
+      style['license'],
+    ].map((v) => (v ?? '').toString().toLowerCase()).join(' ');
+    for (final token in _blockedVoiceTokens) {
+      if (blob.contains(token)) return false;
+    }
+    return true;
+  }
 
   @override
   void initState() {
@@ -32,12 +60,26 @@ class _SyntheticVoiceStylesScreenState extends State<SyntheticVoiceStylesScreen>
       _error = null;
     });
     try {
-      final styles = await _svc.listStyles();
+      final online = await ConnectivityHelper.hasConnection();
+      if (!online) {
+        if (!mounted) return;
+        setState(() {
+          _offline = true;
+          _error = l10nOf(context).homeOfflineTitle;
+          _loading = false;
+        });
+        return;
+      }
+      final styles = (await _svc.listStyles())
+          .where(_isLicensedOrDeviceVoice)
+          .toList(growable: false);
       final pref = await _svc.getPreference(language: widget.language);
       final preference = pref['preference'];
       final enabled = (preference is Map ? preference['enabled'] : null) == true;
       final styleId = (preference is Map ? preference['styleId'] : null)?.toString() ?? 'natural';
+      if (!mounted) return;
       setState(() {
+        _offline = false;
         _styles = styles;
         _enabled = enabled;
         _styleId = styleId;
@@ -45,8 +87,9 @@ class _SyntheticVoiceStylesScreenState extends State<SyntheticVoiceStylesScreen>
         _loading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = l10nOf(context).errorOccurred;
         _loading = false;
       });
     }
@@ -68,8 +111,9 @@ class _SyntheticVoiceStylesScreenState extends State<SyntheticVoiceStylesScreen>
         _loading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = l10nOf(context).errorOccurred;
         _loading = false;
       });
     }
@@ -78,6 +122,7 @@ class _SyntheticVoiceStylesScreenState extends State<SyntheticVoiceStylesScreen>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = l10nOf(context);
     return Scaffold(
       backgroundColor: isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
       appBar: AppBar(
@@ -85,12 +130,59 @@ class _SyntheticVoiceStylesScreenState extends State<SyntheticVoiceStylesScreen>
         backgroundColor: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 12),
+                  Text(l10n.loading),
+                ],
+              ),
+            )
           : _error != null
-              ? Center(child: Padding(padding: const EdgeInsets.all(16), child: Text(_error!)))
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_error!, textAlign: TextAlign.center),
+                        TextButton(
+                          onPressed: _load,
+                          child: Text(l10n.tryAgain),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : _styles.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              l10n.errorOccurred,
+                              textAlign: TextAlign.center,
+                            ),
+                            TextButton(
+                              onPressed: _load,
+                              child: Text(l10n.tryAgain),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
+                    if (_offline)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(l10n.homeOfflineTitle),
+                      ),
                     if (_disclaimer != null && _disclaimer!.isNotEmpty)
                       Container(
                         padding: const EdgeInsets.all(12),

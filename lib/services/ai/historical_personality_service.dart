@@ -58,6 +58,9 @@ class HistoricalPersonality {
   /// Cultural context
   final Map<String, dynamic> culturalContext;
 
+  /// Source titles returned by the backend. Empty means sources are missing.
+  final List<String> sources;
+
   HistoricalPersonality({
     required this.id,
     required this.name,
@@ -72,7 +75,11 @@ class HistoricalPersonality {
     required this.knowledgeTopics,
     this.imageUrl,
     required this.culturalContext,
+    this.sources = const [],
   });
+
+  bool get hasSources =>
+      sources.any((title) => title.trim().isNotEmpty);
 
   factory HistoricalPersonality.fromJson(Map<String, dynamic> json) {
     return HistoricalPersonality(
@@ -89,7 +96,23 @@ class HistoricalPersonality {
       knowledgeTopics: List<String>.from(json['knowledge_topics'] ?? []),
       imageUrl: json['image_url'],
       culturalContext: Map<String, dynamic>.from(json['cultural_context'] ?? {}),
+      sources: _sourceTitlesFromJson(json),
     );
+  }
+
+  static List<String> _sourceTitlesFromJson(Map<String, dynamic> json) {
+    final raw = json['sources'] ?? json['citations'] ?? json['primary_sources'];
+    if (raw is! List) return const [];
+    final titles = <String>[];
+    for (final item in raw) {
+      if (item is String && item.trim().isNotEmpty) {
+        titles.add(item.trim());
+      } else if (item is Map) {
+        final title = (item['title'] ?? item['name'] ?? '').toString().trim();
+        if (title.isNotEmpty) titles.add(title);
+      }
+    }
+    return titles;
   }
 
   Map<String, dynamic> toJson() => {
@@ -106,6 +129,7 @@ class HistoricalPersonality {
     'knowledge_topics': knowledgeTopics,
     'image_url': imageUrl,
     'cultural_context': culturalContext,
+    'sources': sources,
   };
 }
 
@@ -257,6 +281,16 @@ class HistoricalPersonalityService {
     throw Exception('Historical personality API returned an empty assistant response');
   }
 
+  static const cannedPersonaFallback = 'I hear you. Let us continue.';
+
+  PersonalityMessage _requireGroundedReply(PersonalityMessage message) {
+    final content = message.content.trim();
+    if (content.isEmpty || content == cannedPersonaFallback) {
+      throw Exception('Historical personality API returned an empty assistant response');
+    }
+    return message;
+  }
+
   /// Get all available personalities
   Future<List<HistoricalPersonality>> getPersonalities({
     String? country,
@@ -276,17 +310,15 @@ class HistoricalPersonalityService {
 
       if (response.statusCode == 200) {
         final personalities = _extractPersonalityList(response.data);
-        if (personalities.isNotEmpty) {
-          return personalities
-              .map((p) => HistoricalPersonality.fromJson(p))
-              .toList();
-        }
+        return personalities
+            .map((p) => HistoricalPersonality.fromJson(p))
+            .toList();
       }
 
-      return [];
+      throw Exception('Failed to load personalities');
     } catch (e) {
       debugPrint('Get personalities error: $e');
-      return [];
+      rethrow;
     }
   }
 
@@ -301,13 +333,15 @@ class HistoricalPersonalityService {
 
       if (response.statusCode == 200) {
         final data = response.data['data'] ?? response.data;
-        return HistoricalPersonality.fromJson(data);
+        return HistoricalPersonality.fromJson(
+          Map<String, dynamic>.from(data as Map),
+        );
       }
 
-      return null;
+      throw Exception('Failed to load personality');
     } catch (e) {
       debugPrint('Get personality error: $e');
-      return null;
+      rethrow;
     }
   }
 
@@ -374,7 +408,7 @@ class HistoricalPersonalityService {
       );
 
       if (response.statusCode == 200) {
-        return _parseAssistantMessage(response.data);
+        return _requireGroundedReply(_parseAssistantMessage(response.data));
       }
 
       throw Exception('Failed to send message');
