@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../l10n/l10n_of.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
 
@@ -16,6 +17,7 @@ class GameStartGuideScreen extends ConsumerWidget {
     required this.characterName,
     required this.characterTitle,
     required this.onStart,
+    this.onSkip,
     this.onReviewVocab,
   });
 
@@ -27,12 +29,23 @@ class GameStartGuideScreen extends ConsumerWidget {
   final String characterName;
   final String characterTitle;
   final VoidCallback onStart;
+  final VoidCallback? onSkip;
   final VoidCallback? onReviewVocab;
+
+  bool get hasGuideContent =>
+      steps.any((step) => step.trim().isNotEmpty) ||
+      gameDescription.trim().isNotEmpty;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!hasGuideContent) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => onStart());
+      return const SizedBox.shrink();
+    }
     final cs = Theme.of(context).colorScheme;
     final safePadding = MediaQuery.of(context).padding;
+    final l10n = l10nOf(context);
+    final VoidCallback skip = onSkip ?? onStart;
 
     return Scaffold(
       backgroundColor: cs.surface,
@@ -61,6 +74,12 @@ class GameStartGuideScreen extends ConsumerWidget {
                         label: 'Start Mission',
                         icon: Icons.rocket_launch_rounded,
                         onPressed: onStart,
+                      ),
+                      SizedBox(height: 8.h),
+                      GriotTertiaryButton(
+                        label: l10n.gamekitSkip,
+                        icon: Icons.skip_next_rounded,
+                        onPressed: skip,
                       ),
                       SizedBox(height: 8.h),
                       GriotTertiaryButton(

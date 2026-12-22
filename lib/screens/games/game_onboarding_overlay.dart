@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../l10n/l10n_of.dart';
 import '../../utils/pan_african_design_system.dart';
 
 class GameOnboardingOverlay extends StatelessWidget {
@@ -78,6 +79,13 @@ class GameOnboardingOverlay extends StatelessWidget {
                     ),
                   )),
               SizedBox(height: PanAfricanSpacing.lg),
+              TextButton(
+                onPressed: () {
+                  markSeen(gameType);
+                  onDismiss();
+                },
+                child: Text(l10nOf(context).gamekitSkip),
+              ),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(

@@ -391,6 +391,7 @@ class _UniversalGameScreenState extends BaseGameScreenState<UniversalGameScreen>
       return GameKitStartGuideView(
         input: widget.startGuide!,
         onStart: () => setState(() => _startGuideDone = true),
+        onSkip: () => setState(() => _startGuideDone = true),
       );
     }
 

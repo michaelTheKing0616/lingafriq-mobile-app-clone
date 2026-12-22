@@ -14096,6 +14096,24 @@ abstract class AppLocalizations {
   /// **'Round results are not saved on the phone.'**
   String get revRvPlayMasteryOfflineWhy;
 
+  /// Shown when a finished game has no measured skill results.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastery details are not available for this round.'**
+  String get gamesMasteryResultsUnavailableWhat;
+
+  /// Why the shared results screen cannot list skill deltas.
+  ///
+  /// In en, this message translates to:
+  /// **'This session finished without measured skill changes.'**
+  String get gamesMasteryResultsUnavailableWhy;
+
+  /// Next step when mastery results are unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to Play.'**
+  String get gamesMasteryResultsUnavailableNext;
+
   /// rev.rv_contrib.title
   ///
   /// In en, this message translates to:

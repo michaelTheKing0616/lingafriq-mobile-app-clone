@@ -10832,6 +10832,18 @@
   "@revRvPlayMasteryOfflineWhy": {
     "description": "rev.rv_play.mastery.offline.why"
   },
+  "gamesMasteryResultsUnavailableWhat": "Mastery details are not available for this round.",
+  "@gamesMasteryResultsUnavailableWhat": {
+    "description": "Shown when a finished game has no measured skill results."
+  },
+  "gamesMasteryResultsUnavailableWhy": "This session finished without measured skill changes.",
+  "@gamesMasteryResultsUnavailableWhy": {
+    "description": "Why the shared results screen cannot list skill deltas."
+  },
+  "gamesMasteryResultsUnavailableNext": "Go back to Play.",
+  "@gamesMasteryResultsUnavailableNext": {
+    "description": "Next step when mastery results are unavailable."
+  },
   "revRvContribTitle": "Contribute",
   "@revRvContribTitle": {
     "description": "rev.rv_contrib.title"
