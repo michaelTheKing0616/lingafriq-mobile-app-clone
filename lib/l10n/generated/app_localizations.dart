@@ -15199,6 +15199,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Word option: {word}'**
   String wordMatch057WordOption(String word);
+
+  /// Word Match Audio empty title when no learner words exist
+  ///
+  /// In en, this message translates to:
+  /// **'No due or reviewed words'**
+  String get wordMatch058EmptyTitle;
+
+  /// Word Match Audio empty what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'Word Match Audio has no due or reviewed words, and no loaded cards, for this language.'**
+  String get wordMatch058EmptyWhat;
+
+  /// Word Match Audio empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only words already saved for review or cards already loaded for the session. It does not invent a sample word list.'**
+  String get wordMatch058EmptyWhy;
+
+  /// Word Match Audio empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Review some words, then try again.'**
+  String get wordMatch058EmptyNext;
+
+  /// Word Match Audio unavailable what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'Due and reviewed words could not be loaded.'**
+  String get wordMatch058UnavailableWhat;
+
+  /// Word Match Audio unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The local vocabulary store did not open.'**
+  String get wordMatch058UnavailableWhy;
+
+  /// Word Match Audio unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Try again to reload your words.'**
+  String get wordMatch058UnavailableNext;
+
+  /// Word Match Audio unavailable when learner words have no audio files
+  ///
+  /// In en, this message translates to:
+  /// **'This round has no real audio for the target-language words.'**
+  String get wordMatch058AudioUnavailableWhat;
+
+  /// Word Match Audio missing-audio why
+  ///
+  /// In en, this message translates to:
+  /// **'Word Match Audio plays only existing recordings. It does not invent speech.'**
+  String get wordMatch058AudioUnavailableWhy;
+
+  /// Word Match Audio notice when a prompt has no audio file
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is unavailable for this word.'**
+  String get wordMatch058AudioMissing;
+
+  /// Word Match Audio button that checks the selected pair
+  ///
+  /// In en, this message translates to:
+  /// **'Check pairs'**
+  String get wordMatch058CheckPairs;
+
+  /// Word Match Audio badge after consecutive correct matches
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect streak'**
+  String get wordMatch058PerfectStreak;
 }
 
 class _AppLocalizationsDelegate
