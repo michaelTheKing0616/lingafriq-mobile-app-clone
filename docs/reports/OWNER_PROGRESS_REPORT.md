@@ -66,11 +66,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Call & Response no longer uses unreviewed bundled prompts, generated calls, or fallback responses. No expert-reviewed call-and-response pack with recordings is available yet, so the game says the content is under review and offers Retry. It does not show an accuracy percent. If the scorer is unavailable, it says so and does not invent a score.
 - Cultural Etiquette no longer uses unreviewed bundled scenarios, generated scenes, or fallback greetings. No expert-reviewed etiquette pack with recordings is available yet, so the game says the content is under review and offers Retry. It does not show an accuracy percent.
 - Drum Word opens Talking Drum. Yoruba maps to the yo tone inventory. Only verified tone-marked phrases are used. If fewer than three phrases are ready, the game says the content is under review and offers Retry. Invented drum words and accuracy percents are gone.
+- Flashcard Safari no longer uses unreviewed bundled words, generated cards, fallback translations, or TTS as a recording. No expert-reviewed pack with recordings is available yet, so the game says the content is under review and offers Retry. It does not show an accuracy percent.
 
 ## Progress
-- Cards: 759 Done, 92 Partial, 192 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 92 Partial out of 151.
-- Problems: 38 Fixed, 100 Partial, 4 Blocked, 78 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 93 Partial, 191 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 93 Partial out of 151.
+- Problems: 38 Fixed, 101 Partial, 4 Blocked, 77 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -135,6 +136,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/games/call_response_game_test.dart` passed (3 tests). Analyze of the Call and Response Dart files: no issues.
 - `flutter test test/screens/games/cultural_etiquette_game_test.dart` passed (3 tests). Analyze of the Cultural Etiquette Dart files: no issues.
 - `flutter test test/screens/games/drum_word_game_test.dart test/games/talking_drum_test.dart test/games/talking_drum_golden_test.dart` passed (12 tests). Analyze of the Drum Word and Talking Drum Dart files: no issues. Goldens were not regenerated.
+- `flutter test test/screens/games/flashcard_safari_game_test.dart` passed (3 tests). Analyze of the Flashcard Safari Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
