@@ -128,6 +128,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-207 Global Handle | partial | Stored global_id only. Missing handle is not painted as username. Failed loads show Retry. Save needs the stored returned handle. Onboarding picker, suggestions, and inline availability remain |
 | P-208 Progress Dashboard | partial | Stored words and hours only. Missing counts stay unlabeled. Stored 0 still shows. Failed loads show Retry. CEFR can-do, skill radar, evidence links, and Me/Languages/Global tabs remain |
 | P-211 Magic Items | partial | Stored catalog and stored balances only. Failed loads show Retry. Purchase needs a stored receipt. Regional outfits, try-on, and full server-validated economy remain |
+| P-210 Leaderboards | partial | Stored XP, rank, username, streak, and level only. Missing fields stay unlabeled. Stored 0 XP still shows. Failed or malformed loads show Retry. Leagues of 30, weekly promotion, opt-out, and verified-event points remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -222,6 +223,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-138 Global Handle: Partial (stored global_id only; onboarding picker, suggestions, and inline availability remain)
 - F-139 Progress Dashboard: Partial (stored words and hours; CEFR can-do, skill radar, evidence links, and remaining tabs remain)
 - F-142 Magic Items: Partial (stored catalog and balances; outfits, try-on, and server-validated economy remain)
+- F-141 Leaderboards: Partial (stored ranks and XP; leagues of 30, weekly promotion, opt-out, and verified-event points remain)
 - Village social places: client routes now open real screens
 - Android APK size: 40MB gate unchanged
 
