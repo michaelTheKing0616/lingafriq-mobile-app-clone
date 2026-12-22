@@ -11209,4 +11209,132 @@ class AppLocalizationsSn extends AppLocalizations {
   String snakesLadders097Rolled(int roll) {
     return 'Rolled $roll';
   }
+
+  @override
+  String get languageLudo098Title => 'Language Ludo';
+
+  @override
+  String get languageLudo098UnderReview => 'Content under review';
+
+  @override
+  String get languageLudo098EmptyWhat =>
+      'Language Ludo has no expert-reviewed pack with stored word text and a stored gloss or translation for this language.';
+
+  @override
+  String get languageLudo098EmptyWhy =>
+      'This game uses only expert-reviewed Language Ludo packs already in the repo. It does not load bundled game_content.json ludo or vocabulary words, LanguageWords, invented distractors, invented scores, or invented accuracy percents.';
+
+  @override
+  String get languageLudo098EmptyNext =>
+      'Retry after a reviewed Language Ludo pack is available.';
+
+  @override
+  String get languageLudo098Retry => 'Retry';
+
+  @override
+  String get languageLudo098UnavailableWhat =>
+      'Reviewed Language Ludo packs could not be loaded.';
+
+  @override
+  String get languageLudo098UnavailableWhy =>
+      'The reviewed Language Ludo pack did not open.';
+
+  @override
+  String get languageLudo098UnavailableNext =>
+      'Retry to reload reviewed Language Ludo packs.';
+
+  @override
+  String languageLudo098Score(int finished) {
+    return 'You $finished/4';
+  }
+
+  @override
+  String languageLudo098YouRolled(int roll) {
+    return 'You rolled $roll';
+  }
+
+  @override
+  String get languageLudo098NoLegalMoves => 'No legal moves. Turn passes.';
+
+  @override
+  String get languageLudo098IllegalToken => 'That token cannot move this roll.';
+
+  @override
+  String get languageLudo098WrongGloss => 'Wrong gloss. Token does not move.';
+
+  @override
+  String languageLudo098Captured(String color) {
+    return 'Captured a $color token.';
+  }
+
+  @override
+  String languageLudo098OpponentRolled(String color, int roll) {
+    return '$color rolled $roll';
+  }
+
+  @override
+  String languageLudo098TokenSentHome(String color) {
+    return 'Your token was sent home by $color.';
+  }
+
+  @override
+  String get languageLudo098MoveGate => 'Move gate';
+
+  @override
+  String languageLudo098MovePrompt(String text) {
+    return 'Pick the stored meaning of \"$text\" to move.';
+  }
+
+  @override
+  String get languageLudo098YourTurn => 'Your turn. Tap the die to roll.';
+
+  @override
+  String languageLudo098WaitingOn(String color) {
+    return 'Waiting on $color.';
+  }
+
+  @override
+  String get languageLudo098Roll => 'Roll';
+
+  @override
+  String languageLudo098Rolled(int roll) {
+    return 'You rolled $roll';
+  }
+
+  @override
+  String get languageLudo098Home => 'Home';
+
+  @override
+  String get languageLudo098Base => 'Base';
+
+  @override
+  String languageLudo098HomeColumn(int step) {
+    return 'Col $step';
+  }
+
+  @override
+  String languageLudo098TrackPosition(int position) {
+    return '#$position';
+  }
+
+  @override
+  String languageLudo098TokenLabel(int index) {
+    return 'T$index';
+  }
+
+  @override
+  String get languageLudo098ColorRed => 'red';
+
+  @override
+  String get languageLudo098ColorGreen => 'green';
+
+  @override
+  String get languageLudo098ColorYellow => 'yellow';
+
+  @override
+  String get languageLudo098ColorBlue => 'blue';
+
+  @override
+  String get languageLudo098AudioMissing =>
+      'This word has no real recording. Synthetic voice is not used.';
 }
