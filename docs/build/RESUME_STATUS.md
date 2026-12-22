@@ -114,6 +114,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-196 Social Audio Rooms | partial | Radio discovery shows stored names and counts only. Missing counts stay unlabeled. Failed loads show Retry. Room detail fallbacks, scheduling, following, and minor moderation remain |
 | P-195 Teacher Classroom Dashboard | partial | Stored roster names and metrics only. Nameless members stay hidden. Failed loads show Retry. Heatmap, assignment tools, and live game launch remain |
 | P-194 Live Classroom | partial | Room hides fake speakers, listeners, vocab, and Yoruba title. Missing count stays unavailable. Catalog still invents Classroom, 0 members, and Community classroom. LiveKit token unverified |
+| P-198 Starred Messages and Media Gallery | partial | Stored starred and chat media only. Sample phrases and placeholder gallery rows stay out. Failed loads show Retry. My Words feed, older media pages, search, and under-18 gate remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -194,6 +195,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (fake room roster hidden; catalog defaults, live participant fetch, and LiveKit token remain)
+- F-129 Starred Messages and Media Gallery: Partial (stored chat rows only; My Words feed, older media, search, and under-18 gate remain)
 - Village social places: client routes now open real screens
 - Android APK size: 40MB gate unchanged
 
