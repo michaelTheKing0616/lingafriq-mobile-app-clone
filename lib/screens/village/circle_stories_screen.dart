@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
@@ -15,6 +16,7 @@ const String kStoriesEmpty =
     'No stories yet. Be the first to share a language moment with your circle.';
 const String kStoriesOffline =
     'You are offline. Pull to refresh when you reconnect.';
+const String kStoriesPostFailed = 'We could not share that story.';
 const String kStoriesMemberOnly =
     'Only members of this circle can view these stories.';
 const String kStoriesExpired = 'That story has expired.';
@@ -31,6 +33,14 @@ const List<String> kStoryLanguageTags = [
   'am',
   'ti',
 ];
+
+/// Stored story language tag, or null when missing, blank, or not a story tag.
+String? storedStoryLanguageTag(String? raw) {
+  final tag = raw?.trim().toLowerCase() ?? '';
+  if (tag.isEmpty) return null;
+  if (kStoryLanguageTags.contains(tag)) return tag;
+  return null;
+}
 
 /// Circle-scoped disappearing stories — reference: WhatsApp Status + Instagram Close Friends.
 class CircleStoriesScreen extends HookConsumerWidget {
@@ -55,6 +65,8 @@ class CircleStoriesScreen extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(userProvider);
+    final storedLanguage = storedStoryLanguageTag(me?.learningLanguage);
     final stories = useState<List<Map<String, dynamic>>>([]);
     final loading = useState(true);
     final error = useState<String?>(null);
@@ -155,7 +167,7 @@ class CircleStoriesScreen extends HookConsumerWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openComposer(context, load),
+        onPressed: () => _openComposer(context, load, storedLanguage),
         icon: const Icon(Icons.add_a_photo_outlined),
         label: const Text('Add story'),
       ),
@@ -169,78 +181,44 @@ class CircleStoriesScreen extends HookConsumerWidget {
     );
   }
 
-  Future<void> _openComposer(BuildContext context, Future<void> Function() reload) async {
-    String languageTag = kStoryLanguageTags.first;
-    final captionCtrl = TextEditingController();
-    final picked = await showModalBottomSheet<bool>(
+  Future<void> _openComposer(
+    BuildContext context,
+    Future<void> Function() reload,
+    String? storedLanguage,
+  ) async {
+    final draft = await showModalBottomSheet<_StoryDraft>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (ctx) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: PanAfricanSpacing.lg,
-            right: PanAfricanSpacing.lg,
-            top: PanAfricanSpacing.md,
-            bottom: MediaQuery.viewInsetsOf(ctx).bottom + PanAfricanSpacing.lg,
-          ),
-          child: StatefulBuilder(
-            builder: (context, setLocal) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('Share a story', style: PanAfricanTypography.titleMedium(context)),
-                  SizedBox(height: PanAfricanSpacing.md),
-                  DropdownButtonFormField<String>(
-                    value: languageTag,
-                    decoration: const InputDecoration(labelText: 'Language tag'),
-                    items: kStoryLanguageTags
-                        .map((t) => DropdownMenuItem(value: t, child: Text(t.toUpperCase())))
-                        .toList(),
-                    onChanged: (v) {
-                      if (v != null) setLocal(() => languageTag = v);
-                    },
-                  ),
-                  SizedBox(height: PanAfricanSpacing.sm),
-                  TextField(
-                    controller: captionCtrl,
-                    maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Caption (optional)',
-                      hintText: 'What phrase are you practising?',
-                    ),
-                  ),
-                  SizedBox(height: PanAfricanSpacing.md),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(ctx, true),
-                    child: const Text('Post demo photo'),
-                  ),
-                ],
-              );
-            },
-          ),
-        );
+        return _StoryComposerSheet(storedLanguage: storedLanguage);
       },
     );
-    if (picked != true || !context.mounted) return;
+    if (draft == null || !context.mounted) return;
+    await _postStory(context, reload, draft);
+  }
 
+  Future<void> _postStory(
+    BuildContext context,
+    Future<void> Function() reload,
+    _StoryDraft draft,
+  ) async {
     const demoBytes = [0xff, 0xd8, 0xff, 0xd9];
     try {
       final payload = {
         'circleId': circleId,
-        'languageTag': languageTag,
-        'caption': captionCtrl.text.trim(),
+        'languageTag': draft.languageTag,
+        'caption': draft.caption,
         'mediaKind': 'image',
         'mediaBase64': base64Encode(demoBytes),
       };
       if (storyPoster != null) {
         await storyPoster!(
           circleId: circleId,
-          languageTag: languageTag,
+          languageTag: draft.languageTag,
           mediaKind: 'image',
           mediaBytes: demoBytes,
-          caption: captionCtrl.text.trim(),
+          caption: draft.caption,
         );
       } else {
         await ApiService.post('/api/v2/circle-stories', data: payload);
@@ -254,7 +232,13 @@ class CircleStoriesScreen extends HookConsumerWidget {
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: const Text(kStoriesOffline)),
+          SnackBar(
+            content: const Text(kStoriesPostFailed),
+            action: SnackBarAction(
+              label: 'Retry',
+              onPressed: () => _postStory(context, reload, draft),
+            ),
+          ),
         );
       }
     }
@@ -357,6 +341,102 @@ class CircleStoriesScreen extends HookConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _StoryDraft {
+  const _StoryDraft({
+    required this.languageTag,
+    required this.caption,
+  });
+
+  final String languageTag;
+  final String caption;
+}
+
+class _StoryComposerSheet extends StatefulWidget {
+  const _StoryComposerSheet({
+    required this.storedLanguage,
+  });
+
+  final String? storedLanguage;
+
+  @override
+  State<_StoryComposerSheet> createState() => _StoryComposerSheetState();
+}
+
+class _StoryComposerSheetState extends State<_StoryComposerSheet> {
+  late final TextEditingController _captionCtrl;
+  String? _languageTag;
+
+  @override
+  void initState() {
+    super.initState();
+    _captionCtrl = TextEditingController();
+    _languageTag = storedStoryLanguageTag(widget.storedLanguage);
+  }
+
+  @override
+  void dispose() {
+    _captionCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final selectedLanguage = storedStoryLanguageTag(_languageTag);
+    if (selectedLanguage == null) return;
+    Navigator.of(context).pop(
+      _StoryDraft(
+        languageTag: selectedLanguage,
+        caption: _captionCtrl.text.trim(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        left: PanAfricanSpacing.lg,
+        right: PanAfricanSpacing.lg,
+        top: PanAfricanSpacing.md,
+        bottom: MediaQuery.viewInsetsOf(context).bottom + PanAfricanSpacing.lg,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Share a story', style: PanAfricanTypography.titleMedium(context)),
+          SizedBox(height: PanAfricanSpacing.md),
+          DropdownButtonFormField<String>(
+            key: ValueKey<String?>(_languageTag),
+            initialValue: _languageTag,
+            decoration: const InputDecoration(labelText: 'Language tag'),
+            hint: const Text('Choose a language'),
+            items: kStoryLanguageTags
+                .map((t) => DropdownMenuItem(value: t, child: Text(t.toUpperCase())))
+                .toList(),
+            onChanged: (v) {
+              if (v != null) setState(() => _languageTag = v);
+            },
+          ),
+          SizedBox(height: PanAfricanSpacing.sm),
+          TextField(
+            controller: _captionCtrl,
+            maxLines: 2,
+            decoration: const InputDecoration(
+              labelText: 'Caption (optional)',
+              hintText: 'What phrase are you practising?',
+            ),
+          ),
+          SizedBox(height: PanAfricanSpacing.md),
+          FilledButton(
+            onPressed: _submit,
+            child: const Text('Post demo photo'),
+          ),
+        ],
+      ),
     );
   }
 }
