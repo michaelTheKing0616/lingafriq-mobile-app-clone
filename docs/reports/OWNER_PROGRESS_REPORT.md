@@ -97,11 +97,13 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Snakes and Ladders no longer loads bundled proverbs or word lists, and language checks no longer invent distractors or count a missing check as correct. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 - The Village tab opens the stored learner language when the route has none. With no stored or route language, it says the village is unavailable and offers Retry. It does not default to Yoruba, and it does not show invented online counts or avatars.
 - Tribe hub, discovery, my tribe, and tribe selection no longer show invented seekers, member counts, feed lines, or leaderboard names such as Amina K. My Tribe loads the signed-in learner's tribe from the tribes API. If there is no tribe, the screen says it is unavailable and offers Retry.
+- Language Ludo no longer loads bundled ludo or vocabulary words, and move checks no longer invent distractors or count a missing check as correct. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
+- Drum Rhythm no longer uses generated Polie rounds, the DUM da-da DUM fallback, or an accuracy percent. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 
 ## Progress
-- Cards: 759 Done, 114 Partial, 170 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 114 Partial out of 151.
-- Problems: 44 Fixed, 125 Partial, 4 Blocked, 47 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 116 Partial, 168 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 116 Partial out of 151.
+- Problems: 44 Fixed, 127 Partial, 4 Blocked, 45 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -197,6 +199,8 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/games/snakes_ladders_honesty_test.dart` passed (6 tests). Analyze of the Snakes and Ladders Dart files: no issues.
 - `flutter test test/screens/village/language_villages_honesty_test.dart` passed (8 tests). Analyze of the Language Villages Dart files: no issues.
 - `flutter test test/screens/village/tribe_circles_honesty_test.dart` passed (9 tests). Analyze of the tribe circles Dart files: no issues.
+- `flutter test test/screens/games/language_ludo_honesty_test.dart` passed (7 tests). Analyze of the Language Ludo Dart files: no issues.
+- `flutter test test/screens/games/drum_rhythm_honesty_test.dart` passed (8 tests). Analyze of the Drum Rhythm Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
