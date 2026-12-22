@@ -24,6 +24,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Android no longer offers Sign in with Apple, and the screen says why. A short network blip no longer signs the learner out.
 - Splash can retry a failed start. Play and Polie show a short first-use tip.
 - Village Create again opens Verify and Contribute.
+- Home Continue learning opens a real published course, or says there is nothing to continue. Goals, challenges, and quests no longer award XP on the phone.
 - Batch translate calls the translation service and fails when no translation comes back.
 
 ## Still open
@@ -49,6 +50,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Onboarding and auth focused tests passed (73 tests). Analyze of the touched Dart files: no warnings or errors.
 - Full `flutter test` on commit bca03129 finished with exit 1: 3138 passed, 2 failed, 1 skipped. Both failures were in test/screens/contribute/verify_contribute_test.dart.
 - After Village Create showed Verify and Contribute again, `flutter test test/screens/contribute/verify_contribute_test.dart test/navigation/hub_village_test.dart` passed (21 tests). The full suite was not re-run.
+- `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - Analyze of the High-fix Dart files: no warnings after the unused import and context-gap fixes.
 - Device, nginx, LiveKit token, hosted model URL, and measured APK size are unverified here.
 
@@ -58,6 +60,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Replies: socket.service.ts must room-check replyToId before loading the quoted message, and group media that includes minors must be screened.
 - Village voice messages: GET /api/villages/{lang}/voice-messages must require authentication.
 - Sign-in lockout: login must return the same 401 body for an unknown email and a wrong password, count failed attempts per account, delay repeats, and return 429 with Retry-After after the threshold without revealing whether the account exists.
+- Daily goals need a goals endpoint. Challenge claims must be verified and rewarded on the server. Quest rewards must come from journey completeNode. Snap streak counts must be computed in socket.service.ts. Reminder pushes must be deduped.
 - Live Translate: nginx must allow the Socket.IO WebSocket upgrade, or polling, on admin.lingafriq.com/socket.io.
 - Live Classroom: the LiveKit token endpoint must return a room token for an allowed learner.
 - Point and Say: host point_say_mobilenetv4.tflite at the model URL the app downloads after install.

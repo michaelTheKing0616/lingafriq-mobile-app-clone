@@ -91,12 +91,12 @@ EXT-27	Blocked-External	'Obtain: Accessibility audit with disabled users (WCAG 2
 EXT-28	Blocked-External	'Obtain: Paid contributors for the open tone corpus (moonshot)'	EXT/EXT-28.yaml
 EXT-29	Blocked-External	'Obtain: Museum / university partners for living history and AR scenes (moonshot)'	EXT/EXT-29.yaml
 EXT-30	Blocked-External	'Obtain: Verified native tutors for the teacher marketplace (moonshot)'	EXT/EXT-30.yaml
-F-001	Draft	Elevate Home / Today session	P7/F-001.yaml
-F-002	Draft	Elevate Daily Goals	P7/F-002.yaml
-F-003	Draft	Elevate Daily Challenges (revived)	P7/F-003.yaml
-F-004	Draft	Elevate Quests	P7/F-004.yaml
+F-001	Partial	Elevate Home / Today session	P7/F-001.yaml
+F-002	Partial	Elevate Daily Goals	P7/F-002.yaml
+F-003	Partial	Elevate Daily Challenges (revived)	P7/F-003.yaml
+F-004	Partial	Elevate Quests	P7/F-004.yaml
 F-005	Draft	Elevate Seasonal Events / Village Festival	P7/F-005.yaml
-F-006	Draft	Elevate Streaks & reminders	P7/F-006.yaml
+F-006	Partial	Elevate Streaks & reminders	P7/F-006.yaml
 F-007	Draft	Elevate Lessons map / Courses	P7/F-007.yaml
 F-008	Draft	Elevate Authentic Path (A1–C1)	P7/F-008.yaml
 F-009	Draft	Elevate Lesson Flow	P7/F-009.yaml
