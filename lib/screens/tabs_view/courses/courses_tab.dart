@@ -85,6 +85,26 @@ class CoursesTab extends HookConsumerWidget {
                     );
                   },
                   error: (e, s) {
+                    final String message = e.toString().toLowerCase();
+                    final bool offline = message.contains('socket') ||
+                        message.contains('network') ||
+                        message.contains('failed host lookup') ||
+                        message.contains('offline');
+                    if (offline) {
+                      return Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          InfoWidget(
+                            text: l10nOf(context).shellOfflineWhat,
+                            subText: l10nOf(context).shellOfflineNext,
+                          ),
+                          TextButton(
+                            onPressed: () => ref.invalidate(languagesProvider),
+                            child: Text(l10nOf(context).commonActionTryAgain),
+                          ),
+                        ],
+                      );
+                    }
                     return StreamErrorWidget(
                       error: e,
                       onTryAgain: () {

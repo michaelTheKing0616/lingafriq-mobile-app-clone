@@ -68,9 +68,7 @@ List<LessonMcqItem> buildLessonMcqs(
     if (word.isEmpty || meaning.isEmpty) continue;
     final pool = meanings.where((m) => m != meaning).toList()..shuffle(rng);
     final distractors = pool.take(3).toList();
-    while (distractors.length < 3) {
-      distractors.add('—');
-    }
+    if (distractors.isEmpty) continue;
     final options = [meaning, ...distractors]..shuffle(rng);
     items.add(
       LessonMcqItem(
@@ -85,9 +83,7 @@ List<LessonMcqItem> buildLessonMcqs(
     for (final v in lesson.vocabObjects.take(max)) {
       final pool = meanings.where((m) => m != v.meaning).toList()..shuffle(rng);
       final distractors = pool.take(3).toList();
-      while (distractors.length < 3) {
-        distractors.add('—');
-      }
+      if (distractors.isEmpty) continue;
       final options = [v.meaning, ...distractors]..shuffle(rng);
       items.add(
         LessonMcqItem(
@@ -157,7 +153,7 @@ class _LessonGuidedPracticeStageState extends State<LessonGuidedPracticeStage> {
     if (_items.isEmpty) {
       return Center(
         child: Text(
-          'Practice items will appear as you progress.',
+          'This lesson has no practice items stored.',
           style: TextStyle(fontSize: 15.sp),
         ),
       );
@@ -242,7 +238,7 @@ class _LessonRetentionStageState extends State<LessonRetentionStage> {
     if (_cards.isEmpty) {
       return Center(
         child: Text(
-          'Review your vocabulary in the next session.',
+          'This lesson has no flashcards stored.',
           style: TextStyle(fontSize: 15.sp),
         ),
       );

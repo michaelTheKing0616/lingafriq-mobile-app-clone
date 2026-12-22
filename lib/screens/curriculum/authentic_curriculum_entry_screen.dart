@@ -46,7 +46,7 @@ class AuthenticCurriculumEntryScreen extends StatelessWidget {
                     ),
                     Expanded(
                       child: Text(
-                        'Authentic Path',
+                        'Bundled path',
                         style: PanAfricanTypography.headlineSmall(context).copyWith(
                           color: Theme.of(context).colorScheme.onPrimary,
                         ),
@@ -79,15 +79,15 @@ class AuthenticCurriculumEntryScreen extends StatelessWidget {
                       ),
                       SizedBox(height: PanAfricanSpacing.lg),
                       Text(
-                        'LingAfriq Authentic Path',
+                        'Bundled lesson track',
                         style: PanAfricanTypography.headlineMedium(context),
                         textAlign: TextAlign.center,
                       ),
                       SizedBox(height: PanAfricanSpacing.sm),
                       Text(
                         langLabel != null
-                            ? 'Bundled lessons for $langLabel — levels A1 through C2, with Polie, culture, and offline content.'
-                            : 'Bundled lessons for 14 African languages — levels A1 through C2. This is separate from your original Lessons map on the home language screen.',
+                            ? 'Bundled lessons for $langLabel are not native-speaker verified yet. Opening the track shows what is actually available.'
+                            : 'This bundled track is separate from the Lessons map. Content stays hidden until native-speaker review is recorded.',
                         style: PanAfricanTypography.bodyMedium(context),
                         textAlign: TextAlign.center,
                       ),
@@ -104,8 +104,8 @@ class AuthenticCurriculumEntryScreen extends StatelessWidget {
                             Divider(height: PanAfricanSpacing.lg),
                             const _FeatureRow(
                               icon: Icons.auto_awesome_rounded,
-                              title: 'Authentic Path (this)',
-                              subtitle: 'Ten-stage flow, unit quizzes, persona missions, magazine tie-ins — all from bundled curriculum.',
+                              title: 'Bundled track (this)',
+                              subtitle: 'Unverified bundled lessons stay in a coming-soon state. This screen does not claim authentic media.',
                             ),
                           ],
                         ),
@@ -126,7 +126,7 @@ class AuthenticCurriculumEntryScreen extends StatelessWidget {
                         },
                         icon: const Icon(Icons.play_arrow_rounded),
                         label: Text(
-                          langLabel != null ? 'Start $langLabel path' : 'Open curriculum',
+                          langLabel != null ? 'Open $langLabel track' : 'Open bundled track',
                         ),
                         style: FilledButton.styleFrom(
                           backgroundColor: PanAfricanColors.primary,

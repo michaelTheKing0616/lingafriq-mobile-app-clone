@@ -14,6 +14,23 @@ class CurriculumViewerScreen extends StatelessWidget {
     final weeks = (curriculum['weeks'] as List?) ?? [];
     final isDark = context.isDarkMode;
 
+    if (weeks.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text('${curriculum['language']} - ${curriculum['level']}'),
+        ),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'This outline has no stored weeks.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: Text('${curriculum['language']} - ${curriculum['level']}'),

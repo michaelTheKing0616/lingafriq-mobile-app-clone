@@ -286,6 +286,25 @@ class _LearningPathScreenState extends ConsumerState<LearningPathScreen> {
           body: SafeArea(
             child: Column(
               children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      () {
+                        final Lesson? current = active == null
+                            ? null
+                            : lessons[active];
+                        final String currentName =
+                            current?.name.trim().isNotEmpty == true
+                                ? current!.name
+                                : 'none';
+                        return 'My plan · $completedCount of ${lessons.length} lessons done · Current: $currentName';
+                      }(),
+                      style: ModernGriotTypography.bodySmall(context: context),
+                    ),
+                  ),
+                ),
                 PathStickyHeader(
                   languageName: widget.language.name,
                   streakCount: gamification.dailyStreak,
@@ -813,8 +832,8 @@ class _LearningPathScreenState extends ConsumerState<LearningPathScreen> {
             ),
             SizedBox(height: 8.h),
             Text(
-              "You've mastered every lesson in ${widget.language.name}. "
-              "Polie couldn't be prouder.",
+              'You finished every lesson on this ${widget.language.name} path. '
+              'That is completion on this device, not a verified can-do.',
               textAlign: TextAlign.center,
               style: ModernGriotTypography.bodySmall(context: sheetContext),
             ),

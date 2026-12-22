@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:lingafriq/content/lingafriq_ux_voice.dart';
 import 'package:lingafriq/models/curriculum_model.dart';
 import 'package:lingafriq/providers/ai_chat_provider_groq.dart';
 import 'package:lingafriq/providers/curriculum_provider.dart';
@@ -11,6 +10,7 @@ import 'package:lingafriq/screens/games/tone_trainer_game.dart';
 import 'package:lingafriq/screens/magazine/culture_magazine_screen_enhanced.dart';
 import 'package:lingafriq/screens/lesson/lesson_flow_stages.dart';
 import 'package:lingafriq/screens/lesson/widgets/lesson_complete_widget.dart';
+import 'package:lingafriq/screens/learning/lesson_recap_screen.dart';
 import 'package:lingafriq/services/audio/tts_prefetch_service.dart';
 import 'package:lingafriq/services/content/bundled_lesson_content_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
@@ -49,7 +49,7 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pageController = usePageController();
     final stageIndex = useState(0);
-    final practiceScore = useState(0.85);
+    final practiceScore = useState<double?>(null);
     final bundled = BundledLessonContentService.fromCurriculumLesson(lesson);
     final vocab = lesson.vocabObjects;
     final dialogue = lesson.dialogue;
@@ -85,7 +85,23 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
         ref
             .read(curriculumProvider.notifier)
             .markLessonComplete(language, level, lesson.id);
-        Navigator.pop(context, true);
+        LessonRecapSession.record(
+          LessonRecapData(
+            title: lesson.title,
+            words: vocab
+                .map((CurriculumVocab v) => v.word.trim())
+                .where((String w) => w.isNotEmpty)
+                .toList(),
+          ),
+        );
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                const LessonRecapScreen(useLastFinishedLesson: true),
+          ),
+        ).then((_) {
+          if (context.mounted) Navigator.pop(context, true);
+        });
         return;
       }
       stageIndex.value++;
@@ -128,13 +144,10 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
       ),
       body: isVictory
           ? LessonCompleteWidget(
-              totalXP: 100,
-              accuracy: practiceScore.value,
-              timeTaken:
-                  ((lesson.durationMin ?? 0) > 0
-                      ? (lesson.durationMin ?? 12)
-                      : 12) *
-                  60,
+              totalXP: 0,
+              accuracy: practiceScore.value ?? 0,
+              totalQuestions: practiceScore.value == null ? 0 : 1,
+              timeTaken: (lesson.durationMin ?? 0) * 60,
               onContinue: next,
             )
           : PageView(
@@ -144,14 +157,16 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
                 _stageCard(
                   isDark,
                   _stages[0],
-                  LingAfriqUxVoice.lessonCompleteMessage(0.85),
-                  'You are learning with real ${lesson.title} content — take your time.',
+                  lesson.objective ?? lesson.title,
+                  'Work through the items stored on this lesson. Missing stages stay empty.',
                 ),
                 _stageCard(
                   isDark,
                   _stages[1],
                   dialogue?.notes ?? dialogue?.culturalContext ?? lesson.title,
-                  _dialogueText(dialogue),
+                  _dialogueText(dialogue).isEmpty
+                      ? 'This lesson has no dialogue stored.'
+                      : _dialogueText(dialogue),
                 ),
                 _vocabStage(vocab),
                 _pronunciationStage(context, vocab),
@@ -160,10 +175,7 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
                   _stages[4],
                   lesson.objective ?? 'Grammar in context',
                   grammar.isEmpty
-                      ? (bundled?['grammar_explanations'] as List?)?.join(
-                              '\n',
-                            ) ??
-                            'Patterns from the dialogue.'
+                      ? 'This lesson has no grammar notes stored.'
                       : grammar.join('\n'),
                 ),
                 LessonGuidedPracticeStage(
@@ -236,6 +248,9 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
   }
 
   Widget _vocabStage(List<CurriculumVocab> vocab) {
+    if (vocab.isEmpty) {
+      return const Center(child: Text('This lesson has no vocabulary stored.'));
+    }
     return ListView.builder(
       padding: EdgeInsets.all(16.w),
       itemCount: vocab.length,
@@ -264,7 +279,12 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
     BuildContext context,
     List<CurriculumVocab> vocab,
   ) {
-    final word = vocab.isNotEmpty ? vocab.first.word : lesson.title;
+    if (vocab.isEmpty) {
+      return const Center(
+        child: Text('This lesson has no pronunciation item stored.'),
+      );
+    }
+    final word = vocab.first.word;
     return Center(
       child: Padding(
         padding: EdgeInsets.all(24.w),
@@ -311,7 +331,7 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
         lesson.culturalNotes ??
         bundled?['cultural_notes']?.toString() ??
         dialogue?.culturalContext ??
-        'Respect and context matter as much as words.';
+        'This lesson has no culture note stored.';
     return SingleChildScrollView(
       padding: EdgeInsets.all(20.w),
       child: Column(

@@ -56,7 +56,7 @@ class LessonsMapEntryScreen extends ConsumerWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Authentic Path (A1–C1)',
+                      tooltip: 'Bundled path',
                       icon: const Icon(Icons.auto_awesome_rounded),
                       onPressed: () =>
                           LearningExperienceNavigation.openAuthenticPath(context),
@@ -74,8 +74,8 @@ class LessonsMapEntryScreen extends ConsumerWidget {
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: PanAfricanSpacing.md),
                 child: Text(
-                  'API lessons: map, path, guided flow, mannerisms & quiz. '
-                  'For bundled A1–C1 curriculum, open Authentic Path.',
+                  'API lessons: map, path, guided flow, mannerisms and quiz. '
+                  'The bundled track stays coming-soon until native review is recorded.',
                   style: PanAfricanTypography.bodyMedium(context).copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
