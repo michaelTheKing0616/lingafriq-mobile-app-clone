@@ -18,6 +18,121 @@ class UGCHubScreen extends ConsumerStatefulWidget {
 }
 
 class _UGCHubScreenState extends ConsumerState<UGCHubScreen> {
+  late Future<List<Map<String, dynamic>>> _contentFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _contentFuture = _loadContent();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadContent() {
+    return ref.read(userGeneratedContentServiceProvider).getUserContent();
+  }
+
+  void _reloadContent() {
+    setState(() {
+      _contentFuture = _loadContent();
+    });
+  }
+
+  bool _isStoredCreateResult(Object? result) {
+    return storedCreatedUgcItem(result) != null;
+  }
+
+  Future<void> _openCreateScreen({
+    required Widget destination,
+    required String successLabel,
+  }) async {
+    HapticFeedback.lightImpact();
+    final result = await safeNavigate(
+      context: context,
+      destination: destination,
+    );
+    if (!mounted) return;
+    if (_isStoredCreateResult(result)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            successLabel,
+            style: PanAfricanTypography.bodyMedium(
+              context,
+              color: Theme.of(context).colorScheme.onPrimary,
+            ),
+          ),
+          backgroundColor: context.panSuccess,
+        ),
+      );
+      _reloadContent();
+    }
+  }
+
+  Future<void> _shareItem(Map<String, dynamic> item) async {
+    HapticFeedback.lightImpact();
+    final contentId = storedUgcId(item);
+    final contentType = storedUgcType(item);
+    if (contentId == null || contentType == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Could not share content',
+            style: PanAfricanTypography.bodyMedium(
+              context,
+              color: Theme.of(context).colorScheme.onPrimary,
+            ),
+          ),
+          backgroundColor: context.panError,
+        ),
+      );
+      return;
+    }
+
+    final ugcService = ref.read(userGeneratedContentServiceProvider);
+    final shared = await ugcService.shareContent(
+      contentId: contentId,
+      contentType: contentType,
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          shared ? 'Content shared!' : 'Could not share content',
+          style: PanAfricanTypography.bodyMedium(
+            context,
+            color: Theme.of(context).colorScheme.onPrimary,
+          ),
+        ),
+        backgroundColor: shared ? context.panSuccess : context.panError,
+      ),
+    );
+  }
+
+  Widget _buildLoadError(bool isDark) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Could not load content',
+          style: PanAfricanTypography.bodyMedium(
+            context,
+            color: isDark
+                ? PanAfricanColors.textSecondaryDark
+                : PanAfricanColors.textSecondaryLight,
+          ),
+        ),
+        SizedBox(height: PanAfricanSpacing.sm),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: _reloadContent,
+            child: const Text('Retry'),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -55,8 +170,7 @@ class _UGCHubScreenState extends ConsumerState<UGCHubScreen> {
               style: PanAfricanTypography.bodyMedium(context, color: isDark ? PanAfricanColors.textSecondaryDark : PanAfricanColors.textSecondaryLight),
             ),
             SizedBox(height: PanAfricanSpacing.lg),
-            
-            // Create Lesson Card
+
             Semantics(
               label: 'Create lesson',
               button: true,
@@ -65,105 +179,73 @@ class _UGCHubScreenState extends ConsumerState<UGCHubScreen> {
                 description: 'Share your knowledge by creating a lesson',
                 icon: PanAfricanIcons.lesson,
                 color: PanAfricanColors.kenteBlue,
-                onTap: () async {
-                HapticFeedback.lightImpact();
-                final result = await safeNavigate(
-                  context: context,
+                onTap: () => _openCreateScreen(
                   destination: const CreateLessonScreen(),
-                );
-                if (context.mounted && result != null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Lesson created!', style: PanAfricanTypography.bodyMedium(context, color: Theme.of(context).colorScheme.onPrimary)),
-                      backgroundColor: context.panSuccess,
-                    ),
-                  );
-                }
-              },
+                  successLabel: 'Lesson created!',
+                ),
               ),
             ),
             SizedBox(height: PanAfricanSpacing.md),
-            
-            // Create Quiz Card
+
             Semantics(
               label: 'Create quiz',
               button: true,
               child: _ContentTypeCard(
-              title: 'Create Quiz',
-              description: 'Test knowledge with interactive quizzes',
-              icon: PanAfricanIcons.quiz,
-              color: PanAfricanColors.ankaraPurple,
-              onTap: () async {
-                HapticFeedback.lightImpact();
-                final result = await safeNavigate(
-                  context: context,
+                title: 'Create Quiz',
+                description: 'Test knowledge with interactive quizzes',
+                icon: PanAfricanIcons.quiz,
+                color: PanAfricanColors.ankaraPurple,
+                onTap: () => _openCreateScreen(
                   destination: const CreateQuizScreen(),
-                );
-                if (context.mounted && result != null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Quiz created!', style: PanAfricanTypography.bodyMedium(context, color: Theme.of(context).colorScheme.onPrimary)),
-                      backgroundColor: context.panSuccess,
-                    ),
-                  );
-                }
-              },
+                  successLabel: 'Quiz created!',
+                ),
               ),
             ),
             SizedBox(height: PanAfricanSpacing.md),
-            
-            // Create Story Card
+
             Semantics(
               label: 'Create story',
               button: true,
               child: _ContentTypeCard(
-              title: 'Create Story',
-              description: 'Share cultural stories and narratives',
-              icon: PanAfricanIcons.book,
-              color: context.panTertiary,
-              onTap: () async {
-                HapticFeedback.lightImpact();
-                final result = await safeNavigate(
-                  context: context,
+                title: 'Create Story',
+                description: 'Share cultural stories and narratives',
+                icon: PanAfricanIcons.book,
+                color: context.panTertiary,
+                onTap: () => _openCreateScreen(
                   destination: const CreateStoryScreen(),
-                );
-                if (context.mounted && result != null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Story created!', style: PanAfricanTypography.bodyMedium(context, color: Theme.of(context).colorScheme.onPrimary)),
-                      backgroundColor: context.panSuccess,
-                    ),
-                  );
-                }
-              },
+                  successLabel: 'Story created!',
+                ),
               ),
             ),
             SizedBox(height: PanAfricanSpacing.lg),
-            
-            // My Content Section
+
             Text(
               'My Content',
               style: PanAfricanTypography.titleLarge(context),
             ),
             SizedBox(height: PanAfricanSpacing.md),
-            
+
             FutureBuilder<List<Map<String, dynamic>>>(
-              future: ref.read(userGeneratedContentServiceProvider).getUserContent(),
+              future: _contentFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator(color: PanAfricanColors.primary));
                 }
-                
+
                 if (snapshot.hasError) {
-                  return Text(
-                    'Error loading content: ${snapshot.error}',
-                    style: PanAfricanTypography.bodyMedium(context, color: isDark ? PanAfricanColors.textSecondaryDark : PanAfricanColors.textSecondaryLight),
-                  );
+                  return _buildLoadError(isDark);
                 }
-                
-                final content = snapshot.data ?? [];
-                
-                if (content.isEmpty) {
+
+                final content = snapshot.data;
+                if (content == null) {
+                  return _buildLoadError(isDark);
+                }
+
+                final visible = content
+                    .where((item) => storedUgcTitle(item) != null)
+                    .toList();
+
+                if (visible.isEmpty) {
                   return Container(
                     padding: EdgeInsets.all(PanAfricanSpacing.md),
                     decoration: BoxDecoration(
@@ -178,9 +260,11 @@ class _UGCHubScreenState extends ConsumerState<UGCHubScreen> {
                     ),
                   );
                 }
-                
+
                 return Column(
-                  children: content.map((item) {
+                  children: visible.map((item) {
+                    final title = storedUgcTitle(item)!;
+                    final type = storedUgcType(item);
                     return Container(
                       margin: EdgeInsets.only(bottom: PanAfricanSpacing.xs),
                       decoration: BoxDecoration(
@@ -189,29 +273,16 @@ class _UGCHubScreenState extends ConsumerState<UGCHubScreen> {
                         boxShadow: PanAfricanShadows.sm,
                       ),
                       child: ListTile(
-                        title: Text(item['title'] ?? 'Untitled', style: PanAfricanTypography.titleMedium(context)),
-                        subtitle: Text(item['type'] ?? 'content', style: PanAfricanTypography.bodySmall(context)),
+                        title: Text(title, style: PanAfricanTypography.titleMedium(context)),
+                        subtitle: type == null
+                            ? null
+                            : Text(type, style: PanAfricanTypography.bodySmall(context)),
                         trailing: Semantics(
                           label: 'Share content',
                           button: true,
                           child: IconButton(
                             icon: const Icon(Icons.share, semanticLabel: 'Share'),
-                            onPressed: () async {
-                            HapticFeedback.lightImpact();
-                            final ugcService = ref.read(userGeneratedContentServiceProvider);
-                            await ugcService.shareContent(
-                              contentId: item['id'] ?? '',
-                              contentType: item['type'] ?? 'lesson',
-                            );
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Content shared!', style: PanAfricanTypography.bodyMedium(context, color: Theme.of(context).colorScheme.onPrimary)),
-                                  backgroundColor: context.panSuccess,
-                                ),
-                              );
-                            }
-                          },
+                            onPressed: () => _shareItem(item),
                           ),
                         ),
                       ),
@@ -299,5 +370,3 @@ class _ContentTypeCard extends StatelessWidget {
     );
   }
 }
-
-
