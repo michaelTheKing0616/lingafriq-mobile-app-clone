@@ -79,7 +79,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-053 Family hub UI_PASS | partial | Human NDPA copy, named child header cards, and Arabic retry are on the live hub. Remaining empty, invite, offline, and load-error copy still needs reviewed Arabic |
 | P-075 Seasonal Events | partial | Live events come only from the events API. Failure or an empty list shows Retry and no hardcoded festivals. Reviewed calendar, Today banner, activity bundles, and review labels remain |
 | P-162 Proverb Unlocker | partial | No expert-reviewed Proverb Unlocker pack exists, so the Play screen shows content under review with Retry. Harvested proverbs stay out of that screen. GameKit still deals the harvested catalog. Reviewed packs, learner-model writeback, and ARB play copy remain |
-| P-056 Circles UI_PASS | partial | Empty primary stays fully visible at 320dp, 200%, and RTL. Joined and Suggested wait for an API section field. Golden circles_empty_small_320_scale200_rtl.png awaits approval |
+| P-056 Circles UI_PASS | partial | Empty primary stays fully visible at 320dp, 200%, and RTL. Joined and Suggested wait for an API section field. Tope approved the one matching golden update |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
