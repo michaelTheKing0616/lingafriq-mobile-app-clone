@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9798,5 +9797,67 @@ class AppLocalizationsSn extends AppLocalizations {
   @override
   String emojiTranslator076Progress(int current, int total) {
     return 'Item $current of $total';
+  }
+
+  @override
+  String get eldersBlessings077Title => 'Elders\' Blessings';
+
+  @override
+  String get eldersBlessings077UnderReview => 'Content under review';
+
+  @override
+  String get eldersBlessings077EmptyWhat =>
+      'Elders\' Blessings has no expert-reviewed blessing or etiquette scenarios for this language.';
+
+  @override
+  String get eldersBlessings077EmptyWhy =>
+      'This game uses only expert-reviewed blessing or etiquette scenarios already in the repo. It does not load unreviewed bundled EldersBlessings scenarios, hardcoded fallback scenes, invented answers, invented cultural notes, respect points, or ranks.';
+
+  @override
+  String get eldersBlessings077EmptyNext =>
+      'Retry after reviewed blessing or etiquette scenarios are available.';
+
+  @override
+  String get eldersBlessings077Retry => 'Retry';
+
+  @override
+  String get eldersBlessings077UnavailableWhat =>
+      'Reviewed blessing or etiquette scenarios could not be loaded.';
+
+  @override
+  String get eldersBlessings077UnavailableWhy =>
+      'The reviewed scenario pack did not open.';
+
+  @override
+  String get eldersBlessings077UnavailableNext =>
+      'Retry to reload reviewed blessing or etiquette scenarios.';
+
+  @override
+  String get eldersBlessings077AudioMissing =>
+      'Audio is missing. This build has no real recording for these blessing or etiquette lines. Synthetic voice is not used.';
+
+  @override
+  String get eldersBlessings077PlayAudio => 'Play audio';
+
+  @override
+  String get eldersBlessings077Correct => 'That matches the reviewed response.';
+
+  @override
+  String eldersBlessings077WrongFeedback(String choice) {
+    return 'That choice does not match the reviewed response: $choice';
+  }
+
+  @override
+  String get eldersBlessings077Next => 'Next scenario';
+
+  @override
+  String get eldersBlessings077Finish => 'Finish';
+
+  @override
+  String get eldersBlessings077ReviewedNote => 'Reviewed note';
+
+  @override
+  String eldersBlessings077Progress(int current, int total) {
+    return 'Scenario $current of $total';
   }
 }

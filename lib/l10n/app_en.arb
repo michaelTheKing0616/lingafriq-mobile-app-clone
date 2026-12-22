@@ -12771,5 +12771,86 @@
         "type": "int"
       }
     }
+  },
+  "eldersBlessings077Title": "Elders' Blessings",
+  "@eldersBlessings077Title": {
+    "description": "Elders' Blessings game title"
+  },
+  "eldersBlessings077UnderReview": "Content under review",
+  "@eldersBlessings077UnderReview": {
+    "description": "Elders' Blessings title when reviewed blessing or etiquette scenarios are missing"
+  },
+  "eldersBlessings077EmptyWhat": "Elders' Blessings has no expert-reviewed blessing or etiquette scenarios for this language.",
+  "@eldersBlessings077EmptyWhat": {
+    "description": "Elders' Blessings empty what-happened copy"
+  },
+  "eldersBlessings077EmptyWhy": "This game uses only expert-reviewed blessing or etiquette scenarios already in the repo. It does not load unreviewed bundled EldersBlessings scenarios, hardcoded fallback scenes, invented answers, invented cultural notes, respect points, or ranks.",
+  "@eldersBlessings077EmptyWhy": {
+    "description": "Elders' Blessings empty why copy"
+  },
+  "eldersBlessings077EmptyNext": "Retry after reviewed blessing or etiquette scenarios are available.",
+  "@eldersBlessings077EmptyNext": {
+    "description": "Elders' Blessings empty next-step copy"
+  },
+  "eldersBlessings077Retry": "Retry",
+  "@eldersBlessings077Retry": {
+    "description": "Retry loading Elders' Blessings scenarios"
+  },
+  "eldersBlessings077UnavailableWhat": "Reviewed blessing or etiquette scenarios could not be loaded.",
+  "@eldersBlessings077UnavailableWhat": {
+    "description": "Elders' Blessings unavailable what-happened copy"
+  },
+  "eldersBlessings077UnavailableWhy": "The reviewed scenario pack did not open.",
+  "@eldersBlessings077UnavailableWhy": {
+    "description": "Elders' Blessings unavailable why copy"
+  },
+  "eldersBlessings077UnavailableNext": "Retry to reload reviewed blessing or etiquette scenarios.",
+  "@eldersBlessings077UnavailableNext": {
+    "description": "Elders' Blessings unavailable next-step copy"
+  },
+  "eldersBlessings077AudioMissing": "Audio is missing. This build has no real recording for these blessing or etiquette lines. Synthetic voice is not used.",
+  "@eldersBlessings077AudioMissing": {
+    "description": "Shown when Elders' Blessings has no real recording"
+  },
+  "eldersBlessings077PlayAudio": "Play audio",
+  "@eldersBlessings077PlayAudio": {
+    "description": "Play the real recording for the current Elders' Blessings scenario"
+  },
+  "eldersBlessings077Correct": "That matches the reviewed response.",
+  "@eldersBlessings077Correct": {
+    "description": "Elders' Blessings correct-answer feedback without a score or rank"
+  },
+  "eldersBlessings077WrongFeedback": "That choice does not match the reviewed response: {choice}",
+  "@eldersBlessings077WrongFeedback": {
+    "description": "Elders' Blessings incorrect-answer feedback showing the reviewed response",
+    "placeholders": {
+      "choice": {
+        "type": "String"
+      }
+    }
+  },
+  "eldersBlessings077Next": "Next scenario",
+  "@eldersBlessings077Next": {
+    "description": "Advance to the next reviewed Elders' Blessings scenario"
+  },
+  "eldersBlessings077Finish": "Finish",
+  "@eldersBlessings077Finish": {
+    "description": "Finish a reviewed Elders' Blessings round"
+  },
+  "eldersBlessings077ReviewedNote": "Reviewed note",
+  "@eldersBlessings077ReviewedNote": {
+    "description": "Title for a cultural note stored on a reviewed Elders' Blessings scenario"
+  },
+  "eldersBlessings077Progress": "Scenario {current} of {total}",
+  "@eldersBlessings077Progress": {
+    "description": "Elders' Blessings round position without respect points or a rank",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }
