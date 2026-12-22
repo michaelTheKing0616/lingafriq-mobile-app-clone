@@ -1,9 +1,14 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/models/profile_model.dart';
+import 'package:lingafriq/models/revenuecat_mapping.dart';
+import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/providers/subscription_provider.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/subscription/subscription_screen.dart';
 import 'package:lingafriq/screens/subscription/subscription_terms_disclosure.dart';
 import 'package:lingafriq/screens/tabs_view/home/home_tab_material3.dart';
@@ -11,6 +16,7 @@ import 'package:lingafriq/services/age_tier_service.dart';
 import 'package:lingafriq/services/revenuecat_service.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:riverpod/misc.dart' show Override;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../compliance/golden_kit.dart';
 
@@ -49,6 +55,86 @@ class _SilentRevenueCat extends RevenueCatService {
 
   @override
   Future<Offerings?> getOfferings() async => null;
+}
+
+const _storeInfo = CustomerInfo(
+  EntitlementInfos(<String, EntitlementInfo>{}, <String, EntitlementInfo>{}),
+  <String, String?>{},
+  <String>[],
+  <String>[],
+  <StoreTransaction>[],
+  '2026-01-01',
+  'learner',
+  <String, String?>{},
+  '2026-01-01',
+);
+
+class _PaidRevenueCat extends RevenueCatService {
+  @override
+  Future<void> initialize({String? appUserId}) async {}
+
+  @override
+  bool get isConfigured => true;
+
+  @override
+  Future<CustomerInfo?> getCustomerInfo() async => _storeInfo;
+
+  @override
+  Future<CustomerInfo?> purchaseTier(RevenueCatTier tier) async => _storeInfo;
+
+  @override
+  Future<CustomerInfo?> restorePurchases() async => _storeInfo;
+
+  @override
+  RevenueCatTier tierFromCustomerInfo(CustomerInfo info) =>
+      RevenueCatTier.premium;
+}
+
+class _StatusAdapter implements HttpClientAdapter {
+  _StatusAdapter(this.statusCode, this.body);
+
+  final int statusCode;
+  final String body;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    return ResponseBody.fromString(
+      body,
+      statusCode,
+      headers: <String, List<String>>{
+        Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+ProfileModel _learner() => ProfileModel(
+  id: 7,
+  email: 'learner@example.com',
+  username: 'learner',
+  first_name: 'Amina',
+  last_name: 'Okoye',
+  is_current_user: true,
+  rank: 1,
+  nationality: 'NG',
+  agree_to_privacy_terms: true,
+  avatar: null,
+  completed_point: 0,
+);
+
+Future<SubscriptionState> _awaitLoaded(ProviderContainer container) async {
+  container.read(subscriptionProvider);
+  for (var i = 0; i < 20; i++) {
+    await Future<void>.delayed(Duration.zero);
+  }
+  return container.read(subscriptionProvider);
 }
 
 List<Override> _overrides({
@@ -149,6 +235,94 @@ void main() {
     expect(state.monthlyPrice, 0);
   });
 
+  test('RevenueCat customer info alone does not mark Plus active', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final dio = Dio()..httpClientAdapter = _StatusAdapter(500, '{"ok":false}');
+    final container = ProviderContainer(
+      overrides: [
+        client.overrideWithValue(dio),
+        revenueCatServiceProvider.overrideWith((ref) => _PaidRevenueCat()),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(userProvider.notifier).overrideUser(_learner());
+    final state = await _awaitLoaded(container);
+    expect(state.isActive, isFalse);
+    expect(state.tier, SubscriptionTier.free);
+    expect(state.pendingVerification, isTrue);
+  });
+
+  test('server-verified paid tier marks Plus active', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final dio = Dio()
+      ..httpClientAdapter = _StatusAdapter(
+        200,
+        '{"tier":"premium","is_active":true}',
+      );
+    final container = ProviderContainer(
+      overrides: [
+        client.overrideWithValue(dio),
+        revenueCatServiceProvider.overrideWith((ref) => _PaidRevenueCat()),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(userProvider.notifier).overrideUser(_learner());
+    final state = await _awaitLoaded(container);
+    expect(state.isActive, isTrue);
+    expect(state.tier, SubscriptionTier.premium);
+    expect(state.pendingVerification, isFalse);
+  });
+
+  test('purchase stays pending until the server verifies Plus', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final dio = Dio()
+      ..httpClientAdapter = _StatusAdapter(
+        200,
+        '{"tier":"free","is_active":false}',
+      );
+    final container = ProviderContainer(
+      overrides: [
+        client.overrideWithValue(dio),
+        revenueCatServiceProvider.overrideWith((ref) => _PaidRevenueCat()),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(userProvider.notifier).overrideUser(_learner());
+    await _awaitLoaded(container);
+    final bought = await container
+        .read(subscriptionProvider.notifier)
+        .subscribe(SubscriptionTier.premium);
+    final state = container.read(subscriptionProvider);
+    expect(bought, isFalse);
+    expect(state.isActive, isFalse);
+    expect(state.pendingVerification, isTrue);
+  });
+
+  test('restore stays unsuccessful until the server verifies Plus', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final dio = Dio()..httpClientAdapter = _StatusAdapter(500, '{"ok":false}');
+    final container = ProviderContainer(
+      overrides: [
+        client.overrideWithValue(dio),
+        revenueCatServiceProvider.overrideWith((ref) => _PaidRevenueCat()),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(userProvider.notifier).overrideUser(_learner());
+    await _awaitLoaded(container);
+    final restored = await container
+        .read(subscriptionProvider.notifier)
+        .restorePurchases();
+    final state = container.read(subscriptionProvider);
+    expect(restored, isFalse);
+    expect(state.isActive, isFalse);
+    expect(state.pendingVerification, isTrue);
+  });
+
   test('live Plus and offline routes do not open SubscriptionScreen', () {
     final app = File('lib/my_app.dart').readAsStringSync();
     expect(app, isNot(contains('SubscriptionScreen')));
@@ -166,6 +340,11 @@ void main() {
   ) async {
     await _pump(t, _overrides(prices: () => Future.error(Exception('store'))));
     expect(find.byKey(const Key('sub-price-error')), findsOneWidget);
+    expect(
+      find.text("We couldn't load store prices. Retry to try again."),
+      findsOneWidget,
+    );
+    expect(find.textContaining('standard prices'), findsNothing);
     expect(find.byKey(const Key('sub-price-retry')), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.byKey(const Key('plan-premium')), findsNothing);
