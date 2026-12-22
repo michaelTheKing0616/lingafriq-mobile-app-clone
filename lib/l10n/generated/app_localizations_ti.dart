@@ -11423,4 +11423,111 @@ class AppLocalizationsTi extends AppLocalizations {
   @override
   String get suwe099AudioMissing =>
       'This word has no real recording. Synthetic voice is not used.';
+
+  @override
+  String get whot100Title => 'Whot';
+
+  @override
+  String get whot100UnderReview => 'Content under review';
+
+  @override
+  String get whot100EmptyWhat =>
+      'Whot has no expert-reviewed pack with stored word text and a stored gloss or translation for this language.';
+
+  @override
+  String get whot100EmptyWhy =>
+      'This game uses only expert-reviewed Whot packs already in the repo. It does not load bundled game_content.json greetings, market, travel, numbers, or vocabulary words, LanguageWords, invented distractors, invented scores, or invented accuracy percents.';
+
+  @override
+  String get whot100EmptyNext =>
+      'Retry after a reviewed Whot pack is available.';
+
+  @override
+  String get whot100Retry => 'Retry';
+
+  @override
+  String get whot100UnavailableWhat =>
+      'Reviewed Whot packs could not be loaded.';
+
+  @override
+  String get whot100UnavailableWhy => 'The reviewed Whot pack did not open.';
+
+  @override
+  String get whot100UnavailableNext => 'Retry to reload reviewed Whot packs.';
+
+  @override
+  String whot100Score(int hand, int market) {
+    return 'Hand $hand · Market $market';
+  }
+
+  @override
+  String get whot100IllegalCard =>
+      'That card cannot be played on the current top.';
+
+  @override
+  String get whot100WrongGloss => 'Wrong gloss. You draw from market instead.';
+
+  @override
+  String get whot100DemandSuit => 'Demand a suit';
+
+  @override
+  String get whot100CardGate => 'Card gate';
+
+  @override
+  String whot100CardPrompt(String text) {
+    return 'Pick the stored meaning of \"$text\" to play this card.';
+  }
+
+  @override
+  String whot100PlayerDrew(int player) {
+    return 'Player $player drew from market.';
+  }
+
+  @override
+  String whot100PlayerPlayed(int player) {
+    return 'Player $player played a card.';
+  }
+
+  @override
+  String whot100Player(int player) {
+    return 'P$player';
+  }
+
+  @override
+  String get whot100Pile => 'Pile';
+
+  @override
+  String get whot100Market => 'Market';
+
+  @override
+  String whot100DemandLabel(String suit) {
+    return 'Demand: $suit';
+  }
+
+  @override
+  String whot100PickStack(int count) {
+    return 'Pick $count';
+  }
+
+  @override
+  String get whot100Wild => 'WHOT';
+
+  @override
+  String get whot100SuitCircle => 'Circle';
+
+  @override
+  String get whot100SuitCross => 'Cross';
+
+  @override
+  String get whot100SuitSquare => 'Square';
+
+  @override
+  String get whot100SuitStar => 'Star';
+
+  @override
+  String get whot100SuitWhot => 'Whot';
+
+  @override
+  String get whot100AudioMissing =>
+      'This word has no real recording. Synthetic voice is not used.';
 }
