@@ -36,9 +36,18 @@ class PrivacySettingsScreen extends HookConsumerWidget {
     await prefs.setBool(key, value);
   }
 
-  Future<bool> _loadPreference(String key, bool defaultValue) async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(key) ?? defaultValue;
+  bool? _storedBool(Map<String, dynamic> remote, String key) {
+    final value = remote[key];
+    return value is bool ? value : null;
+  }
+
+  String _storedVisibility(Map<String, dynamic> remote) {
+    final value = remote['profile_visibility'];
+    if (value is String &&
+        (value == 'public' || value == 'friends' || value == 'private')) {
+      return value;
+    }
+    return '';
   }
 
   @override
@@ -51,7 +60,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
     final dataSharingEnabled = useState<bool?>(null);
     final personalizedAdsEnabled = useState<bool?>(null);
     final locationTrackingEnabled = useState<bool?>(null);
-    final profileVisibility = useState<String>('public');
+    final profileVisibility = useState<String>('');
     final activityStatusEnabled = useState<bool?>(null);
     final voiceStorageEnabled = useState<bool>(false);
     final voiceConsentVersion = useState<String?>(null);
@@ -63,54 +72,77 @@ class PrivacySettingsScreen extends HookConsumerWidget {
     final trainingOffered = useState<bool>(true);
     final trainingWithdrawing = useState(false);
     final isLoading = useState(true);
+    final loadFailed = useState(false);
     final minorPrivacyLocked = useState(false);
     final minorPrivacyReason = useState<String?>(null);
 
     Future<void> loadSettings(ApiProvider api) async {
-      // Load from backend first; fall back to local
-      final remote = await api.getUserPreferences();
-      if (remote != null && remote.isNotEmpty) {
-        final a = remote['analytics'] as bool? ?? true;
-        final d = remote['data_sharing'] as bool? ?? false;
-        final p = remote['personalized_ads'] as bool? ?? false;
-        final l = remote['location_tracking'] as bool? ?? false;
-        final v = remote['profile_visibility'] as String? ?? 'public';
-        final s = remote['activity_status'] as bool? ?? true;
-        analyticsEnabled.value = a;
-        dataSharingEnabled.value = d;
-        personalizedAdsEnabled.value = p;
-        locationTrackingEnabled.value = l;
-        profileVisibility.value = v;
-        activityStatusEnabled.value = s;
-        minorPrivacyLocked.value = remote['minor_privacy_locked'] == true;
-        minorPrivacyReason.value =
-            remote['minor_privacy_reason'] as String? ??
-                (minorPrivacyLocked.value
-                    ? 'Your profile stays private while you learn.'
-                    : null);
-        if (minorPrivacyLocked.value) {
-          profileVisibility.value = 'private';
-          locationTrackingEnabled.value = false;
-        }
-        await _savePreference(_prefAnalytics, a);
-        await _savePreference(_prefDataSharing, d);
-        await _savePreference(_prefPersonalizedAds, p);
-        await _savePreference(_prefLocationTracking, l);
-        await _savePreference(_prefActivityStatus, s);
+      isLoading.value = true;
+      loadFailed.value = false;
+      analyticsEnabled.value = null;
+      dataSharingEnabled.value = null;
+      personalizedAdsEnabled.value = null;
+      locationTrackingEnabled.value = null;
+      activityStatusEnabled.value = null;
+      profileVisibility.value = '';
+      minorPrivacyLocked.value = false;
+      minorPrivacyReason.value = null;
+
+      Map<String, dynamic>? remote;
+      try {
+        remote = await api.getUserPreferences();
+      } catch (_) {
+        remote = null;
+      }
+      if (remote == null) {
+        loadFailed.value = true;
+        isLoading.value = false;
+        return;
+      }
+
+      analyticsEnabled.value = _storedBool(remote, 'analytics');
+      dataSharingEnabled.value = _storedBool(remote, 'data_sharing');
+      personalizedAdsEnabled.value = _storedBool(remote, 'personalized_ads');
+      locationTrackingEnabled.value = _storedBool(remote, 'location_tracking');
+      activityStatusEnabled.value = _storedBool(remote, 'activity_status');
+      profileVisibility.value = _storedVisibility(remote);
+      minorPrivacyLocked.value = remote['minor_privacy_locked'] == true;
+      minorPrivacyReason.value =
+          remote['minor_privacy_reason'] as String? ??
+              (minorPrivacyLocked.value
+                  ? 'Your profile stays private while you learn.'
+                  : null);
+      if (minorPrivacyLocked.value) {
+        profileVisibility.value = 'private';
+        locationTrackingEnabled.value = false;
+      }
+      if (analyticsEnabled.value != null) {
+        await _savePreference(_prefAnalytics, analyticsEnabled.value!);
+      }
+      if (dataSharingEnabled.value != null) {
+        await _savePreference(_prefDataSharing, dataSharingEnabled.value!);
+      }
+      if (personalizedAdsEnabled.value != null) {
+        await _savePreference(
+          _prefPersonalizedAds,
+          personalizedAdsEnabled.value!,
+        );
+      }
+      if (locationTrackingEnabled.value != null) {
+        await _savePreference(
+          _prefLocationTracking,
+          locationTrackingEnabled.value!,
+        );
+      }
+      if (activityStatusEnabled.value != null) {
+        await _savePreference(
+          _prefActivityStatus,
+          activityStatusEnabled.value!,
+        );
+      }
+      if (profileVisibility.value.isNotEmpty) {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_prefProfileVisibility, v);
-      } else {
-        analyticsEnabled.value = await _loadPreference(_prefAnalytics, true);
-        dataSharingEnabled.value = await _loadPreference(_prefDataSharing, false);
-        personalizedAdsEnabled.value =
-            await _loadPreference(_prefPersonalizedAds, false);
-        locationTrackingEnabled.value =
-            await _loadPreference(_prefLocationTracking, false);
-        activityStatusEnabled.value =
-            await _loadPreference(_prefActivityStatus, true);
-        final prefs = await SharedPreferences.getInstance();
-        profileVisibility.value =
-            prefs.getString(_prefProfileVisibility) ?? 'public';
+        await prefs.setString(_prefProfileVisibility, profileVisibility.value);
       }
       try {
         final voiceRes = await ApiService.get('$voiceStorageConsentApiPath/status');
@@ -374,14 +406,26 @@ class PrivacySettingsScreen extends HookConsumerWidget {
     }, []);
 
     Future<void> syncToBackend(ApiProvider api) async {
-      final prefs = {
-        'analytics': analyticsEnabled.value ?? true,
-        'data_sharing': dataSharingEnabled.value ?? false,
-        'personalized_ads': personalizedAdsEnabled.value ?? false,
-        'location_tracking': locationTrackingEnabled.value ?? false,
-        'profile_visibility': profileVisibility.value,
-        'activity_status': activityStatusEnabled.value ?? true,
-      };
+      final prefs = <String, dynamic>{};
+      if (analyticsEnabled.value != null) {
+        prefs['analytics'] = analyticsEnabled.value;
+      }
+      if (dataSharingEnabled.value != null) {
+        prefs['data_sharing'] = dataSharingEnabled.value;
+      }
+      if (personalizedAdsEnabled.value != null) {
+        prefs['personalized_ads'] = personalizedAdsEnabled.value;
+      }
+      if (locationTrackingEnabled.value != null) {
+        prefs['location_tracking'] = locationTrackingEnabled.value;
+      }
+      if (profileVisibility.value.isNotEmpty) {
+        prefs['profile_visibility'] = profileVisibility.value;
+      }
+      if (activityStatusEnabled.value != null) {
+        prefs['activity_status'] = activityStatusEnabled.value;
+      }
+      if (prefs.isEmpty) return;
       await api.updateUserPreferences(prefs);
     }
 
@@ -454,6 +498,39 @@ class PrivacySettingsScreen extends HookConsumerWidget {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_prefProfileVisibility, value);
       syncToBackend(api);
+    }
+
+    if (loadFailed.value) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: Semantics(
+            label: 'Back',
+            button: true,
+            child: IconButton(
+              icon: Icon(
+                Icons.arrow_back_rounded,
+                color: colorScheme.onPrimary,
+              ),
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                Navigator.pop(context);
+              },
+            ),
+          ),
+          title: Text(
+            'Privacy Settings',
+            style: PanAfricanTypography.titleLarge(context)
+                .copyWith(color: colorScheme.onPrimary),
+          ),
+          backgroundColor: PanAfricanColors.primary,
+        ),
+        body: Center(
+          child: FilledButton(
+            onPressed: () => loadSettings(api),
+            child: const Text('Retry'),
+          ),
+        ),
+      );
     }
 
     if (isLoading.value) {
@@ -550,7 +627,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
                       icon: Icons.analytics_outlined,
                       title: 'Analytics',
                       subtitle: 'Help us improve the app by sharing usage data',
-                      value: analyticsEnabled.value ?? true,
+                      value: analyticsEnabled.value,
                       onChanged: updateAnalytics,
                       isDark: isDark,
                     ),
@@ -559,7 +636,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
                       icon: Icons.share_outlined,
                       title: 'Data Sharing',
                       subtitle: 'Share anonymized data with partners for research',
-                      value: dataSharingEnabled.value ?? false,
+                      value: dataSharingEnabled.value,
                       onChanged: updateDataSharing,
                       isDark: isDark,
                     ),
@@ -577,7 +654,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
                       icon: Icons.ads_click_outlined,
                       title: 'Personalized Ads',
                       subtitle: 'Show ads based on your interests',
-                      value: personalizedAdsEnabled.value ?? false,
+                      value: personalizedAdsEnabled.value,
                       onChanged: updatePersonalizedAds,
                       isDark: isDark,
                     ),
@@ -601,7 +678,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
                       icon: Icons.location_on_outlined,
                       title: 'Location Tracking',
                       subtitle: 'Allow app to access your location',
-                      value: locationTrackingEnabled.value ?? false,
+                      value: locationTrackingEnabled.value,
                       onChanged: minorPrivacyLocked.value ? null : updateLocationTracking,
                       isDark: isDark,
                     ),
@@ -668,7 +745,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
                       icon: Icons.circle_outlined,
                       title: 'Show Activity Status',
                       subtitle: "Let others see when you're online",
-                      value: activityStatusEnabled.value ?? true,
+                      value: activityStatusEnabled.value,
                       onChanged: updateActivityStatus,
                       isDark: isDark,
                     ),
@@ -960,7 +1037,7 @@ class _PrivacySwitchTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
-  final bool value;
+  final bool? value;
   final ValueChanged<bool>? onChanged;
   final bool isDark;
   final String? semanticsLabel;
@@ -977,7 +1054,7 @@ class _PrivacySwitchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final row = Padding(
       padding: EdgeInsets.symmetric(
         horizontal: PanAfricanSpacing.sm,
         vertical: PanAfricanSpacing.md,
@@ -1012,16 +1089,28 @@ class _PrivacySwitchTile extends StatelessWidget {
               ],
             ),
           ),
-          Semantics(
-            label: semanticsLabel ?? '$title. ${value ? 'On' : 'Off'}.',
-            toggled: value,
-            child: Switch.adaptive(
-              value: value,
-              onChanged: onChanged,
-              activeThumbColor: PanAfricanColors.primary,
+          if (value == null)
+            const SizedBox.shrink()
+          else
+            Semantics(
+              label: semanticsLabel ?? '$title. ${value! ? 'On' : 'Off'}.',
+              toggled: value,
+              child: Switch.adaptive(
+                value: value!,
+                onChanged: onChanged,
+                activeThumbColor: PanAfricanColors.primary,
+              ),
             ),
-          ),
         ],
+      ),
+    );
+    if (value != null || onChanged == null) return row;
+    return Semantics(
+      label: title,
+      button: true,
+      child: InkWell(
+        onTap: () => onChanged!(true),
+        child: row,
       ),
     );
   }

@@ -43,9 +43,14 @@ class ChangePasswordScreen extends HookConsumerWidget {
           newPassword: newPasswordController.text,
         );
 
-        if (success && context.mounted) {
+        if (success == true && context.mounted) {
           showLingAfriqSuccess(context, 'Password changed successfully!');
           Navigator.pop(context);
+        } else if (success != true && context.mounted) {
+          showLingAfriqError(
+            context,
+            'Error changing password: ${ErrorHandler.getUserFriendlyError('Failed to change password')}',
+          );
         }
       } catch (e) {
         if (context.mounted) {
