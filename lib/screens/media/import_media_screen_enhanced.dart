@@ -18,6 +18,9 @@ import 'package:lingafriq/services/learning/living_dictionary_service.dart';
 import 'package:lingafriq/services/offline/vocabulary_store.dart';
 import 'package:lingafriq/models/offline/local_vocabulary.dart';
 import 'package:lingafriq/utils/structured_logger.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/screens/media/media_clip_player_screen.dart';
+import 'package:lingafriq/services/connectivity_service.dart';
 
 /// Extracts an ID string from a map, checking both '_id' and 'id' keys.
 String? _extractId(Map<String, dynamic>? m) {
@@ -52,6 +55,8 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
     final showTranscriptionPreview = useState(false);
     final showLessonPreview = useState(false);
     final uploadProgress = useState(0.0);
+    final lastError = useState<String?>(null);
+    final offline = useState(false);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -157,7 +162,10 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
                   words.add(LocalVocabulary(
                     id: id,
                     word: lemma,
-                    translation: tr.isEmpty ? '—' : tr,
+                    translation: (tr.isEmpty ||
+                            tr.toLowerCase() == lemma.toLowerCase())
+                        ? '—'
+                        : tr,
                     language: lang2,
                     exampleSentence: ctx.isEmpty ? null : ctx,
                     category: 'imported_media',
@@ -210,7 +218,14 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
 
       isUploading.value = true;
       uploadProgress.value = 0.0;
+      lastError.value = null;
       try {
+        final online = await ConnectivityService.hasInternet();
+        if (!online) {
+          offline.value = true;
+          throw Exception('offline');
+        }
+        offline.value = false;
         // Validate language via allowlist (treat input as hostile).
         final lang = selectedLanguage.value.toLowerCase().trim();
         if (!SupportedLanguages.allLanguages.contains(lang)) {
@@ -260,13 +275,18 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
         logError('Import media upload error', tag: 'import_media', error: e, stackTrace: stack);
         final msg = e.toString().toLowerCase();
         String friendly = 'Upload or transcription failed. Please check your connection and try again.';
-        if (msg.contains('unsupported language')) {
+        if (msg.contains('offline')) {
+          friendly = context.mounted
+              ? l10nOf(context).lensOfflineTranslateWhy
+              : friendly;
+        } else if (msg.contains('unsupported language')) {
           friendly = 'Please select a supported language.';
         } else if (msg.contains('timeout') || msg.contains('socket')) {
           friendly = 'Connection timed out. Please try again.';
         } else if (msg.contains('too large') || msg.contains('size')) {
           friendly = 'File is too large. Try a file under 100 MB.';
         }
+        lastError.value = friendly;
         if (context.mounted) {
           showLingAfriqError(context, friendly);
         }
@@ -433,6 +453,22 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
                         )
                       : null,
                 ),
+                if (offline.value) ...[
+                  SizedBox(height: PanAfricanSpacing.md),
+                  Text(l10nOf(context).lensOfflineTranslateWhy),
+                ],
+                if (selectedFile.value == null) ...[
+                  SizedBox(height: PanAfricanSpacing.md),
+                  Text(l10nOf(context).lensNoWordWhat),
+                ],
+                if (lastError.value != null) ...[
+                  SizedBox(height: PanAfricanSpacing.md),
+                  Text(lastError.value!),
+                  TextButton(
+                    onPressed: uploadAndTranscribe,
+                    child: Text(l10nOf(context).commonActionTryAgain),
+                  ),
+                ],
                 if (isUploading.value) ...[
                   SizedBox(height: PanAfricanSpacing.md),
                   ClipRRect(
@@ -692,7 +728,9 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
           'Generated Lesson Preview',
           style: PanAfricanTypography.titleMedium(context),
         ),
-        subtitle: Text(lesson['title'] ?? 'Lesson'),
+        subtitle: Text(
+          '${lesson['title'] ?? 'Lesson'} · ${l10nOf(context).aiDisclosureShort}',
+        ),
         initiallyExpanded: isExpanded,
         onExpansionChanged: onToggle,
         children: [
@@ -701,6 +739,33 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(l10nOf(context).aiDisclosureShort),
+                SizedBox(height: PanAfricanSpacing.sm),
+                Text(l10nOf(context).content_not_available_yet),
+                SizedBox(height: PanAfricanSpacing.sm),
+                Builder(
+                  builder: (context) {
+                    final mediaId =
+                        transcriptionResult.value?['mediaId']?.toString();
+                    final hasAudio = mediaId != null && mediaId.isNotEmpty;
+                    if (!hasAudio) {
+                      return Text(l10nOf(context).onboardingAudioUnavailable);
+                    }
+                    return TextButton(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => MediaClipPlayerScreen(
+                              mediaId: mediaId,
+                              title: l10nOf(context).hubHSpeakShadowing,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Text(l10nOf(context).hubHSpeakShadowing),
+                    );
+                  },
+                ),
                 if (lesson['sections'] != null)
                   ...(lesson['sections'] as List).map((section) {
                     final sec = section as Map<String, dynamic>;
@@ -838,7 +903,10 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
       output = output.replaceAll(RegExp(r' {2,}'), ' ');
     }
     if (options['removePunctuation'] == true) {
-      output = output.replaceAll(RegExp(r'[^\w\s]'), '');
+      output = output.replaceAll(
+        RegExp(r'[^\p{L}\p{M}\s]', unicode: true),
+        '',
+      );
     }
     if (options['capitalizeSentences'] == true) {
       final sentencePattern = RegExp(r'(^\s*[a-z])|([.!?]\s+[a-z])');

@@ -121,6 +121,7 @@ class MediaLearningPipeline {
     required String mediaId,
     required String span,
     String? title,
+    bool shadowingAudioAvailable = false,
   }) {
     final source = text.trim();
     final id = mediaId.trim();
@@ -182,6 +183,8 @@ class MediaLearningPipeline {
       toneStep: 'Listen to the tone in this line from your media: $model. No tone pattern is claimed.',
       shadowingText: model,
       flashcards: cards,
+      reviewStatus: 'AI-generated, unreviewed',
+      shadowingAudioAvailable: shadowingAudioAvailable,
     );
   }
 
@@ -386,7 +389,7 @@ class MediaLearningPipeline {
       seen.add(key);
       glosses.add(MediaWordGloss(
         word: token,
-        gloss: 'Confirm meaning in context ($sourceLanguage)',
+        gloss: '',
         provenance: 'AI-generated, unreviewed',
       ));
     }
@@ -535,6 +538,8 @@ class ImportedMediaLesson {
   final String shadowingText;
   final List<ReviewItemFromMedia> flashcards;
   final List<MediaWordGloss> glosses;
+  final String reviewStatus;
+  final bool shadowingAudioAvailable;
 
   const ImportedMediaLesson({
     required this.title,
@@ -554,5 +559,7 @@ class ImportedMediaLesson {
     required this.shadowingText,
     required this.flashcards,
     required this.glosses,
+    required this.reviewStatus,
+    required this.shadowingAudioAvailable,
   });
 }

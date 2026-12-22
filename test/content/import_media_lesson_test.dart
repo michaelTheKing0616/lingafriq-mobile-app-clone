@@ -26,6 +26,8 @@ void main() {
     expect(lesson.checkAnswer, lesson.modelText);
     expect(lesson.checkProvenance, 'AI-generated, unreviewed');
     expect(lesson.shadowingText, lesson.modelText);
+    expect(lesson.reviewStatus, 'AI-generated, unreviewed');
+    expect(lesson.shadowingAudioAvailable, isFalse);
     expect(lesson.toneStep.contains(lesson.modelText) || lesson.toneStep.contains('your media'), isTrue);
     expect(lesson.toneStep.contains('marks respect'), isFalse);
     expect(lesson.flashcards, isNotEmpty);

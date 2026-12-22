@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/models/profile_model.dart';
+import 'package:lingafriq/utils/supported_languages.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Copy key: [lens.language.chip]
@@ -37,7 +38,8 @@ List<String> lensProfileLanguageCodes({
 String? normalizeLensLanguageCode(String? raw) {
   final t = raw?.trim().toLowerCase();
   if (t == null || t.isEmpty) return null;
-  return t;
+  if (SupportedLanguages.allLanguages.contains(t)) return t;
+  return SupportedLanguages.getKeyFromCode(t);
 }
 
 String lensLanguageDisplayLabel(String code) {

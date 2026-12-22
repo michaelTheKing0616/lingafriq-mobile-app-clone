@@ -8,10 +8,13 @@ import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/screens/live_translate/enhanced_translation_parse.dart';
 import 'package:lingafriq/screens/live_translate/enhanced_translation_sections.dart';
+import 'package:lingafriq/screens/live_translate/live_translate_language_picker.dart';
 import 'package:lingafriq/screens/translate/live_translate_screen.dart'
     show LiveTranslateWithConfidenceScreen;
+import 'package:lingafriq/services/connectivity_service.dart';
 import 'package:lingafriq/services/live_translate/live_translate_client.dart';
 import 'package:lingafriq/services/live_translate/live_translate_phase.dart';
+import 'package:lingafriq/services/live_translate/live_translate_stt_support.dart';
 import 'package:lingafriq/services/translation_history_service.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
@@ -45,12 +48,12 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
   final AudioPlayer _ttsPlayer = AudioPlayer();
   final Uuid _uuid = const Uuid();
 
-  final TextEditingController _sourceLang =
-      TextEditingController(text: 'english');
-  final TextEditingController _targetLang =
-      TextEditingController(text: 'yoruba');
+  String _sourceLang = 'english';
+  String _targetLang = 'yoruba';
 
   bool _speechReady = false;
+  bool _offline = false;
+  bool _micDenied = false;
   String? _sessionId;
   String? _error;
   LiveTranslatePhase _phase = LiveTranslatePhase.idle;
@@ -66,14 +69,10 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
   @override
   void initState() {
     super.initState();
-    final source = widget.sourceLanguage?.trim();
-    if (source != null && source.isNotEmpty) {
-      _sourceLang.text = source.toLowerCase();
-    }
-    final target = widget.targetLanguage?.trim();
-    if (target != null && target.isNotEmpty) {
-      _targetLang.text = target.toLowerCase();
-    }
+    _sourceLang =
+        normalizeLiveTranslateLanguage(widget.sourceLanguage) ?? 'english';
+    _targetLang =
+        normalizeLiveTranslateLanguage(widget.targetLanguage) ?? 'yoruba';
     final initial = widget.initialText?.trim();
     if (initial != null && initial.isNotEmpty) {
       _sourceCaption = initial;
@@ -128,14 +127,15 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
     _speech.stop();
     _ttsPlayer.dispose();
     _rt.disconnect();
-    _sourceLang.dispose();
-    _targetLang.dispose();
     super.dispose();
   }
 
   Future<void> _ensureMic() async {
     final status = await Permission.microphone.request();
     if (!status.isGranted) {
+      if (mounted) {
+        setState(() => _micDenied = true);
+      }
       if (!mounted) {
         throw Exception('microphone permission required');
       }
@@ -143,12 +143,13 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
         AppLocalizations.of(context)!.liveTranslateMicPermissionRequired,
       );
     }
+    if (mounted) setState(() => _micDenied = false);
   }
 
   Map<String, dynamic> _sessionBody() => {
         'mode': 'interpretation',
-        'sourceLang': _sourceLang.text.trim().toLowerCase(),
-        'targetLang': _targetLang.text.trim().toLowerCase(),
+        'sourceLang': _sourceLang,
+        'targetLang': _targetLang,
         'qualityMode': 'balanced',
         'output': {'captions': true, 'tts': true},
       };
@@ -158,6 +159,18 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
         _phase == LiveTranslatePhase.connectingSocket) {
       return;
     }
+
+    final online = await ConnectivityService.hasInternet();
+    if (!online) {
+      if (!mounted) return;
+      setState(() {
+        _offline = true;
+        _phase = LiveTranslatePhase.error;
+        _error = AppLocalizations.of(context)!.lensOfflineTranslateWhy;
+      });
+      return;
+    }
+    if (mounted) setState(() => _offline = false);
 
     setState(() {
       _phase = LiveTranslatePhase.creatingSession;
@@ -355,6 +368,14 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
       return;
     }
 
+    if (!liveTranslateOnDeviceSttSupports(_sourceLang)) {
+      setState(() {
+        _error = AppLocalizations.of(context)!.liveTranslateSpeechUnavailable;
+        _phase = LiveTranslatePhase.error;
+      });
+      return;
+    }
+
     await _ensureMic();
     _activeSegmentId = _uuid.v4();
 
@@ -431,8 +452,8 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
     final entry = enhancedTranslationEntry(
       id: id,
       sourceText: _sourceCaption,
-      sourceLanguage: _sourceLang.text.trim().toLowerCase(),
-      targetLanguage: _targetLang.text.trim().toLowerCase(),
+      sourceLanguage: _sourceLang,
+      targetLanguage: _targetLang,
       view: parsed,
     );
     try {
@@ -496,21 +517,31 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: 8),
-            TextField(
-              controller: _sourceLang,
-              decoration: InputDecoration(
-                labelText: l10n.liveTranslateSourceLanguageLabel,
-              ),
+            LiveTranslateLanguagePicker(
+              label: l10n.liveTranslateSourceLanguageLabel,
+              value: _sourceLang,
               enabled: !sessionActive,
+              onChanged: (code) => setState(() => _sourceLang = code),
             ),
             const SizedBox(height: 8),
-            TextField(
-              controller: _targetLang,
-              decoration: InputDecoration(
-                labelText: l10n.liveTranslateTargetLanguageLabel,
-              ),
+            LiveTranslateLanguagePicker(
+              label: l10n.liveTranslateTargetLanguageLabel,
+              value: _targetLang,
               enabled: !sessionActive,
+              onChanged: (code) => setState(() => _targetLang = code),
             ),
+            if (_offline) ...[
+              const SizedBox(height: 8),
+              Text(l10n.lensOfflineTranslateWhy),
+            ],
+            if (_micDenied) ...[
+              const SizedBox(height: 8),
+              Text(l10n.liveTranslateMicPermissionRequired),
+              TextButton(
+                onPressed: _toggleListen,
+                child: Text(l10n.commonActionTryAgain),
+              ),
+            ],
             const SizedBox(height: 16),
             FilledButton(
               onPressed: (!canStart ||
@@ -558,6 +589,10 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.error,
                 ),
+              ),
+              TextButton(
+                onPressed: _reconnect,
+                child: Text(l10n.commonActionTryAgain),
               ),
             ],
             const SizedBox(height: 16),

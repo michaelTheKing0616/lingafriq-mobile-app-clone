@@ -90,6 +90,18 @@ void main() {
 
   test('yo ig ha require server diacritic pass per P7-944 ledger', () {
     expect(lensLanguageRequiresServerDiacriticPass('yo'), isTrue);
+    expect(lensLanguageRequiresServerDiacriticPass('yoruba'), isTrue);
     expect(lensLanguageRequiresServerDiacriticPass('sw'), isFalse);
+  });
+
+  test('keeps stacked tone marks already present in OCR text', () {
+    const marked = 'ọkọ̀';
+    final out = restoreDiacriticsFromLexicon(
+      ocrText: marked,
+      languageCode: 'yo',
+      lookupForms: _lookup,
+    );
+    expect(out.text, marked);
+    expect(ocrTextHasToneMarks(out.text), isTrue);
   });
 }

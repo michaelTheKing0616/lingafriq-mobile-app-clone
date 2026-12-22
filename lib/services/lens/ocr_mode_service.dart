@@ -210,7 +210,8 @@ class LensOcrModeService {
             perMarkErrorRate: restore.perMarkErrorRate,
           );
         }
-      } else if (needsServer && restore.text == chunk) {
+      } else if (needsServer &&
+          (restore.text == chunk || !ocrTextHasToneMarks(restore.text))) {
         restore = DiacriticRestoreOutcome(
           text: restore.text,
           unsure: true,
