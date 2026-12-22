@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8594,4 +8595,88 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get magazineCheckBackSoon => 'Check back soon for cultural content.';
+
+  @override
+  String get learnF012SkipBeginner => 'Skip, I\'m a beginner';
+
+  @override
+  String get learnF012EmptyTitle => 'Placement is not ready';
+
+  @override
+  String get learnF012EmptyWhat => 'No reviewed placement items came back.';
+
+  @override
+  String get learnF012EmptyWhy =>
+      'This screen does not invent questions, audio, or a level.';
+
+  @override
+  String get learnF012EmptyNext =>
+      'Skip to start at A1, or try again after items are published.';
+
+  @override
+  String get learnF012LoadFailedTitle => 'Placement could not load';
+
+  @override
+  String get learnF012LoadFailedWhat =>
+      'The placement items did not come back.';
+
+  @override
+  String get learnF012LoadFailedWhy =>
+      'The request failed before a reviewed item list arrived.';
+
+  @override
+  String get learnF012LoadFailedNext => 'Try again, or skip to start at A1.';
+
+  @override
+  String get learnF012OfflineTitle => 'You are offline';
+
+  @override
+  String get learnF012OfflineWhat =>
+      'Placement items are not saved on this phone.';
+
+  @override
+  String get learnF012OfflineWhy => 'A reviewed item list needs a connection.';
+
+  @override
+  String get learnF012OfflineNext =>
+      'Connect, then try again. You can also skip to start at A1.';
+
+  @override
+  String get learnF012Retry => 'Try again';
+
+  @override
+  String get learnF012BeginnerStart =>
+      'You will start at A1. No score was recorded.';
+
+  @override
+  String get learnF012NoLevelYet =>
+      'No level or score is shown. Reviewed calibrated items are not available.';
+
+  @override
+  String get learnF012SpeakingUnavailable =>
+      'A reviewed speaking prompt is not available. No speaking score was recorded.';
+
+  @override
+  String get learnF012ListeningUnavailable =>
+      'This listening item has no reviewed audio, so it is not used.';
+
+  @override
+  String get learnF012PathNotUpdated =>
+      'Path was not updated. A server result did not come back.';
+
+  @override
+  String get learnF012PathUpdated => 'Path was updated from the server result.';
+
+  @override
+  String get learnF012Continue => 'Continue';
+
+  @override
+  String get learnF012PlayAudio => 'Play audio';
+
+  @override
+  String get learnF012SpeakingPrompt =>
+      'Say this out loud. This prompt is not scored.';
+
+  @override
+  String get learnF012SpeakingDone => 'I said it';
 }
