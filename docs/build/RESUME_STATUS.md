@@ -77,6 +77,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-161 Phrase Sniper | partial | No expert-reviewed Phrase Sniper pack exists, so live play shows content under review with Retry. Unreviewed bundled rows, Polie content, fallback phrases, padded options, scores, and accuracy percents stay out. Reviewed packs, audio, and learner-model writeback remain |
 | P-052 Student requests UI_PASS | partial | Allow-until chips use only the server expiry. Locked rows keep full-contrast text. A verified badge waits for an API verified flag |
 | P-053 Family hub UI_PASS | partial | Human NDPA copy, named child header cards, and Arabic retry are on the live hub. Remaining empty, invite, offline, and load-error copy still needs reviewed Arabic |
+| P-075 Seasonal Events | partial | Live events come only from the events API. Failure or an empty list shows Retry and no hardcoded festivals. Reviewed calendar, Today banner, activity bundles, and review labels remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -119,6 +120,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-089 Liar Liar: Partial (honest empty state; reviewed packs, audio, under-18 gating, and learner-model writeback remain)
 - F-090 Multilingual Relay: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-091 Phrase Sniper: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
+- F-005 Seasonal Events: Partial (API-only events; reviewed calendar, Today banner, activity bundles, and review labels remain)
 - F-118 Social Hub: Partial (social calls use ApiContract.url(); search age and privacy controls remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
