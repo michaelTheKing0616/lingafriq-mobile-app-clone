@@ -88,11 +88,13 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Practice sessions no longer invent Amina, Kwame, Zuri, a rotating speaker, or the phrase Bá mi sọ̀rọ̀. If no real session data is present, the screen says the session is unavailable and offers Retry. Report and block controls are still missing.
 - Tongue Twister no longer uses bundled proverb rows, generated content, fallback twisters, fallback guides, or an accuracy percent. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 - Matching Pairs no longer deals the hardcoded Yoruba pairs or shows a point score. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
+- Village Café no longer shows Amina, Juma, Lila, Elder Mwangi, or invented online counts. With no Café room data, the screen says the room is unavailable and offers Retry. It does not load the village feed or the village voice-message list.
+- Village Quest no longer uses bundled scenarios, generated content, fallback NPC lines, fallback responses, or an accuracy percent. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 
 ## Progress
-- Cards: 759 Done, 105 Partial, 179 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 105 Partial out of 151.
-- Problems: 44 Fixed, 116 Partial, 4 Blocked, 56 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 107 Partial, 177 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 107 Partial out of 151.
+- Problems: 44 Fixed, 118 Partial, 4 Blocked, 54 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -179,6 +181,8 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/village/practice_session_honesty_test.dart` passed (2 tests). Analyze of the practice session Dart files: 5 infos, no warnings or errors.
 - `flutter test test/screens/games/tongue_twister_game_test.dart` passed (6 tests). Analyze of the Tongue Twister Dart files: no issues.
 - `flutter test test/screens/village/matching_pairs_honesty_test.dart` passed (6 tests). Analyze of the Matching Pairs Dart files: no issues.
+- `flutter test test/screens/village/village_cafe_honesty_test.dart` passed (5 tests). Analyze of the Village Café Dart files: no issues.
+- `flutter test test/screens/games/village_quest_game_test.dart` passed (6 tests). Analyze of the Village Quest Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.

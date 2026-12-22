@@ -85,6 +85,8 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-178 Practice session | partial | Live session shows only real named participants and payload speakers. Missing data shows Unavailable with Retry. Matching claim, invented room ids, Guest, and You stay out. Safety controls, summary vocab, and collaborative flashcards remain |
 | P-164 Tongue Twister | partial | No expert-reviewed Tongue Twister pack exists, so live play shows content under review with Retry. Bundled proverb rows, Polie content, fallback twisters, fallback guides, scores, and accuracy percents stay out. Reviewed packs, native audio, Scorer fluency, and learner-model writeback remain |
 | P-180 Matching Pairs | partial | No expert-reviewed Matching Pairs pack exists, so live play shows content under review with Retry. Hardcoded pairs and point scores stay out. Reviewed packs, launch language, and multiplayer value remain |
+| P-176 Village Café | partial | No-argument Café stays Unavailable with Retry. Fake names, counts, lines, and waveforms stay out. Default loader does not call village feed or voice-messages. Open tables and live room counts remain |
+| P-165 Village Quest | partial | No expert-reviewed Village Quest pack exists, so live play shows content under review with Retry. Bundled rows, Polie content, fallback NPC lines, fallback responses, and accuracy percents stay out. Reviewed packs, audio, and learner-model writeback remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -134,6 +136,8 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-109 Flashcard Focus: Partial (roster-only co-learners; online avatar status, mock deck, and remaining ACs remain)
 - F-094 Tongue Twister: Partial (honest empty state; reviewed packs, native audio, Scorer fluency, and learner-model writeback remain)
 - F-110 Matching Pairs: Partial (honest empty state; reviewed packs, launch language, and multiplayer value remain)
+- F-106 Village Café: Partial (honest empty state; Café room API, open tables, and under-18 gates remain)
+- F-095 Village Quest: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-118 Social Hub: Partial (social calls use ApiContract.url(); search age and privacy controls remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
