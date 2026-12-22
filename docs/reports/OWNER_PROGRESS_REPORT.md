@@ -18,11 +18,13 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Pronunciation Duel uploads the recorded take and shows scorer feedback or tone rows. A failed score shows Retry. No numeric score is shown.
 - Tutor pronunciation shows tone rows after a successful score and Retry when scoring fails.
 - Karaoke opens Echo Karaoke. If scoring is offline, the learner sees honest copy and Retry.
+- Speak opens the Polie workspace. Hold to talk records audio for gateway transcription. Tapping a Polie line shows tone, gloss, and Save phrase. A gateway failure shows what failed.
 - Batch translate calls the translation service and fails when no translation comes back.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
 - The live pronunciation scorer still needs a backend check.
+- Polie live speech-to-text, streaming replies, and verified gloss still need the backend and lexicon pack.
 - Yoruba and other African locale ARBs still leave most UI strings in English. Missing keys fall back to English.
 - Several UI_PASS FAIL screens already have later code fixes and still need a visual re-review.
 - Backend safety holes (classroom join, unknown-age DMs, reply room checks) cannot be fixed from this mobile checkout.
@@ -35,6 +37,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/feed/x_post_detail_screen_test.dart` passed (4 tests). Analyze of the feed Dart files: no issues.
 - `flutter test test/games/p1_031_practice_mode_test.dart test/games/f073_duel_scoring_test.dart` passed (29 tests). Analyze of the duel Dart files: no issues.
 - `flutter test test/games/p1_031_practice_mode_test.dart test/tutor/p1_032_pronunciation_fallback_test.dart test/tutor/p022_p023_pronunciation_score_honesty_test.dart test/games/p8_929_echo_karaoke_test.dart test/tutor/p6_028_shadowing_scorer_test.dart` passed (39 tests). Analyze of the tutor and karaoke Dart files: no issues.
+- `flutter test test/navigation/hub_speak_test.dart test/screens/ai_chat/polie_consolidation_test.dart` passed (22 tests). Analyze of the Polie Dart files: no warnings or errors.
 - Analyze of the High-fix Dart files: no warnings after the unused import and context-gap fixes.
 - Device, nginx, LiveKit token, hosted model URL, and measured APK size are unverified here.
 

@@ -15,6 +15,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-024 duel scoring | done | Duel uploads the take and shows feedback or tone rows, with Retry |
 | P-022 tutor scoring | done | Tutor shows tone rows on success and Retry on failure |
 | P-023 karaoke scoring | done | Echo Karaoke scores the take and offers Retry when offline |
+| P-007 Polie workspace | partial | Speak opens Polie; hold-to-talk, lens, save-phrase, and ai_unavailable are on the client. Live STT and verified gloss need the backend |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
