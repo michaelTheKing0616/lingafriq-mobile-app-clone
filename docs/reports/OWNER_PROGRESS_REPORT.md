@@ -119,11 +119,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Live Classroom no longer shows fake speakers, fake listeners, fake Yoruba vocab, or the Yoruba Conversations title. A missing room title uses Live Classroom. A missing participant count stays unavailable. A failed classroom list offers Retry.
 - Starred Messages and Media gallery show stored chat items only. Sample phrases, placeholder tiles, fake links, and fake docs are gone. A failed load offers Retry.
 - Snaps and streaks show stored captions, usernames, and streak counts. A blank caption is not labeled Story update or Snap message. A nameless streak is not labeled Friend. A failed load offers Retry. A send without a stored created snap does not look posted.
+- Status shows stored captions or stored text only. A blank row stays hidden. A failed load offers Retry. A create without a stored status id does not look posted.
 
 ## Progress
-- Cards: 759 Done, 133 Partial, 151 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 133 Partial out of 151.
-- Problems: 44 Fixed, 147 Partial, 4 Blocked, 25 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 134 Partial, 150 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 134 Partial out of 151.
+- Problems: 44 Fixed, 148 Partial, 4 Blocked, 24 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -241,6 +242,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/classroom/live_classroom_honesty_test.dart test/screens/classroom/classroom_consolidation_test.dart test/navigation/hub_village_test.dart` passed (42 tests). Analyze of the Live Classroom Dart files: no issues.
 - `flutter test test/screens/wa/wa_starred_media_honesty_test.dart` passed (6 tests). Analyze of the Starred and Media Gallery Dart files: no issues.
 - `flutter test test/screens/snap/snaps_honesty_test.dart test/screens/snap/snap_viewer_actions_test.dart` passed (16 tests). Analyze of the Snaps Dart files: no issues.
+- `flutter test test/screens/wa/wa_status_honesty_test.dart` passed (9 tests). Analyze of the Status Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
