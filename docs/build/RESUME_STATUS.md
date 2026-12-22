@@ -107,6 +107,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-185 Chat Welcome | partial | Adult Global Chat shows the guidelines pledge before send. Acceptance is stored for the signed-in learner. Placeholder ids and a missing user id do not unlock send. Illustrated cards, Me → Safety revisit, and reviewed locale pledge copy remain |
 | P-188 Friend Quests | partial | Stored reward and progress only. Nameless friends stay hidden. Failed loads show Retry. Failed create or send does not look successful. Challenge scoring can still be faked |
 | P-186 Moderation Tools | partial | Stewards see stored queue rows. Non-stewards see denial and no queue content. Failed loads show Retry. Mute, timeout, slow mode, escalation, training, and the under-18 gate remain |
+| P-187 Social Hub | partial | Stored names, languages, XP, and online flags only. Nameless rows stay hidden. Failed loads show Retry. Feed provider defaults and remaining search privacy controls remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -178,7 +179,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-116 Chat Welcome: Partial (pledge before first send; illustrated cards, Me → Safety revisit, and reviewed locale copy remain)
 - F-119 Friend Quests: Partial (stored rewards and named friends only; challenge scoring can still be faked)
 - F-117 Moderation Tools: Partial (stored queue rows; non-steward denial; mute, timeout, slow mode, and under-18 gate remain)
-- F-118 Social Hub: Partial (social calls use ApiContract.url(); search age and privacy controls remain)
+- F-118 Social Hub: Partial (stored names and stats only; feed provider defaults and remaining search privacy controls remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
