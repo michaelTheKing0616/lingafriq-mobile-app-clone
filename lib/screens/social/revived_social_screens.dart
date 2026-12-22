@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/design/components/ling_button.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
 import 'package:lingafriq/design/states/error_state.dart';
@@ -21,11 +22,11 @@ RevivedSocialClient liveRevivedSocialClient() {
 
   return RevivedSocialClient(
     get: (String path) async {
-      final response = await ApiService.get(path);
+      final response = await ApiService.get(ApiContract.url(path));
       return asMap(response.data);
     },
     post: (String path, Map<String, dynamic> body) async {
-      final response = await ApiService.post(path, data: body);
+      final response = await ApiService.post(ApiContract.url(path), data: body);
       return asMap(response.data);
     },
   );
