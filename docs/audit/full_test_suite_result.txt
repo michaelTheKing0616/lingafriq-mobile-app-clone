@@ -1,0 +1,11 @@
+command: flutter test
+exit_code: 1
+passed: 3138
+failed: 2
+skipped: 1
+failing_files:
+- test/screens/contribute/verify_contribute_test.dart
+failing_tests:
+- Village entries open verify, contribute, and teacher
+- a caller-marked native speaker can see the queue
+notes: LD_LIBRARY_PATH=/tmp/rive-native-libs was set. Suite finished in 08:59. Tests were not modified.
