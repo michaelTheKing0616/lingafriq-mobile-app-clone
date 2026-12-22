@@ -111,7 +111,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-189 Share Progress | partial | Stored streak, weekly stats, and achievements only. Missing data stays unavailable with Retry. Milestone branding, privacy checks, and the under-18 share block remain |
 | P-190 Social Gifting | partial | Stored balance and catalog costs only. Missing cost does not become 50 Cowries. Failed sends do not look successful. Friend profile receiver, server-validated currency, and the under-18 gate remain |
 | P-191 Community Corrections | partial | Village and Social Hub feeds show stored correction text only. Missing status, votes, reputation, and language stay unlabeled. Failed loads show Retry. Reputation percent and content-review routing remain |
-| P-196 Social Audio Rooms | partial | Radio discovery shows stored names and counts only. Missing counts stay unlabeled. Failed loads show Retry. Room detail fallbacks, scheduling, following, and minor moderation remain |
+| P-196 Social Audio Rooms | partial | Radio discovery and room detail show stored names, counts, language, and status only. Missing counts stay unlabeled. Failed loads show Retry. Scheduling, following, and minor moderation remain |
 | P-195 Teacher Classroom Dashboard | partial | Stored roster names and metrics only. Nameless members stay hidden. Failed loads show Retry. Heatmap, assignment tools, and live game launch remain |
 | P-194 Live Classroom | partial | Room hides fake speakers, listeners, vocab, and Yoruba title. Catalog, pickers, route args, roster, and speaker-queue show stored names only. Missing fields stay unlabeled. Speaker-queue keeps a missing queue_total unlabeled. School provisioning shows Retry, leaves missing student fields unlabeled, and refuses an invented birth year. Live participant fetch and LiveKit token unverified |
 | P-198 Starred Messages and Media Gallery | partial | Stored starred and chat media only. Sample phrases and placeholder gallery rows stay out. Failed loads show Retry. My Words feed, older media pages, search, and under-18 gate remain |
@@ -215,7 +215,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-120 Share Progress: Partial (stored values only; milestone branding, privacy checks, and under-18 share block remain)
 - F-121 Social Gifting: Partial (stored balance and catalog costs; friend profile receiver, server-validated currency, and under-18 gate remain)
 - F-122 Community Corrections: Partial (Village and Social Hub stored rows only; reputation percent and content-review routing remain)
-- F-127 Social Audio Rooms: Partial (discovery stored names and counts; room detail fallbacks, scheduling, following, and minor moderation remain)
+- F-127 Social Audio Rooms: Partial (discovery and room detail stored fields only; scheduling, following, and minor moderation remain)
 - F-126 Teacher Classroom Dashboard: Partial (stored roster and metrics; heatmap, assignment tools, and live game launch remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
