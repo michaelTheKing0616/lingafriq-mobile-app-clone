@@ -82,6 +82,7 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
     final storedEmail = storedProfileText(user?.email);
     final storedLevel = storedProfileText(user?.level);
     final storedStreak = honestProfileStreak(user, profilePayload.value);
+    final storedRank = honestProfileRank(user, profilePayload.value);
     final storedXp = honestGamificationStat(
       payload: gamificationPayload.value,
       keys: const <String>['xp', 'totalXP', 'total_xp'],
@@ -355,7 +356,7 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                           SizedBox(height: PanAfricanSpacing.md),
 
                           // Global Ranking
-                          if (user?.rank != null)
+                          if (storedRank != null)
                             _ProfileCard(
                               isDark: isDark,
                               child: Row(
@@ -374,9 +375,9 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                                     ),
                                   ),
                                   Semantics(
-                                    label: l10nOf(context).shellGlobalRankValue('${user!.rank}'),
+                                    label: l10nOf(context).shellGlobalRankValue('$storedRank'),
                                     child: PanAfricanBadge(
-                                      label: l10nOf(context).shellValue12bd('${user.rank}'),
+                                      label: l10nOf(context).shellValue12bd('$storedRank'),
                                       color: PanAfricanColors.primary,
                                       icon: Icons.trending_up_rounded,
                                     ),
