@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9533,4 +9534,61 @@ class AppLocalizationsSw extends AppLocalizations {
   String toneTrainer072SyllableNamed(int index, String syllable) {
     return 'Syllable $index: $syllable';
   }
+
+  @override
+  String get pronunciationDuel073Title => 'Pronunciation Duel';
+
+  @override
+  String pronunciationDuel073Progress(int current, int total) {
+    return 'Pronunciation ($current/$total)';
+  }
+
+  @override
+  String get pronunciationDuel073EmptyTitle =>
+      'No verified pronunciation cards';
+
+  @override
+  String get pronunciationDuel073EmptyWhat =>
+      'Pronunciation Duel has no real learner cards or verified cards ready for this session.';
+
+  @override
+  String get pronunciationDuel073EmptyWhy =>
+      'This game uses only real learner cards or verified cards already available to the session. It does not use universal-fallback or language-words cards, and it does not invent audio or scores.';
+
+  @override
+  String get pronunciationDuel073EmptyNext =>
+      'Retry after real learner cards or verified cards are available.';
+
+  @override
+  String get pronunciationDuel073Retry => 'Retry';
+
+  @override
+  String get pronunciationDuel073AudioMissing =>
+      'This word has no real recording. Synthetic voice is not used.';
+
+  @override
+  String get pronunciationDuel073PlayRecording => 'Play recording';
+
+  @override
+  String get pronunciationDuel073NativeSpeaker => 'Native Speaker';
+
+  @override
+  String get pronunciationDuel073YourAttempt => 'Your Attempt';
+
+  @override
+  String get pronunciationDuel073TapToRecord =>
+      'Tap the record button to begin';
+
+  @override
+  String get pronunciationDuel073NextWord => 'Next Word';
+
+  @override
+  String get pronunciationDuel073Finish => 'Finish Game';
+
+  @override
+  String get pronunciationDuel073Tip => 'Pronunciation Tip';
+
+  @override
+  String get pronunciationDuel073ScoringResult =>
+      'Scoring returned a result for this attempt.';
 }

@@ -12436,5 +12436,77 @@
         "type": "String"
       }
     }
+  },
+  "pronunciationDuel073Title": "Pronunciation Duel",
+  "@pronunciationDuel073Title": {
+    "description": "Pronunciation Duel screen title"
+  },
+  "pronunciationDuel073Progress": "Pronunciation ({current}/{total})",
+  "@pronunciationDuel073Progress": {
+    "description": "Pronunciation Duel title with round progress",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pronunciationDuel073EmptyTitle": "No verified pronunciation cards",
+  "@pronunciationDuel073EmptyTitle": {
+    "description": "Pronunciation Duel empty title when no real learner or verified cards are available"
+  },
+  "pronunciationDuel073EmptyWhat": "Pronunciation Duel has no real learner cards or verified cards ready for this session.",
+  "@pronunciationDuel073EmptyWhat": {
+    "description": "Pronunciation Duel empty what happened"
+  },
+  "pronunciationDuel073EmptyWhy": "This game uses only real learner cards or verified cards already available to the session. It does not use universal-fallback or language-words cards, and it does not invent audio or scores.",
+  "@pronunciationDuel073EmptyWhy": {
+    "description": "Pronunciation Duel empty why"
+  },
+  "pronunciationDuel073EmptyNext": "Retry after real learner cards or verified cards are available.",
+  "@pronunciationDuel073EmptyNext": {
+    "description": "Pronunciation Duel empty next step"
+  },
+  "pronunciationDuel073Retry": "Retry",
+  "@pronunciationDuel073Retry": {
+    "description": "Retry loading Pronunciation Duel cards or scoring"
+  },
+  "pronunciationDuel073AudioMissing": "This word has no real recording. Synthetic voice is not used.",
+  "@pronunciationDuel073AudioMissing": {
+    "description": "Shown when a Pronunciation Duel card has no real recording"
+  },
+  "pronunciationDuel073PlayRecording": "Play recording",
+  "@pronunciationDuel073PlayRecording": {
+    "description": "Play the real native recording for the current Pronunciation Duel word"
+  },
+  "pronunciationDuel073NativeSpeaker": "Native Speaker",
+  "@pronunciationDuel073NativeSpeaker": {
+    "description": "Label for the native recording panel"
+  },
+  "pronunciationDuel073YourAttempt": "Your Attempt",
+  "@pronunciationDuel073YourAttempt": {
+    "description": "Label for the learner recording panel"
+  },
+  "pronunciationDuel073TapToRecord": "Tap the record button to begin",
+  "@pronunciationDuel073TapToRecord": {
+    "description": "Prompt to start a learner recording"
+  },
+  "pronunciationDuel073NextWord": "Next Word",
+  "@pronunciationDuel073NextWord": {
+    "description": "Advance to the next Pronunciation Duel word"
+  },
+  "pronunciationDuel073Finish": "Finish Game",
+  "@pronunciationDuel073Finish": {
+    "description": "Finish a completed Pronunciation Duel round"
+  },
+  "pronunciationDuel073Tip": "Pronunciation Tip",
+  "@pronunciationDuel073Tip": {
+    "description": "Title for a card context example shown as a pronunciation tip"
+  },
+  "pronunciationDuel073ScoringResult": "Scoring returned a result for this attempt.",
+  "@pronunciationDuel073ScoringResult": {
+    "description": "Honest scoring result copy with no numeric score"
   }
 }

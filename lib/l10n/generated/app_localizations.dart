@@ -16513,6 +16513,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Syllable {index}: {syllable}'**
   String toneTrainer072SyllableNamed(int index, String syllable);
+
+  /// Pronunciation Duel screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation Duel'**
+  String get pronunciationDuel073Title;
+
+  /// Pronunciation Duel title with round progress
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation ({current}/{total})'**
+  String pronunciationDuel073Progress(int current, int total);
+
+  /// Pronunciation Duel empty title when no real learner or verified cards are available
+  ///
+  /// In en, this message translates to:
+  /// **'No verified pronunciation cards'**
+  String get pronunciationDuel073EmptyTitle;
+
+  /// Pronunciation Duel empty what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation Duel has no real learner cards or verified cards ready for this session.'**
+  String get pronunciationDuel073EmptyWhat;
+
+  /// Pronunciation Duel empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only real learner cards or verified cards already available to the session. It does not use universal-fallback or language-words cards, and it does not invent audio or scores.'**
+  String get pronunciationDuel073EmptyWhy;
+
+  /// Pronunciation Duel empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after real learner cards or verified cards are available.'**
+  String get pronunciationDuel073EmptyNext;
+
+  /// Retry loading Pronunciation Duel cards or scoring
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get pronunciationDuel073Retry;
+
+  /// Shown when a Pronunciation Duel card has no real recording
+  ///
+  /// In en, this message translates to:
+  /// **'This word has no real recording. Synthetic voice is not used.'**
+  String get pronunciationDuel073AudioMissing;
+
+  /// Play the real native recording for the current Pronunciation Duel word
+  ///
+  /// In en, this message translates to:
+  /// **'Play recording'**
+  String get pronunciationDuel073PlayRecording;
+
+  /// Label for the native recording panel
+  ///
+  /// In en, this message translates to:
+  /// **'Native Speaker'**
+  String get pronunciationDuel073NativeSpeaker;
+
+  /// Label for the learner recording panel
+  ///
+  /// In en, this message translates to:
+  /// **'Your Attempt'**
+  String get pronunciationDuel073YourAttempt;
+
+  /// Prompt to start a learner recording
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the record button to begin'**
+  String get pronunciationDuel073TapToRecord;
+
+  /// Advance to the next Pronunciation Duel word
+  ///
+  /// In en, this message translates to:
+  /// **'Next Word'**
+  String get pronunciationDuel073NextWord;
+
+  /// Finish a completed Pronunciation Duel round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish Game'**
+  String get pronunciationDuel073Finish;
+
+  /// Title for a card context example shown as a pronunciation tip
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation Tip'**
+  String get pronunciationDuel073Tip;
+
+  /// Honest scoring result copy with no numeric score
+  ///
+  /// In en, this message translates to:
+  /// **'Scoring returned a result for this attempt.'**
+  String get pronunciationDuel073ScoringResult;
 }
 
 class _AppLocalizationsDelegate
