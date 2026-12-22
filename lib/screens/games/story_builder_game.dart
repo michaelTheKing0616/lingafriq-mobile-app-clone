@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
 import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/offline/local_lesson.dart';
 import 'package:lingafriq/services/offline/local_database_service.dart';
@@ -314,11 +315,11 @@ class _StoryBuilderGameState extends BaseGameScreenState<StoryBuilderGame> {
   bool _roundClosed = false;
 
   static const _sceneColors = [
-    Color(0xFFD4A574),
-    Color(0xFFC48B5C),
-    Color(0xFFB87A4B),
-    Color(0xFFAA6939),
-    Color(0xFF9C5828),
+    LingAfriqTokens.hexFFD4A574,
+    LingAfriqTokens.hexFFC48B5C,
+    LingAfriqTokens.hexFFB87A4B,
+    LingAfriqTokens.hexFFAA6939,
+    LingAfriqTokens.hexFF9C5828,
   ];
 
   /// Phrase-card fallback would inject a sample deck when the session is empty.

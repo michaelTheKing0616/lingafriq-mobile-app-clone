@@ -489,11 +489,11 @@ class _GoalCard extends StatelessWidget {
   final VoidCallback onTap;
 
   static const _meta = <String, (IconData, Color)>{
-    'lessons': (Icons.menu_book_rounded, Color(0xFF1B7F4B)),
-    'quizzes': (Icons.track_changes_rounded, Color(0xFFB4541F)),
-    'games': (Icons.sports_esports_rounded, Color(0xFF6B4BB8)),
-    'chat_minutes': (Icons.forum_rounded, Color(0xFF1F6FB4)),
-    'words_learned': (Icons.translate_rounded, Color(0xFFA8326E)),
+    'lessons': (Icons.menu_book_rounded, LingAfriqTokens.hexFF1B7F4B),
+    'quizzes': (Icons.track_changes_rounded, LingAfriqTokens.hexFFB4541F),
+    'games': (Icons.sports_esports_rounded, LingAfriqTokens.hexFF6B4BB8),
+    'chat_minutes': (Icons.forum_rounded, LingAfriqTokens.hexFF1F6FB4),
+    'words_learned': (Icons.translate_rounded, LingAfriqTokens.hexFFA8326E),
   };
 
   @override
