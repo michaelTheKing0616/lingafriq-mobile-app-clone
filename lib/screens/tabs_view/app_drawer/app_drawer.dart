@@ -53,6 +53,19 @@ import 'package:lingafriq/screens/persona_missions/persona_missions_hub_screen.d
 import 'package:lingafriq/services/offline/vocabulary_store.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 
+String _storedDrawerUsername(String? username) => username?.trim() ?? '';
+
+String _drawerAvatarInitial(String storedUsername) {
+  if (storedUsername.isEmpty) return '';
+  return storedUsername[0].toUpperCase();
+}
+
+String? _storedDrawerLanguage(String? language) {
+  final stored = language?.trim();
+  if (stored == null || stored.isEmpty) return null;
+  return stored;
+}
+
 /// Enhanced Modern Pan-African App Drawer with Future-Forward Styling
 class AppDrawer extends HookConsumerWidget {
   const AppDrawer({super.key});
@@ -63,6 +76,7 @@ class AppDrawer extends HookConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final isDark = useState(Theme.of(context).brightness == Brightness.dark);
     final currentUser = ref.watch(userProvider);
+    final storedUsername = _storedDrawerUsername(currentUser?.username);
 
     Future<void> toggleDarkMode() async {
       await ref.read(themeModeProvider.notifier).toggleDarkMode();
@@ -129,7 +143,7 @@ class AppDrawer extends HookConsumerWidget {
                         ),
                         child: Center(
                           child: Text(
-                            currentUser?.username[0].toUpperCase() ?? 'U',
+                            _drawerAvatarInitial(storedUsername),
                             style: PanAfricanTypography.headlineSmall(
                               context,
                             ).copyWith(color: PanAfricanColors.neutralDarkest),
@@ -142,7 +156,7 @@ class AppDrawer extends HookConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              currentUser?.username ?? 'User',
+                              storedUsername,
                               style: PanAfricanTypography.titleLarge(context)
                                   .copyWith(
                                     color: Theme.of(
@@ -379,9 +393,7 @@ class AppDrawer extends HookConsumerWidget {
                           final store = VocabularyStore();
                           final due = store.getWordsDueForReview(lang);
                           if (due.isEmpty) {
-                            final total =
-                                store.getMasteryStats(lang)['total'] as int? ??
-                                0;
+                            final total = store.getMasteryStats(lang)['total'];
                             if (total == 0) {
                               Navigator.push(
                                 context,
@@ -486,11 +498,21 @@ class AppDrawer extends HookConsumerWidget {
                         label: l10nOf(context).shellPointSay,
                         onTap: () {
                           Navigator.pop(context);
+                          final lang = _storedDrawerLanguage(
+                            ref.read(userProvider)?.learningLanguage,
+                          );
+                          if (lang == null) {
+                            showLingAfriqInfo(
+                              context,
+                              l10nOf(context).shellPleaseSelectALanguageFirst,
+                            );
+                            return;
+                          }
                           Navigator.push(
                             context,
                             SmoothPageRoute.platform(
-                              child: const PointAndSayScreen(
-                                language: 'yoruba',
+                              child: PointAndSayScreen(
+                                language: lang,
                               ),
                             ),
                           );

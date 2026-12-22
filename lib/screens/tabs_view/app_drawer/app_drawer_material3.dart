@@ -48,6 +48,19 @@ import 'package:lingafriq/screens/personalities/personality_selection_screen.dar
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 
+String _storedDrawerUsername(String? username) => username?.trim() ?? '';
+
+String _drawerAvatarInitial(String storedUsername) {
+  if (storedUsername.isEmpty) return '';
+  return storedUsername[0].toUpperCase();
+}
+
+String? _storedDrawerLanguage(String? language) {
+  final stored = language?.trim();
+  if (stored == null || stored.isEmpty) return null;
+  return stored;
+}
+
 /// Modern Pan-African App Drawer with Future-Forward Styling
 class AppDrawerMaterial3 extends HookConsumerWidget {
   const AppDrawerMaterial3({super.key});
@@ -58,6 +71,7 @@ class AppDrawerMaterial3 extends HookConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final currentUser = ref.watch(userProvider);
+    final storedUsername = _storedDrawerUsername(currentUser?.username);
     final socialBlocked = ref.watch(agePolicyProvider).maybeWhen(
           data: (p) => p.socialSurfacesBlocked,
           orElse: () => true,
@@ -100,7 +114,7 @@ class AppDrawerMaterial3 extends HookConsumerWidget {
                           radius: 30.r,
                           backgroundColor: context.panSecondary,
                           child: Text(
-                            currentUser?.username[0].toUpperCase() ?? 'U',
+                            _drawerAvatarInitial(storedUsername),
                             style: PanAfricanTypography.headlineSmall(
                               context,
                             ).copyWith(color: PanAfricanColors.neutralDarkest),
@@ -113,10 +127,13 @@ class AppDrawerMaterial3 extends HookConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Semantics(
-                              label:
-                                  l10nOf(context).shellUsernameValue(currentUser?.username ?? 'User'),
+                              label: storedUsername.isEmpty
+                                  ? null
+                                  : l10nOf(context).shellUsernameValue(
+                                      storedUsername,
+                                    ),
                               child: Text(
-                                currentUser?.username ?? 'User',
+                                storedUsername,
                                 style: PanAfricanTypography.titleLarge(context)
                                     .copyWith(
                                       color: Theme.of(
@@ -293,11 +310,21 @@ class AppDrawerMaterial3 extends HookConsumerWidget {
                         label: l10nOf(context).shellToneRhythm,
                         onTap: () {
                           Navigator.pop(context);
+                          final lang = _storedDrawerLanguage(
+                            ref.read(userProvider)?.learningLanguage,
+                          );
+                          if (lang == null) {
+                            showLingAfriqInfo(
+                              context,
+                              l10nOf(context).shellPleaseSelectALanguageFirst,
+                            );
+                            return;
+                          }
                           Navigator.push(
                             context,
                             SmoothPageRoute.platform(
-                              child: const ToneRhythmTrainerScreen(
-                                language: 'yoruba',
+                              child: ToneRhythmTrainerScreen(
+                                language: lang,
                               ),
                             ),
                           );
@@ -337,11 +364,21 @@ class AppDrawerMaterial3 extends HookConsumerWidget {
                         label: l10nOf(context).shellPointSay,
                         onTap: () {
                           Navigator.pop(context);
+                          final lang = _storedDrawerLanguage(
+                            ref.read(userProvider)?.learningLanguage,
+                          );
+                          if (lang == null) {
+                            showLingAfriqInfo(
+                              context,
+                              l10nOf(context).shellPleaseSelectALanguageFirst,
+                            );
+                            return;
+                          }
                           Navigator.push(
                             context,
                             SmoothPageRoute.platform(
-                              child: const PointAndSayScreen(
-                                language: 'yoruba',
+                              child: PointAndSayScreen(
+                                language: lang,
                               ),
                             ),
                           );
