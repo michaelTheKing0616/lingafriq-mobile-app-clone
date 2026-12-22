@@ -44,11 +44,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Speed Challenge uses words already saved for review. If none are ready, it says so and offers Retry. A finished round opens the shared results screen and does not show a made-up score.
 - Speed Round uses reviewed words or cards already loaded for the session. It does not show a made-up score. If a word has no recording, it says the audio is missing.
 - Story Builder no longer uses the unreviewed bundled story pool or invented locations. If no reviewed story items are saved, it says so and offers Retry. Read-aloud plays a real recording, or says the audio is missing.
+- Grammar Detective no longer invents errors by mangling words or shows an accuracy percent. If no reviewed grammar cases are saved, it says so and offers Retry.
 
 ## Progress
-- Cards: 759 Done, 72 Partial, 212 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 72 Partial out of 151.
-- Problems: 38 Fixed, 78 Partial, 4 Blocked, 100 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 73 Partial, 211 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 73 Partial out of 151.
+- Problems: 38 Fixed, 79 Partial, 4 Blocked, 99 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -90,6 +91,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/games/speed_challenge_game_test.dart` passed (3 tests). Analyze of the Speed Challenge Dart files: no issues.
 - `flutter test test/screens/games/speed_round_game_test.dart` passed (5 tests). Analyze of the Speed Round Dart files: no issues.
 - `flutter test test/screens/games/story_builder_game_test.dart` passed (4 tests). Analyze of the Story Builder Dart files: no issues.
+- `flutter test test/screens/games/grammar_detective_game_test.dart` passed (3 tests). Analyze of the Grammar Detective Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.

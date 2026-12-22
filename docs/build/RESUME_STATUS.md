@@ -41,6 +41,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-132 Speed Challenge | partial | Due or reviewed words only. Empty and unavailable offer Retry. No numeric score or client points. Shared results. Adaptive pacing, calm mode, item audio, and skill writeback remain |
 | P-133 Speed Round | partial | Reviewed or non-fallback cards only. No numeric score or point popups. Missing audio is named. Shared results via finishGame. Sprint and Rounds merge into Speed Challenge remains |
 | P-134 Story Builder | partial | Reviewed dialogue or story items only. Unreviewed bundled pool and invented notes stay out. Empty and unavailable offer Retry. Read-aloud plays real audio or says it is missing. Circle share and under-18 gates remain |
+| P-135 Grammar Detective | partial | Reviewed grammar cases only. No mangled errors, invented notes, or accuracy percent. Empty and unavailable offer Retry. Missing audio is named. Shared results via finishGame. Pattern Library unlocks and case audio remain |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
@@ -55,6 +56,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-062 Speed Challenge: Partial (due or reviewed words and shared results; calm mode and skill writeback remain)
 - F-063 Speed Round: Partial (reviewed cards and shared results; Sprint and Rounds merge remains)
 - F-064 Story Builder: Partial (honest empty state; reviewed story audio and circle share remain)
+- F-065 Grammar Detective: Partial (honest empty state; reviewed case audio and Pattern Library unlocks remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
