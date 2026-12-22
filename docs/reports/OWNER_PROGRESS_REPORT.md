@@ -83,11 +83,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Seasonal events no longer show hardcoded festivals when the events API fails or returns nothing. The screen says events could not be loaded or that none are published, and offers Retry.
 - Proverb Unlocker no longer plays the six harvested proverbs. No expert-reviewed pack is available yet, so the Play screen says the content is under review and offers Retry.
 - Empty Circles now keeps Join with a class code fully on screen at a small width, large text, and Arabic. Joined and Suggested sections were not added because the circles API does not send them.
+- Rhythm Typing no longer uses SpeedRound words, generated content, fallback phrases, default rhythms, or an accuracy percent. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 
 ## Progress
-- Cards: 759 Done, 100 Partial, 184 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 100 Partial out of 151.
-- Problems: 44 Fixed, 111 Partial, 4 Blocked, 61 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 101 Partial, 183 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 101 Partial out of 151.
+- Problems: 44 Fixed, 112 Partial, 4 Blocked, 60 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -169,6 +170,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/gamification/seasonal_events_fallback_test.dart` passed (2 tests). Analyze of the seasonal events Dart files: no issues.
 - `flutter test test/games/proverb_unlocker_honesty_test.dart test/games/proverb_unlocker/proverb_gamekit_test.dart` passed (14 tests). Analyze of the Proverb Unlocker Dart files: no issues.
 - `flutter test test/screens/village/circles_ui_pass_test.dart test/screens/circles_screen_test.dart` passed (7 tests). Analyze of the Circles Dart files: no issues. Circles goldens in `test/guarded/family_screens_golden_test.dart` passed (15 tests) after Tope approved updating `circles_empty_small_320_scale200_rtl.png`. No other golden was changed.
+- `flutter test test/screens/games/rhythm_typing_game_test.dart` passed (6 tests). Analyze of the Rhythm Typing Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
