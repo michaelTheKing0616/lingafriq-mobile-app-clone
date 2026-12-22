@@ -129,11 +129,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Achievements shows stored XP and stored unlocked badges. Invented honor, ranks, certificates, and totems are gone. A missing XP is not shown as 0. A failed load offers Retry. Download and share no longer look successful.
 - Village Verify loads the pending lesson queue for a verified speaker. Stored lesson text is shown. A failed or malformed load offers Retry. A missing language is not treated as Yoruba.
 - Handle screens show only a stored handle. A missing handle is not shown as the username. A failed load offers Retry. Save succeeds only when the server returns the stored handle.
+- Progress shows stored words and stored hours. A missing count is not shown as 0. A stored 0 still shows. A failed load offers Retry.
 
 ## Progress
-- Cards: 759 Done, 142 Partial, 142 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 142 Partial out of 151.
-- Problems: 44 Fixed, 157 Partial, 4 Blocked, 15 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 143 Partial, 141 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 143 Partial out of 151.
+- Problems: 44 Fixed, 158 Partial, 4 Blocked, 14 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -261,6 +262,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/achievements/achievements_honesty_test.dart test/screens/profile/profile_honesty_test.dart` passed (20 tests). Analyze of the Achievements Dart files: no issues.
 - `flutter test test/screens/contribute/verify_contribute_test.dart test/screens/contribute/verify_queue_honesty_test.dart test/navigation/hub_village_test.dart` passed (32 tests). Analyze of the Verify queue Dart files: two infos, no warnings or errors.
 - `flutter test test/screens/profile/global_handle_honesty_test.dart test/screens/profile/handle_about_screen_test.dart test/screens/profile/profile_honesty_test.dart test/screens/tabs_view/profile/profile_tab_ui_pass_test.dart test/screens/tabs_view/profile/profile_tab_golden_test.dart` passed (79 tests). Golden PNG files were not updated. Analyze of the Global Handle Dart files: one pre-existing info, no warnings or errors.
+- `flutter test test/screens/progress/progress_dashboard_honesty_test.dart test/screens/progress/progress_dashboard_widget_test.dart test/screens/progress/progress_dashboard_golden_test.dart test/screens/social/share_progress_honesty_test.dart` passed (48 tests). Golden PNG files were not updated. Analyze of the Progress Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
