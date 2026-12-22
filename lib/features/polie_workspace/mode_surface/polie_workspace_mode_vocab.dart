@@ -219,7 +219,7 @@ return Container(
                                     Text(
                                       'Tap to reveal',
                                       style: layout.bodyStyle.copyWith(
-                                        color: const Color(0xFFD8C9B7),
+                                        color: LingAfriqTokens.hexFFD8C9B7,
                                       ),
                                     ),
                                   if (a.vocabReveal.value) ...[

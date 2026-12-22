@@ -95,7 +95,7 @@ class CountryFlag extends StatelessWidget {
         height: height,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(3),
-          border: Border.all(color: const Color(0x33000000)),
+          border: Border.all(color: LingAfriqTokens.hex33000000),
         ),
         clipBehavior: Clip.antiAlias,
         child: body,

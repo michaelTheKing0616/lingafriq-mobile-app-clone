@@ -1,6 +1,7 @@
 import 'package:lingafriq/utils/structured_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/providers/api_provider.dart';
 import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/providers/navigation_provider.dart';
@@ -406,7 +407,7 @@ class _FadeScrollState extends State<_FadeScroll> {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0x00FEF6E7), ModernGriotColors.surface],
+                      colors: [LingAfriqTokens.hex00FEF6E7, ModernGriotColors.surface],
                     ),
                   ),
                 ),

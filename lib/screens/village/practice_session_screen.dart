@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/config/api_contract.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/navigation/village_navigation.dart';
 import 'package:lingafriq/utils/api_service.dart';
@@ -558,7 +559,7 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
   Widget _videoTile(int index, ColorScheme cs) {
     final p = _participants[index];
     final isActive = p.isSpeaking;
-    final glowColor = const Color(0xFFD4A017);
+    final glowColor = LingAfriqTokens.hexFFD4A017;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 400),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
 import 'package:lingafriq/widgets/learning_path/path_node_state.dart';
 import 'package:lingafriq/widgets/learning_path/path_tokens.dart';
@@ -115,7 +116,7 @@ class PathCheckpointCard extends StatelessWidget {
                               : Icons.flag_rounded),
                       color: locked
                           ? PathBrandColors.lockedLabel
-                          : (done ? const Color(0xFF3A1500) : Colors.white),
+                          : (done ? LingAfriqTokens.hexFF3A1500 : Colors.white),
                       size: 26.sp,
                     ),
                   ),

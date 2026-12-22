@@ -205,7 +205,7 @@ class _StepScaffold extends HookConsumerWidget {
                                     begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter,
                                     colors: [
-                                      Color(0x00FEF6E7),
+                                      LingAfriqTokens.hex00FEF6E7,
                                       ModernGriotColors.surface,
                                     ],
                                   ),
