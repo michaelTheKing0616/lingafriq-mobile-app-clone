@@ -131,6 +131,7 @@ dependencies:
   path: ^1.9.1
   http_parser: any
   sqlite3: ^3.7.1
+  gal: ^3.0.2
 dependency_overrides:
   # Fix record_linux compatibility issue - update to latest compatible version
   record_platform_interface: ^1.4.0
