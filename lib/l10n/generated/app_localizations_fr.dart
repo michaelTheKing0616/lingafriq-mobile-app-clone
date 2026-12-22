@@ -10750,4 +10750,66 @@ class AppLocalizationsFr extends AppLocalizations {
   String liarLiar089Progress(int current, int total) {
     return 'Sentence $current of $total';
   }
+
+  @override
+  String get multilingualRelay090Title => 'Multilingual Relay';
+
+  @override
+  String get multilingualRelay090UnderReview => 'Content under review';
+
+  @override
+  String get multilingualRelay090EmptyWhat =>
+      'Multilingual Relay has no expert-reviewed pack with a stored source phrase, stored intermediate phrase, stored target options, and stored correct target for this language.';
+
+  @override
+  String get multilingualRelay090EmptyWhy =>
+      'This game uses only expert-reviewed Multilingual Relay packs already in the repo. It does not load GreetingDiplomacy scenarios, unreviewed bundled rows, Polie-generated content, fallback phrases, padded options, invented scores, or invented accuracy percents.';
+
+  @override
+  String get multilingualRelay090EmptyNext =>
+      'Retry after a reviewed Multilingual Relay pack is available.';
+
+  @override
+  String get multilingualRelay090Retry => 'Retry';
+
+  @override
+  String get multilingualRelay090UnavailableWhat =>
+      'Reviewed Multilingual Relay packs could not be loaded.';
+
+  @override
+  String get multilingualRelay090UnavailableWhy =>
+      'The reviewed Multilingual Relay pack did not open.';
+
+  @override
+  String get multilingualRelay090UnavailableNext =>
+      'Retry to reload reviewed Multilingual Relay packs.';
+
+  @override
+  String get multilingualRelay090SourceLabel => 'Source';
+
+  @override
+  String get multilingualRelay090IntermediateLabel => 'Intermediate';
+
+  @override
+  String get multilingualRelay090Prompt =>
+      'Choose the stored target for this relay.';
+
+  @override
+  String get multilingualRelay090MatchesStored =>
+      'That matches the stored correct target.';
+
+  @override
+  String get multilingualRelay090DoesNotMatchStored =>
+      'That choice does not match the stored correct target.';
+
+  @override
+  String get multilingualRelay090Next => 'Next relay';
+
+  @override
+  String get multilingualRelay090Finish => 'Finish';
+
+  @override
+  String multilingualRelay090Progress(int current, int total) {
+    return 'Relay $current of $total';
+  }
 }
