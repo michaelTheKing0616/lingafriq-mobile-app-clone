@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import '../../l10n/l10n_of.dart';
 import '../../providers/dio_provider.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/pan_african_design_system.dart';
@@ -22,30 +23,29 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
     final selectedDuration = useState<int>(7);
     final friends = useState<List<Map<String, dynamic>>>([]);
     final isLoadingFriends = useState<bool>(true);
+    final friendsLoadFailed = useState<bool>(false);
     final isCreating = useState<bool>(false);
 
     Future<void> loadFriends() async {
+      isLoadingFriends.value = true;
+      friendsLoadFailed.value = false;
       try {
-        isLoadingFriends.value = true;
         final response = await dio.get(
           ApiContract.url(ApiContract.social.connections),
           queryParameters: {'status': 'accepted'},
         );
 
-        if (response.statusCode == 200 && response.data['success'] == true) {
-          final connections = List<Map<String, dynamic>>.from(response.data['data'] ?? []);
-          friends.value = connections.map((conn) {
-            final connectedUser = conn['connected_user_id'] as Map<String, dynamic>? ?? {};
-            return {
-              'id': connectedUser['_id']?.toString() ?? connectedUser['id']?.toString() ?? '',
-              'username': connectedUser['username'] ?? '',
-              'name': '${connectedUser['first_name'] ?? ''} ${connectedUser['last_name'] ?? ''}'.trim(),
-              'avatar': connectedUser['avater'] ?? connectedUser['avatar'],
-            };
-          }).toList();
+        final parsed = _parseStoredCreateFriends(response.statusCode, response.data);
+        if (parsed == null) {
+          friends.value = [];
+          friendsLoadFailed.value = true;
+        } else {
+          friends.value = parsed;
+          friendsLoadFailed.value = false;
         }
-      } catch (e) {
-        ErrorHandler.showError(context, e);
+      } catch (_) {
+        friends.value = [];
+        friendsLoadFailed.value = true;
       } finally {
         isLoadingFriends.value = false;
       }
@@ -85,14 +85,20 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
           },
         );
 
-        if (response.statusCode == 201 && response.data['success'] == true) {
+        final payload = _asStringKeyedMap(response.data);
+        if (response.statusCode == 201 && payload != null && payload['success'] == true) {
           HapticFeedback.mediumImpact();
-          Navigator.of(context).pop(true);
-        } else {
-          ErrorHandler.showError(context, response.data['error'] ?? 'Failed to create quest');
+          if (context.mounted) {
+            Navigator.of(context).pop(true);
+          }
+        } else if (context.mounted) {
+          final errorText = payload == null ? null : _storedText(payload['error']);
+          ErrorHandler.showError(context, errorText ?? 'Failed to create quest');
         }
       } catch (e) {
-        ErrorHandler.showError(context, e);
+        if (context.mounted) {
+          ErrorHandler.showError(context, e);
+        }
       } finally {
         isCreating.value = false;
       }
@@ -142,6 +148,7 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
               selectedFriends,
               friends.value,
               isLoadingFriends.value,
+              friendsLoadFailed.value,
               isDark,
               loadFriends,
             ),
@@ -420,6 +427,7 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
     ValueNotifier<Set<String>> selectedFriends,
     List<Map<String, dynamic>> friends,
     bool isLoading,
+    bool loadFailed,
     bool isDark,
     VoidCallback onRefresh,
   ) {
@@ -453,6 +461,8 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
               child: const CircularProgressIndicator(color: PanAfricanColors.primary),
             ),
           )
+        else if (loadFailed)
+          _buildFriendsLoadError(context, onRefresh)
         else if (friends.isEmpty)
           Container(
             padding: EdgeInsets.all(PanAfricanSpacing.lg),
@@ -487,7 +497,12 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
           )
         else
           ...friends.map((friend) {
-            final friendId = friend['id'] as String? ?? '';
+            final display = _storedPersonDisplay(friend);
+            final friendId = _storedText(friend['id']);
+            if (display == null || friendId == null) {
+              return const SizedBox.shrink();
+            }
+            final username = _storedText(friend['username']);
             final isSelected = selectedFriends.value.contains(friendId);
             return Container(
               margin: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
@@ -520,7 +535,7 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
                         radius: 24.w,
                         backgroundColor: PanAfricanColors.primary,
                         child: Text(
-                          (friend['name'] as String? ?? friend['username'] as String? ?? 'U')[0].toUpperCase(),
+                          display[0].toUpperCase(),
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 18.sp,
@@ -534,14 +549,14 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              friend['name'] as String? ?? friend['username'] as String? ?? 'Unknown',
+                              display,
                               style: PanAfricanTypography.titleMedium(context).copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            if (friend['username'] != null)
+                            if (username != null)
                               Text(
-                                '@${friend['username']}',
+                                '@$username',
                                 style: PanAfricanTypography.bodySmall(context).copyWith(
                                   color: PanAfricanColors.textSecondary,
                                 ),
@@ -564,4 +579,114 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
       ],
     );
   }
+
+  Widget _buildFriendsLoadError(BuildContext context, VoidCallback onRetry) {
+    final l10n = l10nOf(context);
+    return Container(
+      padding: EdgeInsets.all(PanAfricanSpacing.lg),
+      decoration: BoxDecoration(
+        color: Theme.of(context).brightness == Brightness.dark
+            ? PanAfricanColors.cardDark
+            : PanAfricanColors.cardLight,
+        borderRadius: PanAfricanRadius.lgBR,
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.error_outline_rounded,
+            size: 48.sp,
+            color: context.panError,
+          ),
+          SizedBox(height: PanAfricanSpacing.md),
+          Text(
+            l10n.errorOccurred,
+            textAlign: TextAlign.center,
+            style: PanAfricanTypography.bodyMedium(context).copyWith(
+              color: PanAfricanColors.textSecondary,
+            ),
+          ),
+          SizedBox(height: PanAfricanSpacing.sm),
+          OutlinedButton(
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              onRetry();
+            },
+            child: Text(l10n.tryAgain),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String? _storedText(dynamic value) {
+  if (value == null) return null;
+  final text = value.toString().trim();
+  if (text.isEmpty) return null;
+  return text;
+}
+
+Map<String, dynamic>? _asStringKeyedMap(dynamic value) {
+  if (value is Map<String, dynamic>) return value;
+  if (value is Map) {
+    return value.map((key, val) => MapEntry(key.toString(), val));
+  }
+  return null;
+}
+
+String? _storedPersonDisplay(Map<dynamic, dynamic> person) {
+  final name = _storedText(person['name']);
+  if (name != null) return name;
+
+  final first = _storedText(person['first_name'] ?? person['firstName']);
+  final last = _storedText(person['last_name'] ?? person['lastName']);
+  if (first != null || last != null) {
+    return <String>[
+      if (first != null) first,
+      if (last != null) last,
+    ].join(' ');
+  }
+
+  final username = _storedText(person['username']);
+  if (username != null) return username;
+  return _storedText(person['id'] ?? person['_id']);
+}
+
+List<Map<String, dynamic>>? _parseStoredCreateFriends(int? statusCode, dynamic data) {
+  if (statusCode != 200) return null;
+  final payload = _asStringKeyedMap(data);
+  if (payload == null) return null;
+  if (payload['success'] != true) return null;
+  final raw = payload['data'];
+  if (raw is! List) return null;
+
+  final friends = <Map<String, dynamic>>[];
+  for (final item in raw) {
+    final conn = _asStringKeyedMap(item);
+    if (conn == null) continue;
+    final connectedUser = _asStringKeyedMap(conn['connected_user_id']) ?? conn;
+    final id = _storedText(connectedUser['_id'] ?? connectedUser['id'] ?? conn['id']);
+    final mapped = <String, dynamic>{
+      'id': id,
+      'username': _storedText(connectedUser['username']),
+      'name': _storedText(connectedUser['name']) ??
+          _joinedName(connectedUser['first_name'], connectedUser['last_name']),
+      'first_name': connectedUser['first_name'],
+      'last_name': connectedUser['last_name'],
+      'avatar': connectedUser['avater'] ?? connectedUser['avatar'],
+    };
+    if (_storedPersonDisplay(mapped) == null || id == null) continue;
+    friends.add(mapped);
+  }
+  return friends;
+}
+
+String? _joinedName(dynamic firstName, dynamic lastName) {
+  final first = _storedText(firstName);
+  final last = _storedText(lastName);
+  if (first == null && last == null) return null;
+  return <String>[
+    if (first != null) first,
+    if (last != null) last,
+  ].join(' ');
 }
