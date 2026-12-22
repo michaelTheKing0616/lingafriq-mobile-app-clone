@@ -92,6 +92,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-166 Ayo | partial | No expert-reviewed Ayo pack exists, so live play shows content under review with Retry. Bundled mancala and vocabulary words, invented capture glosses, and invented distractors stay out. Reviewed packs, audio, and learner-model writeback remain |
 | P-174 Swahili Village Map | partial | Missing presence hides 245 Active and the AS, MW, and JK avatars. Buildings stay reachable. Default loader does not call village feed or voice-messages. Shared maps for other languages and live presence remain |
 | P-167 Snakes and Ladders | partial | No expert-reviewed Snakes and Ladders pack exists, so live play shows content under review with Retry. Bundled proverbs and words, invented distractors, and auto-counted language credit stay out. Reviewed packs, audio, pass-and-play, and learner-model writeback remain |
+| P-173 Language Villages | partial | The Village tab opens from the stored learner language. Missing language stays Unavailable with Retry and does not default to Yoruba. Invented counts and avatars stay out. Live presence and illustrated maps remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -148,6 +149,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-096 Ayo: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-104 Swahili Village Map: Partial (invented presence hidden; shared maps and live presence remain)
 - F-097 Snakes and Ladders: Partial (honest empty state; reviewed packs, audio, pass-and-play, and learner-model writeback remain)
+- F-103 Language Villages: Partial (stored language opens the tab; invented presence and Yoruba default stay out; live presence remains)
 - F-118 Social Hub: Partial (social calls use ApiContract.url(); search age and privacy controls remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
