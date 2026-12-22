@@ -139,7 +139,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-220 Staff reports | partial | Non-staff cannot open the queue. Search and stitch-hub hide the staff entry. Missing fields stay unlabeled. Admin console and mentor-session open remain |
 | P-061 Streak notification timing | partial | Main tabs start FCM without a permission prompt. Reminder settings asks when reminders are turned on. iOS local-notification setup, onboarding save after a denied prompt, and server streak truth remain |
 | P-057 Private chat | partial | Report or block is on the live chat. The client does not offer a DM to an unknown or under-18 peer. Device reconfirm and the server age band remain |
-| P-068 Theme tokens | partial | Home, Profile, Lesson, and Progress use exact tokens. Other screens still have hard-coded colours |
+| P-068 Theme tokens | partial | Home, Profile, Lesson, Progress, Global Chat, Leaderboard, Subscription, and Reminder settings use exact tokens. Other screens still have hard-coded colours |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
