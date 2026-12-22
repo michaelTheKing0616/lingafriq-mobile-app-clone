@@ -17,23 +17,28 @@ import 'package:riverpod/misc.dart' show Override;
 
 import '../../../compliance/golden_kit.dart';
 
-ProfileModel _ada({int streak = 12, int xp = 1840, int? rank = 37}) =>
-    ProfileModel(
-      id: 1,
-      email: 'ada@example.com',
-      username: 'adaobi',
-      first_name: 'Adaobi',
-      last_name: 'Okafor',
-      is_current_user: true,
-      rank: rank,
-      nationality: 'NG',
-      agree_to_privacy_terms: true,
-      avatar: null,
-      completed_point: xp,
-      level: 'A2',
-      learningLanguage: 'yo',
-      streak: streak,
-    );
+ProfileModel _ada({
+  int streak = 12,
+  int xp = 1840,
+  int? rank = 37,
+  String? globalId = 'adaobi',
+}) => ProfileModel(
+  id: 1,
+  email: 'ada@example.com',
+  username: 'adaobi',
+  first_name: 'Adaobi',
+  last_name: 'Okafor',
+  is_current_user: true,
+  rank: rank,
+  nationality: 'NG',
+  agree_to_privacy_terms: true,
+  avatar: null,
+  completed_point: xp,
+  global_id: globalId,
+  level: 'A2',
+  learningLanguage: 'yo',
+  streak: streak,
+);
 
 ProfileModel? _profile = _ada();
 
@@ -429,5 +434,21 @@ void main() {
     final txt = t.widget<Text>(find.byKey(const Key('profile-handle'))).data!;
     expect(txt, startsWith('\u2066@ADAOBI\u2069'));
     expect(txt, contains('\u2068YORÙBÁ\u2069'));
+  });
+
+  testWidgets('missing handle is not painted as username', (t) async {
+    _profile = _ada(globalId: null);
+    await _pump(t, base, _o());
+    final txt = t.widget<Text>(find.byKey(const Key('profile-handle'))).data!;
+    expect(txt.contains('@ADAOBI'), isFalse);
+    expect(txt.contains('ADAOBI'), isFalse);
+    expect(
+      find.text('\u2066@ADAOBI\u2069 · LEARNING \u2068YORÙBÁ\u2069'),
+      findsNothing,
+    );
+    expect(find.text('@adaobi'), findsNothing);
+    expect(find.text('adaobi'), findsNothing);
+    expect(find.text('Learner'), findsNothing);
+    expect(find.text('Adaobi Okafor'), findsOneWidget);
   });
 }

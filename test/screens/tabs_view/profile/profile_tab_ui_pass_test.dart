@@ -26,6 +26,7 @@ ProfileModel _ada({int streak = 12, int xp = 1840}) => ProfileModel(
   agree_to_privacy_terms: true,
   avatar: null,
   completed_point: xp,
+  global_id: 'adaobi',
   level: 'A2',
   learningLanguage: 'yo',
   streak: streak,
@@ -214,5 +215,34 @@ void main() {
     expect(handleRect.right, lessThanOrEqualTo(320));
     expect(handleRect.top, greaterThanOrEqualTo(0));
     expect(handleRect.bottom, lessThanOrEqualTo(568));
+  });
+
+  testWidgets('missing handle is not painted as username', (t) async {
+    _profile = ProfileModel(
+      id: 1,
+      email: 'ada@example.com',
+      username: 'adaobi',
+      first_name: 'Adaobi',
+      last_name: 'Okafor',
+      is_current_user: true,
+      rank: 37,
+      nationality: 'NG',
+      agree_to_privacy_terms: true,
+      avatar: null,
+      completed_point: 1840,
+      global_id: null,
+      level: 'A2',
+      learningLanguage: 'yo',
+      streak: 12,
+    );
+    await _pump(t, goldenVariants.first, _overrides());
+    final handleFinder = find.byKey(const Key('profile-handle'));
+    expect(handleFinder, findsOneWidget);
+    final handle = t.widget<Text>(handleFinder).data ?? '';
+    expect(handle.contains('@ADAOBI'), isFalse);
+    expect(handle.contains('ADAOBI'), isFalse);
+    expect(find.text('@adaobi'), findsNothing);
+    expect(find.text('adaobi'), findsNothing);
+    expect(find.text('Learner'), findsNothing);
   });
 }
