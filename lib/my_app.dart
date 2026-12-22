@@ -538,8 +538,7 @@ Route<dynamic>? generateAppRoute(RouteSettings settings) {
     'village/moderation': (_) =>
         RevivedModerationScreen(client: liveRevivedSocialClient()),
     'village/chat-welcome': (_) => RevivedChatWelcomeScreen(
-      store: ChatWelcomeStore(),
-      userId: 'route',
+      store: ChatWelcomeStore.shared,
     ),
     RevivedFamilyDashboardScreen.routeKey: (_) => RevivedFamilyDashboardScreen(
       client: liveRevivedSocialClient(),
