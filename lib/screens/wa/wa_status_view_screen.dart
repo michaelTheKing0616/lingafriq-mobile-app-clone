@@ -198,11 +198,14 @@ class _WaStatusViewScreenState extends ConsumerState<WaStatusViewScreen> {
     final text = status.text.trim().isNotEmpty
         ? status.text.trim()
         : (status.caption.trim().isNotEmpty ? status.caption.trim() : '');
+    if (text.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return GriotGlassPanel(
       padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 16.h),
       borderRadius: ModernGriotRadius.borderXl,
       child: Text(
-        text.isEmpty ? ' ' : text,
+        text,
         textAlign: TextAlign.center,
         style: ModernGriotTypography.headlineSmall(
           color: Colors.white.withValues(alpha: 0.95),

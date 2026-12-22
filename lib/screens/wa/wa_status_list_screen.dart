@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/models/wa_status_model.dart';
 import 'package:lingafriq/providers/wa_status_provider.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 
@@ -26,6 +27,9 @@ class _WaStatusListScreenState extends ConsumerState<WaStatusListScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor =
         isDark ? PanAfricanColors.surfaceContainerDark : PanAfricanColors.cardLight;
+    final visibleMine = state.mine.where(_hasStoredListLabel).toList();
+    final visibleFeed = state.feed.where(_hasStoredListLabel).toList();
+    final loadFailed = state.mineError != null || state.feedError != null;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Status')),
@@ -65,6 +69,20 @@ class _WaStatusListScreenState extends ConsumerState<WaStatusListScreen> {
                       ],
                     ),
                   ),
+                if (loadFailed)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton(
+                        onPressed: () async {
+                          await ref.read(waStatusProvider.notifier).loadMine();
+                          await ref.read(waStatusProvider.notifier).loadFeed();
+                        },
+                        child: const Text('Retry'),
+                      ),
+                    ),
+                  ),
                 Row(
                   children: [
                     Expanded(
@@ -93,102 +111,113 @@ class _WaStatusListScreenState extends ConsumerState<WaStatusListScreen> {
                 const SizedBox(height: 16),
                 _SectionCard(
                   title: 'My status',
-                  child: state.mine.isEmpty
-                      ? const _EmptyLine(text: 'No active status yet.')
-                      : Column(
-                          children: state.mine
-                              .map(
-                                (status) => ListTile(
-                                  contentPadding: EdgeInsets.zero,
-                                  leading: const CircleAvatar(
-                                    child: Icon(Icons.person_outline),
-                                  ),
-                                  title: Text(
-                                    status.caption.isEmpty ? status.text : status.caption,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  subtitle: Text(status.mediaType),
-                                  trailing: const Icon(Icons.chevron_right),
-                                  onTap: () => Navigator.pushNamed(
-                                    context,
-                                    '/wa-status-view',
-                                    arguments: {'statusId': status.id},
-                                  ),
+                  child: state.mineError != null
+                      ? const _EmptyLine(text: 'Could not load your statuses.')
+                      : state.loading && visibleMine.isEmpty
+                          ? const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 20),
+                              child: Center(child: CircularProgressIndicator()),
+                            )
+                          : visibleMine.isEmpty
+                              ? const _EmptyLine(text: 'No active status yet.')
+                              : Column(
+                                  children: visibleMine
+                                      .map(
+                                        (status) => ListTile(
+                                          contentPadding: EdgeInsets.zero,
+                                          leading: const CircleAvatar(
+                                            child: Icon(Icons.person_outline),
+                                          ),
+                                          title: Text(
+                                            _storedListLabel(status),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          subtitle: status.mediaType.trim().isEmpty
+                                              ? null
+                                              : Text(status.mediaType),
+                                          trailing: const Icon(Icons.chevron_right),
+                                          onTap: () => Navigator.pushNamed(
+                                            context,
+                                            '/wa-status-view',
+                                            arguments: {'statusId': status.id},
+                                          ),
+                                        ),
+                                      )
+                                      .toList(),
                                 ),
-                              )
-                              .toList(),
-                        ),
                 ),
                 const SizedBox(height: 12),
                 _SectionCard(
                   title: 'Recent updates',
-                  child: state.loading
-                      ? const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 20),
-                          child: Center(child: CircularProgressIndicator()),
-                        )
-                      : state.feed.isEmpty
-                          ? const _EmptyLine(text: 'No updates from contacts right now.')
-                          : Column(
-                              children: state.feed
-                                  .map(
-                                    (status) => Container(
-                                      margin: const EdgeInsets.only(bottom: 10),
-                                      padding: const EdgeInsets.all(12),
-                                      decoration: BoxDecoration(
-                                        color: cardColor,
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(
-                                          color: isDark
-                                              ? PanAfricanColors.borderDark
-                                              : PanAfricanColors.borderLight,
+                  child: state.feedError != null
+                      ? const _EmptyLine(text: 'Could not load status feed.')
+                      : state.loading
+                          ? const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 20),
+                              child: Center(child: CircularProgressIndicator()),
+                            )
+                          : visibleFeed.isEmpty
+                              ? const _EmptyLine(text: 'No updates from contacts right now.')
+                              : Column(
+                                  children: visibleFeed
+                                      .map(
+                                        (status) => Container(
+                                          margin: const EdgeInsets.only(bottom: 10),
+                                          padding: const EdgeInsets.all(12),
+                                          decoration: BoxDecoration(
+                                            color: cardColor,
+                                            borderRadius: BorderRadius.circular(14),
+                                            border: Border.all(
+                                              color: isDark
+                                                  ? PanAfricanColors.borderDark
+                                                  : PanAfricanColors.borderLight,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              const CircleAvatar(
+                                                radius: 22,
+                                                child: Icon(Icons.person),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      _storedListLabel(status),
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: Theme.of(context)
+                                                          .textTheme
+                                                          .titleMedium
+                                                          ?.copyWith(fontWeight: FontWeight.w700),
+                                                    ),
+                                                    if (status.mediaType.trim().isNotEmpty) ...[
+                                                      const SizedBox(height: 2),
+                                                      Text(
+                                                        status.mediaType.toUpperCase(),
+                                                        style: Theme.of(context).textTheme.bodySmall,
+                                                      ),
+                                                    ],
+                                                  ],
+                                                ),
+                                              ),
+                                              IconButton(
+                                                onPressed: () => Navigator.pushNamed(
+                                                  context,
+                                                  '/wa-status-view',
+                                                  arguments: {'statusId': status.id},
+                                                ),
+                                                icon: const Icon(Icons.play_arrow_rounded),
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          const CircleAvatar(
-                                            radius: 22,
-                                            child: Icon(Icons.person),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  status.caption.isEmpty
-                                                      ? (status.text.isEmpty ? 'Status update' : status.text)
-                                                      : status.caption,
-                                                  maxLines: 1,
-                                                  overflow: TextOverflow.ellipsis,
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .titleMedium
-                                                      ?.copyWith(fontWeight: FontWeight.w700),
-                                                ),
-                                                const SizedBox(height: 2),
-                                                Text(
-                                                  status.mediaType.toUpperCase(),
-                                                  style: Theme.of(context).textTheme.bodySmall,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          IconButton(
-                                            onPressed: () => Navigator.pushNamed(
-                                              context,
-                                              '/wa-status-view',
-                                              arguments: {'statusId': status.id},
-                                            ),
-                                            icon: const Icon(Icons.play_arrow_rounded),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  )
-                                  .toList(),
-                            ),
+                                      )
+                                      .toList(),
+                                ),
                 ),
               ],
             ),
@@ -197,6 +226,15 @@ class _WaStatusListScreenState extends ConsumerState<WaStatusListScreen> {
       ),
     );
   }
+}
+
+bool _hasStoredListLabel(WaStatusModel status) =>
+    _storedListLabel(status).isNotEmpty;
+
+String _storedListLabel(WaStatusModel status) {
+  final caption = status.caption.trim();
+  if (caption.isNotEmpty) return caption;
+  return status.text.trim();
 }
 
 class _SectionCard extends StatelessWidget {
