@@ -12214,5 +12214,86 @@
         "type": "int"
       }
     }
+  },
+  "roleplayAdventure070Title": "Roleplay Adventure",
+  "@roleplayAdventure070Title": {
+    "description": "Roleplay Adventure screen title"
+  },
+  "roleplayAdventure070EmptyTitle": "No reviewed adventure scenes",
+  "@roleplayAdventure070EmptyTitle": {
+    "description": "Roleplay Adventure empty title"
+  },
+  "roleplayAdventure070EmptyWhat": "Roleplay Adventure has no expert-reviewed adventure or roleplay scenes for this language.",
+  "@roleplayAdventure070EmptyWhat": {
+    "description": "Roleplay Adventure empty what happened"
+  },
+  "roleplayAdventure070EmptyWhy": "This game uses only expert-reviewed adventure or roleplay scenes already in the repo. It does not load unreviewed bundled RoleplayAdventure scenarios, hardcoded fallback scenes, invented options, invented cultural notes, respect points, or a respect percent.",
+  "@roleplayAdventure070EmptyWhy": {
+    "description": "Roleplay Adventure empty why"
+  },
+  "roleplayAdventure070EmptyNext": "Retry after reviewed adventure or roleplay scenes are available.",
+  "@roleplayAdventure070EmptyNext": {
+    "description": "Roleplay Adventure empty next step"
+  },
+  "roleplayAdventure070Retry": "Retry",
+  "@roleplayAdventure070Retry": {
+    "description": "Retry loading reviewed Roleplay Adventure scenes"
+  },
+  "roleplayAdventure070UnavailableWhat": "Reviewed adventure or roleplay scenes could not be loaded.",
+  "@roleplayAdventure070UnavailableWhat": {
+    "description": "Roleplay Adventure unavailable what happened"
+  },
+  "roleplayAdventure070UnavailableWhy": "The reviewed scene pack did not open.",
+  "@roleplayAdventure070UnavailableWhy": {
+    "description": "Roleplay Adventure unavailable why"
+  },
+  "roleplayAdventure070UnavailableNext": "Retry to reload reviewed adventure or roleplay scenes.",
+  "@roleplayAdventure070UnavailableNext": {
+    "description": "Roleplay Adventure unavailable next step"
+  },
+  "roleplayAdventure070AudioMissing": "Scene audio is missing. This build has no real recording for this reviewed scene.",
+  "@roleplayAdventure070AudioMissing": {
+    "description": "Shown when a reviewed Roleplay Adventure scene has no real recording"
+  },
+  "roleplayAdventure070PlayAudio": "Play audio",
+  "@roleplayAdventure070PlayAudio": {
+    "description": "Play existing reviewed Roleplay Adventure scene audio"
+  },
+  "roleplayAdventure070Correct": "That matches the reviewed scene.",
+  "@roleplayAdventure070Correct": {
+    "description": "Correct Roleplay Adventure feedback for a reviewed scene"
+  },
+  "roleplayAdventure070WrongFeedback": "That choice does not match the reviewed scene: {choice}",
+  "@roleplayAdventure070WrongFeedback": {
+    "description": "Wrong Roleplay Adventure feedback that names the reviewed choice",
+    "placeholders": {
+      "choice": {
+        "type": "String"
+      }
+    }
+  },
+  "roleplayAdventure070Next": "Next scene",
+  "@roleplayAdventure070Next": {
+    "description": "Advance to the next reviewed Roleplay Adventure scene"
+  },
+  "roleplayAdventure070Finish": "Finish",
+  "@roleplayAdventure070Finish": {
+    "description": "Finish a completed Roleplay Adventure round"
+  },
+  "roleplayAdventure070ReviewedNote": "Reviewed note",
+  "@roleplayAdventure070ReviewedNote": {
+    "description": "Title for a cultural note stored on a reviewed Roleplay Adventure scene"
+  },
+  "roleplayAdventure070Progress": "Scene {current} of {total}",
+  "@roleplayAdventure070Progress": {
+    "description": "Roleplay Adventure scene progress without respect points or a made-up score",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

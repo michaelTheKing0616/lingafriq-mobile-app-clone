@@ -16231,6 +16231,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {current} of {total}'**
   String quizChef069Progress(int current, int total);
+
+  /// Roleplay Adventure screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Roleplay Adventure'**
+  String get roleplayAdventure070Title;
+
+  /// Roleplay Adventure empty title
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed adventure scenes'**
+  String get roleplayAdventure070EmptyTitle;
+
+  /// Roleplay Adventure empty what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Roleplay Adventure has no expert-reviewed adventure or roleplay scenes for this language.'**
+  String get roleplayAdventure070EmptyWhat;
+
+  /// Roleplay Adventure empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed adventure or roleplay scenes already in the repo. It does not load unreviewed bundled RoleplayAdventure scenarios, hardcoded fallback scenes, invented options, invented cultural notes, respect points, or a respect percent.'**
+  String get roleplayAdventure070EmptyWhy;
+
+  /// Roleplay Adventure empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after reviewed adventure or roleplay scenes are available.'**
+  String get roleplayAdventure070EmptyNext;
+
+  /// Retry loading reviewed Roleplay Adventure scenes
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get roleplayAdventure070Retry;
+
+  /// Roleplay Adventure unavailable what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed adventure or roleplay scenes could not be loaded.'**
+  String get roleplayAdventure070UnavailableWhat;
+
+  /// Roleplay Adventure unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed scene pack did not open.'**
+  String get roleplayAdventure070UnavailableWhy;
+
+  /// Roleplay Adventure unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed adventure or roleplay scenes.'**
+  String get roleplayAdventure070UnavailableNext;
+
+  /// Shown when a reviewed Roleplay Adventure scene has no real recording
+  ///
+  /// In en, this message translates to:
+  /// **'Scene audio is missing. This build has no real recording for this reviewed scene.'**
+  String get roleplayAdventure070AudioMissing;
+
+  /// Play existing reviewed Roleplay Adventure scene audio
+  ///
+  /// In en, this message translates to:
+  /// **'Play audio'**
+  String get roleplayAdventure070PlayAudio;
+
+  /// Correct Roleplay Adventure feedback for a reviewed scene
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the reviewed scene.'**
+  String get roleplayAdventure070Correct;
+
+  /// Wrong Roleplay Adventure feedback that names the reviewed choice
+  ///
+  /// In en, this message translates to:
+  /// **'That choice does not match the reviewed scene: {choice}'**
+  String roleplayAdventure070WrongFeedback(String choice);
+
+  /// Advance to the next reviewed Roleplay Adventure scene
+  ///
+  /// In en, this message translates to:
+  /// **'Next scene'**
+  String get roleplayAdventure070Next;
+
+  /// Finish a completed Roleplay Adventure round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get roleplayAdventure070Finish;
+
+  /// Title for a cultural note stored on a reviewed Roleplay Adventure scene
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed note'**
+  String get roleplayAdventure070ReviewedNote;
+
+  /// Roleplay Adventure scene progress without respect points or a made-up score
+  ///
+  /// In en, this message translates to:
+  /// **'Scene {current} of {total}'**
+  String roleplayAdventure070Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate
