@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/providers/api_provider.dart';
@@ -24,6 +25,7 @@ import 'package:lingafriq/providers/dialog_provider.dart';
 import 'package:lingafriq/avatars/avatars.dart';
 import 'delete_account_dialogue.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/screens/tabs_view/profile/profile_tab.dart';
 
 /// Beautiful Material 3 Profile Tab with Pan-African Design
 class ProfileTabMaterial3 extends HookConsumerWidget {
@@ -34,12 +36,100 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
     final user = ref.watch(userProvider);
     final isLoading = ref.watch(apiProvider.select((value) => value.isLoading));
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    ref.watch(gamificationProvider);
+    final gamificationState = ref.watch(gamificationProvider);
     final gamificationNotifier = ref.read(gamificationProvider.notifier);
     final gamification = gamificationNotifier.gamification;
-    final unlockedBadges = gamificationNotifier.unlockedBadges.length;
+    final fetching = useState<bool?>(null);
+    final profilePayload = useState<Map<String, dynamic>?>(null);
+    final gamificationPayload = useState<Map<String, dynamic>?>(null);
+    final statsFailed = useState(false);
+
+    Future<void> load() async {
+      fetching.value = true;
+      statsFailed.value = false;
+      try {
+        if (ref.read(userProvider) == null) {
+          await ref.read(userProvider.notifier).refreshUser();
+        }
+        final loadedUser = ref.read(userProvider);
+        if (loadedUser != null) {
+          profilePayload.value = await loadStoredProfilePayload(ref, loadedUser.id);
+        } else {
+          profilePayload.value = null;
+        }
+        gamificationPayload.value = await loadStoredGamificationPayload(ref);
+        try {
+          await gamificationNotifier.refreshGamification();
+        } catch (_) {
+          statsFailed.value = true;
+        }
+        if (gamificationLoadFailed(ref.read(gamificationProvider)) &&
+            gamificationPayload.value == null) {
+          statsFailed.value = true;
+        }
+      } catch (_) {
+        statsFailed.value = true;
+      }
+      if (context.mounted) fetching.value = false;
+    }
+
+    useEffect(() {
+      Future.microtask(load);
+      return null;
+    }, const []);
+
+    final storedName = storedProfileText(user?.username) ?? storedProfileName(user);
+    final storedEmail = storedProfileText(user?.email);
+    final storedLevel = storedProfileText(user?.level);
+    final storedStreak = honestProfileStreak(user, profilePayload.value);
+    final storedXp = honestGamificationStat(
+      payload: gamificationPayload.value,
+      keys: const <String>['xp', 'totalXP', 'total_xp'],
+      modelValue: gamification.xp,
+      missingDefault: 0,
+    );
+    final storedGamificationLevel = honestGamificationStat(
+      payload: gamificationPayload.value,
+      keys: const <String>['level'],
+      modelValue: gamification.level,
+      missingDefault: 1,
+    );
+    final storedDailyStreak = honestGamificationStat(
+      payload: gamificationPayload.value,
+      keys: const <String>['dailyStreak', 'daily_streak', 'streak'],
+      modelValue: gamification.dailyStreak,
+      missingDefault: 0,
+    );
+    final storedCowries = honestGamificationStat(
+      payload: gamificationPayload.value,
+      keys: const <String>['cowries', 'ngwenya'],
+      modelValue: gamification.cowries,
+      missingDefault: 0,
+    );
+    final badgesStored = payloadContainsAnyKey(
+      gamificationPayload.value,
+      const <String>['unlockedBadges', 'unlocked_badges'],
+    );
+    final unlockedBadges = badgesStored
+        ? ((gamificationPayload.value!['unlockedBadges'] ??
+                    gamificationPayload.value!['unlocked_badges']) as List?)
+                ?.length ??
+            gamificationNotifier.unlockedBadges.length
+        : null;
     final totalBadges = gamificationNotifier.allBadges.length;
-    final badgeProgress = totalBadges > 0 ? unlockedBadges / totalBadges : 0.0;
+    final badgeProgress = unlockedBadges != null && totalBadges > 0
+        ? unlockedBadges / totalBadges
+        : 0.0;
+    final levelTitleStored = storedProfileText(
+      gamificationPayload.value?['levelTitle']?.toString(),
+    );
+    final profileFailed = user == null && fetching.value == false;
+    final showStatsRetry = (statsFailed.value ||
+            gamificationLoadFailed(gamificationState)) &&
+        storedXp == null &&
+        storedGamificationLevel == null &&
+        storedDailyStreak == null &&
+        storedCowries == null;
 
     return LoadingOverlayPro(
       isLoading: isLoading,
@@ -68,6 +158,16 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                   ],
                 ),
 
+                if (profileFailed)
+                  Expanded(
+                    child: PanAfricanErrorState(
+                      title: l10nOf(context).profErrorTitle,
+                      description: l10nOf(context).profErrorBody,
+                      retryLabel: l10nOf(context).shellRetry,
+                      onRetry: load,
+                    ),
+                  )
+                else ...[
                 // Profile Header
                 Padding(
                   padding: EdgeInsets.symmetric(
@@ -99,19 +199,26 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                         // Profile Details
                         Expanded(
                           child: Semantics(
-                            label: l10nOf(context).shellProfileValueValue2LevelValue3Streak(user?.username ?? 'User', user?.email ?? '', '${user?.level ?? 1}', '${user?.streak ?? 0}'),
+                            label: [
+                              if (storedName != null) storedName,
+                              if (storedEmail != null) storedEmail,
+                              if (storedLevel != null)
+                                l10nOf(context).shellLevelValue(storedLevel),
+                              if (storedStreak != null)
+                                l10nOf(context).shellStreakValue('$storedStreak'),
+                            ].join(', '),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                if (user != null)
+                                if (storedName != null)
                                   Text(
-                                    user.username,
+                                    storedName,
                                     style: PanAfricanTypography.headlineSmall(context),
                                   ),
                                 SizedBox(height: PanAfricanSpacing.xs),
-                                if (user != null)
+                                if (storedEmail != null)
                                   Text(
-                                    user.email,
+                                    storedEmail,
                                     style: PanAfricanTypography.bodyMedium(context).copyWith(
                                       color: PanAfricanColors.neutralMedium,
                                     ),
@@ -121,16 +228,18 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                                   spacing: PanAfricanSpacing.xs,
                                   runSpacing: PanAfricanSpacing.xxs,
                                   children: [
-                                    PanAfricanBadge(
-                                      label: l10nOf(context).shellLevelValue('${user?.level ?? 1}'),
-                                      color: PanAfricanColors.primary,
-                                      icon: Icons.trending_up_rounded,
-                                    ),
-                                    PanAfricanBadge(
-                                      label: l10nOf(context).shellStreakValue('${user?.streak ?? 0}'),
-                                      color: context.panTertiary,
-                                      icon: Icons.local_fire_department_rounded,
-                                    ),
+                                    if (storedLevel != null)
+                                      PanAfricanBadge(
+                                        label: l10nOf(context).shellLevelValue(storedLevel),
+                                        color: PanAfricanColors.primary,
+                                        icon: Icons.trending_up_rounded,
+                                      ),
+                                    if (storedStreak != null)
+                                      PanAfricanBadge(
+                                        label: l10nOf(context).shellStreakValue('$storedStreak'),
+                                        color: context.panTertiary,
+                                        icon: Icons.local_fire_department_rounded,
+                                      ),
                                   ],
                                 ),
                               ],
@@ -160,9 +269,18 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                       ),
                       child: Column(
                         children: [
-                          // Currency Display
-                          const CurrencyDisplayWidget(compact: false),
-                          SizedBox(height: PanAfricanSpacing.md),
+                          if (showStatsRetry)
+                            PanAfricanErrorState(
+                              title: l10nOf(context).profErrorTitle,
+                              description: l10nOf(context).profErrorBody,
+                              retryLabel: l10nOf(context).shellRetry,
+                              onRetry: load,
+                            )
+                          else ...[
+                          if (storedCowries != null) ...[
+                            const CurrencyDisplayWidget(compact: false),
+                            SizedBox(height: PanAfricanSpacing.md),
+                          ],
 
                           // Achievements Summary
                           PanAfricanCard(
@@ -182,50 +300,58 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                                       l10nOf(context).shellAchievements,
                                       style: PanAfricanTypography.titleLarge(context),
                                     ),
-                                    const Spacer(),
-                                    Text(
-                                      l10nOf(context).shellUnlockedbadgesTotalbadges(unlockedBadges.toString(), totalBadges.toString()),
-                                      style: PanAfricanTypography.labelLarge(context).copyWith(
-                                        color: PanAfricanColors.textSecondary,
+                                    if (unlockedBadges != null) ...[
+                                      const Spacer(),
+                                      Text(
+                                        l10nOf(context).shellUnlockedbadgesTotalbadges(unlockedBadges.toString(), totalBadges.toString()),
+                                        style: PanAfricanTypography.labelLarge(context).copyWith(
+                                          color: PanAfricanColors.textSecondary,
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ],
                                 ),
-                                SizedBox(height: PanAfricanSpacing.sm),
-                                Semantics(
-                                  label: l10nOf(context).shellAchievementProgressUnlockedbadgesOutOfTotal(unlockedBadges.toString(), totalBadges.toString()),
-                                  value: '${(badgeProgress * 100).toInt()}%',
-                                  child: PanAfricanProgressBar(
-                                    progress: badgeProgress,
-                                    color: context.panSecondary,
-                                    height: 8.h,
+                                if (unlockedBadges != null) ...[
+                                  SizedBox(height: PanAfricanSpacing.sm),
+                                  Semantics(
+                                    label: l10nOf(context).shellAchievementProgressUnlockedbadgesOutOfTotal(unlockedBadges.toString(), totalBadges.toString()),
+                                    value: '${(badgeProgress * 100).toInt()}%',
+                                    child: PanAfricanProgressBar(
+                                      progress: badgeProgress,
+                                      color: context.panSecondary,
+                                      height: 8.h,
+                                    ),
                                   ),
-                                ),
+                                ],
                                 SizedBox(height: PanAfricanSpacing.md),
                                 Wrap(
                                   spacing: PanAfricanSpacing.sm,
                                   runSpacing: PanAfricanSpacing.xxs,
                                   children: [
-                                    PanAfricanBadge(
-                                      label: l10nOf(context).shellValueXp('${gamification.xp}'),
-                                      color: PanAfricanColors.primary,
-                                      icon: Icons.stars_rounded,
-                                    ),
-                                    PanAfricanBadge(
-                                      label: gamification.levelTitle,
-                                      color: context.panTertiary,
-                                      icon: Icons.emoji_events_rounded,
-                                    ),
-                                    PanAfricanBadge(
-                                      label: l10nOf(context).shellStreakValue('${gamification.dailyStreak}'),
-                                      color: PanAfricanColors.kenteRed,
-                                      icon: Icons.local_fire_department_rounded,
-                                    ),
+                                    if (storedXp != null)
+                                      PanAfricanBadge(
+                                        label: l10nOf(context).shellValueXp('$storedXp'),
+                                        color: PanAfricanColors.primary,
+                                        icon: Icons.stars_rounded,
+                                      ),
+                                    if (levelTitleStored != null)
+                                      PanAfricanBadge(
+                                        label: levelTitleStored,
+                                        color: context.panTertiary,
+                                        icon: Icons.emoji_events_rounded,
+                                      ),
+                                    if (storedDailyStreak != null)
+                                      PanAfricanBadge(
+                                        label: l10nOf(context).shellStreakValue('$storedDailyStreak'),
+                                        color: PanAfricanColors.kenteRed,
+                                        icon: Icons.local_fire_department_rounded,
+                                      ),
                                   ],
                                 ),
                               ],
                             ),
                           ),
+                          ],
                           SizedBox(height: PanAfricanSpacing.md),
 
                           // Global Ranking
@@ -239,17 +365,18 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                                     color: context.panSecondary,
                                   ),
                                   SizedBox(width: PanAfricanSpacing.sm),
-                                  Text(
-                                    l10nOf(context).shellGlobalRanking,
-                                    style: PanAfricanTypography.titleMedium(
-                                      context,
+                                  Expanded(
+                                    child: Text(
+                                      l10nOf(context).shellGlobalRanking,
+                                      style: PanAfricanTypography.titleMedium(
+                                        context,
+                                      ),
                                     ),
                                   ),
-                                  const Spacer(),
                                   Semantics(
-                                    label: l10nOf(context).shellGlobalRankValue('${user?.rank ?? 0}'),
+                                    label: l10nOf(context).shellGlobalRankValue('${user!.rank}'),
                                     child: PanAfricanBadge(
-                                      label: l10nOf(context).shellValue12bd('${user?.rank ?? 0}'),
+                                      label: l10nOf(context).shellValue12bd('${user.rank}'),
                                       color: PanAfricanColors.primary,
                                       icon: Icons.trending_up_rounded,
                                     ),
@@ -397,6 +524,7 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                     ),
                   ),
                 ),
+                ],
               ],
             ),
           ),

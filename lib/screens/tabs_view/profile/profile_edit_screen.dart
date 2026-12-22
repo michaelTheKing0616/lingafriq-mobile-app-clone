@@ -108,6 +108,14 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     }
     await ref.read(userProvider.notifier).refreshUser();
     if (!mounted) return;
+    final stored = ref.read(userProvider);
+    if (stored == null || stored.id <= 0) {
+      setState(() {
+        _saving = false;
+        _failed = true;
+      });
+      return;
+    }
     HapticFeedback.lightImpact();
     messenger.showSnackBar(SnackBar(content: Text(l.peSaved)));
     nav.pop();
