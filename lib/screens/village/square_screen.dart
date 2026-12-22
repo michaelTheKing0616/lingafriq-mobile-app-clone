@@ -318,71 +318,85 @@ class _SquareComposerSheetState extends State<_SquareComposerSheet> {
         if (mounted) Navigator.of(context).pop(true);
         return;
       }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('We could not post that. Retry.'),
-          ),
-        );
-      }
+      _showPostFailed();
     } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('We could not post that. Retry.'),
-          ),
-        );
-      }
+      _showPostFailed();
     }
+  }
+
+  void _showPostFailed() {
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: const Text('We could not post that.'),
+        action: SnackBarAction(
+          label: 'Retry',
+          onPressed: _submit,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: PanAfricanSpacing.md,
-        right: PanAfricanSpacing.md,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + PanAfricanSpacing.lg,
-        top: PanAfricanSpacing.sm,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Share a phrase', style: PanAfricanTypography.titleMedium(context)),
-          SizedBox(height: PanAfricanSpacing.sm),
-          DropdownButtonFormField<String>(
-            key: ValueKey<String?>(_language),
-            initialValue: _language,
-            decoration: const InputDecoration(labelText: 'Language'),
-            hint: const Text('Choose a language'),
-            items: kSquareLanguageTags
-                .map(
-                  (t) => DropdownMenuItem(
-                    value: t,
-                    child: Text(t.toUpperCase()),
-                  ),
-                )
-                .toList(),
-            onChanged: (v) {
-              if (v != null) setState(() => _language = v);
-            },
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      resizeToAvoidBottomInset: false,
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: PanAfricanSpacing.md,
+            right: PanAfricanSpacing.md,
+            bottom:
+                MediaQuery.viewInsetsOf(context).bottom + PanAfricanSpacing.lg,
+            top: PanAfricanSpacing.sm,
           ),
-          SizedBox(height: PanAfricanSpacing.sm),
-          TextField(
-            controller: _bodyCtrl,
-            maxLines: 4,
-            maxLength: 500,
-            decoration: const InputDecoration(
-              hintText: 'What are you practising today?',
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Share a phrase',
+                style: PanAfricanTypography.titleMedium(context),
+              ),
+              SizedBox(height: PanAfricanSpacing.sm),
+              DropdownButtonFormField<String>(
+                key: ValueKey<String?>(_language),
+                initialValue: _language,
+                decoration: const InputDecoration(labelText: 'Language'),
+                hint: const Text('Choose a language'),
+                items: kSquareLanguageTags
+                    .map(
+                      (t) => DropdownMenuItem(
+                        value: t,
+                        child: Text(t.toUpperCase()),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) setState(() => _language = v);
+                },
+              ),
+              SizedBox(height: PanAfricanSpacing.sm),
+              TextField(
+                controller: _bodyCtrl,
+                maxLines: 4,
+                maxLength: 500,
+                decoration: const InputDecoration(
+                  hintText: 'What are you practising today?',
+                ),
+              ),
+              SizedBox(height: PanAfricanSpacing.sm),
+              FilledButton(
+                onPressed: _submit,
+                child: const Text('Post'),
+              ),
+            ],
           ),
-          SizedBox(height: PanAfricanSpacing.sm),
-          FilledButton(
-            onPressed: _submit,
-            child: const Text('Post'),
-          ),
-        ],
+        ),
       ),
     );
   }

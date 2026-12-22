@@ -377,14 +377,19 @@ void main() {
     await _unmount(tester);
   });
 
-  testWidgets('failed post shows Retry, not Try again', (tester) async {
+  testWidgets('failed post shows tappable Retry that submits again', (tester) async {
+    var attempts = 0;
     await _pumpSquare(
       tester,
       gate: _adultGate(),
       signedIn: _learner(learningLanguage: 'ig'),
       feedLoader: () async => _emptyFeed(),
       poster: ({required languageTag, required body}) async {
-        throw Exception('post failed');
+        attempts += 1;
+        if (attempts == 1) {
+          throw Exception('post failed');
+        }
+        return {'ok': true};
       },
     );
 
@@ -394,8 +399,15 @@ void main() {
     await tester.tap(find.text('Post'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Retry'), findsOneWidget);
+    expect(attempts, 1);
+    expect(find.widgetWithText(SnackBarAction, 'Retry'), findsWidgets);
     expect(find.textContaining('Try again'), findsNothing);
+
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Retry').hitTestable());
+    await tester.pumpAndSettle();
+
+    expect(attempts, 2);
+    expect(find.text('Share a phrase'), findsNothing);
 
     await _unmount(tester);
   });
