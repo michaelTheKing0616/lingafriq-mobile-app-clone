@@ -16,6 +16,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-022 tutor scoring | done | Tutor shows tone rows on success and Retry on failure |
 | P-023 karaoke scoring | done | Echo Karaoke scores the take and offers Retry when offline |
 | P-007 Polie workspace | partial | Speak opens Polie; hold-to-talk, lens, save-phrase, and ai_unavailable are on the client. Live STT and verified gloss need the backend |
+| P-036 classroom join | partial | Mobile refuses classroom join without the class-code path. Server must still reject POST /api/tribes/:id/join for classrooms |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
@@ -30,4 +31,4 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 P0-VER-*, P3-001, P3-064, P3-072, P3-099, P5-086, P5-089, P5-090, P6-058–P6-064, P11-024–P11-027, P11-044, P12-021, P10-926, P10-928, P1-039, EXT-*, audits, evidence docs, coverage, RTM, card re-validation, benchmarks, verify/measure/inspect/scan cards.
 
 ## Blocked-External
-Backend and admin repos are not visible. P-036, P-037, P-038, P-039, P-059, P-066, P-067 stay Blocked.
+Backend and admin repos are not visible. P-037, P-038, P-039, P-059, P-066, P-067 stay Blocked until the client check finishes or the server change is recorded.

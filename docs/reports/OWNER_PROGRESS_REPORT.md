@@ -19,6 +19,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Tutor pronunciation shows tone rows after a successful score and Retry when scoring fails.
 - Karaoke opens Echo Karaoke. If scoring is offline, the learner sees honest copy and Retry.
 - Speak opens the Polie workspace. Hold to talk records audio for gateway transcription. Tapping a Polie line shows tone, gloss, and Save phrase. A gateway failure shows what failed.
+- Tribe join no longer joins a classroom from the ordinary join button. Under-13 sees guardian consent. Adult and teen learners join a classroom with a class code.
 - Batch translate calls the translation service and fails when no translation comes back.
 
 ## Still open
@@ -27,7 +28,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Polie live speech-to-text, streaming replies, and verified gloss still need the backend and lexicon pack.
 - Yoruba and other African locale ARBs still leave most UI strings in English. Missing keys fall back to English.
 - Several UI_PASS FAIL screens already have later code fixes and still need a visual re-review.
-- Backend safety holes (classroom join, unknown-age DMs, reply room checks) cannot be fixed from this mobile checkout.
+- Unknown-age DMs and reply room checks are still being fixed on the client. The server must still enforce them.
 
 ## Verification
 - `flutter test test/navigation/hub_village_test.dart test/screens/social_audio/social_audio_test.dart` passed.
@@ -38,8 +39,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/games/p1_031_practice_mode_test.dart test/games/f073_duel_scoring_test.dart` passed (29 tests). Analyze of the duel Dart files: no issues.
 - `flutter test test/games/p1_031_practice_mode_test.dart test/tutor/p1_032_pronunciation_fallback_test.dart test/tutor/p022_p023_pronunciation_score_honesty_test.dart test/games/p8_929_echo_karaoke_test.dart test/tutor/p6_028_shadowing_scorer_test.dart` passed (39 tests). Analyze of the tutor and karaoke Dart files: no issues.
 - `flutter test test/navigation/hub_speak_test.dart test/screens/ai_chat/polie_consolidation_test.dart` passed (22 tests). Analyze of the Polie Dart files: no warnings or errors.
+- `flutter test test/services/gamification/tribes_classroom_join_test.dart` passed (5 tests). Analyze of the tribe join Dart files: no issues.
 - Analyze of the High-fix Dart files: no warnings after the unused import and context-gap fixes.
 - Device, nginx, LiveKit token, hosted model URL, and measured APK size are unverified here.
+
+## Needs backend access
+- Classroom join: POST /api/tribes/:id/join must reject any tribe with is_classroom true. Classroom membership must use POST /api/tribes/classrooms/join with classroom_code, and the server must apply the stored age band and under-13 guardian consent.
 
 ## Blocked
 Admin and backend repos are not visible. No PAT, SSH, or copied keys were used.
