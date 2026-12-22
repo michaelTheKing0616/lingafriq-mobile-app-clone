@@ -158,11 +158,7 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
                         post.content.isEmpty ? '(empty post)' : post.content,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      const SizedBox(height: 12),
-                      Text(
-                        '${post.likeCount} likes · ${post.replyCount} replies · ${post.viewCount} views',
-                        style: TextStyle(color: XUi.secondaryText(isDark)),
-                      ),
+                      ..._storedEngagement(post, isDark),
                       const SizedBox(height: 12),
                       Row(
                         children: [
@@ -247,4 +243,20 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
       ),
     );
   }
+}
+
+List<Widget> _storedEngagement(FeedPostModel post, bool isDark) {
+  final parts = <String>[
+    if (post.storedLikeCount != null) '${post.storedLikeCount} likes',
+    if (post.storedReplyCount != null) '${post.storedReplyCount} replies',
+    if (post.storedViewCount != null) '${post.storedViewCount} views',
+  ];
+  if (parts.isEmpty) return const <Widget>[];
+  return <Widget>[
+    const SizedBox(height: 12),
+    Text(
+      parts.join(' · '),
+      style: TextStyle(color: XUi.secondaryText(isDark)),
+    ),
+  ];
 }

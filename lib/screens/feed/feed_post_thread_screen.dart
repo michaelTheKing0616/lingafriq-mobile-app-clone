@@ -284,7 +284,8 @@ class _RootPostCard extends StatelessWidget {
                   ],
                 ),
               ),
-              GriotBadgePill(label: post.languageChipLabel),
+              if (post.hasStoredLanguage)
+                GriotBadgePill(label: post.languageChipLabel),
             ],
           ),
           SizedBox(height: 12.h),

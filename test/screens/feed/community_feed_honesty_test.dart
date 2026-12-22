@@ -186,6 +186,92 @@ void main() {
     expect(named.handle, '@amina');
   });
 
+  test('missing engagement counts stay null and stored counts are kept', () {
+    final FeedPostModel missing = FeedPostModel.fromJson(
+      const <String, dynamic>{
+        '_id': 'post-missing-counts',
+        'author_id': 'author-1',
+        'content': 'No stored engagement',
+      },
+    );
+    final FeedPostModel storedZero = FeedPostModel.fromJson(
+      const <String, dynamic>{
+        '_id': 'post-zero-counts',
+        'author_id': 'author-1',
+        'content': 'Stored zero engagement',
+        'like_count': 0,
+        'reply_count': 0,
+        'repost_count': 0,
+        'view_count': 0,
+      },
+    );
+    final FeedPostModel stored = FeedPostModel.fromJson(
+      const <String, dynamic>{
+        '_id': 'post-stored-counts',
+        'author_id': 'author-1',
+        'content': 'Stored engagement',
+        'like_count': 3,
+        'reply_count': 2,
+        'repost_count': 1,
+        'view_count': 9,
+      },
+    );
+
+    expect(missing.storedLikeCount, isNull);
+    expect(missing.storedReplyCount, isNull);
+    expect(missing.storedRepostCount, isNull);
+    expect(missing.storedViewCount, isNull);
+    expect(storedZero.storedLikeCount, 0);
+    expect(storedZero.storedReplyCount, 0);
+    expect(storedZero.storedRepostCount, 0);
+    expect(storedZero.storedViewCount, 0);
+    expect(stored.storedLikeCount, 3);
+    expect(stored.storedReplyCount, 2);
+    expect(stored.storedRepostCount, 1);
+    expect(stored.storedViewCount, 9);
+  });
+
+  test('missing language stays unlabeled and stored language is kept', () {
+    final FeedPostModel missing = FeedPostModel.fromJson(
+      const <String, dynamic>{
+        '_id': 'post-no-language',
+        'author_id': 'author-1',
+        'content': 'No stored language',
+      },
+    );
+    final FeedPostModel stored = FeedPostModel.fromJson(
+      const <String, dynamic>{
+        '_id': 'post-yoruba',
+        'author_id': 'author-1',
+        'content': 'Stored language',
+        'language_code': 'yoruba',
+      },
+    );
+
+    expect(missing.languageChipLabel, isEmpty);
+    expect(missing.hasStoredLanguage, isFalse);
+    expect(missing.languageChipLabel, isNot('General'));
+    expect(stored.languageChipLabel, 'Yoruba');
+    expect(stored.hasStoredLanguage, isTrue);
+  });
+
+  test('copyWith keeps missing engagement counts unlabeled', () {
+    final FeedPostModel missing = FeedPostModel.fromJson(
+      const <String, dynamic>{
+        '_id': 'post-copy',
+        'author_id': 'author-1',
+        'content': 'Bookmark should not invent counts',
+      },
+    );
+
+    final FeedPostModel copied = missing.copyWith(isBookmarked: true);
+    expect(copied.storedLikeCount, isNull);
+    expect(copied.storedReplyCount, isNull);
+    expect(copied.storedRepostCount, isNull);
+    expect(copied.storedViewCount, isNull);
+    expect(copied.isBookmarked, isTrue);
+  });
+
   test('missing profile counts stay null and stored counts are kept', () {
     final FeedProfileModel missing = FeedProfileModel.fromJson(
       const <String, dynamic>{
@@ -242,6 +328,8 @@ void main() {
     expect(find.text('Stored Yoruba greeting', findRichText: true), findsOneWidget);
     expect(find.text('Amina Bello'), findsOneWidget);
     expect(find.text('@amina'), findsOneWidget);
+    expect(find.text('General'), findsNothing);
+    expect(find.text('0'), findsNothing);
     expect(find.text('No posts yet. Tap + to share something with the community.'), findsNothing);
     _expectNoInventedFeedLabels();
     expect(_requestedVoiceMessages(), isFalse);
@@ -281,6 +369,148 @@ void main() {
   );
 
   testWidgets(
+    'missing engagement counts stay unlabeled and stored zero still shows',
+    (WidgetTester tester) async {
+      _adapter.posts = const _RouteResponse(
+        statusCode: 200,
+        body: '''
+{
+  "data": [
+    {
+      "_id": "post-missing-counts",
+      "content": "Stored body without counts",
+      "author_id": {
+        "_id": "author-1",
+        "display_name": "Amina Bello",
+        "username": "amina"
+      }
+    }
+  ]
+}
+''',
+      );
+
+      await _setSurface(tester);
+      await tester.pumpWidget(_host(const XFeedHomeScreen()));
+      await _pumpUntil(
+        tester,
+        find.text('Stored body without counts', findRichText: true),
+      );
+
+      expect(find.text('Stored body without counts', findRichText: true), findsOneWidget);
+      expect(find.text('0'), findsNothing);
+      _expectNoInventedFeedLabels();
+      expect(_requestedVoiceMessages(), isFalse);
+      await _dispose(tester);
+
+      _adapter.posts = const _RouteResponse(
+        statusCode: 200,
+        body: '''
+{
+  "data": [
+    {
+      "_id": "post-zero-counts",
+      "content": "Stored body with zero counts",
+      "like_count": 0,
+      "reply_count": 0,
+      "repost_count": 0,
+      "view_count": 0,
+      "author_id": {
+        "_id": "author-1",
+        "display_name": "Amina Bello",
+        "username": "amina"
+      }
+    }
+  ]
+}
+''',
+      );
+
+      await tester.pumpWidget(_host(const XFeedHomeScreen()));
+      await _pumpUntil(
+        tester,
+        find.text('Stored body with zero counts', findRichText: true),
+      );
+
+      expect(find.text('Stored body with zero counts', findRichText: true), findsOneWidget);
+      expect(find.text('0'), findsNWidgets(4));
+      _expectNoInventedFeedLabels();
+      expect(_requestedVoiceMessages(), isFalse);
+      await _dispose(tester);
+    },
+  );
+
+  testWidgets(
+    'missing language stays unlabeled and stored language is shown',
+    (WidgetTester tester) async {
+      _adapter.posts = const _RouteResponse(
+        statusCode: 200,
+        body: '''
+{
+  "data": [
+    {
+      "_id": "post-no-language",
+      "content": "Stored body without language",
+      "author_id": {
+        "_id": "author-1",
+        "display_name": "Amina Bello",
+        "username": "amina"
+      }
+    }
+  ]
+}
+''',
+      );
+
+      await _setSurface(tester);
+      await tester.pumpWidget(_host(const XFeedHomeScreen()));
+      await _pumpUntil(
+        tester,
+        find.text('Stored body without language', findRichText: true),
+      );
+
+      expect(find.text('Stored body without language', findRichText: true), findsOneWidget);
+      expect(find.text('General'), findsNothing);
+      _expectNoInventedFeedLabels();
+      expect(_requestedVoiceMessages(), isFalse);
+      await _dispose(tester);
+
+      _adapter.posts = const _RouteResponse(
+        statusCode: 200,
+        body: '''
+{
+  "data": [
+    {
+      "_id": "post-yoruba",
+      "content": "Stored body with language",
+      "language_code": "yoruba",
+      "author_id": {
+        "_id": "author-1",
+        "display_name": "Amina Bello",
+        "username": "amina"
+      }
+    }
+  ]
+}
+''',
+      );
+
+      await tester.pumpWidget(_host(const XFeedHomeScreen()));
+      await _pumpUntil(
+        tester,
+        find.text('Stored body with language', findRichText: true),
+      );
+
+      expect(find.text('Stored body with language', findRichText: true), findsOneWidget);
+      expect(find.text('Yoruba'), findsOneWidget);
+      expect(find.text('General'), findsNothing);
+      _expectNoInventedFeedLabels();
+      expect(_requestedVoiceMessages(), isFalse);
+      await _dispose(tester);
+    },
+  );
+
+  testWidgets(
     'failed timeline load shows Retry and does not look empty',
     (WidgetTester tester) async {
       _adapter.posts = const _RouteResponse(
@@ -293,6 +523,7 @@ void main() {
       await _pumpUntil(tester, find.text('Retry'));
 
       expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
       expect(find.text('Could not load your timeline.'), findsOneWidget);
       expect(
         find.text('No posts yet. Tap + to share something with the community.'),
@@ -317,6 +548,7 @@ void main() {
       await _pumpUntil(tester, find.text('Retry'));
 
       expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
       expect(find.text('Could not load your timeline.'), findsOneWidget);
       expect(
         find.text('No posts yet. Tap + to share something with the community.'),
@@ -436,6 +668,7 @@ void main() {
       await _pumpUntil(tester, find.text('Retry'));
 
       expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
       expect(find.text('Could not load notifications.'), findsOneWidget);
       expect(_requestedVoiceMessages(), isFalse);
       await _dispose(tester);
@@ -455,6 +688,7 @@ void main() {
       await _pumpUntil(tester, find.text('Retry'));
 
       expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
       expect(find.text('Could not load notifications.'), findsOneWidget);
       expect(_requestedVoiceMessages(), isFalse);
       await _dispose(tester);
@@ -483,7 +717,9 @@ void main() {
     await _pumpUntil(tester, find.text('Market Yoruba'));
 
     expect(find.text('Market Yoruba'), findsOneWidget);
+    expect(find.text('Practice phrases'), findsOneWidget);
     expect(find.text('2 followers'), findsOneWidget);
+    expect(find.text('No description yet.'), findsNothing);
     _expectNoInventedFeedLabels();
     expect(_requestedVoiceMessages(), isFalse);
     await _dispose(tester);
@@ -520,6 +756,36 @@ void main() {
   );
 
   testWidgets(
+    'lists with no stored description stay unlabeled',
+    (WidgetTester tester) async {
+      _adapter.lists = const _RouteResponse(
+        statusCode: 200,
+        body: '''
+{
+  "data": [
+    {
+      "_id": "list-no-description",
+      "name": "Market Yoruba"
+    }
+  ]
+}
+''',
+      );
+
+      await _setSurface(tester);
+      await tester.pumpWidget(_host(const XListsScreen()));
+      await _pumpUntil(tester, find.text('Market Yoruba'));
+
+      expect(find.text('Market Yoruba'), findsOneWidget);
+      expect(find.text('No description yet.'), findsNothing);
+      expect(find.text('0 followers'), findsNothing);
+      _expectNoInventedFeedLabels();
+      expect(_requestedVoiceMessages(), isFalse);
+      await _dispose(tester);
+    },
+  );
+
+  testWidgets(
     'failed lists load shows Retry and does not look empty',
     (WidgetTester tester) async {
       _adapter.lists = const _RouteResponse(
@@ -532,6 +798,7 @@ void main() {
       await _pumpUntil(tester, find.text('Retry'));
 
       expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
       expect(find.text('Could not load lists.'), findsOneWidget);
       expect(
         find.text('No lists yet. Create one from the backend to see it here.'),
@@ -555,6 +822,7 @@ void main() {
       await _pumpUntil(tester, find.text('Retry'));
 
       expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
       expect(find.text('Could not load lists.'), findsOneWidget);
       expect(
         find.text('No lists yet. Create one from the backend to see it here.'),
@@ -641,6 +909,7 @@ void main() {
       await _pumpUntil(tester, find.text('Retry'));
 
       expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
       expect(find.text('Could not load profile.'), findsOneWidget);
       expect(find.text('0'), findsNothing);
       expect(_requestedVoiceMessages(), isFalse);
@@ -661,6 +930,7 @@ void main() {
       await _pumpUntil(tester, find.text('Retry'));
 
       expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
       expect(find.text('Could not load profile.'), findsOneWidget);
       expect(find.text('0'), findsNothing);
       expect(_requestedVoiceMessages(), isFalse);
