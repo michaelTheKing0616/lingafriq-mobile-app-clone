@@ -15,11 +15,11 @@ class ProfileModel {
   final String nationality;
   final bool agree_to_privacy_terms;
   final String? avatar;
-  final int completed_point;
+  final int? completed_point;
   final String? global_id; // User's unique handle/identifier
   final String? level; // User's learning level (A0, A1, A2, etc.)
   final String? learningLanguage; // Currently learning language code
-  final int streak;
+  final int? streak;
   final bool emailVerified; // Email verification status
   /// Set when loading own profile (`is_current_user`); used for staff-only UI.
   final bool isAdmin;
@@ -40,7 +40,7 @@ class ProfileModel {
     this.global_id,
     this.level,
     this.learningLanguage,
-    this.streak = 0,
+    this.streak,
     this.emailVerified = true, // Default to true for backward compatibility
     this.isAdmin = false,
     this.isStaff = false,
@@ -108,7 +108,9 @@ class ProfileModel {
     if (avatar != null) {
       result.addAll({'avatar': avatar});
     }
-    result.addAll({'completed_point': completed_point});
+    if (completed_point != null) {
+      result.addAll({'completed_point': completed_point});
+    }
     if (global_id != null) {
       result.addAll({'global_id': global_id});
     }
@@ -118,7 +120,9 @@ class ProfileModel {
     if (learningLanguage != null) {
       result.addAll({'learning_language': learningLanguage});
     }
-    result.addAll({'streak': streak});
+    if (streak != null) {
+      result.addAll({'streak': streak});
+    }
     result.addAll({'emailVerified': emailVerified});
     result.addAll({'is_admin': isAdmin, 'is_staff': isStaff});
 
@@ -132,18 +136,21 @@ class ProfileModel {
     return false;
   }
 
-  /// Stored rank, including a stored 0. Omitted, null, or blank stays missing.
-  static int? storedProfileRank(dynamic rank) {
-    if (rank == null) return null;
-    if (rank is int) return rank;
-    if (rank is num) return rank.toInt();
-    if (rank is String) {
-      final String trimmed = rank.trim();
+  /// Stored integer, including a stored 0. Omitted, null, or blank stays missing.
+  static int? storedProfileInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) {
+      final String trimmed = value.trim();
       if (trimmed.isEmpty) return null;
       return num.parse(trimmed).toInt();
     }
     return null;
   }
+
+  /// Stored rank, including a stored 0. Omitted, null, or blank stays missing.
+  static int? storedProfileRank(dynamic rank) => storedProfileInt(rank);
 
   factory ProfileModel.fromMap(Map<String, dynamic> map) {
     return ProfileModel(
@@ -160,10 +167,8 @@ class ProfileModel {
       global_id: map['global_id']?.toString() ?? map['handle']?.toString(),
       level: map['level']?.toString(),
       learningLanguage: map['learning_language']?.toString() ?? map['learningLanguage']?.toString(),
-      completed_point: map['completed_point'] is String
-          ? num.parse(map['completed_point']).toInt()
-          : map['completed_point']?.toInt() ?? 0,
-      streak: map['streak'] is String ? num.parse(map['streak']).toInt() : map['streak']?.toInt() ?? 0,
+      completed_point: storedProfileInt(map['completed_point']),
+      streak: storedProfileInt(map['streak']),
       emailVerified: map['emailVerified'] ?? map['email_verified'] ?? true, // Default to true for backward compatibility
       isAdmin: _parseBool(map['is_admin']),
       isStaff: _parseBool(map['is_staff']),
