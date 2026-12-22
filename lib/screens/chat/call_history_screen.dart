@@ -45,31 +45,37 @@ class _CallHistoryScreenState extends ConsumerState<CallHistoryScreen> {
         ApiContract.url(ApiContract.calls.history),
         queryParameters: {'limit': '50'},
       );
-      final raw = res.data;
-      List<Map<String, dynamic>> list;
-      if (raw is Map && raw['data'] is List) {
-        list = (raw['data'] as List)
-            .whereType<Map>()
-            .map((e) => Map<String, dynamic>.from(e))
-            .toList();
-      } else if (raw is List) {
-        list = raw
-            .whereType<Map>()
-            .map((e) => Map<String, dynamic>.from(e))
-            .toList();
-      } else {
-        list = [];
+      final parsed = _parseHistoryRows(res.data);
+      if (parsed == null) {
+        throw StateError('Call history payload was not a list.');
       }
       setState(() {
-        _rows = list;
+        _rows = parsed;
         _loading = false;
       });
     } catch (_) {
       setState(() {
+        _rows = [];
         _loading = false;
         _error = 'Could not load call history.';
       });
     }
+  }
+
+  /// Returns stored history rows, or null when the payload is not a list.
+  static List<Map<String, dynamic>>? _parseHistoryRows(dynamic raw) {
+    final List<dynamic>? source;
+    if (raw is Map && raw['data'] is List) {
+      source = raw['data'] as List<dynamic>;
+    } else if (raw is List) {
+      source = raw;
+    } else {
+      return null;
+    }
+    return source
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
   }
 
   static String _label(Map<String, dynamic> row) {
@@ -109,6 +115,47 @@ class _CallHistoryScreenState extends ConsumerState<CallHistoryScreen> {
     final dt = DateTime.tryParse(s?.toString() ?? '');
     if (dt == null) return '';
     return DateFormat.yMMMd().add_jm().format(dt.toLocal());
+  }
+
+  /// Positive stored number from the first matching key, otherwise null.
+  static num? _storedPositiveNumber(
+    Map<String, dynamic> row,
+    List<String> keys,
+  ) {
+    for (final key in keys) {
+      final value = row[key];
+      if (value is num && value > 0) return value;
+    }
+    return null;
+  }
+
+  static String? _storedDurationLabel(Map<String, dynamic> row) {
+    final dur = _storedPositiveNumber(
+      row,
+      const ['duration_seconds', 'durationSeconds'],
+    );
+    if (dur == null) return null;
+    return '${dur.toInt()}s';
+  }
+
+  /// Stored learning telemetry only. Absent fields stay omitted.
+  static List<String> _storedLearningLabels(Map<String, dynamic> row) {
+    final labels = <String>[];
+    final minutes = _storedPositiveNumber(
+      row,
+      const ['target_language_minutes', 'targetLanguageMinutes'],
+    );
+    if (minutes != null) {
+      labels.add('${minutes.toInt()}');
+    }
+    final words = _storedPositiveNumber(
+      row,
+      const ['words_learned', 'wordsLearned'],
+    );
+    if (words != null) {
+      labels.add('${words.toInt()}');
+    }
+    return labels;
   }
 
   IconData _iconFor(Map<String, dynamic> row) {
@@ -162,7 +209,7 @@ class _CallHistoryScreenState extends ConsumerState<CallHistoryScreen> {
                     ),
                   ),
                 if (_error != null) SizedBox(height: PanAfricanSpacing.md),
-                if (!_loading && _rows.isEmpty) ...[
+                if (_error == null && _rows.isEmpty) ...[
                   Icon(
                     Icons.phone_in_talk_rounded,
                     size: 56.sp,
@@ -173,14 +220,6 @@ class _CallHistoryScreenState extends ConsumerState<CallHistoryScreen> {
                     'No call history yet',
                     style: ModernGriotTypography.titleMedium(context: context),
                   ),
-                  SizedBox(height: PanAfricanSpacing.sm),
-                  Text(
-                    'Start a session in Live Classroom or Global Chat. When you finish, the app can log it to this list (POST /api/calls/log).',
-                    style: ModernGriotTypography.bodyMedium(
-                      context: context,
-                      color: cs.onSurfaceVariant,
-                    ),
-                  ),
                   SizedBox(height: PanAfricanSpacing.lg),
                 ],
                 ListView.builder(
@@ -190,8 +229,8 @@ class _CallHistoryScreenState extends ConsumerState<CallHistoryScreen> {
                   itemBuilder: (context, index) {
                     final row = _rows[index];
                     final peer = _peerName(row);
-                    final dur = row['duration_seconds'] ?? row['durationSeconds'];
-                    final durStr = dur is num && dur > 0 ? '${dur.toInt()}s' : '';
+                    final durStr = _storedDurationLabel(row);
+                    final learning = _storedLearningLabels(row);
                     return Padding(
                       padding: EdgeInsets.only(bottom: 10.h),
                       child: GriotCard(
@@ -209,7 +248,8 @@ class _CallHistoryScreenState extends ConsumerState<CallHistoryScreen> {
                             [
                               if (peer != null) peer,
                               _when(row),
-                              if (durStr.isNotEmpty) durStr,
+                              if (durStr != null) durStr,
+                              ...learning,
                             ].where((s) => s.isNotEmpty).join(' · '),
                             style: ModernGriotTypography.bodySmall(
                               context: context,
