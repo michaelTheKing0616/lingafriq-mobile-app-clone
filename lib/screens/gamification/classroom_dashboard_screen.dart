@@ -18,6 +18,109 @@ import 'package:lingafriq/screens/classroom/classroom_privacy_screen.dart';
 import 'package:lingafriq/screens/classroom/classroom_roster_screen.dart';
 import 'package:lingafriq/screens/classroom/live_classroom_screen.dart';
 
+String? _storedLabel(Object? value) {
+  if (value == null) return null;
+  final String text = value.toString().trim();
+  if (text.isEmpty) return null;
+  return text;
+}
+
+String? _storedCountLabel(Object? value) {
+  if (value == null) return null;
+  if (value is num) {
+    if (value.isNaN) return null;
+    return value.toString();
+  }
+  final String text = value.toString().trim();
+  if (text.isEmpty) return null;
+  final num? parsed = num.tryParse(text);
+  if (parsed == null) return null;
+  return parsed.toString();
+}
+
+num? _storedCount(Object? value) {
+  final String? label = _storedCountLabel(value);
+  if (label == null) return null;
+  return num.tryParse(label);
+}
+
+Map<String, dynamic> _asStringKeyedMap(Object? value) {
+  if (value is Map<String, dynamic>) return value;
+  if (value is Map) return Map<String, dynamic>.from(value);
+  return <String, dynamic>{};
+}
+
+List<Map<String, dynamic>> _asMapList(Object? value) {
+  if (value is! List) return <Map<String, dynamic>>[];
+  final List<Map<String, dynamic>> out = <Map<String, dynamic>>[];
+  for (final Object? item in value) {
+    if (item is Map<String, dynamic>) {
+      out.add(item);
+    } else if (item is Map) {
+      out.add(Map<String, dynamic>.from(item));
+    }
+  }
+  return out;
+}
+
+List<String> _asStoredStringList(Object? value) {
+  if (value is! List) return <String>[];
+  final List<String> out = <String>[];
+  for (final Object? item in value) {
+    final String? label = _storedLabel(item);
+    if (label != null) out.add(label);
+  }
+  return out;
+}
+
+bool _isUsableTeacherDashboard(Map<String, dynamic> data) {
+  return data['classroom'] is List;
+}
+
+String? _namedMemberUsername(Map<String, dynamic> member) {
+  return _storedLabel(member['username']);
+}
+
+String? _languageChipLabel(Map<String, dynamic> lang) {
+  final String? language = _storedLabel(lang['language']);
+  final String? level = _storedLabel(lang['level']);
+  if (language == null && level == null) return null;
+  if (language != null && level != null) return '$language • $level';
+  return language ?? level;
+}
+
+String? _attendanceDetailLine({
+  required String? rate,
+  required String? checkedIn,
+  required String? size,
+}) {
+  if (rate == null && checkedIn == null && size == null) return null;
+  if (rate != null && checkedIn != null && size != null) {
+    return '$rate% ($checkedIn/$size)';
+  }
+  if (rate != null && checkedIn != null) return '$rate% ($checkedIn)';
+  if (rate != null && size != null) return '$rate% (/$size)';
+  if (checkedIn != null && size != null) return '$checkedIn/$size';
+  if (rate != null) return '$rate%';
+  if (checkedIn != null) return checkedIn;
+  return size;
+}
+
+String? _assignmentDetailLine(Map<String, dynamic> assignment) {
+  final String? title = _storedLabel(assignment['title']);
+  final String? rate = _storedCountLabel(assignment['completionRate']);
+  final String? submitted = _storedCountLabel(assignment['submittedCount']);
+  final String? size = _storedCountLabel(assignment['classSize']);
+  final String? metrics = _attendanceDetailLine(
+    rate: rate,
+    checkedIn: submitted,
+    size: size,
+  );
+  if (title == null && metrics == null) return null;
+  if (title != null && metrics != null) return '$title — $metrics';
+  return title ?? metrics;
+}
+
 class ClassroomDashboardScreen extends ConsumerStatefulWidget {
   final String tribeId;
   final String tribeName;
@@ -63,11 +166,16 @@ class _ClassroomDashboardScreenState
 
   void _showSessionAnalyticsDetails(Map<String, dynamic> s, bool isDark) {
     final colorScheme = Theme.of(context).colorScheme;
-    final rate = (s['attendanceRate'] ?? 0).toString();
-    final checkedIn = (s['checkedInCount'] ?? 0).toString();
-    final size = (s['classSize'] ?? 0).toString();
-    final status = s['status']?.toString() ?? '';
-    final agenda = s['agenda']?.toString();
+    final String? rate = _storedCountLabel(s['attendanceRate']);
+    final String? checkedIn = _storedCountLabel(s['checkedInCount']);
+    final String? size = _storedCountLabel(s['classSize']);
+    final String? status = _storedLabel(s['status']);
+    final String? agenda = _storedLabel(s['agenda']);
+    final String? attendanceLine = _attendanceDetailLine(
+      rate: rate,
+      checkedIn: checkedIn,
+      size: size,
+    );
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -84,17 +192,21 @@ class _ClassroomDashboardScreenState
                 'Session attendance',
                 style: PanAfricanTypography.titleMedium(context),
               ),
-              SizedBox(height: PanAfricanSpacing.sm),
-              Text(
-                '$rate% ($checkedIn/$size)',
-                style: PanAfricanTypography.displaySmall(context, color: PanAfricanColors.primary),
-              ),
-              SizedBox(height: PanAfricanSpacing.xxs),
-              Text(
-                status.isEmpty ? '—' : status,
-                style: PanAfricanTypography.bodySmall(context, color: colorScheme.onSurface.withValues(alpha: 0.75)),
-              ),
-              if (agenda != null && agenda.trim().isNotEmpty) ...[
+              if (attendanceLine != null) ...[
+                SizedBox(height: PanAfricanSpacing.sm),
+                Text(
+                  attendanceLine,
+                  style: PanAfricanTypography.displaySmall(context, color: PanAfricanColors.primary),
+                ),
+              ],
+              if (status != null) ...[
+                SizedBox(height: PanAfricanSpacing.xxs),
+                Text(
+                  status,
+                  style: PanAfricanTypography.bodySmall(context, color: colorScheme.onSurface.withValues(alpha: 0.75)),
+                ),
+              ],
+              if (agenda != null) ...[
                 SizedBox(height: PanAfricanSpacing.md),
                 Text('Agenda', style: PanAfricanTypography.titleSmall(context)),
                 SizedBox(height: PanAfricanSpacing.xxs),
@@ -161,6 +273,9 @@ class _ClassroomDashboardScreenState
                 .read(classroomServiceProvider)
                 .getTeacherDashboardV2(widget.tribeId);
       if (!mounted || !widget.isTeacher) return;
+      if (!_isUsableTeacherDashboard(res)) {
+        throw const FormatException('Teacher dashboard payload is incomplete.');
+      }
       setState(() {
         _data = res;
         _isLoading = false;
@@ -361,10 +476,10 @@ class _ClassroomDashboardScreenState
   }
 
   Widget _buildContent(BuildContext context, bool isDark) {
-    final classroom =
-        List<Map<String, dynamic>>.from(_data?['classroom'] ?? []);
-    final aggregate =
-        Map<String, dynamic>.from(_data?['aggregate'] ?? const {});
+    final classroom = _asMapList(_data?['classroom'])
+        .where((Map<String, dynamic> member) => _namedMemberUsername(member) != null)
+        .toList();
+    final aggregate = _asStringKeyedMap(_data?['aggregate']);
 
     return RefreshIndicator(
       color: PanAfricanColors.primary,
@@ -400,16 +515,21 @@ class _ClassroomDashboardScreenState
   }
 
   Widget _buildAggregateCard(Map<String, dynamic> aggregate, bool isDark) {
-    final totalMinutes = aggregate['totalMinutes'] ?? 0;
-    final totalSessions = aggregate['totalSessions'] ?? 0;
-    final languages =
-        List<String>.from(aggregate['languagesStudied'] ?? const []);
-    final analytics = Map<String, dynamic>.from(_data?['analytics'] ?? const {});
-    final recentSessions =
-        List<Map<String, dynamic>>.from(analytics['recentSessions'] ?? const []);
-    final recentAssignments =
-        List<Map<String, dynamic>>.from(analytics['recentAssignments'] ?? const []);
+    final String? totalMinutes = _storedCountLabel(aggregate['totalMinutes']);
+    final String? totalSessions = _storedCountLabel(aggregate['totalSessions']);
+    final String? classSize = _storedCountLabel(aggregate['classSize']);
+    final languages = _asStoredStringList(aggregate['languagesStudied']);
+    final analytics = _asStringKeyedMap(_data?['analytics']);
+    final recentSessions = _asMapList(analytics['recentSessions']);
+    final recentAssignments = _asMapList(analytics['recentAssignments']);
+    final assignmentLines = recentAssignments
+        .take(2)
+        .map(_assignmentDetailLine)
+        .whereType<String>()
+        .toList();
     final colorScheme = Theme.of(context).colorScheme;
+    final bool hasOverviewStats =
+        totalMinutes != null || totalSessions != null || classSize != null;
 
     return Container(
       padding: EdgeInsets.all(PanAfricanSpacing.lg),
@@ -425,31 +545,38 @@ class _ClassroomDashboardScreenState
             'Class Overview',
             style: PanAfricanTypography.titleLarge(context, color: colorScheme.onPrimary),
           ),
-          SizedBox(height: PanAfricanSpacing.md),
-          Row(
-            children: [
-              _buildAggregateStat(
-                context,
-                'Study Minutes',
-                totalMinutes.toString(),
-              ),
-              _buildAggregateStat(
-                context,
-                'Sessions',
-                totalSessions.toString(),
-              ),
-              _buildAggregateStat(
-                context,
-                'Learners',
-                (aggregate['classSize'] ?? 0).toString(),
-              ),
-            ],
-          ),
-          SizedBox(height: PanAfricanSpacing.sm),
-          Text(
-            'Languages: ${languages.isEmpty ? 'None yet' : languages.join(', ')}',
-            style: PanAfricanTypography.bodySmall(context, color: colorScheme.onPrimary.withValues(alpha: 0.85)),
-          ),
+          if (hasOverviewStats) ...[
+            SizedBox(height: PanAfricanSpacing.md),
+            Row(
+              children: [
+                if (totalMinutes != null)
+                  _buildAggregateStat(
+                    context,
+                    'Study Minutes',
+                    totalMinutes,
+                  ),
+                if (totalSessions != null)
+                  _buildAggregateStat(
+                    context,
+                    'Sessions',
+                    totalSessions,
+                  ),
+                if (classSize != null)
+                  _buildAggregateStat(
+                    context,
+                    'Learners',
+                    classSize,
+                  ),
+              ],
+            ),
+          ],
+          if (languages.isNotEmpty) ...[
+            SizedBox(height: PanAfricanSpacing.sm),
+            Text(
+              'Languages: ${languages.join(', ')}',
+              style: PanAfricanTypography.bodySmall(context, color: colorScheme.onPrimary.withValues(alpha: 0.85)),
+            ),
+          ],
           if (recentSessions.isNotEmpty) ...[
             SizedBox(height: PanAfricanSpacing.md),
             Text(
@@ -462,11 +589,12 @@ class _ClassroomDashboardScreenState
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: recentSessions.take(10).map((s) {
-                  final rate = (s['attendanceRate'] ?? 0) is num
-                      ? (s['attendanceRate'] as num).toDouble()
-                      : double.tryParse((s['attendanceRate'] ?? '0').toString()) ?? 0;
-                  final barHeight = (rate.clamp(0, 100) / 100.0) * 34.0;
-                  final status = s['status']?.toString() ?? '';
+                  final num? storedRate = _storedCount(s['attendanceRate']);
+                  final double? rate = storedRate?.toDouble();
+                  final barHeight = rate == null
+                      ? 3.0
+                      : (rate.clamp(0, 100) / 100.0) * 34.0;
+                  final status = _storedLabel(s['status']) ?? '';
                   final barColor = status.toLowerCase().contains('ended')
                       ? Colors.white.withValues(alpha: 0.95)
                       : Colors.white.withValues(alpha: 0.75);
@@ -503,22 +631,18 @@ class _ClassroomDashboardScreenState
               style: PanAfricanTypography.labelSmall(context, color: colorScheme.onPrimary.withValues(alpha: 0.8)),
             ),
           ],
-          if (recentAssignments.isNotEmpty) ...[
+          if (assignmentLines.isNotEmpty) ...[
             SizedBox(height: PanAfricanSpacing.md),
             Text(
               'Assignments (recent)',
               style: PanAfricanTypography.titleSmall(context, color: colorScheme.onPrimary),
             ),
             SizedBox(height: PanAfricanSpacing.xxs),
-            ...recentAssignments.take(2).map((a) {
-              final title = a['title']?.toString() ?? 'Assignment';
-              final rate = (a['completionRate'] ?? 0).toString();
-              final submitted = (a['submittedCount'] ?? 0).toString();
-              final size = (a['classSize'] ?? 0).toString();
+            ...assignmentLines.map((line) {
               return Padding(
                 padding: EdgeInsets.only(top: PanAfricanSpacing.xxxs),
                 child: Text(
-                  '$title — $rate% ($submitted/$size)',
+                  line,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: PanAfricanTypography.bodySmall(context, color: colorScheme.onPrimary.withValues(alpha: 0.9)),
@@ -552,11 +676,17 @@ class _ClassroomDashboardScreenState
   }
 
   Widget _buildMemberCard(BuildContext context, Map<String, dynamic> member, bool isDark) {
-    final username = member['username']?.toString() ?? 'Learner';
-    final globalId = member['globalId']?.toString();
-    final summary = Map<String, dynamic>.from(member['summary'] ?? {});
-    final languages =
-        List<Map<String, dynamic>>.from(member['languages'] ?? const []);
+    final String? username = _namedMemberUsername(member);
+    if (username == null) return const SizedBox.shrink();
+    final String? globalId = _storedLabel(member['globalId']);
+    final summary = _asStringKeyedMap(member['summary']);
+    final String? totalMinutes = _storedCountLabel(summary['totalMinutes']);
+    final String? totalSessions = _storedCountLabel(summary['totalSessions']);
+    final languages = _asMapList(member['languages']);
+    final languageChips = languages
+        .map(_languageChipLabel)
+        .whereType<String>()
+        .toList();
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
@@ -584,7 +714,7 @@ class _ClassroomDashboardScreenState
                 ),
                 child: Center(
                   child: Text(
-                    username.isNotEmpty ? username[0].toUpperCase() : '?',
+                    username[0].toUpperCase(),
                     style: PanAfricanTypography.titleMedium(context, color: colorScheme.onPrimary),
                   ),
                 ),
@@ -598,49 +728,56 @@ class _ClassroomDashboardScreenState
                       username,
                       style: PanAfricanTypography.titleSmall(context),
                     ),
-                    if (globalId != null && globalId.isNotEmpty)
+                    if (globalId != null)
                       Text(
                         '@$globalId',
                         style: PanAfricanTypography.labelSmall(context),
                       ),
-                    SizedBox(height: PanAfricanSpacing.xxxs),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.timer_outlined,
-                          size: 14.sp,
-                          color: PanAfricanColors.neutralMedium,
-                        ),
-                        SizedBox(width: PanAfricanSpacing.xxxs),
-                        Text(
-                          '${summary['totalMinutes'] ?? 0} min',
-                          style: PanAfricanTypography.labelSmall(context),
-                        ),
-                        SizedBox(width: PanAfricanSpacing.sm),
-                        Icon(
-                          Icons.play_circle_outline_rounded,
-                          size: 14.sp,
-                          color: PanAfricanColors.neutralMedium,
-                        ),
-                        SizedBox(width: PanAfricanSpacing.xxxs),
-                        Text(
-                          '${summary['totalSessions'] ?? 0} sessions',
-                          style: PanAfricanTypography.labelSmall(context),
-                        ),
-                      ],
-                    ),
+                    if (totalMinutes != null || totalSessions != null) ...[
+                      SizedBox(height: PanAfricanSpacing.xxxs),
+                      Row(
+                        children: [
+                          if (totalMinutes != null) ...[
+                            Icon(
+                              Icons.timer_outlined,
+                              size: 14.sp,
+                              color: PanAfricanColors.neutralMedium,
+                            ),
+                            SizedBox(width: PanAfricanSpacing.xxxs),
+                            Text(
+                              '$totalMinutes min',
+                              style: PanAfricanTypography.labelSmall(context),
+                            ),
+                          ],
+                          if (totalMinutes != null && totalSessions != null)
+                            SizedBox(width: PanAfricanSpacing.sm),
+                          if (totalSessions != null) ...[
+                            Icon(
+                              Icons.play_circle_outline_rounded,
+                              size: 14.sp,
+                              color: PanAfricanColors.neutralMedium,
+                            ),
+                            SizedBox(width: PanAfricanSpacing.xxxs),
+                            Text(
+                              '$totalSessions sessions',
+                              style: PanAfricanTypography.labelSmall(context),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
             ],
           ),
-          if (languages.isNotEmpty) ...[
+          if (languageChips.isNotEmpty) ...[
             SizedBox(height: PanAfricanSpacing.sm),
             Wrap(
               spacing: PanAfricanSpacing.xs,
               runSpacing: PanAfricanSpacing.xs,
-              children: languages
-                  .map((lang) => Container(
+              children: languageChips
+                  .map((label) => Container(
                         padding: EdgeInsets.symmetric(
                           horizontal: PanAfricanSpacing.xs,
                           vertical: PanAfricanSpacing.xxxs,
@@ -650,7 +787,7 @@ class _ClassroomDashboardScreenState
                           borderRadius: PanAfricanRadius.roundBR,
                         ),
                         child: Text(
-                          '${lang['language']} • ${lang['level'] ?? 'A1'}',
+                          label,
                           style: PanAfricanTypography.labelSmall(
                             context,
                             color: PanAfricanColors.onPrimaryContainer,
@@ -767,27 +904,27 @@ class _ClassroomDashboardScreenState
     });
     try {
       // Summarise classroom profile for Polie
-      final classroom =
-          List<Map<String, dynamic>>.from(_data?['classroom'] ?? []);
-      final aggregate =
-          Map<String, dynamic>.from(_data?['aggregate'] ?? const {});
-      final classSize =
-          (aggregate['classSize'] ?? classroom.length ?? 0) as int;
-      final totalMinutes = (aggregate['totalMinutes'] ?? 0) as int;
-      final langs =
-          List<String>.from(aggregate['languagesStudied'] ?? const []);
+      final classroom = _asMapList(_data?['classroom'])
+          .where((Map<String, dynamic> member) => _namedMemberUsername(member) != null)
+          .toList();
+      final aggregate = _asStringKeyedMap(_data?['aggregate']);
+      final num? storedClassSize = _storedCount(aggregate['classSize']);
+      final int classSize = storedClassSize?.toInt() ?? classroom.length;
+      final num? storedTotalMinutes = _storedCount(aggregate['totalMinutes']);
+      final langs = _asStoredStringList(aggregate['languagesStudied']);
 
       // Rough per‑learner minutes (all‑time)
-      final avgMinutes = classSize > 0 ? (totalMinutes / classSize).round() : 0;
+      final int? avgMinutes = storedTotalMinutes != null && classSize > 0
+          ? (storedTotalMinutes / classSize).round()
+          : null;
 
       // CEFR distribution across all learners
       final Map<String, int> levelCounts = {};
       for (final member in classroom) {
-        final memberLangs =
-            List<Map<String, dynamic>>.from(member['languages'] ?? const []);
+        final memberLangs = _asMapList(member['languages']);
         for (final lang in memberLangs) {
-          final level = (lang['level'] ?? '').toString();
-          if (level.isEmpty) continue;
+          final String? level = _storedLabel(lang['level']);
+          if (level == null) continue;
           levelCounts[level] = (levelCounts[level] ?? 0) + 1;
         }
       }
@@ -799,8 +936,10 @@ class _ClassroomDashboardScreenState
         ..writeln('Class name: ${widget.tribeName}')
         ..writeln('Target language: ${widget.languageTag}')
         ..writeln('Learners: $classSize')
-        ..writeln('Total study minutes (all time): $totalMinutes')
-        ..writeln('Average minutes per learner (all time): $avgMinutes')
+        ..writeln(
+            'Total study minutes (all time): ${storedTotalMinutes ?? 'not stored'}')
+        ..writeln(
+            'Average minutes per learner (all time): ${avgMinutes ?? 'not stored'}')
         ..writeln(
             'Languages studied in this class: ${langs.isEmpty ? 'unknown' : langs.join(', ')}')
         ..writeln(
