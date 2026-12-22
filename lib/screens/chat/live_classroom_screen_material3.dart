@@ -380,15 +380,13 @@ class _ClassroomView extends HookConsumerWidget {
           }
 
             // Initialize LiveKit Room
-            final room = Room();
-            await room.connect(
-              url,
-              token,
+            final room = Room(
               roomOptions: const RoomOptions(
                 // Audio and video options are set via LocalTrackPublication in newer API
                 // defaultAudioOptions and defaultVideoOptions removed in livekit_client 1.5.6+
               ),
             );
+            await room.connect(url, token);
 
             // Store room reference
             roomState.value = room;
