@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/widgets/ai/ai_disclosure.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:lingafriq/content/lingafriq_ux_voice.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/services/ai_gateway_client.dart';
 import 'package:lingafriq/services/content/persona_mission_service.dart';
 import 'package:lingafriq/services/content/polie_conversation_service.dart';
+import 'package:lingafriq/utils/connectivity_helper.dart';
 import 'package:lingafriq/widgets/content/vocab_audio_controls.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 
@@ -25,13 +26,25 @@ class PersonaMissionSessionScreen extends ConsumerStatefulWidget {
 class _PersonaMissionSessionScreenState
     extends ConsumerState<PersonaMissionSessionScreen> {
   static const _personaErrorRetryKey = 'persona_error_retry';
-  static const _personaErrorRetryCopy =
-      "Couldn't reach the persona. Retry when you're ready.";
+  static const _cannedFallback = 'I hear you. Let us continue.';
 
   final _input = TextEditingController();
   final List<_Turn> _turns = [];
   _MissionSendState _sendState = _MissionSendState.idle;
   String? _pendingText;
+  bool _offline = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshOffline();
+  }
+
+  Future<void> _refreshOffline() async {
+    final online = await ConnectivityHelper.hasConnection();
+    if (!mounted) return;
+    setState(() => _offline = !online);
+  }
 
   PersonaMissionSession get _session => widget.session;
   bool get _isSending => _sendState == _MissionSendState.sending;
@@ -57,6 +70,12 @@ class _PersonaMissionSessionScreenState
         _turns.add(_Turn.user(text));
         _input.clear();
       });
+    }
+
+    await _refreshOffline();
+    if (_offline) {
+      if (mounted) setState(() => _sendState = _MissionSendState.error);
+      return;
     }
 
     setState(() => _sendState = _MissionSendState.sending);
@@ -90,6 +109,9 @@ class _PersonaMissionSessionScreenState
       final reply = gateway.extractContent(data);
       final complete = reply.contains('[STEP_COMPLETE]');
       final clean = reply.replaceAll('[STEP_COMPLETE]', '').trim();
+      if (clean.isEmpty || clean == _cannedFallback) {
+        throw Exception('empty persona reply');
+      }
       if (!mounted) return;
       setState(() {
         _sendState = _MissionSendState.idle;
@@ -110,7 +132,7 @@ class _PersonaMissionSessionScreenState
             );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(LingAfriqUxVoice.lessonCompleteMessage(88)),
+            content: Text(l10nOf(context).lessonComplete),
           ),
         );
       }
@@ -126,6 +148,7 @@ class _PersonaMissionSessionScreenState
     final step = _session.currentStep;
     final total = _session.mission.steps.length;
     final index = _session.currentStepIndex;
+    final l10n = l10nOf(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -136,6 +159,32 @@ class _PersonaMissionSessionScreenState
       body: Column(
         children: [
           const AiDisclosureBar(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(l10n.persona_ai_disclosure),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _session.mission.hasSources
+                    ? _session.mission.sources.join('; ')
+                    : l10n.personaChipNoSource,
+              ),
+            ),
+          ),
+          if (_offline)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(l10n.homeOfflineTitle),
+              ),
+            ),
           LinearProgressIndicator(
             value: _session.isComplete ? 1 : (index + 1) / total,
             backgroundColor: PanAfricanColors.surfaceLight,
@@ -225,15 +274,17 @@ class _PersonaMissionSessionScreenState
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          _personaErrorRetryCopy,
-                          key: Key(_personaErrorRetryKey),
+                          _offline
+                              ? l10n.homeOfflineTitle
+                              : l10n.persona_error_retry,
+                          key: const Key(_personaErrorRetryKey),
                         ),
                       ),
                       TextButton(
                         onPressed: () => _send(retry: true),
-                        child: const Text('Retry'),
+                        child: Text(l10n.tryAgain),
                       ),
                     ],
                   ),

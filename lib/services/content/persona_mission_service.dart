@@ -13,6 +13,7 @@ class PersonaMission {
   final List<String> userSettingOptions;
   final List<PersonaMissionStep> steps;
   final List<String> culturalFocus;
+  final List<String> sources;
 
   const PersonaMission({
     required this.id,
@@ -22,7 +23,10 @@ class PersonaMission {
     required this.userSettingOptions,
     required this.steps,
     required this.culturalFocus,
+    this.sources = const [],
   });
+
+  bool get hasSources => sources.any((title) => title.trim().isNotEmpty);
 
   factory PersonaMission.fromJson(Map<String, dynamic> json) => PersonaMission(
         id: json['id'] as String,
@@ -41,7 +45,22 @@ class PersonaMission {
                 ?.map((e) => e.toString())
                 .toList() ??
             const [],
+        sources: _sourceTitles(json['sources'] ?? json['citations']),
       );
+
+  static List<String> _sourceTitles(dynamic raw) {
+    if (raw is! List) return const [];
+    final titles = <String>[];
+    for (final item in raw) {
+      if (item is String && item.trim().isNotEmpty) {
+        titles.add(item.trim());
+      } else if (item is Map) {
+        final title = (item['title'] ?? item['name'] ?? '').toString().trim();
+        if (title.isNotEmpty) titles.add(title);
+      }
+    }
+    return titles;
+  }
 }
 
 class PersonaMissionStep {
@@ -116,13 +135,18 @@ class PersonaMissionService {
 
   Future<List<PersonaMission>> loadMissions() async {
     if (_missions != null) return _missions!;
-    final raw = await rootBundle.loadString(_assetPath);
-    final data = jsonDecode(raw) as Map<String, dynamic>;
-    _missions = (data['missions'] as List<dynamic>?)
-            ?.map((e) => PersonaMission.fromJson(e as Map<String, dynamic>))
-            .toList() ??
-        [];
-    return _missions!;
+    try {
+      final raw = await rootBundle.loadString(_assetPath);
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      _missions = (data['missions'] as List<dynamic>?)
+              ?.map((e) => PersonaMission.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [];
+      return _missions!;
+    } catch (e) {
+      _missions = null;
+      rethrow;
+    }
   }
 
   Future<List<PersonaMission>> missionsForLanguage(String language) async {
