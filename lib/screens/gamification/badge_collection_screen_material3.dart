@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -5,9 +7,11 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lingafriq/models/badge_model.dart';
 import 'package:lingafriq/providers/gamification_provider.dart';
+import 'package:lingafriq/providers/gamification_state.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/performance_utils.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Beautiful Material 3 Badge Collection Screen
 class BadgeCollectionScreenMaterial3 extends HookConsumerWidget {
@@ -17,17 +21,61 @@ class BadgeCollectionScreenMaterial3 extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedCategory = useState<String?>(null);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fetching = useState<bool?>(null);
+    final gamificationPayload = useState<Map<String, dynamic>?>(null);
 
     // Watch gamification state for reactive updates when badges are unlocked
-    ref.watch(gamificationProvider);
+    final GamificationState gamificationState = ref.watch(gamificationProvider);
     final gamificationNotifier = ref.read(gamificationProvider.notifier);
+
+    Future<void> load() async {
+      fetching.value = true;
+      try {
+        gamificationPayload.value = await _loadStoredGamificationPayload();
+        await gamificationNotifier.refreshGamification();
+        gamificationPayload.value = await _loadStoredGamificationPayload();
+      } catch (_) {
+        // Fall through to Retry when nothing stored is available.
+      }
+      if (context.mounted) fetching.value = false;
+    }
+
+    useEffect(() {
+      Future.microtask(load);
+      return null;
+    }, const []);
 
     final allBadgeMaps = useMemoized(
       () => BadgeDefinitions.getAllBadges().map((b) => b.toJson()).toList(),
     );
-    final unlockedBadgeIds = gamificationNotifier.gamification.unlockedBadges.toSet();
+    final unlockedBadgeIds = _honestUnlockedBadgeIds(
+      payload: gamificationPayload.value,
+      modelIds: gamificationNotifier.gamification.unlockedBadges,
+    ).toSet();
+    final bool hasStoredUnlocks = unlockedBadgeIds.isNotEmpty;
+    final bool loadFailed = fetching.value == false &&
+        _gamificationLoadFailed(gamificationState) &&
+        !hasStoredUnlocks &&
+        gamificationPayload.value == null;
 
     final categories = ['All', 'Learning', 'Streak', 'Community', 'Achievement'];
+
+    if (loadFailed) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(
+            'Badge Collection',
+            style: PanAfricanTypography.headlineMedium(context),
+          ),
+        ),
+        body: Center(
+          child: FilledButton(
+            onPressed: load,
+            child: const Text('Retry'),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -332,5 +380,61 @@ class _BadgeCard extends StatelessWidget {
         return PanAfricanColors.neutralMedium;
     }
   }
+}
+
+bool _gamificationLoadFailed(GamificationState state) {
+  return state.hasError ||
+      (state.serverBalanceError != null &&
+          state.serverBalanceError!.trim().isNotEmpty);
+}
+
+Map<String, dynamic>? _decodeStoredJsonMap(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return null;
+  try {
+    final dynamic decoded = jsonDecode(raw);
+    if (decoded is Map<String, dynamic>) return decoded;
+    if (decoded is Map) return Map<String, dynamic>.from(decoded);
+  } catch (_) {
+    return null;
+  }
+  return null;
+}
+
+Future<Map<String, dynamic>?> _loadStoredGamificationPayload() async {
+  try {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return _decodeStoredJsonMap(prefs.getString('user_gamification'));
+  } catch (_) {
+    return null;
+  }
+}
+
+bool _payloadContainsAnyKey(Map<String, dynamic>? payload, List<String> keys) {
+  if (payload == null) return false;
+  for (final String key in keys) {
+    if (payload.containsKey(key) && payload[key] != null) return true;
+  }
+  return false;
+}
+
+List<String> _honestUnlockedBadgeIds({
+  required Map<String, dynamic>? payload,
+  required List<String> modelIds,
+}) {
+  if (payload != null &&
+      _payloadContainsAnyKey(
+        payload,
+        const <String>['unlockedBadges', 'unlocked_badges'],
+      )) {
+    final dynamic raw =
+        payload['unlockedBadges'] ?? payload['unlocked_badges'] ?? <dynamic>[];
+    if (raw is List) {
+      return raw
+          .map((dynamic id) => id?.toString() ?? '')
+          .where((String id) => id.isNotEmpty)
+          .toList();
+    }
+  }
+  return modelIds.where((String id) => id.trim().isNotEmpty).toList();
 }
 

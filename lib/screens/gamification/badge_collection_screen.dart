@@ -1,10 +1,14 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/performance_utils.dart';
 import '../../providers/gamification_provider.dart';
+import '../../providers/gamification_state.dart';
 import '../../models/badge_model.dart';
 import '../../widgets/empty_state_widget.dart';
 
@@ -19,13 +23,61 @@ class BadgeCollectionScreen extends ConsumerStatefulWidget {
 class _BadgeCollectionScreenState extends ConsumerState<BadgeCollectionScreen> {
   BadgeCategory? _selectedCategory;
   BadgeRarity? _selectedRarity;
+  bool? _fetching;
+  Map<String, dynamic>? _gamificationPayload;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_load);
+  }
+
+  Future<void> _load() async {
+    if (!mounted) return;
+    setState(() => _fetching = true);
+    try {
+      _gamificationPayload = await _loadStoredGamificationPayload();
+      await ref.read(gamificationProvider.notifier).refreshGamification();
+      _gamificationPayload = await _loadStoredGamificationPayload();
+    } catch (_) {
+      // Fall through to Retry when nothing stored is available.
+    }
+    if (mounted) setState(() => _fetching = false);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final gamification = ref.watch(gamificationProvider.notifier);
+    final GamificationState gamificationState = ref.watch(gamificationProvider);
+    final gamification = ref.read(gamificationProvider.notifier);
     final allBadges = gamification.allBadges;
-    final unlockedBadges = gamification.unlockedBadges;
+    final unlockedIds = _honestUnlockedBadgeIds(
+      payload: _gamificationPayload,
+      modelIds: gamification.gamification.unlockedBadges,
+    ).toSet();
+    final unlockedBadges =
+        allBadges.where((Badge badge) => unlockedIds.contains(badge.id)).toList();
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bool loadFailed = _fetching == false &&
+        _gamificationLoadFailed(gamificationState) &&
+        unlockedBadges.isEmpty &&
+        _gamificationPayload == null;
+
+    if (loadFailed) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(
+            'Badge Collection',
+            style: PanAfricanTypography.headlineMedium(context),
+          ),
+        ),
+        body: Center(
+          child: FilledButton(
+            onPressed: _load,
+            child: const Text('Retry'),
+          ),
+        ),
+      );
+    }
 
     // Filter badges
     var filteredBadges = allBadges;
@@ -141,7 +193,7 @@ class _BadgeCollectionScreenState extends ConsumerState<BadgeCollectionScreen> {
               itemCount: filteredBadges.length,
               itemBuilder: (context, index) {
                 final badge = filteredBadges[index];
-                final isUnlocked = unlockedBadges.contains(badge);
+                final isUnlocked = unlockedIds.contains(badge.id);
                 return _BadgeCard(
                   badge: badge,
                   isUnlocked: isUnlocked,
@@ -313,5 +365,61 @@ class _BadgeCard extends StatelessWidget {
       ),
     );
   }
+}
+
+bool _gamificationLoadFailed(GamificationState state) {
+  return state.hasError ||
+      (state.serverBalanceError != null &&
+          state.serverBalanceError!.trim().isNotEmpty);
+}
+
+Map<String, dynamic>? _decodeStoredJsonMap(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return null;
+  try {
+    final dynamic decoded = jsonDecode(raw);
+    if (decoded is Map<String, dynamic>) return decoded;
+    if (decoded is Map) return Map<String, dynamic>.from(decoded);
+  } catch (_) {
+    return null;
+  }
+  return null;
+}
+
+Future<Map<String, dynamic>?> _loadStoredGamificationPayload() async {
+  try {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return _decodeStoredJsonMap(prefs.getString('user_gamification'));
+  } catch (_) {
+    return null;
+  }
+}
+
+bool _payloadContainsAnyKey(Map<String, dynamic>? payload, List<String> keys) {
+  if (payload == null) return false;
+  for (final String key in keys) {
+    if (payload.containsKey(key) && payload[key] != null) return true;
+  }
+  return false;
+}
+
+List<String> _honestUnlockedBadgeIds({
+  required Map<String, dynamic>? payload,
+  required List<String> modelIds,
+}) {
+  if (payload != null &&
+      _payloadContainsAnyKey(
+        payload,
+        const <String>['unlockedBadges', 'unlocked_badges'],
+      )) {
+    final dynamic raw =
+        payload['unlockedBadges'] ?? payload['unlocked_badges'] ?? <dynamic>[];
+    if (raw is List) {
+      return raw
+          .map((dynamic id) => id?.toString() ?? '')
+          .where((String id) => id.isNotEmpty)
+          .toList();
+    }
+  }
+  return modelIds.where((String id) => id.trim().isNotEmpty).toList();
 }
 
