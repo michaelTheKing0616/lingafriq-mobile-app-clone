@@ -14,7 +14,7 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
   final layout = a.layout();
       return Container(
         key: a.key,
-        color: const Color(0xFFF5F0E8),
+        color: LingAfriqTokens.hexFFF5F0E8,
         child: Column(
           children: [
             layout.introBanner(introDismissed: a.introDismissed, onDismissIntro: a.onDismissIntro),
@@ -199,9 +199,9 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
                                       color: LingAfriqTokens.hexFF2D1B0E,
                                     ),
                                     code: layout.bodyStyle.copyWith(
-                                      color: const Color(0xFF7A4A20),
+                                      color: LingAfriqTokens.hexFF7A4A20,
                                       backgroundColor:
-                                          const Color(0xFFF5E5D0),
+                                          LingAfriqTokens.hexFFF5E5D0,
                                       fontFamily: 'monospace',
                                     ),
                                     blockSpacing: 6,
@@ -233,7 +233,7 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
                                 vertical: 8,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF5F0E8),
+                                color: LingAfriqTokens.hexFFF5F0E8,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: a.theme.border.withValues(alpha: 0.55),
@@ -242,7 +242,7 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
                               child: Text(
                                 ai.englishTranslation!,
                                 style: layout.bodyStyle.copyWith(
-                                  color: const Color(0xFF3F2A1A),
+                                  color: LingAfriqTokens.hexFF3F2A1A,
                                   fontStyle: FontStyle.italic,
                                 ),
                               ),
@@ -269,7 +269,7 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
                                 vertical: 8,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF5E5D0),
+                                color: LingAfriqTokens.hexFFF5E5D0,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Column(
@@ -278,7 +278,7 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
                                   Text(
                                     'New words',
                                     style: layout.bodyStyle.copyWith(
-                                      color: const Color(0xFF7A4A20),
+                                      color: LingAfriqTokens.hexFF7A4A20,
                                       fontWeight: FontWeight.w800,
                                       fontSize: 12,
                                     ),

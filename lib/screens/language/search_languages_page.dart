@@ -19,10 +19,10 @@ final languageSearchOnlineProvider = FutureProvider.autoDispose<bool>(
 );
 
 const _navy = LingAfriqTokens.navy;
-const _ink = Color(0xFF1F2340);
-const _muted = Color(0xFF5B607A);
-const _line = Color(0xFFE3E5EF);
-const _green = Color(0xFF1B7F4B);
+const _ink = LingAfriqTokens.hexFF1F2340;
+const _muted = LingAfriqTokens.hexFF5B607A;
+const _line = LingAfriqTokens.hexFFE3E5EF;
+const _green = LingAfriqTokens.hexFF1B7F4B;
 
 double _progress(Language l) =>
     l.total_score > 0 ? (l.total_score / 100).clamp(0.0, 1.0) : 0.0;
@@ -106,7 +106,7 @@ class SearchLanguagesPage extends HookConsumerWidget {
                   hintText: l.lsHint,
                   prefixIcon: const Icon(Icons.search_rounded),
                   filled: true,
-                  fillColor: const Color(0xFFF4F5FA),
+                  fillColor: LingAfriqTokens.hexFFF4F5FA,
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -422,7 +422,7 @@ class _Panel extends StatelessWidget {
             width: 88,
             height: 88,
             decoration: const BoxDecoration(
-              color: Color(0xFFEDEFF8),
+              color: LingAfriqTokens.hexFFEDEFF8,
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: 44, color: _navy),

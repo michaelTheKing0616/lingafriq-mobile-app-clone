@@ -8,6 +8,7 @@ import 'package:lingafriq/utils/modern_griot_design_system.dart';
 import 'package:lingafriq/widgets/learning_path/path_motion.dart';
 import 'package:lingafriq/widgets/learning_path/path_node_state.dart';
 import 'package:lingafriq/widgets/learning_path/path_tokens.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 /// Clay path node — 72px soft token with lip depth (v3 sunlit-clay brief).
 ///
@@ -289,7 +290,7 @@ class _PathNodeWidgetState extends ConsumerState<PathNodeWidget>
     switch (widget.state) {
       case PathNodeVisualState.locked:
         return isDark
-            ? const Color(0xFF4A4338)
+            ? LingAfriqTokens.hexFF4A4338
             : PathBrandColors.locked;
       case PathNodeVisualState.current:
         return PathBrandColors.current;
@@ -299,7 +300,7 @@ class _PathNodeWidgetState extends ConsumerState<PathNodeWidget>
         return PathBrandColors.reviewDue;
       case PathNodeVisualState.skipped:
         return isDark
-            ? const Color(0xFF3A342C)
+            ? LingAfriqTokens.hexFF3A342C
             : PathBrandColors.lockedLip;
     }
   }
@@ -311,7 +312,7 @@ class _PathNodeWidgetState extends ConsumerState<PathNodeWidget>
     switch (widget.state) {
       case PathNodeVisualState.locked:
         return isDark
-            ? const Color(0xFF2E2922)
+            ? LingAfriqTokens.hexFF2E2922
             : PathBrandColors.lockedLip;
       case PathNodeVisualState.current:
         return PathBrandColors.currentLip;
@@ -321,7 +322,7 @@ class _PathNodeWidgetState extends ConsumerState<PathNodeWidget>
         return PathBrandColors.reviewDueLip;
       case PathNodeVisualState.skipped:
         return isDark
-            ? const Color(0xFF252018)
+            ? LingAfriqTokens.hexFF252018
             : PathBrandColors.lockedLip;
     }
   }
@@ -330,7 +331,7 @@ class _PathNodeWidgetState extends ConsumerState<PathNodeWidget>
     switch (widget.state) {
       case PathNodeVisualState.locked:
         return isDark
-            ? const Color(0xFFD4C4A8)
+            ? LingAfriqTokens.hexFFD4C4A8
             : PathBrandColors.lockedLabel;
       case PathNodeVisualState.current:
       case PathNodeVisualState.done:
@@ -338,7 +339,7 @@ class _PathNodeWidgetState extends ConsumerState<PathNodeWidget>
         return Colors.white;
       case PathNodeVisualState.skipped:
         return isDark
-            ? const Color(0xFFCABB9E)
+            ? LingAfriqTokens.hexFFCABB9E
             : PathBrandColors.lockedLabel;
     }
   }
@@ -381,7 +382,7 @@ class _PathNodeWidgetState extends ConsumerState<PathNodeWidget>
           widget.isCheckpoint
               ? Icons.emoji_events_rounded
               : Icons.check_rounded,
-          color: const Color(0xFF3A1500),
+          color: LingAfriqTokens.hexFF3A1500,
           size: size * 0.48,
           semanticLabel: 'Completed',
         );
@@ -426,7 +427,7 @@ class _BeginClayPill extends StatelessWidget {
   final String label;
   final bool reducedMotion;
 
-  static const Color _ink = Color(0xFF3A1500);
+  static const Color _ink = LingAfriqTokens.hexFF3A1500;
 
   @override
   Widget build(BuildContext context) {
