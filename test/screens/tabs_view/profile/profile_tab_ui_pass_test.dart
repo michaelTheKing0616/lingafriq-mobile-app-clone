@@ -178,8 +178,9 @@ void main() {
     expect(find.byKey(const Key('profile-error')), findsOneWidget);
     expect(find.byKey(const Key('profile-close')), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
-    expect(find.text('Try again'), findsOneWidget);
-    await t.tap(find.text('Try again'));
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    await t.tap(find.text('Retry'));
     await t.pumpAndSettle();
     expect(_Failing.calls, 2);
   });
@@ -244,5 +245,54 @@ void main() {
     expect(find.text('@adaobi'), findsNothing);
     expect(find.text('adaobi'), findsNothing);
     expect(find.text('Learner'), findsNothing);
+  });
+
+  testWidgets('missing rank is not labeled Not ranked yet', (t) async {
+    _profile = ProfileModel(
+      id: 1,
+      email: 'ada@example.com',
+      username: 'adaobi',
+      first_name: 'Adaobi',
+      last_name: 'Okafor',
+      is_current_user: true,
+      rank: null,
+      nationality: 'NG',
+      agree_to_privacy_terms: true,
+      avatar: null,
+      completed_point: 1840,
+      global_id: 'adaobi',
+      level: 'A2',
+      learningLanguage: 'yo',
+      streak: 12,
+    );
+    await _pump(t, goldenVariants.first, _overrides());
+    expect(find.text('Not ranked yet'), findsNothing);
+    expect(find.byKey(const Key('profile-rank')), findsNothing);
+    expect(find.text('#0'), findsNothing);
+    expect(find.text('Adaobi Okafor'), findsOneWidget);
+  });
+
+  testWidgets('stored 0 rank still shows', (t) async {
+    _profile = ProfileModel(
+      id: 1,
+      email: 'ada@example.com',
+      username: 'adaobi',
+      first_name: 'Adaobi',
+      last_name: 'Okafor',
+      is_current_user: true,
+      rank: 0,
+      nationality: 'NG',
+      agree_to_privacy_terms: true,
+      avatar: null,
+      completed_point: 1840,
+      global_id: 'adaobi',
+      level: 'A2',
+      learningLanguage: 'yo',
+      streak: 12,
+    );
+    await _pump(t, goldenVariants.first, _overrides());
+    expect(find.byKey(const Key('profile-rank')), findsOneWidget);
+    expect(find.text('#0'), findsOneWidget);
+    expect(find.text('Not ranked yet'), findsNothing);
   });
 }

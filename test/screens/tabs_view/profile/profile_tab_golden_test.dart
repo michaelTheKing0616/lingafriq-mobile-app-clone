@@ -247,7 +247,9 @@ void main() {
     _profile = _ada(streak: 0, xp: 0, rank: null);
     await _pump(t, base, _o());
     expect(find.text('Start today'), findsOneWidget);
-    expect(find.text('Not ranked yet'), findsOneWidget);
+    expect(find.text('Not ranked yet'), findsNothing);
+    expect(find.byKey(const Key('profile-rank')), findsNothing);
+    expect(find.text('#0'), findsNothing);
   });
 
   testWidgets('no offline note when online', (t) async {
@@ -267,7 +269,9 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('profile-error')), findsOneWidget);
     expect(_Failing.calls, 1);
-    await t.tap(find.text('Try again'));
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    await t.tap(find.text('Retry'));
     await t.pumpAndSettle();
     expect(_Failing.calls, 2);
   });
