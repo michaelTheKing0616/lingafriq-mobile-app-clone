@@ -135,6 +135,32 @@ class GameMasteryResultsPayload {
       practiceNotScored: session.practiceNotScored,
     );
   }
+
+  /// Builds a payload from a finished backend session.
+  ///
+  /// Copies identity and existing metadata only. Does not invent GameKit
+  /// turn scores, skill deltas, audio, or learner-model writes.
+  factory GameMasteryResultsPayload.fromEndedBackendSession(
+    backend.GameSession session, {
+    int? serverXpAwarded,
+  }) {
+    final metadata = Map<String, dynamic>.from(session.metadata);
+    if (session.practiceMode) {
+      metadata['practice_not_scored'] = true;
+    }
+    return GameMasteryResultsPayload.fromSession(
+      GameSession(
+        sessionId: session.sessionId,
+        userId: session.userId,
+        gameId: session.gameType,
+        language: session.language,
+        level: session.level,
+        startTime: session.startTime,
+        metadata: metadata,
+      ),
+      serverXpAwarded: serverXpAwarded,
+    );
+  }
 }
 
 /// Archived completed session for mastery-map indexing (P8-932).

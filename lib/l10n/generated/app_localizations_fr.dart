@@ -8173,6 +8173,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Round results are not saved on the phone.';
 
   @override
+  String get gamesMasteryResultsUnavailableWhat =>
+      'Mastery details are not available for this round.';
+
+  @override
+  String get gamesMasteryResultsUnavailableWhy =>
+      'This session finished without measured skill changes.';
+
+  @override
+  String get gamesMasteryResultsUnavailableNext => 'Go back to Play.';
+
+  @override
   String get revRvContribTitle => 'Contribute';
 
   @override

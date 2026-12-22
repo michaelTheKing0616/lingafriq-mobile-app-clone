@@ -246,11 +246,13 @@ class GameKitStartGuideView extends StatelessWidget {
     super.key,
     required this.input,
     required this.onStart,
+    this.onSkip,
     this.onReviewVocab,
   });
 
   final GameKitStartGuideInput input;
   final VoidCallback onStart;
+  final VoidCallback? onSkip;
   final VoidCallback? onReviewVocab;
 
   @override
@@ -258,6 +260,14 @@ class GameKitStartGuideView extends StatelessWidget {
     final shown = gameKitStartGuideSteps(input.steps);
     final theme = Theme.of(context);
     final l10n = l10nOf(context);
+    final bool hasGuideContent =
+        shown.any((step) => step.trim().isNotEmpty) ||
+        input.gameDescription.trim().isNotEmpty;
+    if (!hasGuideContent) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => onStart());
+      return const SizedBox.shrink();
+    }
+    final VoidCallback skip = onSkip ?? onStart;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -279,6 +289,7 @@ class GameKitStartGuideView extends StatelessWidget {
           Text(input.culturalTip),
           const SizedBox(height: 16),
           FilledButton(onPressed: onStart, child: Text(l10n.gamekitStartMission)),
+          TextButton(onPressed: skip, child: Text(l10n.gamekitSkip)),
           TextButton(
             onPressed: onReviewVocab,
             child: Text(l10n.gamekitReviewVocabulary),

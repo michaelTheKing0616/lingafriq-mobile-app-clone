@@ -119,13 +119,15 @@ class _GamesScreenMaterial3State extends ConsumerState<GamesScreenMaterial3> {
       );
       final prefs = await SharedPreferences.getInstance();
       final key = 'game_onboarding_${game.type.name}_dismissed';
-      if (!(prefs.getBool(key) ?? false) && mounted) {
+      if (game.rules.isNotEmpty &&
+          !(prefs.getBool(key) ?? false) &&
+          mounted) {
         await showDialog(
           context: context,
           builder: (ctx) => GameOnboardingOverlay(
             gameType: game.type.name,
             title: _gName(context, game),
-            rules: game.rules.isNotEmpty ? game.rules : [l.gmRule1, l.gmRule2],
+            rules: game.rules,
             onDismiss: () async {
               await prefs.setBool(key, true);
               if (ctx.mounted) Navigator.pop(ctx);

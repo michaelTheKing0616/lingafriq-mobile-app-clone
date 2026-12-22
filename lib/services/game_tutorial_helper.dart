@@ -89,6 +89,10 @@ class GameTutorialHelper {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(l10n.gamekitSkip),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
               child: Text(l10n.gameTutorialGotIt),
             ),
           ],

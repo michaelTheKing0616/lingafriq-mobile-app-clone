@@ -22,7 +22,15 @@ class MasteryResultsUnavailable implements Exception {
 }
 
 /// What the results page is showing.
-enum MasteryPageStatus { loading, empty, error, offline, scored, unsure }
+enum MasteryPageStatus {
+  loading,
+  empty,
+  error,
+  offline,
+  scored,
+  unsure,
+  unavailable,
+}
 
 /// Percent across turns that each came from the real scorer.
 ///
@@ -50,10 +58,15 @@ class GameMasteryResultsScreen extends StatefulWidget {
     this.payload,
     this.onDone,
     this.load,
+    this.loadPayload,
   });
 
-  const GameMasteryResultsScreen.play({super.key, this.load, this.onDone})
-    : payload = null;
+  const GameMasteryResultsScreen.play({
+    super.key,
+    this.load,
+    this.loadPayload,
+    this.onDone,
+  }) : payload = null;
 
   /// App route `/play/mastery-results`. The map key drops the leading slash.
   static const String routePath = '/play/mastery-results';
@@ -70,11 +83,18 @@ class GameMasteryResultsScreen extends StatefulWidget {
 
   static const Key unsureKey = ValueKey<String>('play-mastery-unsure');
 
+  static const Key unavailableKey = ValueKey<String>(
+    'play-mastery-unavailable',
+  );
+
   final GameMasteryResultsPayload? payload;
   final VoidCallback? onDone;
 
   /// Loads one result. Null means this open has no round.
   final Future<GameScore?> Function()? load;
+
+  /// Loads a finished-session payload. Used when a game ends.
+  final Future<GameMasteryResultsPayload?> Function()? loadPayload;
 
   @override
   State<GameMasteryResultsScreen> createState() =>
@@ -90,7 +110,7 @@ class _GameMasteryResultsScreenState extends State<GameMasteryResultsScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.load != null) {
+    if (widget.loadPayload != null || widget.load != null) {
       _status = MasteryPageStatus.loading;
       _run(initial: true);
       return;
@@ -102,13 +122,14 @@ class _GameMasteryResultsScreenState extends State<GameMasteryResultsScreen> {
   void didUpdateWidget(GameMasteryResultsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (identical(oldWidget.load, widget.load) &&
+        identical(oldWidget.loadPayload, widget.loadPayload) &&
         identical(oldWidget.payload, widget.payload)) {
       return;
     }
     _percent = null;
     _payload = null;
     _scoreFault = false;
-    if (widget.load != null) {
+    if (widget.loadPayload != null || widget.load != null) {
       _status = MasteryPageStatus.loading;
       _run();
       return;
@@ -117,29 +138,71 @@ class _GameMasteryResultsScreenState extends State<GameMasteryResultsScreen> {
   }
 
   void _applyPayload(GameMasteryResultsPayload? payload) {
-    if (payload == null ||
-        (payload.session.turns.isEmpty && payload.skillDeltas.isEmpty)) {
+    if (payload == null) {
       _status = MasteryPageStatus.empty;
       _percent = null;
       _payload = null;
       _scoreFault = false;
       return;
     }
-    final int? percent = masteryShownPercent(payload);
-    if (percent != null) {
-      _status = MasteryPageStatus.scored;
-      _percent = percent;
+    final bool hasTurns = payload.session.turns.isNotEmpty;
+    final bool hasDeltas = payload.skillDeltas.isNotEmpty;
+    if (!hasTurns && !hasDeltas) {
+      _status = MasteryPageStatus.unavailable;
+      _percent = null;
       _payload = payload;
       _scoreFault = false;
       return;
     }
+    final int? percent = masteryShownPercent(payload);
+    _payload = payload;
+    _scoreFault = false;
+    if (percent != null) {
+      _status = MasteryPageStatus.scored;
+      _percent = percent;
+      return;
+    }
     _status = MasteryPageStatus.unsure;
     _percent = null;
-    _payload = null;
-    _scoreFault = false;
   }
 
   Future<void> _run({bool initial = false}) async {
+    final Future<GameMasteryResultsPayload?> Function()? loadPayload =
+        widget.loadPayload;
+    if (loadPayload != null) {
+      if (!initial) {
+        setState(() {
+          _status = MasteryPageStatus.loading;
+          _percent = null;
+          _payload = null;
+          _scoreFault = false;
+        });
+      }
+      try {
+        final GameMasteryResultsPayload? payload = await loadPayload();
+        if (!mounted) return;
+        setState(() => _applyPayload(payload));
+      } on MasteryResultsUnavailable catch (error) {
+        if (!mounted) return;
+        setState(() {
+          _percent = null;
+          _payload = null;
+          _scoreFault = false;
+          _status = error.offline
+              ? MasteryPageStatus.offline
+              : MasteryPageStatus.error;
+        });
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          _percent = null;
+          _payload = null;
+          _scoreFault = true;
+          _status = MasteryPageStatus.error;
+        });
+      }
+      return;
+    }
     final Future<GameScore?> Function()? load = widget.load;
     if (load == null) {
       if (!mounted) return;
@@ -227,8 +290,7 @@ class _GameMasteryResultsScreenState extends State<GameMasteryResultsScreen> {
             ),
             const SizedBox(height: LingAfriqTokens.spacing16),
             _body(l10n, palette),
-            if (_status == MasteryPageStatus.scored &&
-                _payload != null &&
+            if (_payload != null &&
                 _payload!.skillDeltas.isNotEmpty) ...<Widget>[
               const SizedBox(height: LingAfriqTokens.spacing16),
               Text(
@@ -314,6 +376,21 @@ class _GameMasteryResultsScreenState extends State<GameMasteryResultsScreen> {
           actionLabel: l10n.commonActionTryAgain,
           unavailableLabel: l10n.commonStateUnavailable,
           onAction: _run,
+        );
+      case MasteryPageStatus.unavailable:
+        final bool canRetry =
+            widget.loadPayload != null || widget.load != null;
+        return LingEmptyState(
+          key: GameMasteryResultsScreen.unavailableKey,
+          title: l10n.revRvPlayMasteryTitle,
+          whatHappened: l10n.gamesMasteryResultsUnavailableWhat,
+          why: l10n.gamesMasteryResultsUnavailableWhy,
+          whatToDo: l10n.gamesMasteryResultsUnavailableNext,
+          actionLabel: canRetry
+              ? l10n.commonActionTryAgain
+              : l10n.hubHPlayBack,
+          unavailableLabel: l10n.commonStateUnavailable,
+          onAction: canRetry ? _run : _done,
         );
       case MasteryPageStatus.scored:
         final int? percent = _percent;
