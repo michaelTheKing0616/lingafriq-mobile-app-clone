@@ -130,6 +130,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-211 Magic Items | partial | Stored catalog and stored balances only. Failed loads show Retry. Purchase needs a stored receipt. Regional outfits, try-on, and full server-validated economy remain |
 | P-210 Leaderboards | partial | Stored XP, rank, username, streak, and level only. Missing fields stay unlabeled. Stored 0 XP still shows. Failed or malformed loads show Retry. Leagues of 30, weekly promotion, opt-out, and verified-event points remain |
 | P-212 Settings Privacy | partial | Stored privacy flags, export receipts, and password success only. Omitted flags stay unlabeled. Debug password prefills are gone. Grouped search, NDPA, theme, and notification defaults remain |
+| P-215 About and Policy | partial | Live About stays empty without a stored story. Live Policy no longer paints pre-launch marketing. Our Story, consented photos, and AI transparency remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -226,6 +227,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-142 Magic Items: Partial (stored catalog and balances; outfits, try-on, and server-validated economy remain)
 - F-141 Leaderboards: Partial (stored ranks and XP; leagues of 30, weekly promotion, opt-out, and verified-event points remain)
 - F-143 Settings, Privacy & Appearance: Partial (stored privacy, export, and password success; grouped search, NDPA, theme, and notification defaults remain)
+- F-146 About & Policy: Partial (empty About and unavailable Policy without reviewed copy; Our Story, consented photos, and AI transparency remain)
 - Village social places: client routes now open real screens
 - Android APK size: 40MB gate unchanged
 
