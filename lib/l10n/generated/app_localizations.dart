@@ -17059,6 +17059,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scenario {current} of {total}'**
   String eldersBlessings077Progress(int current, int total);
+
+  /// Folktale Reconstruction game title
+  ///
+  /// In en, this message translates to:
+  /// **'Folktale Reconstruction'**
+  String get folktale078Title;
+
+  /// Folktale Reconstruction title when reviewed folktale scenes are missing
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get folktale078UnderReview;
+
+  /// What happened when reviewed folktale scenes are missing
+  ///
+  /// In en, this message translates to:
+  /// **'Folktale Reconstruction has no expert-reviewed folktale scenes with a stored order for this language.'**
+  String get folktale078EmptyWhat;
+
+  /// Why Folktale Reconstruction stays empty without reviewed tales
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed folktale scenes already in the repo. It does not load fallback cards, unreviewed available cards, invented captions, invented scene order, invented illustrations, or TTS as a recording.'**
+  String get folktale078EmptyWhy;
+
+  /// What to do when reviewed folktale scenes are missing
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after reviewed folktale scenes are available.'**
+  String get folktale078EmptyNext;
+
+  /// Retry loading reviewed folktale scenes
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get folktale078Retry;
+
+  /// What happened when the reviewed folktale pack failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed folktale scenes could not be loaded.'**
+  String get folktale078UnavailableWhat;
+
+  /// Why Folktale Reconstruction is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed folktale pack did not open.'**
+  String get folktale078UnavailableWhy;
+
+  /// What to do when reviewed folktale scenes fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed folktale scenes.'**
+  String get folktale078UnavailableNext;
+
+  /// Named notice when reviewed folktale scenes have no real recording
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is missing. This build has no real recording for these folktale scenes. Synthetic voice is not used.'**
+  String get folktale078AudioMissing;
+
+  /// Named notice when reviewed folktale scenes have no stored illustration
+  ///
+  /// In en, this message translates to:
+  /// **'Illustration is missing. This build has no stored illustration for these folktale scenes.'**
+  String get folktale078IllustrationMissing;
+
+  /// Play a real recording for the current reviewed folktale
+  ///
+  /// In en, this message translates to:
+  /// **'Play audio'**
+  String get folktale078PlayAudio;
+
+  /// Check the reconstructed folktale scene order
+  ///
+  /// In en, this message translates to:
+  /// **'Check order'**
+  String get folktale078CheckOrder;
+
+  /// Retry the same reviewed folktale after an incorrect order
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get folktale078TryAgain;
+
+  /// Advance to the next reviewed folktale
+  ///
+  /// In en, this message translates to:
+  /// **'Next tale'**
+  String get folktale078Next;
+
+  /// Finish a completed reviewed folktale round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get folktale078Finish;
+
+  /// Heading for the folktale reconstruction timeline
+  ///
+  /// In en, this message translates to:
+  /// **'Thread of time'**
+  String get folktale078ThreadOfTime;
+
+  /// Empty timeline slot prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Drop scene {index} here'**
+  String folktale078DropScene(int index);
+
+  /// Result copy when the stored folktale order is correct
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed folktale order is restored.'**
+  String get folktale078Restored;
+
+  /// Result copy when the reconstructed order is incorrect
+  ///
+  /// In en, this message translates to:
+  /// **'The timeline does not match the stored folktale order. Try rearranging the scenes.'**
+  String get folktale078NotQuite;
 }
 
 class _AppLocalizationsDelegate
