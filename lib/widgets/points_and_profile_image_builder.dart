@@ -1,6 +1,7 @@
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/utils/utils.dart';
 
@@ -9,7 +10,7 @@ import '../screens/tabs_view/profile/profile_tab.dart';
 import '../screens/tabs_view/tabs_view.dart';
 
 /// Opaque backdrop behind the header avatar.
-const kHeaderAvatarDisc = Color(0xFFFFF4E0);
+const kHeaderAvatarDisc = LingAfriqTokens.hexFFFFF4E0;
 
 class PointsAndProfileImageBuilder extends ConsumerWidget {
   final Size? size;

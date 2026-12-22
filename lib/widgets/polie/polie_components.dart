@@ -493,7 +493,7 @@ class PolieModeSwitcherRail<T> extends StatelessWidget {
                   color: active ? accent : Colors.white,
                   borderRadius: BorderRadius.circular(100),
                   border: Border.all(
-                    color: active ? accent : const Color(0xFFD8D4CC),
+                    color: active ? accent : LingAfriqTokens.hexFFD8D4CC,
                   ),
                   boxShadow: [
                     BoxShadow(

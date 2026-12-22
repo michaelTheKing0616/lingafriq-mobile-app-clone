@@ -516,7 +516,7 @@ class _StarredItem {
   static Color _colorForType(String? type) {
     switch (type?.toLowerCase()) {
       case 'grammar':
-        return const Color(0xFF1565C0);
+        return LingAfriqTokens.hexFF1565C0;
       case 'phrase':
         return LingAfriqTokens.hexFF9E3D00;
       case 'vocabulary':
@@ -525,7 +525,7 @@ class _StarredItem {
       case 'chat_fragment':
         return LingAfriqTokens.hexFF7B5733;
       case 'literature':
-        return const Color(0xFF6A1B9A);
+        return LingAfriqTokens.hexFF6A1B9A;
       default:
         return LingAfriqTokens.hexFF7B5733;
     }

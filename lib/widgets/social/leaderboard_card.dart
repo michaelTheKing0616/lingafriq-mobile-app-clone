@@ -31,7 +31,7 @@ class LeaderboardCard extends StatelessWidget {
     if (rankColor != null) return rankColor!;
     if (rank == 1) return LingAfriqTokens.hexFF735C00;
     if (rank == 2) return Colors.grey[400]!;
-    if (rank == 3) return const Color(0xFFCD7F32); // Bronze
+    if (rank == 3) return LingAfriqTokens.hexFFCD7F32; // Bronze
     return PanAfricanColors.primary;
   }
 
