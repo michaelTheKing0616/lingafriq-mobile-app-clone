@@ -210,14 +210,27 @@ class SubscriptionNotifier extends Notifier<SubscriptionState> {
 
       final resolvedTier = _mapRevenueCatTier(revenueCat.tierFromCustomerInfo(info));
       final expiresAt = _getRevenueCatExpiration(info, rcTier);
-      final newState = SubscriptionState(
-        tier: resolvedTier,
-        isActive: resolvedTier != SubscriptionTier.free,
-        expiresAt: expiresAt,
+      if (resolvedTier != SubscriptionTier.free) {
+        final newState = SubscriptionState(
+          tier: resolvedTier,
+          isActive: true,
+          expiresAt: expiresAt,
+        );
+        state = newState;
+        await _saveSubscriptionStatus(newState);
+        return true;
+      }
+
+      if (await _applyServerEntitlementIfActive()) return true;
+
+      // Store returned a receipt, but Plus is not stored or server-verified yet.
+      state = SubscriptionState(
+        tier: SubscriptionTier.free,
+        isActive: false,
+        expiresAt: null,
+        pendingVerification: true,
       );
-      state = newState;
-      await _saveSubscriptionStatus(newState);
-      return true;
+      return false;
     } catch (e) {
       logger.error('Error subscribing', tag: 'subscription', error: e);
       // Return false but don't throw - let UI handle the error
@@ -339,21 +352,29 @@ class SubscriptionNotifier extends Notifier<SubscriptionState> {
       final revenueCat = ref.read(revenueCatServiceProvider);
       final user = ref.read(userProvider);
       await revenueCat.initialize(appUserId: user?.id.toString());
-      if (!revenueCat.isConfigured) return false;
+      if (!revenueCat.isConfigured) {
+        return await _applyServerEntitlementIfActive();
+      }
 
       final info = await revenueCat.restorePurchases();
-      if (info == null) return false;
+      if (info == null) {
+        return await _applyServerEntitlementIfActive();
+      }
 
       final resolvedTier = _mapRevenueCatTier(revenueCat.tierFromCustomerInfo(info));
       final expiresAt = _getRevenueCatExpiration(info, _mapSubscriptionTier(resolvedTier));
-      final newState = SubscriptionState(
-        tier: resolvedTier,
-        isActive: resolvedTier != SubscriptionTier.free,
-        expiresAt: expiresAt,
-      );
-      state = newState;
-      await _saveSubscriptionStatus(newState);
-      return true;
+      if (resolvedTier != SubscriptionTier.free) {
+        final newState = SubscriptionState(
+          tier: resolvedTier,
+          isActive: true,
+          expiresAt: expiresAt,
+        );
+        state = newState;
+        await _saveSubscriptionStatus(newState);
+        return true;
+      }
+
+      return await _applyServerEntitlementIfActive();
     } catch (e) {
       logger.error('Error restoring purchases', tag: 'subscription', error: e);
       return false;
@@ -362,6 +383,41 @@ class SubscriptionNotifier extends Notifier<SubscriptionState> {
 
   bool canAccessFamilyDashboard() {
     return hasFeature('family_sharing');
+  }
+
+  /// Plus is granted only from a server-verified active paid tier.
+  Future<bool> _applyServerEntitlementIfActive() async {
+    final user = ref.read(userProvider);
+    if (user == null) return false;
+    try {
+      final response = await ref.read(client).get(
+        ApiContract.url(ApiContract.subscriptions.status),
+      );
+      if (response.statusCode != 200 || response.data is! Map) return false;
+      final data = response.data as Map<String, dynamic>;
+      final tier = _parseTier(data['tier']?.toString().toLowerCase() ?? 'free');
+      final isActive = data['is_active'] as bool? ?? false;
+      if (!isActive || tier == SubscriptionTier.free) return false;
+      final expiresAtStr = data['expires_at']?.toString();
+      final expiresAt =
+          expiresAtStr != null ? DateTime.tryParse(expiresAtStr) : null;
+      if (expiresAt != null && DateTime.now().isAfter(expiresAt)) return false;
+      final subscriptionState = SubscriptionState(
+        tier: tier,
+        isActive: true,
+        expiresAt: expiresAt,
+      );
+      state = subscriptionState;
+      await _saveSubscriptionStatus(subscriptionState);
+      return true;
+    } catch (e) {
+      logger.error(
+        'Error verifying subscription entitlement',
+        tag: 'subscription',
+        error: e,
+      );
+      return false;
+    }
   }
 
   SubscriptionTier _mapRevenueCatTier(RevenueCatTier tier) {
@@ -432,12 +488,14 @@ class SubscriptionState {
   final bool isActive;
   final DateTime? expiresAt;
   final bool showUpgrade;
+  final bool pendingVerification;
 
   SubscriptionState({
     required this.tier,
     required this.isActive,
     this.expiresAt,
     this.showUpgrade = false,
+    this.pendingVerification = false,
   });
 
   bool get isExpired {
@@ -458,17 +516,7 @@ class SubscriptionState {
     }
   }
 
-  double get monthlyPrice {
-    switch (tier) {
-      case SubscriptionTier.free:
-        return 0.0;
-      case SubscriptionTier.premium:
-        return 4.99;
-      case SubscriptionTier.family:
-        return 9.99;
-      case SubscriptionTier.lifetime:
-        return 99.99; // One-time
-    }
-  }
+  /// Catalogue amounts are never invented here. Store prices come from offerings.
+  double get monthlyPrice => 0.0;
 }
 

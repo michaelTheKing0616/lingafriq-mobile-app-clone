@@ -186,12 +186,16 @@ void main() {
     expect(bought, isEmpty);
   });
 
-  testWidgets('price error falls back to standard prices with a note', (
+  testWidgets('price error shows Retry and no invented catalogue prices', (
     t,
   ) async {
     await _pump(t, base, _o(prices: () => Future.error(Exception('x'))));
     expect(find.byKey(const Key('sub-price-error')), findsOneWidget);
-    expect(find.byKey(const Key('plan-premium')), findsOneWidget);
+    expect(find.byKey(const Key('sub-price-retry')), findsOneWidget);
+    expect(find.byKey(const Key('plan-premium')), findsNothing);
+    expect(find.textContaining(r'$4.99'), findsNothing);
+    expect(find.textContaining(r'$9.99'), findsNothing);
+    expect(find.textContaining(r'$99.99'), findsNothing);
   });
 
   testWidgets('loading shows plan skeleton and no CTA', (t) async {

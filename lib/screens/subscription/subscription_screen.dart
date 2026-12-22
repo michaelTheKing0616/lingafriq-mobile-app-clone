@@ -57,9 +57,19 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final l = l10nOf(context);
     final ok = await ref.read(subscriptionProvider.notifier).restorePurchases();
     if (!mounted) return;
-    ok
+    final sub = ref.read(subscriptionProvider);
+    final restoredPlus =
+        ok &&
+        sub.isActive &&
+        sub.tier != SubscriptionTier.free &&
+        !sub.pendingVerification;
+    restoredPlus
         ? ErrorHandler.showSuccess(context, l.subRestored)
-        : ErrorHandler.showError(context, l.subRestoreNone);
+        : ErrorHandler.showError(
+            context,
+            l.subRestoreNone,
+            customMessage: l.subRestoreNone,
+          );
   }
 
   Future<void> _askParent() async {
@@ -77,12 +87,17 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final sub = ref.watch(subscriptionProvider);
     final pricesAsync = ref.watch(storePricesProvider);
     // Riverpod retries failed providers; an error already seen wins.
-    final pricesLoading = pricesAsync.isLoading && !pricesAsync.hasError;
-    final prices = pricesAsync.value ?? StorePrices.fallback;
+    final pricesFailed = pricesAsync.hasError;
+    final pricesLoading = pricesAsync.isLoading && !pricesFailed;
+    final storedPrices = pricesFailed ? null : pricesAsync.asData?.value;
     final online = ref.watch(subscriptionOnlineProvider).value ?? true;
     final tier = ref.watch(ageTierStatusProvider).value?.tier?.toLowerCase();
     final minor = tier == 'child' || tier == 'teen';
-    final hasPlus = sub.isActive && sub.tier != SubscriptionTier.free;
+    final hasPlus =
+        sub.isActive &&
+        sub.tier != SubscriptionTier.free &&
+        !sub.pendingVerification;
+    final pending = sub.pendingVerification && !hasPlus;
     final gated = minor && !_parentOk;
     final g = PanAfricanSpacing.md;
 
@@ -118,23 +133,37 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
         SizedBox(height: g),
         _ParentCard(onAsk: _askParent),
       ] else ...[
+        if (pending) ...[
+          SizedBox(height: g),
+          _Note(
+            key: const Key('sub-pending'),
+            icon: Icons.hourglass_top_rounded,
+            text: l.revPlusUnconfirmed,
+          ),
+        ],
         _Section(l.subChoosePlan),
         if (pricesLoading)
           const _PlanSkeleton()
-        else ...[
-          if (pricesAsync.hasError)
-            Padding(
-              padding: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
-              child: _Note(
-                key: const Key('sub-price-error'),
-                icon: Icons.info_outline_rounded,
-                text: l.subPriceError,
-              ),
+        else if (storedPrices == null) ...[
+          _Note(
+            key: const Key('sub-price-error'),
+            icon: Icons.info_outline_rounded,
+            text: l.subPriceError,
+          ),
+          SizedBox(height: PanAfricanSpacing.sm),
+          OutlinedButton(
+            key: const Key('sub-price-retry'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
             ),
+            onPressed: () => ref.invalidate(storePricesProvider),
+            child: Text(l.shellRetry),
+          ),
+        ] else ...[
           _PlanCard(
             key: const Key('plan-premium'),
             title: l.subPlanMonthly,
-            price: l.subPerMonth(_ltr(prices.premium)),
+            price: _planPrice(l, storedPrices.premium, monthly: true),
             detail: l.subPlanMonthlyDetail,
             tag: l.subMostPopular,
             selected: _plan == SubscriptionTier.premium,
@@ -144,7 +173,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
           _PlanCard(
             key: const Key('plan-family'),
             title: l.subPlanFamily,
-            price: l.subPerMonth(_ltr(prices.family)),
+            price: _planPrice(l, storedPrices.family, monthly: true),
             detail: l.subPlanFamilyDetail,
             selected: _plan == SubscriptionTier.family,
             onTap: () => setState(() => _plan = SubscriptionTier.family),
@@ -153,21 +182,26 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
           _PlanCard(
             key: const Key('plan-lifetime'),
             title: l.subPlanLifetime,
-            price: l.subOnce(_ltr(prices.lifetime)),
+            price: _planPrice(l, storedPrices.lifetime, monthly: false),
             detail: l.subPlanLifetimeDetail,
             selected: _plan == SubscriptionTier.lifetime,
             onTap: () => setState(() => _plan = SubscriptionTier.lifetime),
           ),
-          if (prices.trialDays != null &&
+          if (storedPrices.trialDays != null &&
+              storedPrices.premium.isNotEmpty &&
               _plan == SubscriptionTier.premium) ...[
             _Section(l.subHowTrialWorks),
-            _Timeline(days: prices.trialDays!, price: prices.premium),
+            _Timeline(
+              days: storedPrices.trialDays!,
+              price: storedPrices.premium,
+            ),
           ],
         ],
       ],
       SizedBox(height: PanAfricanSpacing.lg),
       SubscriptionTermsDisclosure(
-        renewsOn: sub.isActive && sub.tier != SubscriptionTier.lifetime
+        showPrices: !gated,
+        renewsOn: hasPlus && sub.tier != SubscriptionTier.lifetime
             ? sub.expiresAt
             : null,
       ),
@@ -182,19 +216,32 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
       ),
     ];
 
-    final showCta = !hasPlus && !gated && !pricesLoading;
+    final showCta =
+        !hasPlus && !gated && !pricesLoading && storedPrices != null;
     final fine = switch (_plan) {
-      SubscriptionTier.lifetime => l.subFineOnce(_ltr(prices.lifetime)),
-      SubscriptionTier.family => l.subFineMonthly(_ltr(prices.family)),
+      SubscriptionTier.lifetime =>
+        storedPrices == null || storedPrices.lifetime.isEmpty
+            ? ''
+            : l.subFineOnce(_ltr(storedPrices.lifetime)),
+      SubscriptionTier.family =>
+        storedPrices == null || storedPrices.family.isEmpty
+            ? ''
+            : l.subFineMonthly(_ltr(storedPrices.family)),
       _ =>
-        prices.trialDays != null
-            ? l.subFineTrial(prices.trialDays!, _ltr(prices.premium))
-            : l.subFineMonthly(_ltr(prices.premium)),
+        storedPrices == null || storedPrices.premium.isEmpty
+            ? ''
+            : storedPrices.trialDays != null
+            ? l.subFineTrial(
+                storedPrices.trialDays!,
+                _ltr(storedPrices.premium),
+              )
+            : l.subFineMonthly(_ltr(storedPrices.premium)),
     };
     final cta = switch (_plan) {
-      SubscriptionTier.premium when prices.trialDays != null => l.subStartTrial(
-        prices.trialDays!,
-      ),
+      SubscriptionTier.premium
+          when storedPrices?.trialDays != null &&
+              (storedPrices?.premium.isNotEmpty ?? false) =>
+        l.subStartTrial(storedPrices!.trialDays!),
       SubscriptionTier.family => l.subGetFamily,
       SubscriptionTier.lifetime => l.subGetLifetime,
       _ => l.subGetPlus,
@@ -309,6 +356,12 @@ String _planName(AppLocalizations l, SubscriptionTier t) => switch (t) {
   SubscriptionTier.lifetime => l.subPlanLifetime,
   _ => l.subPlanMonthly,
 };
+
+/// Missing store prices stay unlabeled. Never invent a catalogue amount.
+String _planPrice(AppLocalizations l, String stored, {required bool monthly}) {
+  if (stored.isEmpty) return '';
+  return monthly ? l.subPerMonth(_ltr(stored)) : l.subOnce(_ltr(stored));
+}
 
 class _Section extends StatelessWidget {
   const _Section(this.text);
