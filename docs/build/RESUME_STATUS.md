@@ -103,6 +103,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-184 Call History | partial | History uses stored API fields only. Missing duration and peer names stay omitted. Minutes and words learned are not invented. Labeled takeaway copy and transcript save remain |
 | P-183 Global Chat | partial | Messages without a stored sender name stay hidden. Failed report or block does not look successful. Age gate stays closed. Socket identity, steward moderation, and Language Squares remain |
 | P-193 Micro-Mentors | partial | Live hub uses stored learner language and does not default to Yoruba. Missing language stays Unavailable with Retry. Nameless mentors, missing ratings, and missing verification stay hidden. Safeguarding, payouts, and sample audio remain |
+| P-192 Ancestral Tree | partial | Only stored mentor and mentee rows render. Nameless rows stay hidden. Malformed payloads show Retry. Curriculum links, kinship labels, invites, and the under-18 gate remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -170,6 +171,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-115 Call History: Partial (stored history fields only; labeled takeaway and transcript save remain)
 - F-113 Global Chat: Partial (stored sender names; failed moderation stays failed; socket identity and Squares remain)
 - F-124 Micro-Mentors: Partial (stored language and named mentors only; safeguarding, payouts, and sample audio remain)
+- F-123 Ancestral Tree: Partial (stored ancestry rows only; curriculum links, kinship labels, invites, and the under-18 gate remain)
 - F-118 Social Hub: Partial (social calls use ApiContract.url(); search age and privacy controls remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
