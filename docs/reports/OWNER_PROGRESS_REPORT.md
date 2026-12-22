@@ -125,11 +125,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Create Content uses the stored learner language, or asks the learner to choose. A failed create or share does not look successful. The hub shows stored titles only. A failed load offers Retry.
 - Native Content Review shows stored checklist rows and stored statuses. A missing status is not labeled pending. A failed load offers Retry. A failed save does not look signed off.
 - Profile shows the stored name and stored stats. A missing name is not labeled User. A missing streak is not shown as 0. A failed load offers Retry. A save without a stored profile does not look successful.
+- Voice Contribution shows stored prompts and the stored learner language. A missing language asks the learner to choose. A failed load offers Retry. A submit without a stored created id does not look successful.
 
 ## Progress
-- Cards: 759 Done, 138 Partial, 146 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 138 Partial out of 151.
-- Problems: 44 Fixed, 153 Partial, 4 Blocked, 19 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 139 Partial, 145 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 139 Partial out of 151.
+- Problems: 44 Fixed, 154 Partial, 4 Blocked, 18 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -253,6 +254,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/feed/explore_search_honesty_test.dart test/screens/feed/community_feed_honesty_test.dart test/screens/feed/x_post_detail_screen_test.dart` passed (40 tests). Analyze of the Explore and Search Dart files: no issues.
 - `flutter test test/screens/content/native_content_review_honesty_test.dart test/content/review_checklist_asset_test.dart` passed (7 tests). Analyze of the Native Content Review Dart files: no issues.
 - `flutter test test/screens/profile/profile_honesty_test.dart test/screens/tabs_view/profile/profile_tab_ui_pass_test.dart test/screens/profile/handle_about_screen_test.dart test/screens/profile/privacy_minor_defaults_test.dart test/screens/profile/delete_account_dialog_test.dart test/screens/profile/profile_edit_screen_golden_test.dart test/screens/tabs_view/profile/profile_tab_golden_test.dart` passed (91 tests). Analyze of the Profile Dart files: one pre-existing info, no warnings or errors.
+- `flutter test test/screens/contribute/verify_contribute_test.dart test/screens/contribute/voice_contribution_honesty_test.dart test/navigation/hub_village_test.dart` passed (28 tests). Analyze of the Voice Contribution Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
