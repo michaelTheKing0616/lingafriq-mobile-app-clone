@@ -1962,7 +1962,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subPriceError =>
-      'Impossible de charger les prix du store : voici les prix standard. Le store affiche le prix final avant paiement.';
+      'We couldn\'t load store prices. Retry to try again.';
 
   @override
   String get subPlanMonthly => 'Plus mensuel';
