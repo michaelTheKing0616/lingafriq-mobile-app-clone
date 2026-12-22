@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'user_avatar_customizer.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 /// Tribe information for avatars
 class TribeInfo {
@@ -25,48 +26,48 @@ class TribeInfo {
       id: 'lions',
       name: 'Lions of Sahara',
       emblem: '🦁',
-      primaryColor: Color(0xFFD4AF37),
-      secondaryColor: Color(0xFFA67C00),
+      primaryColor: LingAfriqTokens.hexFFD4AF37,
+      secondaryColor: LingAfriqTokens.hexFFA67C00,
       motto: 'Strength in Unity',
     ),
     TribeInfo(
       id: 'eagles',
       name: 'Eagles of Kilimanjaro',
       emblem: '🦅',
-      primaryColor: Color(0xFF3498DB),
-      secondaryColor: Color(0xFF2980B9),
+      primaryColor: LingAfriqTokens.hexFF3498DB,
+      secondaryColor: LingAfriqTokens.hexFF2980B9,
       motto: 'Soar Above All',
     ),
     TribeInfo(
       id: 'elephants',
       name: 'Elephants of Congo',
       emblem: '🐘',
-      primaryColor: Color(0xFF9B59B6),
-      secondaryColor: Color(0xFF7D3C98),
+      primaryColor: LingAfriqTokens.hexFF9B59B6,
+      secondaryColor: LingAfriqTokens.hexFF7D3C98,
       motto: 'Memory of Ancestors',
     ),
     TribeInfo(
       id: 'leopards',
       name: 'Leopards of Serengeti',
       emblem: '🐆',
-      primaryColor: Color(0xFFE67E22),
-      secondaryColor: Color(0xFFD35400),
+      primaryColor: LingAfriqTokens.hexFFE67E22,
+      secondaryColor: LingAfriqTokens.hexFFD35400,
       motto: 'Swift and Silent',
     ),
     TribeInfo(
       id: 'gorillas',
       name: 'Gorillas of Rwanda',
       emblem: '🦍',
-      primaryColor: Color(0xFF2ECC71),
-      secondaryColor: Color(0xFF27AE60),
+      primaryColor: LingAfriqTokens.hexFF2ECC71,
+      secondaryColor: LingAfriqTokens.hexFF27AE60,
       motto: 'Wisdom in Power',
     ),
     TribeInfo(
       id: 'rhinos',
       name: 'Rhinos of Kruger',
       emblem: '🦏',
-      primaryColor: Color(0xFF95A5A6),
-      secondaryColor: Color(0xFF7F8C8D),
+      primaryColor: LingAfriqTokens.hexFF95A5A6,
+      secondaryColor: LingAfriqTokens.hexFF7F8C8D,
       motto: 'Unstoppable Force',
     ),
   ];
