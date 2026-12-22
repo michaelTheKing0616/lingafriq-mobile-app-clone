@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
 import 'package:lingafriq/design/states/error_state.dart';
 import 'package:lingafriq/design/states/offline_state.dart';
@@ -18,6 +19,7 @@ import 'package:lingafriq/screens/ai_chat/roleplay_completion_summary_screen.dar
 import 'package:lingafriq/screens/ai_chat/roleplay_progress_dashboard_screen.dart';
 import 'package:lingafriq/services/conversation_analytics_service.dart';
 import 'package:lingafriq/services/lens/lens_scoring_client.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const String _practiceCopy =
     'Pronunciation scoring is unavailable. You can keep practising without a ranked score.';
@@ -236,6 +238,7 @@ void main() {
   });
 
   testWidgets('Speak hub entries open the three routes', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
     await tester.pumpWidget(_host(const SpeakHub()));
     await tester.pumpAndSettle();
 
@@ -273,6 +276,7 @@ void main() {
   });
 
   testWidgets('the registered routes open from the shell map', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
     await tester.pumpWidget(_routes());
     for (final (String key, Type page, String path) in <(String, Type, String)>[
       ('open-coach', ConversationAnalyticsScreen, '/speak/coach-insights'),
@@ -301,6 +305,7 @@ void main() {
   });
 
   testWidgets('no conversation shows the empty state', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
     await tester.pumpWidget(_host(const ConversationAnalyticsScreen()));
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationAnalyticsScreen.emptyKey), findsOneWidget);
@@ -678,6 +683,7 @@ void main() {
   testWidgets('empty coach insights at 200% text does not throw', (
     tester,
   ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
     await tester.pumpWidget(
       _host(const ConversationAnalyticsScreen(), scale: 2, reduced: true),
     );
@@ -857,7 +863,8 @@ String? _resolveImport(String from, String uri) {
 }
 
 Widget _host(Widget child, {double scale = 1, bool reduced = false}) {
-  return MaterialApp(
+  return ProviderScope(
+    child: MaterialApp(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -872,11 +879,13 @@ Widget _host(Widget child, {double scale = 1, bool reduced = false}) {
       );
     },
     home: child,
+    ),
   );
 }
 
 Widget _routes() {
-  return MaterialApp(
+  return ProviderScope(
+    child: MaterialApp(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -937,6 +946,7 @@ Widget _routes() {
           ],
         );
       },
+    ),
     ),
   );
 }

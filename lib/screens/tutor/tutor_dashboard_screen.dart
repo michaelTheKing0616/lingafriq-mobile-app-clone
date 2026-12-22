@@ -12,6 +12,9 @@ import 'tutor_pronunciation_mode_screen.dart';
 import 'tutor_story_mode_screen.dart';
 import 'tutor_dialogue_mode_screen.dart';
 import 'tutor_assess_mode_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lingafriq/models/tutor_progress_model.dart';
+import 'tutor_ai_honesty.dart';
 
 /// Beautiful Material 3 Tutor Dashboard with 6 Mode Tabs
 class TutorDashboardScreen extends StatefulWidget {
@@ -24,6 +27,11 @@ class TutorDashboardScreen extends StatefulWidget {
 class _TutorDashboardScreenState extends State<TutorDashboardScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  bool _loadingSkills = true;
+  bool _skillsError = false;
+  bool _skillsOffline = false;
+  String? _recommendedModeId;
+  String? _recommendationWhy;
 
   final List<TutorMode> _modes = [
     TutorMode(
@@ -80,6 +88,46 @@ class _TutorDashboardScreenState extends State<TutorDashboardScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: _modes.length, vsync: this);
+    _loadRecommendation();
+  }
+
+  Future<void> _loadRecommendation() async {
+    setState(() {
+      _loadingSkills = true;
+      _skillsError = false;
+      _skillsOffline = false;
+    });
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      Map<String, double> skills = const <String, double>{};
+      for (final String key in prefs.getKeys()) {
+        if (!key.startsWith('tutor_progress_')) continue;
+        final String? raw = prefs.getString(key);
+        if (raw == null || raw.trim().isEmpty) continue;
+        final TutorProgress progress = TutorProgress.fromJsonString(raw);
+        if (progress.skillLevels.isNotEmpty) {
+          skills = progress.skillLevels;
+          break;
+        }
+      }
+      if (!mounted) return;
+      final String? modeId = recommendedTutorModeId(skills);
+      setState(() {
+        _recommendedModeId = modeId;
+        _recommendationWhy = modeId == null
+            ? 'No skill scores are saved, so no mode is recommended.'
+            : 'Recommended from the weakest saved skill score.';
+        _loadingSkills = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loadingSkills = false;
+        _skillsError = true;
+        _recommendedModeId = null;
+        _recommendationWhy = null;
+      });
+    }
   }
 
   @override
@@ -116,7 +164,8 @@ class _TutorDashboardScreenState extends State<TutorDashboardScreen>
             children: [
               // Header (kept for rich intro copy)
               _buildHeader(context, isDark),
-              
+              _buildRecommendation(context),
+
               // Mode Cards Grid (for quick access)
               _buildModeCards(context, isDark),
               
@@ -163,6 +212,51 @@ class _TutorDashboardScreenState extends State<TutorDashboardScreen>
     );
   }
 
+  Widget _buildRecommendation(BuildContext context) {
+    if (_loadingSkills) {
+      return const Padding(
+        padding: EdgeInsets.all(12),
+        child: Text('Loading saved skill scores.'),
+      );
+    }
+    if (_skillsOffline) {
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            const Text('Skill scores could not be read because the phone is offline.'),
+            TextButton(
+              onPressed: _loadRecommendation,
+              child: const Text('Try again'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (_skillsError) {
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            const Text('Saved skill scores did not load.'),
+            TextButton(
+              onPressed: _loadRecommendation,
+              child: const Text('Try again'),
+            ),
+          ],
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Text(
+        _recommendationWhy ??
+            'No skill scores are saved, so no mode is recommended.',
+        key: const ValueKey<String>('tutor-dashboard-recommendation'),
+      ),
+    );
+  }
+
   Widget _buildModeCards(BuildContext context, bool isDark) {
     return Container(
       height: 140.h,
@@ -175,6 +269,7 @@ class _TutorDashboardScreenState extends State<TutorDashboardScreen>
           return _ModeCard(
             mode: mode,
             isDark: isDark,
+            recommended: mode.id == _recommendedModeId,
             onTap: () {
               _tabController.animateTo(index);
               HapticFeedback.mediumImpact();
@@ -235,11 +330,13 @@ class _ModeCard extends StatelessWidget {
   final TutorMode mode;
   final bool isDark;
   final VoidCallback onTap;
+  final bool recommended;
 
   const _ModeCard({
     required this.mode,
     required this.isDark,
     required this.onTap,
+    this.recommended = false,
   });
 
   @override
@@ -276,7 +373,7 @@ class _ModeCard extends StatelessWidget {
             ),
             SizedBox(height: PolieSpacing.sm),
             Text(
-              mode.title,
+              recommended ? '${mode.title} · recommended' : mode.title,
               style: PolieTypography.label(context).copyWith(color: PolieColors.textPrimary),
               textAlign: TextAlign.center,
             ),

@@ -1,16 +1,11 @@
 import 'dart:async';
 
-import 'package:lingafriq/features/polie_workspace/polie_workspace_providers.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_models.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_parsing.dart';
-import 'package:lingafriq/utils/supported_languages.dart';
 import 'package:lingafriq/content/polie_conversation_prompt_builder.dart';
 import 'package:lingafriq/services/ai/conversation_persistence_service.dart';
 import 'package:lingafriq/services/content/polie_prompt_service.dart';
-import 'package:lingafriq/services/hybrid_polie/translation_service.dart';
 import 'package:lingafriq/services/telemetry_service.dart';
-
-import 'package:lingafriq/features/polie_workspace/polie_workspace_tx_helpers.dart';
 
 import 'package:lingafriq/features/polie_workspace/build_host/polie_workspace_host_state.dart';
 import 'package:lingafriq/features/polie_workspace/build_host/polie_workspace_host_handlers_1.dart';
@@ -242,104 +237,14 @@ Nonce: ${DateTime.now().microsecondsSinceEpoch}
       }
     }
 
-    // LAST RESORT: normal Groq host.chat completion (not offline translation, not JSON).
+    // A missing or unreadable JSON reply is a failed turn, not a made-up success.
     if (json == null || (isMissingOrWeakMessageTarget(json))) {
-      final chatPrompt = '''
-You are Polie: a smart, witty, accurate conversation partner.
-This is OPEN-ENDED CHAT mode. The user can ask about ANY topic.
-
-Reply in ${host.targetLanguage} with correct orthography/diacritics.
-Response style: ${host.conversationResponseStyle.value}
-Style rules: $styleInstruction
-
-Rules:
-- Answer the user's question directly first.
-- Be detailed and complete (prefer 12–20 sentences unless style is "terse").
-- Do NOT ignore the user's prompt.
-${wantsEnglish ? '- After your reply, do NOT include the English translation in the same text. (It will be handled separately.)' : '- Do NOT include any English.'}
-
-User message: "$text"
-''';
-
-      final raw = await host.gateway.completePolieJson(
-        polieModeName: PolieMode.conversation.name,
-        userMessage: chatPrompt,
-        language: host.targetLanguage,
-        languageCode: SupportedLanguages.getLanguageCode(host.targetLanguage),
-        targetLanguage: SupportedLanguages.getLanguageCode(host.targetLanguage),
-      );
-      final targetReply = cleanAiText(raw, fallback: raw).trim();
-
-      String? englishTranslation;
-      if (wantsEnglish && targetReply.isNotEmpty) {
-        try {
-          // Translate the Polie reply to English using the hybrid translation stack.
-          // Avoid offline dictionary here so it can't collapse to phrase-pack outputs.
-          final tr = await TranslationService().translate(
-            text: targetReply,
-            sourceLang: polieBackendKeyForDisplayOrGroq(host.targetLanguage),
-            targetLang: polieBackendKeyForDisplayOrGroq('English'),
-            includePhraseBreakdown: false,
-            allowOffline: false,
-          );
-          final maybe = tr.translation.trim();
-          if (maybe.isNotEmpty && maybe != targetReply) {
-            englishTranslation = maybe;
-          }
-        } catch (_) {
-          // Best-effort; keep null if translation fails.
-        }
-      }
-
-      if (targetReply.isEmpty) {
-        // Generation failed end-to-end. Surface a real error turn so the
-        // user can retry instead of seeing a meaningless "-" placeholder.
-        host.conversationMessages.value = [
-          ...host.conversationMessages.value,
-          ConversationTurn.aiError(
-            'No reply came back. The tutor cannot answer right now. Try again later. Polie did not speak for you.',
-            retryUserText: text,
-          ),
-        ];
-        unawaited(
-          host.persistence.appendTurn(
-            conversationId: activeConversationId,
-            language: host.targetLanguage,
-            persona: 'encouraging_mentor',
-            turn: PersistedTurn(
-              role: 'assistant',
-              text: '',
-              language: host.targetLanguage,
-              isError: true,
-              errorMessage:
-                  'No reply came back. The tutor cannot answer right now. Try again later. Polie did not speak for you.',
-              createdAt: DateTime.now(),
-            ),
-          ),
-        );
-        return;
-      }
-
-      final fallbackPayload = enforceConversationDiacritics(
-        ConversationPayload(
-          messageTarget: targetReply,
-          englishTranslation: englishTranslation,
-          correction: const ConversationCorrection(
-            tier: 'correct',
-            hasCorrection: false,
-            wasCorrect: true,
-            correction: null,
-            note: '',
-          ),
-          suggestedReplies: const [],
-          newVocab: const [],
-        ),
-        host.targetLanguage,
-      );
-
       host.conversationMessages.value = [
         ...host.conversationMessages.value,
-        ConversationTurn.ai(fallbackPayload),
+        ConversationTurn.aiError(
+          'No reply came back. The tutor cannot answer right now. Try again later. Polie did not speak for you.',
+          retryUserText: text,
+        ),
       ];
       unawaited(
         host.persistence.appendTurn(
@@ -348,9 +253,11 @@ User message: "$text"
           persona: 'encouraging_mentor',
           turn: PersistedTurn(
             role: 'assistant',
-            text: fallbackPayload.messageTarget,
+            text: '',
             language: host.targetLanguage,
-            englishTranslation: fallbackPayload.englishTranslation,
+            isError: true,
+            errorMessage:
+                'No reply came back. The tutor cannot answer right now. Try again later. Polie did not speak for you.',
             createdAt: DateTime.now(),
           ),
         ),

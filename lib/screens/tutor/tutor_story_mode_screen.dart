@@ -14,6 +14,7 @@ import 'package:lingafriq/services/localization/dynamic_localization_service.dar
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/providers/tts_provider.dart';
+import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
 
 /// Story Mode — cultural banner, paragraph reveal, tap-for-translation, TTS narration, moral card, save to library, alternate endings.
 class TutorStoryModeScreen extends HookConsumerWidget {
@@ -109,23 +110,7 @@ Quality requirements:
           : '';
       if (content.trim().isEmpty)
         throw Exception('AI returned an empty response. Please try again.');
-      try {
-        return jsonDecode(content) as Map<String, dynamic>;
-      } catch (_) {
-        final start = content.indexOf('{');
-        final end = content.lastIndexOf('}');
-        if (start >= 0 && end > start) {
-          return jsonDecode(content.substring(start, end + 1))
-              as Map<String, dynamic>;
-        }
-        return {
-          'title': 'Story',
-          'story': content.trim(),
-          'translation': content.trim(),
-          'vocabulary': <Object>[],
-          'comprehension': <Object>[],
-        };
-      }
+      return parseTutorJsonOrThrow(content);
     }
 
     Future<void> generateStory() async {
@@ -177,6 +162,7 @@ Quality requirements:
             child: SafeArea(
               child: Column(
                 children: [
+                  const TutorCurriculumNotice(),
                   _buildHeader(
                     context,
                     showTranslation.value,

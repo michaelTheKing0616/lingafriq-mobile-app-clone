@@ -134,6 +134,29 @@ class ConversationAnalyticsService {
     return parsed;
   }
 
+  /// Saved analytics for any language. Null means nothing is stored.
+  ///
+  /// Used when Speak opens Coach insights without a language argument.
+  Future<ConversationAnalytics?> readAnyStored() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    ConversationAnalytics? latest;
+    DateTime? latestAt;
+    for (final String key in prefs.getKeys()) {
+      if (!key.startsWith('conversation_analytics_')) continue;
+      final String language = key.substring('conversation_analytics_'.length);
+      if (language.trim().isEmpty) continue;
+      final ConversationAnalytics? stored = await readStored(language);
+      if (stored == null) continue;
+      final DateTime? at = stored.lastActivity;
+      if (latest == null ||
+          (at != null && (latestAt == null || at.isAfter(latestAt)))) {
+        latest = stored;
+        latestAt = at;
+      }
+    }
+    return latest;
+  }
+
   /// Load conversation analytics from local storage
   Future<ConversationAnalytics> loadAnalytics(String language) async {
     if (_cachedAnalytics != null && _cachedAnalytics!.language == language) {

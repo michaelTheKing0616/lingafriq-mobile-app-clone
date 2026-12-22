@@ -23,6 +23,10 @@ class CoachInsightStory {
     this.messages = 0,
     this.words = 0,
     this.topics = const <String>[],
+    this.corrections = const <String>[],
+    this.wordsUsed = const <String>[],
+    this.errorCount = 0,
+    this.averageUtteranceWords,
     this.pronunciation,
     this.tone,
   });
@@ -32,6 +36,10 @@ class CoachInsightStory {
   final int messages;
   final int words;
   final List<String> topics;
+  final List<String> corrections;
+  final List<String> wordsUsed;
+  final int errorCount;
+  final double? averageUtteranceWords;
   final GameScore? pronunciation;
   final GameScore? tone;
 }
@@ -63,22 +71,54 @@ CoachInsightStory? storyFromAnalytics(ConversationAnalytics analytics) {
   final List<String> topics = <String>[];
   GameScore? pronunciation;
   GameScore? tone;
+  int errorCount = 0;
+  final List<String> corrections = <String>[];
+  final Map<String, int> vocabulary = <String, int>{};
   for (final ConversationSession session in analytics.sessions) {
     sessions += 1;
     if (session.messageCount > 0) messages += session.messageCount;
     if (session.wordCount > 0) words += session.wordCount;
+    if (session.errorCount > 0) errorCount += session.errorCount;
     for (final String topic in session.topics) {
       final String trimmed = topic.trim();
       if (trimmed.isEmpty || topics.contains(trimmed)) continue;
       topics.add(trimmed);
     }
+    for (final String correction in session.corrections) {
+      final String trimmed = correction.trim();
+      if (trimmed.isEmpty || corrections.contains(trimmed)) continue;
+      corrections.add(trimmed);
+    }
+    session.vocabularyUsed.forEach((String word, int count) {
+      final String trimmed = word.trim();
+      if (trimmed.isEmpty || count <= 0) return;
+      vocabulary[trimmed] = (vocabulary[trimmed] ?? 0) + count;
+    });
     pronunciation ??= scoreFromMetadata(session.metadata, 'pronunciation');
     tone ??= scoreFromMetadata(session.metadata, 'tone');
   }
+  analytics.vocabularyFrequency.forEach((String word, int count) {
+    final String trimmed = word.trim();
+    if (trimmed.isEmpty || count <= 0) return;
+    vocabulary.putIfAbsent(trimmed, () => count);
+  });
+  final List<MapEntry<String, int>> ranked = vocabulary.entries.toList()
+    ..sort((MapEntry<String, int> a, MapEntry<String, int> b) {
+      return b.value.compareTo(a.value);
+    });
+  final List<String> wordsUsed = <String>[
+    for (final MapEntry<String, int> entry in ranked.take(10)) entry.key,
+  ];
+  final double? averageUtteranceWords = messages > 0 && words > 0
+      ? words / messages
+      : null;
   if (sessions == 0 &&
       messages == 0 &&
       words == 0 &&
       topics.isEmpty &&
+      corrections.isEmpty &&
+      wordsUsed.isEmpty &&
+      errorCount == 0 &&
       pronunciation == null &&
       tone == null) {
     return null;
@@ -89,6 +129,10 @@ CoachInsightStory? storyFromAnalytics(ConversationAnalytics analytics) {
     messages: messages,
     words: words,
     topics: topics,
+    corrections: corrections,
+    wordsUsed: wordsUsed,
+    errorCount: errorCount,
+    averageUtteranceWords: averageUtteranceWords,
     pronunciation: pronunciation,
     tone: tone,
   );
@@ -99,6 +143,9 @@ bool coachStoryHasBody(CoachInsightStory story) {
       story.messages > 0 ||
       story.words > 0 ||
       story.topics.isNotEmpty ||
+      story.corrections.isNotEmpty ||
+      story.wordsUsed.isNotEmpty ||
+      story.errorCount > 0 ||
       story.pronunciation != null ||
       story.tone != null;
 }
@@ -159,10 +206,6 @@ class _ConversationAnalyticsScreenState
   @override
   void initState() {
     super.initState();
-    if (widget.load == null && _languageKey().isEmpty) {
-      _status = SpeakInsightStatus.empty;
-      return;
-    }
     _run(_generation);
   }
 
@@ -176,10 +219,6 @@ class _ConversationAnalyticsScreenState
     }
     _story = null;
     _generation += 1;
-    if (widget.load == null && _languageKey().isEmpty) {
-      _status = SpeakInsightStatus.empty;
-      return;
-    }
     _status = SpeakInsightStatus.loading;
     _run(_generation);
   }
@@ -215,7 +254,6 @@ class _ConversationAnalyticsScreenState
 
   Future<CoachInsightLoad> _loadNamed() async {
     final String name = _languageKey();
-    if (name.isEmpty) return const CoachInsightLoad.empty();
     final ProviderContainer container = ProviderScope.containerOf(
       context,
       listen: false,
@@ -223,7 +261,9 @@ class _ConversationAnalyticsScreenState
     final ConversationAnalyticsService service = container.read(
       conversationAnalyticsServiceProvider,
     );
-    final ConversationAnalytics? stored = await service.readStored(name);
+    final ConversationAnalytics? stored = name.isEmpty
+        ? await service.readAnyStored()
+        : await service.readStored(name);
     if (stored == null) return const CoachInsightLoad.empty();
     final CoachInsightStory? story = storyFromAnalytics(stored);
     if (story == null || !coachStoryHasBody(story)) {
@@ -376,6 +416,42 @@ class _ConversationAnalyticsScreenState
         for (final String topic in story.topics) ...<Widget>[
           Text(
             topic,
+            style: lingBody(palette.onSurface),
+            softWrap: true,
+            overflow: TextOverflow.visible,
+          ),
+          const SizedBox(height: LingAfriqTokens.spacing16),
+        ],
+      ],
+      if (story.wordsUsed.isNotEmpty) ...<Widget>[
+        Text(
+          l10n.revRvSpeakVocabulary,
+          style: lingBody(palette.onSurface),
+          softWrap: true,
+          overflow: TextOverflow.visible,
+        ),
+        const SizedBox(height: LingAfriqTokens.spacing16),
+        for (final String word in story.wordsUsed) ...<Widget>[
+          Text(
+            word,
+            style: lingBody(palette.onSurface),
+            softWrap: true,
+            overflow: TextOverflow.visible,
+          ),
+          const SizedBox(height: LingAfriqTokens.spacing16),
+        ],
+      ],
+      if (story.corrections.isNotEmpty) ...<Widget>[
+        Text(
+          l10n.revRvSpeakCorrections,
+          style: lingBody(palette.onSurface),
+          softWrap: true,
+          overflow: TextOverflow.visible,
+        ),
+        const SizedBox(height: LingAfriqTokens.spacing16),
+        for (final String correction in story.corrections) ...<Widget>[
+          Text(
+            correction,
             style: lingBody(palette.onSurface),
             softWrap: true,
             overflow: TextOverflow.visible,

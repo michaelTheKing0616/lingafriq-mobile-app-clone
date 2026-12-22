@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:lingafriq/widgets/ai/ai_disclosure.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,6 +13,7 @@ import 'package:lingafriq/services/localization/dynamic_localization_service.dar
 import 'package:uuid/uuid.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:flutter/services.dart';
+import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
 
 /// Dialogue roles for role selection (friend, teacher, market seller, elder).
 const List<Map<String, dynamic>> kDialogueRoles = [
@@ -137,17 +137,7 @@ Rules:
           : '';
       if (content.trim().isEmpty)
         throw Exception('AI returned an empty response. Please try again.');
-      try {
-        return jsonDecode(content) as Map<String, dynamic>;
-      } catch (_) {
-        final start = content.indexOf('{');
-        final end = content.lastIndexOf('}');
-        if (start >= 0 && end > start) {
-          return jsonDecode(content.substring(start, end + 1))
-              as Map<String, dynamic>;
-        }
-        return {'response': content.trim(), 'corrections': null, 'hints': null};
-      }
+      return parseTutorJsonOrThrow(content);
     }
 
     Future<void> sendMessage() async {
@@ -230,6 +220,7 @@ Rules:
             child: SafeArea(
               child: Column(
                 children: [
+                  const TutorCurriculumNotice(),
                   // Header: back, title, language
                   Padding(
                     padding: EdgeInsets.symmetric(

@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:lingafriq/widgets/ai/ai_disclosure.dart';
@@ -13,6 +12,7 @@ import 'package:lingafriq/utils/integration_helpers.dart';
 import 'package:lingafriq/widgets/loading/loading_overlay.dart';
 import 'package:lingafriq/services/localization/dynamic_localization_service.dart'
     show AppLanguage;
+import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
 
 /// Assessment type options — Placement, Progress, Comprehensive.
 const List<Map<String, dynamic>> kAssessmentTypes = [
@@ -100,17 +100,7 @@ Keep lists practical. Use culturally appropriate examples.
           : '';
       if (content.trim().isEmpty)
         throw Exception('AI returned an empty response.');
-      try {
-        return jsonDecode(content) as Map<String, dynamic>;
-      } catch (_) {
-        final start = content.indexOf('{');
-        final end = content.lastIndexOf('}');
-        if (start >= 0 && end > start) {
-          return jsonDecode(content.substring(start, end + 1))
-              as Map<String, dynamic>;
-        }
-        rethrow;
-      }
+      return parseTutorJsonOrThrow(content);
     }
 
     Future<void> assessProficiency() async {
@@ -178,6 +168,7 @@ Keep lists practical. Use culturally appropriate examples.
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          const TutorCurriculumNotice(),
                           Text(
                             'Proficiency Assessment',
                             style: PolieTypography.h1(

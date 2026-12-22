@@ -57,7 +57,9 @@ $exclusionClause
         }
       }
       if (isUnavailableWord(parsed.word)) {
-        parsed = fallbackVocabPayload(targetLanguage);
+        modeError.value =
+            'No reply came back. The tutor cannot answer right now. Try again later. Polie did not speak for you.';
+        return;
       }
       vocabCard.value = parsed;
       vocabShownWords.value = {

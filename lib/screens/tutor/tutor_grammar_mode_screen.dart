@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:lingafriq/widgets/ai/ai_disclosure.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +12,7 @@ import 'package:lingafriq/widgets/loading/loading_overlay.dart';
 import 'package:lingafriq/services/localization/dynamic_localization_service.dart'
     show AppLanguage;
 import 'package:lingafriq/utils/api_service.dart';
+import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
 
 /// Normalizes the grammar result from AI to ensure all required fields exist.
 Map<String, dynamic> normalizeGrammarResult(Map<String, dynamic> parsed) {
@@ -148,27 +148,7 @@ Quality requirements:
           : '';
       if (content.trim().isEmpty)
         throw Exception('AI returned an empty response. Please try again.');
-      Map<String, dynamic>? parsed;
-      try {
-        parsed = jsonDecode(content) as Map<String, dynamic>;
-      } catch (_) {
-        final start = content.indexOf('{');
-        final end = content.lastIndexOf('}');
-        if (start >= 0 && end > start) {
-          parsed =
-              jsonDecode(content.substring(start, end + 1))
-                  as Map<String, dynamic>;
-        }
-      }
-      if (parsed == null || parsed.isEmpty) {
-        return {
-          'canonicalRule': content.trim(),
-          'examples': const [],
-          'commonMistakes': const [],
-          'practice': const [],
-        };
-      }
-      return normalizeGrammarResult(parsed);
+      return normalizeGrammarResult(parseTutorJsonOrThrow(content));
     }
 
     Future<void> explainGrammar() async {
@@ -218,6 +198,7 @@ Quality requirements:
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const TutorCurriculumNotice(),
                     PolieGlassCard(
                       padding: EdgeInsets.all(PolieSpacing.md),
                       child: Column(
