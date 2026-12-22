@@ -113,9 +113,11 @@ class _Body extends ConsumerWidget {
         const _EmptyCard(key: Key('pg-empty')),
       ] else ...[
         if (!online || private) SizedBox(height: PanAfricanSpacing.md),
-        StreakHero(snap: snap),
-        SizedBox(height: PanAfricanSpacing.md),
-        _WeekHero(snap: snap),
+        if (snap.hasStoredMinutes) ...[
+          StreakHero(snap: snap),
+          SizedBox(height: PanAfricanSpacing.md),
+          _WeekHero(snap: snap),
+        ],
       ],
       section(l.pgCalendar),
       _Calendar(snap: snap),
@@ -128,36 +130,42 @@ class _Body extends ConsumerWidget {
           ).copyWith(color: scheme.onSurfaceVariant),
         ),
       ],
-      section(l.pgOverviewTitle),
-      _Grid(
-        oneColumn: bigText,
-        tiles: [
-          _Tile(
-            Icons.auto_stories_rounded,
-            const Color(0xFF8C5A00),
-            '${m.wordsLearned}',
-            l.pgWordsLearned,
-          ),
-          _Tile(
-            Icons.lightbulb_rounded,
-            PanAfricanColors.primary,
-            '${m.knownWords}',
-            l.pgKnownWords,
-          ),
-          _Tile(
-            Icons.headphones_rounded,
-            const Color(0xFF1F5FA8),
-            h(m.listeningHours),
-            l.pgListening,
-          ),
-          _Tile(
-            Icons.record_voice_over_rounded,
-            const Color(0xFFB4401A),
-            h(m.speakingHours),
-            l.pgSpeaking,
-          ),
-        ],
-      ),
+      if (snap.hasStoredOverview) ...[
+        section(l.pgOverviewTitle),
+        _Grid(
+          oneColumn: bigText,
+          tiles: [
+            if (m.hasWordsLearned)
+              _Tile(
+                Icons.auto_stories_rounded,
+                const Color(0xFF8C5A00),
+                '${m.wordsLearned}',
+                l.pgWordsLearned,
+              ),
+            if (m.hasKnownWords)
+              _Tile(
+                Icons.lightbulb_rounded,
+                PanAfricanColors.primary,
+                '${m.knownWords}',
+                l.pgKnownWords,
+              ),
+            if (m.hasListeningHours)
+              _Tile(
+                Icons.headphones_rounded,
+                const Color(0xFF1F5FA8),
+                h(m.listeningHours),
+                l.pgListening,
+              ),
+            if (m.hasSpeakingHours)
+              _Tile(
+                Icons.record_voice_over_rounded,
+                const Color(0xFFB4401A),
+                h(m.speakingHours),
+                l.pgSpeaking,
+              ),
+          ],
+        ),
+      ],
       if (snap.activities.isNotEmpty) ...[
         section(l.pgActivities),
         _Activities(items: snap.activities, hours: h),
@@ -427,7 +435,7 @@ class _Grid extends StatelessWidget {
   Widget build(BuildContext context) {
     final gap = PanAfricanSpacing.xs;
     Widget tile(_Tile t) => _TileView(t: t);
-    if (oneColumn) {
+    if (oneColumn || tiles.length == 1) {
       return Column(
         children: [
           for (final t in tiles) ...[tile(t), SizedBox(height: gap)],
@@ -438,16 +446,19 @@ class _Grid extends StatelessWidget {
       children: [
         for (var r = 0; r < tiles.length; r += 2) ...[
           if (r > 0) SizedBox(height: gap),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: tile(tiles[r])),
-                SizedBox(width: gap),
-                Expanded(child: tile(tiles[r + 1])),
-              ],
-            ),
-          ),
+          if (r + 1 < tiles.length)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: tile(tiles[r])),
+                  SizedBox(width: gap),
+                  Expanded(child: tile(tiles[r + 1])),
+                ],
+              ),
+            )
+          else
+            tile(tiles[r]),
         ],
       ],
     );

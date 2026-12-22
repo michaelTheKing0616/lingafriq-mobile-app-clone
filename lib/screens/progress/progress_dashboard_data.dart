@@ -48,13 +48,27 @@ class ProgressSnapshot {
   int? get milestoneHit =>
       milestones.contains(streak) && dailyMinutes.last > 0 ? streak : null;
 
+  /// True when minutes were actually stored on metrics or a history row.
+  bool get hasStoredMinutes =>
+      metrics.hasTimeSpentMinutes ||
+      history.any((row) => row.hasTimeSpentMinutes);
+
+  /// True when at least one overview count was stored.
+  bool get hasStoredOverview =>
+      metrics.hasWordsLearned ||
+      metrics.hasKnownWords ||
+      metrics.hasListeningHours ||
+      metrics.hasSpeakingHours;
+
   List<int> _daily(int days) {
-    final rows = [...history]
-      ..sort((a, b) => a.lastUpdated.compareTo(b.lastUpdated));
+    final rows = [
+      for (final row in history)
+        if (row.lastUpdated != null && row.hasTimeSpentMinutes) row,
+    ]..sort((a, b) => a.lastUpdated!.compareTo(b.lastUpdated!));
     final byDay = <DateTime, double>{};
     double prev = 0;
     for (final r in rows) {
-      final d = _day(r.lastUpdated);
+      final d = _day(r.lastUpdated!);
       final delta = r.timeSpentMinutes - prev;
       byDay[d] = (byDay[d] ?? 0) + (delta < 0 ? 0 : delta);
       prev = r.timeSpentMinutes;
@@ -78,11 +92,11 @@ class ProgressSnapshot {
         ..sort((a, b) => b.value.compareTo(a.value));
 
   bool get isEmpty =>
-      metrics.wordsLearned == 0 &&
-      metrics.knownWords == 0 &&
-      metrics.timeSpentMinutes <= 0 &&
-      metrics.listeningHours <= 0 &&
-      metrics.speakingHours <= 0 &&
+      (!metrics.hasWordsLearned || metrics.wordsLearned == 0) &&
+      (!metrics.hasKnownWords || metrics.knownWords == 0) &&
+      (!metrics.hasTimeSpentMinutes || metrics.timeSpentMinutes <= 0) &&
+      (!metrics.hasListeningHours || metrics.listeningHours <= 0) &&
+      (!metrics.hasSpeakingHours || metrics.speakingHours <= 0) &&
       activeDays == 0;
 }
 
@@ -102,7 +116,14 @@ final progressSnapshotProvider = FutureProvider.autoDispose<ProgressSnapshot>(
   (ref) async {
     ref.watch(progressTrackingProvider);
     final n = ref.read(progressTrackingProvider.notifier);
-    await n.loaded;
+    if (n.loadError != null) {
+      await n.reload();
+    } else {
+      await n.loaded;
+    }
+    if (n.loadError != null) {
+      throw n.loadError!;
+    }
     return ProgressSnapshot(
       metrics: n.metrics,
       history: n.history,

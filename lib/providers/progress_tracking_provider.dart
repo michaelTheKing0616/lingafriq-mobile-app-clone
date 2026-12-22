@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/models/progress_metrics_model.dart';
-import 'package:lingafriq/providers/api_provider.dart';
+import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/services/offline/persisted_outbox_service.dart';
 import 'base_provider.dart';
@@ -14,21 +15,17 @@ final progressTrackingProvider = NotifierProvider<ProgressTrackingProvider, Base
 });
 
 class ProgressTrackingProvider extends Notifier<BaseProviderState> with BaseProviderMixin {
-  ProgressMetrics _metrics = ProgressMetrics(
-    wordsLearned: 0,
-    listeningHours: 0.0,
-    speakingHours: 0.0,
-    readingWords: 0.0,
-    writtenWords: 0,
-    knownWords: 0,
-    timeSpentMinutes: 0.0,
-    lastUpdated: DateTime.now(),
-  );
+  ProgressMetrics _metrics = ProgressMetrics.missing();
 
   final List<ProgressMetrics> _history = []; // Daily history for charts
 
+  bool _hasStoredPayload = false;
+  Object? _loadError;
+
   ProgressMetrics get metrics => _metrics;
   List<ProgressMetrics> get history => List.unmodifiable(_history);
+  bool get hasStoredPayload => _hasStoredPayload;
+  Object? get loadError => _loadError;
 
   /// Completes once the on-device metrics and history have been read.
   Future<void> get loaded => _loaded;
@@ -36,8 +33,7 @@ class ProgressTrackingProvider extends Notifier<BaseProviderState> with BaseProv
 
   @override
   BaseProviderState build() {
-    _loaded = Future.wait([_loadMetrics(), _loadHistory()]);
-    _syncWithBackend();
+    _loaded = _bootstrap();
     ref.onDispose(() {
       _outboxMergeTimer?.cancel();
       if (_pendingOutboxMerge.isNotEmpty) {
@@ -47,18 +43,59 @@ class ProgressTrackingProvider extends Notifier<BaseProviderState> with BaseProv
     return BaseProviderState();
   }
 
-  Future<void> _syncWithBackend() async {
+  /// Re-reads stored metrics. Used by Progress Retry after a failed load.
+  Future<void> reload() {
+    _metrics = ProgressMetrics.missing();
+    _history.clear();
+    _hasStoredPayload = false;
+    _loadError = null;
+    _loaded = _bootstrap();
+    return _loaded;
+  }
+
+  Future<void> _bootstrap() async {
     try {
-      final backendMetrics = await ref.read(apiProvider.notifier).getProgressMetrics();
+      await Future.wait([_loadMetrics(), _loadHistory()]);
+      if (!_hasStoredPayload) {
+        await _syncWithBackend(requiredWhenEmpty: true);
+      } else {
+        unawaited(_syncWithBackend(requiredWhenEmpty: false));
+      }
+    } catch (e) {
+      _loadError = e;
+      rethrow;
+    }
+  }
+
+  Future<void> _syncWithBackend({required bool requiredWhenEmpty}) async {
+    try {
+      final backendMetrics = await _fetchBackendMetrics();
       if (backendMetrics.isNotEmpty) {
-        _metrics = ProgressMetrics.fromMap(backendMetrics);
+        final incoming = ProgressMetrics.fromMap(backendMetrics);
+        _metrics = _hasStoredPayload ? _metrics.mergeStored(incoming) : incoming;
+        _hasStoredPayload = _hasStoredPayload || incoming.hasAnyStoredCount || incoming.lastUpdated != null;
         await _saveMetrics();
         state = state.copyWith();
       }
     } catch (e) {
       logger.error('Error syncing progress metrics with backend', tag: 'progress-tracking', error: e);
-      // Silently fail - local state is primary
+      if (requiredWhenEmpty && !_hasStoredPayload) {
+        _loadError = e;
+        rethrow;
+      }
     }
+  }
+
+  /// GET stored server metrics. Failures throw so an empty local store cannot
+  /// be painted as a zero dashboard.
+  Future<Map<String, dynamic>> _fetchBackendMetrics() async {
+    final res = await ref.read(client).get(
+      ApiContract.url(ApiContract.gamification.progress),
+    );
+    if (res.statusCode == 200 && res.data is Map) {
+      return Map<String, dynamic>.from(res.data as Map);
+    }
+    throw StateError('Progress metrics request failed');
   }
 
   void recordWordsLearned(int count, {String? language}) {
@@ -72,6 +109,7 @@ class ProgressTrackingProvider extends Notifier<BaseProviderState> with BaseProv
           language: (_metrics.wordsByLanguage[language] ?? 0) + count,
       },
     );
+    _hasStoredPayload = true;
     _saveMetrics();
     _updateDailyHistory();
     _scheduleDebouncedProgressOutbox({
@@ -92,6 +130,7 @@ class ProgressTrackingProvider extends Notifier<BaseProviderState> with BaseProv
         'listening': (_metrics.timeByActivity['listening'] ?? 0.0) + (minutes / 60.0),
       },
     );
+    _hasStoredPayload = true;
     _saveMetrics();
     _updateDailyHistory();
     final lh = minutes / 60.0;
@@ -113,6 +152,7 @@ class ProgressTrackingProvider extends Notifier<BaseProviderState> with BaseProv
         'speaking': (_metrics.timeByActivity['speaking'] ?? 0.0) + (minutes / 60.0),
       },
     );
+    _hasStoredPayload = true;
     _saveMetrics();
     _updateDailyHistory();
     final sh = minutes / 60.0;
@@ -134,6 +174,7 @@ class ProgressTrackingProvider extends Notifier<BaseProviderState> with BaseProv
         'reading': (_metrics.timeByActivity['reading'] ?? 0.0) + (count / 200.0 / 60.0),
       },
     );
+    _hasStoredPayload = true;
     _saveMetrics();
     _updateDailyHistory();
     final readAct = count / 200.0 / 60.0;
@@ -155,6 +196,7 @@ class ProgressTrackingProvider extends Notifier<BaseProviderState> with BaseProv
         'writing': (_metrics.timeByActivity['writing'] ?? 0.0) + (count / 50.0 / 60.0),
       },
     );
+    _hasStoredPayload = true;
     _saveMetrics();
     _updateDailyHistory();
     final wAct = count / 50.0 / 60.0;
@@ -175,6 +217,7 @@ class ProgressTrackingProvider extends Notifier<BaseProviderState> with BaseProv
         activity: (_metrics.timeByActivity[activity] ?? 0.0) + (minutes / 60.0),
       },
     );
+    _hasStoredPayload = true;
     _saveMetrics();
     _updateDailyHistory();
     final actHours = minutes / 60.0;
@@ -258,6 +301,7 @@ class ProgressTrackingProvider extends Notifier<BaseProviderState> with BaseProv
     // Remove today's entry if exists
     _history.removeWhere((m) {
       final mDate = m.lastUpdated;
+      if (mDate == null) return false;
       final mStr = '${mDate.year}-${mDate.month}-${mDate.day}';
       return mStr == todayStr;
     });
@@ -283,14 +327,11 @@ class ProgressTrackingProvider extends Notifier<BaseProviderState> with BaseProv
   }
 
   Future<void> _loadMetrics() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final metricsJson = prefs.getString('progress_metrics');
-      if (metricsJson != null) {
-        _metrics = ProgressMetrics.fromJson(metricsJson);
-      }
-    } catch (e) {
-      logger.error('Error loading progress metrics', tag: 'progress-tracking', error: e);
+    final prefs = await SharedPreferences.getInstance();
+    final metricsJson = prefs.getString('progress_metrics');
+    if (metricsJson != null) {
+      _hasStoredPayload = true;
+      _metrics = ProgressMetrics.fromJson(metricsJson);
     }
   }
 
@@ -305,14 +346,12 @@ class ProgressTrackingProvider extends Notifier<BaseProviderState> with BaseProv
   }
 
   Future<void> _loadHistory() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final historyJson = prefs.getStringList('progress_history') ?? [];
-      _history.clear();
-      _history.addAll(historyJson.map((json) => ProgressMetrics.fromJson(json)));
-    } catch (e) {
-      logger.error('Error loading progress history', tag: 'progress-tracking', error: e);
-    }
+    final prefs = await SharedPreferences.getInstance();
+    if (!prefs.containsKey('progress_history')) return;
+    final historyJson = prefs.getStringList('progress_history') ?? [];
+    _hasStoredPayload = true;
+    _history
+      ..clear()
+      ..addAll(historyJson.map((json) => ProgressMetrics.fromJson(json)));
   }
 }
-
