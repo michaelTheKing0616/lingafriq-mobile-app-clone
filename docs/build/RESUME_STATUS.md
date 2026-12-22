@@ -121,7 +121,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-201 Explore, Search and Community Profile | partial | Stored tags, scores, and names only. Missing scores stay unlabeled. Nameless search people stay hidden. Failed loads show Retry. Duplicate discover routes, phrases, events, correctors, languages, badges, and under-18 gate remain |
 | P-202 Create Content | partial | Stored learner language or an explicit choice. Failed create or share does not look successful. Hub shows stored titles only. Failed loads show Retry. Editorial review and under-18 gate remain |
 | P-205 Native Content Review | partial | Stored checklist rows, statuses, and reviewer names only. Missing status stays unlabeled. Failed loads show Retry. Failed save does not look signed off. Dashboard counts, disagreements, linguist escalations, and reviewer-role gating remain |
-| P-206 Profile | partial | Stored identity and stats only. Missing name, handle, level, and streak stay unlabeled. Failed loads show Retry. Save needs a stored profile id. Duplicate edit flows, passport stamps, omitted rank as 0, and ProfileTab golden copy remain |
+| P-206 Profile | partial | Stored identity and stats only. Missing name, handle, level, streak, and rank stay unlabeled. Stored 0 rank still shows. Failed loads show Retry. Save needs a stored profile id. Duplicate edit flows, passport stamps, ProfileTab golden copy, and ProfileTab Try again / Not ranked yet copy remain |
 | P-203 Voice Contribution | partial | Stored prompts and stored language only. Missing language asks the learner to choose. Failed loads show Retry. Submit needs a stored created id. Consent still loads prompts first, and remaining F-134 ACs remain |
 | P-209 Achievements | partial | Stored XP, rank, and unlocked badges only. Invented honor, ranks, certificates, and totems stay out. Failed loads show Retry. Dead download and share stay gone. Named badges route, locked catalog, and remaining F-140 ACs remain |
 | P-204 Verify queue | partial | Live Village Verify loads stored lesson rows. Missing language does not default to Yoruba. Failed or malformed loads show Retry. Swipe, inline fix, audio, reject, and reputation remain |
@@ -227,7 +227,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-132 Explore, Search and Community Profile: Partial (stored tags, scores, and names; duplicate discover routes, phrases, events, correctors, languages, badges, and under-18 gate remain)
 - F-133 Create Content: Partial (stored language and titles; editorial review and under-18 gate remain)
 - F-136 Native Content Review: Partial (stored checklist rows and statuses; dashboard counts, disagreements, linguist escalations, and reviewer-role gating remain)
-- F-137 Profile: Partial (stored identity and stats; duplicate edit flows, passport stamps, omitted rank as 0, and ProfileTab golden copy remain)
+- F-137 Profile: Partial (stored identity, stats, and rank; duplicate edit flows, passport stamps, ProfileTab golden copy, and ProfileTab Try again / Not ranked yet copy remain)
 - F-134 Voice Contribution: Partial (stored prompts and language; consent-before-load, Preview coverage, and remaining card ACs remain)
 - F-140 Achievements: Partial (stored XP and unlocked badges; named badges route, locked catalog, and remaining card ACs remain)
 - F-135 Verify queue: Partial (live stored lesson rows; swipe, inline fix, audio, reject, and reputation remain)
