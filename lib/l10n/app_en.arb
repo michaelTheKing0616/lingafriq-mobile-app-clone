@@ -14210,5 +14210,86 @@
         "type": "int"
       }
     }
+  },
+  "villageQuest095Title": "Village Quest",
+  "@villageQuest095Title": {
+    "description": "App bar title for Village Quest"
+  },
+  "villageQuest095UnderReview": "Content under review",
+  "@villageQuest095UnderReview": {
+    "description": "Empty-state title when Village Quest has no reviewed pack"
+  },
+  "villageQuest095EmptyWhat": "Village Quest has no expert-reviewed pack with a stored NPC name, stored NPC line, stored response options, and stored correct response for this language.",
+  "@villageQuest095EmptyWhat": {
+    "description": "Empty-state explanation of missing reviewed Village Quest content"
+  },
+  "villageQuest095EmptyWhy": "This game uses only expert-reviewed Village Quest packs already in the repo. It does not load unreviewed bundled VillageQuest scenario rows, Polie-generated content, fallback NPC lines, fallback responses, padded options, invented scores, or invented accuracy percents.",
+  "@villageQuest095EmptyWhy": {
+    "description": "Empty-state reason that unreviewed and invented Village Quest content is not used"
+  },
+  "villageQuest095EmptyNext": "Retry after a reviewed Village Quest pack is available.",
+  "@villageQuest095EmptyNext": {
+    "description": "Empty-state next step for Village Quest"
+  },
+  "villageQuest095Retry": "Retry",
+  "@villageQuest095Retry": {
+    "description": "Retry loading reviewed Village Quest content"
+  },
+  "villageQuest095UnavailableWhat": "Reviewed Village Quest packs could not be loaded.",
+  "@villageQuest095UnavailableWhat": {
+    "description": "Unavailable-state explanation when reviewed Village Quest packs fail to load"
+  },
+  "villageQuest095UnavailableWhy": "The reviewed Village Quest pack did not open.",
+  "@villageQuest095UnavailableWhy": {
+    "description": "Unavailable-state reason for Village Quest"
+  },
+  "villageQuest095UnavailableNext": "Retry to reload reviewed Village Quest packs.",
+  "@villageQuest095UnavailableNext": {
+    "description": "Unavailable-state next step for Village Quest"
+  },
+  "villageQuest095NpcLabel": "Stored NPC",
+  "@villageQuest095NpcLabel": {
+    "description": "Label for the stored Village Quest NPC name"
+  },
+  "villageQuest095LineLabel": "Stored NPC line",
+  "@villageQuest095LineLabel": {
+    "description": "Label for the stored Village Quest NPC line"
+  },
+  "villageQuest095SelectResponse": "Choose the stored response:",
+  "@villageQuest095SelectResponse": {
+    "description": "Prompt to choose among stored Village Quest response options"
+  },
+  "villageQuest095MatchesStored": "That matches the stored response.",
+  "@villageQuest095MatchesStored": {
+    "description": "Feedback when the selected option matches the stored correct response"
+  },
+  "villageQuest095DoesNotMatchStored": "That choice does not match the stored response: {response}",
+  "@villageQuest095DoesNotMatchStored": {
+    "description": "Feedback when the selected option does not match the stored correct response",
+    "placeholders": {
+      "response": {
+        "type": "String"
+      }
+    }
+  },
+  "villageQuest095Next": "Next scenario",
+  "@villageQuest095Next": {
+    "description": "Advance to the next reviewed Village Quest round"
+  },
+  "villageQuest095Finish": "Finish",
+  "@villageQuest095Finish": {
+    "description": "Finish a reviewed Village Quest round"
+  },
+  "villageQuest095Progress": "Scenario {current} of {total}",
+  "@villageQuest095Progress": {
+    "description": "Village Quest round position without an accuracy percent",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

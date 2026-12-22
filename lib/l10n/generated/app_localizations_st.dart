@@ -10963,4 +10963,66 @@ class AppLocalizationsSt extends AppLocalizations {
   String tongueTwister094Progress(int current, int total) {
     return 'Twister $current of $total';
   }
+
+  @override
+  String get villageQuest095Title => 'Village Quest';
+
+  @override
+  String get villageQuest095UnderReview => 'Content under review';
+
+  @override
+  String get villageQuest095EmptyWhat =>
+      'Village Quest has no expert-reviewed pack with a stored NPC name, stored NPC line, stored response options, and stored correct response for this language.';
+
+  @override
+  String get villageQuest095EmptyWhy =>
+      'This game uses only expert-reviewed Village Quest packs already in the repo. It does not load unreviewed bundled VillageQuest scenario rows, Polie-generated content, fallback NPC lines, fallback responses, padded options, invented scores, or invented accuracy percents.';
+
+  @override
+  String get villageQuest095EmptyNext =>
+      'Retry after a reviewed Village Quest pack is available.';
+
+  @override
+  String get villageQuest095Retry => 'Retry';
+
+  @override
+  String get villageQuest095UnavailableWhat =>
+      'Reviewed Village Quest packs could not be loaded.';
+
+  @override
+  String get villageQuest095UnavailableWhy =>
+      'The reviewed Village Quest pack did not open.';
+
+  @override
+  String get villageQuest095UnavailableNext =>
+      'Retry to reload reviewed Village Quest packs.';
+
+  @override
+  String get villageQuest095NpcLabel => 'Stored NPC';
+
+  @override
+  String get villageQuest095LineLabel => 'Stored NPC line';
+
+  @override
+  String get villageQuest095SelectResponse => 'Choose the stored response:';
+
+  @override
+  String get villageQuest095MatchesStored =>
+      'That matches the stored response.';
+
+  @override
+  String villageQuest095DoesNotMatchStored(String response) {
+    return 'That choice does not match the stored response: $response';
+  }
+
+  @override
+  String get villageQuest095Next => 'Next scenario';
+
+  @override
+  String get villageQuest095Finish => 'Finish';
+
+  @override
+  String villageQuest095Progress(int current, int total) {
+    return 'Scenario $current of $total';
+  }
 }

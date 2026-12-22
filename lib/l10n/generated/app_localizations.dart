@@ -18877,6 +18877,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Twister {current} of {total}'**
   String tongueTwister094Progress(int current, int total);
+
+  /// App bar title for Village Quest
+  ///
+  /// In en, this message translates to:
+  /// **'Village Quest'**
+  String get villageQuest095Title;
+
+  /// Empty-state title when Village Quest has no reviewed pack
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get villageQuest095UnderReview;
+
+  /// Empty-state explanation of missing reviewed Village Quest content
+  ///
+  /// In en, this message translates to:
+  /// **'Village Quest has no expert-reviewed pack with a stored NPC name, stored NPC line, stored response options, and stored correct response for this language.'**
+  String get villageQuest095EmptyWhat;
+
+  /// Empty-state reason that unreviewed and invented Village Quest content is not used
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed Village Quest packs already in the repo. It does not load unreviewed bundled VillageQuest scenario rows, Polie-generated content, fallback NPC lines, fallback responses, padded options, invented scores, or invented accuracy percents.'**
+  String get villageQuest095EmptyWhy;
+
+  /// Empty-state next step for Village Quest
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed Village Quest pack is available.'**
+  String get villageQuest095EmptyNext;
+
+  /// Retry loading reviewed Village Quest content
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get villageQuest095Retry;
+
+  /// Unavailable-state explanation when reviewed Village Quest packs fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Village Quest packs could not be loaded.'**
+  String get villageQuest095UnavailableWhat;
+
+  /// Unavailable-state reason for Village Quest
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed Village Quest pack did not open.'**
+  String get villageQuest095UnavailableWhy;
+
+  /// Unavailable-state next step for Village Quest
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed Village Quest packs.'**
+  String get villageQuest095UnavailableNext;
+
+  /// Label for the stored Village Quest NPC name
+  ///
+  /// In en, this message translates to:
+  /// **'Stored NPC'**
+  String get villageQuest095NpcLabel;
+
+  /// Label for the stored Village Quest NPC line
+  ///
+  /// In en, this message translates to:
+  /// **'Stored NPC line'**
+  String get villageQuest095LineLabel;
+
+  /// Prompt to choose among stored Village Quest response options
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the stored response:'**
+  String get villageQuest095SelectResponse;
+
+  /// Feedback when the selected option matches the stored correct response
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the stored response.'**
+  String get villageQuest095MatchesStored;
+
+  /// Feedback when the selected option does not match the stored correct response
+  ///
+  /// In en, this message translates to:
+  /// **'That choice does not match the stored response: {response}'**
+  String villageQuest095DoesNotMatchStored(String response);
+
+  /// Advance to the next reviewed Village Quest round
+  ///
+  /// In en, this message translates to:
+  /// **'Next scenario'**
+  String get villageQuest095Next;
+
+  /// Finish a reviewed Village Quest round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get villageQuest095Finish;
+
+  /// Village Quest round position without an accuracy percent
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario {current} of {total}'**
+  String villageQuest095Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate
