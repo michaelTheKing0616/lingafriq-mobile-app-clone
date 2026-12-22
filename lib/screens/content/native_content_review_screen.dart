@@ -11,6 +11,10 @@ import 'package:lingafriq/widgets/pan_african_components.dart';
 class NativeContentReviewScreen extends ConsumerStatefulWidget {
   const NativeContentReviewScreen({super.key});
 
+  static const retryKey = Key('native-content-review-retry');
+  static const loadErrorKey = Key('native-content-review-load-error');
+  static const saveErrorKey = Key('native-content-review-save-error');
+
   @override
   ConsumerState<NativeContentReviewScreen> createState() =>
       _NativeContentReviewScreenState();
@@ -20,7 +24,8 @@ class _NativeContentReviewScreenState
     extends ConsumerState<NativeContentReviewScreen> {
   Map<String, dynamic>? _data;
   bool _loading = true;
-  String? _error;
+  bool _loadFailed = false;
+  String? _saveError;
 
   @override
   void initState() {
@@ -31,7 +36,8 @@ class _NativeContentReviewScreenState
   Future<void> _load() async {
     setState(() {
       _loading = true;
-      _error = null;
+      _loadFailed = false;
+      _saveError = null;
     });
     try {
       final data =
@@ -42,10 +48,11 @@ class _NativeContentReviewScreenState
           _loading = false;
         });
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
         setState(() {
-          _error = e.toString();
+          _data = null;
+          _loadFailed = true;
           _loading = false;
         });
       }
@@ -55,14 +62,27 @@ class _NativeContentReviewScreenState
   Future<void> _setStatus(String langKey, String status) async {
     final reviewer = await _promptReviewerName();
     if (reviewer == null) return;
-    await ref.read(nativeReviewChecklistServiceProvider).updateLanguage(
-          languageKey: langKey,
-          status: status,
-          reviewer: reviewer,
-          signedAt: DateTime.now().toIso8601String(),
-        );
-    HapticFeedback.mediumImpact();
-    await _load();
+    try {
+      await ref.read(nativeReviewChecklistServiceProvider).updateLanguage(
+            languageKey: langKey,
+            status: status,
+            reviewer: reviewer,
+            signedAt: DateTime.now().toIso8601String(),
+          );
+      HapticFeedback.mediumImpact();
+      if (mounted) {
+        setState(() {
+          _saveError = null;
+        });
+      }
+      await _load();
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _saveError = 'Could not save the review sign-off.';
+        });
+      }
+    }
   }
 
   Future<String?> _promptReviewerName() async {
@@ -112,25 +132,53 @@ class _NativeContentReviewScreenState
         ),
         child: _loading
             ? const Center(child: CircularProgressIndicator())
-            : _error != null
-                ? Center(child: Text(_error!))
+            : _loadFailed
+                ? _buildLoadError()
                 : _buildBody(context),
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context) {
-    final checks = List<String>.from(_data!['checks'] as List? ?? []);
-    final languages = Map<String, dynamic>.from(
-      _data!['languages'] as Map<String, dynamic>,
+  Widget _buildLoadError() {
+    return Center(
+      child: Column(
+        key: NativeContentReviewScreen.loadErrorKey,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('Could not load the review checklist.'),
+          TextButton(
+            key: NativeContentReviewScreen.retryKey,
+            onPressed: _load,
+            child: const Text('Retry'),
+          ),
+        ],
+      ),
     );
-    final keys = CurriculumLanguages.pickerKeys()
-        .where((k) => languages.containsKey(k))
-        .toList();
+  }
+
+  Widget _buildBody(BuildContext context) {
+    final data = _data;
+    if (data == null) {
+      return _buildLoadError();
+    }
+    final checks = _storedChecks(data['checks']);
+    final languages = _storedLanguages(data['languages']);
+    if (languages == null) {
+      return _buildLoadError();
+    }
+    final keys = languages.keys.toList();
 
     return ListView(
       padding: EdgeInsets.all(PanAfricanSpacing.md),
       children: [
+        if (_saveError != null) ...[
+          Text(
+            _saveError!,
+            key: NativeContentReviewScreen.saveErrorKey,
+            style: PanAfricanTypography.bodySmall(context),
+          ),
+          SizedBox(height: PanAfricanSpacing.sm),
+        ],
         PanAfricanCard(
           padding: EdgeInsets.all(PanAfricanSpacing.md),
           child: Column(
@@ -179,11 +227,13 @@ class _NativeContentReviewScreenState
           itemCount: keys.length,
           itemBuilder: (context, index) {
             final key = keys[index];
-            final entry = Map<String, dynamic>.from(
-              languages[key] as Map<String, dynamic>,
-            );
-            final status = (entry['status'] as String?) ?? 'pending';
-            final reviewer = (entry['reviewer'] as String?) ?? '';
+            final rawEntry = languages[key];
+            if (rawEntry is! Map) {
+              return const SizedBox.shrink();
+            }
+            final entry = Map<String, dynamic>.from(rawEntry);
+            final status = _storedText(entry['status']);
+            final reviewer = _storedText(entry['reviewer']);
             return Padding(
               padding: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
               child: PanAfricanCard(
@@ -199,10 +249,10 @@ class _NativeContentReviewScreenState
                             style: PanAfricanTypography.titleSmall(context),
                           ),
                         ),
-                        _StatusChip(status: status),
+                        if (status != null) _StatusChip(status: status),
                       ],
                     ),
-                    if (reviewer.isNotEmpty) ...[
+                    if (reviewer != null) ...[
                       SizedBox(height: 4.h),
                       Text(
                         'Reviewer: $reviewer',
@@ -231,6 +281,23 @@ class _NativeContentReviewScreenState
         ),
       ],
     );
+  }
+
+  List<String> _storedChecks(Object? raw) {
+    if (raw is! List) return const <String>[];
+    return raw.whereType<String>().toList();
+  }
+
+  Map<String, dynamic>? _storedLanguages(Object? raw) {
+    if (raw is! Map) return null;
+    return Map<String, dynamic>.from(raw);
+  }
+
+  String? _storedText(Object? raw) {
+    if (raw is! String) return null;
+    final value = raw.trim();
+    if (value.isEmpty) return null;
+    return value;
   }
 }
 
