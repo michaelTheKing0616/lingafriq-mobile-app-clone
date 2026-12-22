@@ -44,6 +44,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-135 Grammar Detective | partial | Reviewed grammar cases only. No mangled errors, invented notes, or accuracy percent. Empty and unavailable offer Retry. Missing audio is named. Shared results via finishGame. Pattern Library unlocks and case audio remain |
 | P-136 Grammar Jam | partial | Expert-reviewed Word Forge for yo/sw/zu. Other languages unavailable with Retry. No legacy templates, score, or XP. Missing licensed beats are named. Syllable-aligned beats and skill writeback remain |
 | P-137 Greeting Diplomacy | partial | Play slugs map to register files. Expert-reviewed Gauntlet rounds only. Fallback greetings stay out. Missing recordings are named. Unavailable languages offer Retry. GameKit registry still uses the raw slug. Recordings and gesture elevation remain |
+| P-138 Market Bargaining | partial | Play slugs map to register files. Expert-reviewed phrases only. Fallback scenarios, invented prices, and practice score percents stay out. Unavailable languages offer Retry. Reviewed price list, mic-verified speech, and scorer output remain |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
@@ -61,6 +62,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-065 Grammar Detective: Partial (honest empty state; reviewed case audio and Pattern Library unlocks remain)
 - F-066 Grammar Jam: Partial (Word Forge path; licensed beats and skill writeback remain)
 - F-067 Greeting Diplomacy: Partial (reviewed register rounds; recordings and GameKit registry slug remain)
+- F-068 Market Bargaining: Partial (reviewed register phrases; reviewed prices and verified scorer remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
