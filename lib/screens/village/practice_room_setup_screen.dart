@@ -81,8 +81,6 @@ class _PracticeRoomSetupScreenState
                       context: context)),
               SizedBox(height: 12.h),
               _buildGoalBento(cs),
-              SizedBox(height: 16.h),
-              _buildInfoNote(cs),
               SizedBox(height: 24.h),
               SizedBox(
                 width: double.infinity,
@@ -313,30 +311,6 @@ class _PracticeRoomSetupScreenState
     );
   }
 
-  Widget _buildInfoNote(ColorScheme cs) {
-    return Container(
-      padding: EdgeInsets.all(14.r),
-      decoration: BoxDecoration(
-        color: ModernGriotColors.secondaryContainer.withAlpha(60),
-        borderRadius: ModernGriotRadius.borderXl,
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.info_outline_rounded,
-              size: 20.sp, color: cs.secondary),
-          SizedBox(width: 10.w),
-          Expanded(
-            child: Text(
-              'Sessions are matched with learners at your level. '
-              'You can switch goals mid-session anytime.',
-              style: ModernGriotTypography.bodySmall(
-                  context: context, color: cs.secondary),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _LangOption {

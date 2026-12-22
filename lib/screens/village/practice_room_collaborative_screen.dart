@@ -79,8 +79,8 @@ String _extractRoomId(Map<String, dynamic> data) {
     }
   }
   final id = data['_id'] ?? data['id'] ?? data['roomId'] ?? data['room_id'];
-  if (id != null) return id.toString();
-  return DateTime.now().millisecondsSinceEpoch.toString();
+  if (id != null && id.toString().trim().isNotEmpty) return id.toString();
+  return '';
 }
 
 class _CollaborativeLobbyScreen extends HookConsumerWidget {
@@ -232,7 +232,12 @@ class _CollaborativeLobbyScreen extends HookConsumerWidget {
                                     Map<String, dynamic>.from(resp.data as Map),
                                   );
                                 } else {
-                                  rid = DateTime.now().millisecondsSinceEpoch.toString();
+                                  rid = '';
+                                }
+                                if (rid.isEmpty) {
+                                  throw Exception(
+                                    'Could not connect to the practice room.',
+                                  );
                                 }
                                 if (!context.mounted) return;
                                 Navigator.pushReplacementNamed(
@@ -295,9 +300,9 @@ class _CollaborativeLiveSession extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userProvider);
-    final displayName = user?.username.trim().isNotEmpty == true
-        ? user!.username
-        : (user?.global_id ?? 'You');
+    final username = user?.username.trim() ?? '';
+    final globalId = user?.global_id?.trim() ?? '';
+    final displayName = username.isNotEmpty ? username : globalId;
 
     final isVideoEnabled = useState(true);
     final isAudioEnabled = useState(true);
@@ -398,8 +403,10 @@ class _CollaborativeLiveSession extends HookConsumerWidget {
               },
             ];
             for (final rp in room.remoteParticipants.values) {
+              final remoteName = rp.name.trim();
+              if (remoteName.isEmpty) continue;
               list.add({
-                'name': rp.name.isNotEmpty ? rp.name : 'Guest',
+                'name': remoteName,
                 'id': rp.sid,
                 'isLocal': false,
               });
