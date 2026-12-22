@@ -136,6 +136,9 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
   Future<void> _ensureMic() async {
     final status = await Permission.microphone.request();
     if (!status.isGranted) {
+      if (!mounted) {
+        throw Exception('microphone permission required');
+      }
       throw Exception(
         AppLocalizations.of(context)!.liveTranslateMicPermissionRequired,
       );
@@ -172,6 +175,9 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
       );
 
       if (session.sessionId.isEmpty || session.socketToken.isEmpty) {
+        if (!mounted) {
+          throw Exception('invalid live translate session');
+        }
         throw Exception(AppLocalizations.of(context)!.liveTranslateInvalidSession);
       }
 
@@ -357,9 +363,11 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
     await _speech.listen(
       listenFor: const Duration(minutes: 5),
       pauseFor: const Duration(seconds: 3),
-      partialResults: true,
-      cancelOnError: true,
-      listenMode: ListenMode.dictation,
+      listenOptions: SpeechListenOptions(
+        partialResults: true,
+        cancelOnError: true,
+        listenMode: ListenMode.dictation,
+      ),
       onSoundLevelChange: (_) {},
       onResult: (result) {
         final text = result.recognizedWords.trim();

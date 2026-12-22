@@ -45,6 +45,7 @@ io.OptionBuilder liveTranslateSocketOptionBuilder(
   return io.OptionBuilder()
       .setTransports(transports)
       .setAuth({'token': socketToken})
+      .enableForceNew()
       .enableReconnection();
 }
 
@@ -52,6 +53,7 @@ io.OptionBuilder liveTranslateSocketOptionBuilder(
 class LiveTranslateRealtimeClient {
   io.Socket? _socket;
   int _connectEpoch = 0;
+  bool _pollingRetryUsed = false;
 
   bool get isConnected => _socket?.connected == true;
 
@@ -74,32 +76,33 @@ class LiveTranslateRealtimeClient {
     required LiveTranslateServerCallback onServerEvent,
   }) {
     disconnect();
+    _pollingRetryUsed = false;
     final epoch = _connectEpoch;
     final origin = socketOrigin();
 
     void attachHandlers(io.Socket socket, {required bool retryWithPollingOnError}) {
       socket.on('connect', (_) {
-        if (epoch != _connectEpoch) return;
+        if (epoch != _connectEpoch || !identical(_socket, socket)) return;
         onConnect?.call();
       });
       socket.on('disconnect', (reason) {
-        if (epoch != _connectEpoch) return;
+        if (epoch != _connectEpoch || !identical(_socket, socket)) return;
         onDisconnect?.call(reason);
       });
       socket.on('error', (e) {
-        if (epoch != _connectEpoch) return;
+        if (epoch != _connectEpoch || !identical(_socket, socket)) return;
         onAnyError?.call(e);
       });
       socket.on('connect_error', (e) {
-        if (epoch != _connectEpoch) return;
-        if (!retryWithPollingOnError) {
+        if (epoch != _connectEpoch || !identical(_socket, socket)) return;
+        if (!retryWithPollingOnError || _pollingRetryUsed) {
           onConnectError?.call(e);
           return;
         }
+        _pollingRetryUsed = true;
         try {
           socket.disconnect();
         } catch (_) {}
-        _socket = null;
         final retrySocket = io.io(
           origin,
           liveTranslateSocketOptionBuilder(

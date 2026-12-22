@@ -7,10 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/services/lens/point_say_model_store.dart';
 
 class _BytesAdapter implements HttpClientAdapter {
-  _BytesAdapter(this.bytes, {this.statusCode = 200});
+  _BytesAdapter(this.bytes);
 
   final List<int> bytes;
-  final int statusCode;
   int calls = 0;
 
   @override
@@ -20,7 +19,7 @@ class _BytesAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     calls += 1;
-    return ResponseBody.fromBytes(bytes, statusCode);
+    return ResponseBody.fromBytes(bytes, 200);
   }
 
   @override
