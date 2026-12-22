@@ -13013,5 +13013,73 @@
         "type": "int"
       }
     }
+  },
+  "conversationRelay080Title": "Conversation Relay",
+  "@conversationRelay080Title": {
+    "description": "Conversation Relay shelf title"
+  },
+  "conversationRelay080UnderReview": "Content under review",
+  "@conversationRelay080UnderReview": {
+    "description": "Conversation Relay empty title when no expert-reviewed pack is available"
+  },
+  "conversationRelay080EmptyWhat": "Conversation Relay has no expert-reviewed Conversation Relay pack for this language.",
+  "@conversationRelay080EmptyWhat": {
+    "description": "Conversation Relay empty what happened"
+  },
+  "conversationRelay080EmptyWhy": "This game uses only expert-reviewed Conversation Relay packs already in the repo. It does not load unreviewed bundled ConversationRelay rows, fallback cards, unreviewed available cards, invented greeting chains, invented partner replies, or TTS as a recording.",
+  "@conversationRelay080EmptyWhy": {
+    "description": "Conversation Relay empty why"
+  },
+  "conversationRelay080EmptyNext": "Retry after a reviewed Conversation Relay pack is available.",
+  "@conversationRelay080EmptyNext": {
+    "description": "Conversation Relay empty next step"
+  },
+  "conversationRelay080Retry": "Retry",
+  "@conversationRelay080Retry": {
+    "description": "Conversation Relay retry action on the empty or unavailable state"
+  },
+  "conversationRelay080UnavailableWhat": "Reviewed Conversation Relay content could not be loaded.",
+  "@conversationRelay080UnavailableWhat": {
+    "description": "Conversation Relay unavailable what happened"
+  },
+  "conversationRelay080UnavailableWhy": "The reviewed Conversation Relay pack did not open.",
+  "@conversationRelay080UnavailableWhy": {
+    "description": "Conversation Relay unavailable why"
+  },
+  "conversationRelay080UnavailableNext": "Retry to reload reviewed Conversation Relay content.",
+  "@conversationRelay080UnavailableNext": {
+    "description": "Conversation Relay unavailable next step"
+  },
+  "conversationRelay080AudioMissing": "Audio is missing. This build has no real recording for this Conversation Relay prompt. Synthetic voice is not used.",
+  "@conversationRelay080AudioMissing": {
+    "description": "Named missing-audio notice; TTS is not used as a recording"
+  },
+  "conversationRelay080PlayAudio": "Play audio",
+  "@conversationRelay080PlayAudio": {
+    "description": "Play the stored Conversation Relay recording"
+  },
+  "conversationRelay080YourTurn": "Your turn",
+  "@conversationRelay080YourTurn": {
+    "description": "Conversation Relay learner input hint"
+  },
+  "conversationRelay080Send": "Send turn",
+  "@conversationRelay080Send": {
+    "description": "Submit the learner Conversation Relay turn"
+  },
+  "conversationRelay080CheckUnavailable": "The check is unavailable. A partner reply is not shown.",
+  "@conversationRelay080CheckUnavailable": {
+    "description": "Shown when a reviewed Conversation Relay turn cannot get a verified gateway reply"
+  },
+  "conversationRelay080Progress": "Turn {current} of {total}",
+  "@conversationRelay080Progress": {
+    "description": "Conversation Relay round position without a mastery score",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

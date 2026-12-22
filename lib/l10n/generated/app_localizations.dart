@@ -17281,6 +17281,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Item {current} of {total}'**
   String clanLineage079Progress(int current, int total);
+
+  /// Conversation Relay shelf title
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation Relay'**
+  String get conversationRelay080Title;
+
+  /// Conversation Relay empty title when no expert-reviewed pack is available
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get conversationRelay080UnderReview;
+
+  /// Conversation Relay empty what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation Relay has no expert-reviewed Conversation Relay pack for this language.'**
+  String get conversationRelay080EmptyWhat;
+
+  /// Conversation Relay empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed Conversation Relay packs already in the repo. It does not load unreviewed bundled ConversationRelay rows, fallback cards, unreviewed available cards, invented greeting chains, invented partner replies, or TTS as a recording.'**
+  String get conversationRelay080EmptyWhy;
+
+  /// Conversation Relay empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed Conversation Relay pack is available.'**
+  String get conversationRelay080EmptyNext;
+
+  /// Conversation Relay retry action on the empty or unavailable state
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get conversationRelay080Retry;
+
+  /// Conversation Relay unavailable what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Conversation Relay content could not be loaded.'**
+  String get conversationRelay080UnavailableWhat;
+
+  /// Conversation Relay unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed Conversation Relay pack did not open.'**
+  String get conversationRelay080UnavailableWhy;
+
+  /// Conversation Relay unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed Conversation Relay content.'**
+  String get conversationRelay080UnavailableNext;
+
+  /// Named missing-audio notice; TTS is not used as a recording
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is missing. This build has no real recording for this Conversation Relay prompt. Synthetic voice is not used.'**
+  String get conversationRelay080AudioMissing;
+
+  /// Play the stored Conversation Relay recording
+  ///
+  /// In en, this message translates to:
+  /// **'Play audio'**
+  String get conversationRelay080PlayAudio;
+
+  /// Conversation Relay learner input hint
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn'**
+  String get conversationRelay080YourTurn;
+
+  /// Submit the learner Conversation Relay turn
+  ///
+  /// In en, this message translates to:
+  /// **'Send turn'**
+  String get conversationRelay080Send;
+
+  /// Shown when a reviewed Conversation Relay turn cannot get a verified gateway reply
+  ///
+  /// In en, this message translates to:
+  /// **'The check is unavailable. A partner reply is not shown.'**
+  String get conversationRelay080CheckUnavailable;
+
+  /// Conversation Relay round position without a mastery score
+  ///
+  /// In en, this message translates to:
+  /// **'Turn {current} of {total}'**
+  String conversationRelay080Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate
