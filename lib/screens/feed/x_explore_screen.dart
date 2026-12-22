@@ -96,7 +96,7 @@ class _XExploreScreenState extends ConsumerState<XExploreScreen> {
                       secondary: XUi.secondaryText(isDark),
                       onRetry: () => ref.read(xFeedProvider.notifier).loadTrending(),
                     )
-                  else if (state.trending.isEmpty)
+                  else if (_visibleTrending(state.trending).isEmpty)
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
@@ -109,10 +109,10 @@ class _XExploreScreenState extends ConsumerState<XExploreScreen> {
                       ),
                     )
                   else
-                    ...state.trending.map(
+                    ..._visibleTrending(state.trending).map(
                       (item) {
-                        final tag = (item['tag'] ?? '').toString();
-                        final score = (item['score'] ?? 0).toString();
+                        final tag = _storedTag(item);
+                        final score = _storedScoreLabel(item['score']);
                         return Container(
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.all(14),
@@ -135,7 +135,8 @@ class _XExploreScreenState extends ConsumerState<XExploreScreen> {
                                   style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                                 ),
                               ),
-                              Text('$score score', style: TextStyle(color: XUi.secondaryText(isDark))),
+                              if (score != null)
+                                Text('$score score', style: TextStyle(color: XUi.secondaryText(isDark))),
                             ],
                           ),
                         );
@@ -149,6 +150,21 @@ class _XExploreScreenState extends ConsumerState<XExploreScreen> {
       ),
     );
   }
+}
+
+String _storedTag(Map<String, dynamic> item) {
+  return (item['tag'] ?? '').toString().trim();
+}
+
+String? _storedScoreLabel(dynamic value) {
+  if (value == null) return null;
+  if (value is num) return value.toString();
+  final text = value.toString().trim();
+  return text.isEmpty ? null : text;
+}
+
+List<Map<String, dynamic>> _visibleTrending(List<Map<String, dynamic>> rows) {
+  return rows.where((item) => _storedTag(item).isNotEmpty).toList();
 }
 
 class _SearchRow extends StatelessWidget {
