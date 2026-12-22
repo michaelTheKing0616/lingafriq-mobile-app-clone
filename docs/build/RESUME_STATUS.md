@@ -49,6 +49,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-140 Roleplay Adventure | partial | Expert-reviewed adventure scenes only. None exist, so the game stays empty with Retry. Fallback scenes, invented options, and respect percents stay out. Missing audio is named. Scenario Theatre, reviewed packs, recordings, and skill writeback remain |
 | P-141 Taxi Survival | partial | Play slugs map to sw and pcm. Unreviewed hardcoded stops stay out. No reviewed human recordings exist, so the game stays empty with Retry. Native-speed recordings and listening writeback remain |
 | P-142 Tone Trainer | partial | Play slugs map to tone-model codes. Bundled models.json loads. Swahili shows no HML UI. Verified lexemes only. Empty and unavailable offer Retry. No invented pairs, notes, scores, or TTS. Downstep scoring, Tone Gym writeback, and live scorer remain |
+| P-143 Pronunciation Duel | partial | Fallback-tagged cards stay out. Empty and unavailable offer Retry. Missing recordings are named. Fake waveforms are gone. Utterance scoring stays honest. Friend duels, under-18 invite gates, licensed recordings, and learner-model writeback remain |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
@@ -71,6 +72,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-070 Roleplay Adventure: Partial (honest empty state; Scenario Theatre, reviewed scenes, and recordings remain)
 - F-071 Taxi Survival: Partial (honest empty state; native-speed recordings and listening writeback remain)
 - F-072 Tone Trainer: Partial (mapped inventories and honest empty state; downstep scoring and Tone Gym writeback remain)
+- F-073 Pronunciation Duel: Partial (reviewed cards and honest audio; friend duels and licensed recordings remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
