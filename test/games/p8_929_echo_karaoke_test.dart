@@ -122,6 +122,7 @@ void main() {
     await tester.pump();
     expect(find.text(EchoKaraokeScreen.offlineCopy), findsOneWidget);
     expect(find.text(EchoKaraokeScreen.retryLabel), findsOneWidget);
+    expect(find.textContaining('%'), findsNothing);
     expect(find.text('Continue'), findsNothing);
     expect(find.textContaining('%'), findsNothing);
     await tester.tap(find.text(EchoKaraokeScreen.retryLabel));
