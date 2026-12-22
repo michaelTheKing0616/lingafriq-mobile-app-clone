@@ -9932,4 +9932,65 @@ class AppLocalizationsPcm extends AppLocalizations {
   @override
   String get folktale078NotQuite =>
       'The timeline does not match the stored folktale order. Try rearranging the scenes.';
+
+  @override
+  String get clanLineage079Title => 'Clan Lineage Story Builder';
+
+  @override
+  String get clanLineage079UnderReview => 'Content under review';
+
+  @override
+  String get clanLineage079EmptyWhat =>
+      'Clan Lineage has no expert-reviewed clan, kinship, or lineage pack for this language.';
+
+  @override
+  String get clanLineage079EmptyWhy =>
+      'This game uses only expert-reviewed clan, kinship, or lineage packs already in the repo. It does not load VillageQuest scenarios, fallback cards, unreviewed available cards, invented ancestors, invented roles, invented narrative choices, invented journal lines, or TTS as a recording.';
+
+  @override
+  String get clanLineage079EmptyNext =>
+      'Retry after a reviewed clan lineage pack is available.';
+
+  @override
+  String get clanLineage079Retry => 'Retry';
+
+  @override
+  String get clanLineage079UnavailableWhat =>
+      'Reviewed clan lineage content could not be loaded.';
+
+  @override
+  String get clanLineage079UnavailableWhy =>
+      'The reviewed clan lineage pack did not open.';
+
+  @override
+  String get clanLineage079UnavailableNext =>
+      'Retry to reload reviewed clan lineage content.';
+
+  @override
+  String get clanLineage079AudioMissing =>
+      'Audio is missing. This build has no real recording for this clan lineage item. Synthetic voice is not used.';
+
+  @override
+  String get clanLineage079PlayAudio => 'Play audio';
+
+  @override
+  String get clanLineage079Choose => 'Choose the stored lineage line';
+
+  @override
+  String get clanLineage079Correct => 'That matches the stored lineage line.';
+
+  @override
+  String get clanLineage079Incorrect =>
+      'That does not match the stored lineage line.';
+
+  @override
+  String get clanLineage079Next => 'Next item';
+
+  @override
+  String get clanLineage079Finish => 'Finish';
+
+  @override
+  String clanLineage079Progress(int current, int total) {
+    return 'Item $current of $total';
+  }
 }

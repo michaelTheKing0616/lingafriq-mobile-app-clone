@@ -1,24 +1,345 @@
-import 'dart:math';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:lingafriq/design/states/empty_state.dart';
+import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/utils/media_url_resolver.dart';
+
 import '../../models/game/game_session_model.dart';
-import '../../providers/game_provider.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
 import '../../widgets/game/game_widgets.dart';
-import 'game_scenario_loader.dart';
 import 'base_game_screen.dart';
-import '../../games/griot_story_chain/story_chain_screen.dart';
 
+/// Review markers that count as expert-reviewed learner content.
+const Set<String> kClanLineageReviewedMarkers = {
+  'reviewed',
+  'native_reviewed',
+  'expert_reviewed',
+  'human_reviewed',
+};
+
+/// Item kinds Clan Lineage may play. Other reviewed packs are ignored.
+const Set<String> kClanLineageItemKinds = {
+  'clan',
+  'clan_lineage',
+  'clan_story',
+  'kinship',
+  'kinship_item',
+  'lineage',
+  'lineage_item',
+  'lineage_story',
+};
+
+/// Asset folders that may hold reviewed clan, kinship, or lineage packs.
+const List<String> kClanLineageReviewedAssetFolders = [
+  'assets/data/clan',
+  'assets/data/clan_lineage',
+  'assets/data/kinship',
+  'assets/data/lineage',
+];
+
+const Set<String> _kSyntheticAudioKinds = {
+  'tts',
+  'tts_synthetic',
+  'synthetic',
+  'synthetic_voice',
+};
+
+const int _kMinChoices = 2;
+
+/// One reviewed clan, kinship, or lineage prompt with stored choices.
+class ClanLineageReviewedItem {
+  const ClanLineageReviewedItem({
+    required this.id,
+    required this.prompt,
+    required this.choices,
+    required this.correctChoice,
+    this.name,
+    this.role,
+    this.audioPath,
+  });
+
+  final String id;
+  final String prompt;
+  final List<String> choices;
+  final String correctChoice;
+  final String? name;
+  final String? role;
+  final String? audioPath;
+}
+
+/// True when [audioPath] is a real recording path, not TTS or a missing file.
+bool clanLineageHasRealAudio(String? audioPath) {
+  final resolved = resolveMediaUrl(audioPath);
+  return resolved != null && resolved.isNotEmpty;
+}
+
+/// Maps a Play language slug or name to pack file codes.
+List<String> clanLineageAssetCodes(String language) {
+  final normalized = language.trim().toLowerCase();
+  const aliases = <String, List<String>>{
+    'yoruba': ['yo', 'yoruba'],
+    'yo': ['yo', 'yoruba'],
+    'hausa': ['ha', 'hausa'],
+    'ha': ['ha', 'hausa'],
+    'igbo': ['ig', 'igbo'],
+    'ig': ['ig', 'igbo'],
+    'swahili': ['sw', 'swahili'],
+    'sw': ['sw', 'swahili'],
+    'zulu': ['zu', 'zulu', 'isizulu'],
+    'isizulu': ['zu', 'zulu', 'isizulu'],
+    'zu': ['zu', 'zulu', 'isizulu'],
+    'xhosa': ['xh', 'xhosa', 'isixhosa'],
+    'isixhosa': ['xh', 'xhosa', 'isixhosa'],
+    'xh': ['xh', 'xhosa', 'isixhosa'],
+    'pidgin': ['pcm', 'pidgin'],
+    'pcm': ['pcm', 'pidgin'],
+    'amharic': ['am', 'amharic'],
+    'am': ['am', 'amharic'],
+    'twi': ['tw', 'twi', 'akan'],
+    'akan': ['tw', 'twi', 'akan'],
+    'tw': ['tw', 'twi', 'akan'],
+    'wolof': ['wo', 'wolof'],
+    'wo': ['wo', 'wolof'],
+    'afrikaans': ['af', 'afrikaans'],
+    'af': ['af', 'afrikaans'],
+  };
+  return aliases[normalized] ?? [normalized];
+}
+
+/// Parses reviewed clan, kinship, or lineage items. Unreviewed rows are skipped.
+///
+/// Does not invent ancestors, roles, narrative choices, journal lines, audio,
+/// or scores.
+List<ClanLineageReviewedItem> parseClanLineageReviewedItemsFromJson(
+  String raw, {
+  required String language,
+}) {
+  final decoded = jsonDecode(raw);
+  if (decoded is! Map<String, dynamic>) return const [];
+
+  final wanted = language.trim().toLowerCase();
+  final codes = clanLineageAssetCodes(wanted).toSet();
+  final packLanguage = (decoded['language'] as String?)?.trim().toLowerCase();
+  if (packLanguage != null &&
+      packLanguage.isNotEmpty &&
+      packLanguage != wanted &&
+      !codes.contains(packLanguage)) {
+    return const [];
+  }
+
+  final rows = <Map<String, dynamic>>[];
+  void collect(Object? value) {
+    if (value is List) {
+      for (final entry in value) {
+        if (entry is Map<String, dynamic>) rows.add(entry);
+      }
+    }
+  }
+
+  collect(decoded['items']);
+  collect(decoded['clans']);
+  collect(decoded['kinship']);
+  collect(decoded['lineage']);
+  collect(decoded['ancestors']);
+
+  final items = <ClanLineageReviewedItem>[];
+  for (final row in rows) {
+    final item = _itemFromReviewedRow(row, wanted: wanted, codes: codes);
+    if (item != null) items.add(item);
+  }
+  return items;
+}
+
+ClanLineageReviewedItem? _itemFromReviewedRow(
+  Map<String, dynamic> row, {
+  required String wanted,
+  required Set<String> codes,
+}) {
+  if (!_hasReviewedMarker(row)) return null;
+  final kind = (row['kind'] as String? ?? row['type'] as String? ?? '')
+      .trim()
+      .toLowerCase();
+  if (!kClanLineageItemKinds.contains(kind)) return null;
+
+  final rowLanguage = (row['language'] as String?)?.trim().toLowerCase();
+  if (rowLanguage != null &&
+      rowLanguage.isNotEmpty &&
+      rowLanguage != wanted &&
+      !codes.contains(rowLanguage)) {
+    return null;
+  }
+
+  return _itemFromFields(row, fallbackId: '${row['id'] ?? 'clan_lineage'}');
+}
+
+ClanLineageReviewedItem? _itemFromFields(
+  Map<String, dynamic> row, {
+  required String fallbackId,
+}) {
+  final prompt = _firstNonEmpty([
+    row['prompt'],
+    row['text'],
+    row['line'],
+    row['story'],
+  ]);
+  if (prompt == null) return null;
+
+  final choices = _stringList(row['choices'] ?? row['options']);
+  if (choices.length < _kMinChoices) return null;
+
+  final correct = _firstNonEmpty([
+    row['correct'],
+    row['correct_choice'],
+    row['correctChoice'],
+    row['expected_response'],
+    row['answer'],
+  ]);
+  if (correct == null || !choices.contains(correct)) return null;
+
+  return ClanLineageReviewedItem(
+    id: (row['id'] as String?)?.trim().isNotEmpty == true
+        ? (row['id'] as String).trim()
+        : fallbackId,
+    prompt: prompt,
+    choices: List<String>.unmodifiable(choices),
+    correctChoice: correct,
+    name: _firstNonEmpty([row['name'], row['ancestor'], row['title']]),
+    role: _firstNonEmpty([row['role'], row['kinship_role']]),
+    audioPath: _recordingPathFromRow(row),
+  );
+}
+
+List<String> _stringList(Object? value) {
+  if (value is! List) return const [];
+  final out = <String>[];
+  for (final entry in value) {
+    if (entry is String && entry.trim().isNotEmpty) {
+      out.add(entry.trim());
+    } else if (entry is Map<String, dynamic>) {
+      final text = _firstNonEmpty([entry['text'], entry['label'], entry['choice']]);
+      if (text != null) out.add(text);
+    }
+  }
+  return out;
+}
+
+bool _hasReviewedMarker(Map<String, dynamic> row) {
+  final candidates = [
+    row['label'],
+    row['review'],
+    row['review_status'],
+    row['verification_status'],
+    row['status'],
+  ];
+  for (final candidate in candidates) {
+    if (candidate is String &&
+        kClanLineageReviewedMarkers.contains(candidate.trim().toLowerCase())) {
+      return true;
+    }
+    if (candidate is Map<String, dynamic>) {
+      final nested = candidate['label'] ?? candidate['status'];
+      if (nested is String &&
+          kClanLineageReviewedMarkers.contains(nested.trim().toLowerCase())) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+String? _recordingPathFromRow(Map<String, dynamic> row) {
+  final audio = row['audio'];
+  if (audio is Map<String, dynamic>) {
+    final kind = (audio['kind'] as String? ?? audio['type'] as String? ?? '')
+        .trim()
+        .toLowerCase();
+    if (_kSyntheticAudioKinds.contains(kind) || kind.contains('tts')) {
+      return null;
+    }
+    return _firstNonEmpty([
+      audio['uri'],
+      audio['path'],
+      audio['url'],
+      audio['audio_path'],
+    ]);
+  }
+  if (audio is List) return null;
+  return _firstNonEmpty([
+    row['audio_path'],
+    row['audioPath'],
+    row['audio'],
+  ]);
+}
+
+String? _firstNonEmpty(List<Object?> values) {
+  for (final value in values) {
+    if (value is String && value.trim().isNotEmpty) return value.trim();
+  }
+  return null;
+}
+
+/// Loads reviewed clan, kinship, or lineage packs already in the asset bundle.
+///
+/// Missing packs return an empty list. VillageQuest bundled scenarios,
+/// fallback-tagged cards, universal-fallback, language-words, game_content.json,
+/// culture tutorial cards, word-repo ClanLineage tags, and unreviewed
+/// availableCards are not read.
+Future<List<ClanLineageReviewedItem>> loadClanLineageReviewedItems(
+  String language,
+) async {
+  final items = <ClanLineageReviewedItem>[];
+  final codes = clanLineageAssetCodes(language);
+  for (final folder in kClanLineageReviewedAssetFolders) {
+    for (final code in codes) {
+      final path = '$folder/$code.json';
+      try {
+        final raw = await rootBundle.loadString(path);
+        items.addAll(
+          parseClanLineageReviewedItemsFromJson(raw, language: language),
+        );
+      } catch (_) {
+        // A missing or unreadable pack is not learner content.
+      }
+    }
+  }
+  return items;
+}
+
+/// Clan Lineage Story Builder (F-079 / P-149).
+///
+/// Live play uses expert-reviewed clan, kinship, or lineage packs only.
+/// VillageQuest bundled scenarios, fallback-tagged cards, universal-fallback,
+/// language-words, unreviewed availableCards, invented ancestors, invented
+/// roles, invented narrative choices, invented journal lines, TTS-as-recording,
+/// and always-correct turns are not shown. Griot's Story Chain is not Clan
+/// Lineage content.
 class ClanStoryGame extends BaseGameScreen {
   const ClanStoryGame({
     super.key,
     required super.language,
     super.level,
     super.onBack,
+    this.reviewedItemsResolver,
+    this.playItemAudio,
   });
+
+  final Future<List<ClanLineageReviewedItem>> Function(String language)?
+      reviewedItemsResolver;
+  final Future<void> Function(String audioPath)? playItemAudio;
+
+  static const Key emptyKey = ValueKey<String>('clan-lineage-empty');
+  static const Key unavailableKey = ValueKey<String>('clan-lineage-unavailable');
+  static const Key audioMissingKey =
+      ValueKey<String>('clan-lineage-audio-missing');
+  static const Key retryKey = ValueKey<String>('clan-lineage-retry');
+  static const Key playAudioKey = ValueKey<String>('clan-lineage-play-audio');
 
   @override
   GameType getGameType() => GameType.clanLineageStoryBuilder;
@@ -27,568 +348,335 @@ class ClanStoryGame extends BaseGameScreen {
   ConsumerState<ClanStoryGame> createState() => _ClanStoryGameState();
 }
 
+enum _ClanLineageStatus { loading, empty, unavailable, ready }
+
 class _ClanStoryGameState extends BaseGameScreenState<ClanStoryGame> {
-  /// Legacy shelf route → flagship Griot's Story Chain (P8-925 / ADR-036).
-  @override
-  Widget build(BuildContext context) {
-    return StoryChainScreen(
-      language: widget.language,
-      onBack: widget.onBack ?? () => Navigator.of(context).pop(),
-      onOpenLegacyClanStory: () => _openLegacyClanTablet(context),
-    );
-  }
-
-  void _openLegacyClanTablet(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => _ClanStoryLegacyTablet(
-          language: widget.language,
-          level: widget.level,
-          onBack: () => Navigator.of(context).pop(),
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget buildGameContent(BuildContext context) => const SizedBox.shrink();
-}
-
-class _ClanStoryLegacyTablet extends BaseGameScreen {
-  const _ClanStoryLegacyTablet({
-    required super.language,
-    super.level,
-    super.onBack,
-  });
-
-  @override
-  GameType getGameType() => GameType.clanLineageStoryBuilder;
-
-  @override
-  ConsumerState<_ClanStoryLegacyTablet> createState() =>
-      _ClanStoryLegacyTabletState();
-}
-
-class _ClanStoryLegacyTabletState
-    extends BaseGameScreenState<_ClanStoryLegacyTablet> {
-  final List<_Ancestor> _ancestors = [];
-  int _currentStep = 0;
-  final List<String> _journalEntries = [];
-  bool _showingChoice = false;
-  List<String> _narrativeChoices = [];
+  List<ClanLineageReviewedItem> _items = [];
+  int _currentIndex = 0;
   String? _selectedChoice;
-  List<GameScenario> _bundledScenarios = [];
-
-  static const _maxSteps = 5;
+  bool _showResult = false;
+  bool _isCorrect = false;
+  _ClanLineageStatus _status = _ClanLineageStatus.loading;
+  String? _audioNotice;
+  AudioPlayer? _audioPlayer;
+  DateTime? _roundStartedAt;
 
   @override
-  int getCardCount() => 5;
+  int getCardCount() => _items.isEmpty ? 1 : _items.length;
 
   @override
   bool get requiresPhraseCards => false;
 
   @override
   Future<void> onGameInitialized() async {
-    final gameProv = ref.read(gameProvider.notifier);
-    final cards = gameProv.availableCards;
-    _ancestors.clear();
-    _bundledScenarios = loadBundledGameScenarios(
-      ref,
-      language: widget.language,
-      game: 'VillageQuest',
-      max: _maxSteps,
-    );
-
-    if (_bundledScenarios.isNotEmpty) {
-      for (var i = 0; i < _maxSteps; i++) {
-        final s = _bundledScenarios[i % _bundledScenarios.length];
-        _ancestors.add(_Ancestor(
-          name: s.title,
-          role: s.culturalNote ?? 'Elder',
-          description: s.prompt,
-          cardId: cards.isNotEmpty ? cards[i % cards.length].cardId : 'ancestor_$i',
-          scenario: s,
-        ));
-      }
-      final opener = _bundledScenarios.first;
-      _journalEntries.add('${opener.title}: ${opener.prompt}');
-    } else {
-      final names = [
-        ('Elder Ifeoma', 'The Matriarch', 'Keeper of ancestral wisdom and oral history'),
-        ('Obi the Seer', 'Village Oracle', 'Interpreter of dreams and signs from the spirit world'),
-        ('Commander K', 'War Chief', 'Defender of the clan during the Great Migration'),
-        ('Amara of the River', 'Healer', 'Master of herbal remedies passed down generations'),
-        ('Kofi the Builder', 'Architect', 'Designer of the sacred meeting grounds'),
-      ];
-
-      for (var i = 0; i < _maxSteps; i++) {
-        final n = names[i % names.length];
-        _ancestors.add(_Ancestor(
-          name: n.$1,
-          role: n.$2,
-          description: n.$3,
-          cardId: cards.isNotEmpty ? cards[i % cards.length].cardId : 'ancestor_$i',
-        ));
-      }
-
-      _journalEntries.add(
-        'The story of the ${widget.language} clan begins in a village '
-        'nestled between ancient baobab trees...',
-      );
-    }
-
-    _prepareChoices();
-    setState(() {});
-  }
-
-  void _prepareChoices() {
-    if (_currentStep >= _maxSteps) return;
-    final ancestor = _ancestors[_currentStep];
-    if (ancestor.scenario != null) {
-      final s = ancestor.scenario!;
-      final pool = _bundledScenarios.isNotEmpty
-          ? _bundledScenarios
-          : [s];
-      _narrativeChoices = pool
-          .map((e) => (e.expectedResponse ?? e.prompt).trim())
-          .where((t) => t.isNotEmpty)
-          .take(3)
-          .toList();
-      while (_narrativeChoices.length < 3) {
-        _narrativeChoices.add(s.prompt);
-      }
-    } else {
-      _narrativeChoices = [
-        '${ancestor.name} shared the secret of ${_culturalTopic()}.',
-        '${ancestor.name} led the clan through ${_culturalChallenge()}.',
-        '${ancestor.name} discovered a hidden ${_culturalArtifact()}.',
-      ];
-    }
-    _narrativeChoices.shuffle(Random());
-    _showingChoice = true;
-    _selectedChoice = null;
-  }
-
-  String _culturalTopic() {
-    const topics = ['the talking drum', 'iron smelting', 'indigo dyeing', 'kola nut ceremonies', 'moonlight tales'];
-    return topics[Random().nextInt(topics.length)];
-  }
-
-  String _culturalChallenge() {
-    const challenges = ['the dry season famine', 'a territorial dispute', 'the river crossing', 'the locust plague', 'the traders\' betrayal'];
-    return challenges[Random().nextInt(challenges.length)];
-  }
-
-  String _culturalArtifact() {
-    const artifacts = ['bronze casting technique', 'weaving pattern', 'sacred grove', 'ancestral mask', 'ceremonial staff'];
-    return artifacts[Random().nextInt(artifacts.length)];
-  }
-
-  Future<void> _appendNarrative(String choice) async {
-    if (_selectedChoice != null) return;
-    HapticFeedback.mediumImpact();
-
-    setState(() {
-      _selectedChoice = choice;
-      _showingChoice = false;
-      _journalEntries.add(choice);
-      _ancestors[_currentStep].completed = true;
-    });
-
-    final ancestor = _ancestors[_currentStep];
-    final canContinue = await completeTurn(
-      cardId: ancestor.cardId,
-      result: GameResult.correct,
-      durationMs: startTime != null
-          ? DateTime.now().difference(startTime!).inMilliseconds
-          : 3000,
-      confidence: 1.0,
-      feedback: {
-        'ancestor': ancestor.name,
-        'choice': choice,
-        'step': _currentStep + 1,
-      },
-    );
-
-    if (!canContinue || !mounted) return;
-
-    setState(() {
-      _currentStep++;
-      if (_currentStep >= _maxSteps) {
-        _journalEntries.add(
-          'And so the lineage lives on, carried forward by every word spoken in ${widget.language}.',
-        );
-        finishGame();
-      } else {
-        _prepareChoices();
-      }
-    });
+    await _loadRound();
   }
 
   @override
-  String? get appBarTitle =>
-      isLoading ? null : 'Clan Lineage (${_currentStep + 1}/$_maxSteps)';
+  void dispose() {
+    _audioPlayer?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadRound() async {
+    _currentIndex = 0;
+    _selectedChoice = null;
+    _showResult = false;
+    _isCorrect = false;
+    _audioNotice = null;
+    _status = _ClanLineageStatus.loading;
+    _items = [];
+
+    try {
+      final resolver = widget.reviewedItemsResolver;
+      final reviewed = resolver != null
+          ? await resolver(widget.language)
+          : await loadClanLineageReviewedItems(widget.language);
+      if (!mounted) return;
+      final playable = reviewed
+          .where(
+            (item) =>
+                item.choices.length >= _kMinChoices &&
+                item.choices.contains(item.correctChoice),
+          )
+          .toList();
+      if (playable.isEmpty) {
+        setState(() {
+          _status = _ClanLineageStatus.empty;
+          _items = [];
+        });
+        return;
+      }
+      setState(() {
+        _items = playable;
+        _status = _ClanLineageStatus.ready;
+      });
+      _prepareRound();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _status = _ClanLineageStatus.unavailable;
+        _items = [];
+      });
+    }
+  }
+
+  void _prepareRound() {
+    if (_items.isEmpty) return;
+    final item = _items[_currentIndex];
+    _roundStartedAt = DateTime.now();
+    setState(() {
+      _selectedChoice = null;
+      _showResult = false;
+      _isCorrect = false;
+      _audioNotice = clanLineageHasRealAudio(item.audioPath)
+          ? null
+          : l10nOf(context).clanLineage079AudioMissing;
+    });
+  }
+
+  Future<void> _playCurrentAudio() async {
+    if (_status != _ClanLineageStatus.ready || _items.isEmpty) return;
+    final path = _items[_currentIndex].audioPath?.trim();
+    if (path == null || path.isEmpty || !clanLineageHasRealAudio(path)) {
+      if (!mounted) return;
+      setState(() {
+        _audioNotice = l10nOf(context).clanLineage079AudioMissing;
+      });
+      return;
+    }
+
+    try {
+      final custom = widget.playItemAudio;
+      if (custom != null) {
+        await custom(path);
+      } else {
+        final resolved = resolveMediaUrl(path);
+        if (resolved == null || resolved.isEmpty) {
+          throw StateError('missing audio');
+        }
+        final player = _audioPlayer ??= AudioPlayer();
+        await player.stop();
+        if (resolved.startsWith('assets/')) {
+          await player.setAsset(resolved);
+        } else if (resolved.startsWith('http://') ||
+            resolved.startsWith('https://')) {
+          await player.setUrl(resolved);
+        } else {
+          await player.setFilePath(resolved);
+        }
+        await player.play();
+      }
+      if (!mounted) return;
+      setState(() => _audioNotice = null);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _audioNotice = l10nOf(context).clanLineage079AudioMissing;
+      });
+    }
+  }
+
+  Future<void> _choose(String choice) async {
+    if (_showResult || _items.isEmpty || _selectedChoice != null) return;
+    HapticFeedback.mediumImpact();
+    final item = _items[_currentIndex];
+    final correct = choice == item.correctChoice;
+    setState(() {
+      _selectedChoice = choice;
+      _showResult = true;
+      _isCorrect = correct;
+    });
+
+    final started = _roundStartedAt ?? startTime;
+    await completeTurn(
+      cardId: item.id,
+      result: correct ? GameResult.correct : GameResult.incorrect,
+      durationMs: started != null
+          ? DateTime.now().difference(started).inMilliseconds
+          : 0,
+      feedback: {
+        'choice': choice,
+        'correct': correct,
+      },
+    );
+  }
+
+  Future<void> _advanceAfterResult() async {
+    if (!_showResult) return;
+    if (_currentIndex < _items.length - 1) {
+      setState(() {
+        _currentIndex++;
+      });
+      _prepareRound();
+      return;
+    }
+    await finishGame();
+  }
+
+  @override
+  String? get appBarTitle => l10nOf(context).clanLineage079Title;
+
+  Widget _statusScaffold({required Widget child}) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: child,
+      ),
+    );
+  }
 
   @override
   Widget buildGameContent(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Column(
-      children: [
-        GameTopBar(
-          onClose: () {
-            HapticFeedback.lightImpact();
-            (widget.onBack ?? () => Navigator.pop(context))();
-          },
-          currentStep: _currentStep + 1,
-          totalSteps: _maxSteps,
-          streak: 0,
-          xp: 0,
-        ),
-        Expanded(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: 16.w,
-              vertical: 12.h,
-            ),
-            child: Column(
-              children: [
-                _buildAncestralTree(cs, isDark),
-                SizedBox(height: 16.h),
-                _buildAncestorScroll(cs, isDark),
-                SizedBox(height: 16.h),
-                if (_showingChoice) _buildNarrativeChoices(cs, isDark),
-                SizedBox(height: 16.h),
-                _buildJournalPanel(cs, isDark),
-              ],
-            ),
+    final l10n = l10nOf(context);
+    switch (_status) {
+      case _ClanLineageStatus.loading:
+        return const Center(child: CircularProgressIndicator());
+      case _ClanLineageStatus.empty:
+        return _statusScaffold(
+          child: LingEmptyState(
+            key: ClanStoryGame.emptyKey,
+            title: l10n.clanLineage079UnderReview,
+            whatHappened: l10n.clanLineage079EmptyWhat,
+            why: l10n.clanLineage079EmptyWhy,
+            whatToDo: l10n.clanLineage079EmptyNext,
+            actionLabel: l10n.clanLineage079Retry,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
           ),
-        ),
-      ],
-    );
-  }
+        );
+      case _ClanLineageStatus.unavailable:
+        return _statusScaffold(
+          child: LingErrorState(
+            key: ClanStoryGame.unavailableKey,
+            whatHappened: l10n.clanLineage079UnavailableWhat,
+            why: l10n.clanLineage079UnavailableWhy,
+            whatToDo: l10n.clanLineage079UnavailableNext,
+            actionLabel: l10n.clanLineage079Retry,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _ClanLineageStatus.ready:
+        break;
+    }
 
-  Widget _buildAncestralTree(ColorScheme cs, bool isDark) {
-    return SizedBox(
-      height: 200.h,
-      child: CustomPaint(
-        painter: _AncestralTreePainter(
-          ancestors: _ancestors,
-          currentStep: _currentStep,
-          primaryColor: ModernGriotColors.primary,
-          successColor: ModernGriotColors.secondary,
-          surfaceColor: isDark
-              ? ModernGriotColorsDark.surfaceContainer
-              : ModernGriotColors.surfaceContainer,
-          onSurfaceColor: isDark
-              ? ModernGriotColorsDark.onSurface
-              : ModernGriotColors.onSurface,
-        ),
-        size: Size(double.infinity, 200.h),
-      ),
-    );
-  }
-
-  Widget _buildAncestorScroll(ColorScheme cs, bool isDark) {
-    return SizedBox(
-      height: 130.h,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: _ancestors.length,
-        separatorBuilder: (_, __) => SizedBox(width: 12.w),
-        itemBuilder: (context, index) {
-          final ancestor = _ancestors[index];
-          final isCurrent = index == _currentStep;
-          final isCompleted = ancestor.completed;
-
-          return Container(
-            width: 140.w,
-            padding: EdgeInsets.all(12.r),
-            decoration: BoxDecoration(
-              color: isCurrent
-                  ? ModernGriotColors.primary.withAlpha(25)
-                  : (isDark
-                      ? ModernGriotColorsDark.surfaceContainerHigh
-                      : ModernGriotColors.surfaceContainerLow),
-              borderRadius: ModernGriotRadius.borderXl,
-              border: isCurrent
-                  ? Border.all(color: ModernGriotColors.primary, width: 2)
-                  : null,
-              boxShadow: ModernGriotShadows.sm,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 40.r,
-                  height: 40.r,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isCompleted
-                        ? ModernGriotColors.secondary.withAlpha(50)
-                        : ModernGriotColors.primaryContainer.withAlpha(50),
-                  ),
-                  child: Icon(
-                    isCompleted ? Icons.check_rounded : Icons.person_rounded,
-                    size: 22.sp,
-                    color: isCompleted
-                        ? ModernGriotColors.secondary
-                        : ModernGriotColors.primaryContainer,
-                  ),
-                ),
-                SizedBox(height: 8.h),
-                Text(
-                  ancestor.name,
-                  style: ModernGriotTypography.labelLarge(context: context).copyWith(
-                    color: isCurrent ? ModernGriotColors.primary : null,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                SizedBox(height: 2.h),
-                Text(
-                  ancestor.role,
-                  style: ModernGriotTypography.labelSmall(context: context).copyWith(
-                    color: ModernGriotColors.onSurfaceVariant,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  ancestor.description,
-                  style: ModernGriotTypography.bodySmall(context: context),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildNarrativeChoices(ColorScheme cs, bool isDark) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    if (_items.isEmpty) return const SizedBox.shrink();
+    final item = _items[_currentIndex];
+    return Stack(
       children: [
-        Text(
-          'Choose the next chapter:',
-          style: ModernGriotTypography.titleMedium(context: context),
-        ),
-        SizedBox(height: 10.h),
-        ..._narrativeChoices.map((choice) {
-          return Padding(
-            padding: EdgeInsets.only(bottom: 10.h),
-            child: GameOptionButton(
-              label: choice,
-              state: GameOptionState.idle,
-              onTap: () => _appendNarrative(choice),
-              icon: Icons.auto_stories_rounded,
+        ListView(
+          padding: EdgeInsets.fromLTRB(16.w, 72.h, 16.w, 24.h),
+          children: [
+            Text(
+              l10n.clanLineage079Progress(_currentIndex + 1, _items.length),
+              style: ModernGriotTypography.labelLarge(context: context),
+              textAlign: TextAlign.center,
             ),
-          );
-        }),
-      ],
-    );
-  }
-
-  Widget _buildJournalPanel(ColorScheme cs, bool isDark) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(16.r),
-      decoration: BoxDecoration(
-        color: isDark
-            ? ModernGriotColorsDark.surfaceContainerHigh
-            : ModernGriotColors.surfaceContainerLow,
-        borderRadius: ModernGriotRadius.borderXl,
-        boxShadow: ModernGriotShadows.md,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.menu_book_rounded, size: 20.sp, color: ModernGriotColors.primary),
-              SizedBox(width: 8.w),
+            SizedBox(height: 12.h),
+            if (item.name != null) ...[
               Text(
-                'Living Journal',
-                style: ModernGriotTypography.titleMedium(context: context).copyWith(
-                  color: ModernGriotColors.primary,
+                item.name!,
+                style: ModernGriotTypography.titleMedium(context: context),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 4.h),
+            ],
+            if (item.role != null) ...[
+              Text(
+                item.role!,
+                style: ModernGriotTypography.labelMedium(context: context),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 8.h),
+            ],
+            Text(
+              item.prompt,
+              style: ModernGriotTypography.bodyLarge(context: context),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 12.h),
+            if (_audioNotice != null) ...[
+              Text(
+                _audioNotice!,
+                key: ClanStoryGame.audioMissingKey,
+                style: ModernGriotTypography.bodySmall(context: context),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 8.h),
+            ],
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: ClanStoryGame.playAudioKey,
+                onPressed: () => _playCurrentAudio(),
+                icon: const Icon(Icons.volume_up_rounded),
+                label: Text(l10n.clanLineage079PlayAudio),
+              ),
+            ),
+            SizedBox(height: 12.h),
+            Text(
+              l10n.clanLineage079Choose,
+              style: ModernGriotTypography.titleSmall(context: context),
+            ),
+            SizedBox(height: 10.h),
+            ...item.choices.map((choice) {
+              GameOptionState state = GameOptionState.idle;
+              if (_showResult) {
+                if (choice == item.correctChoice) {
+                  state = GameOptionState.correct;
+                } else if (choice == _selectedChoice) {
+                  state = GameOptionState.wrong;
+                }
+              }
+              return Padding(
+                padding: EdgeInsets.only(bottom: 10.h),
+                child: GameOptionButton(
+                  label: choice,
+                  state: state,
+                  onTap: _showResult ? null : () => _choose(choice),
+                  icon: Icons.auto_stories_rounded,
+                ),
+              );
+            }),
+            if (_showResult) ...[
+              SizedBox(height: 8.h),
+              GriotCard(
+                surfaceLevel: 1,
+                padding: EdgeInsets.all(16.r),
+                child: Text(
+                  _isCorrect
+                      ? l10n.clanLineage079Correct
+                      : l10n.clanLineage079Incorrect,
+                  style: ModernGriotTypography.bodyMedium(context: context),
                 ),
               ),
-            ],
-          ),
-          SizedBox(height: 12.h),
-          ..._journalEntries.map((entry) => Padding(
-                padding: EdgeInsets.only(bottom: 8.h),
-                child: Text(
-                  entry,
-                  style: ModernGriotTypography.bodyMedium(context: context).copyWith(
-                    height: 1.6,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              )),
-          if (_currentStep < _maxSteps && !_showingChoice) ...[
-            SizedBox(height: 8.h),
-            Center(
-              child: GriotGradientButton(
-                label: 'Append Narrative',
-                icon: Icons.edit_note_rounded,
+              SizedBox(height: 16.h),
+              GriotGradientButton(
+                label: _currentIndex < _items.length - 1
+                    ? l10n.clanLineage079Next
+                    : l10n.clanLineage079Finish,
+                icon: _currentIndex < _items.length - 1
+                    ? Icons.arrow_forward_rounded
+                    : Icons.celebration_rounded,
                 onPressed: () {
-                  setState(() => _prepareChoices());
+                  _advanceAfterResult();
                 },
               ),
-            ),
+            ],
           ],
-          if (_currentStep < _maxSteps)
-            Padding(
-              padding: EdgeInsets.only(top: 12.h),
-              child: const GameCulturalNoteCard(
-                title: 'Cultural Note',
-                body: 'In many African traditions, lineage stories are '
-                    'passed down through griots — oral historians who '
-                    'preserve the memory of entire clans through song and narrative.',
-              ),
-            ),
-        ],
-      ),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: GameTopBar(
+            onClose: () => (widget.onBack ?? () => Navigator.pop(context))(),
+            currentStep: _currentIndex + 1,
+            totalSteps: _items.length,
+          ),
+        ),
+      ],
     );
   }
-}
-
-class _Ancestor {
-  final String name;
-  final String role;
-  final String description;
-  final String cardId;
-  final GameScenario? scenario;
-  bool completed;
-
-  _Ancestor({
-    required this.name,
-    required this.role,
-    required this.description,
-    required this.cardId,
-    this.scenario,
-  }) : completed = false;
-}
-
-class _AncestralTreePainter extends CustomPainter {
-  final List<_Ancestor> ancestors;
-  final int currentStep;
-  final Color primaryColor;
-  final Color successColor;
-  final Color surfaceColor;
-  final Color onSurfaceColor;
-
-  _AncestralTreePainter({
-    required this.ancestors,
-    required this.currentStep,
-    required this.primaryColor,
-    required this.successColor,
-    required this.surfaceColor,
-    required this.onSurfaceColor,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final centerX = size.width / 2;
-    final dashPaint = Paint()
-      ..color = onSurfaceColor.withAlpha(60)
-      ..strokeWidth = 2
-      ..style = PaintingStyle.stroke;
-
-    // Vertical dashed center line
-    const dashHeight = 6.0;
-    const dashGap = 4.0;
-    var y = 0.0;
-    while (y < size.height) {
-      canvas.drawLine(
-        Offset(centerX, y),
-        Offset(centerX, (y + dashHeight).clamp(0, size.height)),
-        dashPaint,
-      );
-      y += dashHeight + dashGap;
-    }
-
-    if (ancestors.isEmpty) return;
-
-    final nodeSpacing = size.height / (ancestors.length + 1);
-
-    for (var i = 0; i < ancestors.length; i++) {
-      final ancestor = ancestors[i];
-      final nodeY = nodeSpacing * (i + 1);
-      final isLeft = i.isEven;
-      final nodeX = isLeft ? centerX - 50 : centerX + 50;
-
-      // Connector line to center
-      final connectorPaint = Paint()
-        ..color = ancestor.completed
-            ? successColor.withAlpha(180)
-            : onSurfaceColor.withAlpha(40)
-        ..strokeWidth = 1.5;
-      canvas.drawLine(Offset(centerX, nodeY), Offset(nodeX, nodeY), connectorPaint);
-
-      // Node circle
-      final nodePaint = Paint()..style = PaintingStyle.fill;
-      final radius = 12.0;
-
-      if (ancestor.completed) {
-        nodePaint.color = successColor;
-        canvas.drawCircle(Offset(nodeX, nodeY), radius, nodePaint);
-        // Check mark
-        final checkPaint = Paint()
-          ..color = Colors.white
-          ..strokeWidth = 2
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round;
-        final path = Path()
-          ..moveTo(nodeX - 4, nodeY)
-          ..lineTo(nodeX - 1, nodeY + 4)
-          ..lineTo(nodeX + 5, nodeY - 3);
-        canvas.drawPath(path, checkPaint);
-      } else if (i == currentStep) {
-        nodePaint.color = primaryColor;
-        canvas.drawCircle(Offset(nodeX, nodeY), radius, nodePaint);
-        // Name label
-        final tp = TextPainter(
-          text: TextSpan(
-            text: ancestor.name.split(' ').first,
-            style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout(maxWidth: radius * 2);
-        tp.paint(canvas, Offset(nodeX - tp.width / 2, nodeY - tp.height / 2));
-      } else {
-        // Placeholder — dashed circle
-        final dashedPaint = Paint()
-          ..color = onSurfaceColor.withAlpha(50)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5;
-        const segments = 12;
-        for (var s = 0; s < segments; s += 2) {
-          final startAngle = (s / segments) * 2 * 3.14159;
-          final sweepAngle = (1 / segments) * 2 * 3.14159;
-          canvas.drawArc(
-            Rect.fromCircle(center: Offset(nodeX, nodeY), radius: radius),
-            startAngle,
-            sweepAngle,
-            false,
-            dashedPaint,
-          );
-        }
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_AncestralTreePainter old) =>
-      old.currentStep != currentStep ||
-      old.ancestors.length != ancestors.length;
 }
