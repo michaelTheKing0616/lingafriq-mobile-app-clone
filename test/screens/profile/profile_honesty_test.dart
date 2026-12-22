@@ -31,7 +31,8 @@ ProfileModel _storedUser({
   String? globalId = 'adaobi',
   String? level = 'A2',
   String? learningLanguage = 'igbo',
-  int streak = 12,
+  int? streak = 12,
+  int? completedPoint = 40,
   int? rank = 4,
 }) {
   return ProfileModel(
@@ -45,7 +46,7 @@ ProfileModel _storedUser({
     nationality: 'NG',
     agree_to_privacy_terms: true,
     avatar: null,
-    completed_point: 40,
+    completed_point: completedPoint,
     global_id: globalId,
     level: level,
     learningLanguage: learningLanguage,
@@ -56,6 +57,12 @@ ProfileModel _storedUser({
 Map<String, dynamic> _storedProfileMap({
   Object? rank = 4,
   bool includeRank = true,
+  Object? streak = 12,
+  bool includeStreak = true,
+  Object? completedPoint = 40,
+  bool includeCompletedPoint = true,
+  Object? level = 'A2',
+  bool includeLevel = true,
 }) {
   return <String, dynamic>{
     'id': 7,
@@ -67,11 +74,11 @@ Map<String, dynamic> _storedProfileMap({
     if (includeRank) 'rank': rank,
     'nationality': 'NG',
     'agree_to_privacy_terms': true,
-    'completed_point': 40,
+    if (includeCompletedPoint) 'completed_point': completedPoint,
     'global_id': 'adaobi',
-    'level': 'A2',
+    if (includeLevel) 'level': level,
     'learning_language': 'igbo',
-    'streak': 12,
+    if (includeStreak) 'streak': streak,
   };
 }
 
@@ -468,6 +475,157 @@ void main() {
     expect(find.byKey(const Key('profile-rank')), findsOneWidget);
     expect(find.text('#0'), findsOneWidget);
     expect(find.text('Not ranked yet'), findsNothing);
+  });
+
+  test('omitted stored streak stays missing', () {
+    final ProfileModel missing = ProfileModel.fromMap(
+      _storedProfileMap(includeStreak: false),
+    );
+    expect(missing.streak, isNull);
+
+    final ProfileModel explicitNull = ProfileModel.fromMap(
+      _storedProfileMap(streak: null),
+    );
+    expect(explicitNull.streak, isNull);
+  });
+
+  test('stored 0 streak stays 0', () {
+    expect(ProfileModel.fromMap(_storedProfileMap(streak: 0)).streak, 0);
+    expect(ProfileModel.fromMap(_storedProfileMap(streak: '0')).streak, 0);
+  });
+
+  test('omitted stored XP stays missing', () {
+    final ProfileModel missing = ProfileModel.fromMap(
+      _storedProfileMap(includeCompletedPoint: false),
+    );
+    expect(missing.completed_point, isNull);
+
+    final ProfileModel explicitNull = ProfileModel.fromMap(
+      _storedProfileMap(completedPoint: null),
+    );
+    expect(explicitNull.completed_point, isNull);
+  });
+
+  test('stored 0 XP stays 0', () {
+    expect(
+      ProfileModel.fromMap(_storedProfileMap(completedPoint: 0)).completed_point,
+      0,
+    );
+    expect(
+      ProfileModel.fromMap(
+        _storedProfileMap(completedPoint: '0'),
+      ).completed_point,
+      0,
+    );
+  });
+
+  testWidgets('ProfileTab missing streak is not labeled Start today', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const ProfileTab(),
+      overrides: _profileTabOverrides(
+        user: () => _User(
+          ProfileModel.fromMap(_storedProfileMap(includeStreak: false)),
+        ),
+      ),
+    );
+    expect(find.text('Start today'), findsNothing);
+    expect(find.text('0 days'), findsNothing);
+    expect(find.text('Day streak'), findsNothing);
+    expect(find.text('Adaobi Okafor'), findsOneWidget);
+    _expectNoInventedIdentity();
+  });
+
+  testWidgets('ProfileTab stored 0 streak still shows', (tester) async {
+    await _pump(
+      tester,
+      const ProfileTab(),
+      overrides: _profileTabOverrides(
+        user: () => _User(ProfileModel.fromMap(_storedProfileMap(streak: 0))),
+      ),
+    );
+    expect(find.text('0 days'), findsOneWidget);
+    expect(find.text('Start today'), findsNothing);
+    expect(find.text('Day streak'), findsOneWidget);
+  });
+
+  testWidgets('ProfileTab missing XP is not labeled 0 XP', (tester) async {
+    await _pump(
+      tester,
+      const ProfileTab(),
+      overrides: _profileTabOverrides(
+        user: () => _User(
+          ProfileModel.fromMap(
+            _storedProfileMap(includeCompletedPoint: false),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('0 XP'), findsNothing);
+    expect(find.text('Total XP'), findsNothing);
+    expect(find.text('Adaobi Okafor'), findsOneWidget);
+    _expectNoInventedIdentity();
+  });
+
+  testWidgets('ProfileTab stored 0 XP still shows', (tester) async {
+    await _pump(
+      tester,
+      const ProfileTab(),
+      overrides: _profileTabOverrides(
+        user: () => _User(
+          ProfileModel.fromMap(_storedProfileMap(completedPoint: 0)),
+        ),
+      ),
+    );
+    expect(find.text('0 XP'), findsOneWidget);
+    expect(find.text('Total XP'), findsOneWidget);
+  });
+
+  testWidgets('ProfileTab missing level is not labeled Just starting', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const ProfileTab(),
+      overrides: _profileTabOverrides(
+        user: () => _User(
+          ProfileModel.fromMap(_storedProfileMap(includeLevel: false)),
+        ),
+      ),
+    );
+    expect(find.text('Just starting'), findsNothing);
+    expect(find.text('Level 1'), findsNothing);
+    expect(find.text('Adaobi Okafor'), findsOneWidget);
+    _expectNoInventedIdentity();
+  });
+
+  testWidgets('ProfileTab blank level is not labeled Just starting', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const ProfileTab(),
+      overrides: _profileTabOverrides(
+        user: () => _User(ProfileModel.fromMap(_storedProfileMap(level: '  '))),
+      ),
+    );
+    expect(find.text('Just starting'), findsNothing);
+    expect(find.text('Level 1'), findsNothing);
+    expect(find.text('Adaobi Okafor'), findsOneWidget);
+  });
+
+  testWidgets('ProfileTab stored level still shows', (tester) async {
+    await _pump(
+      tester,
+      const ProfileTab(),
+      overrides: _profileTabOverrides(
+        user: () => _User(ProfileModel.fromMap(_storedProfileMap(level: 'A2'))),
+      ),
+    );
+    expect(find.text('A2'), findsOneWidget);
+    expect(find.text('Just starting'), findsNothing);
   });
 
   testWidgets('failed stats load shows Retry', (tester) async {

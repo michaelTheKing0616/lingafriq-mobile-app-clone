@@ -272,6 +272,92 @@ void main() {
     expect(find.text('Adaobi Okafor'), findsOneWidget);
   });
 
+  testWidgets('missing streak is not labeled Start today', (t) async {
+    _profile = ProfileModel(
+      id: 1,
+      email: 'ada@example.com',
+      username: 'adaobi',
+      first_name: 'Adaobi',
+      last_name: 'Okafor',
+      is_current_user: true,
+      rank: 37,
+      nationality: 'NG',
+      agree_to_privacy_terms: true,
+      avatar: null,
+      completed_point: 1840,
+      global_id: 'adaobi',
+      level: 'A2',
+      learningLanguage: 'yo',
+      streak: null,
+    );
+    await _pump(t, goldenVariants.first, _overrides());
+    expect(find.text('Start today'), findsNothing);
+    expect(find.text('0 days'), findsNothing);
+    expect(find.text('Day streak'), findsNothing);
+    expect(find.text('Adaobi Okafor'), findsOneWidget);
+  });
+
+  testWidgets('stored 0 streak still shows', (t) async {
+    _profile = _ada(streak: 0);
+    await _pump(t, goldenVariants.first, _overrides());
+    expect(find.text('0 days'), findsOneWidget);
+    expect(find.text('Start today'), findsNothing);
+  });
+
+  testWidgets('missing XP is not labeled 0 XP', (t) async {
+    _profile = ProfileModel(
+      id: 1,
+      email: 'ada@example.com',
+      username: 'adaobi',
+      first_name: 'Adaobi',
+      last_name: 'Okafor',
+      is_current_user: true,
+      rank: 37,
+      nationality: 'NG',
+      agree_to_privacy_terms: true,
+      avatar: null,
+      completed_point: null,
+      global_id: 'adaobi',
+      level: 'A2',
+      learningLanguage: 'yo',
+      streak: 12,
+    );
+    await _pump(t, goldenVariants.first, _overrides());
+    expect(find.text('0 XP'), findsNothing);
+    expect(find.text('Total XP'), findsNothing);
+    expect(find.text('Adaobi Okafor'), findsOneWidget);
+  });
+
+  testWidgets('stored 0 XP still shows', (t) async {
+    _profile = _ada(xp: 0);
+    await _pump(t, goldenVariants.first, _overrides());
+    expect(find.text('0 XP'), findsOneWidget);
+  });
+
+  testWidgets('missing level is not labeled Just starting', (t) async {
+    _profile = ProfileModel(
+      id: 1,
+      email: 'ada@example.com',
+      username: 'adaobi',
+      first_name: 'Adaobi',
+      last_name: 'Okafor',
+      is_current_user: true,
+      rank: 37,
+      nationality: 'NG',
+      agree_to_privacy_terms: true,
+      avatar: null,
+      completed_point: 1840,
+      global_id: 'adaobi',
+      level: null,
+      learningLanguage: 'yo',
+      streak: 12,
+    );
+    await _pump(t, goldenVariants.first, _overrides());
+    expect(find.text('Just starting'), findsNothing);
+    expect(find.text('Level 1'), findsNothing);
+    expect(find.text('Adaobi Okafor'), findsOneWidget);
+  });
+
   testWidgets('stored 0 rank still shows', (t) async {
     _profile = ProfileModel(
       id: 1,

@@ -243,10 +243,13 @@ void main() {
     }
   });
 
-  testWidgets('empty profile shows encouraging values, not zeros', (t) async {
+  testWidgets('empty profile shows stored zeros, not invented copy', (t) async {
     _profile = _ada(streak: 0, xp: 0, rank: null);
     await _pump(t, base, _o());
-    expect(find.text('Start today'), findsOneWidget);
+    expect(find.text('0 days'), findsOneWidget);
+    expect(find.text('0 XP'), findsOneWidget);
+    expect(find.text('Start today'), findsNothing);
+    expect(find.text('Just starting'), findsNothing);
     expect(find.text('Not ranked yet'), findsNothing);
     expect(find.byKey(const Key('profile-rank')), findsNothing);
     expect(find.text('#0'), findsNothing);

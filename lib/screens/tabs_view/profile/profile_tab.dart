@@ -171,19 +171,22 @@ class _ProfileBody extends ConsumerWidget {
 
     void open(Widget w) => ref.read(navigationProvider).navigateTo(w);
 
+    final String storedLevel = (user.level ?? '').trim();
     final stats = <_Stat>[
-      _Stat(
-        Icons.local_fire_department_rounded,
-        LingAfriqTokens.hexFFB4401A,
-        user.streak > 0 ? l.profStreakDays(user.streak) : l.profStreakZero,
-        l.profStreakLabel,
-      ),
-      _Stat(
-        Icons.bolt_rounded,
-        LingAfriqTokens.hexFF8C5A00,
-        l.profXpValue(user.completed_point),
-        l.profXpLabel,
-      ),
+      if (user.streak != null)
+        _Stat(
+          Icons.local_fire_department_rounded,
+          LingAfriqTokens.hexFFB4401A,
+          l.profStreakDays(user.streak!),
+          l.profStreakLabel,
+        ),
+      if (user.completed_point != null)
+        _Stat(
+          Icons.bolt_rounded,
+          LingAfriqTokens.hexFF8C5A00,
+          l.profXpValue(user.completed_point!),
+          l.profXpLabel,
+        ),
       if (private)
         _Stat(
           Icons.lock_rounded,
@@ -202,12 +205,13 @@ class _ProfileBody extends ConsumerWidget {
           a11yHint: l.profOpenLeaderboard,
           key: const Key('profile-rank'),
         ),
-      _Stat(
-        Icons.school_rounded,
-        LingAfriqTokens.hexFF6A3FA0,
-        (user.level ?? '').trim().isEmpty ? l.profLevelNone : user.level!,
-        l.profLevelLabel,
-      ),
+      if (storedLevel.isNotEmpty)
+        _Stat(
+          Icons.school_rounded,
+          LingAfriqTokens.hexFF6A3FA0,
+          storedLevel,
+          l.profLevelLabel,
+        ),
     ];
 
     Widget section(String title) => Padding(
@@ -321,17 +325,20 @@ class _ProfileBody extends ConsumerWidget {
                       ],
                       oneColumn: bigText,
                     ),
-                    if (online && !private) ...[
+                    if (online &&
+                        !private &&
+                        user.streak != null &&
+                        user.completed_point != null) ...[
                       SizedBox(height: PanAfricanSpacing.lg),
                       _ShareCard(
                         slug: slug,
-                        streak: user.streak,
-                        xp: user.completed_point,
+                        streak: user.streak!,
+                        xp: user.completed_point!,
                         onShare: () => ref.read(profileShareProvider)(
                           l.profShareText(
                             langName ?? 'LingAfriq',
-                            user.streak,
-                            user.completed_point,
+                            user.streak!,
+                            user.completed_point!,
                           ),
                         ),
                       ),
@@ -1859,8 +1866,8 @@ int? honestProfileRank(
   return user?.rank;
 }
 
-/// Profile streak. A model default of 0 is not treated as stored unless the
-/// payload actually contains streak. A stored 0 still shows.
+/// Profile streak. An omitted payload streak stays unlabeled. A stored 0 still
+/// shows. A missing model streak stays unlabeled.
 int? honestProfileStreak(
   ProfileModel? user,
   Map<String, dynamic>? payload,
@@ -1876,9 +1883,8 @@ int? honestProfileStreak(
       'daily_streak',
     ]);
   }
-  if (user == null) return null;
-  if (user.streak != 0) return user.streak;
-  return null;
+  if (payload != null) return null;
+  return user?.streak;
 }
 
 /// Gamification stat. Missing payload keys stay unlabeled. Stored zeros show.
