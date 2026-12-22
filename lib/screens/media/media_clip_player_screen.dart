@@ -3,6 +3,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/api.dart';
 import 'package:lingafriq/utils/media_url_resolver.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/widgets/editorial/audio_player_bar.dart';
 
 class MediaClipPlayerScreen extends StatefulWidget {
@@ -70,7 +71,7 @@ class _MediaClipPlayerScreenState extends State<MediaClipPlayerScreen> {
       final rawUrl = data['file_url']?.toString();
       final absUrl = resolveMediaUrl(rawUrl);
       if (absUrl == null || absUrl.isEmpty) {
-        throw Exception('Media URL missing');
+        throw Exception('audio_unavailable');
       }
 
       await _player.setUrl(absUrl);
@@ -102,7 +103,25 @@ class _MediaClipPlayerScreenState extends State<MediaClipPlayerScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Center(child: Padding(padding: const EdgeInsets.all(16), child: Text(_error!)))
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _error == 'audio_unavailable'
+                              ? l10nOf(context).onboardingAudioUnavailable
+                              : _error!,
+                        ),
+                        TextButton(
+                          onPressed: _init,
+                          child: Text(l10nOf(context).commonActionTryAgain),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
               : const SizedBox.shrink(),
       bottomNavigationBar: _loading || _error != null
           ? null

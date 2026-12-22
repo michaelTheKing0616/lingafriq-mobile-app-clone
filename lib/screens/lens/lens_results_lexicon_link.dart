@@ -50,7 +50,10 @@ class LensResultsLexiconLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final subtitle = gloss?.trim().isNotEmpty == true ? gloss!.trim() : idLabel(lexemeId);
+    final trimmedGloss = gloss?.trim() ?? '';
+    final glossIsMeaning = trimmedGloss.isNotEmpty &&
+        trimmedGloss.toLowerCase() != displayWord.trim().toLowerCase();
+    final subtitle = glossIsMeaning ? trimmedGloss : idLabel(lexemeId);
     return Semantics(
       button: true,
       label: '$kLensLexiconLinkLabel: $displayWord',

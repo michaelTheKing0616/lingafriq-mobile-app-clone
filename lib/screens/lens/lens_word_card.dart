@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/lens_word_card.dart';
 import 'package:lingafriq/widgets/tone_contour_line.dart';
 
@@ -73,7 +74,7 @@ class _LensDetectionWordCardState extends State<LensDetectionWordCard>
   }
 
   bool get _noAudio =>
-      widget.card.audio.kind == LensWordCardAudioKind.noRecordingYet;
+      widget.card.audio.kind != LensWordCardAudioKind.nativeHuman;
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +215,17 @@ class _FlippedWordCardFace extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'No recording yet',
+                l10nOf(context).practiceNativeAudioUnavailableWord,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          if (card.audio.kind == LensWordCardAudioKind.licensedTts &&
+              card.audio.honestyLabel != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                card.audio.honestyLabel!,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),

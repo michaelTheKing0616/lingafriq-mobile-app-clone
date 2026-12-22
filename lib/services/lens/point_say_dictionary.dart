@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/lens_word_card.dart';
 import 'package:lingafriq/models/verified_lexeme.dart';
 import 'package:lingafriq/services/lexicon_audio_client.dart';
@@ -36,11 +37,36 @@ class PointSayDictionaryEntry {
     required this.card,
     required this.playbackHit,
     required this.mlKitLabel,
+    this.reviewedGloss,
   });
 
   final LensWordCard card;
   final PointSayDictionaryHit playbackHit;
   final String mlKitLabel;
+
+  /// Reviewed lexicon gloss. Null when no reviewed meaning exists.
+  final String? reviewedGloss;
+}
+
+/// Returns a reviewed gloss that is not the word itself. Otherwise null.
+String? reviewedLexiconGloss({
+  required VerifiedLexeme lexeme,
+  required String displayWord,
+}) {
+  if (!lensVerificationCountsAsVerified(lexeme.verificationStatus)) {
+    return null;
+  }
+  final senses = lexeme.raw['senses'];
+  if (senses is! List) return null;
+  for (final sense in senses) {
+    if (sense is! Map) continue;
+    final gloss = (sense['gloss_en'] ?? sense['gloss'] ?? '').toString().trim();
+    if (gloss.isEmpty) continue;
+    if (gloss.toLowerCase() == displayWord.trim().toLowerCase()) continue;
+    if (gloss.toLowerCase() == lexeme.lemma.trim().toLowerCase()) continue;
+    return gloss;
+  }
+  return null;
 }
 
 class PointSayDictionaryMiss {
@@ -131,6 +157,7 @@ class PointSayDictionaryService {
     return PointSayDictionaryEntry(
       card: card,
       mlKitLabel: mapping.rawMlKitLabel,
+      reviewedGloss: reviewedLexiconGloss(lexeme: lexeme, displayWord: card.word),
       playbackHit: PointSayDictionaryHit(
         word: card.word,
         language: card.language,
@@ -283,7 +310,7 @@ class _PointSayDictionarySheetState extends State<PointSayDictionarySheet> {
   @override
   void initState() {
     super.initState();
-    _glossController.text = widget.mlKitLabel;
+    _glossController.text = '';
     _load();
   }
 
@@ -388,6 +415,10 @@ class _PointSayDictionarySheetState extends State<PointSayDictionarySheet> {
   Widget _buildEntry(ThemeData theme) {
     final entry = _entry!;
     final example = entry.card.exampleSentence;
+    final l10n = l10nOf(context);
+    final gloss = entry.reviewedGloss;
+    final nativeMissing =
+        entry.card.audio.kind != LensWordCardAudioKind.nativeHuman;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -398,9 +429,25 @@ class _PointSayDictionarySheetState extends State<PointSayDictionarySheet> {
             fontWeight: FontWeight.w700,
           ),
         ),
+        const SizedBox(height: 8),
+        Text(
+          gloss ?? l10n.content_not_available_yet,
+          style: theme.textTheme.bodyMedium,
+        ),
         if (example != null && example.trim().isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(example, style: theme.textTheme.bodyMedium),
+        ],
+        if (nativeMissing) ...[
+          const SizedBox(height: 8),
+          Text(
+            l10n.practiceNativeAudioUnavailableWord,
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+        if (entry.card.showsAiDraftBadge) ...[
+          const SizedBox(height: 8),
+          Text(l10n.aiDisclosureShort, style: theme.textTheme.bodySmall),
         ],
         const SizedBox(height: 16),
         Semantics(
@@ -444,8 +491,8 @@ class _PointSayDictionarySheetState extends State<PointSayDictionarySheet> {
         if (miss != null) ...[
           const SizedBox(height: 8),
           Text(
-            miss.mlKitLabel,
-            style: theme.textTheme.titleMedium,
+            l10nOf(context).lensNoWordWhy,
+            style: theme.textTheme.bodyMedium,
           ),
         ],
         const SizedBox(height: 16),

@@ -63,9 +63,30 @@ String foldAsciiForOcrMatch(String input) {
   return working.toLowerCase();
 }
 
+String lensOcrLexiconLanguageCode(String languageCode) {
+  final raw = languageCode.trim().toLowerCase();
+  const names = <String, String>{
+    'yoruba': 'yo',
+    'igbo': 'ig',
+    'hausa': 'ha',
+    'swahili': 'sw',
+  };
+  return names[raw] ?? raw;
+}
+
 bool lensLanguageRequiresServerDiacriticPass(String languageCode) {
-  final lang = languageCode.trim().toLowerCase();
+  final lang = lensOcrLexiconLanguageCode(languageCode);
   return lang == 'yo' || lang == 'ig' || lang == 'ha';
+}
+
+/// True when [text] already carries combining marks or precomposed letters.
+bool ocrTextHasToneMarks(String text) {
+  final normalized = nfc(text);
+  if (_combiningMarks.hasMatch(normalized)) return true;
+  for (final rune in normalized.runes) {
+    if (rune > 127) return true;
+  }
+  return false;
 }
 
 List<RestoredCharacterSpan> diffRestoredSpans({
@@ -102,6 +123,7 @@ DiacriticRestoreOutcome restoreDiacriticsFromLexicon({
     );
   }
 
+  final lang = lensOcrLexiconLanguageCode(languageCode);
   final tokens = trimmed.split(RegExp(r'\s+'));
   final rebuilt = <String>[];
   final spans = <RestoredCharacterSpan>[];
@@ -112,13 +134,16 @@ DiacriticRestoreOutcome restoreDiacriticsFromLexicon({
   for (var t = 0; t < tokens.length; t++) {
     final token = tokens[t];
     final folded = foldAsciiForOcrMatch(token);
-    final candidates = lookupForms(languageCode, folded)
+    final candidates = lookupForms(lang, folded)
         .map(nfc)
         .where((c) => c.isNotEmpty)
         .toList();
 
     String chosen = token;
-    if (candidates.isEmpty) {
+    if (ocrTextHasToneMarks(token)) {
+      // Keep marks the recognizer already returned. Never strip them.
+      chosen = nfc(token);
+    } else if (candidates.isEmpty) {
       chosen = token;
     } else if (candidates.length == 1) {
       chosen = candidates.first;
@@ -164,12 +189,15 @@ DiacriticRestoreOutcome restoreDiacriticsFromLexicon({
       hypothesis: restoredText,
     );
     perMarkError = stats.perMarkErrorRate;
-  } else if (anyRestored && languageCode.toLowerCase() != 'sw') {
+  } else if (anyRestored && lang != 'sw') {
     perMarkError = anyAmbiguous ? 1.0 : 0.0;
   }
 
-  final unsure =
-      anyAmbiguous || perMarkError > kLensOcrUnsurePerMarkErrorThreshold;
+  final marksMissing = lensLanguageRequiresServerDiacriticPass(lang) &&
+      !ocrTextHasToneMarks(restoredText);
+  final unsure = anyAmbiguous ||
+      marksMissing ||
+      perMarkError > kLensOcrUnsurePerMarkErrorThreshold;
 
   return DiacriticRestoreOutcome(
     text: nfc(restoredText),
@@ -188,6 +216,14 @@ DiacriticRestoreOutcome applyServerDiacriticPass({
     return local;
   }
   final merged = nfc(serverText.trim());
+  if (ocrTextHasToneMarks(local.text) && !ocrTextHasToneMarks(merged)) {
+    return DiacriticRestoreOutcome(
+      text: local.text,
+      unsure: true,
+      restoredSpans: local.restoredSpans,
+      perMarkErrorRate: local.perMarkErrorRate,
+    );
+  }
   if (merged == local.text) {
     return DiacriticRestoreOutcome(
       text: local.text,

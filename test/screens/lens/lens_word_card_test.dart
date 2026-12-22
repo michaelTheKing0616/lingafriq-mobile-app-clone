@@ -104,7 +104,10 @@ void main() {
           initiallyFlipped: true,
         ),
       );
-      expect(find.text('No recording yet'), findsOneWidget);
+      expect(
+        find.text('Native audio is not available for this word.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('large text scale keeps diacritics visible', (tester) async {

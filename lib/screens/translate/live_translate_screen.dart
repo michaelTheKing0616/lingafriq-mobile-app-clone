@@ -9,8 +9,12 @@ import 'package:image_picker/image_picker.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/providers/dio_provider.dart';
+import 'package:lingafriq/screens/live_translate/live_translate_language_picker.dart';
+import 'package:lingafriq/services/connectivity_service.dart';
+import 'package:lingafriq/services/lens/diacritic_restorer.dart';
 import 'package:lingafriq/services/live_translate/live_translate_client.dart';
 import 'package:lingafriq/services/live_translate/live_translate_phase.dart';
+import 'package:lingafriq/services/live_translate/live_translate_stt_support.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -40,12 +44,13 @@ class _LiveTranslateWithConfidenceScreenState
   final ImagePicker _picker = ImagePicker();
   TextRecognizer? _textRecognizer;
 
-  final TextEditingController _sourceLang =
-      TextEditingController(text: 'english');
-  final TextEditingController _targetLang =
-      TextEditingController(text: 'yoruba');
+  String _sourceLang = 'english';
+  String _targetLang = 'yoruba';
 
   bool _speechReady = false;
+  bool _offline = false;
+  bool _micDenied = false;
+  bool _ocrUnverified = false;
   String? _sessionId;
   String? _error;
   LiveTranslatePhase _phase = LiveTranslatePhase.idle;
@@ -110,8 +115,6 @@ class _LiveTranslateWithConfidenceScreenState
     _ttsPlayer.dispose();
     _rt.disconnect();
     _textRecognizer?.close();
-    _sourceLang.dispose();
-    _targetLang.dispose();
     super.dispose();
   }
 
@@ -140,16 +143,21 @@ class _LiveTranslateWithConfidenceScreenState
   Future<void> _ensureMic() async {
     final status = await Permission.microphone.request();
     if (!status.isGranted) {
+      if (!mounted) {
+        throw Exception('microphone permission required');
+      }
+      setState(() => _micDenied = true);
       throw Exception(
         AppLocalizations.of(context)!.liveTranslateMicPermissionRequired,
       );
     }
+    if (mounted) setState(() => _micDenied = false);
   }
 
   Map<String, dynamic> _sessionBody() => {
         'mode': 'interpretation',
-        'sourceLang': _sourceLang.text.trim().toLowerCase(),
-        'targetLang': _targetLang.text.trim().toLowerCase(),
+        'sourceLang': _sourceLang,
+        'targetLang': _targetLang,
         'qualityMode': 'balanced',
         'output': {'captions': true, 'tts': true},
       };
@@ -159,6 +167,18 @@ class _LiveTranslateWithConfidenceScreenState
         _phase == LiveTranslatePhase.connectingSocket) {
       return;
     }
+
+    final online = await ConnectivityService.hasInternet();
+    if (!online) {
+      if (!mounted) return;
+      setState(() {
+        _offline = true;
+        _phase = LiveTranslatePhase.error;
+        _error = AppLocalizations.of(context)!.lensOfflineTranslateWhy;
+      });
+      return;
+    }
+    if (mounted) setState(() => _offline = false);
 
     setState(() {
       _phase = LiveTranslatePhase.creatingSession;
@@ -176,6 +196,9 @@ class _LiveTranslateWithConfidenceScreenState
       );
 
       if (session.sessionId.isEmpty || session.socketToken.isEmpty) {
+        if (!mounted) {
+          throw Exception('invalid live translate session');
+        }
         throw Exception(AppLocalizations.of(context)!.liveTranslateInvalidSession);
       }
 
@@ -369,6 +392,14 @@ class _LiveTranslateWithConfidenceScreenState
       return;
     }
 
+    if (!liveTranslateOnDeviceSttSupports(_sourceLang)) {
+      setState(() {
+        _error = AppLocalizations.of(context)!.liveTranslateSpeechUnavailable;
+        _phase = LiveTranslatePhase.error;
+      });
+      return;
+    }
+
     await _ensureMic();
     _activeSegmentId = _uuid.v4();
     _lastInputKind = LiveTranslateInputKind.voice;
@@ -433,7 +464,10 @@ class _LiveTranslateWithConfidenceScreenState
     _textRecognizer ??= TextRecognizer(script: TextRecognitionScript.latin);
     final inputImage = InputImage.fromFilePath(picked.path);
     final recognized = await _textRecognizer!.processImage(inputImage);
+    // Keep the recognizer output intact, including stacked tone marks.
     final text = recognized.text.trim();
+    final ocrUnverified = lensLanguageRequiresServerDiacriticPass(_sourceLang) &&
+        !ocrTextHasToneMarks(text);
     if (text.isEmpty) {
       if (!mounted) return;
       setState(() {
@@ -457,7 +491,10 @@ class _LiveTranslateWithConfidenceScreenState
       if (mounted) {
         setState(() {
           _sourceCaption = text;
-          _error = null;
+          _ocrUnverified = ocrUnverified;
+          _error = ocrUnverified
+              ? AppLocalizations.of(context)!.commonStateUnavailable
+              : null;
           _translationConfidence = mapLiveTranslateConfidence(
             sourceText: text,
             isFinal: true,
@@ -492,6 +529,7 @@ class _LiveTranslateWithConfidenceScreenState
       _sourceCaption = '';
       _translationCaption = '';
       _translationConfidence = null;
+      _ocrUnverified = false;
       _error = null;
     });
   }
@@ -547,21 +585,31 @@ class _LiveTranslateWithConfidenceScreenState
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: 8),
-            TextField(
-              controller: _sourceLang,
-              decoration: InputDecoration(
-                labelText: l10n.liveTranslateSourceLanguageLabel,
-              ),
+            LiveTranslateLanguagePicker(
+              label: l10n.liveTranslateSourceLanguageLabel,
+              value: _sourceLang,
               enabled: !sessionActive,
+              onChanged: (code) => setState(() => _sourceLang = code),
             ),
             const SizedBox(height: 8),
-            TextField(
-              controller: _targetLang,
-              decoration: InputDecoration(
-                labelText: l10n.liveTranslateTargetLanguageLabel,
-              ),
+            LiveTranslateLanguagePicker(
+              label: l10n.liveTranslateTargetLanguageLabel,
+              value: _targetLang,
               enabled: !sessionActive,
+              onChanged: (code) => setState(() => _targetLang = code),
             ),
+            if (_offline) ...[
+              const SizedBox(height: 8),
+              Text(l10n.lensOfflineTranslateWhy),
+            ],
+            if (_micDenied) ...[
+              const SizedBox(height: 8),
+              Text(l10n.liveTranslateMicPermissionRequired),
+              TextButton(
+                onPressed: _toggleListen,
+                child: Text(l10n.commonActionTryAgain),
+              ),
+            ],
             const SizedBox(height: 16),
             FilledButton(
               onPressed: (!canStart ||
@@ -608,6 +656,10 @@ class _LiveTranslateWithConfidenceScreenState
               onPressed: sessionActive ? _interruptPlaybackAndFloor : null,
               child: Text(l10n.liveTranslateInterruptBargeIn),
             ),
+            if (_ocrUnverified) ...[
+              const SizedBox(height: 8),
+              Text(l10n.commonStateUnavailable),
+            ],
             if (_error != null) ...[
               const SizedBox(height: 12),
               Text(
@@ -615,6 +667,10 @@ class _LiveTranslateWithConfidenceScreenState
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.error,
                 ),
+              ),
+              TextButton(
+                onPressed: _reconnect,
+                child: Text(l10n.commonActionTryAgain),
               ),
             ],
             const SizedBox(height: 16),
