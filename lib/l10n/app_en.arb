@@ -13214,5 +13214,49 @@
   "boardWord081Finish": "Finish game",
   "@boardWord081Finish": {
     "description": "Finish a reviewed board-word or market round"
+  },
+  "culturalGames082Title": "Cultural Games",
+  "@culturalGames082Title": {
+    "description": "Title for the Cultural Games collection shelf"
+  },
+  "culturalGames082LoadMore": "Load More Cultural Games",
+  "@culturalGames082LoadMore": {
+    "description": "Reveal the next page of launchable cultural games"
+  },
+  "culturalGames082Honesty": "This shelf lists launchable cultural games. It does not show scores, accuracy, reviewed packs, or recordings.",
+  "@culturalGames082Honesty": {
+    "description": "Honesty note on the Cultural Games collection launcher"
+  },
+  "culturalGames082UnderReview": "Content under review",
+  "@culturalGames082UnderReview": {
+    "description": "Empty-state title when no launchable cultural games are available"
+  },
+  "culturalGames082EmptyWhat": "The Cultural Games collection has no launchable games right now.",
+  "@culturalGames082EmptyWhat": {
+    "description": "What happened when the Cultural Games collection has no launchable games"
+  },
+  "culturalGames082EmptyWhy": "This collection lists only catalog cultural games the Play hub can open. It does not invent scores, accuracy percents, reviewed packs, recordings, or mastery.",
+  "@culturalGames082EmptyWhy": {
+    "description": "Why the Cultural Games collection stays empty without launchable games"
+  },
+  "culturalGames082EmptyNext": "Retry after launchable cultural games are available.",
+  "@culturalGames082EmptyNext": {
+    "description": "What to do when the Cultural Games collection is under review"
+  },
+  "culturalGames082Retry": "Retry",
+  "@culturalGames082Retry": {
+    "description": "Retry loading the Cultural Games collection"
+  },
+  "culturalGames082UnavailableWhat": "The Cultural Games collection could not be loaded.",
+  "@culturalGames082UnavailableWhat": {
+    "description": "What happened when the Cultural Games collection failed to load"
+  },
+  "culturalGames082UnavailableWhy": "Launchable cultural games did not open.",
+  "@culturalGames082UnavailableWhy": {
+    "description": "Why the Cultural Games collection is unavailable"
+  },
+  "culturalGames082UnavailableNext": "Retry to reload the Cultural Games collection.",
+  "@culturalGames082UnavailableNext": {
+    "description": "What to do when the Cultural Games collection is unavailable"
   }
 }
