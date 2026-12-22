@@ -39,6 +39,9 @@ typedef ToneForgePoolLoader = Future<ToneGamePoolBuildResult> Function({
   required int fetchLimit,
 });
 
+/// Test hook: stored learner language without reading device prefs.
+typedef ToneForgeStoredLanguageLoader = Future<String?> Function();
+
 /// One word the learner can try. An empty [word] is no round.
 class ToneForgeRound {
   const ToneForgeRound({
@@ -68,9 +71,11 @@ enum ToneForgePageStatus { loading, empty, error, offline, scored, unsure }
 /// inventories. Polie rounds, fallback text, invented contours, invented
 /// scores, and TTS-as-recording are not shown.
 ///
-/// [ToneForgeScreen.play] is the Play route. With no loader the page is empty.
-/// A failed load clears the previous word and any score. A percent is painted
-/// only when [toneForgeShownPercent] has one.
+/// [ToneForgeScreen.play] is the Play route. With no round loader it uses the
+/// same verified lexeme loader as live practice and the stored learner
+/// language. A missing language stays unavailable. A failed load clears the
+/// previous word and any score. A percent is painted only when
+/// [toneForgeShownPercent] has one.
 class ToneForgeScreen extends StatefulWidget {
   const ToneForgeScreen({
     super.key,
@@ -80,6 +85,7 @@ class ToneForgeScreen extends StatefulWidget {
     this.catalogLoader,
     this.poolLoader,
     this.playLexemeAudio,
+    this.loadStoredLanguage,
   }) : loadRound = null,
        scoreAttempt = null,
        post = null,
@@ -91,11 +97,12 @@ class ToneForgeScreen extends StatefulWidget {
     this.scoreAttempt,
     this.post,
     this.onBack,
-  }) : language = 'yo',
-       level = null,
-       catalogLoader = null,
-       poolLoader = null,
-       playLexemeAudio = null,
+    this.language = '',
+    this.catalogLoader,
+    this.poolLoader,
+    this.playLexemeAudio,
+    this.loadStoredLanguage,
+  }) : level = null,
        routeEntry = true;
 
   /// App route `/play/tone-forge`. The map key drops the leading slash.
@@ -115,24 +122,32 @@ class ToneForgeScreen extends StatefulWidget {
 
   static const Key wordKey = ValueKey<String>('play-tone-forge-word');
 
-  static const Key audioMissingKey =
-      ValueKey<String>('play-tone-forge-audio-missing');
+  static const Key audioMissingKey = ValueKey<String>(
+    'play-tone-forge-audio-missing',
+  );
 
-  static const Key playAudioKey = ValueKey<String>('play-tone-forge-play-audio');
+  static const Key playAudioKey = ValueKey<String>(
+    'play-tone-forge-play-audio',
+  );
 
   static const Key finishKey = ValueKey<String>('play-tone-forge-finish');
 
   static const Key nextKey = ValueKey<String>('play-tone-forge-next');
 
-  static const Key lexicalToneUiKey =
-      ValueKey<String>('play-tone-forge-lexical-tone-ui');
+  static const Key lexicalToneUiKey = ValueKey<String>(
+    'play-tone-forge-lexical-tone-ui',
+  );
+
+  static const Key languageMissingKey = ValueKey<String>(
+    'play-tone-forge-language-missing',
+  );
 
   final String language;
   final String? level;
   final VoidCallback? onBack;
   final bool routeEntry;
 
-  /// Loads a round. Null on the route means this open has no word.
+  /// Loads a scored Play round. Null on Play uses the live verified loader.
   final Future<ToneForgeRound?> Function()? loadRound;
 
   /// Scores one round. Null uses [post] or an unsure result.
@@ -144,6 +159,7 @@ class ToneForgeScreen extends StatefulWidget {
   final ToneForgeCatalogLoader? catalogLoader;
   final ToneForgePoolLoader? poolLoader;
   final Future<void> Function(String audioUri)? playLexemeAudio;
+  final ToneForgeStoredLanguageLoader? loadStoredLanguage;
 
   @override
   State<ToneForgeScreen> createState() => _ToneForgeScreenState();
@@ -171,27 +187,41 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
 
   static const int _cardCount = 10;
   static const String _underReviewTitle = 'Content under review';
+  static const String _chooseLanguageTitle = 'Unavailable';
+  static const String _chooseLanguageWhat = 'No learning language is stored.';
+  static const String _chooseLanguageWhy =
+      'Tone Forge needs the stored learner language.';
+  static const String _chooseLanguageNext =
+      'Choose a learning language, then retry.';
+  static const String _retryLoadNext = 'Retry to load Tone Forge.';
+
+  String _activeLanguage = '';
+
+  bool get _usesPlayScoringRoute =>
+      widget.routeEntry && widget.loadRound != null;
 
   @override
   void initState() {
     super.initState();
+    _activeLanguage = widget.language.trim();
     _kitSession = gamekit_session.GameSession(
       sessionId: 'tone_forge_${DateTime.now().millisecondsSinceEpoch}',
       userId: 'local',
       gameId: AllGamesRegistry.toneForgeGameId,
-      language: widget.language,
+      language: _activeLanguage,
       startTime: DateTime.now(),
     );
-    if (widget.routeEntry) {
-      if (widget.loadRound == null) {
-        _routeStatus = ToneForgePageStatus.empty;
-        return;
-      }
+    if (_usesPlayScoringRoute) {
       _routeStatus = ToneForgePageStatus.loading;
       _loadRoute(initial: true);
       return;
     }
     _resolvePracticeMode();
+    if (widget.routeEntry) {
+      _load = _ForgeLoad.loading;
+      _startPlayLivePractice(initial: true);
+      return;
+    }
     _bootstrap(initial: true);
   }
 
@@ -204,27 +234,35 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
   @override
   void didUpdateWidget(ToneForgeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (_usesPlayScoringRoute) {
+      if (identical(oldWidget.loadRound, widget.loadRound) &&
+          identical(oldWidget.scoreAttempt, widget.scoreAttempt) &&
+          identical(oldWidget.post, widget.post)) {
+        return;
+      }
+      _shownPercent = null;
+      _routeWord = null;
+      _scoreFault = false;
+      _routeStatus = ToneForgePageStatus.loading;
+      _loadRoute();
+      return;
+    }
     if (!widget.routeEntry) return;
     if (identical(oldWidget.loadRound, widget.loadRound) &&
-        identical(oldWidget.scoreAttempt, widget.scoreAttempt) &&
-        identical(oldWidget.post, widget.post)) {
+        oldWidget.language == widget.language &&
+        identical(oldWidget.catalogLoader, widget.catalogLoader) &&
+        identical(oldWidget.poolLoader, widget.poolLoader) &&
+        identical(oldWidget.loadStoredLanguage, widget.loadStoredLanguage)) {
       return;
     }
-    _shownPercent = null;
-    _routeWord = null;
-    _scoreFault = false;
-    if (widget.loadRound == null) {
-      _routeStatus = ToneForgePageStatus.empty;
-      return;
-    }
-    _routeStatus = ToneForgePageStatus.loading;
-    _loadRoute();
+    _clearGameResult();
+    _load = _ForgeLoad.loading;
+    _startPlayLivePractice();
   }
 
   void _resolvePracticeMode() {
-    final flagOn = FeatureFlagService(
-      safeDefault: false,
-    ).isOn(gameKitRealSpeakingScorerFlagKey, DateTime.now());
+    final flagOn = FeatureFlagService(safeDefault: false)
+        .isOn(gameKitRealSpeakingScorerFlagKey, DateTime.now());
     final live = gameKitRealScorerLiveForGame(
       featureFlagOn: flagOn,
       gameId: AllGamesRegistry.toneForgeGameId,
@@ -234,6 +272,58 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
       isSpeakingGame: true,
       realScorerLive: live,
     );
+  }
+
+  Future<void> _startPlayLivePractice({bool initial = false}) async {
+    if (!initial && mounted) {
+      setState(() {
+        _load = _ForgeLoad.loading;
+        _clearGameResult();
+      });
+    } else {
+      _clearGameResult();
+    }
+    final String explicit = widget.language.trim();
+    if (explicit.isNotEmpty) {
+      _applyActiveLanguage(explicit);
+      await _bootstrap(initial: true);
+      return;
+    }
+    try {
+      final ToneForgeStoredLanguageLoader loader =
+          widget.loadStoredLanguage ?? resolveToneForgeStoredLanguage;
+      final String? stored = (await loader())?.trim();
+      if (!mounted) return;
+      if (stored == null || stored.isEmpty) {
+        setState(() {
+          _clearGameResult();
+          _activeLanguage = '';
+          _load = _ForgeLoad.missingLanguage;
+        });
+        return;
+      }
+      _applyActiveLanguage(stored);
+      await _bootstrap(initial: true);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _clearGameResult();
+        _activeLanguage = '';
+        _load = _ForgeLoad.error;
+      });
+    }
+  }
+
+  void _applyActiveLanguage(String language) {
+    _activeLanguage = language.trim();
+    _kitSession = _kitSession.copyWith(language: _activeLanguage);
+  }
+
+  Future<void> _retryLivePractice() {
+    if (widget.routeEntry && widget.loadRound == null) {
+      return _startPlayLivePractice();
+    }
+    return _bootstrap();
   }
 
   Future<void> _bootstrap({bool initial = false}) async {
@@ -246,7 +336,17 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
       _clearGameResult();
     }
     try {
-      final lang = toneForgeModelCodeForPlayLanguage(widget.language);
+      if (_activeLanguage.trim().isEmpty) {
+        if (!mounted) return;
+        setState(() {
+          _clearGameResult();
+          _load = widget.routeEntry
+              ? _ForgeLoad.missingLanguage
+              : _ForgeLoad.error;
+        });
+        return;
+      }
+      final lang = toneForgeModelCodeForPlayLanguage(_activeLanguage);
       final catalogLoader =
           widget.catalogLoader ?? loadToneModelsCatalogFromAsset;
       final catalog = await catalogLoader();
@@ -597,7 +697,7 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.routeEntry) return _routeScaffold(context);
+    if (_usesPlayScoringRoute) return _routeScaffold(context);
     return _gameScaffold(context);
   }
 
@@ -677,7 +777,7 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
               ? l10n.revRvPlayScoreErrorWhy
               : l10n.revRvPlayErrorWhy,
           whatToDo: l10n.revRvPlayErrorNext,
-          actionLabel: l10n.commonActionTryAgain,
+          actionLabel: l10n.shellRetry,
           unavailableLabel: l10n.commonStateUnavailable,
           onAction: _loadRoute,
         );
@@ -688,7 +788,7 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
           why: l10n.revRvPlayOfflineWhy,
           whatToDo: l10n.shellOfflineNext,
           queuedActions: 0,
-          actionLabel: l10n.commonActionTryAgain,
+          actionLabel: l10n.shellRetry,
           unavailableLabel: l10n.commonStateUnavailable,
           onAction: _loadRoute,
         );
@@ -751,6 +851,7 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
         _ForgeLoad.loading => const Center(child: CircularProgressIndicator()),
         _ForgeLoad.error => _gameError(l10n),
         _ForgeLoad.empty => _gameEmpty(l10n),
+        _ForgeLoad.missingLanguage => _gameMissingLanguage(l10n),
         _ForgeLoad.ready => Padding(
           padding: EdgeInsets.all(PanAfricanSpacing.lg),
           child: Column(
@@ -806,7 +907,27 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
           actionLabel: l10n.shellRetry,
           unavailableLabel: l10n.commonStateUnavailable,
           onAction: () {
-            _bootstrap();
+            _retryLivePractice();
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _gameMissingLanguage(AppLocalizations l10n) {
+    return ListView(
+      padding: const EdgeInsets.all(LingAfriqTokens.spacing16),
+      children: <Widget>[
+        LingEmptyState(
+          key: ToneForgeScreen.languageMissingKey,
+          title: _chooseLanguageTitle,
+          whatHappened: _chooseLanguageWhat,
+          why: _chooseLanguageWhy,
+          whatToDo: _chooseLanguageNext,
+          actionLabel: l10n.shellRetry,
+          unavailableLabel: l10n.commonStateUnavailable,
+          onAction: () {
+            _retryLivePractice();
           },
         ),
       ],
@@ -821,11 +942,11 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
           key: ToneForgeScreen.errorKey,
           whatHappened: l10n.practiceStatusErrorWhat,
           why: l10n.practiceStatusErrorWhy,
-          whatToDo: l10n.commonActionTryAgain,
+          whatToDo: _retryLoadNext,
           actionLabel: l10n.shellRetry,
           unavailableLabel: l10n.commonStateUnavailable,
           onAction: () {
-            _bootstrap();
+            _retryLivePractice();
           },
         ),
       ],
@@ -905,7 +1026,7 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
   }
 }
 
-enum _ForgeLoad { loading, ready, empty, error }
+enum _ForgeLoad { loading, ready, empty, error, missingLanguage }
 
 class _ForgeQuestion {
   _ForgeQuestion({

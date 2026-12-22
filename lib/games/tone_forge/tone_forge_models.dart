@@ -1,6 +1,10 @@
 /// ToneForge game models + GameKit per-language tone inventories (P8-913).
 library;
 
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../learning/pronunciation/tone_models.dart';
 import '../../models/verified_lexeme.dart';
 import '../../services/lexicon_lookup_service.dart';
@@ -35,6 +39,49 @@ String toneForgeModelCodeForPlayLanguage(String language) {
   final raw = language.trim().toLowerCase();
   if (raw.isEmpty) return raw;
   return kToneForgePlaySlugToModelCode[raw] ?? raw;
+}
+
+String? _normalizedToneForgeLanguage(String? raw) {
+  final String trimmed = raw?.trim() ?? '';
+  if (trimmed.isEmpty) return null;
+  return trimmed.toLowerCase();
+}
+
+String? _toneForgeLanguageFromOnboardingJson(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return null;
+  try {
+    final Object? decoded = jsonDecode(raw);
+    if (decoded is! Map) return null;
+    final Map<String, dynamic> map = Map<String, dynamic>.from(decoded);
+    return _normalizedToneForgeLanguage(
+      map['learning_language']?.toString() ??
+          map['selectedLanguage']?.toString(),
+    );
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Reads the stored learner language for Tone Forge Play.
+///
+/// Order: [SharedPreferences] `learning_language`, then onboarding
+/// `learning_language` / `selectedLanguage`. Returns null when none is stored.
+/// Does not invent Yoruba.
+Future<String?> resolveToneForgeStoredLanguage({
+  SharedPreferences? prefs,
+}) async {
+  final SharedPreferences store =
+      prefs ?? await SharedPreferences.getInstance();
+  final String? fromPrefs = _normalizedToneForgeLanguage(
+    store.getString('learning_language'),
+  );
+  if (fromPrefs != null) return fromPrefs;
+  return _toneForgeLanguageFromOnboardingJson(
+        store.getString('onboarding_data'),
+      ) ??
+      _toneForgeLanguageFromOnboardingJson(
+        store.getString('onboarding_answers'),
+      );
 }
 
 /// True when [audioUri] is a real recording, not TTS or a missing file.
@@ -525,19 +572,24 @@ class ToneForgeContent {
         : <String>[];
     return ToneForgeContent(
       text: polieData['text'] as String? ?? '',
-      targetPitchContour: polieData['tones'] != null && polieData['tones'] is List
+      targetPitchContour:
+          polieData['tones'] != null && polieData['tones'] is List
           ? List<double>.from(
-              (polieData['tones'] as List).whereType<num>().map((n) => n.toDouble()),
+              (polieData['tones'] as List).whereType<num>().map(
+                (n) => n.toDouble(),
+              ),
             )
           : [],
       audioUrl: polieData['audio_url'] as String?,
       ipa: polieData['ipa'] as String?,
       pitchTolerance:
-          (polieData['scoring_rules']?['pitch_tolerance'] as num?)?.toDouble() ??
-              0.15,
+          (polieData['scoring_rules']?['pitch_tolerance'] as num?)
+              ?.toDouble() ??
+          0.15,
       timingTolerance:
-          (polieData['scoring_rules']?['timing_tolerance'] as num?)?.toDouble() ??
-              0.2,
+          (polieData['scoring_rules']?['timing_tolerance'] as num?)
+              ?.toDouble() ??
+          0.2,
       culturalContext: polieData['cultural_context'] as String?,
       contentId: polieData['content_id'] as String? ?? '',
       tonePattern: pattern,
