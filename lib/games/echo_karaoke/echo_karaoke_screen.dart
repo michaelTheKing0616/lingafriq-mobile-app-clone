@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 
 import '../../games/gamekit/all_games_registry.dart';
 import '../../games/gamekit/game_difficulty.dart';
@@ -27,6 +28,7 @@ import 'song_catalog.dart';
 enum EchoKaraokePhase {
   loading,
   songsPending,
+  underReview,
   ready,
   playing,
   whyWrong,
@@ -58,6 +60,7 @@ class EchoKaraokeScreen extends ConsumerStatefulWidget {
       'We could not load songs for this language yet. Check your connection and try again.';
   static const songsPendingCopy =
       'Licensed songs are on the way. You can still practice with cleared study phrases when they appear here.';
+  static const underReviewCopy = 'Content under review';
   static const offlineCopy =
       'Pronunciation scoring is offline. Practice only — no ranked score.';
   static const retryLabel = 'Retry';
@@ -88,10 +91,14 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
   EchoRoundScores? _scores;
   bool _practiceNotScored = true;
   bool _scorerUnsure = false;
+  bool _verifiedScorerResult = false;
   String? _loadError;
   String? _lastTakePath;
   late gamekit_session.GameSession _kitSession;
   int _turnCounter = 0;
+
+  String get _catalogLanguage =>
+      echoKaraokeCatalogCodeForPlayLanguage(widget.language);
 
   @override
   void initState() {
@@ -106,9 +113,6 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
     if (widget.initialPhase != null) {
       _phase = widget.initialPhase!;
       _piece = widget.previewPiece;
-      if (_piece != null) {
-        _targetContour = List<double>.filled(_piece!.tonePattern.length, 0.5);
-      }
     } else {
       _resolvePracticeMode();
       unawaited(_bootstrap());
@@ -140,19 +144,25 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
 
   Future<void> _bootstrap() async {
     try {
-      final lang = widget.language.toLowerCase();
+      final lang = _catalogLanguage;
       final toneCatalog = await loadToneModelsCatalogFromAsset();
+      if (!mounted) return;
       if (!isToneTrainerAvailable(toneCatalog, lang)) {
         setState(() {
           _phase = EchoKaraokePhase.songsPending;
-          _catalog = licensedPiecesForLanguage(lang);
+          _catalog = playablePiecesForLanguage(lang);
         });
         return;
       }
       _toneModel = resolveToneModel(toneCatalog, lang);
-      _catalog = licensedPiecesForLanguage(lang);
+      final licensed = licensedPiecesForLanguage(lang);
+      _catalog = playablePiecesForLanguage(lang);
       if (_catalog.isEmpty) {
-        setState(() => _phase = EchoKaraokePhase.songsPending);
+        setState(() {
+          _phase = licensed.isEmpty
+              ? EchoKaraokePhase.songsPending
+              : EchoKaraokePhase.underReview;
+        });
         return;
       }
       _piece = _catalog.first;
@@ -163,6 +173,7 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
             : EchoKaraokePhase.ready;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _phase = EchoKaraokePhase.error;
         _loadError = EchoKaraokeScreen.errorCopy;
@@ -180,6 +191,7 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
       _learnerContour = null;
       _scores = null;
       _scorerUnsure = false;
+      _verifiedScorerResult = false;
     });
     _scrollTimer?.cancel();
     final reduceMotion =
@@ -202,32 +214,18 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
   Future<void> _holdMicDown() async {
     HapticFeedback.lightImpact();
     final granted = await _recorder.requestPermission();
+    if (!mounted) return;
     if (!granted) {
       setState(() {
         _phase = EchoKaraokePhase.error;
-        _loadError = 'Microphone access is needed to sing along.';
+        _loadError = l10nOf(context).echoKaraoke075MicNeeded;
       });
       return;
     }
     await _recorder.startRecording();
     _ampSub?.cancel();
-    _ampSub = _recorder.amplitudeStream.listen((amp) {
-      if (!mounted) return;
-      final idx = playheadIndexForProgress(
-        progress: _scrollProgress,
-        syllableCount: _piece?.tonePattern.length ?? 1,
-      );
-      final targetSlice = _targetContour.isEmpty
-          ? const <double>[0.5]
-          : [_targetContour[idx.clamp(0, _targetContour.length - 1)]];
-      setState(() {
-        _liveSamples = appendLivePitchSample(
-          samples: _liveSamples,
-          normalisedAmplitude: amp,
-          targetAtPlayhead: targetSlice,
-        );
-      });
-    });
+    // Amplitude is not a pitch contour. Do not invent live F0 samples.
+    _liveSamples = const [];
   }
 
   Future<void> _releaseMic() async {
@@ -257,6 +255,7 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
       _lastTakePath = null;
       _scores = null;
       _scorerUnsure = false;
+      _verifiedScorerResult = false;
       _learnerContour = null;
       _phase = EchoKaraokePhase.playing;
     });
@@ -269,6 +268,8 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
       setState(() {
         _scores = null;
         _scorerUnsure = false;
+        _verifiedScorerResult = false;
+        _learnerContour = null;
         _phase = EchoKaraokePhase.offline;
       });
       return;
@@ -289,6 +290,8 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
       if (outcome.phase == ToneOverlayStatus.error) {
         setState(() {
           _scores = null;
+          _verifiedScorerResult = false;
+          _learnerContour = null;
           _phase = EchoKaraokePhase.offline;
         });
         return;
@@ -297,23 +300,39 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
       if (outcome.phase == ToneOverlayStatus.unsure) {
         setState(() {
           _scorerUnsure = true;
-          _scores = scoresFromScorerAccuracy(accuracy: 0, practiceOnly: true);
+          _scores = null;
+          _verifiedScorerResult = false;
+          _learnerContour = null;
           _phase = EchoKaraokePhase.scorerUnsure;
         });
         return;
       }
 
-      final heights = <double>[];
-      for (final s in outcome.syllables) {
-        if (s.learnerContour.isEmpty) {
-          heights.add(0.5);
-        } else {
-          final sum = s.learnerContour.fold<double>(0, (a, b) => a + b);
-          heights.add(sum / s.learnerContour.length);
-        }
+      final heights = honestLearnerHeightsFromSyllableContours(
+        outcome.syllables.map((s) => s.learnerContour),
+      );
+      if (heights == null) {
+        setState(() {
+          _scorerUnsure = true;
+          _scores = null;
+          _verifiedScorerResult = false;
+          _learnerContour = null;
+          _phase = EchoKaraokePhase.scorerUnsure;
+        });
+        return;
       }
       final learner = learnerContourFromSyllableHeights(heights);
       final aligned = resampleContour(learner, _targetContour.length);
+      if (aligned.isEmpty) {
+        setState(() {
+          _scorerUnsure = true;
+          _scores = null;
+          _verifiedScorerResult = false;
+          _learnerContour = null;
+          _phase = EchoKaraokePhase.scorerUnsure;
+        });
+        return;
+      }
       final alignment = pitchAlignmentScore(
         target: _targetContour,
         learner: aligned,
@@ -325,6 +344,8 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
       );
       final practice =
           _practiceNotScored || gameScore.source != GameScoreSource.realScorer;
+      _verifiedScorerResult =
+          gameScore.source == GameScoreSource.realScorer && !gameScore.isUnsure;
       _scores = scoresFromScorerAccuracy(
         accuracy: gameScore.accuracy,
         practiceOnly: practice,
@@ -347,6 +368,8 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
       if (!mounted) return;
       setState(() {
         _scores = null;
+        _verifiedScorerResult = false;
+        _learnerContour = null;
         _phase = EchoKaraokePhase.offline;
       });
     }
@@ -387,13 +410,19 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
     );
   }
 
+  void _retryBootstrap() {
+    setState(() => _phase = EchoKaraokePhase.loading);
+    unawaited(_bootstrap());
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Scaffold(
       backgroundColor: PanAfricanColors.surface,
       appBar: AppBar(
-        title: const Text(EchoKaraokeScreen.title),
+        title: Text(l10n.echoKaraoke075Title),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: widget.onBack ?? () => Navigator.of(context).maybePop(),
@@ -405,21 +434,23 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
             child: CircularProgressIndicator(),
           ),
           EchoKaraokePhase.songsPending => _StateMessage(
-            message: EchoKaraokeScreen.songsPendingCopy,
-            actionLabel: 'Go back',
-            onAction: widget.onBack ?? () => Navigator.of(context).maybePop(),
+            message: l10n.echoKaraoke075Empty,
+            actionLabel: l10n.echoKaraoke075Retry,
+            onAction: _retryBootstrap,
+          ),
+          EchoKaraokePhase.underReview => _StateMessage(
+            message: l10n.echoKaraoke075UnderReview,
+            actionLabel: l10n.echoKaraoke075Retry,
+            onAction: _retryBootstrap,
           ),
           EchoKaraokePhase.error => _StateMessage(
-            message: _loadError ?? EchoKaraokeScreen.errorCopy,
-            actionLabel: 'Try again',
-            onAction: () {
-              setState(() => _phase = EchoKaraokePhase.loading);
-              unawaited(_bootstrap());
-            },
+            message: _loadError ?? l10n.echoKaraoke075Error,
+            actionLabel: l10n.echoKaraoke075TryAgain,
+            onAction: _retryBootstrap,
           ),
           EchoKaraokePhase.offline => _StateMessage(
-            message: EchoKaraokeScreen.offlineCopy,
-            actionLabel: EchoKaraokeScreen.retryLabel,
+            message: l10n.echoKaraoke075Offline,
+            actionLabel: l10n.echoKaraoke075Retry,
             onAction: () => unawaited(_retryScoring()),
           ),
           EchoKaraokePhase.results => _buildResults(context),
@@ -431,6 +462,7 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
   }
 
   Widget _buildPlaying(BuildContext context, bool reduceMotion) {
+    final l10n = l10nOf(context);
     final piece = _piece;
     if (piece == null) {
       return const SizedBox.shrink();
@@ -449,12 +481,12 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
                     Padding(
                       padding: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
                       child: Text(
-                        EchoKaraokeScreen.practiceLabel,
+                        l10n.echoKaraoke075Practice,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),
                   Text(
-                    EchoKaraokeScreen.instructions,
+                    l10n.echoKaraoke075Instructions,
                     style: PanAfricanTypography.bodyMedium(context),
                   ),
                   SizedBox(height: PanAfricanSpacing.md),
@@ -480,12 +512,12 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
               _phase == EchoKaraokePhase.practiceMode)
             FilledButton(
               onPressed: _startRound,
-              child: const Text('Start phrase'),
+              child: Text(l10n.echoKaraoke075StartPhrase),
             )
           else ...[
             Semantics(
               button: true,
-              label: 'Hold to sing along',
+              label: l10n.echoKaraoke075HoldToSingAlong,
               child: Listener(
                 onPointerDown: (_) => unawaited(_holdMicDown()),
                 onPointerUp: (_) => unawaited(_releaseMic()),
@@ -495,7 +527,7 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
                   child: FilledButton.icon(
                     onPressed: null,
                     icon: const Icon(Icons.mic),
-                    label: const Text('Hold to sing'),
+                    label: Text(l10n.echoKaraoke075HoldToSing),
                   ),
                 ),
               ),
@@ -507,6 +539,7 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
   }
 
   Widget _buildWhyWrong(BuildContext context, bool reduceMotion) {
+    final l10n = l10nOf(context);
     final piece = _piece!;
     return SingleChildScrollView(
       padding: EdgeInsets.all(PanAfricanSpacing.lg),
@@ -514,7 +547,7 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            EchoKaraokeScreen.whyWrongCopy,
+            l10n.echoKaraoke075WhyWrong,
             style: PanAfricanTypography.bodyLarge(context),
           ),
           SizedBox(height: PanAfricanSpacing.md),
@@ -529,7 +562,7 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
           SizedBox(height: PanAfricanSpacing.xl),
           FilledButton(
             onPressed: () => setState(() => _phase = EchoKaraokePhase.results),
-            child: const Text('See results'),
+            child: Text(l10n.echoKaraoke075SeeResults),
           ),
         ],
       ),
@@ -537,34 +570,41 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
   }
 
   Widget _buildResults(BuildContext context) {
+    final l10n = l10nOf(context);
     final scores = _scores;
+    final showNumeric = echoKaraokeMayShowNumericScores(
+      practiceNotScored: _practiceNotScored,
+      practiceOnly: scores?.practiceOnly ?? true,
+      unsure: _scorerUnsure,
+      verifiedScorerResult: _verifiedScorerResult,
+    );
     return SingleChildScrollView(
       padding: EdgeInsets.all(PanAfricanSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Phrase complete',
+            l10n.echoKaraoke075PhraseComplete,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
-          if (scores != null) ...[
+          if (showNumeric && scores != null) ...[
             SizedBox(height: PanAfricanSpacing.md),
-            _ScoreRow(label: 'Tone', value: scores.tone),
-            _ScoreRow(label: 'Rhythm', value: scores.rhythm),
-            _ScoreRow(label: 'Fluency', value: scores.fluency),
+            _ScoreRow(label: l10n.echoKaraoke075Tone, value: scores.tone),
+            _ScoreRow(label: l10n.echoKaraoke075Rhythm, value: scores.rhythm),
+            _ScoreRow(label: l10n.echoKaraoke075Fluency, value: scores.fluency),
           ],
           if (_practiceNotScored || scores?.practiceOnly == true)
             Padding(
               padding: EdgeInsets.only(top: PanAfricanSpacing.sm),
               child: Text(
-                EchoKaraokeScreen.practiceLabel,
+                l10n.echoKaraoke075Practice,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
           SizedBox(height: PanAfricanSpacing.xl),
           FilledButton(
             onPressed: widget.onBack ?? () => Navigator.of(context).maybePop(),
-            child: const Text('Done'),
+            child: Text(l10n.echoKaraoke075Done),
           ),
         ],
       ),

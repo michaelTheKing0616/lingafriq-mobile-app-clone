@@ -5,6 +5,44 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../../utils/media_url_resolver.dart';
+
+/// Play hub slugs and ISO codes for Echo Karaoke catalogue lookup.
+/// Unknown values stay unchanged so one language never inherits another
+/// language's pieces.
+const Map<String, String> kEchoKaraokePlaySlugToCatalogCode = {
+  'yoruba': 'yo',
+  'yo': 'yo',
+  'igbo': 'ig',
+  'ig': 'ig',
+  'hausa': 'ha',
+  'ha': 'ha',
+  'swahili': 'sw',
+  'kiswahili': 'sw',
+  'sw': 'sw',
+  'pidgin': 'pcm',
+  'pcm': 'pcm',
+  'zulu': 'zu',
+  'zu': 'zu',
+  'xhosa': 'xh',
+  'xh': 'xh',
+  'amharic': 'am',
+  'am': 'am',
+  'twi': 'tw',
+  'tw': 'tw',
+  'wolof': 'wo',
+  'wo': 'wo',
+  'afrikaans': 'af',
+  'af': 'af',
+};
+
+/// Maps a Play language slug or ISO code to an Echo Karaoke catalogue key.
+String echoKaraokeCatalogCodeForPlayLanguage(String language) {
+  final raw = language.trim().toLowerCase();
+  if (raw.isEmpty) return raw;
+  return kEchoKaraokePlaySlugToCatalogCode[raw] ?? raw;
+}
+
 /// Commercial or public-domain clearance required for catalogue listing (AC4).
 enum EchoSongLicenceKind {
   publicDomain,
@@ -37,6 +75,7 @@ class EchoKaraokePiece {
     required this.translationEn,
     required this.tonePattern,
     required this.licence,
+    this.audioUri,
   });
 
   final String id;
@@ -48,6 +87,9 @@ class EchoKaraokePiece {
   final List<String> tonePattern;
   final EchoSongLicence licence;
 
+  /// Real recording URI. Empty or missing means the piece is not playable.
+  final String? audioUri;
+
   List<String> syllableLabels() {
     return lyrics
         .split(RegExp(r'\s+'))
@@ -57,6 +99,8 @@ class EchoKaraokePiece {
 }
 
 /// Built-in catalogue (FSI public-domain citations only; no commissioned music yet).
+/// Seed rows have no recording asset, so live play withholds them until a real
+/// recording is listed.
 const List<EchoKaraokePiece> kEchoKaraokeSeedCatalog = [
   EchoKaraokePiece(
     id: 'yo.echo.mo-n-ko-edè',
@@ -84,8 +128,14 @@ const List<EchoKaraokePiece> kEchoKaraokeSeedCatalog = [
   ),
 ];
 
+/// True when [audioUri] resolves to a real media URL or file path.
+bool echoKaraokeHasRealRecording(String? audioUri) {
+  final resolved = resolveMediaUrl(audioUri);
+  return resolved != null && resolved.isNotEmpty;
+}
+
 List<EchoKaraokePiece> licensedPiecesForLanguage(String languageCode) {
-  final code = languageCode.trim().toLowerCase();
+  final code = echoKaraokeCatalogCodeForPlayLanguage(languageCode);
   return kEchoKaraokeSeedCatalog
       .where(
         (p) =>
@@ -93,6 +143,13 @@ List<EchoKaraokePiece> licensedPiecesForLanguage(String languageCode) {
             p.licence.isListable &&
             p.tonePattern.isNotEmpty,
       )
+      .toList(growable: false);
+}
+
+/// Licensed pieces that also have a real recording. TTS is never treated as audio.
+List<EchoKaraokePiece> playablePiecesForLanguage(String languageCode) {
+  return licensedPiecesForLanguage(languageCode)
+      .where((p) => echoKaraokeHasRealRecording(p.audioUri))
       .toList(growable: false);
 }
 
@@ -136,14 +193,17 @@ EchoKaraokePiece? _pieceFromJson(Map<String, dynamic> json) {
       ? tones.map((e) => e.toString()).toList(growable: false)
       : const <String>[];
   final lyrics = (json['lyrics'] ?? '').toString();
-  if (lyrics.isEmpty || pattern.isEmpty) return null;
+  final language = (json['language'] ?? '').toString().trim();
+  if (lyrics.isEmpty || pattern.isEmpty || language.isEmpty) return null;
+  final audioRaw = (json['audio_uri'] ?? json['audioUri'] ?? '').toString();
   return EchoKaraokePiece(
     id: (json['id'] ?? lyrics).toString(),
-    languageCode: (json['language'] ?? 'yo').toString().toLowerCase(),
+    languageCode: echoKaraokeCatalogCodeForPlayLanguage(language),
     lyrics: lyrics,
     translationEn: (json['translation_en'] ?? '').toString(),
     tonePattern: pattern,
     licence: licence,
+    audioUri: audioRaw.trim().isEmpty ? null : audioRaw.trim(),
   );
 }
 

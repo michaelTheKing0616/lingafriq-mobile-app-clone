@@ -16747,6 +16747,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Answer option: {word}'**
   String pronunciationGame074AnswerOption(String word);
+
+  /// Echo Karaoke screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Echo Karaoke'**
+  String get echoKaraoke075Title;
+
+  /// Echo Karaoke play instructions
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the pitch line and sing the phrase with the scrolling words.'**
+  String get echoKaraoke075Instructions;
+
+  /// Echo Karaoke why-wrong copy after a low verified score
+  ///
+  /// In en, this message translates to:
+  /// **'Your pitch drifted from the target contour — listen and try a smoother line.'**
+  String get echoKaraoke075WhyWrong;
+
+  /// Honest practice copy when Echo Karaoke scoring is not ranked
+  ///
+  /// In en, this message translates to:
+  /// **'Practice — ranked scores need a verified pronunciation check.'**
+  String get echoKaraoke075Practice;
+
+  /// Echo Karaoke load error
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load songs for this language yet. Check your connection and try again.'**
+  String get echoKaraoke075Error;
+
+  /// Echo Karaoke empty state when this language has no licensed pieces
+  ///
+  /// In en, this message translates to:
+  /// **'No licensed karaoke pieces are ready for this language.'**
+  String get echoKaraoke075Empty;
+
+  /// Echo Karaoke state when licensed pieces lack a real recording
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get echoKaraoke075UnderReview;
+
+  /// Echo Karaoke offline scoring copy
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation scoring is offline. Practice only — no ranked score.'**
+  String get echoKaraoke075Offline;
+
+  /// Retry Echo Karaoke load or scoring
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get echoKaraoke075Retry;
+
+  /// Retry Echo Karaoke after a load error
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get echoKaraoke075TryAgain;
+
+  /// Echo Karaoke microphone permission error
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is needed to sing along.'**
+  String get echoKaraoke075MicNeeded;
+
+  /// Start an Echo Karaoke phrase
+  ///
+  /// In en, this message translates to:
+  /// **'Start phrase'**
+  String get echoKaraoke075StartPhrase;
+
+  /// Hold the mic to sing an Echo Karaoke phrase
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to sing'**
+  String get echoKaraoke075HoldToSing;
+
+  /// Semantics label for the Echo Karaoke mic button
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to sing along'**
+  String get echoKaraoke075HoldToSingAlong;
+
+  /// Open Echo Karaoke results after why-wrong
+  ///
+  /// In en, this message translates to:
+  /// **'See results'**
+  String get echoKaraoke075SeeResults;
+
+  /// Echo Karaoke results heading
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase complete'**
+  String get echoKaraoke075PhraseComplete;
+
+  /// Leave Echo Karaoke results
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get echoKaraoke075Done;
+
+  /// Verified Echo Karaoke tone score label
+  ///
+  /// In en, this message translates to:
+  /// **'Tone'**
+  String get echoKaraoke075Tone;
+
+  /// Verified Echo Karaoke rhythm score label
+  ///
+  /// In en, this message translates to:
+  /// **'Rhythm'**
+  String get echoKaraoke075Rhythm;
+
+  /// Verified Echo Karaoke fluency score label
+  ///
+  /// In en, this message translates to:
+  /// **'Fluency'**
+  String get echoKaraoke075Fluency;
 }
 
 class _AppLocalizationsDelegate

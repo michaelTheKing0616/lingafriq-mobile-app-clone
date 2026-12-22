@@ -46,10 +46,12 @@ double pitchAlignmentScore({
 }
 
 /// Resample [learner] to [targetLength] by linear interpolation.
+///
+/// An empty learner trace stays empty. Missing points are not filled.
 List<double> resampleContour(List<double> learner, int targetLength) {
   if (targetLength <= 0) return const [];
   if (learner.isEmpty) {
-    return List<double>.filled(targetLength, 0.5, growable: false);
+    return const [];
   }
   if (learner.length == targetLength) {
     return learner.map((v) => v.clamp(0.0, 1.0)).toList(growable: false);
@@ -65,6 +67,34 @@ List<double> resampleContour(List<double> learner, int targetLength) {
     out.add(v.clamp(0.0, 1.0));
   }
   return out;
+}
+
+/// Mean learner height per syllable. Returns null when any contour is missing.
+List<double>? honestLearnerHeightsFromSyllableContours(
+  Iterable<List<double>> syllableContours,
+) {
+  final heights = <double>[];
+  for (final contour in syllableContours) {
+    if (contour.isEmpty) return null;
+    final sum = contour.fold<double>(0, (a, b) => a + b);
+    heights.add(sum / contour.length);
+  }
+  if (heights.isEmpty) return null;
+  return heights;
+}
+
+/// Numeric Tone / Rhythm / Fluency rows are shown only for a verified scorer
+/// result. Practice, unsure, and unavailable scoring stay unnumbered.
+bool echoKaraokeMayShowNumericScores({
+  required bool practiceNotScored,
+  required bool practiceOnly,
+  required bool unsure,
+  required bool verifiedScorerResult,
+}) {
+  return verifiedScorerResult &&
+      !practiceNotScored &&
+      !practiceOnly &&
+      !unsure;
 }
 
 /// Maps gateway scorer accuracy into rhythm / tone / fluency display buckets (AC3).
@@ -84,23 +114,14 @@ EchoRoundScores scoresFromScorerAccuracy({
   );
 }
 
-/// Append a live sample during capture (amplitude proxy until scorer returns F0).
+/// Live amplitude is not a pitch trace. Karaoke does not invent F0 samples.
 List<double> appendLivePitchSample({
   required List<double> samples,
   required double normalisedAmplitude,
   required List<double> targetAtPlayhead,
   int maxSamples = 120,
 }) {
-  final anchor = targetAtPlayhead.isEmpty
-      ? 0.5
-      : targetAtPlayhead[targetAtPlayhead.length ~/ 2];
-  final jitter = (normalisedAmplitude - 0.5) * 0.35;
-  final next = (anchor + jitter).clamp(0.0, 1.0);
-  final updated = [...samples, next];
-  if (updated.length > maxSamples) {
-    return updated.sublist(updated.length - maxSamples);
-  }
-  return updated;
+  return samples;
 }
 
 int playheadIndexForProgress({

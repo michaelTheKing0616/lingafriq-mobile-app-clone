@@ -9676,4 +9676,71 @@ class AppLocalizationsTw extends AppLocalizations {
   String pronunciationGame074AnswerOption(String word) {
     return 'Answer option: $word';
   }
+
+  @override
+  String get echoKaraoke075Title => 'Echo Karaoke';
+
+  @override
+  String get echoKaraoke075Instructions =>
+      'Follow the pitch line and sing the phrase with the scrolling words.';
+
+  @override
+  String get echoKaraoke075WhyWrong =>
+      'Your pitch drifted from the target contour — listen and try a smoother line.';
+
+  @override
+  String get echoKaraoke075Practice =>
+      'Practice — ranked scores need a verified pronunciation check.';
+
+  @override
+  String get echoKaraoke075Error =>
+      'We could not load songs for this language yet. Check your connection and try again.';
+
+  @override
+  String get echoKaraoke075Empty =>
+      'No licensed karaoke pieces are ready for this language.';
+
+  @override
+  String get echoKaraoke075UnderReview => 'Content under review';
+
+  @override
+  String get echoKaraoke075Offline =>
+      'Pronunciation scoring is offline. Practice only — no ranked score.';
+
+  @override
+  String get echoKaraoke075Retry => 'Retry';
+
+  @override
+  String get echoKaraoke075TryAgain => 'Try again';
+
+  @override
+  String get echoKaraoke075MicNeeded =>
+      'Microphone access is needed to sing along.';
+
+  @override
+  String get echoKaraoke075StartPhrase => 'Start phrase';
+
+  @override
+  String get echoKaraoke075HoldToSing => 'Hold to sing';
+
+  @override
+  String get echoKaraoke075HoldToSingAlong => 'Hold to sing along';
+
+  @override
+  String get echoKaraoke075SeeResults => 'See results';
+
+  @override
+  String get echoKaraoke075PhraseComplete => 'Phrase complete';
+
+  @override
+  String get echoKaraoke075Done => 'Done';
+
+  @override
+  String get echoKaraoke075Tone => 'Tone';
+
+  @override
+  String get echoKaraoke075Rhythm => 'Rhythm';
+
+  @override
+  String get echoKaraoke075Fluency => 'Fluency';
 }
