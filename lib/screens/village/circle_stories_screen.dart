@@ -284,7 +284,7 @@ class CircleStoriesScreen extends HookConsumerWidget {
         children: [
           Text(error, style: PanAfricanTypography.bodyLarge(context)),
           SizedBox(height: PanAfricanSpacing.md),
-          FilledButton(onPressed: reload, child: const Text('Try again')),
+          FilledButton(onPressed: reload, child: const Text('Retry')),
         ],
       );
     }
@@ -308,12 +308,17 @@ class CircleStoriesScreen extends HookConsumerWidget {
       separatorBuilder: (_, __) => SizedBox(height: PanAfricanSpacing.sm),
       itemBuilder: (context, index) {
         final story = items[index];
-        final tag = (story['language_tag'] as String? ?? '').toUpperCase();
-        final name = story['uploader_display'] as String? ?? 'Learner';
-        final caption = story['caption'] as String? ?? '';
+        final tag = (story['language_tag']?.toString().trim() ?? '').toUpperCase();
+        final name = story['uploader_display']?.toString().trim() ?? '';
+        final caption = story['caption']?.toString() ?? '';
+        final semanticsLabel = [
+          'Open story',
+          if (name.isNotEmpty) 'from $name',
+          if (tag.isNotEmpty) 'in $tag',
+        ].join(' ');
         return Semantics(
           button: true,
-          label: 'Open story from $name in $tag',
+          label: semanticsLabel,
           child: Material(
             color: Theme.of(context).colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
@@ -326,7 +331,7 @@ class CircleStoriesScreen extends HookConsumerWidget {
                   children: [
                     CircleAvatar(
                       radius: 28,
-                      child: Text(tag.isNotEmpty ? tag.characters.first : 'L'),
+                      child: Text(tag.isNotEmpty ? tag.characters.first : ''),
                     ),
                     SizedBox(width: PanAfricanSpacing.md),
                     Expanded(
@@ -370,7 +375,7 @@ class _StoryViewerSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final story = stories[initialIndex.clamp(0, stories.length - 1)];
-    final caption = story['caption'] as String? ?? '';
+    final caption = story['caption']?.toString() ?? '';
     return SafeArea(
       child: Container(
         height: MediaQuery.sizeOf(context).height * 0.72,
@@ -403,7 +408,7 @@ class _StoryViewerSheet extends StatelessWidget {
             Padding(
               padding: EdgeInsets.all(PanAfricanSpacing.lg),
               child: Text(
-                caption.isEmpty ? kStoriesTitle : caption,
+                caption,
                 style: PanAfricanTypography.bodyLarge(context),
               ),
             ),
