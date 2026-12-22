@@ -35,11 +35,11 @@ final profileDeleteProvider =
     );
 
 const _navy = LingAfriqTokens.navy;
-const _ink = Color(0xFF1F2340);
-const _muted = Color(0xFF5B607A);
-const _line = Color(0xFFE3E5EF);
-const _soft = Color(0xFFF4F5FA);
-const _danger = Color(0xFFB3261E);
+const _ink = LingAfriqTokens.hexFF1F2340;
+const _muted = LingAfriqTokens.hexFF5B607A;
+const _line = LingAfriqTokens.hexFFE3E5EF;
+const _soft = LingAfriqTokens.hexFFF4F5FA;
+const _danger = LingAfriqTokens.hexFFB3261E;
 
 String _iso(BuildContext c, String s) =>
     Directionality.of(c) == TextDirection.rtl ? '\u2066$s\u2069' : s;
@@ -349,7 +349,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                       l.peAvatarHint,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: Color(0xFFD9DCF2),
+                        color: LingAfriqTokens.hexFFD9DCF2,
                         fontSize: 14,
                       ),
                     ),
@@ -362,7 +362,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                   margin: const EdgeInsets.only(top: 12),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFDECEA),
+                    color: LingAfriqTokens.hexFFFDECEA,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Row(

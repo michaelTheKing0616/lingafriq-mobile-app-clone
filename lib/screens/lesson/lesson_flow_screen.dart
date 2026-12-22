@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:velocity_x/velocity_x.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/widgets/bidi_text.dart';
 import 'package:lingafriq/screens/lesson/widgets/lesson_skeleton.dart';
 import 'package:lingafriq/lessons/models/section_lesson_model.dart';
@@ -33,8 +34,8 @@ import 'package:lingafriq/screens/learning/lesson_recap_screen.dart';
 /// Lesson header gradient: deep kente red to deep ochre, so the white
 /// title, ✕ and points keep >=4.5:1 at every stop (see contrast test).
 const List<Color> kLessonHeaderGradient = [
-  Color(0xFFA3322B),
-  Color(0xFF8C5A00),
+  LingAfriqTokens.hexFFA3322B,
+  LingAfriqTokens.hexFF8C5A00,
 ];
 
 /// Connectivity for the completion screen's offline note (overridable in
