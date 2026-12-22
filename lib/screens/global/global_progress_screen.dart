@@ -44,10 +44,9 @@ class _GlobalProgressScreenState extends ConsumerState<GlobalProgressScreen> {
     final leaderboardState = ref.watch(leaderboardProvider);
     final profiles = leaderboardState.profiles.value ?? [];
     
-    // Calculate stats from actual leaderboard data
+    // Calculate stats from actual leaderboard data. Words and hours are not
+    // stored on ProfileModel, so those counts stay unlabeled.
     final totalUsers = profiles.length;
-    // ProfileModel doesn't have totalWordsLearned or totalHours, use completed_point as proxy
-    final totalPoints = profiles.fold<int>(0, (sum, p) => sum + p.completed_point);
 
     final activeLanguages = profiles
         .map((p) => (p.learningLanguage ?? '').trim().toLowerCase())
@@ -55,13 +54,8 @@ class _GlobalProgressScreenState extends ConsumerState<GlobalProgressScreen> {
         .toSet()
         .length;
 
-    // Derived metrics (never fabricate data): if no profiles, show zeros.
     final globalStats = {
       'totalUsers': totalUsers,
-      // Heuristic: "words learned" estimate derived from points (explicitly derived, not mocked).
-      'totalWordsLearned': totalPoints > 0 ? (totalPoints * 10) : 0,
-      // Heuristic: hours estimate derived from points.
-      'totalHours': totalPoints > 0 ? (totalPoints / 100.0) : 0.0,
       'activeLanguages': activeLanguages,
     };
 
@@ -224,30 +218,6 @@ class _GlobalProgressScreenState extends ConsumerState<GlobalProgressScreen> {
                 'Total Users',
                 (stats['totalUsers'] as int).toString(),
                 '👥',
-                isDark,
-              ),
-            ),
-            SizedBox(width: PanAfricanSpacing.sm),
-            Expanded(
-              child: _buildStatCard(
-                context,
-                'Words Learned',
-                '${((stats['totalWordsLearned'] as int) / 1000000).toStringAsFixed(1)}M',
-                '📚',
-                isDark,
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: PanAfricanSpacing.sm),
-        Row(
-          children: [
-            Expanded(
-              child: _buildStatCard(
-                context,
-                'Learning Hours',
-                '${((stats['totalHours'] as int) / 1000).toStringAsFixed(1)}K',
-                '⏰',
                 isDark,
               ),
             ),
