@@ -56,6 +56,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-147 Elders' Blessings | partial | No expert-reviewed blessing pack exists, so live play shows content under review with Retry. Fallback scenes, invented answers, respect points, and ranks stay out. Elder animation, reviewed audio, and learner-model writeback remain |
 | P-148 Folktale Reconstruction | partial | No expert-reviewed folktale pack exists, so live play shows content under review with Retry. Fallback cards, invented captions, and numeric scores stay out. Living Archive reorder, narration scoring, and learner-model writeback remain |
 | P-149 Clan Lineage | partial | Live play no longer opens Story Chain or the invented legacy tablet. No expert-reviewed clan pack exists, so the game shows content under review with Retry. Invented ancestors, VillageQuest scenes, and always-correct turns stay out. Family tree, audio, and learner-model writeback remain |
+| P-150 Conversation Relay | partial | No expert-reviewed relay pack exists, so live play shows content under review with Retry. Invented greeting chains, Groq partner replies, and fake partial scores stay out. A failed check says the check is unavailable. Classroom voice relay, audio playback, learner-model writeback, and under-18 gating remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -86,6 +87,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-077 Elders' Blessings: Partial (honest empty state; reviewed blessing packs, audio, and elder animation remain)
 - F-078 Folktale Reconstruction: Partial (honest empty state; reviewed folktale packs, Living Archive reorder, and narration scoring remain)
 - F-079 Clan Lineage: Partial (honest empty state; reviewed clan packs, family tree, audio, and learner-model writeback remain)
+- F-080 Conversation Relay: Partial (honest empty state; reviewed relay packs, gateway checks, audio, and under-18 gating remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
