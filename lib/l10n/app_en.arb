@@ -11376,5 +11376,76 @@
   "learnF012SpeakingDone": "I said it",
   "@learnF012SpeakingDone": {
     "description": "Placement speaking acknowledge button with no score"
+  },
+  "wordMatch057Title": "Word Match - {language}",
+  "@wordMatch057Title": {
+    "description": "Word Match app bar title",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "wordMatch057Loading": "Loading due and reviewed words.",
+  "@wordMatch057Loading": {
+    "description": "Word Match loading copy while learner words load"
+  },
+  "wordMatch057EmptyTitle": "No due or reviewed words",
+  "@wordMatch057EmptyTitle": {
+    "description": "Word Match empty title when no learner words exist"
+  },
+  "wordMatch057EmptyWhat": "Word Match has no due or reviewed words for this language.",
+  "@wordMatch057EmptyWhat": {
+    "description": "Word Match empty what-happened"
+  },
+  "wordMatch057EmptyWhy": "This game uses only words already saved for review. It does not invent a sample word list.",
+  "@wordMatch057EmptyWhy": {
+    "description": "Word Match empty why"
+  },
+  "wordMatch057EmptyNext": "Review some words, then try again.",
+  "@wordMatch057EmptyNext": {
+    "description": "Word Match empty next step"
+  },
+  "wordMatch057UnavailableWhat": "Due and reviewed words could not be loaded.",
+  "@wordMatch057UnavailableWhat": {
+    "description": "Word Match unavailable what-happened"
+  },
+  "wordMatch057UnavailableWhy": "The local vocabulary store did not open.",
+  "@wordMatch057UnavailableWhy": {
+    "description": "Word Match unavailable why"
+  },
+  "wordMatch057UnavailableNext": "Try again to reload your words.",
+  "@wordMatch057UnavailableNext": {
+    "description": "Word Match unavailable next step"
+  },
+  "wordMatch057AudioMissing": "Audio is unavailable for this word.",
+  "@wordMatch057AudioMissing": {
+    "description": "Word Match notice when a tapped word has no audio file"
+  },
+  "wordMatch057Matches": "Matches",
+  "@wordMatch057Matches": {
+    "description": "Word Match progress label for matched pairs"
+  },
+  "wordMatch057Matched": "Matched",
+  "@wordMatch057Matched": {
+    "description": "Word Match matched-card icon label"
+  },
+  "wordMatch057MatchedWord": "Matched word: {word}",
+  "@wordMatch057MatchedWord": {
+    "description": "Word Match semantics for a matched card",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "wordMatch057WordOption": "Word option: {word}",
+  "@wordMatch057WordOption": {
+    "description": "Word Match semantics for an unmatched card",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
   }
 }

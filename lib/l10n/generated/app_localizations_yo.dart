@@ -8690,4 +8690,56 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get learnF012SpeakingDone => 'I said it';
+
+  @override
+  String wordMatch057Title(String language) {
+    return 'Word Match - $language';
+  }
+
+  @override
+  String get wordMatch057Loading => 'Loading due and reviewed words.';
+
+  @override
+  String get wordMatch057EmptyTitle => 'No due or reviewed words';
+
+  @override
+  String get wordMatch057EmptyWhat =>
+      'Word Match has no due or reviewed words for this language.';
+
+  @override
+  String get wordMatch057EmptyWhy =>
+      'This game uses only words already saved for review. It does not invent a sample word list.';
+
+  @override
+  String get wordMatch057EmptyNext => 'Review some words, then try again.';
+
+  @override
+  String get wordMatch057UnavailableWhat =>
+      'Due and reviewed words could not be loaded.';
+
+  @override
+  String get wordMatch057UnavailableWhy =>
+      'The local vocabulary store did not open.';
+
+  @override
+  String get wordMatch057UnavailableNext => 'Try again to reload your words.';
+
+  @override
+  String get wordMatch057AudioMissing => 'Audio is unavailable for this word.';
+
+  @override
+  String get wordMatch057Matches => 'Matches';
+
+  @override
+  String get wordMatch057Matched => 'Matched';
+
+  @override
+  String wordMatch057MatchedWord(String word) {
+    return 'Matched word: $word';
+  }
+
+  @override
+  String wordMatch057WordOption(String word) {
+    return 'Word option: $word';
+  }
 }
