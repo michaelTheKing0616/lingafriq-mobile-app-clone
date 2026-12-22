@@ -417,7 +417,7 @@ class _TableArea extends StatelessWidget {
           children: [
             Text('Pile', style: PanAfricanTypography.labelMedium(context)),
             const SizedBox(height: 6),
-            _CardWidget(card: state.topCard, legal: false, onTap: () {}),
+            _CardWidget(card: state.topCard, legal: false),
             if (state.demandedSuit != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
@@ -473,11 +473,11 @@ class _TableArea extends StatelessWidget {
 class _CardWidget extends StatelessWidget {
   final WhotCard card;
   final bool legal;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   const _CardWidget({
     required this.card,
     required this.legal,
-    required this.onTap,
+    this.onTap,
   });
   @override
   Widget build(BuildContext context) {

@@ -17,8 +17,8 @@ Date: 22 Dec 2026 (Africa/Lagos). Branches: `grokbuild/fix-critical-games`, `gro
 ## Still open
 - The live Gemini gateway model still needs a backend check.
 - Pronunciation duel still shows no score and does not call the scorer.
-- Yoruba and other African locale ARBs still leave most UI strings in English.
-- UI_PASS FAIL screens are not yet reworked.
+- Yoruba and other African locale ARBs still leave most UI strings in English. Missing keys fall back to English.
+- Several UI_PASS FAIL screens already have later code fixes and still need a visual re-review.
 - Backend safety holes (classroom join, unknown-age DMs, reply room checks) cannot be fixed from this mobile checkout.
 
 ## Verification

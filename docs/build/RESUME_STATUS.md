@@ -1,6 +1,6 @@
 # Resume status
 
-Wave: fix-high-ai-scoring. Branch: `grokbuild/fix-high-ai-scoring-8823`. Base: `grokbuild/fix-critical-games`.
+Wave: fix-medium-games. Branch: `grokbuild/fix-medium-games-8823`. Base: `grokbuild/fix-high-ai-scoring-8823`.
 
 ## Ledger
 | task | kind | notes |

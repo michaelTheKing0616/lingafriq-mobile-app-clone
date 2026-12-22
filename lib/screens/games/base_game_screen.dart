@@ -496,10 +496,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
       transitionDuration: const Duration(milliseconds: 300),
       pageBuilder: (ctx, _, __) => Material(
         color: Colors.transparent,
-        child: GestureDetector(
-          onTap: () {},
-          behavior: HitTestBehavior.opaque,
-          child: Stack(
+        child: Stack(
             alignment: Alignment.center,
             children: [
               // Confetti-style decorative elements for perfect scores
@@ -532,7 +529,6 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
                 ),
               ),
             ],
-          ),
         ),
       ),
       transitionBuilder: (ctx, animation, secondaryAnimation, child) {

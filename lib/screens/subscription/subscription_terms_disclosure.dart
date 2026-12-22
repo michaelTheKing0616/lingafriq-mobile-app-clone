@@ -30,7 +30,7 @@ class StorePrices {
   final String family;
   final String lifetime;
 
-  /// Free-trial length on the Premium package, when the store offers one.
+  /// Free-trial length on the Plus Monthly package, when the store offers one.
   final int? trialDays;
 
   static int? _trialDays(IntroductoryPrice? intro) {
