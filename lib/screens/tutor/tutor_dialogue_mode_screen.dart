@@ -183,9 +183,16 @@ Rules:
             difficultyLevel: difficulty.value,
           );
 
+          final String reply = (result['response'] ?? '').toString().trim();
+          if (reply.isEmpty) {
+            throw Exception(
+              'No reply came back. The tutor cannot answer right now. Try again later. Polie did not speak for you.',
+            );
+          }
+
           final polieMessage = {
             'id': const Uuid().v4(),
-            'text': (result['response'] ?? '').toString(),
+            'text': reply,
             'sender': 'polie',
             'timestamp': DateTime.now(),
             'corrections': result['corrections'],
@@ -196,6 +203,14 @@ Rules:
         },
         errorContext: 'sendMessage',
         showError: true,
+        onError: (_) {
+          messageController.text = userMessage['text'].toString();
+          messages.value = messages.value
+              .where(
+                (Map<String, dynamic> turn) => turn['id'] != userMessage['id'],
+              )
+              .toList();
+        },
       );
       isLoading.value = false;
     }

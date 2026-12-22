@@ -7,6 +7,8 @@ import 'package:lingafriq/models/conversation_analytics_model.dart';
 import 'package:lingafriq/screens/ai_chat/conversation_analytics_screen.dart';
 import 'package:lingafriq/screens/learning/speak_engine_lab_screen.dart';
 import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
+import 'package:lingafriq/screens/tutor/tutor_story_mode_screen.dart';
+import 'package:lingafriq/widgets/polie/polie_components.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _host(Widget child) {
@@ -121,4 +123,41 @@ void main() {
     expect(find.text('Try again'), findsWidgets);
   });
 
+  testWidgets('a failed alternate ending shows Retry', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    tester.view.physicalSize = const Size(428, 926);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      _host(
+        TutorStoryModeScreen(
+          generateStoryOverride: () async => <String, dynamic>{
+            'title': 'Market morning',
+            'story': 'Adaeze walked to the market.',
+            'translation': 'Adaeze walked to the market.',
+            'vocabulary': <Object>[],
+            'comprehension': <Object>[],
+          },
+          alternateEndingOverride: () async => throw StateError('down'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'market');
+    await tester.ensureVisible(find.text('Generate Story'));
+    await tester.tap(find.text('Generate Story'));
+    await tester.pumpAndSettle();
+    expect(find.text('Market morning'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Alternate ending'),
+      80,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.widgetWithText(PoliePrimaryButton, 'Alternate ending'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(TutorStoryModeScreen.alternateErrorKey), findsOneWidget);
+    expect(find.byKey(TutorStoryModeScreen.alternateRetryKey), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+  });
 }
