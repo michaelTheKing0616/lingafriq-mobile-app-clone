@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import '../../models/seasonal_event_model.dart';
 import '../../widgets/animations/smooth_transitions.dart';
@@ -25,36 +26,38 @@ class SeasonalEventsScreen extends HookConsumerWidget {
     Future<void> loadEvents() async {
       isLoading.value = true;
       loadError.value = null;
+      activeEvents.value = [];
+      upcomingEvents.value = [];
       try {
-        // Try to load from backend API first
         final response = await ApiService.get(ApiContract.events.list);
-        
-        if (response.statusCode == 200 && response.data != null) {
-          final data = response.data;
-          List<dynamic> eventsList = [];
-          
-          if (data is List) {
-            eventsList = data;
-          } else if (data is Map && data['data'] != null) {
-            eventsList = data['data'] is List ? data['data'] : [];
-          }
-          
-          final loadedEvents = eventsList
-              .map((e) => SeasonalEvent.fromJson(e as Map<String, dynamic>))
-              .toList();
-          
-          activeEvents.value = loadedEvents.where((e) => e.isActive).toList();
-          upcomingEvents.value = loadedEvents.where((e) => e.isUpcoming).toList();
-        } else {
-          // Fallback to hardcoded events if API fails
-          activeEvents.value = SeasonalEventDefinitions.activeEvents;
-          upcomingEvents.value = SeasonalEventDefinitions.upcomingEvents;
+
+        if (response.statusCode != 200 || response.data == null) {
+          loadError.value = 'unavailable';
+          return;
         }
+
+        final eventsList = _eventsListFromResponse(response.data);
+        if (eventsList == null) {
+          loadError.value = 'unavailable';
+          return;
+        }
+
+        final loadedEvents = <SeasonalEvent>[];
+        for (final item in eventsList) {
+          final json = _eventJsonFromItem(item);
+          if (json == null) {
+            loadError.value = 'unavailable';
+            return;
+          }
+          loadedEvents.add(SeasonalEvent.fromJson(json));
+        }
+
+        activeEvents.value = loadedEvents.where((e) => e.isActive).toList();
+        upcomingEvents.value = loadedEvents.where((e) => e.isUpcoming).toList();
       } catch (e) {
-        // Fallback to hardcoded events on error
         loadError.value = e.toString();
-        activeEvents.value = SeasonalEventDefinitions.activeEvents;
-        upcomingEvents.value = SeasonalEventDefinitions.upcomingEvents;
+        activeEvents.value = [];
+        upcomingEvents.value = [];
       } finally {
         isLoading.value = false;
       }
@@ -64,6 +67,8 @@ class SeasonalEventsScreen extends HookConsumerWidget {
       loadEvents();
       return null;
     }, []);
+
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -88,52 +93,131 @@ class SeasonalEventsScreen extends HookConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (activeEvents.value.isNotEmpty) ...[
-              Text(
-                'Active Events',
-                style: PanAfricanTypography.titleMedium(context),
-              ),
-              SizedBox(height: PanAfricanSpacing.sm),
-              ...activeEvents.value.map((event) => _EventCard(event: event, isActive: true, isDark: isDark)),
-              SizedBox(height: PanAfricanSpacing.lg),
-            ],
-            if (upcomingEvents.value.isNotEmpty) ...[
-              Text(
-                'Upcoming Events',
-                style: PanAfricanTypography.titleMedium(context),
-              ),
-              SizedBox(height: PanAfricanSpacing.sm),
-              ...upcomingEvents.value.map((event) => _EventCard(event: event, isActive: false, isDark: isDark)),
-            ],
-            if (activeEvents.value.isEmpty && upcomingEvents.value.isEmpty)
+            if (isLoading.value)
               Center(
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.xxl),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.event_busy_rounded,
-                        size: 64.sp,
-                        color: PanAfricanColors.neutralMedium,
-                      ),
-                      SizedBox(height: PanAfricanSpacing.md),
-                      Text(
-                        'No events at the moment',
-                        style: PanAfricanTypography.bodyLarge(
-                          context,
-                          color: PanAfricanColors.neutralMedium,
-                        ),
-                      ),
-                      SizedBox(height: PanAfricanSpacing.xs),
-                      Text(
-                        'Check back soon for exciting events!',
-                        style: PanAfricanTypography.bodySmall(context),
-                      ),
-                    ],
-                  ),
+                  child: const CircularProgressIndicator(),
                 ),
+              )
+            else if (loadError.value != null)
+              _EventsStatusMessage(
+                icon: Icons.error_outline_rounded,
+                title: l10n?.seasonalEventsLoadError ??
+                    'Could not load events right now.',
+                retryLabel: l10n?.seasonalEventsRetry ?? 'Retry',
+                onRetry: loadEvents,
+              )
+            else ...[
+              if (activeEvents.value.isNotEmpty) ...[
+                Text(
+                  'Active Events',
+                  style: PanAfricanTypography.titleMedium(context),
+                ),
+                SizedBox(height: PanAfricanSpacing.sm),
+                ...activeEvents.value.map((event) => _EventCard(event: event, isActive: true, isDark: isDark)),
+                SizedBox(height: PanAfricanSpacing.lg),
+              ],
+              if (upcomingEvents.value.isNotEmpty) ...[
+                Text(
+                  'Upcoming Events',
+                  style: PanAfricanTypography.titleMedium(context),
+                ),
+                SizedBox(height: PanAfricanSpacing.sm),
+                ...upcomingEvents.value.map((event) => _EventCard(event: event, isActive: false, isDark: isDark)),
+              ],
+              if (activeEvents.value.isEmpty && upcomingEvents.value.isEmpty)
+                _EventsStatusMessage(
+                  icon: Icons.event_busy_rounded,
+                  title: l10n?.seasonalEventsEmptyTitle ??
+                      'No events right now.',
+                  subtitle: l10n?.seasonalEventsEmptyBody ??
+                      'When a live event is published, it will appear here.',
+                  retryLabel: l10n?.seasonalEventsRetry ?? 'Retry',
+                  onRetry: loadEvents,
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Returns the events array from a 200 body, or null when the body is unusable.
+List<dynamic>? _eventsListFromResponse(dynamic data) {
+  if (data is List) {
+    return data;
+  }
+  if (data is Map && data['data'] is List) {
+    return List<dynamic>.from(data['data'] as List);
+  }
+  return null;
+}
+
+Map<String, dynamic>? _eventJsonFromItem(dynamic item) {
+  if (item is Map<String, dynamic>) {
+    return item;
+  }
+  if (item is Map) {
+    return Map<String, dynamic>.from(item);
+  }
+  return null;
+}
+
+class _EventsStatusMessage extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final String retryLabel;
+  final Future<void> Function() onRetry;
+
+  const _EventsStatusMessage({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    required this.retryLabel,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.xxl),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 64.sp,
+              color: PanAfricanColors.neutralMedium,
+            ),
+            SizedBox(height: PanAfricanSpacing.md),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: PanAfricanTypography.bodyLarge(
+                context,
+                color: PanAfricanColors.neutralMedium,
               ),
+            ),
+            if (subtitle != null) ...[
+              SizedBox(height: PanAfricanSpacing.xs),
+              Text(
+                subtitle!,
+                textAlign: TextAlign.center,
+                style: PanAfricanTypography.bodySmall(context),
+              ),
+            ],
+            SizedBox(height: PanAfricanSpacing.md),
+            OutlinedButton(
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                onRetry();
+              },
+              child: Text(retryLabel),
+            ),
           ],
         ),
       ),
