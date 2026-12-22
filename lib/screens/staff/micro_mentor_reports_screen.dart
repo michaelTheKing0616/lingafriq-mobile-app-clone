@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/services/staff/micro_mentor_moderation_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
@@ -12,6 +13,11 @@ final microMentorModerationServiceProvider = Provider<MicroMentorModerationServi
 class StaffMicroMentorReportsScreen extends ConsumerStatefulWidget {
   const StaffMicroMentorReportsScreen({super.key});
 
+  static const forbiddenKey = Key('staff-reports-forbidden');
+  static const retryKey = Key('staff-reports-retry');
+  static const errorKey = Key('staff-reports-error');
+  static const queueKey = Key('staff-reports-queue');
+
   @override
   ConsumerState<StaffMicroMentorReportsScreen> createState() => _StaffMicroMentorReportsScreenState();
 }
@@ -21,7 +27,9 @@ class _StaffMicroMentorReportsScreenState extends ConsumerState<StaffMicroMentor
 
   String _statusFilter = 'open';
   bool _loading = true;
-  String? _error;
+  bool _forbidden = false;
+  bool _accessConfirmed = false;
+  bool _loadFailed = false;
   List<Map<String, dynamic>> _rows = [];
   int _total = 0;
   static const _pageSize = 40;
@@ -32,35 +40,62 @@ class _StaffMicroMentorReportsScreenState extends ConsumerState<StaffMicroMentor
     WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
   }
 
+  bool _profileAllowsStaff(dynamic profile) {
+    return profile != null && profile.isStaffOrAdmin == true;
+  }
+
+  void _denyAccess() {
+    setState(() {
+      _loading = false;
+      _forbidden = true;
+      _accessConfirmed = false;
+      _loadFailed = false;
+      _rows = [];
+      _total = 0;
+    });
+  }
+
   Future<void> _bootstrap() async {
     final profile = ref.read(userProvider);
-    if (profile == null || !profile.isStaffOrAdmin) {
-      setState(() {
-        _loading = false;
-        _error = 'Staff or admin access required.';
-      });
+    if (profile != null && !_profileAllowsStaff(profile)) {
+      if (!mounted) return;
+      _denyAccess();
       return;
     }
+
     await ref.read(userProvider.notifier).refreshUser();
     if (!mounted) return;
     final after = ref.read(userProvider);
-    if (after == null || !after.isStaffOrAdmin) {
-      setState(() {
-        _loading = false;
-        _error = 'Staff or admin access required.';
-      });
+    if (!_profileAllowsStaff(after)) {
+      _denyAccess();
       return;
     }
+    setState(() {
+      _forbidden = false;
+      _accessConfirmed = true;
+    });
     await _load(reset: true);
   }
 
-  Future<void> _load({required bool reset}) async {
-    if (reset) {
-      _rows = [];
+  Future<bool> _ensureStaffAccess() async {
+    await ref.read(userProvider.notifier).refreshUser();
+    if (!mounted) return false;
+    final after = ref.read(userProvider);
+    if (!_profileAllowsStaff(after)) {
+      _denyAccess();
+      return false;
     }
     setState(() {
+      _forbidden = false;
+      _accessConfirmed = true;
+    });
+    return true;
+  }
+
+  Future<void> _load({required bool reset}) async {
+    setState(() {
       _loading = true;
-      _error = null;
+      _loadFailed = false;
     });
     try {
       final svc = ref.read(microMentorModerationServiceProvider);
@@ -78,34 +113,60 @@ class _StaffMicroMentorReportsScreenState extends ConsumerState<StaffMicroMentor
         }
         _total = r.total;
         _loading = false;
+        _loadFailed = false;
       });
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _loadFailed = true;
         _loading = false;
       });
     }
   }
 
-  String _reportId(Map<String, dynamic> row) {
-    final id = row['_id'] ?? row['id'];
-    return id?.toString() ?? '';
+  String? _present(dynamic value) {
+    if (value == null) return null;
+    final text = value.toString().trim();
+    if (text.isEmpty) return null;
+    return text;
   }
 
-  String _statusLabel(Map<String, dynamic> row) {
-    final s = row['status']?.toString();
-    if (s == null || s.isEmpty) return 'open';
-    return s;
+  String _reportId(Map<String, dynamic> row) {
+    return _present(row['_id'] ?? row['id']) ?? '';
+  }
+
+  String? _statusOf(Map<String, dynamic> row) => _present(row['status']);
+
+  String? _sessionIdOf(Map<String, dynamic> row, Map<String, dynamic>? sessionMap) {
+    if (sessionMap != null) return _present(sessionMap['_id']);
+    if (row['sessionId'] is Map) return null;
+    return _present(row['sessionId']);
+  }
+
+  Widget? _labeledLine(String label, String? value, TextStyle style) {
+    if (value == null) return null;
+    return Text('$label: $value', style: style);
   }
 
   Future<void> _openDetail(Map<String, dynamic> row) async {
     final id = _reportId(row);
     if (id.isEmpty) return;
-    final noteCtrl = TextEditingController(text: row['reviewNote']?.toString() ?? '');
+    final noteCtrl = TextEditingController(text: _present(row['reviewNote']) ?? '');
     final session = row['sessionId'];
     Map<String, dynamic>? sessionMap;
     if (session is Map) sessionMap = Map<String, dynamic>.from(session);
+
+    final categoryLine = _labeledLine('Category', _present(row['category']), PanAfricanTypography.bodyMedium(context));
+    final statusLine = _labeledLine('Status', _statusOf(row), PanAfricanTypography.bodyMedium(context));
+    final reporterLine = _labeledLine('Reporter', _present(row['reporterUserId']), PanAfricanTypography.bodySmall(context));
+    final sessionLine = _labeledLine('Session', _sessionIdOf(row, sessionMap), PanAfricanTypography.bodySmall(context));
+    final sessionLanguageLine = sessionMap == null
+        ? null
+        : _labeledLine('Session language', _present(sessionMap['language']), PanAfricanTypography.bodySmall(context));
+    final sessionStatusLine = sessionMap == null
+        ? null
+        : _labeledLine('Session status', _present(sessionMap['status']), PanAfricanTypography.bodySmall(context));
+    final details = _present(row['details']);
 
     await showModalBottomSheet<void>(
       context: context,
@@ -126,17 +187,17 @@ class _StaffMicroMentorReportsScreenState extends ConsumerState<StaffMicroMentor
               children: [
                 Text('Report', style: PanAfricanTypography.titleLarge(context)),
                 SizedBox(height: PanAfricanSpacing.sm),
-                Text('Category: ${row['category']}', style: PanAfricanTypography.bodyMedium(context)),
-                Text('Status: ${_statusLabel(row)}', style: PanAfricanTypography.bodyMedium(context)),
-                Text('Reporter: ${row['reporterUserId']}', style: PanAfricanTypography.bodySmall(context)),
-                Text('Session: ${sessionMap?['_id'] ?? row['sessionId']}', style: PanAfricanTypography.bodySmall(context)),
-                if (sessionMap != null) ...[
-                  Text('Session language: ${sessionMap['language']}', style: PanAfricanTypography.bodySmall(context)),
-                  Text('Session status: ${sessionMap['status']}', style: PanAfricanTypography.bodySmall(context)),
+                if (categoryLine != null) categoryLine,
+                if (statusLine != null) statusLine,
+                if (reporterLine != null) reporterLine,
+                if (sessionLine != null) sessionLine,
+                if (sessionLanguageLine != null) sessionLanguageLine,
+                if (sessionStatusLine != null) sessionStatusLine,
+                if (details != null) ...[
+                  SizedBox(height: PanAfricanSpacing.sm),
+                  Text('Details', style: PanAfricanTypography.titleSmall(context)),
+                  Text(details, style: PanAfricanTypography.bodyMedium(context)),
                 ],
-                SizedBox(height: PanAfricanSpacing.sm),
-                Text('Details', style: PanAfricanTypography.titleSmall(context)),
-                Text(row['details']?.toString() ?? '—', style: PanAfricanTypography.bodyMedium(context)),
                 SizedBox(height: PanAfricanSpacing.md),
                 TextField(
                   controller: noteCtrl,
@@ -199,142 +260,179 @@ class _StaffMicroMentorReportsScreenState extends ConsumerState<StaffMicroMentor
     }
   }
 
+  Future<void> _onRefresh() async {
+    final allowed = await _ensureStaffAccess();
+    if (!allowed) return;
+    await _load(reset: true);
+  }
+
+  Widget _forbiddenBody(BuildContext context) {
+    return Center(
+      key: StaffMicroMentorReportsScreen.forbiddenKey,
+      child: Padding(
+        padding: EdgeInsets.all(PanAfricanSpacing.lg),
+        child: Text(
+          l10nOf(context).settingsMentorReportsSub,
+          textAlign: TextAlign.center,
+          style: PanAfricanTypography.bodyLarge(context),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final blocked = _error == 'Staff or admin access required.';
+    final l10n = l10nOf(context);
+    final profile = ref.watch(userProvider);
+    final learnerBlocked = profile != null && !_profileAllowsStaff(profile);
+    final blocked = _forbidden || learnerBlocked;
+    final showQueue = _accessConfirmed && !blocked && _profileAllowsStaff(profile);
 
     return Scaffold(
       backgroundColor: isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
       appBar: AppBar(
-        title: const Text('Micro-mentor reports'),
+        title: Text(l10n.settingsMentorReports),
         actions: [
-          IconButton(
-            tooltip: 'Refresh',
-            onPressed: _loading ? null : () => _load(reset: true),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
+          if (showQueue)
+            IconButton(
+              tooltip: l10n.flbHeritageRefresh,
+              onPressed: _loading ? null : _onRefresh,
+              icon: const Icon(Icons.refresh_rounded),
+            ),
         ],
       ),
       body: blocked
-          ? Center(
-              child: Padding(
-                padding: EdgeInsets.all(PanAfricanSpacing.lg),
-                child: Text(
-                  _error!,
-                  textAlign: TextAlign.center,
-                  style: PanAfricanTypography.bodyLarge(context),
-                ),
-              ),
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: PanAfricanSpacing.md, vertical: PanAfricanSpacing.sm),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final s in _statusFilters)
-                          Padding(
-                            padding: EdgeInsets.only(right: PanAfricanSpacing.xs),
-                            child: FilterChip(
-                              label: Text(s.isEmpty ? 'All' : s),
-                              selected: _statusFilter == s,
-                              onSelected: (_) {
-                                setState(() => _statusFilter = s);
-                                _load(reset: true);
-                              },
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (_error != null && !blocked)
-                  Padding(
-                    padding: EdgeInsets.all(PanAfricanSpacing.md),
-                    child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                  ),
-                Expanded(
-                  child: _loading && _rows.isEmpty
-                      ? const Center(child: CircularProgressIndicator())
-                      : RefreshIndicator(
-                          onRefresh: () => _load(reset: true),
-                          child: ListView.builder(
-                            padding: EdgeInsets.all(PanAfricanSpacing.md),
-                            itemCount: _rows.length + (_rows.length < _total ? 1 : 0),
-                            itemBuilder: (context, i) {
-                              if (i == _rows.length) {
-                                return Padding(
-                                  padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.md),
-                                  child: Center(
-                                    child: TextButton(
-                                      onPressed: _loading
-                                          ? null
-                                          : () async {
-                                              setState(() => _loading = true);
-                                              try {
-                                                final svc = ref.read(microMentorModerationServiceProvider);
-                                                final r = await svc.listReports(
-                                                  status: _statusFilter.isEmpty ? null : _statusFilter,
-                                                  limit: _pageSize,
-                                                  offset: _rows.length,
-                                                );
-                                                if (!mounted) return;
-                                                setState(() {
-                                                  _rows = [..._rows, ...r.rows];
-                                                  _total = r.total;
-                                                  _loading = false;
-                                                });
-                                              } catch (e) {
-                                                if (!mounted) return;
-                                                setState(() {
-                                                  _error = e.toString();
-                                                  _loading = false;
-                                                });
-                                              }
-                                            },
-                                      child: const Text('Load more'),
-                                    ),
-                                  ),
-                                );
-                              }
-                              final row = _rows[i];
-                              final cat = row['category']?.toString() ?? '';
-                              final st = _statusLabel(row);
-                              return Card(
-                                margin: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
-                                child: ListTile(
-                                  title: Text(cat, style: PanAfricanTypography.titleSmall(context)),
-                                  subtitle: Text(
-                                    () {
-                                      final d = row['details']?.toString() ?? '';
-                                      return d.length > 120 ? '${d.substring(0, 120)}…' : d;
-                                    }(),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  trailing: Chip(label: Text(st)),
-                                  onTap: () => _openDetail(row),
+          ? _forbiddenBody(context)
+          : !showQueue
+              ? const Center(child: CircularProgressIndicator())
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: PanAfricanSpacing.md, vertical: PanAfricanSpacing.sm),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final s in _statusFilters)
+                              Padding(
+                                padding: EdgeInsets.only(right: PanAfricanSpacing.xs),
+                                child: FilterChip(
+                                  label: Text(s.isEmpty ? 'All' : s),
+                                  selected: _statusFilter == s,
+                                  onSelected: (_) {
+                                    setState(() => _statusFilter = s);
+                                    _load(reset: true);
+                                  },
                                 ),
-                              );
-                            },
-                          ),
+                              ),
+                          ],
                         ),
-                ),
-                if (_total > 0)
-                  Padding(
-                    padding: EdgeInsets.all(PanAfricanSpacing.sm),
-                    child: Text(
-                      'Showing ${_rows.length} of $_total',
-                      textAlign: TextAlign.center,
-                      style: PanAfricanTypography.bodySmall(context),
+                      ),
                     ),
-                  ),
-              ],
-            ),
+                    if (_loadFailed)
+                      Padding(
+                        key: StaffMicroMentorReportsScreen.errorKey,
+                        padding: EdgeInsets.all(PanAfricanSpacing.md),
+                        child: Column(
+                          children: [
+                            Text(
+                              l10n.errorOccurred,
+                              style: TextStyle(color: Theme.of(context).colorScheme.error),
+                              textAlign: TextAlign.center,
+                            ),
+                            TextButton(
+                              key: StaffMicroMentorReportsScreen.retryKey,
+                              onPressed: _loading ? null : () => _load(reset: true),
+                              child: Text(l10n.lessonRetry),
+                            ),
+                          ],
+                        ),
+                      ),
+                    Expanded(
+                      child: _loading && _rows.isEmpty
+                          ? const Center(child: CircularProgressIndicator())
+                          : _loadFailed && _rows.isEmpty
+                              ? const SizedBox.shrink()
+                              : RefreshIndicator(
+                                  onRefresh: _onRefresh,
+                                  child: ListView.builder(
+                                    key: StaffMicroMentorReportsScreen.queueKey,
+                                    padding: EdgeInsets.all(PanAfricanSpacing.md),
+                                    itemCount: _rows.length + (_rows.length < _total ? 1 : 0),
+                                    itemBuilder: (context, i) {
+                                      if (i == _rows.length) {
+                                        return Padding(
+                                          padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.md),
+                                          child: Center(
+                                            child: TextButton(
+                                              onPressed: _loading
+                                                  ? null
+                                                  : () async {
+                                                      setState(() => _loading = true);
+                                                      try {
+                                                        final svc = ref.read(microMentorModerationServiceProvider);
+                                                        final r = await svc.listReports(
+                                                          status: _statusFilter.isEmpty ? null : _statusFilter,
+                                                          limit: _pageSize,
+                                                          offset: _rows.length,
+                                                        );
+                                                        if (!mounted) return;
+                                                        setState(() {
+                                                          _rows = [..._rows, ...r.rows];
+                                                          _total = r.total;
+                                                          _loading = false;
+                                                        });
+                                                      } catch (_) {
+                                                        if (!mounted) return;
+                                                        setState(() {
+                                                          _loadFailed = true;
+                                                          _loading = false;
+                                                        });
+                                                      }
+                                                    },
+                                              child: const Text('Load more'),
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                      final row = _rows[i];
+                                      final cat = _present(row['category']);
+                                      final details = _present(row['details']);
+                                      final st = _statusOf(row);
+                                      return Card(
+                                        margin: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
+                                        child: ListTile(
+                                          title: cat == null
+                                              ? const SizedBox.shrink()
+                                              : Text(cat, style: PanAfricanTypography.titleSmall(context)),
+                                          subtitle: details == null
+                                              ? null
+                                              : Text(
+                                                  details.length > 120 ? '${details.substring(0, 120)}…' : details,
+                                                  maxLines: 2,
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                          trailing: st == null ? null : Chip(label: Text(st)),
+                                          onTap: () => _openDetail(row),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                    ),
+                    if (_total > 0)
+                      Padding(
+                        padding: EdgeInsets.all(PanAfricanSpacing.sm),
+                        child: Text(
+                          'Showing ${_rows.length} of $_total',
+                          textAlign: TextAlign.center,
+                          style: PanAfricanTypography.bodySmall(context),
+                        ),
+                      ),
+                  ],
+                ),
     );
   }
 }
