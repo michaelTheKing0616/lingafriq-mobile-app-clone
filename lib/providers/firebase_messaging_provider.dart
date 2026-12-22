@@ -53,14 +53,49 @@ class FirebaseMessagingProvider {
     );
   }
 
+  /// True when the OS currently allows notifications.
+  ///
+  /// [AuthorizationStatus.authorized] and [AuthorizationStatus.provisional]
+  /// count as granted. Denied and not determined count as not granted.
+  /// This does not show a permission prompt.
+  static bool isNotificationPermissionGranted(AuthorizationStatus status) {
+    return status == AuthorizationStatus.authorized ||
+        status == AuthorizationStatus.provisional;
+  }
+
+  /// Asks the OS for notification permission.
+  ///
+  /// Call this only when the learner turns reminders on, or at another
+  /// existing reminder moment. Returns true only when the OS grants
+  /// permission. A missing Firebase app, a denied prompt, or a thrown
+  /// error returns false. This never reports a fake success.
+  Future<bool> requestNotificationPermission() async {
+    final messaging = this.messaging;
+    if (messaging == null) return false;
+    try {
+      final settings = await messaging.requestPermission();
+      log(
+        'User granted permission: ${settings.authorizationStatus}',
+        name: 'FirebaseMessagingProvider',
+      );
+      return isNotificationPermissionGranted(settings.authorizationStatus);
+    } catch (e) {
+      log(
+        'Notification permission request failed: $e',
+        name: 'FirebaseMessagingProvider',
+      );
+      return false;
+    }
+  }
+
+  /// Registers FCM listeners and reads the device token.
+  ///
+  /// Opening the main tabs may call this. It does not request notification
+  /// permission. Ask with [requestNotificationPermission] when the learner
+  /// turns reminders on.
   Future<void> initFCM() async {
     final messaging = this.messaging;
     if (messaging == null) return;
-    final settings = await messaging.requestPermission();
-    log(
-      'User granted permission: ${settings.authorizationStatus}',
-      name: 'FirebaseMessagingProvider',
-    );
 
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
       log('Notification opened app', name: 'FirebaseMessagingProvider');

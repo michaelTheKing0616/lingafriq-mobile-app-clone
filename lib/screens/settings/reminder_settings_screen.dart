@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/learning/reminders/reminder_policy.dart';
+import 'package:lingafriq/providers/firebase_messaging_provider.dart';
 import 'package:lingafriq/providers/notification_provider.dart';
 import 'package:lingafriq/screens/tabs_view/home/home_tab_material3.dart'
     show ageTierStatusProvider;
@@ -26,6 +27,13 @@ final reminderOnlineProvider = FutureProvider.autoDispose<bool>(
 /// Opens the OS settings page; swappable in tests.
 final reminderOpenSettingsProvider = Provider<Future<bool> Function()>(
   (ref) => openAppSettings,
+);
+
+/// Asks the OS for notification permission when the learner turns reminders on.
+/// Swappable in tests. Returns true only when permission is granted.
+final reminderRequestPermissionProvider = Provider<Future<bool> Function()>(
+  (ref) => () =>
+      ref.read(firebaseMessagingProvider).requestNotificationPermission(),
 );
 
 const _navy = LingAfriqTokens.navy;
@@ -70,6 +78,34 @@ class _ReminderSettingsScreenState
   bool _changed = false;
   void _touch() {
     if (!_changed) setState(() => _changed = true);
+  }
+
+  /// Turns study reminders on only after the OS grants permission.
+  ///
+  /// Turning them off does not ask. A denied or failed prompt leaves
+  /// reminders off and refreshes the blocked banner.
+  Future<void> _onMasterChanged(bool enabled) async {
+    HapticFeedback.selectionClick();
+    _touch();
+    final notifier = ref.read(notificationProvider.notifier);
+    if (!enabled) {
+      await notifier.setStudyRemindersEnabled(false);
+      return;
+    }
+
+    var granted = false;
+    try {
+      granted = await ref.read(reminderRequestPermissionProvider)();
+    } catch (_) {
+      granted = false;
+    }
+    if (!mounted) return;
+    ref.invalidate(reminderPermissionProvider);
+    if (!granted) {
+      await notifier.setStudyRemindersEnabled(false);
+      return;
+    }
+    await notifier.setStudyRemindersEnabled(true);
   }
 
   Future<void> _setTime(int h, int m) async {
@@ -161,11 +197,7 @@ class _ReminderSettingsScreenState
             style: const TextStyle(fontWeight: FontWeight.w800, color: _ink),
           ),
           subtitle: ExcludeSemantics(child: Text(l.rmMasterSub)),
-          onChanged: (v) {
-            HapticFeedback.selectionClick();
-            _touch();
-            n.setStudyRemindersEnabled(v);
-          },
+          onChanged: _onMasterChanged,
         ),
       ),
       _Section(l.rmWhen),
