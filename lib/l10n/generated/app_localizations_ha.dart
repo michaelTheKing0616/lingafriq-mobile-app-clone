@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10900,5 +10901,66 @@ class AppLocalizationsHa extends AppLocalizations {
   @override
   String rhythmTyping093Progress(int current, int total) {
     return 'Rhythm $current of $total';
+  }
+
+  @override
+  String get tongueTwister094Title => 'Tongue Twister';
+
+  @override
+  String get tongueTwister094UnderReview => 'Content under review';
+
+  @override
+  String get tongueTwister094EmptyWhat =>
+      'Tongue Twister Race has no expert-reviewed pack with a stored twister and stored pronunciation guide for this language.';
+
+  @override
+  String get tongueTwister094EmptyWhy =>
+      'This game uses only expert-reviewed Tongue Twister packs already in the repo. It does not load unreviewed bundled proverb rows, Polie-generated content, fallback twisters, fallback pronunciation guides, invented scores, or invented accuracy percents.';
+
+  @override
+  String get tongueTwister094EmptyNext =>
+      'Retry after a reviewed Tongue Twister pack is available.';
+
+  @override
+  String get tongueTwister094Retry => 'Retry';
+
+  @override
+  String get tongueTwister094UnavailableWhat =>
+      'Reviewed Tongue Twister packs could not be loaded.';
+
+  @override
+  String get tongueTwister094UnavailableWhy =>
+      'The reviewed Tongue Twister pack did not open.';
+
+  @override
+  String get tongueTwister094UnavailableNext =>
+      'Retry to reload reviewed Tongue Twister packs.';
+
+  @override
+  String get tongueTwister094TwisterLabel => 'Stored twister';
+
+  @override
+  String get tongueTwister094GuideLabel => 'Stored pronunciation guide';
+
+  @override
+  String get tongueTwister094Prompt =>
+      'Say the stored twister using the stored pronunciation guide.';
+
+  @override
+  String get tongueTwister094Complete => 'Mark complete';
+
+  @override
+  String get tongueTwister094MarkedComplete =>
+      'This stored twister is marked complete.';
+
+  @override
+  String get tongueTwister094Next => 'Next twister';
+
+  @override
+  String get tongueTwister094Finish => 'Finish';
+
+  @override
+  String tongueTwister094Progress(int current, int total) {
+    return 'Twister $current of $total';
   }
 }

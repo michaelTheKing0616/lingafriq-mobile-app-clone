@@ -14134,5 +14134,81 @@
         "type": "int"
       }
     }
+  },
+  "tongueTwister094Title": "Tongue Twister",
+  "@tongueTwister094Title": {
+    "description": "App bar title for Tongue Twister Race"
+  },
+  "tongueTwister094UnderReview": "Content under review",
+  "@tongueTwister094UnderReview": {
+    "description": "Empty-state title when Tongue Twister Race has no reviewed pack"
+  },
+  "tongueTwister094EmptyWhat": "Tongue Twister Race has no expert-reviewed pack with a stored twister and stored pronunciation guide for this language.",
+  "@tongueTwister094EmptyWhat": {
+    "description": "Empty-state what happened for Tongue Twister Race"
+  },
+  "tongueTwister094EmptyWhy": "This game uses only expert-reviewed Tongue Twister packs already in the repo. It does not load unreviewed bundled proverb rows, Polie-generated content, fallback twisters, fallback pronunciation guides, invented scores, or invented accuracy percents.",
+  "@tongueTwister094EmptyWhy": {
+    "description": "Empty-state why for Tongue Twister Race"
+  },
+  "tongueTwister094EmptyNext": "Retry after a reviewed Tongue Twister pack is available.",
+  "@tongueTwister094EmptyNext": {
+    "description": "Empty-state next step for Tongue Twister Race"
+  },
+  "tongueTwister094Retry": "Retry",
+  "@tongueTwister094Retry": {
+    "description": "Retry loading reviewed Tongue Twister packs"
+  },
+  "tongueTwister094UnavailableWhat": "Reviewed Tongue Twister packs could not be loaded.",
+  "@tongueTwister094UnavailableWhat": {
+    "description": "Unavailable-state what happened for Tongue Twister Race"
+  },
+  "tongueTwister094UnavailableWhy": "The reviewed Tongue Twister pack did not open.",
+  "@tongueTwister094UnavailableWhy": {
+    "description": "Unavailable-state why for Tongue Twister Race"
+  },
+  "tongueTwister094UnavailableNext": "Retry to reload reviewed Tongue Twister packs.",
+  "@tongueTwister094UnavailableNext": {
+    "description": "Unavailable-state next step for Tongue Twister Race"
+  },
+  "tongueTwister094TwisterLabel": "Stored twister",
+  "@tongueTwister094TwisterLabel": {
+    "description": "Label for the stored Tongue Twister text"
+  },
+  "tongueTwister094GuideLabel": "Stored pronunciation guide",
+  "@tongueTwister094GuideLabel": {
+    "description": "Label for the stored Tongue Twister pronunciation guide"
+  },
+  "tongueTwister094Prompt": "Say the stored twister using the stored pronunciation guide.",
+  "@tongueTwister094Prompt": {
+    "description": "Prompt to say the stored Tongue Twister"
+  },
+  "tongueTwister094Complete": "Mark complete",
+  "@tongueTwister094Complete": {
+    "description": "Mark the current stored Tongue Twister round complete"
+  },
+  "tongueTwister094MarkedComplete": "This stored twister is marked complete.",
+  "@tongueTwister094MarkedComplete": {
+    "description": "Feedback after marking a stored Tongue Twister complete"
+  },
+  "tongueTwister094Next": "Next twister",
+  "@tongueTwister094Next": {
+    "description": "Advance to the next reviewed Tongue Twister round"
+  },
+  "tongueTwister094Finish": "Finish",
+  "@tongueTwister094Finish": {
+    "description": "Finish a reviewed Tongue Twister round"
+  },
+  "tongueTwister094Progress": "Twister {current} of {total}",
+  "@tongueTwister094Progress": {
+    "description": "Tongue Twister round position without an accuracy percent",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }
