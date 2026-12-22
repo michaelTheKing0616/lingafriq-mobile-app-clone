@@ -32,7 +32,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Speak tutor failures no longer invent a reply. Conversation scenarios and the two speaking coaches open from Speak. Coach insights show the corrections and words already saved on the phone.
 - Speak missions and persona missions no longer invent a reply or a score. LingChat opens Polie. Voice styles hide non-commercial models.
 - Point and Say, Live Translate, and Import Media name a missing meaning, missing audio, unverified reading, or unsupported speech language instead of inventing one.
-- A word saved from chat now appears in My Words. Learn Words review opens with the stored learning language. A missing language is not treated as Yoruba. A failed language load offers Retry.
+- A word saved from chat now appears in My Words. Learn Words review and My Words open with the stored learning language. A missing language is not treated as Yoruba. A failed language load offers Retry.
 - Placement no longer invents questions or a score. Skip starts the learner at A1. A retake says Path was not updated unless the server returned a validated result. Reviewed placement items are still missing.
 - The old game catalogue routes now open the Play Arcade. A shelf game such as Flashcard Focus still opens.
 - A finished game that uses the shared game shell now opens the shared mastery results screen. If that round has no measured skill changes, the screen says the details are unavailable. It does not invent a score.
@@ -153,7 +153,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Yoruba and other African locale ARBs still leave most UI strings in English. Missing keys fall back to English.
 - Several UI_PASS FAIL screens already have later code fixes and still need a visual re-review.
 - The ten approved onboarding goldens now match the Android screens without Sign in with Apple.
-- My Words opened outside Learn still asks for Yoruba. Review Rush is not yet given the stored learning language.
+- Review Rush still does not load words from the stored learning language. Living Dictionary still asks for Yoruba when no language is stored.
 - Direct messages stay closed until the server returns a coarse age band for the other person.
 - Sign-in lockout still needs the server.
 
@@ -176,6 +176,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/services/vocabulary_store_test.dart test/services/offline_progress_service_test.dart test/integration/offline_flow_test.dart test/chaos/p12_019_resilience_test.dart` passed (35 tests) when no other test process held the Hive locks.
 - `flutter test test/screens/vocabulary/my_words_review_srs_test.dart test/services/chat/chat_room_learning_service_test.dart test/screens/learn/words_tab_test.dart` passed (15 tests). Analyze of the My Words Dart files: no issues.
 - `flutter test test/screens/learn/words_tab_test.dart test/screens/vocabulary/my_words_review_srs_test.dart test/screens/learning/learn_client_honesty_test.dart test/screens/learning/learn_words_language_test.dart` passed (23 tests). Analyze of the Learn Words Dart file: no issues. Golden PNG files were not updated.
+- `flutter test test/screens/vocabulary/my_words_review_srs_test.dart test/screens/learn/words_tab_test.dart test/screens/learning/learn_words_language_test.dart test/screens/vocabulary/my_words_language_test.dart test/screens/learning/learn_dashboards_test.dart` passed (34 tests). Analyze of the My Words language Dart files: no issues. Golden PNG files were not updated.
 - `flutter test test/screens/onboarding/placement_honesty_test.dart` passed (7 tests). Analyze of the placement Dart files: no issues.
 - `flutter test test/navigation/play_catalog_routes_test.dart test/navigation/hub_play_test.dart` passed (13 tests). Analyze of the Play catalogue Dart files: no warnings or errors.
 - `flutter test test/games/gamekit_mastery_results_test.dart test/games/tone_forge/tone_forge_revive_test.dart test/navigation/hub_play_test.dart` passed (27 tests). Analyze of the game shell Dart files: no issues.
