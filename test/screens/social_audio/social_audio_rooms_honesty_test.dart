@@ -8,6 +8,7 @@ import 'package:lingafriq/models/profile_model.dart';
 import 'package:lingafriq/models/social_audio/social_audio_room_model.dart';
 import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
+import 'package:lingafriq/screens/social_audio/create_room_screen.dart';
 import 'package:lingafriq/screens/social_audio/room_detail_screen.dart';
 import 'package:lingafriq/screens/social_audio/room_discovery_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +22,10 @@ class _RoomsAdapter implements HttpClientAdapter {
   String scheduledBody = '{"data":[]}';
   int roomDetailStatus = 200;
   String roomDetailBody = '{}';
+  int joinStatus = 500;
+  String joinBody = '{"error":"unavailable"}';
+  int createStatus = 500;
+  String createBody = '{"error":"unavailable"}';
   final List<RequestOptions> requests = <RequestOptions>[];
 
   @override
@@ -40,6 +45,9 @@ class _RoomsAdapter implements HttpClientAdapter {
     if (path.contains('/api/social-audio/rooms/user')) {
       return _json('{"data":[]}', 200);
     }
+    if (path.contains('/join')) {
+      return _json(joinBody, joinStatus);
+    }
     final Match? roomDetailMatch =
         RegExp(r'/api/social-audio/rooms/([^/?\s]+)').firstMatch(path);
     if (roomDetailMatch != null) {
@@ -47,6 +55,10 @@ class _RoomsAdapter implements HttpClientAdapter {
       if (roomId != 'scheduled' && roomId != 'user') {
         return _json(roomDetailBody, roomDetailStatus);
       }
+    }
+    if (options.method.toUpperCase() == 'POST' &&
+        path.contains('/api/social-audio/rooms')) {
+      return _json(createBody, createStatus);
     }
     if (path.contains('/api/social-audio/rooms')) {
       return _json(roomsBody, roomsStatus);
@@ -110,6 +122,27 @@ Widget _host() {
   );
 }
 
+Widget _createHost({bool signedIn = false}) {
+  return ProviderScope(
+    overrides: [
+      client.overrideWithValue(_dio),
+      if (signedIn) userProvider.overrideWith(_FakeUserProvider.new),
+    ],
+    child: MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: MediaQuery(
+        data: const MediaQueryData(size: Size(390, 844)),
+        child: ScreenUtilInit(
+          designSize: const Size(390, 844),
+          builder: (_, __) => const CreateRoomScreen(),
+        ),
+      ),
+    ),
+  );
+}
+
 Widget _detailHost(String roomId, {bool signedIn = false}) {
   return ProviderScope(
     overrides: [
@@ -164,6 +197,28 @@ bool _requestedVoiceMessages() {
 void _expectNoInventedCounts() {
   expect(find.text('0/50'), findsNothing);
   expect(find.text('0 / 50'), findsNothing);
+}
+
+void _expectRetryWithoutTryAgainCopy() {
+  expect(find.text('Retry'), findsWidgets);
+  expect(find.text('Try again'), findsNothing);
+  expect(find.textContaining('Try again'), findsNothing);
+  expect(find.textContaining('try again'), findsNothing);
+  expect(find.textContaining('Please try again'), findsNothing);
+}
+
+Future<void> _fillCreateRoomForm(WidgetTester tester) async {
+  await tester.enterText(find.byType(TextFormField).at(0), 'Evening circle');
+  await tester.enterText(find.byType(TextFormField).at(1), 'Talk through greetings');
+  await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Hausa').last);
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextFormField).at(2), 'Market greetings');
+  await tester.tap(find.byType(DropdownButtonFormField<String>).at(1));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('A1').last);
+  await tester.pumpAndSettle();
 }
 
 const String _storedLiveRoom = '''
@@ -635,6 +690,68 @@ void main() {
     await tester.pump();
 
     expect(find.text('Room is full'), findsOneWidget);
+    expect(_requestedVoiceMessages(), isFalse);
+  });
+
+  testWidgets(
+      'a failed join shows Retry and keeps stored room fields',
+      (tester) async {
+    _adapter.roomDetailBody = '''
+{
+  "id": "room-live-1",
+  "name": "Yoruba evening",
+  "description": "Talk through greetings",
+  "language": "yo",
+  "type": "discussion",
+  "status": "live",
+  "current_participants": 3,
+  "max_participants": 12,
+  "created_at": "2026-01-01T00:00:00.000Z"
+}
+''';
+    _adapter.joinStatus = 500;
+    _adapter.joinBody = '{"error":"unavailable"}';
+    await _setSurface(tester);
+    await tester.pumpWidget(_detailHost('room-live-1', signedIn: true));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Join Room'));
+
+    await tester.tap(find.text('Join Room'));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Retry'));
+
+    expect(find.text('Failed to join room.'), findsOneWidget);
+    _expectRetryWithoutTryAgainCopy();
+    expect(find.text('Yoruba evening'), findsWidgets);
+    expect(find.text('3/12'), findsOneWidget);
+    expect(find.text('yo'), findsOneWidget);
+    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('Unknown'), findsNothing);
+    expect(find.text('Room created! You can invite others to join.'), findsNothing);
+    _expectNoInventedCounts();
+    expect(_requestedVoiceMessages(), isFalse);
+  });
+
+  testWidgets(
+      'a failed create shows Retry and does not claim the room was created',
+      (tester) async {
+    _adapter.createStatus = 500;
+    _adapter.createBody = '{"error":"unavailable"}';
+    await _setSurface(tester);
+    await tester.pumpWidget(_createHost(signedIn: true));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Create Room'));
+
+    await _fillCreateRoomForm(tester);
+    await tester.ensureVisible(find.text('Create Room'));
+    await tester.tap(find.text('Create Room'));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Retry'));
+
+    expect(find.text('Couldn\'t create room.'), findsOneWidget);
+    _expectRetryWithoutTryAgainCopy();
+    expect(find.text('Room created! You can invite others to join.'), findsNothing);
+    expect(find.text('Unknown'), findsNothing);
     expect(_requestedVoiceMessages(), isFalse);
   });
 }

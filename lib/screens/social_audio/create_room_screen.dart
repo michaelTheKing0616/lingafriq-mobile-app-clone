@@ -95,11 +95,14 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
       showLingAfriqSuccess(context, 'Room created! You can invite others to join.');
       Navigator.pop(context, room);
     } else {
-      final err = ref.read(socialAudioProvider).error;
-      showLingAfriqError(
-        context,
-        err?.isNotEmpty == true ? err! : 'Couldn\'t create room. Please try again.',
-        onRetry: () => _createRoom(),
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Couldn\'t create room.'),
+          action: SnackBarAction(
+            label: 'Retry',
+            onPressed: _createRoom,
+          ),
+        ),
       );
     }
   }

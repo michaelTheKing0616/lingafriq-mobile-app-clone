@@ -150,25 +150,27 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
         );
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Failed to join room. Please try again.')),
-          );
+          _showJoinFailure();
         }
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
         Navigator.pop(context); // Close loading dialog if still open
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error joining room: ${e.toString()}'),
-            action: SnackBarAction(
-              label: 'Retry',
-              onPressed: _joinRoom,
-            ),
-          ),
-        );
+        _showJoinFailure();
       }
     }
+  }
+
+  void _showJoinFailure() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Failed to join room.'),
+        action: SnackBarAction(
+          label: 'Retry',
+          onPressed: _joinRoom,
+        ),
+      ),
+    );
   }
 
   @override
