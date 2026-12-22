@@ -89,6 +89,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-165 Village Quest | partial | No expert-reviewed Village Quest pack exists, so live play shows content under review with Retry. Bundled rows, Polie content, fallback NPC lines, fallback responses, and accuracy percents stay out. Reviewed packs, audio, and learner-model writeback remain |
 | P-177 Elder Hut | partial | No expert-reviewed Elder Hut pack exists, so the no-argument route shows content under review with Retry. Hardcoded proverbs, Elder Otieno dialogue, the 3 Elders Consulted count, and Ask / Explain / Practice stay out. Reviewed packs and micro-mentor booking remain |
 | P-175 Village Market | partial | No-argument Market stays Unavailable with Retry. Hardcoded packs, invented ratings, prices, the 1,250 balance, category counts, and the Weekend Culture Bundle stay out. Haggle drills, Magic Items, and a weekly market-day event remain |
+| P-166 Ayo | partial | No expert-reviewed Ayo pack exists, so live play shows content under review with Retry. Bundled mancala and vocabulary words, invented capture glosses, and invented distractors stay out. Reviewed packs, audio, and learner-model writeback remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -142,6 +143,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-095 Village Quest: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-107 Elder Hut: Partial (honest empty state; reviewed packs, proverb of the day, and micro-mentor booking remain)
 - F-105 Village Market: Partial (honest empty state; reviewed catalog, haggle drills, and Magic Items remain)
+- F-096 Ayo: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-118 Social Hub: Partial (social calls use ApiContract.url(); search age and privacy controls remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
