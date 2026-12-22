@@ -9993,4 +9993,59 @@ class AppLocalizationsYo extends AppLocalizations {
   String clanLineage079Progress(int current, int total) {
     return 'Item $current of $total';
   }
+
+  @override
+  String get conversationRelay080Title => 'Conversation Relay';
+
+  @override
+  String get conversationRelay080UnderReview => 'Content under review';
+
+  @override
+  String get conversationRelay080EmptyWhat =>
+      'Conversation Relay has no expert-reviewed Conversation Relay pack for this language.';
+
+  @override
+  String get conversationRelay080EmptyWhy =>
+      'This game uses only expert-reviewed Conversation Relay packs already in the repo. It does not load unreviewed bundled ConversationRelay rows, fallback cards, unreviewed available cards, invented greeting chains, invented partner replies, or TTS as a recording.';
+
+  @override
+  String get conversationRelay080EmptyNext =>
+      'Retry after a reviewed Conversation Relay pack is available.';
+
+  @override
+  String get conversationRelay080Retry => 'Retry';
+
+  @override
+  String get conversationRelay080UnavailableWhat =>
+      'Reviewed Conversation Relay content could not be loaded.';
+
+  @override
+  String get conversationRelay080UnavailableWhy =>
+      'The reviewed Conversation Relay pack did not open.';
+
+  @override
+  String get conversationRelay080UnavailableNext =>
+      'Retry to reload reviewed Conversation Relay content.';
+
+  @override
+  String get conversationRelay080AudioMissing =>
+      'Audio is missing. This build has no real recording for this Conversation Relay prompt. Synthetic voice is not used.';
+
+  @override
+  String get conversationRelay080PlayAudio => 'Play audio';
+
+  @override
+  String get conversationRelay080YourTurn => 'Your turn';
+
+  @override
+  String get conversationRelay080Send => 'Send turn';
+
+  @override
+  String get conversationRelay080CheckUnavailable =>
+      'The check is unavailable. A partner reply is not shown.';
+
+  @override
+  String conversationRelay080Progress(int current, int total) {
+    return 'Turn $current of $total';
+  }
 }
