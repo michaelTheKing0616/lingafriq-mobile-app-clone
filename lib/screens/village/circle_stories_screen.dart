@@ -16,7 +16,7 @@ const String kStoriesEmpty =
     'No stories yet. Be the first to share a language moment with your circle.';
 const String kStoriesOffline =
     'You are offline. Pull to refresh when you reconnect.';
-const String kStoriesPostFailed = 'We could not share that story. Retry.';
+const String kStoriesPostFailed = 'We could not share that story.';
 const String kStoriesMemberOnly =
     'Only members of this circle can view these stories.';
 const String kStoriesExpired = 'That story has expired.';
@@ -186,23 +186,59 @@ class CircleStoriesScreen extends HookConsumerWidget {
     Future<void> Function() reload,
     String? storedLanguage,
   ) async {
-    final posted = await showModalBottomSheet<bool>(
+    final draft = await showModalBottomSheet<_StoryDraft>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (ctx) {
-        return _StoryComposerSheet(
-          circleId: circleId,
-          storedLanguage: storedLanguage,
-          storyPoster: storyPoster,
-        );
+        return _StoryComposerSheet(storedLanguage: storedLanguage);
       },
     );
-    if (posted == true) {
+    if (draft == null || !context.mounted) return;
+    await _postStory(context, reload, draft);
+  }
+
+  Future<void> _postStory(
+    BuildContext context,
+    Future<void> Function() reload,
+    _StoryDraft draft,
+  ) async {
+    const demoBytes = [0xff, 0xd8, 0xff, 0xd9];
+    try {
+      final payload = {
+        'circleId': circleId,
+        'languageTag': draft.languageTag,
+        'caption': draft.caption,
+        'mediaKind': 'image',
+        'mediaBase64': base64Encode(demoBytes),
+      };
+      if (storyPoster != null) {
+        await storyPoster!(
+          circleId: circleId,
+          languageTag: draft.languageTag,
+          mediaKind: 'image',
+          mediaBytes: demoBytes,
+          caption: draft.caption,
+        );
+      } else {
+        await ApiService.post('/api/v2/circle-stories', data: payload);
+      }
       await reload();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Story shared with your circle.')),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text(kStoriesPostFailed),
+            action: SnackBarAction(
+              label: 'Retry',
+              onPressed: () => _postStory(context, reload, draft),
+            ),
+          ),
         );
       }
     }
@@ -309,22 +345,22 @@ class CircleStoriesScreen extends HookConsumerWidget {
   }
 }
 
-class _StoryComposerSheet extends StatefulWidget {
-  const _StoryComposerSheet({
-    required this.circleId,
-    required this.storedLanguage,
-    required this.storyPoster,
+class _StoryDraft {
+  const _StoryDraft({
+    required this.languageTag,
+    required this.caption,
   });
 
-  final String circleId;
+  final String languageTag;
+  final String caption;
+}
+
+class _StoryComposerSheet extends StatefulWidget {
+  const _StoryComposerSheet({
+    required this.storedLanguage,
+  });
+
   final String? storedLanguage;
-  final Future<Map<String, dynamic>> Function({
-    required String circleId,
-    required String languageTag,
-    required String mediaKind,
-    required List<int> mediaBytes,
-    String caption,
-  })? storyPoster;
 
   @override
   State<_StoryComposerSheet> createState() => _StoryComposerSheetState();
@@ -347,39 +383,15 @@ class _StoryComposerSheetState extends State<_StoryComposerSheet> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  void _submit() {
     final selectedLanguage = storedStoryLanguageTag(_languageTag);
     if (selectedLanguage == null) return;
-
-    const demoBytes = [0xff, 0xd8, 0xff, 0xd9];
-    final caption = _captionCtrl.text.trim();
-    try {
-      final payload = {
-        'circleId': widget.circleId,
-        'languageTag': selectedLanguage,
-        'caption': caption,
-        'mediaKind': 'image',
-        'mediaBase64': base64Encode(demoBytes),
-      };
-      if (widget.storyPoster != null) {
-        await widget.storyPoster!(
-          circleId: widget.circleId,
-          languageTag: selectedLanguage,
-          mediaKind: 'image',
-          mediaBytes: demoBytes,
-          caption: caption,
-        );
-      } else {
-        await ApiService.post('/api/v2/circle-stories', data: payload);
-      }
-      if (mounted) Navigator.of(context).pop(true);
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(kStoriesPostFailed)),
-        );
-      }
-    }
+    Navigator.of(context).pop(
+      _StoryDraft(
+        languageTag: selectedLanguage,
+        caption: _captionCtrl.text.trim(),
+      ),
+    );
   }
 
   @override

@@ -438,6 +438,7 @@ void main() {
   testWidgets('failed post shows Retry, not Try again or offline load copy', (
     tester,
   ) async {
+    var submitCount = 0;
     await _pumpStories(
       tester,
       signedIn: _learner(learningLanguage: 'ig'),
@@ -448,6 +449,7 @@ void main() {
         required mediaBytes,
         caption = '',
       }) async {
+        submitCount += 1;
         throw Exception('post failed');
       },
     );
@@ -457,10 +459,20 @@ void main() {
     await tester.tap(find.text('Post demo photo'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Retry'), findsOneWidget);
+    expect(submitCount, 1);
+    expect(find.widgetWithText(SnackBarAction, 'Retry'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
     expect(find.textContaining('Try again'), findsNothing);
     expect(find.text(kStoriesOffline), findsNothing);
     expect(find.textContaining('You are offline'), findsNothing);
+
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Retry'));
+    await tester.pumpAndSettle();
+
+    expect(submitCount, 2);
+    expect(find.widgetWithText(SnackBarAction, 'Retry'), findsOneWidget);
+    expect(find.textContaining('Try again'), findsNothing);
+    expect(find.text(kStoriesOffline), findsNothing);
 
     await _unmount(tester);
   });
