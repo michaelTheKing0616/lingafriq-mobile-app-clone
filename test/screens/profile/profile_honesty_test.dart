@@ -264,13 +264,16 @@ void main() {
       const ProfileScreenMaterial3(),
       overrides: _baseOverrides(
         user: () => _User(
-          _storedUser(username: '', firstName: 'Adaobi', globalId: null),
+          _storedUser(username: 'adaobi', firstName: 'Adaobi', globalId: null),
         ),
         gamificationPayload: const <String, dynamic>{},
       ),
     );
     expect(find.text('username'), findsNothing);
     expect(find.text('@username'), findsNothing);
+    expect(find.text('@adaobi'), findsNothing);
+    expect(find.text('adaobi'), findsNothing);
+    expect(find.text('Learner'), findsNothing);
     expect(find.text('Adaobi Okafor'), findsOneWidget);
   });
 

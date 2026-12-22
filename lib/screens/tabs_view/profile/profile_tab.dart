@@ -161,6 +161,7 @@ class _ProfileBody extends ConsumerWidget {
         ? null
         : (languageIdentity(slug).native ??
               '${slug[0].toUpperCase()}${slug.substring(1)}');
+    final handle = storedProfileHandle(user);
     final m = PanAfricanSpacing.md;
     final bigText = MediaQuery.textScalerOf(context).scale(10) > 13;
     final name = [
@@ -247,7 +248,7 @@ class _ProfileBody extends ConsumerWidget {
                   children: [
                     Text(
                       [
-                        '\u2066@${(user.global_id ?? '').trim().isNotEmpty ? user.global_id : user.username}\u2069',
+                        if (handle != null) '\u2066@$handle\u2069',
                         if (langName != null)
                           l.profLearning('\u2068$langName\u2069'),
                       ].join(' · ').toUpperCase(),
@@ -1814,12 +1815,12 @@ String? storedProfileName(ProfileModel? user) {
   return storedProfileText(user.username);
 }
 
-/// Stored handle from global_id, then username. Never a stand-in.
+/// Stored handle from global_id only. A missing handle stays unlabeled.
 String? storedProfileHandle(ProfileModel? user) {
   if (user == null) return null;
   final String? globalId = storedProfileText(user.global_id)?.replaceFirst('@', '');
   if (globalId != null && globalId.isNotEmpty) return globalId;
-  return storedProfileText(user.username);
+  return null;
 }
 
 /// Integer stored under one of [keys], including a stored 0.
