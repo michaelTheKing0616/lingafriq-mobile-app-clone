@@ -10834,4 +10834,71 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get seasonalEventsRetry => 'Retry';
+
+  @override
+  String get rhythmTyping093Title => 'Rhythm Typing';
+
+  @override
+  String get rhythmTyping093UnderReview => 'Content under review';
+
+  @override
+  String get rhythmTyping093EmptyWhat =>
+      'Rhythm Typing has no expert-reviewed pack with a stored target text and stored rhythm pattern for this language.';
+
+  @override
+  String get rhythmTyping093EmptyWhy =>
+      'This game uses only expert-reviewed Rhythm Typing packs already in the repo. It does not load unreviewed bundled SpeedRound words, Polie-generated content, fallback phrases, default rhythms, invented scores, or invented accuracy percents.';
+
+  @override
+  String get rhythmTyping093EmptyNext =>
+      'Retry after a reviewed Rhythm Typing pack is available.';
+
+  @override
+  String get rhythmTyping093Retry => 'Retry';
+
+  @override
+  String get rhythmTyping093UnavailableWhat =>
+      'Reviewed Rhythm Typing packs could not be loaded.';
+
+  @override
+  String get rhythmTyping093UnavailableWhy =>
+      'The reviewed Rhythm Typing pack did not open.';
+
+  @override
+  String get rhythmTyping093UnavailableNext =>
+      'Retry to reload reviewed Rhythm Typing packs.';
+
+  @override
+  String get rhythmTyping093RhythmLabel => 'Stored rhythm';
+
+  @override
+  String get rhythmTyping093TargetLabel => 'Stored text';
+
+  @override
+  String get rhythmTyping093Prompt => 'Type the stored text for this rhythm.';
+
+  @override
+  String get rhythmTyping093InputLabel => 'Type the stored text';
+
+  @override
+  String get rhythmTyping093Check => 'Check';
+
+  @override
+  String get rhythmTyping093MatchesStored =>
+      'That matches the stored target text.';
+
+  @override
+  String get rhythmTyping093DoesNotMatchStored =>
+      'That typing does not match the stored target text.';
+
+  @override
+  String get rhythmTyping093Next => 'Next rhythm';
+
+  @override
+  String get rhythmTyping093Finish => 'Finish';
+
+  @override
+  String rhythmTyping093Progress(int current, int total) {
+    return 'Rhythm $current of $total';
+  }
 }

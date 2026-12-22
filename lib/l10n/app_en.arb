@@ -14050,5 +14050,89 @@
   "seasonalEventsRetry": "Retry",
   "@seasonalEventsRetry": {
     "description": "Retry button on the seasonal events empty or error state"
+  },
+  "rhythmTyping093Title": "Rhythm Typing",
+  "@rhythmTyping093Title": {
+    "description": "App bar title for Rhythm Typing"
+  },
+  "rhythmTyping093UnderReview": "Content under review",
+  "@rhythmTyping093UnderReview": {
+    "description": "Empty-state title when Rhythm Typing has no reviewed pack"
+  },
+  "rhythmTyping093EmptyWhat": "Rhythm Typing has no expert-reviewed pack with a stored target text and stored rhythm pattern for this language.",
+  "@rhythmTyping093EmptyWhat": {
+    "description": "Empty-state what happened for Rhythm Typing"
+  },
+  "rhythmTyping093EmptyWhy": "This game uses only expert-reviewed Rhythm Typing packs already in the repo. It does not load unreviewed bundled SpeedRound words, Polie-generated content, fallback phrases, default rhythms, invented scores, or invented accuracy percents.",
+  "@rhythmTyping093EmptyWhy": {
+    "description": "Empty-state why for Rhythm Typing"
+  },
+  "rhythmTyping093EmptyNext": "Retry after a reviewed Rhythm Typing pack is available.",
+  "@rhythmTyping093EmptyNext": {
+    "description": "Empty-state next step for Rhythm Typing"
+  },
+  "rhythmTyping093Retry": "Retry",
+  "@rhythmTyping093Retry": {
+    "description": "Retry loading reviewed Rhythm Typing packs"
+  },
+  "rhythmTyping093UnavailableWhat": "Reviewed Rhythm Typing packs could not be loaded.",
+  "@rhythmTyping093UnavailableWhat": {
+    "description": "Unavailable-state what happened for Rhythm Typing"
+  },
+  "rhythmTyping093UnavailableWhy": "The reviewed Rhythm Typing pack did not open.",
+  "@rhythmTyping093UnavailableWhy": {
+    "description": "Unavailable-state why for Rhythm Typing"
+  },
+  "rhythmTyping093UnavailableNext": "Retry to reload reviewed Rhythm Typing packs.",
+  "@rhythmTyping093UnavailableNext": {
+    "description": "Unavailable-state next step for Rhythm Typing"
+  },
+  "rhythmTyping093RhythmLabel": "Stored rhythm",
+  "@rhythmTyping093RhythmLabel": {
+    "description": "Label for the stored Rhythm Typing rhythm pattern"
+  },
+  "rhythmTyping093TargetLabel": "Stored text",
+  "@rhythmTyping093TargetLabel": {
+    "description": "Label for the stored Rhythm Typing target text"
+  },
+  "rhythmTyping093Prompt": "Type the stored text for this rhythm.",
+  "@rhythmTyping093Prompt": {
+    "description": "Prompt to type the stored Rhythm Typing target text"
+  },
+  "rhythmTyping093InputLabel": "Type the stored text",
+  "@rhythmTyping093InputLabel": {
+    "description": "Input label for typing the stored Rhythm Typing target text"
+  },
+  "rhythmTyping093Check": "Check",
+  "@rhythmTyping093Check": {
+    "description": "Check typed input against the stored Rhythm Typing target text"
+  },
+  "rhythmTyping093MatchesStored": "That matches the stored target text.",
+  "@rhythmTyping093MatchesStored": {
+    "description": "Feedback when typed input matches the stored target text"
+  },
+  "rhythmTyping093DoesNotMatchStored": "That typing does not match the stored target text.",
+  "@rhythmTyping093DoesNotMatchStored": {
+    "description": "Feedback when typed input does not match the stored target text"
+  },
+  "rhythmTyping093Next": "Next rhythm",
+  "@rhythmTyping093Next": {
+    "description": "Advance to the next reviewed Rhythm Typing round"
+  },
+  "rhythmTyping093Finish": "Finish",
+  "@rhythmTyping093Finish": {
+    "description": "Finish a reviewed Rhythm Typing round"
+  },
+  "rhythmTyping093Progress": "Rhythm {current} of {total}",
+  "@rhythmTyping093Progress": {
+    "description": "Rhythm Typing round position without an accuracy percent",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }
