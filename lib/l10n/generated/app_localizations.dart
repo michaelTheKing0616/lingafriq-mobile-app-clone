@@ -19261,6 +19261,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rolled {roll}'**
   String snakesLadders097Rolled(int roll);
+
+  /// Title of the Language Ludo game
+  ///
+  /// In en, this message translates to:
+  /// **'Language Ludo'**
+  String get languageLudo098Title;
+
+  /// Empty-state title when no reviewed Language Ludo pack exists
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get languageLudo098UnderReview;
+
+  /// What happened when reviewed Language Ludo content is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Language Ludo has no expert-reviewed pack with stored word text and a stored gloss or translation for this language.'**
+  String get languageLudo098EmptyWhat;
+
+  /// Why Language Ludo stays empty without a reviewed pack
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed Language Ludo packs already in the repo. It does not load bundled game_content.json ludo or vocabulary words, LanguageWords, invented distractors, invented scores, or invented accuracy percents.'**
+  String get languageLudo098EmptyWhy;
+
+  /// What to do when reviewed Language Ludo content is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed Language Ludo pack is available.'**
+  String get languageLudo098EmptyNext;
+
+  /// Retry loading reviewed Language Ludo packs
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get languageLudo098Retry;
+
+  /// What happened when reviewed Language Ludo packs failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Language Ludo packs could not be loaded.'**
+  String get languageLudo098UnavailableWhat;
+
+  /// Why reviewed Language Ludo packs are unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed Language Ludo pack did not open.'**
+  String get languageLudo098UnavailableWhy;
+
+  /// What to do when reviewed Language Ludo packs fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed Language Ludo packs.'**
+  String get languageLudo098UnavailableNext;
+
+  /// Shell score showing how many player tokens have finished
+  ///
+  /// In en, this message translates to:
+  /// **'You {finished}/4'**
+  String languageLudo098Score(int finished);
+
+  /// Status after the player rolls the die
+  ///
+  /// In en, this message translates to:
+  /// **'You rolled {roll}'**
+  String languageLudo098YouRolled(int roll);
+
+  /// Status when the player roll has no legal token move
+  ///
+  /// In en, this message translates to:
+  /// **'No legal moves. Turn passes.'**
+  String get languageLudo098NoLegalMoves;
+
+  /// Message when the player taps a token that cannot move
+  ///
+  /// In en, this message translates to:
+  /// **'That token cannot move this roll.'**
+  String get languageLudo098IllegalToken;
+
+  /// Message after missing a stored Language Ludo move-gate check
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong gloss. Token does not move.'**
+  String get languageLudo098WrongGloss;
+
+  /// Message after capturing an opponent token
+  ///
+  /// In en, this message translates to:
+  /// **'Captured a {color} token.'**
+  String languageLudo098Captured(String color);
+
+  /// Status after an opponent rolls the die
+  ///
+  /// In en, this message translates to:
+  /// **'{color} rolled {roll}'**
+  String languageLudo098OpponentRolled(String color, int roll);
+
+  /// Message when an opponent captures the player token
+  ///
+  /// In en, this message translates to:
+  /// **'Your token was sent home by {color}.'**
+  String languageLudo098TokenSentHome(String color);
+
+  /// Title of the stored-option Language Ludo move check
+  ///
+  /// In en, this message translates to:
+  /// **'Move gate'**
+  String get languageLudo098MoveGate;
+
+  /// Prompt asking the player to pick the stored gloss before moving
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the stored meaning of \"{text}\" to move.'**
+  String languageLudo098MovePrompt(String text);
+
+  /// Prompt when it is the player turn
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn. Tap the die to roll.'**
+  String get languageLudo098YourTurn;
+
+  /// Prompt when it is an opponent turn
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on {color}.'**
+  String languageLudo098WaitingOn(String color);
+
+  /// Label on the die roll button
+  ///
+  /// In en, this message translates to:
+  /// **'Roll'**
+  String get languageLudo098Roll;
+
+  /// Die roll button label after a roll
+  ///
+  /// In en, this message translates to:
+  /// **'You rolled {roll}'**
+  String languageLudo098Rolled(int roll);
+
+  /// Token chip label when the token has finished
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get languageLudo098Home;
+
+  /// Token chip label when the token is still in base
+  ///
+  /// In en, this message translates to:
+  /// **'Base'**
+  String get languageLudo098Base;
+
+  /// Token chip label for a home-column step
+  ///
+  /// In en, this message translates to:
+  /// **'Col {step}'**
+  String languageLudo098HomeColumn(int step);
+
+  /// Token chip label for a shared-track square
+  ///
+  /// In en, this message translates to:
+  /// **'#{position}'**
+  String languageLudo098TrackPosition(int position);
+
+  /// Token chip identifier
+  ///
+  /// In en, this message translates to:
+  /// **'T{index}'**
+  String languageLudo098TokenLabel(int index);
+
+  /// Red Ludo color name
+  ///
+  /// In en, this message translates to:
+  /// **'red'**
+  String get languageLudo098ColorRed;
+
+  /// Green Ludo color name
+  ///
+  /// In en, this message translates to:
+  /// **'green'**
+  String get languageLudo098ColorGreen;
+
+  /// Yellow Ludo color name
+  ///
+  /// In en, this message translates to:
+  /// **'yellow'**
+  String get languageLudo098ColorYellow;
+
+  /// Blue Ludo color name
+  ///
+  /// In en, this message translates to:
+  /// **'blue'**
+  String get languageLudo098ColorBlue;
+
+  /// Notice when a reviewed Language Ludo word has no stored recording
+  ///
+  /// In en, this message translates to:
+  /// **'This word has no real recording. Synthetic voice is not used.'**
+  String get languageLudo098AudioMissing;
 }
 
 class _AppLocalizationsDelegate

@@ -14557,5 +14557,195 @@
         "type": "int"
       }
     }
+  },
+  "languageLudo098Title": "Language Ludo",
+  "@languageLudo098Title": {
+    "description": "Title of the Language Ludo game"
+  },
+  "languageLudo098UnderReview": "Content under review",
+  "@languageLudo098UnderReview": {
+    "description": "Empty-state title when no reviewed Language Ludo pack exists"
+  },
+  "languageLudo098EmptyWhat": "Language Ludo has no expert-reviewed pack with stored word text and a stored gloss or translation for this language.",
+  "@languageLudo098EmptyWhat": {
+    "description": "What happened when reviewed Language Ludo content is missing"
+  },
+  "languageLudo098EmptyWhy": "This game uses only expert-reviewed Language Ludo packs already in the repo. It does not load bundled game_content.json ludo or vocabulary words, LanguageWords, invented distractors, invented scores, or invented accuracy percents.",
+  "@languageLudo098EmptyWhy": {
+    "description": "Why Language Ludo stays empty without a reviewed pack"
+  },
+  "languageLudo098EmptyNext": "Retry after a reviewed Language Ludo pack is available.",
+  "@languageLudo098EmptyNext": {
+    "description": "What to do when reviewed Language Ludo content is missing"
+  },
+  "languageLudo098Retry": "Retry",
+  "@languageLudo098Retry": {
+    "description": "Retry loading reviewed Language Ludo packs"
+  },
+  "languageLudo098UnavailableWhat": "Reviewed Language Ludo packs could not be loaded.",
+  "@languageLudo098UnavailableWhat": {
+    "description": "What happened when reviewed Language Ludo packs failed to load"
+  },
+  "languageLudo098UnavailableWhy": "The reviewed Language Ludo pack did not open.",
+  "@languageLudo098UnavailableWhy": {
+    "description": "Why reviewed Language Ludo packs are unavailable"
+  },
+  "languageLudo098UnavailableNext": "Retry to reload reviewed Language Ludo packs.",
+  "@languageLudo098UnavailableNext": {
+    "description": "What to do when reviewed Language Ludo packs fail to load"
+  },
+  "languageLudo098Score": "You {finished}/4",
+  "@languageLudo098Score": {
+    "description": "Shell score showing how many player tokens have finished",
+    "placeholders": {
+      "finished": {
+        "type": "int"
+      }
+    }
+  },
+  "languageLudo098YouRolled": "You rolled {roll}",
+  "@languageLudo098YouRolled": {
+    "description": "Status after the player rolls the die",
+    "placeholders": {
+      "roll": {
+        "type": "int"
+      }
+    }
+  },
+  "languageLudo098NoLegalMoves": "No legal moves. Turn passes.",
+  "@languageLudo098NoLegalMoves": {
+    "description": "Status when the player roll has no legal token move"
+  },
+  "languageLudo098IllegalToken": "That token cannot move this roll.",
+  "@languageLudo098IllegalToken": {
+    "description": "Message when the player taps a token that cannot move"
+  },
+  "languageLudo098WrongGloss": "Wrong gloss. Token does not move.",
+  "@languageLudo098WrongGloss": {
+    "description": "Message after missing a stored Language Ludo move-gate check"
+  },
+  "languageLudo098Captured": "Captured a {color} token.",
+  "@languageLudo098Captured": {
+    "description": "Message after capturing an opponent token",
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "languageLudo098OpponentRolled": "{color} rolled {roll}",
+  "@languageLudo098OpponentRolled": {
+    "description": "Status after an opponent rolls the die",
+    "placeholders": {
+      "color": {
+        "type": "String"
+      },
+      "roll": {
+        "type": "int"
+      }
+    }
+  },
+  "languageLudo098TokenSentHome": "Your token was sent home by {color}.",
+  "@languageLudo098TokenSentHome": {
+    "description": "Message when an opponent captures the player token",
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "languageLudo098MoveGate": "Move gate",
+  "@languageLudo098MoveGate": {
+    "description": "Title of the stored-option Language Ludo move check"
+  },
+  "languageLudo098MovePrompt": "Pick the stored meaning of \"{text}\" to move.",
+  "@languageLudo098MovePrompt": {
+    "description": "Prompt asking the player to pick the stored gloss before moving",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "languageLudo098YourTurn": "Your turn. Tap the die to roll.",
+  "@languageLudo098YourTurn": {
+    "description": "Prompt when it is the player turn"
+  },
+  "languageLudo098WaitingOn": "Waiting on {color}.",
+  "@languageLudo098WaitingOn": {
+    "description": "Prompt when it is an opponent turn",
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "languageLudo098Roll": "Roll",
+  "@languageLudo098Roll": {
+    "description": "Label on the die roll button"
+  },
+  "languageLudo098Rolled": "You rolled {roll}",
+  "@languageLudo098Rolled": {
+    "description": "Die roll button label after a roll",
+    "placeholders": {
+      "roll": {
+        "type": "int"
+      }
+    }
+  },
+  "languageLudo098Home": "Home",
+  "@languageLudo098Home": {
+    "description": "Token chip label when the token has finished"
+  },
+  "languageLudo098Base": "Base",
+  "@languageLudo098Base": {
+    "description": "Token chip label when the token is still in base"
+  },
+  "languageLudo098HomeColumn": "Col {step}",
+  "@languageLudo098HomeColumn": {
+    "description": "Token chip label for a home-column step",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "languageLudo098TrackPosition": "#{position}",
+  "@languageLudo098TrackPosition": {
+    "description": "Token chip label for a shared-track square",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "languageLudo098TokenLabel": "T{index}",
+  "@languageLudo098TokenLabel": {
+    "description": "Token chip identifier",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "languageLudo098ColorRed": "red",
+  "@languageLudo098ColorRed": {
+    "description": "Red Ludo color name"
+  },
+  "languageLudo098ColorGreen": "green",
+  "@languageLudo098ColorGreen": {
+    "description": "Green Ludo color name"
+  },
+  "languageLudo098ColorYellow": "yellow",
+  "@languageLudo098ColorYellow": {
+    "description": "Yellow Ludo color name"
+  },
+  "languageLudo098ColorBlue": "blue",
+  "@languageLudo098ColorBlue": {
+    "description": "Blue Ludo color name"
+  },
+  "languageLudo098AudioMissing": "This word has no real recording. Synthetic voice is not used.",
+  "@languageLudo098AudioMissing": {
+    "description": "Notice when a reviewed Language Ludo word has no stored recording"
   }
 }
