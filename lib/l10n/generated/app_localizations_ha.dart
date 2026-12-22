@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9047,4 +9048,51 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get speedChallenge062Exit => 'Exit';
+
+  @override
+  String speedRound063Progress(int current, int total) {
+    return 'Speed Round ($current/$total)';
+  }
+
+  @override
+  String get speedRound063EmptyTitle => 'No reviewed words';
+
+  @override
+  String get speedRound063EmptyWhat =>
+      'Speed Round has no reviewed words, and no loaded cards, for this language.';
+
+  @override
+  String get speedRound063EmptyWhy =>
+      'This game uses only words already saved for review or cards already loaded for the session. It does not invent a sample or fallback word list.';
+
+  @override
+  String get speedRound063EmptyNext => 'Review some words, then try again.';
+
+  @override
+  String get speedRound063UnavailableWhat =>
+      'Reviewed words could not be loaded.';
+
+  @override
+  String get speedRound063UnavailableWhy =>
+      'The local vocabulary store did not open.';
+
+  @override
+  String get speedRound063UnavailableNext => 'Try again to reload your words.';
+
+  @override
+  String get speedRound063AudioMissing => 'Audio is unavailable for this word.';
+
+  @override
+  String get speedRound063Correct => 'Correct';
+
+  @override
+  String get speedRound063Incorrect => 'Incorrect';
+
+  @override
+  String get speedRound063Close => 'Close';
+
+  @override
+  String speedRound063Phonetic(String ipa) {
+    return 'Phonetic: $ipa';
+  }
 }
