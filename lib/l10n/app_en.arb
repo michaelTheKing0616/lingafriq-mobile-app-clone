@@ -13343,5 +13343,94 @@
         "type": "int"
       }
     }
+  },
+  "callResponse084Title": "Call & Response",
+  "@callResponse084Title": {
+    "description": "Call and Response game title"
+  },
+  "callResponse084UnderReview": "Content under review",
+  "@callResponse084UnderReview": {
+    "description": "Empty-state title when no expert-reviewed call-and-response pack is available"
+  },
+  "callResponse084EmptyWhat": "Call & Response has no expert-reviewed pack with a stored call, stored response options, stored correct response, and a real recording for this language.",
+  "@callResponse084EmptyWhat": {
+    "description": "Empty-state explanation of missing reviewed call-and-response content"
+  },
+  "callResponse084EmptyWhy": "This game uses only expert-reviewed call-and-response packs already in the repo. It does not load unreviewed bundled CallAndResponse rows, Polie-generated content, fallback calls, fallback responses, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.",
+  "@callResponse084EmptyWhy": {
+    "description": "Empty-state reason that unreviewed and invented call-and-response content is not used"
+  },
+  "callResponse084EmptyNext": "Retry after a reviewed call-and-response pack is available.",
+  "@callResponse084EmptyNext": {
+    "description": "Empty-state next step for Call and Response"
+  },
+  "callResponse084Retry": "Retry",
+  "@callResponse084Retry": {
+    "description": "Retry loading reviewed call-and-response content"
+  },
+  "callResponse084UnavailableWhat": "Reviewed call-and-response packs could not be loaded.",
+  "@callResponse084UnavailableWhat": {
+    "description": "Unavailable-state explanation when reviewed call-and-response packs fail to load"
+  },
+  "callResponse084UnavailableWhy": "The reviewed call-and-response pack did not open.",
+  "@callResponse084UnavailableWhy": {
+    "description": "Unavailable-state reason for Call and Response"
+  },
+  "callResponse084UnavailableNext": "Retry to reload reviewed call-and-response packs.",
+  "@callResponse084UnavailableNext": {
+    "description": "Unavailable-state next step for Call and Response"
+  },
+  "callResponse084AudioMissing": "Audio is missing. This build has no real recording for these call-and-response items. Synthetic voice is not used.",
+  "@callResponse084AudioMissing": {
+    "description": "Named missing-audio notice; TTS is not used as a recording"
+  },
+  "callResponse084PlayAudio": "Play recording",
+  "@callResponse084PlayAudio": {
+    "description": "Play the stored call recording"
+  },
+  "callResponse084ListenPrompt": "Listen to the stored recording and choose the stored response.",
+  "@callResponse084ListenPrompt": {
+    "description": "Instruction to listen to the stored call recording"
+  },
+  "callResponse084SelectResponse": "Select the stored response:",
+  "@callResponse084SelectResponse": {
+    "description": "Prompt to choose among stored response options"
+  },
+  "callResponse084MatchesStored": "That matches the stored response.",
+  "@callResponse084MatchesStored": {
+    "description": "Feedback when the selected option matches the stored correct response"
+  },
+  "callResponse084DoesNotMatchStored": "That choice does not match the stored response: {response}",
+  "@callResponse084DoesNotMatchStored": {
+    "description": "Feedback when the selected option does not match the stored correct response",
+    "placeholders": {
+      "response": {
+        "type": "String"
+      }
+    }
+  },
+  "callResponse084ScorerUnavailable": "The scorer is unavailable. No rhythm or tone score is shown.",
+  "@callResponse084ScorerUnavailable": {
+    "description": "Honest unavailable state when the speaking scorer cannot score a call-and-response round"
+  },
+  "callResponse084Next": "Next call",
+  "@callResponse084Next": {
+    "description": "Advance to the next reviewed call-and-response item"
+  },
+  "callResponse084Finish": "Finish",
+  "@callResponse084Finish": {
+    "description": "Finish a reviewed call-and-response round"
+  },
+  "callResponse084Progress": "Call {current} of {total}",
+  "@callResponse084Progress": {
+    "description": "Call and Response round position without an accuracy percent",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }
