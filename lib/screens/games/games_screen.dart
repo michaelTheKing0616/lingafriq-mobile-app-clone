@@ -360,7 +360,7 @@ class GameTypesScreen extends StatelessWidget {
             child: TextButton.icon(
               onPressed: () {
                 HapticFeedback.lightImpact();
-                Navigator.pushNamed(context, 'games_enhanced_catalog');
+                Navigator.pushNamed(context, 'games');
               },
               icon: Icon(Icons.view_carousel_rounded, size: 20.sp),
               label: const Text('Arcade'),

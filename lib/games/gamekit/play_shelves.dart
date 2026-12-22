@@ -45,18 +45,22 @@ const List<PlayShelfId> kPlayShelfOrder = <PlayShelfId>[
   PlayShelfId.multiplayer,
 ];
 
+/// Named routes that open the Play Arcade, not a shelf game.
+const Set<String> kPlayCatalogueAliasKeys = <String>{
+  'games',
+  'games_api_languages',
+  'games_enhanced_catalog',
+};
+
 /// Route-map Play features, then every built catalogue game.
 ///
-/// Drawer `Games` and route `games` open the same screen, so the route key
-/// is the one row. Flashcards and matching pairs are word practice. A
-/// challenge with a friend is multiplayer. Catalogue games use [GameType.name]
-/// as the key so Play can open [buildGameScreen].
+/// Catalogue aliases open the Play Arcade and are not shelf games. Flashcards
+/// and matching pairs are word practice. A challenge with a friend is
+/// multiplayer. Catalogue games use [GameType.name] as the key so Play can
+/// open the matching game screen.
 final List<PlayShelfGame> kPlayShelfGames = <PlayShelfGame>[
-  const PlayShelfGame(key: 'games', shelf: PlayShelfId.words),
   const PlayShelfGame(key: 'challenge-friend', shelf: PlayShelfId.multiplayer),
   const PlayShelfGame(key: 'flashcard-focus', shelf: PlayShelfId.words),
-  const PlayShelfGame(key: 'games_api_languages', shelf: PlayShelfId.words),
-  const PlayShelfGame(key: 'games_enhanced_catalog', shelf: PlayShelfId.words),
   const PlayShelfGame(key: 'matching-pairs', shelf: PlayShelfId.words),
   for (final GameCatalogEntry entry in GameCatalog.entries)
     PlayShelfGame(key: entry.type.name, shelf: shelfForCatalogEntry(entry)),
@@ -127,6 +131,7 @@ List<String> validatePlayShelfCoverage(Set<String> routeMapKeys) {
     }
   }
   for (final String key in routeMapKeys) {
+    if (kPlayCatalogueAliasKeys.contains(key)) continue;
     if (!seen.contains(key)) problems.add('missing:$key');
   }
   for (final GameCatalogEntry entry in GameCatalog.entries) {
