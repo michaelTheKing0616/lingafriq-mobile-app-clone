@@ -244,9 +244,9 @@ void main() {
       );
       expect(find.byKey(const Key('home-state-error')), findsOneWidget);
       expect(find.text("We couldn't load your languages"), findsOneWidget);
-      await tester.tap(find.text('Try Again'));
+      await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
-      expect(calls, 2, reason: 'Try Again refetches');
+      expect(calls, 2, reason: 'Retry refetches');
     });
 
     testWidgets('offline', (tester) async {

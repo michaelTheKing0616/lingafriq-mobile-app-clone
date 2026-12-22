@@ -22,7 +22,7 @@ import 'package:lingafriq/screens/tabs_view/tabs_view.dart';
 import 'package:lingafriq/screens/tabs_view/home/home_parts.dart';
 
 /// No silent auto-retry: a failed fetch shows the offline/error state at
-/// once, with a Try Again button, instead of a skeleton that never ends.
+/// once, with a Retry button, instead of a skeleton that never ends.
 final languagesProvider = FutureProvider.autoDispose(
   (ref) => ref.read(apiProvider.notifier).getLanguages(),
   retry: (_, __) => null,
@@ -94,16 +94,15 @@ WelcomeWord welcomeWordFor(DateTime now) =>
 /// Clock seam for the daily word; tests override it for stable goldens.
 final homeClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
-/// Prefers the learner's username, falls back to their full name, and
-/// finally to a friendly default so the hero card never reads "Welcome
-/// back, " with a blank name.
-String _displayName(ProfileModel? user, AppLocalizations l) {
-  if (user == null) return l.homeLearner;
+/// Stored username, then stored full name. A missing name stays unlabeled
+/// instead of inventing a default.
+String? _displayName(ProfileModel? user) {
+  if (user == null) return null;
   final username = user.username.trim();
   if (username.isNotEmpty) return username;
   final full = user.fullName.trim();
   if (full.isNotEmpty) return full;
-  return l.homeLearner;
+  return null;
 }
 
 double _languageProgress(Language language) => language.total_score > 0
@@ -155,7 +154,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
     ref.watch(dailyGoalsProvider);
     final dailyGoals = ref.read(dailyGoalsProvider.notifier).goals;
     final word = welcomeWordFor(ref.watch(homeClockProvider)());
-    final displayName = _displayName(user, l);
+    final displayName = _displayName(user);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final ageTierStatusAsync = ref.watch(ageTierStatusProvider);
     final isPendingGuardianMinor = ageTierStatusAsync.maybeWhen(
@@ -265,7 +264,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                 tint: PanAfricanColors.onTertiaryContainer,
                 title: l.homeOfflineTitle,
                 body: l.homeOfflineBody,
-                actionLabel: l.homeTryAgain,
+                actionLabel: l.shellRetry,
                 onAction: () => ref.invalidate(languagesProvider),
               ),
             ),
@@ -279,7 +278,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
               tint: PanAfricanColors.kenteRed,
               title: l.homeErrorTitle,
               body: l.homeErrorBody,
-              actionLabel: l.homeTryAgain,
+              actionLabel: l.shellRetry,
               onAction: () => ref.invalidate(languagesProvider),
             ),
           ),
@@ -379,7 +378,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                           userName: displayName,
                           dailyGoals: dailyGoals,
                           isDark: isDark,
-                          streak: user?.streak ?? 0,
+                          streak: user?.streak,
                           reduceMotion: reduceMotion,
                           word: word,
                         ),
@@ -717,10 +716,10 @@ class _NoticeBanner extends StatelessWidget {
 /// the day's welcome word with its meaning, the learner's streak, and a
 /// progress ring for today's goals that fills once on open.
 class _HeroCard extends StatelessWidget {
-  final String userName;
+  final String? userName;
   final List<DailyGoal> dailyGoals;
   final bool isDark;
-  final int streak;
+  final int? streak;
   final bool reduceMotion;
   final WelcomeWord word;
 
@@ -740,10 +739,14 @@ class _HeroCard extends StatelessWidget {
     return (total / todayGoals.length).clamp(0.0, 1.0);
   }
 
-  String _subtitleCopy(AppLocalizations l) {
-    if (streak <= 0) return l.homeStreakNone;
-    if (streak == 1) return l.homeStreakOne;
-    return l.homeStreakMany(streak);
+  /// Missing streak stays unlabeled. A stored 0 uses the stored-count
+  /// string ("0 days"), matching ProfileTab, instead of start-today copy.
+  String? _subtitleCopy(AppLocalizations l) {
+    final value = streak;
+    if (value == null) return null;
+    if (value == 0) return l.homeStreakBadge(value);
+    if (value == 1) return l.homeStreakOne;
+    return l.homeStreakMany(value);
   }
 
   @override
@@ -781,21 +784,24 @@ class _HeroCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l.homeWelcomeBack(userName),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: PanAfricanTypography.titleLarge(
-                        context,
-                      ).copyWith(color: PanAfricanColors.neutralDarkest),
-                    ),
-                    SizedBox(height: PanAfricanSpacing.xxs),
-                    Text(
-                      _subtitleCopy(l),
-                      style: PanAfricanTypography.bodyMedium(
-                        context,
-                      ).copyWith(color: PanAfricanColors.neutralDark),
-                    ),
+                    if (userName != null)
+                      Text(
+                        l.homeWelcomeBack(userName!),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: PanAfricanTypography.titleLarge(
+                          context,
+                        ).copyWith(color: PanAfricanColors.neutralDarkest),
+                      ),
+                    if (_subtitleCopy(l) case final subtitle?) ...[
+                      SizedBox(height: PanAfricanSpacing.xxs),
+                      Text(
+                        subtitle,
+                        style: PanAfricanTypography.bodyMedium(
+                          context,
+                        ).copyWith(color: PanAfricanColors.neutralDark),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -816,12 +822,12 @@ class _HeroCard extends StatelessWidget {
             children: [
               // onXContainer tokens: pre-mixed high-contrast text colours,
               // measured 8.5:1 / 6.2:1 on the badge's tinted fill.
-              if (streak > 0)
+              if (streak != null)
                 Semantics(
-                  label: l.homeStreakSemantics(streak),
+                  label: l.homeStreakSemantics(streak!),
                   excludeSemantics: true,
                   child: PanAfricanBadge(
-                    label: l.homeStreakBadge(streak),
+                    label: l.homeStreakBadge(streak!),
                     color: PanAfricanColors.onTertiaryContainer,
                     icon: Icons.local_fire_department_rounded,
                   ),
