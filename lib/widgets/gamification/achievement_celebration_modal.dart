@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import '../../utils/pan_african_design_system.dart';
 
 /// A beautiful achievement celebration modal with confetti effect
@@ -172,8 +173,8 @@ class _AchievementCelebrationModalState
                   end: Alignment.bottomRight,
                   colors: isDark
                       ? [
-                          const Color(0xFF1A2530),
-                          const Color(0xFF0D1B2A),
+                          LingAfriqTokens.hexFF1A2530,
+                          LingAfriqTokens.hexFF0D1B2A,
                         ]
                       : [
                           Theme.of(context).colorScheme.surface,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/navigation/village_navigation.dart';
 import '../../utils/modern_griot_design_system.dart';
@@ -286,9 +287,9 @@ class _SwahiliVillageMapScreenState
                 center: Alignment(0.0, -0.3),
                 radius: 1.4,
                 colors: [
-                  Color(0xFFFFF3D6),
-                  Color(0xFFFEF6E7),
-                  Color(0xFFF8F0E0),
+                  LingAfriqTokens.hexFFFFF3D6,
+                  LingAfriqTokens.surface,
+                  LingAfriqTokens.hexFFF8F0E0,
                 ],
               ),
             ),

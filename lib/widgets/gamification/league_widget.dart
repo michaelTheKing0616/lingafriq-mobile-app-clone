@@ -362,8 +362,8 @@ class _LeagueWidgetState extends ConsumerState<LeagueWidget> {
   Color _getRankColor(int rank) {
     switch (rank) {
       case 1: return LingAfriqTokens.hexFFFFD700;
-      case 2: return const Color(0xFFC0C0C0);
-      case 3: return const Color(0xFFCD7F32);
+      case 2: return LingAfriqTokens.hexFFC0C0C0;
+      case 3: return LingAfriqTokens.hexFFCD7F32;
       default: return PanAfricanColors.textSecondary;
     }
   }

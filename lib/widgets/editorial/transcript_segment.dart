@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 /// Dual-language transcript block showing source text and translation.
 ///
@@ -166,9 +167,9 @@ class TranscriptSegment extends StatelessWidget {
   Widget _buildConfidenceBar(ColorScheme colors) {
     final score = (confidence! * 100).round();
     final barColor = score >= 80
-        ? const Color(0xFF4CAF50)
+        ? LingAfriqTokens.hexFF4CAF50
         : score >= 50
-            ? const Color(0xFFFFA726)
+            ? LingAfriqTokens.hexFFFFA726
             : colors.error;
 
     return Padding(

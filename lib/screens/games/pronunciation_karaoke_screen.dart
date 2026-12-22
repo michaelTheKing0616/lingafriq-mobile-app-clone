@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import '../../models/game/phrase_card_model.dart';
 import '../../models/game/game_session_model.dart';
 import '../../providers/game_provider.dart';
@@ -351,11 +352,11 @@ class _PronunciationKaraokeGameState
                     shape: BoxShape.circle,
                     gradient: _isRecording
                         ? const LinearGradient(
-                            colors: [Color(0xFFE53935), Color(0xFFFF7043)],
+                            colors: [LingAfriqTokens.hexFFE53935, LingAfriqTokens.hexFFFF7043],
                           )
                         : ModernGriotGradients.signatureGradient,
                     boxShadow: _isRecording
-                        ? ModernGriotShadows.glow(const Color(0xFFE53935))
+                        ? ModernGriotShadows.glow(LingAfriqTokens.hexFFE53935)
                         : ModernGriotShadows.fab,
                   ),
                   child: Icon(
