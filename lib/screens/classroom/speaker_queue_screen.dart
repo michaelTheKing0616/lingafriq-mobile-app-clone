@@ -577,7 +577,7 @@ class _SpeakingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = entry['display_name']?.toString() ?? 'Learner';
+    final name = entry['display_name']?.toString().trim() ?? '';
     final subtitle = entry['subtitle']?.toString() ?? '';
     final since = entry['speaking_since'];
 
@@ -600,14 +600,15 @@ class _SpeakingCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      name,
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w700,
-                        color: ModernGriotColors.onPrimary,
+                    if (name.isNotEmpty)
+                      Text(
+                        name,
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w700,
+                          color: ModernGriotColors.onPrimary,
+                        ),
                       ),
-                    ),
                     SizedBox(height: 2.h),
                     Text(
                       subtitle,
@@ -726,7 +727,7 @@ class _WaitingTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final name = entry['display_name']?.toString() ?? 'Learner';
+    final name = entry['display_name']?.toString().trim() ?? '';
     final subtitle = entry['subtitle']?.toString() ?? '';
 
     return GriotCard(
@@ -749,7 +750,8 @@ class _WaitingTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: ModernGriotTypography.titleSmall(context: context)),
+                if (name.isNotEmpty)
+                  Text(name, style: ModernGriotTypography.titleSmall(context: context)),
                 Text(subtitle, style: ModernGriotTypography.bodySmall(context: context)),
               ],
             ),

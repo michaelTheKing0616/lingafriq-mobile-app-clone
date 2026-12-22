@@ -79,7 +79,12 @@ class _ClassroomPrivacyScreenState extends ConsumerState<ClassroomPrivacyScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Privacy: ${widget.tribeName}', style: PanAfricanTypography.titleLarge(context)),
+        title: Text(
+          widget.tribeName.trim().isEmpty
+              ? 'Privacy'
+              : 'Privacy: ${widget.tribeName.trim()}',
+          style: PanAfricanTypography.titleLarge(context),
+        ),
         actions: [
           IconButton(
             tooltip: 'Save',

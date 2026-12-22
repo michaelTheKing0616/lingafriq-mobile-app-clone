@@ -460,7 +460,7 @@ Route<dynamic>? generateAppRoute(RouteSettings settings) {
       }
       return ClassroomStudentRequestsScreen(
         tribeId: p.tribeId!,
-        tribeName: p.tribeName,
+        tribeName: p.tribeName.isEmpty ? null : p.tribeName,
       );
     },
     'classroom-notes': (_) {
