@@ -3,10 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/utils/polie_design_tokens.dart';
 import 'package:lingafriq/widgets/polie/polie_components.dart';
 import 'package:lingafriq/config/api_contract.dart';
-import 'package:lingafriq/utils/api_service.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 enum ChallengeType {
@@ -40,41 +41,50 @@ class ChallengeFriendScreen extends HookConsumerWidget {
     final searchQuery = useState('');
     final friends = useState<List<Map<String, dynamic>>>([]);
     final isLoading = useState(true);
+    final loadFailed = useState(false);
     final isSending = useState(false);
     final showSuccess = useState(false);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dio = ref.read(client);
 
-    Future<void> loadFriends() async {
-      isLoading.value = true;
-      try {
-        final response = await ApiService.get(
-          ApiContract.url('/api/social/friends'),
-        );
-
-        if (response.statusCode == 200 && response.data != null) {
-          final data = response.data;
-          if (data is Map && data['friends'] is List) {
-            friends.value = (data['friends'] as List)
-                .map((f) => f as Map<String, dynamic>)
-                .toList();
-          } else if (data is List) {
-            friends.value = data.map((f) => f as Map<String, dynamic>).toList();
-          }
+    void selectFriendById(String id, List<Map<String, dynamic>> friendsList) {
+      Map<String, dynamic>? match;
+      for (final friend in friendsList) {
+        final storedId = _storedText(friend['id'] ?? friend['_id']);
+        if (storedId == id && _storedPersonDisplay(friend) != null) {
+          match = friend;
+          break;
         }
-      } catch (e) {
-        friends.value = [];
-      } finally {
-        isLoading.value = false;
+      }
+      if (match != null) {
+        selectedFriend.value = match;
       }
     }
 
-    void selectFriendById(String id, List<Map<String, dynamic>> friendsList) {
-      final friend = friendsList.firstWhere(
-        (f) => (f['id']?.toString() ?? f['_id']?.toString()) == id,
-        orElse: () => {},
-      );
-      if (friend.isNotEmpty) {
-        selectedFriend.value = friend;
+    Future<void> loadFriends() async {
+      isLoading.value = true;
+      loadFailed.value = false;
+      try {
+        final response = await dio.get(
+          ApiContract.url('/api/social/friends'),
+        );
+
+        final parsed = _parseStoredChallengeFriends(response.statusCode, response.data);
+        if (parsed == null) {
+          friends.value = [];
+          loadFailed.value = true;
+        } else {
+          friends.value = parsed;
+          loadFailed.value = false;
+          if (friendId != null) {
+            selectFriendById(friendId!, parsed);
+          }
+        }
+      } catch (_) {
+        friends.value = [];
+        loadFailed.value = true;
+      } finally {
+        isLoading.value = false;
       }
     }
 
@@ -106,9 +116,6 @@ class ChallengeFriendScreen extends HookConsumerWidget {
 
     useEffect(() {
       loadFriends();
-      if (friendId != null) {
-        selectFriendById(friendId!, friends.value);
-      }
       return null;
     }, []);
 
@@ -134,12 +141,12 @@ class ChallengeFriendScreen extends HookConsumerWidget {
           'cowriesStake': selectedCowries.value,
         };
 
-        final response = await ApiService.post(
+        final response = await dio.post(
           ApiContract.url('/api/social/challenges/create'),
           data: challengeData,
         );
 
-        if (response.statusCode == 200 || response.statusCode == 201) {
+        if (_isStoredChallengeSendSuccess(response.statusCode, response.data)) {
           showSuccess.value = true;
           HapticFeedback.heavyImpact();
 
@@ -258,8 +265,9 @@ class ChallengeFriendScreen extends HookConsumerWidget {
     }
 
     final filteredFriends = friends.value.where((friend) {
-      final name = friend['username']?.toString().toLowerCase() ?? '';
-      return name.contains(searchQuery.value.toLowerCase());
+      final display = _storedPersonDisplay(friend);
+      if (display == null) return false;
+      return display.toLowerCase().contains(searchQuery.value.toLowerCase());
     }).toList();
 
     return Scaffold(
@@ -291,6 +299,8 @@ class ChallengeFriendScreen extends HookConsumerWidget {
                         searchQuery,
                         filteredFriends,
                         isLoading.value,
+                        loadFailed.value,
+                        loadFriends,
                         isDark,
                       ),
                       SizedBox(height: PolieSpacing.xl),
@@ -424,6 +434,8 @@ class ChallengeFriendScreen extends HookConsumerWidget {
     ValueNotifier<String> searchQuery,
     List<Map<String, dynamic>> filteredFriends,
     bool isLoading,
+    bool loadFailed,
+    VoidCallback onRetry,
     bool isDark,
   ) {
     return Column(
@@ -437,7 +449,8 @@ class ChallengeFriendScreen extends HookConsumerWidget {
           ),
         ),
         SizedBox(height: PolieSpacing.md),
-        if (selectedFriend.value != null)
+        if (selectedFriend.value != null &&
+            _storedPersonDisplay(selectedFriend.value!) != null)
           PolieGlassCard(
             padding: EdgeInsets.all(PolieSpacing.md),
             child: Row(
@@ -446,7 +459,7 @@ class ChallengeFriendScreen extends HookConsumerWidget {
                   radius: 24.r,
                   backgroundColor: PolieColors.royalAmethyst.withValues(alpha: 0.2),
                   child: Text(
-                    (selectedFriend.value!['username']?.toString() ?? 'U')[0].toUpperCase(),
+                    _storedPersonDisplay(selectedFriend.value!)![0].toUpperCase(),
                     style: PolieTypography.body(context).copyWith(
                       color: PolieColors.royalAmethyst,
                     ),
@@ -455,7 +468,7 @@ class ChallengeFriendScreen extends HookConsumerWidget {
                 SizedBox(width: PolieSpacing.md),
                 Expanded(
                   child: Text(
-                    selectedFriend.value!['username']?.toString() ?? 'Friend',
+                    _storedPersonDisplay(selectedFriend.value!)!,
                     style: PolieTypography.body(context).copyWith(
                       color: PolieColors.textPrimary,
                       fontWeight: FontWeight.bold,
@@ -492,6 +505,29 @@ class ChallengeFriendScreen extends HookConsumerWidget {
                 child: CircularProgressIndicator(color: PolieColors.goldEmber),
               ),
             )
+          else if (loadFailed)
+            Padding(
+              padding: EdgeInsets.all(PolieSpacing.lg),
+              child: Column(
+                children: [
+                  Text(
+                    l10nOf(context).errorOccurred,
+                    textAlign: TextAlign.center,
+                    style: PolieTypography.body(context).copyWith(
+                      color: PolieColors.textSecondary,
+                    ),
+                  ),
+                  SizedBox(height: PolieSpacing.md),
+                  TextButton(
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      onRetry();
+                    },
+                    child: Text(l10nOf(context).tryAgain),
+                  ),
+                ],
+              ),
+            )
           else if (filteredFriends.isEmpty)
             Padding(
               padding: EdgeInsets.all(PolieSpacing.lg),
@@ -512,18 +548,22 @@ class ChallengeFriendScreen extends HookConsumerWidget {
                 itemCount: filteredFriends.length,
                 itemBuilder: (context, index) {
                   final friend = filteredFriends[index];
+                  final display = _storedPersonDisplay(friend);
+                  if (display == null) {
+                    return const SizedBox.shrink();
+                  }
                   return ListTile(
                     leading: CircleAvatar(
                       backgroundColor: PolieColors.royalAmethyst.withValues(alpha: 0.2),
                       child: Text(
-                        (friend['username']?.toString() ?? 'U')[0].toUpperCase(),
+                        display[0].toUpperCase(),
                         style: PolieTypography.body(context).copyWith(
                           color: PolieColors.royalAmethyst,
                         ),
                       ),
                     ),
                     title: Text(
-                      friend['username']?.toString() ?? 'Friend',
+                      display,
                       style: PolieTypography.body(context).copyWith(
                         color: PolieColors.textPrimary,
                       ),
@@ -748,7 +788,11 @@ class ChallengeFriendScreen extends HookConsumerWidget {
     String Function(ChallengeDuration) durationLabelFn,
     bool isDark,
   ) {
+    final selectedDisplay = selectedFriend.value == null
+        ? null
+        : _storedPersonDisplay(selectedFriend.value!);
     if (selectedFriend.value == null ||
+        selectedDisplay == null ||
         selectedChallengeType.value == null ||
         selectedDuration.value == null) {
       return const SizedBox.shrink();
@@ -770,7 +814,7 @@ class ChallengeFriendScreen extends HookConsumerWidget {
           _buildPreviewRow(
             context,
             'Friend',
-            selectedFriend.value!['username']?.toString() ?? 'Friend',
+            selectedDisplay,
           ),
           _buildPreviewRow(
             context,
@@ -816,4 +860,74 @@ class ChallengeFriendScreen extends HookConsumerWidget {
       ),
     );
   }
+}
+
+String? _storedText(dynamic value) {
+  if (value == null) return null;
+  final text = value.toString().trim();
+  if (text.isEmpty) return null;
+  return text;
+}
+
+Map<String, dynamic>? _asStringKeyedMap(dynamic value) {
+  if (value is Map<String, dynamic>) return value;
+  if (value is Map) {
+    return value.map((key, val) => MapEntry(key.toString(), val));
+  }
+  return null;
+}
+
+String? _storedPersonDisplay(Map<dynamic, dynamic> person) {
+  final name = _storedText(person['name']);
+  if (name != null) return name;
+
+  final first = _storedText(person['first_name'] ?? person['firstName']);
+  final last = _storedText(person['last_name'] ?? person['lastName']);
+  if (first != null || last != null) {
+    return <String>[
+      if (first != null) first,
+      if (last != null) last,
+    ].join(' ');
+  }
+
+  final username = _storedText(person['username']);
+  if (username != null) return username;
+  return _storedText(person['id'] ?? person['_id']);
+}
+
+List<Map<String, dynamic>>? _parseStoredChallengeFriends(int? statusCode, dynamic data) {
+  if (statusCode != 200) return null;
+
+  List<dynamic>? raw;
+  if (data is List) {
+    raw = data;
+  } else {
+    final payload = _asStringKeyedMap(data);
+    if (payload == null) return null;
+    if (payload['success'] == false) return null;
+    if (payload['friends'] is List) {
+      raw = payload['friends'] as List<dynamic>;
+    } else {
+      return null;
+    }
+  }
+
+  final friends = <Map<String, dynamic>>[];
+  for (final item in raw) {
+    final friend = _asStringKeyedMap(item);
+    if (friend == null) continue;
+    if (_storedPersonDisplay(friend) == null) continue;
+    friends.add(friend);
+  }
+  return friends;
+}
+
+bool _isStoredChallengeSendSuccess(int? statusCode, dynamic data) {
+  if (statusCode != 200 && statusCode != 201) return false;
+  if (data == null) return true;
+  final payload = _asStringKeyedMap(data);
+  if (payload == null) return data is! List;
+  if (payload['success'] == false) return false;
+  if (payload.containsKey('success') && payload['success'] != true) return false;
+  return true;
 }
