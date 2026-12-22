@@ -94,11 +94,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Village Market no longer shows Greetings Pack, invented ratings such as 4.8, prices such as 150, a 1,250 balance, or the Weekend Culture Bundle. With no reviewed catalog, the screen says the market is unavailable and offers Retry.
 - Ayo no longer loads bundled mancala or vocabulary words, and capture checks no longer invent gloss distractors. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 - The Swahili Village Map no longer shows 245 Active or the AS, MW, and JK avatars. With no real presence data, those counts and avatars stay hidden and the buildings remain reachable. The map does not load the village feed or the village voice-message list.
+- Snakes and Ladders no longer loads bundled proverbs or word lists, and language checks no longer invent distractors or count a missing check as correct. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 
 ## Progress
-- Cards: 759 Done, 111 Partial, 173 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 111 Partial out of 151.
-- Problems: 44 Fixed, 122 Partial, 4 Blocked, 50 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 112 Partial, 172 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 112 Partial out of 151.
+- Problems: 44 Fixed, 123 Partial, 4 Blocked, 49 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -191,6 +192,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/village/village_market_honesty_test.dart` passed (5 tests). Analyze of the Village Market Dart files: no issues.
 - `flutter test test/screens/games/ayo_mancala_honesty_test.dart` passed (5 tests). Analyze of the Ayo Dart files: no issues.
 - `flutter test test/screens/village/swahili_village_map_honesty_test.dart` passed (5 tests). Analyze of the Swahili Village Map Dart files: no issues.
+- `flutter test test/screens/games/snakes_ladders_honesty_test.dart` passed (6 tests). Analyze of the Snakes and Ladders Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
