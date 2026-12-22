@@ -10105,4 +10105,112 @@ class AppLocalizationsAr extends AppLocalizations {
   String conversationRelay080Progress(int current, int total) {
     return 'Turn $current of $total';
   }
+
+  @override
+  String get boardWord081MarketTitle => 'Market Monopoly Challenge';
+
+  @override
+  String get boardWord081ScrabbleTitle => 'Scrabble Sprint Arena';
+
+  @override
+  String get boardWord081UnderReview => 'Content under review';
+
+  @override
+  String get boardWord081MarketEmptyWhat =>
+      'Market Monopoly Challenge has no expert-reviewed market pack for this language.';
+
+  @override
+  String get boardWord081MarketEmptyWhy =>
+      'This game uses only expert-reviewed market packs already in the repo. It does not invent market events, bids, cowrie banks, profit, scores, or TTS as a recording.';
+
+  @override
+  String get boardWord081ScrabbleEmptyWhat =>
+      'Scrabble Sprint Arena has no expert-reviewed board-word pack for this language.';
+
+  @override
+  String get boardWord081ScrabbleEmptyWhy =>
+      'This game uses only expert-reviewed board-word packs already in the repo. It does not load hardcoded word banks, a Swahili fallback bank, unreviewed hints, fallback cards, or TTS as a recording.';
+
+  @override
+  String get boardWord081EmptyNext =>
+      'Retry after a reviewed board-word or market pack is available.';
+
+  @override
+  String get boardWord081Retry => 'Retry';
+
+  @override
+  String get boardWord081MarketUnavailableWhat =>
+      'Reviewed Market Monopoly content could not be loaded.';
+
+  @override
+  String get boardWord081ScrabbleUnavailableWhat =>
+      'Reviewed Scrabble Sprint content could not be loaded.';
+
+  @override
+  String get boardWord081UnavailableWhy =>
+      'The reviewed board-word or market pack did not open.';
+
+  @override
+  String get boardWord081UnavailableNext =>
+      'Retry to reload reviewed board-word or market content.';
+
+  @override
+  String get boardWord081AudioMissing =>
+      'Audio is missing. This build has no real recording for this board-word or market item. Synthetic voice is not used.';
+
+  @override
+  String get boardWord081PlayAudio => 'Play audio';
+
+  @override
+  String boardWord081Progress(int current, int total) {
+    return 'Round $current of $total';
+  }
+
+  @override
+  String get boardWord081MarketEventLabel => 'Market event';
+
+  @override
+  String boardWord081MarketBank(int bank) {
+    return 'Market bank: $bank';
+  }
+
+  @override
+  String get boardWord081MarketBidLabel => 'Your bid';
+
+  @override
+  String get boardWord081MarketPlaceBid => 'Place bid';
+
+  @override
+  String get boardWord081MarketMatch =>
+      'Your bid matches the stored reviewed target.';
+
+  @override
+  String get boardWord081MarketMiss =>
+      'Your bid does not match the stored reviewed target.';
+
+  @override
+  String get boardWord081ScrabbleLettersLabel => 'Board letters';
+
+  @override
+  String get boardWord081ScrabbleInputLabel => 'Build the stored word';
+
+  @override
+  String get boardWord081ScrabbleCheck => 'Check word';
+
+  @override
+  String get boardWord081ScrabbleMatch =>
+      'That matches the stored reviewed word.';
+
+  @override
+  String get boardWord081ScrabbleMiss =>
+      'That does not match the stored reviewed word.';
+
+  @override
+  String get boardWord081NextRound => 'Next round';
+
+  @override
+  String get boardWord081NextBoard => 'Next board';
+
+  @override
+  String get boardWord081Finish => 'Finish game';
 }
