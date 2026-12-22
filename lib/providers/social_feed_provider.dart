@@ -8,11 +8,21 @@ import 'package:lingafriq/utils/structured_logger.dart';
 @visibleForTesting
 bool kSocialFeedSkipApi = false;
 
-class SocialFeedNotifier extends Notifier<List<SocialFeedItem>> {
+class SocialFeedState {
+  final List<SocialFeedItem> items;
+  final bool hasLoadFailed;
+
+  const SocialFeedState({
+    this.items = const <SocialFeedItem>[],
+    this.hasLoadFailed = false,
+  });
+}
+
+class SocialFeedNotifier extends Notifier<SocialFeedState> {
   @override
-  List<SocialFeedItem> build() {
+  SocialFeedState build() {
     _setupSocketListeners();
-    return [];
+    return const SocialFeedState();
   }
 
   void _setupSocketListeners() {
@@ -31,60 +41,90 @@ class SocialFeedNotifier extends Notifier<List<SocialFeedItem>> {
       if (response.statusCode == 200 && response.data != null) {
         final data = response.data;
         if (data is Map && data['feed'] is List) {
-          state = (data['feed'] as List)
-              .map((item) => SocialFeedItem.fromJson(item as Map<String, dynamic>))
-              .toList();
-        } else if (data is List) {
-          state = data
-              .map((item) => SocialFeedItem.fromJson(item as Map<String, dynamic>))
-              .toList();
+          state = SocialFeedState(
+            items: (data['feed'] as List)
+                .map((item) => SocialFeedItem.fromJson(_asStringKeyedMap(item)))
+                .toList(),
+          );
+          return;
+        }
+        if (data is List) {
+          state = SocialFeedState(
+            items: data
+                .map((item) => SocialFeedItem.fromJson(_asStringKeyedMap(item)))
+                .toList(),
+          );
+          return;
         }
       }
+      state = const SocialFeedState(hasLoadFailed: true);
     } catch (e) {
       logger.error('Error loading social feed', tag: 'social_feed', error: e);
-      state = [];
+      state = const SocialFeedState(hasLoadFailed: true);
     }
   }
 
   void addFeedItem(SocialFeedItem item) {
-    state = [item, ...state];
+    state = SocialFeedState(
+      items: [item, ...state.items],
+      hasLoadFailed: state.hasLoadFailed,
+    );
   }
 }
 
-final socialFeedProvider = NotifierProvider<SocialFeedNotifier, List<SocialFeedItem>>(
+final socialFeedProvider =
+    NotifierProvider<SocialFeedNotifier, SocialFeedState>(
   () => SocialFeedNotifier(),
 );
 
 class SocialFeedItem {
   final String id;
-  final String type;
+  final String? type;
   final String userId;
-  final String userName;
+  final String? userName;
   final String? details;
-  final DateTime timestamp;
+  final DateTime? timestamp;
   final Map<String, dynamic>? metadata;
 
   SocialFeedItem({
     required this.id,
-    required this.type,
+    this.type,
     required this.userId,
-    required this.userName,
+    this.userName,
     this.details,
-    required this.timestamp,
+    this.timestamp,
     this.metadata,
   });
 
   factory SocialFeedItem.fromJson(Map<String, dynamic> json) {
     return SocialFeedItem(
       id: json['id']?.toString() ?? json['_id']?.toString() ?? '',
-      type: json['type']?.toString() ?? 'lesson_complete',
+      type: _storedPresent(json, const ['type']),
       userId: json['userId']?.toString() ?? json['user_id']?.toString() ?? '',
-      userName: json['userName']?.toString() ?? json['username']?.toString() ?? 'User',
-      details: json['details']?.toString(),
-      timestamp: json['timestamp'] != null
-          ? DateTime.parse(json['timestamp'].toString())
-          : DateTime.now(),
+      userName: _storedPresent(json, const ['userName', 'username']),
+      details: _storedPresent(json, const ['details']),
+      timestamp: _storedTimestamp(json['timestamp']),
       metadata: json['metadata'] as Map<String, dynamic>?,
     );
   }
+}
+
+Map<String, dynamic> _asStringKeyedMap(Object? item) {
+  if (item is Map<String, dynamic>) return item;
+  if (item is Map) return Map<String, dynamic>.from(item);
+  throw const FormatException('Social feed row is not a map');
+}
+
+/// Returns a stored field when the key is present, including empty-looking values.
+String? _storedPresent(Map<String, dynamic> json, List<String> keys) {
+  for (final key in keys) {
+    if (!json.containsKey(key) || json[key] == null) continue;
+    return json[key].toString();
+  }
+  return null;
+}
+
+DateTime? _storedTimestamp(Object? raw) {
+  if (raw == null) return null;
+  return DateTime.tryParse(raw.toString());
 }

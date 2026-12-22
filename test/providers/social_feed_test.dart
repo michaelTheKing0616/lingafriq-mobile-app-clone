@@ -18,7 +18,8 @@ void main() {
       addTearDown(container.dispose);
 
       final state = container.read(socialFeedProvider);
-      expect(state, isEmpty);
+      expect(state.items, isEmpty);
+      expect(state.hasLoadFailed, isFalse);
     });
 
     test('loadFeed updates state when API returns feed array', () async {
@@ -30,7 +31,7 @@ void main() {
       await notifier.loadFeed();
 
       final state = container.read(socialFeedProvider);
-      expect(state, isA<List<SocialFeedItem>>());
+      expect(state.items, isA<List<SocialFeedItem>>());
     });
 
     test('addFeedItem prepends item to state', () {
@@ -38,7 +39,7 @@ void main() {
       addTearDown(container.dispose);
 
       final notifier = container.read(socialFeedProvider.notifier);
-      final before = container.read(socialFeedProvider).length;
+      final before = container.read(socialFeedProvider).items.length;
 
       notifier.addFeedItem(SocialFeedItem(
         id: 'new-1',
@@ -49,9 +50,9 @@ void main() {
       ));
 
       final after = container.read(socialFeedProvider);
-      expect(after.length, before + 1);
-      expect(after.first.id, 'new-1');
-      expect(after.first.userName, 'Test User');
+      expect(after.items.length, before + 1);
+      expect(after.items.first.id, 'new-1');
+      expect(after.items.first.userName, 'Test User');
     });
   });
 
@@ -89,6 +90,79 @@ void main() {
       expect(item.userName, 'Bob');
       expect(item.details, 'Completed Greetings');
       expect(item.metadata, {'xp': 50});
+    });
+
+    test('missing userName and username stay unlabeled', () {
+      final item = SocialFeedItem.fromJson({
+        'id': 'feed-nameless',
+        'type': 'badge_earned',
+        'userId': 'u-missing',
+        'timestamp': '2025-01-15T12:00:00.000Z',
+      });
+      expect(item.userName, isNull);
+      expect(item.userName, isNot('User'));
+    });
+
+    test('stored empty-looking userName is kept', () {
+      final item = SocialFeedItem.fromJson({
+        'id': 'feed-zero-name',
+        'type': 'quest_progress',
+        'userId': 'u0',
+        'userName': '0',
+        'timestamp': '2025-01-15T12:00:00.000Z',
+      });
+      expect(item.userName, '0');
+    });
+
+    test('stored userName User is kept', () {
+      final item = SocialFeedItem.fromJson({
+        'id': 'feed-stored-user',
+        'type': 'badge_earned',
+        'userId': 'u-user',
+        'userName': 'User',
+      });
+      expect(item.userName, 'User');
+    });
+
+    test('missing type is not treated as lesson_complete', () {
+      final item = SocialFeedItem.fromJson({
+        'id': 'feed-no-type',
+        'userId': 'u4',
+        'userName': 'Amina',
+        'timestamp': '2025-01-15T12:00:00.000Z',
+      });
+      expect(item.type, isNull);
+      expect(item.type, isNot('lesson_complete'));
+    });
+
+    test('missing timestamp is not painted as now', () {
+      final before = DateTime.now();
+      final item = SocialFeedItem.fromJson({
+        'id': 'feed-no-time',
+        'type': 'streak_milestone',
+        'userId': 'u5',
+        'userName': 'Kojo',
+      });
+      final after = DateTime.now();
+      expect(item.timestamp, isNull);
+      expect(
+        item.timestamp != null &&
+            !item.timestamp!.isBefore(before) &&
+            !item.timestamp!.isAfter(after),
+        isFalse,
+      );
+    });
+
+    test('missing details stay blank', () {
+      final item = SocialFeedItem.fromJson({
+        'id': 'feed-no-details',
+        'type': 'lesson_complete',
+        'userId': 'u6',
+        'userName': 'Efua',
+        'timestamp': '2025-01-15T12:00:00.000Z',
+      });
+      expect(item.details, isNull);
+      expect(item.details, isNot('Great progress!'));
     });
   });
 }
