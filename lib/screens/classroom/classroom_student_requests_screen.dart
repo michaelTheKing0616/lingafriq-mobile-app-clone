@@ -106,8 +106,9 @@ class _ClassroomStudentRequestsScreenState
       _busy.remove(id);
       if (ok) {
         _dm[id] = on;
-        // Server approvals last a year; show that until the next refresh.
-        _expiry[id] = on ? DateTime.now().add(const Duration(days: 365)) : null;
+        // Keep the last server expiry. Do not invent a date when the
+        // approve/revoke response has none; omit the chip if it is missing.
+        if (!on) _expiry[id] = null;
       }
     });
     if (!ok) {
@@ -259,42 +260,57 @@ class _ClassroomStudentRequestsScreenState
             if (d.school.isEmpty)
               _EmptyLine(text: l.gtpSchoolEmpty)
             else
-              ...d.school.map(
-                (s) => Card(
-                  child: SwitchListTile(
-                    key: ValueKey('gtp-dm-${s.studentUserId}'),
-                    // Locked rows keep full-contrast text; the lock icon and
-                    // subtitle say why the switch is off.
-                    secondary: Icon(
-                      s.accountActive
-                          ? Icons.school_outlined
-                          : Icons.lock_outline,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    title: Text(
-                      s.name ?? l.gtpStudent(s.studentUserId),
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.onSurface,
-                      ),
-                    ),
-                    subtitle: _SchoolRowDetails(
-                      student: s,
-                      on: _dm[s.studentUserId] ?? false,
-                      expiry: _expiry[s.studentUserId],
-                      formatDate: (d) => loc.formatMediumDate(d.toLocal()),
-                    ),
-                    value: _dm[s.studentUserId] ?? false,
-                    onChanged:
-                        !s.accountActive || _busy.contains(s.studentUserId)
-                        ? null
-                        : (v) => _confirmDm(
-                            s.studentUserId,
-                            s.name ?? l.gtpStudent(s.studentUserId),
-                            v,
-                          ),
+              ...d.school.map((s) {
+                final locked =
+                    !s.accountActive || _busy.contains(s.studentUserId);
+                final tile = SwitchListTile(
+                  key: ValueKey('gtp-dm-${s.studentUserId}'),
+                  // Locked rows keep full-contrast text; the lock icon and
+                  // subtitle say why the switch is off.
+                  secondary: Icon(
+                    s.accountActive
+                        ? Icons.school_outlined
+                        : Icons.lock_outline,
+                    color: s.accountActive
+                        ? theme.colorScheme.onSurfaceVariant
+                        : theme.colorScheme.onSurface,
                   ),
-                ),
-              ),
+                  title: Text(
+                    s.name ?? l.gtpStudent(s.studentUserId),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  subtitle: _SchoolRowDetails(
+                    student: s,
+                    on: _dm[s.studentUserId] ?? false,
+                    expiry: _expiry[s.studentUserId],
+                    formatDate: (d) => loc.formatMediumDate(d.toLocal()),
+                  ),
+                  value: _dm[s.studentUserId] ?? false,
+                  onChanged: locked
+                      ? null
+                      : (v) => _confirmDm(
+                          s.studentUserId,
+                          s.name ?? l.gtpStudent(s.studentUserId),
+                          v,
+                        ),
+                );
+                return Card(
+                  // SwitchListTile marks the inner ListTile disabled when
+                  // onChanged is null, which paints text with disabledColor.
+                  // Pin that colour to onSurface so locked/busy rows stay
+                  // readable; the switch itself stays inert.
+                  child: locked
+                      ? Theme(
+                          data: theme.copyWith(
+                            disabledColor: theme.colorScheme.onSurface,
+                          ),
+                          child: tile,
+                        )
+                      : tile,
+                );
+              }),
           ],
         ),
       );
@@ -342,7 +358,9 @@ class _ClassroomStudentRequestsScreenState
 }
 
 /// Subtitle locked by the student-request goldens: "Teacher messages",
-/// "Messages on until {date}", or the consent lock. Full-contrast text.
+/// "Messages on until {date}", or the consent lock. The Allow-until chip
+/// appears only when the server sent [SchoolStudent.teacherDmExpiresAt].
+/// SchoolStudent has no verified flag, so this row never paints a badge.
 class _SchoolRowDetails extends StatelessWidget {
   const _SchoolRowDetails({
     required this.student,
@@ -360,18 +378,59 @@ class _SchoolRowDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final locked = !student.accountActive;
     final String text;
-    if (!student.accountActive) {
+    if (locked) {
       text = l.gtpLocked;
     } else if (on && expiry != null) {
       text = l.gtpDmUntil(formatDate(expiry!));
     } else {
       text = l.gtpTeacherDm;
     }
-    return Text(
-      text,
-      style: theme.textTheme.bodyMedium?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
+    final textColor = locked
+        ? theme.colorScheme.onSurface
+        : theme.colorScheme.onSurfaceVariant;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          text,
+          style: theme.textTheme.bodyMedium?.copyWith(color: textColor),
+        ),
+        if (expiry != null) ...[
+          const SizedBox(height: 6),
+          _AllowUntilChip(
+            key: ValueKey('gtp-allow-until-${student.studentUserId}'),
+            label: l.gtpAllowUntil(formatDate(expiry!)),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _AllowUntilChip extends StatelessWidget {
+  const _AllowUntilChip({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Text(
+          label,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.onPrimaryContainer,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
     );
   }
