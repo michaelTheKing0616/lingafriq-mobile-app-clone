@@ -216,6 +216,8 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
         },
         onAnyError: (e) {
           if (!mounted) return;
+          // Suppress transient socket errors while WebSocket → polling fallback runs.
+          if (_phase == LiveTranslatePhase.connectingSocket) return;
           setState(() => _error = e?.toString());
         },
       );

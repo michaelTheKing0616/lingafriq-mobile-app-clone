@@ -32,9 +32,26 @@ class LiveTranslateSessionResponse {
 
 typedef LiveTranslateServerCallback = void Function(Map<String, dynamic> event);
 
+/// Primary Socket.IO transports: WebSocket first, then HTTP long-polling.
+List<String> liveTranslateSocketTransports() => ['websocket', 'polling'];
+
+/// Retry transport when the first connection attempt (upgrade + fallback) fails.
+List<String> liveTranslatePollingOnlyTransports() => ['polling'];
+
+io.OptionBuilder liveTranslateSocketOptionBuilder(
+  String socketToken,
+  List<String> transports,
+) {
+  return io.OptionBuilder()
+      .setTransports(transports)
+      .setAuth({'token': socketToken})
+      .enableReconnection();
+}
+
 /// Thin Socket.IO wrapper aligned with `live_translate_event` on the server.
 class LiveTranslateRealtimeClient {
   io.Socket? _socket;
+  int _connectEpoch = 0;
 
   bool get isConnected => _socket?.connected == true;
 
@@ -57,34 +74,70 @@ class LiveTranslateRealtimeClient {
     required LiveTranslateServerCallback onServerEvent,
   }) {
     disconnect();
+    final epoch = _connectEpoch;
     final origin = socketOrigin();
-    _socket = io.io(
-      origin,
-      io.OptionBuilder()
-          .setTransports(['websocket'])
-          .setAuth({'token': socketToken})
-          .enableReconnection()
-          .build(),
-    );
 
-    _socket!.on('connect', (_) => onConnect?.call());
-    _socket!.on('disconnect', (reason) => onDisconnect?.call(reason));
-    _socket!.on('error', (e) => onAnyError?.call(e));
-    _socket!.on('connect_error', (e) => onConnectError?.call(e));
-    _socket!.on(
-      'live_translate_event',
-      (dynamic data) {
-        if (data is Map<String, dynamic>) {
-          onServerEvent(data);
-        } else if (data is Map) {
-          onServerEvent(Map<String, dynamic>.from(data));
+    void attachHandlers(io.Socket socket, {required bool retryWithPollingOnError}) {
+      socket.on('connect', (_) {
+        if (epoch != _connectEpoch) return;
+        onConnect?.call();
+      });
+      socket.on('disconnect', (reason) {
+        if (epoch != _connectEpoch) return;
+        onDisconnect?.call(reason);
+      });
+      socket.on('error', (e) {
+        if (epoch != _connectEpoch) return;
+        onAnyError?.call(e);
+      });
+      socket.on('connect_error', (e) {
+        if (epoch != _connectEpoch) return;
+        if (!retryWithPollingOnError) {
+          onConnectError?.call(e);
+          return;
         }
-      },
+        try {
+          socket.disconnect();
+        } catch (_) {}
+        _socket = null;
+        final retrySocket = io.io(
+          origin,
+          liveTranslateSocketOptionBuilder(
+            socketToken,
+            liveTranslatePollingOnlyTransports(),
+          ).build(),
+        );
+        _socket = retrySocket;
+        attachHandlers(retrySocket, retryWithPollingOnError: false);
+        retrySocket.connect();
+      });
+      socket.on(
+        'live_translate_event',
+        (dynamic data) {
+          if (epoch != _connectEpoch) return;
+          if (data is Map<String, dynamic>) {
+            onServerEvent(data);
+          } else if (data is Map) {
+            onServerEvent(Map<String, dynamic>.from(data));
+          }
+        },
+      );
+    }
+
+    final socket = io.io(
+      origin,
+      liveTranslateSocketOptionBuilder(
+        socketToken,
+        liveTranslateSocketTransports(),
+      ).build(),
     );
-    _socket!.connect();
+    _socket = socket;
+    attachHandlers(socket, retryWithPollingOnError: true);
+    socket.connect();
   }
 
   void disconnect() {
+    _connectEpoch++;
     try {
       _socket?.disconnect();
     } catch (_) {}
