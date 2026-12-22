@@ -58,6 +58,8 @@ class SentryService {
           options.dsn = dsn;
           options.environment = _environment;
           options.release = _release;
+          // Crash reports must not attach IP, cookies, or other default PII.
+          options.sendDefaultPii = false;
           options.tracesSampleRate = enablePerformanceMonitoring ? 1.0 : 0.0;
           // sentry_flutter still marks profile sampling experimental.
           // ignore: experimental_member_use
