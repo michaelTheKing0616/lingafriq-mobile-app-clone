@@ -97,7 +97,7 @@ Widget buildPolieReviewModeSurface(PolieModeSurfaceArgs a) {
               a.context,
               'Day Streak',
               '${a.reviewPayload!.streak}',
-              const Color(0xFFE2B93B),
+              LingAfriqTokens.hexFFE2B93B,
             ),
             const SizedBox(height: 8),
             polieStatCard(
@@ -136,7 +136,7 @@ Widget buildPolieReviewModeSurface(PolieModeSurfaceArgs a) {
                     a.context,
                     'Day Streak',
                     '${a.reviewPayload!.streak}',
-                    const Color(0xFFE2B93B),
+                    LingAfriqTokens.hexFFE2B93B,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -332,7 +332,7 @@ Widget buildPolieReviewModeSurface(PolieModeSurfaceArgs a) {
                     width: double.infinity,
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEFC64F),
+                      color: LingAfriqTokens.hexFFEFC64F,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(

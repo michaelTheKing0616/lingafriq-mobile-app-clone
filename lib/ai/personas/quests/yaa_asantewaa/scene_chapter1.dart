@@ -423,10 +423,10 @@ class _KumasiCourtyardPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final sky = Paint()..color = const Color(0xFF87CEEB);
+    final sky = Paint()..color = LingAfriqTokens.hexFF87CEEB;
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height * 0.42), sky);
 
-    final ground = Paint()..color = const Color(0xFFC4A574);
+    final ground = Paint()..color = LingAfriqTokens.hexFFC4A574;
     canvas.drawRect(
       Rect.fromLTWH(0, size.height * 0.42, size.width, size.height * 0.58),
       ground,
@@ -455,7 +455,7 @@ class _KumasiCourtyardPainter extends CustomPainter {
     }
 
     if (drumsActive && !reducedMotion) {
-      final drum = Paint()..color = const Color(0xFF5D4037);
+      final drum = Paint()..color = LingAfriqTokens.hexFF5D4037;
       canvas.drawOval(
         Rect.fromCenter(
           center: Offset(size.width * 0.22, size.height * 0.72),

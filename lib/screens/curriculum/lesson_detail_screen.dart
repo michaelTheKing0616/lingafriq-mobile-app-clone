@@ -275,9 +275,9 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen>
           end: Alignment.bottomRight,
           colors: isDark
               ? [
-                  const Color(0xFF0D2818),
-                  const Color(0xFF1A1A2E),
-                  const Color(0xFF16213E),
+                  LingAfriqTokens.hexFF0D2818,
+                  LingAfriqTokens.hexFF1A1A2E,
+                  LingAfriqTokens.hexFF16213E,
                 ]
               : [
                   PanAfricanColors.surfaceLight,
