@@ -39,6 +39,14 @@ class _VillageCorrectionsPageState extends State<VillageCorrectionsPage> {
     });
   }
 
+  List<CommunityCorrectionFeedItem> _storedRows(
+    CommunityCorrectionsPage page,
+  ) {
+    return page.corrections
+        .where((CommunityCorrectionFeedItem item) => item.hasStoredCorrectionText)
+        .toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = l10nOf(context);
@@ -57,19 +65,19 @@ class _VillageCorrectionsPageState extends State<VillageCorrectionsPage> {
               if (snap.connectionState != ConnectionState.done) {
                 return const Center(child: CircularProgressIndicator());
               }
-              if (snap.hasError) {
+              if (snap.hasError || snap.data == null) {
                 return LingErrorState(
                   whatHappened: l10n.hubHPlayErrorWhat,
                   why: l10n.hubHPlayErrorWhy,
                   whatToDo: l10n.hubHPlayErrorNext,
-                  actionLabel: l10n.commonActionTryAgain,
+                  actionLabel: 'Retry',
                   unavailableLabel: l10n.commonStateUnavailable,
                   onAction: _retry,
                 );
               }
-              final List<CommunityCorrectionFeedItem> items =
-                  snap.data?.corrections ??
-                  const <CommunityCorrectionFeedItem>[];
+              final List<CommunityCorrectionFeedItem> items = _storedRows(
+                snap.data!,
+              );
               if (items.isEmpty) {
                 return LingEmptyState(
                   title: l10n.hubHVillageCorrections,
@@ -90,12 +98,44 @@ class _VillageCorrectionsPageState extends State<VillageCorrectionsPage> {
                   final CommunityCorrectionFeedItem item = items[index];
                   return ListTile(
                     title: Text(item.originalText),
-                    subtitle: Text(item.correctedText),
+                    subtitle: _CorrectionDetails(item: item),
                   );
                 },
               );
             },
       ),
+    );
+  }
+}
+
+class _CorrectionDetails extends StatelessWidget {
+  const _CorrectionDetails({required this.item});
+
+  final CommunityCorrectionFeedItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<Widget> lines = <Widget>[
+      Text(item.correctedText),
+    ];
+    final String? status = item.status;
+    if (status != null && status.trim().isNotEmpty) {
+      lines.add(Text(status));
+    }
+    final int? upvotes = item.upvotes;
+    if (upvotes != null) {
+      lines.add(Text('$upvotes'));
+    }
+    final int? downvotes = item.downvotes;
+    if (downvotes != null) {
+      lines.add(Text('$downvotes'));
+    }
+    if (lines.length == 1) {
+      return lines.first;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: lines,
     );
   }
 }

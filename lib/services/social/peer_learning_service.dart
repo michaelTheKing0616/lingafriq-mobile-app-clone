@@ -157,13 +157,19 @@ class PeerLearningService {
     }
 
     final rawCorrections = payload['corrections'];
-    final correctionList = rawCorrections is List ? rawCorrections : const [];
-    final items = correctionList
-        .whereType<Map>()
-        .map((item) => CommunityCorrectionFeedItem.fromJson(
-              Map<String, dynamic>.from(item),
-            ))
-        .toList();
+    if (rawCorrections is! List) {
+      throw Exception('Unexpected community corrections payload');
+    }
+
+    final items = <CommunityCorrectionFeedItem>[];
+    for (final item in rawCorrections) {
+      if (item is! Map) continue;
+      final parsed = CommunityCorrectionFeedItem.fromJson(
+        Map<String, dynamic>.from(item),
+      );
+      if (!parsed.hasStoredCorrectionText) continue;
+      items.add(parsed);
+    }
 
     return CommunityCorrectionsPage(
       corrections: items,
@@ -493,19 +499,23 @@ class CommunityCorrectionFeedItem {
   final String language;
   final String originalText;
   final String correctedText;
-  final String status;
-  final int upvotes;
-  final int downvotes;
+  final String? status;
+  final int? upvotes;
+  final int? downvotes;
 
   const CommunityCorrectionFeedItem({
     required this.id,
     required this.language,
     required this.originalText,
     required this.correctedText,
-    required this.status,
-    required this.upvotes,
-    required this.downvotes,
+    this.status,
+    this.upvotes,
+    this.downvotes,
   });
+
+  /// True when both stored original and corrected strings are present.
+  bool get hasStoredCorrectionText =>
+      originalText.trim().isNotEmpty && correctedText.trim().isNotEmpty;
 
   CommunityCorrectionFeedItem copyWith({
     String? id,
@@ -531,11 +541,28 @@ class CommunityCorrectionFeedItem {
     return CommunityCorrectionFeedItem(
       id: (json['_id'] ?? json['id'] ?? '').toString(),
       language: (json['language'] ?? '').toString(),
-      originalText: (json['originalText'] ?? '').toString(),
-      correctedText: (json['correctedText'] ?? '').toString(),
-      status: (json['status'] ?? 'pending').toString(),
-      upvotes: (json['upvotes'] as num?)?.toInt() ?? 0,
-      downvotes: (json['downvotes'] as num?)?.toInt() ?? 0,
+      originalText: _storedCorrectionText(json['originalText']),
+      correctedText: _storedCorrectionText(json['correctedText']),
+      status: _storedCorrectionStatus(json['status']),
+      upvotes: _storedVoteCount(json['upvotes']),
+      downvotes: _storedVoteCount(json['downvotes']),
     );
   }
+}
+
+String _storedCorrectionText(dynamic value) {
+  if (value is! String) return '';
+  return value;
+}
+
+String? _storedCorrectionStatus(dynamic value) {
+  if (value is! String) return null;
+  if (value.trim().isEmpty) return null;
+  return value;
+}
+
+int? _storedVoteCount(dynamic value) {
+  if (value is int) return value;
+  if (value is num && value % 1 == 0) return value.toInt();
+  return null;
 }
