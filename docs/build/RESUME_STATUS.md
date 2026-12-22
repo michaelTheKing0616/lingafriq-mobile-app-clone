@@ -68,6 +68,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-060 Offline outbox | done | OfflineHandler stays gone. Live flush still runs from app start, first frame, and resume. A permanent 4xx stays dead-lettered with lastError and is not retried as success |
 | P-062 Sentry PII | done | Sentry init sets sendDefaultPii false. beforeSend keeps only the user id. Screenshots stay off |
 | P-047 Profile UI_PASS | done | Badges, week strip, share, matched skeleton, error header with Retry, and bidi handle at Arabic 200% are on the live profile. Focused widget tests cover those FAIL items |
+| P-158 Food Quest | partial | No expert-reviewed Food Quest pack exists, so live play shows content under review with Retry. Unreviewed FoodQuest rows, Polie content, fallback foods, padded options, scores, and accuracy percents stay out. Reviewed packs, recipe quests, audio, and learner-model writeback remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -106,6 +107,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-085 Cultural Etiquette: Partial (honest empty state; reviewed etiquette packs, recordings, and learner-model writeback remain)
 - F-086 Drum Word: Partial (Talking Drum with verified tone phrases; bundled audio and why-wrong replay remain)
 - F-087 Flashcard Safari: Partial (honest empty state; reviewed packs, recordings, and camera hunt remain)
+- F-088 Food Quest: Partial (honest empty state; reviewed packs, recipe quests, audio, and learner-model writeback remain)
 - F-118 Social Hub: Partial (social calls use ApiContract.url(); search age and privacy controls remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
