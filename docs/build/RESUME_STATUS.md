@@ -20,10 +20,11 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-037 unknown-age DMs | partial | Mobile offers DMs only between proven adults. Server must return a coarse age band and treat unknown age as minor |
 | P-038 reply room check | partial | Mobile drops a quote from another visible room. Server must still room-check replyToId |
 | onboarding and auth | partial | Android Apple sign-in hidden; session survives a blip; splash retry and first-use tips landed. Lockout still needs the server |
-| full test suite | recorded | flutter test on bca03129: 3138 passed, 2 failed, 1 skipped. Village Create now exposes verify and contribute; that test file passed. Full suite not re-run |
+| full test suite | recorded | flutter test on 7a260bf1: 3148 passed, 12 failed, 1 skipped. Rerun: continue learning honesty passed; 5 onboarding audit cases failed because I'm new was not on the level step |
 | Today and Home | partial | Continue learning is honest. Client reward minting stopped. Goals, challenge rewards, quest rewards, and streak counts still need the server |
 | Learn and lessons | partial | Missing curriculum stays empty. Certificates say they are local only. Recap retrieves a word from the finished lesson. Reviewed content and verified certificates still missing |
-| Practice and culture | partial | Review Rush opens from Words and Learn. Writing keeps tone marks. Culture shelf opens magazine, heritage, history, and mannerisms. Grammar, vocab, listening, and magazine stay empty without reviewed content. FSRS unification and licensed audio still missing |
+| Practice and culture | partial | Review Rush opens from Words and Learn. Writing keeps tone marks. Culture shelf opens magazine, heritage, history, and mannerisms. Grammar, vocab, listening, and magazine stay empty without reviewed content. Phrase DNA, quiz, dialect, passport, and heritage screens no longer invent content. Offline Downloads opens from Settings. FSRS unification and licensed audio still missing |
+| Speak and AI tutor | partial | Tutor and Polie failures no longer invent a reply. Scenarios and the two coaches open from Speak. Coach insights show stored corrections. Approved curriculum, live STT, and server scores are still missing |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)

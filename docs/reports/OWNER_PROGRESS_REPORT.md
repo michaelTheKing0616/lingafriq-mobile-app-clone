@@ -28,11 +28,13 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Learn screens no longer claim verified curriculum. A level note says it is local completion only. Lesson recap asks for a word from the lesson just finished.
 - Batch translate calls the translation service and fails when no translation comes back.
 - Review Rush opens from Words and from Learn. Writing practice keeps Yoruba and Igbo tone marks as typed. Cultural Hub opens Magazine, Heritage, History, and Mannerisms. Grammar, vocabulary, listening, and magazine show an honest empty state when reviewed content is missing.
+- Phrase DNA, language quiz, dialect choice, Passport, and heritage screens no longer invent scores or lessons. Offline Downloads opens from Settings.
+- Speak tutor failures no longer invent a reply. Conversation scenarios and the two speaking coaches open from Speak. Coach insights show the corrections and words already saved on the phone.
 
 ## Progress
-- Cards: 759 Done, 29 Partial, 255 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 29 Partial out of 151.
-- Problems: 34 Fixed, 36 Partial, 4 Blocked, 146 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 52 Partial, 232 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 52 Partial out of 151.
+- Problems: 36 Fixed, 59 Partial, 4 Blocked, 121 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -56,10 +58,13 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/services/chat/dm_safety_policy_test.dart test/screens/social/revived_social_test.dart` passed (15 tests). Analyze of the DM Dart files: no warnings or errors.
 - Onboarding and auth focused tests passed (73 tests). Analyze of the touched Dart files: no warnings or errors.
 - Full `flutter test` on commit bca03129 finished with exit 1: 3138 passed, 2 failed, 1 skipped. Both failures were in test/screens/contribute/verify_contribute_test.dart.
-- After Village Create showed Verify and Contribute again, `flutter test test/screens/contribute/verify_contribute_test.dart test/navigation/hub_village_test.dart` passed (21 tests). The full suite was not re-run.
+- After Village Create showed Verify and Contribute again, `flutter test test/screens/contribute/verify_contribute_test.dart test/navigation/hub_village_test.dart` passed (21 tests).
+- Full `flutter test` on commit 7a260bf1 ended with 3148 passed, 12 failed, 1 skipped. The captured output named onboarding contrast audits and one load failure. A rerun passed `test/screens/dashboard/continue_learning_honesty_test.dart` and failed 5 cases in `test/onboarding/unified_audit_test.dart` because the level step did not show "I'm new". The other failure names were not in the captured tail.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
+- `flutter test test/screens/learning/practice_rest_honesty_test.dart test/models/quiz_bank_test.dart` passed (8 tests). Analyze of the Phrase DNA and quiz Dart files: no issues.
+- `flutter test test/screens/tutor/speak_honesty_test.dart test/navigation/hub_speak_test.dart` passed (16 tests). Analyze of the story and dialogue Dart files: no warnings or errors.
 - Analyze of the High-fix Dart files: no warnings after the unused import and context-gap fixes.
 - Device, nginx, LiveKit token, hosted model URL, and measured APK size are unverified here.
 
