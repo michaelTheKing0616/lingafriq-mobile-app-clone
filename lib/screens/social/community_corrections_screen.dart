@@ -199,6 +199,9 @@ class NativeCorrectionFeedItem {
   bool get hasStoredCorrectionText =>
       originalText.trim().isNotEmpty && correctedText.trim().isNotEmpty;
 
+  /// True when a stored language string is present. Missing or blank stays unlabeled.
+  bool get hasStoredLanguage => language.trim().isNotEmpty;
+
   NativeCorrectionFeedItem copyWith({int? helpfulCount}) {
     return NativeCorrectionFeedItem(
       id: id,
@@ -217,7 +220,7 @@ class NativeCorrectionFeedItem {
     final rep = json['reputation_score'];
     return NativeCorrectionFeedItem(
       id: (json['id'] ?? json['_id'] ?? '').toString(),
-      language: (json['language'] ?? '').toString(),
+      language: _storedCorrectionLanguage(json['language']),
       originalText: _storedCorrectionText(json['originalText']),
       correctedText: _storedCorrectionText(json['correctedText']),
       status: _storedCorrectionStatus(json['status']),
@@ -232,6 +235,12 @@ class NativeCorrectionFeedItem {
 
 String _storedCorrectionText(dynamic value) {
   if (value is! String) return '';
+  return value;
+}
+
+String _storedCorrectionLanguage(dynamic value) {
+  if (value is! String) return '';
+  if (value.trim().isEmpty) return '';
   return value;
 }
 
@@ -265,14 +274,17 @@ class _CorrectionCard extends StatelessWidget {
     final storedStatus = item.status;
     final storedHelpfulCount = item.helpfulCount;
     final storedReputation = item.reputationScore;
+    final storedLanguage = item.hasStoredLanguage ? item.language : null;
     final repLabel = storedReputation != null
         ? '${(storedReputation * 100).round()}% helpful'
         : null;
+    final semanticsLabel = storedLanguage != null
+        ? '$storedLanguage correction. Original ${item.originalText}. Native suggestion ${item.correctedText}'
+        : 'correction. Original ${item.originalText}. Native suggestion ${item.correctedText}';
 
     return Semantics(
       container: true,
-      label:
-          '${item.language} correction. Original ${item.originalText}. Native suggestion ${item.correctedText}',
+      label: semanticsLabel,
       child: Container(
         margin: EdgeInsets.only(bottom: PanAfricanSpacing.md),
         decoration: BoxDecoration(
@@ -289,8 +301,10 @@ class _CorrectionCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  _LanguageChip(language: item.language),
-                  SizedBox(width: PanAfricanSpacing.sm),
+                  if (storedLanguage != null) ...[
+                    _LanguageChip(language: storedLanguage),
+                    SizedBox(width: PanAfricanSpacing.sm),
+                  ],
                   if (item.nativeVerified)
                     _NativeBadge(reputationLabel: repLabel),
                   const Spacer(),
