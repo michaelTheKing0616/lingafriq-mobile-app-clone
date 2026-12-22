@@ -13,6 +13,8 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-019 feed bookmark | done | Bookmark posts the feed bookmark API; copy is separate |
 | P-040 cold-start post | done | Detail loads GET /api/feed/posts/:id with error and Retry |
 | P-024 duel scoring | done | Duel uploads the take and shows feedback or tone rows, with Retry |
+| P-022 tutor scoring | done | Tutor shows tone rows on success and Retry on failure |
+| P-023 karaoke scoring | done | Echo Karaoke scores the take and offers Retry when offline |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)

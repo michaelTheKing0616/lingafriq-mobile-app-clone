@@ -16,6 +16,8 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Client AI defaults name `gemini-via-backend`. Dialogue routes to Gemini via the backend.
 - Pronunciation banners no longer say scoring is coming soon. Karaoke opens Echo Karaoke.
 - Pronunciation Duel uploads the recorded take and shows scorer feedback or tone rows. A failed score shows Retry. No numeric score is shown.
+- Tutor pronunciation shows tone rows after a successful score and Retry when scoring fails.
+- Karaoke opens Echo Karaoke. If scoring is offline, the learner sees honest copy and Retry.
 - Batch translate calls the translation service and fails when no translation comes back.
 
 ## Still open
@@ -32,6 +34,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/services/share_progress_gallery_save_test.dart test/screens/social/share_progress_screen_test.dart` passed (7 tests). Analyze of the share Dart files: no issues.
 - `flutter test test/screens/feed/x_post_detail_screen_test.dart` passed (4 tests). Analyze of the feed Dart files: no issues.
 - `flutter test test/games/p1_031_practice_mode_test.dart test/games/f073_duel_scoring_test.dart` passed (29 tests). Analyze of the duel Dart files: no issues.
+- `flutter test test/games/p1_031_practice_mode_test.dart test/tutor/p1_032_pronunciation_fallback_test.dart test/tutor/p022_p023_pronunciation_score_honesty_test.dart test/games/p8_929_echo_karaoke_test.dart test/tutor/p6_028_shadowing_scorer_test.dart` passed (39 tests). Analyze of the tutor and karaoke Dart files: no issues.
 - Analyze of the High-fix Dart files: no warnings after the unused import and context-gap fixes.
 - Device, nginx, LiveKit token, hosted model URL, and measured APK size are unverified here.
 
