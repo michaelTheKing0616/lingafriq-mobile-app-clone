@@ -32,7 +32,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Speak tutor failures no longer invent a reply. Conversation scenarios and the two speaking coaches open from Speak. Coach insights show the corrections and words already saved on the phone.
 - Speak missions and persona missions no longer invent a reply or a score. LingChat opens Polie. Voice styles hide non-commercial models.
 - Point and Say, Live Translate, and Import Media name a missing meaning, missing audio, unverified reading, or unsupported speech language instead of inventing one.
-- A word saved from chat now appears in My Words. Learn Words review and My Words open with the stored learning language. A missing language is not treated as Yoruba. A failed language load offers Retry.
+- A word saved from chat now appears in My Words. Learn Words review, My Words, Review Rush, and Living Dictionary open with the stored learning language. A missing language is not treated as Yoruba. A failed language load offers Retry. A chat save without a stored language does not save as Yoruba.
 - Placement no longer invents questions or a score. Skip starts the learner at A1. A retake says Path was not updated unless the server returned a validated result. Reviewed placement items are still missing.
 - The old game catalogue routes now open the Play Arcade. A shelf game such as Flashcard Focus still opens.
 - A finished game that uses the shared game shell now opens the shared mastery results screen. If that round has no measured skill changes, the screen says the details are unavailable. It does not invent a score.
@@ -113,7 +113,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Social Hub and Connections show stored names, languages, and scores. A missing name is not shown as User or Unknown. A missing language is not shown as Yoruba. Connections count someone as online only when the server says so. A failed load offers Retry.
 - Share Progress shows the stored streak, weekly stats, or achievement. It no longer invents a 30-day streak or sample weekly totals. If those stored values are missing, the card says it is unavailable and offers Retry.
 - Social Gifting uses the stored Cowrie balance and the stored gift catalog. A missing cost is not shown as 50 Cowries. A failed send does not look successful.
-- Village corrections and Social Hub native corrections show stored original and corrected text. A row missing that text stays hidden. Missing vote counts are not shown as 0. Missing status is not labeled pending. A failed load or a failed helpful save offers Retry.
+- Village corrections and Social Hub native corrections show stored original and corrected text. A row missing that text stays hidden. Missing vote counts are not shown as 0. Missing status is not labeled pending. A missing language does not show an empty chip. A failed load or a failed helpful save offers Retry.
 - Radio discovery shows stored room names and stored participant counts. A missing count is not shown as 0 of 50. Rooms without a stored name stay hidden. A failed load offers Retry.
 - The teacher dashboard shows stored student names and stored class numbers. A missing name is not shown as Learner. A missing count is not shown as 0. A failed load offers Retry. Someone who is not a teacher still cannot open the class data.
 - Live Classroom no longer shows fake speakers, fake listeners, fake Yoruba vocab, or the Yoruba Conversations title. A missing room title uses Live Classroom. A missing participant count stays unavailable. The catalog shows a stored class name, stored member count, and stored instructor only. Classroom notes, the speaker queue, roster, and privacy show a stored class name only. A missing class name or learner name is not filled in. A failed classroom list offers Retry.
@@ -153,7 +153,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Yoruba and other African locale ARBs still leave most UI strings in English. Missing keys fall back to English.
 - Several UI_PASS FAIL screens already have later code fixes and still need a visual re-review.
 - The ten approved onboarding goldens now match the Android screens without Sign in with Apple.
-- Review Rush still does not load words from the stored learning language. Living Dictionary still asks for Yoruba when no language is stored.
+- Insights and the other SRS screens are still separate from My Words.
 - Direct messages stay closed until the server returns a coarse age band for the other person.
 - Sign-in lockout still needs the server.
 
@@ -177,6 +177,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/vocabulary/my_words_review_srs_test.dart test/services/chat/chat_room_learning_service_test.dart test/screens/learn/words_tab_test.dart` passed (15 tests). Analyze of the My Words Dart files: no issues.
 - `flutter test test/screens/learn/words_tab_test.dart test/screens/vocabulary/my_words_review_srs_test.dart test/screens/learning/learn_client_honesty_test.dart test/screens/learning/learn_words_language_test.dart` passed (23 tests). Analyze of the Learn Words Dart file: no issues. Golden PNG files were not updated.
 - `flutter test test/screens/vocabulary/my_words_review_srs_test.dart test/screens/learn/words_tab_test.dart test/screens/learning/learn_words_language_test.dart test/screens/vocabulary/my_words_language_test.dart test/screens/learning/learn_dashboards_test.dart` passed (34 tests). Analyze of the My Words language Dart files: no issues. Golden PNG files were not updated.
+- `flutter test test/screens/vocabulary/my_words_review_srs_test.dart test/screens/learn/words_tab_test.dart test/screens/learning/learn_words_language_test.dart test/screens/vocabulary/my_words_language_test.dart test/screens/learning/learn_dashboards_test.dart test/services/chat/chat_room_learning_service_test.dart test/screens/vocabulary/living_dictionary_language_test.dart test/screens/review/review_rush_language_test.dart` passed (47 tests). Analyze of the remaining Words language Dart files: no issues. Golden PNG files were not updated.
 - `flutter test test/screens/onboarding/placement_honesty_test.dart` passed (7 tests). Analyze of the placement Dart files: no issues.
 - `flutter test test/navigation/play_catalog_routes_test.dart test/navigation/hub_play_test.dart` passed (13 tests). Analyze of the Play catalogue Dart files: no warnings or errors.
 - `flutter test test/games/gamekit_mastery_results_test.dart test/games/tone_forge/tone_forge_revive_test.dart test/navigation/hub_play_test.dart` passed (27 tests). Analyze of the game shell Dart files: no issues.
@@ -263,6 +264,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/social/social_gifting_honesty_test.dart` passed (9 tests). Analyze of the Social Gifting Dart files: no issues.
 - `flutter test test/screens/village/village_corrections_honesty_test.dart test/screens/social/p9_951_community_corrections_test.dart` passed (11 tests). Analyze of the Village corrections Dart files: no issues.
 - `flutter test test/screens/social/p9_951_community_corrections_test.dart test/screens/village/village_corrections_honesty_test.dart test/screens/social/community_corrections_honesty_test.dart` passed (22 tests). Analyze of the Social Hub corrections Dart files: no issues. Golden PNG files were not updated.
+- `flutter test test/screens/social/p9_951_community_corrections_test.dart test/screens/village/village_corrections_honesty_test.dart test/screens/social/community_corrections_honesty_test.dart` passed (27 tests). Analyze of the Community Corrections language Dart files: no issues. Golden PNG files were not updated.
 - `flutter test test/screens/social_audio/social_audio_rooms_honesty_test.dart test/screens/social_audio/social_audio_test.dart test/screens/social_audio/p9_947_create_room_test.dart` passed (17 tests). Analyze of the Social Audio Dart files: no issues.
 - `flutter test test/screens/classroom/teacher_dashboard_honesty_test.dart test/screens/contribute/verify_contribute_test.dart` passed (17 tests). Analyze of the Teacher Dashboard Dart files: no issues.
 - `flutter test test/screens/classroom/live_classroom_honesty_test.dart test/screens/classroom/classroom_consolidation_test.dart test/navigation/hub_village_test.dart` passed (42 tests). Analyze of the Live Classroom Dart files: no issues.

@@ -28,7 +28,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | Point and Say, Live Translate, Import Media | partial | Language pickers use the existing list. Missing gloss, audio, verified OCR, and unsupported on-device speech are named. Socket auth still needs the server |
 | onboarding audit walks | done | Audit and golden walks tap I'm new after first-win. Five audit cases passed. Tope approved all 10 onboarding goldens. Those images now match the Android UI without Sign in with Apple |
 | offline Hive lock rerun | done | vocabulary_store, offline_progress, offline_flow, and p12_019 passed when no other tester held /tmp locks |
-| P-085 My Words SRS | partial | Chat saves write VocabularyStore. yo and yoruba match. Learn Words, My Words, and Review from that hub use the stored learner language. Missing language stays missing. Failed language load shows Retry. Insights, other SRS screens, Living Dictionary yo default, unused Review Rush language, and chat-save yo fallback remain |
+| P-085 My Words SRS | partial | Chat saves write VocabularyStore. yo and yoruba match. Learn Words, My Words, Review Rush, and Living Dictionary use the stored learner language. Missing language stays missing. Failed language load shows Retry. Chat save does not fall back to yo. Insights and other SRS screens remain |
 | P-082 Placement | partial | Reviewed items only. Beginner skip starts at A1 with no score. Retake does not claim Path moved without a server result. Reviewed bank and Path retake entry still missing |
 | P-064 Play catalogues | done | games, games_api_languages, and games_enhanced_catalog open PlayHub |
 | P-125 Games Arcade | partial | One Arcade route. Mastery chips and lazy shelf loading remain |
@@ -110,7 +110,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-187 Social Hub | partial | Stored names, languages, XP, and online flags only. Nameless rows stay hidden. Failed loads show Retry. Feed provider defaults and remaining search privacy controls remain |
 | P-189 Share Progress | partial | Stored streak, weekly stats, and achievements only. Missing data stays unavailable with Retry. Milestone branding, privacy checks, and the under-18 share block remain |
 | P-190 Social Gifting | partial | Stored balance and catalog costs only. Missing cost does not become 50 Cowries. Failed sends do not look successful. Friend profile receiver, server-validated currency, and the under-18 gate remain |
-| P-191 Community Corrections | partial | Village and Social Hub feeds show stored correction text only. Missing status, votes, and reputation stay unlabeled. Failed loads show Retry. Empty language chip, reputation percent, and content-review routing remain |
+| P-191 Community Corrections | partial | Village and Social Hub feeds show stored correction text only. Missing status, votes, reputation, and language stay unlabeled. Failed loads show Retry. Reputation percent and content-review routing remain |
 | P-196 Social Audio Rooms | partial | Radio discovery shows stored names and counts only. Missing counts stay unlabeled. Failed loads show Retry. Room detail fallbacks, scheduling, following, and minor moderation remain |
 | P-195 Teacher Classroom Dashboard | partial | Stored roster names and metrics only. Nameless members stay hidden. Failed loads show Retry. Heatmap, assignment tools, and live game launch remain |
 | P-194 Live Classroom | partial | Room hides fake speakers, listeners, vocab, and Yoruba title. Catalog, pickers, route args, roster, and speaker-queue show stored names only. Missing fields stay unlabeled. Roster still uses ? for a nameless avatar and member for a missing role. LiveKit token unverified |
@@ -214,7 +214,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-118 Social Hub: Partial (stored names and stats only; feed provider defaults and remaining search privacy controls remain)
 - F-120 Share Progress: Partial (stored values only; milestone branding, privacy checks, and under-18 share block remain)
 - F-121 Social Gifting: Partial (stored balance and catalog costs; friend profile receiver, server-validated currency, and under-18 gate remain)
-- F-122 Community Corrections: Partial (Village and Social Hub stored rows only; empty language chip, reputation percent, and content-review routing remain)
+- F-122 Community Corrections: Partial (Village and Social Hub stored rows only; reputation percent and content-review routing remain)
 - F-127 Social Audio Rooms: Partial (discovery stored names and counts; room detail fallbacks, scheduling, following, and minor moderation remain)
 - F-126 Teacher Classroom Dashboard: Partial (stored roster and metrics; heatmap, assignment tools, and live game launch remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
