@@ -11495,5 +11495,98 @@
   "wordMatch058PerfectStreak": "Perfect streak",
   "@wordMatch058PerfectStreak": {
     "description": "Word Match Audio badge after consecutive correct matches"
+  },
+  "fillBlank059Title": "Fill in the Blank - {language}",
+  "@fillBlank059Title": {
+    "description": "Fill in the Blank app bar title",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "fillBlank059Loading": "Loading reviewed cloze items.",
+  "@fillBlank059Loading": {
+    "description": "Fill in the Blank loading copy while reviewed items load"
+  },
+  "fillBlank059EmptyTitle": "No reviewed cloze items",
+  "@fillBlank059EmptyTitle": {
+    "description": "Fill in the Blank empty title when no reviewed items exist"
+  },
+  "fillBlank059EmptyWhat": "Fill in the Blank has no reviewed dialogue or cloze items for this language.",
+  "@fillBlank059EmptyWhat": {
+    "description": "Fill in the Blank empty what-happened"
+  },
+  "fillBlank059EmptyWhy": "This game uses only reviewed cloze or dialogue items. It does not invent a sample word list.",
+  "@fillBlank059EmptyWhy": {
+    "description": "Fill in the Blank empty why"
+  },
+  "fillBlank059EmptyNext": "Try again after reviewed cloze items are available.",
+  "@fillBlank059EmptyNext": {
+    "description": "Fill in the Blank empty next step"
+  },
+  "fillBlank059UnavailableWhat": "Reviewed cloze items could not be loaded.",
+  "@fillBlank059UnavailableWhat": {
+    "description": "Fill in the Blank unavailable what-happened"
+  },
+  "fillBlank059UnavailableWhy": "The cloze item source did not open.",
+  "@fillBlank059UnavailableWhy": {
+    "description": "Fill in the Blank unavailable why"
+  },
+  "fillBlank059UnavailableNext": "Try again to reload reviewed cloze items.",
+  "@fillBlank059UnavailableNext": {
+    "description": "Fill in the Blank unavailable next step"
+  },
+  "fillBlank059Prompt": "Complete the sentence:",
+  "@fillBlank059Prompt": {
+    "description": "Fill in the Blank prompt above the cloze sentence"
+  },
+  "fillBlank059AnswerLabel": "Type the missing word",
+  "@fillBlank059AnswerLabel": {
+    "description": "Fill in the Blank typed-answer field label"
+  },
+  "fillBlank059Check": "Check answer",
+  "@fillBlank059Check": {
+    "description": "Fill in the Blank button that checks the typed answer"
+  },
+  "fillBlank059Hint": "Play hint audio",
+  "@fillBlank059Hint": {
+    "description": "Fill in the Blank hint that replays line audio without revealing the answer"
+  },
+  "fillBlank059AudioMissing": "Hint audio is unavailable for this line.",
+  "@fillBlank059AudioMissing": {
+    "description": "Fill in the Blank notice when hint audio is missing"
+  },
+  "fillBlank059Correct": "That matches the expected answer.",
+  "@fillBlank059Correct": {
+    "description": "Fill in the Blank feedback when the typed answer matches, including diacritics"
+  },
+  "fillBlank059Incorrect": "You typed \"{typed}\". The expected answer is \"{expected}\".",
+  "@fillBlank059Incorrect": {
+    "description": "Fill in the Blank feedback showing typed versus expected, keeping diacritics",
+    "placeholders": {
+      "typed": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "fillBlank059Next": "Next",
+  "@fillBlank059Next": {
+    "description": "Fill in the Blank button that advances after feedback"
+  },
+  "fillBlank059QuestionProgress": "Question {current} of {total}",
+  "@fillBlank059QuestionProgress": {
+    "description": "Fill in the Blank progress label",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

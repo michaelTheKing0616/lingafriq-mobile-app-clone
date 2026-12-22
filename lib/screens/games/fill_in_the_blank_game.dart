@@ -1,331 +1,278 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:lingafriq/data/language_words.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:lingafriq/design/states/empty_state.dart';
+import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/games/gamekit/game_result.dart';
+import 'package:lingafriq/games/gamekit/game_session.dart';
+import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/language_response.dart';
-import 'package:lingafriq/providers/api_provider.dart';
-import 'package:lingafriq/utils/progress_integration.dart';
-import 'package:lingafriq/providers/user_provider.dart';
+import 'package:lingafriq/screens/games/game_mastery_results_screen.dart';
+import 'package:lingafriq/utils/media_url_resolver.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/utils.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
-import 'package:lingafriq/services/sound_effects_service.dart';
 
+/// Blank marker used in reviewed cloze sentences.
+const String kFillInTheBlankMarker = '_____';
+
+/// One reviewed cloze item. Expected answers are never invented here.
+class FillInTheBlankItem {
+  const FillInTheBlankItem({
+    required this.sentenceWithBlank,
+    required this.expectedAnswer,
+    this.translation,
+    this.audioPath,
+  });
+
+  final String sentenceWithBlank;
+  final String expectedAnswer;
+  final String? translation;
+  final String? audioPath;
+}
+
+/// Fill in the Blank. Content comes from reviewed cloze or dialogue items only.
 class FillInTheBlankGame extends ConsumerStatefulWidget {
   final Language language;
+  final List<FillInTheBlankItem> Function(String language)? itemsResolver;
+  final Future<void> Function(String audioPath)? playHintAudio;
 
   const FillInTheBlankGame({
     super.key,
     required this.language,
+    this.itemsResolver,
+    this.playHintAudio,
   });
+
+  static const Key emptyKey = ValueKey<String>('fill-blank-empty');
+  static const Key unavailableKey = ValueKey<String>('fill-blank-unavailable');
+  static const Key loadingKey = ValueKey<String>('fill-blank-loading');
+  static const Key audioMissingKey = ValueKey<String>('fill-blank-audio-missing');
+  static const Key answerFieldKey = ValueKey<String>('fill-blank-answer');
+  static const Key checkKey = ValueKey<String>('fill-blank-check');
+  static const Key hintKey = ValueKey<String>('fill-blank-hint');
 
   @override
   ConsumerState<FillInTheBlankGame> createState() => _FillInTheBlankGameState();
 }
 
-class FillInTheBlankQuestion {
-  final String sentence;
-  final String blankWord;
-  final String correctAnswer;
-  final List<String> options;
-  final String translation;
-
-  FillInTheBlankQuestion({
-    required this.sentence,
-    required this.blankWord,
-    required this.correctAnswer,
-    required this.options,
-    required this.translation,
-  });
-}
+enum _FillBlankLoadStatus { loading, empty, unavailable, ready }
 
 class _FillInTheBlankGameState extends ConsumerState<FillInTheBlankGame> {
-  List<FillInTheBlankQuestion> _questions = [];
+  List<FillInTheBlankItem> _items = [];
   int _currentIndex = 0;
-  String? _selectedAnswer;
-  int _score = 0;
-  int _correctAnswers = 0;
-  bool _gameComplete = false;
   bool _showResult = false;
+  bool _lastCorrect = false;
+  String _typedAnswer = '';
+  bool _roundOpen = false;
+  _FillBlankLoadStatus _status = _FillBlankLoadStatus.loading;
+  String? _audioNotice;
+  DateTime? _roundStartedAt;
+  AudioPlayer? _audioPlayer;
   final TextEditingController _answerController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _initializeGame();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadRound());
   }
 
   @override
   void dispose() {
     _answerController.dispose();
+    _audioPlayer?.dispose();
     super.dispose();
   }
 
-  void _initializeGame() {
-    final words = LanguageWords.getWordsForLanguage(widget.language.name);
-    final shuffledWords = List<Map<String, String>>.from(words)..shuffle();
-    
-    // Create 10 fill-in-the-blank questions
-    _questions = shuffledWords.take(10).map((word) {
-      final englishWord = word['english']!;
-      final translation = word['translation']!;
-      
-      // Create a simple sentence with blank
-      final sentences = [
-        'I want to learn _____ today.',
-        'The word _____ means $translation.',
-        'Can you say _____?',
-        '_____ is an important word.',
-        'Let\'s practice _____ together.',
-      ];
-      final sentence = sentences[Random().nextInt(sentences.length)];
-      final sentenceWithBlank = sentence.replaceAll('_____', '_____');
-      
-      // Get wrong options
-      final wrongOptions = shuffledWords
-          .where((w) => w != word && w['english'] != englishWord)
-          .take(3)
-          .map((w) => w['english']!)
-          .toList();
-      
-      final options = [englishWord, ...wrongOptions]..shuffle();
-      
-      return FillInTheBlankQuestion(
-        sentence: sentenceWithBlank,
-        blankWord: '_____',
-        correctAnswer: englishWord,
-        options: options,
-        translation: translation,
-      );
-    }).toList();
-    
+  String get _languageKey => widget.language.name;
+
+  Future<void> _loadRound() async {
     setState(() {
+      _status = _FillBlankLoadStatus.loading;
+      _audioNotice = null;
+      _roundOpen = false;
+      _items = [];
       _currentIndex = 0;
-      _score = 0;
-      _correctAnswers = 0;
-      _gameComplete = false;
       _showResult = false;
-      _selectedAnswer = null;
+      _lastCorrect = false;
+      _typedAnswer = '';
       _answerController.clear();
     });
-  }
-
-  void _selectAnswer(String answer) {
-    if (_showResult) return;
-    
-    final isCorrect = answer == _questions[_currentIndex].correctAnswer;
-    final soundEffects = ref.read(soundEffectsProvider);
-    if (isCorrect) {
-      soundEffects.playCorrect();
-    } else {
-      soundEffects.playIncorrect();
+    try {
+      final resolver = widget.itemsResolver;
+      final loaded = resolver != null
+          ? resolver(_languageKey)
+          : const <FillInTheBlankItem>[];
+      final items = _reviewedItems(loaded);
+      if (!mounted) return;
+      if (items.isEmpty) {
+        setState(() {
+          _status = _FillBlankLoadStatus.empty;
+          _items = [];
+        });
+        return;
+      }
+      setState(() {
+        _items = items;
+        _status = _FillBlankLoadStatus.ready;
+        _roundOpen = true;
+        _roundStartedAt = DateTime.now();
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _status = _FillBlankLoadStatus.unavailable;
+        _items = [];
+        _roundOpen = false;
+      });
     }
+  }
 
+  List<FillInTheBlankItem> _reviewedItems(List<FillInTheBlankItem> loaded) {
+    final items = <FillInTheBlankItem>[];
+    for (final item in loaded) {
+      final sentence = item.sentenceWithBlank.trim();
+      final expected = item.expectedAnswer.trim();
+      if (sentence.isEmpty || expected.isEmpty) continue;
+      if (!sentence.contains(kFillInTheBlankMarker)) continue;
+      items.add(
+        FillInTheBlankItem(
+          sentenceWithBlank: sentence,
+          expectedAnswer: expected,
+          translation: item.translation?.trim(),
+          audioPath: item.audioPath?.trim(),
+        ),
+      );
+    }
+    return items;
+  }
+
+  /// Exact match after trim. Diacritics and tone marks stay in the comparison.
+  bool _answersMatch(String typed, String expected) {
+    return typed.trim() == expected.trim();
+  }
+
+  void _checkAnswer() {
+    if (_showResult || _status != _FillBlankLoadStatus.ready) return;
+    final typed = _answerController.text;
+    final expected = _items[_currentIndex].expectedAnswer;
     setState(() {
-      _selectedAnswer = answer;
+      _typedAnswer = typed;
+      _lastCorrect = _answersMatch(typed, expected);
       _showResult = true;
-      
-      if (isCorrect) {
-        _score += 10;
-        _correctAnswers++;
-      }
-    });
-    
-    // Auto-advance after showing result
-    Future.delayed(const Duration(seconds: 2), () {
-      if (mounted) {
-        _nextQuestion();
-      }
+      _audioNotice = null;
     });
   }
 
-  void _nextQuestion() {
-    if (_currentIndex < _questions.length - 1) {
+  Future<void> _playHint() async {
+    if (_status != _FillBlankLoadStatus.ready) return;
+    final l10n = l10nOf(context);
+    final path = _items[_currentIndex].audioPath;
+    if (path == null || path.isEmpty) {
+      setState(() {
+        _audioNotice = l10n.fillBlank059AudioMissing;
+      });
+      return;
+    }
+    try {
+      final play = widget.playHintAudio;
+      if (play != null) {
+        await play(path);
+      } else {
+        await _playExistingAudio(path);
+      }
+      if (!mounted) return;
+      setState(() {
+        _audioNotice = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _audioNotice = l10n.fillBlank059AudioMissing;
+      });
+    }
+  }
+
+  Future<void> _playExistingAudio(String audioPath) async {
+    final player = _audioPlayer ??= AudioPlayer();
+    final resolved = resolveMediaUrl(audioPath);
+    if (resolved == null || resolved.isEmpty) {
+      throw StateError('missing audio');
+    }
+    final lower = resolved.toLowerCase();
+    if (lower.startsWith('file:') || resolved.startsWith('/')) {
+      final filePath =
+          lower.startsWith('file:') ? Uri.parse(resolved).toFilePath() : resolved;
+      await player.setFilePath(filePath);
+    } else {
+      await player.setUrl(resolved);
+    }
+    await player.play();
+  }
+
+  Future<void> _nextItem() async {
+    if (_currentIndex < _items.length - 1) {
       setState(() {
         _currentIndex++;
-        _selectedAnswer = null;
         _showResult = false;
+        _lastCorrect = false;
+        _typedAnswer = '';
+        _audioNotice = null;
         _answerController.clear();
       });
-    } else {
-      _completeGame();
+      return;
     }
+    await _finishRealRound();
   }
 
-  Future<void> _completeGame() async {
-    setState(() {
-      _gameComplete = true;
-    });
-    if (_correctAnswers == _questions.length) {
-      ref.read(soundEffectsProvider).playCelebration();
-    } else {
-      ref.read(soundEffectsProvider).playCorrect();
-    }
-
-    // Sync with backend: ProgressIntegration + gamification + learner activity
-    try {
-      await ProgressIntegration.onGameCompleted(
-        ref as Ref,
-        wordsLearned: _correctAnswers,
-        pointsEarned: _score,
-        perfect: _correctAnswers == _questions.length,
-      );
-      final api = ref.read(apiProvider.notifier);
-      final user = ref.read(userProvider);
-      if (user != null) {
-        await api.recordLearnerActivity(
-          userId: user.id.toString(),
-          language: widget.language.name,
-          activityType: 'fill_in_blank_game',
-          metadata: {
-            'score': _score,
-            'correct_answers': _correctAnswers,
-            'total_questions': _questions.length,
-          },
-        );
-      }
-    } catch (e) {
-      debugPrint('Error syncing game progress: $e');
-    }
+  Future<void> _finishRealRound() async {
+    if (!_roundOpen) return;
+    _roundOpen = false;
+    if (!mounted) return;
+    await _openSharedResults();
   }
 
-  void _restartGame() {
-    _initializeGame();
+  Future<void> _openSharedResults() async {
+    if (!mounted) return;
+    final started = _roundStartedAt ?? DateTime.now();
+    final payload = GameMasteryResultsPayload(
+      session: GameSession(
+        sessionId:
+            'fill_in_blank_${widget.language.id}_${started.millisecondsSinceEpoch}',
+        userId: 'local',
+        gameId: 'fill_in_blank',
+        language: _languageKey,
+        startTime: started,
+        metadata: const {'practice_not_scored': true},
+      ),
+      skillDeltas: const [],
+      practiceNotScored: true,
+    );
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => GameMasteryResultsScreen(payload: payload),
+      ),
+    );
+  }
+
+  String _sentenceForDisplay(FillInTheBlankItem item) {
+    if (!_showResult) {
+      return item.sentenceWithBlank;
+    }
+    final fill = _lastCorrect ? item.expectedAnswer : _typedAnswer.trim();
+    final shown = fill.isEmpty ? kFillInTheBlankMarker : fill;
+    return item.sentenceWithBlank.replaceAll(kFillInTheBlankMarker, shown);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
     final isDark = context.isDarkMode;
-    final colorScheme = Theme.of(context).colorScheme;
-    
-    if (_gameComplete) {
-      return Scaffold(
-        appBar: AppBar(
-          title: Text('Fill in the Blank - ${widget.language.name}'),
-          flexibleSpace: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  PanAfricanColors.primary,
-                  context.panSecondary,
-                ],
-              ),
-            ),
-          ),
-        ),
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: isDark
-                ? LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.grey[900]!,
-                      Colors.grey[800]!,
-                    ],
-                  )
-                : LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      PanAfricanColors.primary.withValues(alpha: 0.1),
-                      context.panSecondary.withValues(alpha: 0.1),
-                    ],
-                  ),
-          ),
-          child: Center(
-              child: Semantics(
-                label: 'Game complete. Score: $_score out of ${_questions.length * 10}. Correct: $_correctAnswers out of ${_questions.length}.',
-                child: PanAfricanCard(
-                  child: Padding(
-                    padding: EdgeInsets.all(24.sp),
-                    child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ExcludeSemantics(
-                      child: Icon(
-                        _score >= 70 ? Icons.celebration : Icons.check_circle,
-                        size: 80.sp,
-                        color: _score >= 70 ? context.panSecondary : PanAfricanColors.primary,
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-                    Text(
-                      'Game Complete!',
-                      style: TextStyle(
-                        fontSize: 28.sp,
-                        fontWeight: FontWeight.bold,
-                        color: context.adaptive,
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-                    Text(
-                      'Score: $_score / ${_questions.length * 10}',
-                      style: TextStyle(
-                        fontSize: 24.sp,
-                        fontWeight: FontWeight.bold,
-                        color: PanAfricanColors.primary,
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    Text(
-                      'Correct: $_correctAnswers / ${_questions.length}',
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        color: context.adaptive54,
-                      ),
-                    ),
-                    SizedBox(height: 24.h),
-                    Semantics(
-                      label: 'Play again button',
-                      button: true,
-                      child: PanAfricanButton(
-                        label: 'Play Again',
-                        onPressed: _restartGame,
-                        backgroundColor: PanAfricanColors.primary,
-                        foregroundColor: colorScheme.onPrimary,
-                      ),
-                    ),
-                    SizedBox(height: 12.h),
-                    Semantics(
-                      label: 'Back to games',
-                      button: true,
-                      child: TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text(
-                          'Back to Games',
-                          style: TextStyle(color: PanAfricanColors.primary),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        ),
-      );
-    }
-    
-    if (_questions.isEmpty) {
-      return Scaffold(
-        appBar: AppBar(
-          title: Text('Fill in the Blank - ${widget.language.name}'),
-        ),
-        body: const Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
-    
-    final question = _questions[_currentIndex];
-    final isCorrect = _selectedAnswer == question.correctAnswer;
-    
     return Scaffold(
       appBar: AppBar(
-        title: Text('Fill in the Blank - ${widget.language.name}'),
+        title: Text(l10n.fillBlank059Title(widget.language.name)),
         flexibleSpace: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -358,170 +305,177 @@ class _FillInTheBlankGameState extends ConsumerState<FillInTheBlankGame> {
                 ),
         ),
         child: ResponsiveSafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(16.sp),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Progress indicator
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Semantics(
-                      label: 'Question ${_currentIndex + 1} of ${_questions.length}',
-                      child: Text(
-                        'Question ${_currentIndex + 1} / ${_questions.length}',
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.bold,
-                          color: context.adaptive,
-                        ),
-                      ),
-                    ),
-                    Semantics(
-                      label: 'Score: $_score',
-                      child: Text(
-                        'Score: $_score',
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.bold,
-                          color: PanAfricanColors.primary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 8.h),
-                Semantics(
-                  label: 'Progress: ${((_currentIndex + 1) / _questions.length * 100).toInt()}%',
-                  value: '${_currentIndex + 1} of ${_questions.length}',
-                  child: LinearProgressIndicator(
-                    value: (_currentIndex + 1) / _questions.length,
-                    backgroundColor: Colors.grey[300],
-                    valueColor: const AlwaysStoppedAnimation<Color>(PanAfricanColors.primary),
-                  ),
-                ),
-                SizedBox(height: 32.h),
-                
-                // Question card
-                PanAfricanCard(
-                  child: Padding(
-                    padding: EdgeInsets.all(20.sp),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Complete the sentence:',
-                          style: TextStyle(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.bold,
-                            color: context.adaptive,
-                          ),
-                        ),
-                        SizedBox(height: 16.h),
-                        Text(
-                          question.sentence.replaceAll('_____', _showResult && isCorrect
-                              ? question.correctAnswer
-                              : _showResult && !isCorrect
-                                  ? _selectedAnswer ?? '_____'
-                                  : '_____'),
-                          style: TextStyle(
-                            fontSize: 22.sp,
-                            fontWeight: FontWeight.w500,
-                            color: _showResult
-                                ? (isCorrect ? PanAfricanColors.primary : Colors.red)
-                                : context.adaptive,
-                          ),
-                        ),
-                        if (_showResult) ...[
-                          SizedBox(height: 16.h),
-                          Container(
-                            padding: EdgeInsets.all(12.sp),
-                            decoration: BoxDecoration(
-                              color: isCorrect
-                                  ? PanAfricanColors.primary.withValues(alpha: 0.1)
-                                  : Colors.red.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  isCorrect ? Icons.check_circle : Icons.cancel,
-                                  color: isCorrect ? PanAfricanColors.primary : Colors.red,
-                                ),
-                                SizedBox(width: 8.w),
-                                Expanded(
-                                  child: Text(
-                                    isCorrect
-                                        ? 'Correct! "$question.correctAnswer" means "$question.translation"'
-                                        : 'Incorrect. The correct answer is "$question.correctAnswer" which means "$question.translation"',
-                                    style: TextStyle(
-                                      fontSize: 14.sp,
-                                      color: context.adaptive,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(height: 24.h),
-                
-                // Answer options
-                if (!_showResult) ...[
+          child: _buildBody(l10n),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody(AppLocalizations l10n) {
+    switch (_status) {
+      case _FillBlankLoadStatus.loading:
+        return Center(
+          key: FillInTheBlankGame.loadingKey,
+          child: Text(l10n.fillBlank059Loading),
+        );
+      case _FillBlankLoadStatus.empty:
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: LingEmptyState(
+              key: FillInTheBlankGame.emptyKey,
+              title: l10n.fillBlank059EmptyTitle,
+              whatHappened: l10n.fillBlank059EmptyWhat,
+              why: l10n.fillBlank059EmptyWhy,
+              whatToDo: l10n.fillBlank059EmptyNext,
+              actionLabel: l10n.tryAgain,
+              unavailableLabel: l10n.commonStateUnavailable,
+              onAction: _loadRound,
+            ),
+          ),
+        );
+      case _FillBlankLoadStatus.unavailable:
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: LingErrorState(
+              key: FillInTheBlankGame.unavailableKey,
+              whatHappened: l10n.fillBlank059UnavailableWhat,
+              why: l10n.fillBlank059UnavailableWhy,
+              whatToDo: l10n.fillBlank059UnavailableNext,
+              actionLabel: l10n.tryAgain,
+              onAction: _loadRound,
+            ),
+          ),
+        );
+      case _FillBlankLoadStatus.ready:
+        return _buildRound(l10n);
+    }
+  }
+
+  Widget _buildRound(AppLocalizations l10n) {
+    final item = _items[_currentIndex];
+    final colorScheme = Theme.of(context).colorScheme;
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(16.sp),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            label: l10n.fillBlank059QuestionProgress(
+              _currentIndex + 1,
+              _items.length,
+            ),
+            child: Text(
+              l10n.fillBlank059QuestionProgress(
+                _currentIndex + 1,
+                _items.length,
+              ),
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.bold,
+                color: context.adaptive,
+              ),
+            ),
+          ),
+          SizedBox(height: 8.h),
+          LinearProgressIndicator(
+            value: (_currentIndex + 1) / _items.length,
+            backgroundColor: Colors.grey[300],
+            valueColor: const AlwaysStoppedAnimation<Color>(
+              PanAfricanColors.primary,
+            ),
+          ),
+          if (_audioNotice != null) ...[
+            SizedBox(height: 12.h),
+            Text(
+              _audioNotice!,
+              key: FillInTheBlankGame.audioMissingKey,
+              style: TextStyle(
+                fontSize: 14.sp,
+                color: context.adaptive54,
+              ),
+            ),
+          ],
+          SizedBox(height: 24.h),
+          PanAfricanCard(
+            child: Padding(
+              padding: EdgeInsets.all(20.sp),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    'Select the correct word:',
+                    l10n.fillBlank059Prompt,
                     style: TextStyle(
-                      fontSize: 16.sp,
+                      fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
                       color: context.adaptive,
                     ),
                   ),
                   SizedBox(height: 16.h),
-                  ...question.options.map((option) {
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: 12.h),
-                      child: Semantics(
-                        label: 'Answer option: $option',
-                        button: true,
-                        child: PanAfricanCard(
-                          onTap: () => _selectAnswer(option),
-                          child: Padding(
-                            padding: EdgeInsets.all(16.sp),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    option,
-                                    style: TextStyle(
-                                      fontSize: 18.sp,
-                                      fontWeight: FontWeight.w500,
-                                      color: context.adaptive,
-                                    ),
-                                  ),
-                                ),
-                                Icon(
-                                  Icons.arrow_forward_ios,
-                                  size: 16.sp,
-                                  color: context.adaptive54,
-                                  semanticLabel: 'Select',
-                                ),
-                              ],
+                  Text(
+                    _sentenceForDisplay(item),
+                    style: TextStyle(
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.w500,
+                      color: context.adaptive,
+                    ),
+                  ),
+                  if (_showResult) ...[
+                    SizedBox(height: 16.h),
+                    Text(
+                      _lastCorrect
+                          ? l10n.fillBlank059Correct
+                          : l10n.fillBlank059Incorrect(
+                              _typedAnswer.trim(),
+                              item.expectedAnswer,
                             ),
-                          ),
-                        ),
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        color: context.adaptive,
                       ),
-                    );
-                  }),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-        ),
+          SizedBox(height: 24.h),
+          if (!_showResult) ...[
+            TextField(
+              key: FillInTheBlankGame.answerFieldKey,
+              controller: _answerController,
+              decoration: InputDecoration(
+                labelText: l10n.fillBlank059AnswerLabel,
+              ),
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _checkAnswer(),
+            ),
+            SizedBox(height: 16.h),
+            PanAfricanButton(
+              key: FillInTheBlankGame.checkKey,
+              label: l10n.fillBlank059Check,
+              onPressed: _checkAnswer,
+              backgroundColor: PanAfricanColors.primary,
+              foregroundColor: colorScheme.onPrimary,
+            ),
+            SizedBox(height: 12.h),
+            PanAfricanButton(
+              key: FillInTheBlankGame.hintKey,
+              label: l10n.fillBlank059Hint,
+              onPressed: _playHint,
+              backgroundColor: context.panSecondary,
+              foregroundColor: colorScheme.onSecondary,
+            ),
+          ] else ...[
+            PanAfricanButton(
+              label: l10n.fillBlank059Next,
+              onPressed: _nextItem,
+              backgroundColor: PanAfricanColors.primary,
+              foregroundColor: colorScheme.onPrimary,
+            ),
+          ],
+        ],
       ),
     );
   }
