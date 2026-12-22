@@ -33,11 +33,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Speak missions and persona missions no longer invent a reply or a score. LingChat opens Polie. Voice styles hide non-commercial models.
 - Point and Say, Live Translate, and Import Media name a missing meaning, missing audio, unverified reading, or unsupported speech language instead of inventing one.
 - A word saved from chat now appears in My Words. Words review reads the same saved list for Yoruba. Learn still opens that review as Yoruba, so another learning language does not show there yet.
+- Placement no longer invents questions or a score. Skip starts the learner at A1. A retake says Path was not updated unless the server returned a validated result. Reviewed placement items are still missing.
 
 ## Progress
-- Cards: 759 Done, 61 Partial, 223 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 61 Partial out of 151.
-- Problems: 37 Fixed, 67 Partial, 4 Blocked, 112 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 62 Partial, 222 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 62 Partial out of 151.
+- Problems: 37 Fixed, 68 Partial, 4 Blocked, 111 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -68,6 +69,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Onboarding audit walks now follow the current order. `flutter test test/onboarding/unified_audit_test.dart` passed 5 cases. Golden walks no longer miss "I'm new". Ten onboarding goldens still differ because Android hides Sign in with Apple; the images were not regenerated.
 - `flutter test test/services/vocabulary_store_test.dart test/services/offline_progress_service_test.dart test/integration/offline_flow_test.dart test/chaos/p12_019_resilience_test.dart` passed (35 tests) when no other test process held the Hive locks.
 - `flutter test test/screens/vocabulary/my_words_review_srs_test.dart test/services/chat/chat_room_learning_service_test.dart test/screens/learn/words_tab_test.dart` passed (15 tests). Analyze of the My Words Dart files: no issues.
+- `flutter test test/screens/onboarding/placement_honesty_test.dart` passed (7 tests). Analyze of the placement Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.

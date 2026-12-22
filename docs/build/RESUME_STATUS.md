@@ -29,6 +29,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | onboarding audit walks | done | Audit and golden walks tap I'm new after first-win. Five audit cases passed. Ten onboarding goldens still differ because Android hides Sign in with Apple. Images were not regenerated |
 | offline Hive lock rerun | done | vocabulary_store, offline_progress, offline_flow, and p12_019 passed when no other tester held /tmp locks |
 | P-085 My Words SRS | partial | Chat saves write VocabularyStore. yo and yoruba match. Learn Words review still defaults to yo. Insights and other SRS screens remain |
+| P-082 Placement | partial | Reviewed items only. Beginner skip starts at A1 with no score. Retake does not claim Path moved without a server result. Reviewed bank and Path retake entry still missing |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
