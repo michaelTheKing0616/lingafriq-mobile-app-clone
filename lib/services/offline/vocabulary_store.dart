@@ -3,6 +3,7 @@ import '../learning/memory_state.dart';
 import '../../models/offline/local_vocabulary.dart';
 import '../../utils/api_service.dart';
 import '../../utils/structured_logger.dart';
+import '../../utils/supported_languages.dart';
 import 'local_database_service.dart';
 
 /// Vocabulary Store Service
@@ -13,6 +14,30 @@ class VocabularyStore {
   VocabularyStore._internal();
 
   final LocalDatabaseService _db = LocalDatabaseService();
+
+  /// True when [stored] and [requested] name the same language (`yo` and `yoruba`).
+  static bool sameLearnerLanguage(String stored, String requested) {
+    final String left = stored.trim().toLowerCase();
+    final String right = requested.trim().toLowerCase();
+    if (left.isEmpty || right.isEmpty) return false;
+    if (left == right) return true;
+    return _languageCode(left) == _languageCode(right);
+  }
+
+  static String _languageCode(String language) {
+    final String key =
+        SupportedLanguages.getKeyFromCode(language) ??
+        SupportedLanguages.getKeyFromDisplayName(language) ??
+        language;
+    return SupportedLanguages.getLanguageCode(key).toLowerCase();
+  }
+
+  List<LocalVocabulary> _vocabularyForLanguage(String language) {
+    return _db
+        .getAllVocabulary()
+        .where((LocalVocabulary vocab) => sameLearnerLanguage(vocab.language, language))
+        .toList();
+  }
 
   /// Add a word to the vocabulary store
   Future<void> addWord(LocalVocabulary word) async {
@@ -27,7 +52,7 @@ class VocabularyStore {
   /// Returns words sorted by priority (most overdue first)
   List<LocalVocabulary> getWordsDueForReview(String language, {int? limit}) {
     final now = DateTime.now();
-    final allVocabulary = _db.getVocabularyByLanguage(language);
+    final allVocabulary = _vocabularyForLanguage(language);
     
     final dueWords = allVocabulary.where((vocab) {
       if (vocab.nextReviewDate == null) return true;
@@ -104,7 +129,7 @@ class VocabularyStore {
 
   /// Get mastery statistics for a language
   Map<String, dynamic> getMasteryStats(String language) {
-    final allVocab = _db.getVocabularyByLanguage(language);
+    final allVocab = _vocabularyForLanguage(language);
     
     if (allVocab.isEmpty) {
       return {
@@ -189,6 +214,11 @@ class VocabularyStore {
     }
   }
 
+  /// Saved words for [language]. `yo` and `yoruba` match the same learner language.
+  List<LocalVocabulary> getVocabularyByLanguage(String language) {
+    return _vocabularyForLanguage(language);
+  }
+
   /// Get vocabulary by category
   List<LocalVocabulary> getVocabularyByCategory(String category) {
     return _db.getVocabularyByCategory(category);
@@ -197,7 +227,7 @@ class VocabularyStore {
   /// Get mastered vocabulary
   List<LocalVocabulary> getMasteredVocabulary(String language) {
     return _db.getMasteredVocabulary()
-        .where((v) => v.language == language)
+        .where((v) => sameLearnerLanguage(v.language, language))
         .toList();
   }
 
@@ -218,14 +248,14 @@ class VocabularyStore {
 
   /// Get vocabulary count for a language
   int getVocabularyCount(String language) {
-    return _db.getVocabularyByLanguage(language).length;
+    return _vocabularyForLanguage(language).length;
   }
 
   /// Get words that need review soon (within next N days)
   List<LocalVocabulary> getWordsDueSoon(String language, int days) {
     final now = DateTime.now();
     final deadline = now.add(Duration(days: days));
-    final allVocabulary = _db.getVocabularyByLanguage(language);
+    final allVocabulary = _vocabularyForLanguage(language);
     
     return allVocabulary.where((vocab) {
       if (vocab.nextReviewDate == null) return true;

@@ -103,7 +103,7 @@ class _WordsTabState extends ConsumerState<WordsTab> {
       return;
     }
     final due = _dueWords();
-    if (due.isEmpty) {
+    if (widget.dueWordsForReview != null && due.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text(kLearnWordsReviewEmpty)),
       );
@@ -115,6 +115,8 @@ class _WordsTabState extends ConsumerState<WordsTab> {
             builder: (_) => FlashcardReviewScreen(
               words: due,
               language: widget.languageCode,
+              vocabularyStore: widget.vocabularyStore,
+              loadDueFromStore: widget.dueWordsForReview == null,
             ),
           ),
         )

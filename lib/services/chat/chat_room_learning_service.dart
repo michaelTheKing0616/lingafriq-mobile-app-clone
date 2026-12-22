@@ -1,10 +1,14 @@
 import 'dart:convert';
 
+import 'package:lingafriq/models/offline/local_vocabulary.dart';
 import 'package:lingafriq/services/age_tier_service.dart';
 import 'package:lingafriq/services/capability_gate.dart';
 import 'package:lingafriq/services/chat/on_device_overlay_service.dart';
 import 'package:lingafriq/services/learning/spaced_repetition_service.dart';
 import 'package:lingafriq/services/lexicon_lookup_service.dart';
+import 'package:lingafriq/services/offline/local_database_service.dart';
+import 'package:lingafriq/services/offline/vocabulary_store.dart';
+import 'package:lingafriq/services/word_card_service.dart';
 import 'package:lingafriq/utils/api_service.dart';
 
 /// Server-owned visibility for peer language badges (AC4).
@@ -115,6 +119,8 @@ class ChatRoomLearningService {
     required this.learnerUserId,
     OnDeviceOverlayService? overlay,
     SpacedRepetitionService? spacedRepetition,
+    VocabularyStore? vocabularyStore,
+    Future<void> Function()? ensureLocalStore,
     ChatLearningPolicyFetch? policyFetch,
     ChatPeerLanguageStatusFetch? peerStatusFetch,
     ChatMessageCheckInvoke? messageCheck,
@@ -122,6 +128,8 @@ class ChatRoomLearningService {
   })  : _overlay = overlay ??
             OnDeviceOverlayService(languageCode: languageCode),
         _sr = spacedRepetition ?? SpacedRepetitionService(),
+        _vocabulary = vocabularyStore ?? VocabularyStore(),
+        _ensureLocalStore = ensureLocalStore ?? _defaultEnsureLocalStore,
         _policyFetch = policyFetch ?? _defaultPolicyFetch,
         _peerStatusFetch = peerStatusFetch ?? _defaultPeerStatusFetch,
         _messageCheck = messageCheck ?? _defaultMessageCheck(gatewayComplete);
@@ -130,11 +138,16 @@ class ChatRoomLearningService {
   final String learnerUserId;
   final OnDeviceOverlayService _overlay;
   final SpacedRepetitionService _sr;
+  final VocabularyStore _vocabulary;
+  final Future<void> Function() _ensureLocalStore;
   final ChatLearningPolicyFetch _policyFetch;
   final ChatPeerLanguageStatusFetch _peerStatusFetch;
   final ChatMessageCheckInvoke _messageCheck;
 
   static String reviewItemIdForLexeme(String lexemeId) => 'chat:$lexemeId';
+
+  static Future<void> _defaultEnsureLocalStore() =>
+      LocalDatabaseService().init();
 
   static Future<ChatLearningSurfacePolicy> _defaultPolicyFetch() async {
     final age = AgeTierService();
@@ -288,6 +301,25 @@ class ChatRoomLearningService {
         .any((c) => c.lessonItemId == itemId);
     _sr.getOrCreateCard(learnerUserId, itemId);
     final created = !hadCard;
+    final String lemma = lexeme.standardOrthography.trim().isNotEmpty
+        ? lexeme.standardOrthography.trim()
+        : lexeme.lemma.trim();
+    if (lemma.isEmpty) {
+      throw StateError('Cannot save a chat word without a stored lemma');
+    }
+    final String language = lexeme.language.trim().isNotEmpty
+        ? lexeme.language.trim()
+        : languageCode;
+    await _ensureLocalStore();
+    await _vocabulary.addWord(
+      LocalVocabulary(
+        id: itemId,
+        word: lemma,
+        translation: wordCardMeaningFromEntry(lexeme.raw) ?? '',
+        language: language,
+        exampleSentence: lexeme.exampleSentence,
+      ),
+    );
     return ChatSaveToReviewResult(itemId: itemId, created: created);
   }
 

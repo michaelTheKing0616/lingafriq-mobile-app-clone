@@ -1,9 +1,33 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/models/verified_lexeme.dart';
 import 'package:lingafriq/services/chat/chat_room_learning_service.dart';
 import 'package:lingafriq/services/lexicon_lookup_service.dart';
+import 'package:lingafriq/services/offline/local_database_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory storeDir;
+
+  setUpAll(() async {
+    storeDir = Directory.systemTemp.createTempSync('chat-learning-srs-');
+    const MethodChannel channel =
+        MethodChannel('plugins.flutter.io/path_provider');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
+      if (methodCall.method == 'getApplicationDocumentsDirectory' ||
+          methodCall.method == 'getTemporaryDirectory' ||
+          methodCall.method == 'getApplicationSupportDirectory') {
+        return storeDir.path;
+      }
+      return null;
+    });
+    await LocalDatabaseService().init();
+  });
+
   test('message check parses tutor_correct JSON', () async {
     final service = ChatRoomLearningService(
       languageCode: 'yo',
@@ -61,8 +85,8 @@ void main() {
         lemma: 'ọkọ',
         standardOrthography: 'ọkọ',
         exampleSentence: null,
-        audioUris: const [],
-        raw: const {},
+        audioUris: [],
+        raw: {},
       ),
       resolvedLemma: 'ọkọ',
     );
