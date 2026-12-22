@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/models/feed_post_model.dart';
@@ -186,6 +187,7 @@ class XFeedNotifier extends Notifier<XFeedState> {
           if (lang != null && lang.isNotEmpty) 'languageCode': lang,
         },
       );
+      _ensureSuccess(response);
       final rows = _extractList(response.data);
       state = state.copyWith(
         timelineLoading: false,
@@ -221,9 +223,15 @@ class XFeedNotifier extends Notifier<XFeedState> {
     );
     try {
       final response = await ApiService.get(ApiContract.url(ApiContract.feed.post(id)));
+      _ensureSuccess(response);
       final payload = _extractMap(response.data);
-      final nested = _extractMap(payload['data']);
+      final nested = payload['data'] is Map
+          ? Map<String, dynamic>.from(payload['data'] as Map)
+          : const <String, dynamic>{};
       final postMap = nested.isNotEmpty ? nested : payload;
+      if (postMap.isEmpty) {
+        throw const FormatException('Feed post payload is malformed');
+      }
       final post = FeedPostModel.fromJson(postMap);
       if (post.id.isEmpty) {
         throw StateError('Feed post payload missing id');
@@ -370,6 +378,7 @@ class XFeedNotifier extends Notifier<XFeedState> {
     state = state.copyWith(notificationsLoading: true, notificationsError: null);
     try {
       final res = await ApiService.get(ApiContract.url(ApiContract.feed.notifications));
+      _ensureSuccess(res);
       final rows = _extractList(res.data);
       state = state.copyWith(
         notificationsLoading: false,
@@ -389,6 +398,7 @@ class XFeedNotifier extends Notifier<XFeedState> {
     state = state.copyWith(listsLoading: true, listsError: null);
     try {
       final res = await ApiService.get(ApiContract.url(ApiContract.feed.lists));
+      _ensureSuccess(res);
       final rows = _extractList(res.data);
       state = state.copyWith(
         listsLoading: false,
@@ -408,6 +418,7 @@ class XFeedNotifier extends Notifier<XFeedState> {
     state = state.copyWith(trendingLoading: true, trendingError: null);
     try {
       final res = await ApiService.get(ApiContract.url(ApiContract.feed.trending));
+      _ensureSuccess(res);
       final rows = _extractList(res.data);
       state = state.copyWith(
         trendingLoading: false,
@@ -455,6 +466,7 @@ class XFeedNotifier extends Notifier<XFeedState> {
         ApiContract.url(ApiContract.feed.search),
         queryParameters: {'q': q, 'type': t},
       );
+      _ensureSuccess(res);
       final rows = _extractList(res.data);
       if (t == 'users') {
         state = state.copyWith(
@@ -497,8 +509,18 @@ class XFeedNotifier extends Notifier<XFeedState> {
           ? ApiContract.feed.profile
           : ApiContract.feed.profileByUser(userId);
       final res = await ApiService.get(ApiContract.url(path));
+      _ensureSuccess(res);
       final map = _extractMap(res.data);
-      final profileMap = _extractMap(map['data']);
+      if (map.isEmpty) {
+        throw const FormatException('Feed profile payload is malformed');
+      }
+      final nested = map['data'];
+      final profileMap = nested is Map
+          ? Map<String, dynamic>.from(nested)
+          : map;
+      if (profileMap.isEmpty) {
+        throw const FormatException('Feed profile payload is malformed');
+      }
       state = state.copyWith(
         profileLoading: false,
         profile: FeedProfileModel.fromJson(profileMap),
@@ -556,6 +578,13 @@ class XFeedNotifier extends Notifier<XFeedState> {
     );
   }
 
+  void _ensureSuccess(Response response) {
+    final code = response.statusCode ?? 0;
+    if (code < 200 || code >= 300) {
+      throw StateError('Feed request failed with status $code');
+    }
+  }
+
   List<Map<String, dynamic>> _extractList(dynamic raw) {
     if (raw is List) {
       return raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
@@ -566,7 +595,7 @@ class XFeedNotifier extends Notifier<XFeedState> {
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
     }
-    return const [];
+    throw const FormatException('Feed payload is not a list');
   }
 
   Map<String, dynamic> _extractMap(dynamic raw) {

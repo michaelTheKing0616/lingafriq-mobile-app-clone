@@ -39,20 +39,22 @@ class FeedPostModel {
     this.isBookmarked = false,
   });
 
+  /// Stored display name or username only. Empty when neither is stored.
   String get displayName {
     if (authorDisplayName != null && authorDisplayName!.trim().isNotEmpty) {
       return authorDisplayName!.trim();
     }
     final u = authorUsername?.trim();
     if (u != null && u.isNotEmpty) return u;
-    if (authorId.length > 8) return 'Learner ${authorId.substring(0, 8)}…';
-    return 'Learner';
+    return '';
   }
+
+  bool get hasStoredAuthorLabel => displayName.isNotEmpty;
 
   String get handle {
     final u = authorUsername?.trim();
     if (u != null && u.isNotEmpty) return '@$u';
-    return '@user';
+    return '';
   }
 
   String get languageChipLabel {
@@ -67,6 +69,12 @@ class FeedPostModel {
 
   bool get hasImage =>
       mediaUrls.isNotEmpty || type == 'image' || type == 'video';
+
+  static String? _storedText(dynamic value) {
+    if (value == null) return null;
+    final text = value.toString().trim();
+    return text.isEmpty ? null : text;
+  }
 
   factory FeedPostModel.fromJson(Map<String, dynamic> json) {
     int readInt(dynamic value) {
@@ -93,13 +101,25 @@ class FeedPostModel {
     if (rawAuthor is Map) {
       final m = Map<String, dynamic>.from(rawAuthor);
       authorId = firstNonEmptyId(m, const ['_id', 'id']);
-      authorUsername = m['username']?.toString();
-      final fn = m['first_name']?.toString() ?? m['firstName']?.toString() ?? '';
-      final ln = m['last_name']?.toString() ?? m['lastName']?.toString() ?? '';
+      authorUsername = _storedText(m['username']);
+      final storedDisplay = _storedText(
+        m['display_name'] ?? m['displayName'] ?? m['name'],
+      );
+      final fn = (m['first_name'] ?? m['firstName'] ?? '').toString().trim();
+      final ln = (m['last_name'] ?? m['lastName'] ?? '').toString().trim();
       final combined = ('$fn $ln').trim();
-      authorDisplayName = combined.isNotEmpty ? combined : null;
+      authorDisplayName = storedDisplay ?? (combined.isNotEmpty ? combined : null);
     } else {
       authorId = normalizeApiId(rawAuthor);
+      authorUsername = _storedText(
+        json['author_username'] ?? json['authorUsername'] ?? json['username'],
+      );
+      authorDisplayName = _storedText(
+        json['author_display_name'] ??
+            json['authorDisplayName'] ??
+            json['display_name'] ??
+            json['displayName'],
+      );
     }
 
     final media = <String>[];

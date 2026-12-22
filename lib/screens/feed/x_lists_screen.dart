@@ -76,9 +76,11 @@ class _XListsScreenState extends ConsumerState<XListsScreen> {
             ),
           ...state.lists.map(
             (item) {
-              final name = (item['name'] ?? 'Untitled list').toString();
+              final name = (item['name'] ?? '').toString().trim();
               final description = (item['description'] ?? '').toString();
-              final followers = (item['follower_ids'] is List) ? (item['follower_ids'] as List).length : 0;
+              final followerIds = item['follower_ids'];
+              final storedFollowers =
+                  followerIds is List ? followerIds.length : null;
               return Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
@@ -95,7 +97,8 @@ class _XListsScreenState extends ConsumerState<XListsScreen> {
                         Expanded(
                           child: Text(name, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                         ),
-                        Text('$followers followers', style: TextStyle(color: XUi.secondaryText(isDark))),
+                        if (storedFollowers != null)
+                          Text('$storedFollowers followers', style: TextStyle(color: XUi.secondaryText(isDark))),
                       ],
                     ),
                     const SizedBox(height: 6),

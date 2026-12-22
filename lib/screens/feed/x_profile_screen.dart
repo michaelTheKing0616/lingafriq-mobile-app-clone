@@ -83,7 +83,9 @@ class _XProfileScreenState extends ConsumerState<XProfileScreen> {
                 CircleAvatar(
                   radius: 26,
                   child: Text(
-                    profile.username.isNotEmpty ? profile.username[0].toUpperCase() : '?',
+                    profile.storedLabel.isNotEmpty
+                        ? profile.storedLabel[0].toUpperCase()
+                        : '',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -92,16 +94,16 @@ class _XProfileScreenState extends ConsumerState<XProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        profile.displayName.isEmpty ? profile.username : profile.displayName,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                      Text(
-                        profile.globalId != null && profile.globalId!.isNotEmpty
-                            ? '@${profile.globalId}'
-                            : '@${profile.username}',
-                        style: TextStyle(color: XUi.secondaryText(isDark)),
-                      ),
+                      if (profile.storedLabel.isNotEmpty)
+                        Text(
+                          profile.storedLabel,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      if (profile.storedHandle.isNotEmpty)
+                        Text(
+                          profile.storedHandle,
+                          style: TextStyle(color: XUi.secondaryText(isDark)),
+                        ),
                     ],
                   ),
                 ),
@@ -111,9 +113,24 @@ class _XProfileScreenState extends ConsumerState<XProfileScreen> {
           const SizedBox(height: 12),
           Row(
             children: [
-              _MetricCard(label: 'Posts', value: '${profile.postsCount}', cardBg: card, isDark: isDark),
-              _MetricCard(label: 'Followers', value: '${profile.followersCount}', cardBg: card, isDark: isDark),
-              _MetricCard(label: 'Following', value: '${profile.followingCount}', cardBg: card, isDark: isDark),
+              _MetricCard(
+                label: 'Posts',
+                value: profile.postsCount?.toString() ?? '',
+                cardBg: card,
+                isDark: isDark,
+              ),
+              _MetricCard(
+                label: 'Followers',
+                value: profile.followersCount?.toString() ?? '',
+                cardBg: card,
+                isDark: isDark,
+              ),
+              _MetricCard(
+                label: 'Following',
+                value: profile.followingCount?.toString() ?? '',
+                cardBg: card,
+                isDark: isDark,
+              ),
             ],
           ),
         ],

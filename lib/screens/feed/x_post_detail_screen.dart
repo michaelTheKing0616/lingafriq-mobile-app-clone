@@ -144,11 +144,13 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          Text(
-                            post.handle,
-                            style: TextStyle(color: XUi.secondaryText(isDark)),
-                          ),
+                          if (post.handle.isNotEmpty) ...[
+                            const SizedBox(width: 6),
+                            Text(
+                              post.handle,
+                              style: TextStyle(color: XUi.secondaryText(isDark)),
+                            ),
+                          ],
                         ],
                       ),
                       const SizedBox(height: 12),
