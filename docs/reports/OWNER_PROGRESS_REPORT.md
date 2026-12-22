@@ -112,11 +112,13 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Village moderation shows stored flagged messages to a steward. Someone who is not a steward sees a denial and no queue text. A failed load offers Retry. Mute, timeout, and slow mode are not on this screen yet.
 - Social Hub and Connections show stored names, languages, and scores. A missing name is not shown as User or Unknown. A missing language is not shown as Yoruba. Connections count someone as online only when the server says so. A failed load offers Retry.
 - Share Progress shows the stored streak, weekly stats, or achievement. It no longer invents a 30-day streak or sample weekly totals. If those stored values are missing, the card says it is unavailable and offers Retry.
+- Social Gifting uses the stored Cowrie balance and the stored gift catalog. A missing cost is not shown as 50 Cowries. A failed send does not look successful.
+- Village corrections shows stored original and corrected text. A row missing that text stays hidden. Missing vote counts are not shown as 0. A failed load offers Retry.
 
 ## Progress
-- Cards: 759 Done, 127 Partial, 157 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 127 Partial out of 151.
-- Problems: 44 Fixed, 140 Partial, 4 Blocked, 32 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 129 Partial, 155 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 129 Partial out of 151.
+- Problems: 44 Fixed, 142 Partial, 4 Blocked, 30 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -227,6 +229,8 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/social/moderation_tools_honesty_test.dart test/screens/chat/chat_welcome_honesty_test.dart` passed (21 tests). Analyze of the Moderation Tools Dart files: one pre-existing info, no warnings or errors.
 - `flutter test test/screens/social/social_hub_honesty_test.dart` passed (12 tests). Analyze of the Social Hub Dart files: no issues.
 - `flutter test test/screens/social/share_progress_honesty_test.dart test/screens/social/share_progress_screen_test.dart test/services/share_progress_gallery_save_test.dart` passed (15 tests). Analyze of the Share Progress Dart files: no issues.
+- `flutter test test/screens/social/social_gifting_honesty_test.dart` passed (9 tests). Analyze of the Social Gifting Dart files: no issues.
+- `flutter test test/screens/village/village_corrections_honesty_test.dart test/screens/social/p9_951_community_corrections_test.dart` passed (11 tests). Analyze of the Village corrections Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
