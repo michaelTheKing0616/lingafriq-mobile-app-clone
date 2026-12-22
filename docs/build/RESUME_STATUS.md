@@ -12,6 +12,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-013 snap actions | partial | Story reply posts; like and snap-message reply have no client API |
 | P-019 feed bookmark | done | Bookmark posts the feed bookmark API; copy is separate |
 | P-040 cold-start post | done | Detail loads GET /api/feed/posts/:id with error and Retry |
+| P-024 duel scoring | done | Duel uploads the take and shows feedback or tone rows, with Retry |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)

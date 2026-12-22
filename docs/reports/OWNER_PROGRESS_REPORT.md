@@ -15,11 +15,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Live Translate tries websocket, then polling.
 - Client AI defaults name `gemini-via-backend`. Dialogue routes to Gemini via the backend.
 - Pronunciation banners no longer say scoring is coming soon. Karaoke opens Echo Karaoke.
+- Pronunciation Duel uploads the recorded take and shows scorer feedback or tone rows. A failed score shows Retry. No numeric score is shown.
 - Batch translate calls the translation service and fails when no translation comes back.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
-- Pronunciation duel still shows no score and does not call the scorer.
+- The live pronunciation scorer still needs a backend check.
 - Yoruba and other African locale ARBs still leave most UI strings in English. Missing keys fall back to English.
 - Several UI_PASS FAIL screens already have later code fixes and still need a visual re-review.
 - Backend safety holes (classroom join, unknown-age DMs, reply room checks) cannot be fixed from this mobile checkout.
@@ -30,6 +31,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/snap/snap_viewer_actions_test.dart` passed (4 tests). Analyze of the snap Dart files: no issues.
 - `flutter test test/services/share_progress_gallery_save_test.dart test/screens/social/share_progress_screen_test.dart` passed (7 tests). Analyze of the share Dart files: no issues.
 - `flutter test test/screens/feed/x_post_detail_screen_test.dart` passed (4 tests). Analyze of the feed Dart files: no issues.
+- `flutter test test/games/p1_031_practice_mode_test.dart test/games/f073_duel_scoring_test.dart` passed (29 tests). Analyze of the duel Dart files: no issues.
 - Analyze of the High-fix Dart files: no warnings after the unused import and context-gap fixes.
 - Device, nginx, LiveKit token, hosted model URL, and measured APK size are unverified here.
 
