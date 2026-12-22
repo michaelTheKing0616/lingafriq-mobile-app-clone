@@ -66,6 +66,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-157 Flashcard Safari | partial | No expert-reviewed Flashcard Safari pack with recordings exists, so live play shows content under review with Retry and names missing audio. Unreviewed FlashcardSafari words, Polie content, fallback words, fallback translations, padded options, TTS, and accuracy percents stay out. Point and Say camera hunt and learner-model writeback remain |
 | P-041 Social API contract | partial | SocialLearningService and revived social GET/POST wrap existing paths with ApiContract.url(). /connections stays because it is the live contract path. Empty-list fallbacks on failed SocialLearningService calls and F-118 search controls remain |
 | P-060 Offline outbox | done | OfflineHandler stays gone. Live flush still runs from app start, first frame, and resume. A permanent 4xx stays dead-lettered with lastError and is not retried as success |
+| P-062 Sentry PII | done | Sentry init sets sendDefaultPii false. beforeSend keeps only the user id. Screenshots stay off |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
