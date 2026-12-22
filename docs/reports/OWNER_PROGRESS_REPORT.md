@@ -49,6 +49,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Classroom join: POST /api/tribes/:id/join must reject any tribe with is_classroom true. Classroom membership must use POST /api/tribes/classrooms/join with classroom_code, and the server must apply the stored age band and under-13 guardian consent.
 - Direct messages: messagingPolicy.service.ts isUserMinor must treat unknown or missing age as minor. Search, connections, and conversation participants must return a coarse age_band. Until that field is present, the app keeps inbox DMs closed.
 - Replies: socket.service.ts must room-check replyToId before loading the quoted message, and group media that includes minors must be screened.
+- Village voice messages: GET /api/villages/{lang}/voice-messages must require authentication.
+- Live Translate: nginx must allow the Socket.IO WebSocket upgrade, or polling, on admin.lingafriq.com/socket.io.
+- Live Classroom: the LiveKit token endpoint must return a room token for an allowed learner.
+- Point and Say: host point_say_mobilenetv4.tflite at the model URL the app downloads after install.
+- Polie: the gateway must transcribe hold-to-talk audio and stream replies from the Gemini path, not llama-3.3.
+- Passkeys: publish the Apple associated-domain file and the Android assetlinks file for lingafriq.com.
 
 ## Blocked
 Admin and backend repos are not visible. No PAT, SSH, or copied keys were used.
