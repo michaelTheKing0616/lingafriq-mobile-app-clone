@@ -10,13 +10,16 @@ import 'drum_rhythm_models.dart';
 import 'drum_rhythm_scoring.dart';
 import 'drum_rhythm_feedback.dart';
 
-/// Drum Rhythm game - Migrated to GameKit
+/// Drum Rhythm game. Live rounds come from expert-reviewed packs only.
 class DrumRhythmGame extends Game<DrumRhythmContent, DrumRhythmInput> {
   final PolieGameClient polieClient;
+  final Future<List<DrumRhythmContent>> Function(String language)?
+      reviewedItemsLoader;
 
   DrumRhythmGame({
     required GameEngine engine,
     required this.polieClient,
+    this.reviewedItemsLoader,
   }) : super(engine);
 
   @override
@@ -30,32 +33,15 @@ class DrumRhythmGame extends Game<DrumRhythmContent, DrumRhythmInput> {
 
   @override
   Future<DrumRhythmContent> loadContent(GameSession session) async {
-    try {
-      final polieContent = await polieClient.generateContent(
-        gameId: config.gameId,
-        language: session.language,
-        difficulty: session.level ?? 'A2',
-        userId: session.userId,
-        sessionId: session.sessionId,
-        previousPerformance: session.performanceProfile,
-        learningGoals: ['rhythm', 'cultural_context'],
-      );
-
-      return DrumRhythmContent.fromPolieContent({
-        'pattern': polieContent.metadata?['pattern'] ?? 'DUM da-da DUM',
-        'context': polieContent.culturalContext ?? polieContent.metadata?['context'] ?? '',
-        'content_id': polieContent.contentId,
-      });
-    } catch (e) {
-      // Return fallback content
-      return DrumRhythmContent(
-        pattern: 'DUM da-da DUM',
-        context: 'Traditional rhythm pattern',
-        correctWord: 'dance',
-        options: ['dance', 'greeting', 'farewell', 'celebration', 'work'],
-        contentId: 'fallback_${DateTime.now().millisecondsSinceEpoch}',
-      );
+    // polieClient is retained for GameEngineService construction. Live play
+    // does not call Polie to invent rounds.
+    final loader = reviewedItemsLoader ?? loadDrumRhythmReviewedItems;
+    final reviewed = await loader(session.language);
+    final playable = reviewed.where((item) => item.hasStoredPlayFields).toList();
+    if (playable.isEmpty) {
+      throw StateError('No expert-reviewed Drum Rhythm pack is available.');
     }
+    return playable.first;
   }
 
   @override
@@ -79,6 +65,8 @@ class DrumRhythmGameFactory {
   static DrumRhythmGame create({
     required PolieGameClient polieClient,
     required GameAnimationBridge animationBridge,
+    Future<List<DrumRhythmContent>> Function(String language)?
+        reviewedItemsLoader,
   }) {
     final engine = GameEngine(
       scoring: DrumRhythmScoringEngine(polieClient: polieClient),
@@ -90,6 +78,7 @@ class DrumRhythmGameFactory {
     return DrumRhythmGame(
       engine: engine,
       polieClient: polieClient,
+      reviewedItemsLoader: reviewedItemsLoader,
     );
   }
 }
@@ -104,4 +93,3 @@ String drumRhythmShadowPatternForTurn(int seed) {
   ];
   return patterns[seed.abs() % patterns.length];
 }
-

@@ -3,47 +3,30 @@ import '../gamekit/game_turn_context.dart';
 import '../gamekit/game_scoring.dart';
 import 'drum_rhythm_models.dart';
 
-/// Drum Rhythm feedback engine
+/// Drum Rhythm feedback engine. Messages name stored match results only.
 class DrumRhythmFeedbackEngine implements GameFeedbackEngine {
   @override
   Future<GameFeedback> generate(GameTurnContext context, GameScore score) async {
     final content = context.content as DrumRhythmContent;
-    final details = score.details ?? {};
-
-    if (score.isPerfect) {
-      return GameFeedback.success(
-        message: 'Perfect! You matched the rhythm beautifully.',
-        animationEvent: AnimationEvent.proud,
-        metadata: {
-          'pattern': content.pattern,
-          'context': content.context,
-        },
-      );
-    }
-
-    if (score.isFail) {
-      final feedback = details['feedback'] as String?;
-      return GameFeedback.failure(
-        message: feedback ?? 'Listen carefully to the rhythm pattern. Try again!',
-        animationEvent: AnimationEvent.encouraging,
-        metadata: {
-          'correct_word': content.correctWord,
-          'pattern': content.pattern,
-        },
-      );
-    }
 
     if (score.isCorrect) {
       return GameFeedback.success(
-        message: 'Good! You\'re getting the rhythm.',
+        message: 'That matches the stored word for this rhythm.',
         animationEvent: AnimationEvent.happy,
+        metadata: {
+          'pattern': content.pattern,
+          'correct_word': content.correctWord,
+        },
       );
     }
 
-    return GameFeedback.neutral(
-      message: 'Almost there. Focus on matching the rhythm pattern.',
-      animationEvent: AnimationEvent.thinking,
+    return GameFeedback.failure(
+      message: 'That does not match the stored word for this rhythm.',
+      animationEvent: AnimationEvent.encouraging,
+      metadata: {
+        'correct_word': content.correctWord,
+        'pattern': content.pattern,
+      },
     );
   }
 }
-
