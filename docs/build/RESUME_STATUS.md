@@ -1,13 +1,15 @@
 # Resume status
 
-Wave: fix-medium-games. Branch: `grokbuild/fix-medium-games-8823`. Base: `grokbuild/fix-high-ai-scoring-8823`.
+Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbuild/fix-medium-games-8823`.
 
 ## Ledger
 | task | kind | notes |
 |---|---|---|
 | audit | done | docs/audit/FEATURE_PROBLEMS.tsv and FEATURE_COVERAGE.tsv |
 | critical games | done | P-003 Play shelves open real games |
-| high village + Polie English + dead buttons | in progress | Village places open real screens; Polie English defaults on; dead buttons wired |
+| high village + Polie English + dead buttons | done | Village places open real screens; Polie English defaults on; dead buttons wired |
+| P-011 share gallery | done | Save writes the progress card into the OS gallery |
+| P-013 snap actions | partial | Story reply posts; like and snap-message reply have no client API |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
