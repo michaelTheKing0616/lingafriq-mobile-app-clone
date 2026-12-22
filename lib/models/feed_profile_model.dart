@@ -9,7 +9,7 @@ class FeedProfileModel {
   final int? postsCount;
   final int? followersCount;
   final int? followingCount;
-  final int unreadNotifications;
+  final int? unreadNotifications;
 
   const FeedProfileModel({
     required this.userId,
@@ -19,7 +19,7 @@ class FeedProfileModel {
     this.postsCount,
     this.followersCount,
     this.followingCount,
-    required this.unreadNotifications,
+    this.unreadNotifications,
   });
 
   /// Stored display name, otherwise stored username. Empty when neither is stored.
@@ -35,13 +35,6 @@ class FeedProfileModel {
     final handle = username.trim();
     if (handle.isNotEmpty) return '@$handle';
     return '';
-  }
-
-  static int _readInt(dynamic value) {
-    if (value is int) return value;
-    if (value is num) return value.toInt();
-    if (value is String) return int.tryParse(value) ?? 0;
-    return 0;
   }
 
   static int? _readOptionalCount(dynamic value) {
@@ -69,7 +62,9 @@ class FeedProfileModel {
       postsCount: _readOptionalCount(json['posts_count'] ?? json['postsCount']),
       followersCount: _readOptionalCount(json['followers_count'] ?? json['followersCount']),
       followingCount: _readOptionalCount(json['following_count'] ?? json['followingCount']),
-      unreadNotifications: _readInt(json['unread_notifications']),
+      unreadNotifications: _readOptionalCount(
+        json['unread_notifications'] ?? json['unreadNotifications'],
+      ),
     );
   }
 }

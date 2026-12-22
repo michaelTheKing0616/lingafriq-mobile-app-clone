@@ -290,16 +290,66 @@ void main() {
         'posts_count': 4,
         'followers_count': 12,
         'following_count': 7,
+        'unread_notifications': 5,
       },
     );
 
     expect(missing.postsCount, isNull);
     expect(missing.followersCount, isNull);
     expect(missing.followingCount, isNull);
+    expect(missing.unreadNotifications, isNull);
     expect(stored.postsCount, 4);
     expect(stored.followersCount, 12);
     expect(stored.followingCount, 7);
+    expect(stored.unreadNotifications, 5);
   });
+
+  test(
+    'missing or unreadable unread notifications stay null and stored 0 is kept',
+    () {
+      final FeedProfileModel missing = FeedProfileModel.fromJson(
+        const <String, dynamic>{
+          'username': 'kofi',
+          'display_name': 'Kofi Mensah',
+        },
+      );
+      final FeedProfileModel blank = FeedProfileModel.fromJson(
+        const <String, dynamic>{
+          'username': 'kofi',
+          'display_name': 'Kofi Mensah',
+          'unread_notifications': '  ',
+        },
+      );
+      final FeedProfileModel unreadable = FeedProfileModel.fromJson(
+        const <String, dynamic>{
+          'username': 'kofi',
+          'display_name': 'Kofi Mensah',
+          'unread_notifications': 'many',
+        },
+      );
+      final FeedProfileModel storedZero = FeedProfileModel.fromJson(
+        const <String, dynamic>{
+          'username': 'kofi',
+          'display_name': 'Kofi Mensah',
+          'unread_notifications': 0,
+        },
+      );
+      final FeedProfileModel storedCamel = FeedProfileModel.fromJson(
+        const <String, dynamic>{
+          'username': 'kofi',
+          'display_name': 'Kofi Mensah',
+          'unreadNotifications': 0,
+        },
+      );
+
+      expect(missing.unreadNotifications, isNull);
+      expect(missing.unreadNotifications, isNot(0));
+      expect(blank.unreadNotifications, isNull);
+      expect(unreadable.unreadNotifications, isNull);
+      expect(storedZero.unreadNotifications, 0);
+      expect(storedCamel.unreadNotifications, 0);
+    },
+  );
 
   testWidgets('stored feed rows show stored names', (WidgetTester tester) async {
     _adapter.posts = const _RouteResponse(
