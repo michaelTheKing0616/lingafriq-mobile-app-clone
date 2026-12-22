@@ -505,7 +505,7 @@ class _ClassroomNotesScreenState extends ConsumerState<ClassroomNotesScreen> {
               itemBuilder: (context, i) {
                 final t = _classrooms[i];
                 final tid = t['id']?.toString() ?? '';
-                final name = t['name']?.toString() ?? 'Classroom';
+                final name = _storedClassroomPickerName(t);
                 final lang = t['language_tag']?.toString() ?? '';
                 return Padding(
                   padding: EdgeInsets.only(bottom: 12.h),
@@ -534,8 +534,13 @@ class _ClassroomNotesScreenState extends ConsumerState<ClassroomNotesScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(name, style: ModernGriotTypography.titleSmall(context: context)),
-                              SizedBox(height: 4.h),
+                              if (name != null)
+                                Text(
+                                  name,
+                                  key: const ValueKey('notes-picker-room-title'),
+                                  style: ModernGriotTypography.titleSmall(context: context),
+                                ),
+                              if (name != null) SizedBox(height: 4.h),
                               Text(
                                 lang.toUpperCase(),
                                 style: ModernGriotTypography.labelSmall().copyWith(
@@ -557,6 +562,13 @@ class _ClassroomNotesScreenState extends ConsumerState<ClassroomNotesScreen> {
       ),
     );
   }
+}
+
+/// Stored classroom name for a notes picker row. Blank values stay unlabeled.
+String? _storedClassroomPickerName(Map<String, dynamic> tribe) {
+  final raw = tribe['name']?.toString().trim() ?? '';
+  if (raw.isEmpty) return null;
+  return raw;
 }
 
 class _DotGridPainter extends CustomPainter {
