@@ -105,11 +105,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Whot no longer loads bundled greetings, market, travel, numbers, or vocabulary words, and card checks no longer invent distractors. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 - Call History shows only stored call rows, peer names, and duration. Missing duration is not guessed. Minutes and words learned are not invented. If the list fails to load, Retry is offered.
 - Global Chat no longer shows a message without a stored sender name. A failed report or block does not look successful. Children, teens, and unknown ages still cannot open the chat.
+- Micro-Mentors no longer opens as Yoruba. The hub uses the stored learner language. If none is stored, it says Unavailable and offers Retry. Mentors without a stored name stay hidden.
 
 ## Progress
-- Cards: 759 Done, 122 Partial, 162 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 122 Partial out of 151.
-- Problems: 44 Fixed, 133 Partial, 4 Blocked, 39 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 123 Partial, 161 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 123 Partial out of 151.
+- Problems: 44 Fixed, 134 Partial, 4 Blocked, 38 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -213,6 +214,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/games/whot_honesty_test.dart` passed (7 tests). Analyze of the Whot Dart files: no issues.
 - `flutter test test/screens/chat/call_history_honesty_test.dart` passed (5 tests). Analyze of the Call History Dart files: no issues.
 - `flutter test test/features/global_chat/global_chat_honesty_test.dart test/screens/chat/global_chat_honesty_test.dart` passed (16 tests). Existing Global Chat controller, policy, entry, and golden tests also passed. Analyze of the Global Chat Dart files: no issues.
+- `flutter test test/screens/community/micro_mentor_honesty_test.dart` passed (9 tests). Analyze of the Micro-Mentors Dart files: one pre-existing info, no warnings or errors.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
