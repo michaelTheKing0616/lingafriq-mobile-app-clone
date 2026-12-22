@@ -170,16 +170,14 @@ Map<String, dynamic>? _yourTribeMatchingRows(
   if (yourTribe == null) return null;
   final yourName = yourTribe['name'] as String;
   final yourId = yourTribe['id'] as String?;
-  for (var i = 0; i < rows.length; i++) {
-    final row = rows[i];
+  for (final row in rows) {
     final sameId = yourId != null && row['id'] == yourId;
     final sameName = row['name'] == yourName;
     if (!sameId && !sameName) continue;
     return <String, dynamic>{
       ...yourTribe,
       if (yourTribe['xp'] == null && row['xp'] != null) 'xp': row['xp'],
-      if (yourTribe['rank'] == null)
-        'rank': row['rank'] ?? (i + 1),
+      if (yourTribe['rank'] == null && row['rank'] != null) 'rank': row['rank'],
       if (yourTribe['emoji'] == null && row['emoji'] != null)
         'emoji': row['emoji'],
     };
@@ -442,6 +440,12 @@ class _InterTribeLeaderboardScreenState
         .toList(growable: false);
   }
 
+  bool get _showPodium {
+    final rows = _rows;
+    if (rows.length < 3) return false;
+    return rows.take(3).every((row) => row['rank'] is int);
+  }
+
   Map<String, dynamic>? get _yourTribe {
     final raw = _payload?['yourTribe'];
     if (raw is! Map) return null;
@@ -471,7 +475,7 @@ class _InterTribeLeaderboardScreenState
                         SizedBox(height: 20.h),
                         _buildFilterPills(context),
                         SizedBox(height: 24.h),
-                        if (_rows.length >= 3) ...[
+                        if (_showPodium) ...[
                           _buildPodium(context),
                           SizedBox(height: 24.h),
                         ],
@@ -701,23 +705,21 @@ class _InterTribeLeaderboardScreenState
 
   Widget _buildRankList(BuildContext context) {
     final rows = _rows;
-    final remaining = rows.length >= 3 ? rows.skip(3).toList() : rows;
-    final startRank = rows.length >= 3 ? 4 : 1;
+    final remaining = _showPodium ? rows.skip(3).toList() : rows;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Rankings', style: ModernGriotTypography.titleSmall()),
         SizedBox(height: 10.h),
-        ...remaining.asMap().entries.map((e) {
-          final rank = e.value['rank'] as int? ?? (e.key + startRank);
-          return _buildRankRow(context, rank, e.value);
+        ...remaining.map((row) {
+          return _buildRankRow(context, row['rank'] as int?, row);
         }),
       ],
     );
   }
 
   Widget _buildRankRow(
-      BuildContext context, int rank, Map<String, dynamic> tribe) {
+      BuildContext context, int? rank, Map<String, dynamic> tribe) {
     final trend = tribe['trend'] as String?;
     final trendIcon = switch (trend) {
       'up' => Icons.trending_up_rounded,
@@ -745,9 +747,11 @@ class _InterTribeLeaderboardScreenState
           children: [
             SizedBox(
               width: 28.w,
-              child: Text('#$rank',
-                  style: ModernGriotTypography.labelMedium(
-                      color: ModernGriotColors.onSurfaceVariant)),
+              child: rank == null
+                  ? const SizedBox.shrink()
+                  : Text('#$rank',
+                      style: ModernGriotTypography.labelMedium(
+                          color: ModernGriotColors.onSurfaceVariant)),
             ),
             Container(
               width: 36.r,

@@ -204,7 +204,11 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
       );
       String name(LeaderboardEntry e) {
         if (e.userId == me) return l.lbYou;
-        return child ? l.lbLearner(e.rank) : e.username;
+        if (minor) {
+          final rank = e.rank;
+          return rank == null ? '' : l.lbLearner(rank);
+        }
+        return e.username ?? '';
       }
 
       body = NotificationListener<ScrollNotification>(
@@ -273,8 +277,8 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
 
     final mine = entries.where((e) => e.userId == me).firstOrNull;
     final ranks = n.userRanks?['global:weekly'];
-    final myRank = mine?.rank ?? (ranks?['rank'] as num?)?.toInt();
-    final myXp = mine?.xp ?? (ranks?['score'] as num?)?.toInt() ?? 0;
+    final myRank = mine?.rank ?? leaderboardOptionalInt(ranks?['rank']);
+    final myXp = mine?.xp ?? leaderboardOptionalInt(ranks?['score']);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -306,7 +310,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
               rank: myRank,
               xp: myXp,
               label: l.lbYou,
-              initial: (user?.username ?? 'Y'),
+              initial: user?.username ?? '',
               seed: me,
             ),
         ],
@@ -388,6 +392,8 @@ class _Champion extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = l10nOf(context);
     final compact = MediaQuery.textScalerOf(context).scale(10) > 15;
+    final xp = entry.xp;
+    final xpLabel = xp == null ? null : l.lbXp(xp);
     if (compact) {
       return Container(
         key: const Key('lb-champion'),
@@ -411,14 +417,15 @@ class _Champion extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  Text(
-                    l.lbXp(entry.xp),
-                    style: const TextStyle(
-                      color: _gold,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                  if (xpLabel != null)
+                    Text(
+                      xpLabel,
+                      style: const TextStyle(
+                        color: _gold,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -436,7 +443,11 @@ class _Champion extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       child: Semantics(
         container: true,
-        label: '${l.lbLeader}: $name, ${l.lbXp(entry.xp)}',
+        label: [
+          l.lbLeader,
+          if (name.trim().isNotEmpty) name,
+          ?xpLabel,
+        ].join(', '),
         child: ExcludeSemantics(
           child: Column(
             children: [
@@ -489,15 +500,17 @@ class _Champion extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                l.lbXp(entry.xp),
-                style: const TextStyle(
-                  color: _gold,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+              if (xpLabel != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  xpLabel,
+                  style: const TextStyle(
+                    color: _gold,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
@@ -546,7 +559,7 @@ class _Disc extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = _discs[seed.hashCode.abs() % _discs.length];
     final t = name.trim();
-    final initial = t.isEmpty ? '?' : t.characters.first.toUpperCase();
+    final initial = t.isEmpty ? '' : t.characters.first.toUpperCase();
     return Container(
       width: size,
       height: size,
@@ -638,18 +651,29 @@ class _RankRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = l10nOf(context);
+    final rank = entry.rank;
+    final xp = entry.xp;
+    final streak = entry.dailyStreak;
     final prev = entry.previousRank;
-    final delta = prev == null ? 0 : prev - entry.rank;
+    final delta = (prev == null || rank == null) ? 0 : prev - rank;
     final move = delta > 0
         ? l.lbUp(delta)
         : delta < 0
         ? l.lbDown(-delta)
         : null;
-    final medal = entry.rank <= 3 ? _medals[entry.rank - 1] : null;
+    final medal = rank != null && rank >= 1 && rank <= 3
+        ? _medals[rank - 1]
+        : null;
     final compact = MediaQuery.textScalerOf(context).scale(10) > 15;
+    final xpLabel = xp == null ? null : l.lbXp(xp);
     return Semantics(
       container: true,
-      label: [l.lbRankN(entry.rank), name, l.lbXp(entry.xp), ?move].join(', '),
+      label: [
+        if (rank != null) l.lbRankN(rank),
+        if (name.trim().isNotEmpty) name,
+        ?xpLabel,
+        ?move,
+      ].join(', '),
       child: ExcludeSemantics(
         child: Container(
           key: Key('lb-row-${entry.userId}'),
@@ -668,14 +692,16 @@ class _RankRow extends StatelessWidget {
                 child: Center(
                   child: medal != null
                       ? Icon(
-                          entry.rank == 1
+                          rank == 1
                               ? Icons.workspace_premium_rounded
                               : Icons.military_tech_rounded,
                           color: medal,
                           size: 28,
                         )
+                      : rank == null
+                      ? const SizedBox.shrink()
                       : Text(
-                          '${entry.rank}',
+                          '$rank',
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
@@ -703,18 +729,18 @@ class _RankRow extends StatelessWidget {
                         color: _ink,
                       ),
                     ),
-                    if (compact)
+                    if (compact && xpLabel != null)
                       Text(
-                        l.lbXp(entry.xp),
+                        xpLabel,
                         style: const TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
                           color: _ink,
                         ),
                       )
-                    else if (entry.dailyStreak > 0)
+                    else if (!compact && streak != null && streak > 0)
                       Text(
-                        l.lbStreak(entry.dailyStreak),
+                        l.lbStreak(streak),
                         style: const TextStyle(fontSize: 13, color: _muted),
                       ),
                   ],
@@ -725,14 +751,15 @@ class _RankRow extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      l.lbXp(entry.xp),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
-                        color: _ink,
+                    if (xpLabel != null)
+                      Text(
+                        xpLabel,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                          color: _ink,
+                        ),
                       ),
-                    ),
                     if (delta != 0)
                       Row(
                         mainAxisSize: MainAxisSize.min,
@@ -774,7 +801,7 @@ class _MeBar extends StatelessWidget {
   });
   final String seed;
   final int? rank;
-  final int xp;
+  final int? xp;
   final String label, initial;
 
   @override
@@ -782,6 +809,7 @@ class _MeBar extends StatelessWidget {
     final l = l10nOf(context);
     final ranked = rank != null && rank! > 0;
     final compact = MediaQuery.textScalerOf(context).scale(10) > 15;
+    final storedXp = xp;
     return Container(
       key: const Key('lb-me'),
       decoration: const BoxDecoration(
@@ -808,10 +836,10 @@ class _MeBar extends StatelessWidget {
                   ),
                 ),
               ),
-              if (ranked) ...[
+              if (ranked && storedXp != null) ...[
                 const SizedBox(width: 8),
                 Text(
-                  l.lbXp(xp),
+                  l.lbXp(storedXp),
                   style: const TextStyle(
                     color: _gold,
                     fontWeight: FontWeight.w800,

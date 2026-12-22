@@ -44,7 +44,7 @@ class CountryTab extends ConsumerWidget {
                   ref.read(leaderboardProvider.notifier).getNextbatch();
                 });
               }
-              return StandingItem(profile: profile, index: index);
+              return StandingItem(profile: profile);
             },
           ).expand(),
           // if (isLoadingMore) ...[

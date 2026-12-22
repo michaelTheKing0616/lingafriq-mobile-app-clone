@@ -36,7 +36,7 @@ class GlobalTab extends ConsumerWidget {
                 });
               }
               final profile = profiles[index];
-              return StandingItem(profile: profile, index: index);
+              return StandingItem(profile: profile);
             },
           ).expand(),
           // if (isLoadingMore) ...[
