@@ -19087,6 +19087,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI store'**
   String get ayoMancala096AiStore;
+
+  /// Title of the cultural Snakes and Ladders game
+  ///
+  /// In en, this message translates to:
+  /// **'Snakes and Ladders'**
+  String get snakesLadders097Title;
+
+  /// Empty-state title when no reviewed Snakes and Ladders pack exists
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get snakesLadders097UnderReview;
+
+  /// What happened when reviewed Snakes and Ladders content is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Snakes and Ladders has no expert-reviewed pack with stored proverb or word text and a stored gloss or translation for this language.'**
+  String get snakesLadders097EmptyWhat;
+
+  /// Why Snakes and Ladders stays empty without a reviewed pack
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed Snakes and Ladders packs already in the repo. It does not load bundled game_content.json proverbs or snakes_ladders words, LanguageWords, invented distractors, invented scores, or invented accuracy percents.'**
+  String get snakesLadders097EmptyWhy;
+
+  /// What to do when reviewed Snakes and Ladders content is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed Snakes and Ladders pack is available.'**
+  String get snakesLadders097EmptyNext;
+
+  /// Retry loading reviewed Snakes and Ladders packs
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get snakesLadders097Retry;
+
+  /// What happened when reviewed Snakes and Ladders packs failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Snakes and Ladders packs could not be loaded.'**
+  String get snakesLadders097UnavailableWhat;
+
+  /// Why reviewed Snakes and Ladders packs are unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed Snakes and Ladders pack did not open.'**
+  String get snakesLadders097UnavailableWhy;
+
+  /// What to do when reviewed Snakes and Ladders packs fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed Snakes and Ladders packs.'**
+  String get snakesLadders097UnavailableNext;
+
+  /// Shell score showing player and AI board squares
+  ///
+  /// In en, this message translates to:
+  /// **'You {player} · AI {ai}'**
+  String snakesLadders097Score(int player, int ai);
+
+  /// Status after the player rolls the die
+  ///
+  /// In en, this message translates to:
+  /// **'You rolled {roll}'**
+  String snakesLadders097YouRolled(int roll);
+
+  /// Status when the player roll would pass square 100
+  ///
+  /// In en, this message translates to:
+  /// **'Roll too high. Try again next turn.'**
+  String get snakesLadders097RollTooHigh;
+
+  /// Status after climbing a ladder
+  ///
+  /// In en, this message translates to:
+  /// **'Wisdom ladder. Climbed to {player}.'**
+  String snakesLadders097LadderClimbed(int player);
+
+  /// Status after missing a stored ladder language check
+  ///
+  /// In en, this message translates to:
+  /// **'Ladder slipped. You stop at {player}.'**
+  String snakesLadders097LadderSlipped(int player);
+
+  /// Status after a correct stored snake language check
+  ///
+  /// In en, this message translates to:
+  /// **'Snake dodged. You stay at {player}.'**
+  String snakesLadders097SnakeDodged(int player);
+
+  /// Status after a snake slide
+  ///
+  /// In en, this message translates to:
+  /// **'Snake bite. Slid down to {player}.'**
+  String snakesLadders097SnakeBite(int player);
+
+  /// Status after a normal board move
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {player}.'**
+  String snakesLadders097MovedTo(int player);
+
+  /// Status after the AI rolls the die
+  ///
+  /// In en, this message translates to:
+  /// **'AI rolled {roll}'**
+  String snakesLadders097AiRolled(int roll);
+
+  /// Status when the AI roll would pass square 100
+  ///
+  /// In en, this message translates to:
+  /// **'AI rolled too high. Stays at {ai}.'**
+  String snakesLadders097AiRolledTooHigh(int ai);
+
+  /// Status after the AI climbs a ladder
+  ///
+  /// In en, this message translates to:
+  /// **'AI climbed a ladder to {target}.'**
+  String snakesLadders097AiClimbed(int target);
+
+  /// Status after the AI hits a snake
+  ///
+  /// In en, this message translates to:
+  /// **'AI hit a snake. Slid to {target}.'**
+  String snakesLadders097AiSnake(int target);
+
+  /// Title of the stored ladder language check
+  ///
+  /// In en, this message translates to:
+  /// **'Wisdom ladder'**
+  String get snakesLadders097WisdomLadder;
+
+  /// Prompt to choose the stored gloss for a ladder check
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the stored meaning of \"{text}\" to climb the ladder.'**
+  String snakesLadders097LadderPrompt(String text);
+
+  /// Title of the stored snake language check
+  ///
+  /// In en, this message translates to:
+  /// **'Mistake correction'**
+  String get snakesLadders097MistakeCorrection;
+
+  /// Prompt to choose the stored gloss for a snake check
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the stored meaning of \"{text}\" to dodge the snake.'**
+  String snakesLadders097SnakePrompt(String text);
+
+  /// Prompt when it is the player turn
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn. Roll the die.'**
+  String get snakesLadders097YourTurn;
+
+  /// Prompt when it is the AI turn
+  ///
+  /// In en, this message translates to:
+  /// **'AI is thinking.'**
+  String get snakesLadders097AiThinking;
+
+  /// Label on the die roll button
+  ///
+  /// In en, this message translates to:
+  /// **'Roll'**
+  String get snakesLadders097Roll;
+
+  /// Die roll button label after a roll
+  ///
+  /// In en, this message translates to:
+  /// **'Rolled {roll}'**
+  String snakesLadders097Rolled(int roll);
 }
 
 class _AppLocalizationsDelegate
