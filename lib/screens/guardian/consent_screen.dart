@@ -37,6 +37,7 @@ class GuardianConsentScreen extends HookConsumerWidget {
     super.key,
     required this.childUserId,
     required this.initialStatus,
+    this.childName,
     this.regime,
     this.guardianLinkService,
     this.onChanged,
@@ -44,6 +45,9 @@ class GuardianConsentScreen extends HookConsumerWidget {
   });
 
   final int childUserId;
+
+  /// Stored learner name from the guardian link. Missing names stay unlabeled.
+  final String? childName;
   final String initialStatus;
   final String? regime;
   final GuardianLinkService? guardianLinkService;
@@ -124,8 +128,8 @@ class GuardianConsentScreen extends HookConsumerWidget {
       "Thanks for keeping this learner's experience safe. Manage your choice "
       'anytime below.';
 
-  String _withdrawnSubtext(int childUserId) =>
-      'Social features stay off for learner #$childUserId until you approve '
+  String _withdrawnSubtext() =>
+      'Social features stay off until you approve '
       'again. Pick this up whenever you and the family are ready.';
 
   static const String _unknownSubtext =
@@ -287,7 +291,7 @@ class GuardianConsentScreen extends HookConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _HeroHeader(
-                eyebrow: 'Learner #$childUserId',
+                eyebrow: childName?.trim() ?? '',
                 headline: headline,
                 icon: heroIcon,
                 iconColor: heroColor,
@@ -295,7 +299,7 @@ class GuardianConsentScreen extends HookConsumerWidget {
               ),
               SizedBox(height: PanAfricanSpacing.sm.h),
               Text(
-                needsConsent ? _bodyForRegime(regime) : _bodySubtext(childUserId, isActive, isWithdrawn),
+                needsConsent ? _bodyForRegime(regime) : _bodySubtext(isActive, isWithdrawn),
                 style: PanAfricanTypography.bodyLarge(context).copyWith(
                   color: colorScheme.onSurfaceVariant,
                   height: _bodyLineHeight,
@@ -358,7 +362,7 @@ class GuardianConsentScreen extends HookConsumerWidget {
               if (isActive) ...[
                 SizedBox(height: PanAfricanSpacing.lg.h),
                 _SuccessCard(
-                  childUserId: childUserId,
+                  childName: childName,
                   animate: !reducedMotion,
                   colorScheme: colorScheme,
                 ),
@@ -451,9 +455,9 @@ class GuardianConsentScreen extends HookConsumerWidget {
     );
   }
 
-  String _bodySubtext(int childUserId, bool isActive, bool isWithdrawn) {
+  String _bodySubtext(bool isActive, bool isWithdrawn) {
     if (isActive) return _activeSubtext;
-    if (isWithdrawn) return _withdrawnSubtext(childUserId);
+    if (isWithdrawn) return _withdrawnSubtext();
     return _unknownSubtext;
   }
 }
@@ -493,14 +497,16 @@ class _HeroHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                eyebrow,
-                style: PanAfricanTypography.labelLarge(context).copyWith(
-                  color: iconColor,
-                  letterSpacing: _eyebrowLetterSpacing,
+              if (eyebrow.isNotEmpty) ...[
+                Text(
+                  eyebrow,
+                  style: PanAfricanTypography.labelLarge(context).copyWith(
+                    color: iconColor,
+                    letterSpacing: _eyebrowLetterSpacing,
+                  ),
                 ),
-              ),
-              SizedBox(height: PanAfricanSpacing.xxs.h),
+                SizedBox(height: PanAfricanSpacing.xxs.h),
+              ],
               Semantics(
                 header: true,
                 child: Text(
@@ -567,12 +573,12 @@ class _AttestationCard extends StatelessWidget {
 
 class _SuccessCard extends StatelessWidget {
   const _SuccessCard({
-    required this.childUserId,
+    this.childName,
     required this.animate,
     required this.colorScheme,
   });
 
-  final int childUserId;
+  final String? childName;
   final bool animate;
   final ColorScheme colorScheme;
 
@@ -615,8 +621,11 @@ class _SuccessCard extends StatelessWidget {
                 ),
                 SizedBox(height: PanAfricanSpacing.xxs.h),
                 Text(
-                  'Chat, Village, and purchases are unlocked for learner #$childUserId. '
-                  "You're always in control — withdraw anytime below.",
+                  childName == null || childName!.trim().isEmpty
+                      ? "Chat, Village, and purchases are unlocked. "
+                            "You're always in control — withdraw anytime below."
+                      : 'Chat, Village, and purchases are unlocked for ${childName!.trim()}. '
+                            "You're always in control — withdraw anytime below.",
                   style: PanAfricanTypography.bodyMedium(context).copyWith(
                     color: colorScheme.onPrimaryContainer,
                   ),

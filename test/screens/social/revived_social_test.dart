@@ -110,6 +110,26 @@ void main() {
     expect(rows.approvalLabels, <String>['Circle request']);
   });
 
+  test('family hub keeps stored link names and rejects a malformed payload', () {
+    final FamilyDashboardData live = familyFromJson(
+      const <String, dynamic>{
+        'ok': true,
+        'links': <Object>[
+          <String, Object>{'child_user_id': 42, 'child_name': 'Ada'},
+          <String, Object>{'child_user_id': 7},
+        ],
+      },
+    );
+    expect(live.isGuardian, isTrue);
+    expect(live.childLabels, <String>['Ada']);
+    expect(live.children, hasLength(2));
+    expect(live.children.last.name, isNull);
+    expect(
+      () => familyFromJson(const <String, dynamic>{'ok': true}),
+      throwsA(isA<SocialRequestException>()),
+    );
+  });
+
   test('Plus stays off unless the store is configured and the server confirms', () {
     expect(
       plusFromJson(

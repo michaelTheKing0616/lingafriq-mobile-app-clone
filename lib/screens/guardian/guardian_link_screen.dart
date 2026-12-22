@@ -220,6 +220,7 @@ class GuardianLinkScreen extends HookConsumerWidget {
         MaterialPageRoute<void>(
           builder: (_) => GuardianConsentScreen(
             childUserId: link.childUserId,
+            childName: link.childName,
             initialStatus: link.status,
             regime: link.regime,
             guardianLinkService: service,
@@ -835,7 +836,7 @@ class _LearnerLinkTile extends StatelessWidget {
       'withdrawn' => l.gfamStatusWithdrawn,
       _ => link.status,
     };
-    final name = link.childName ?? l.gapLearnerFallback;
+    final String? name = link.childName;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     return Semantics(
       // `container: true` + an explicit `onTap` give this node its own
@@ -844,7 +845,7 @@ class _LearnerLinkTile extends StatelessWidget {
       // the tappable ListTile announces its own (less clear) auto label.
       container: true,
       button: true,
-      label: '$name, $statusLabel',
+      label: name == null ? statusLabel : '$name, $statusLabel',
       onTap: onTap,
       child: Card(
         margin: EdgeInsets.only(bottom: PanAfricanSpacing.sm.h),
@@ -862,7 +863,7 @@ class _LearnerLinkTile extends StatelessWidget {
                 color: colorScheme.onPrimaryContainer,
               ),
             ),
-            title: Text(name),
+            title: name == null ? null : Text(name),
             subtitle: Text(
               [statusLabel, ?regimeLabel(l, link.regime)].join(' · '),
             ),
@@ -1124,9 +1125,10 @@ class _FamilyOverview extends StatelessWidget {
       for (final link in links)
         member(
           key: ValueKey('family-member-${link.childUserId}'),
-          initial: (link.childName ?? l.gapLearnerFallback).characters.first
-              .toUpperCase(),
-          name: link.childName ?? l.gapLearnerFallback,
+          initial: (link.childName != null && link.childName!.isNotEmpty)
+              ? link.childName!.characters.first.toUpperCase()
+              : '',
+          name: link.childName ?? '',
           role: switch (link.status) {
             'active' => l.gfamStatusActive,
             'verifying' => l.gfamStatusVerifying,

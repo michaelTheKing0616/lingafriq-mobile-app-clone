@@ -200,7 +200,8 @@ void main() {
     expect(find.textContaining('18 of 45 min today'), findsOneWidget);
     expect(find.textContaining('3 can-dos verified'), findsOneWidget);
     expect(find.text('Yoruba study circle'), findsOneWidget);
-    expect(find.text('Learner #42'), findsOneWidget);
+    expect(find.text('Learner #42'), findsNothing);
+    expect(find.textContaining('Learner #'), findsNothing);
   });
 
   testWidgets('loaded card does not double-announce its summary to screen readers', (tester) async {

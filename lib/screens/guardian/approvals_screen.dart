@@ -16,11 +16,11 @@ import 'package:lingafriq/widgets/responsive_safe_area.dart';
 class GuardianGroupJoinRequestRow {
   GuardianGroupJoinRequestRow({
     required this.requestId,
-    required this.childUserId,
-    required this.groupKind,
-    required this.groupName,
-    required this.memberCount,
-    required this.adultMemberCount,
+    this.childUserId,
+    this.groupKind,
+    this.groupName,
+    this.memberCount,
+    this.adultMemberCount,
     required this.moderationStatus,
     required this.status,
     this.expiresAt,
@@ -29,11 +29,11 @@ class GuardianGroupJoinRequestRow {
   });
 
   final String requestId;
-  final int childUserId;
-  final String groupKind;
-  final String groupName;
-  final int memberCount;
-  final int adultMemberCount;
+  final int? childUserId;
+  final String? groupKind;
+  final String? groupName;
+  final int? memberCount;
+  final int? adultMemberCount;
   final String moderationStatus;
   final String status;
   final DateTime? expiresAt;
@@ -50,20 +50,29 @@ class GuardianGroupJoinRequestRow {
       return DateTime.tryParse(raw);
     }
 
+    int? storedCount(Object? raw) {
+      if (raw is num) return raw.toInt();
+      return int.tryParse(raw?.toString() ?? '');
+    }
+
+    String? storedText(Object? raw) {
+      final String? text = raw?.toString().trim();
+      if (text == null || text.isEmpty) return null;
+      return text;
+    }
+
     return GuardianGroupJoinRequestRow(
       requestId: json['request_id']?.toString() ?? '',
-      childUserId: (json['child_user_id'] as num?)?.toInt() ?? 0,
-      groupKind: json['group_kind']?.toString() ?? 'classroom',
-      groupName: json['group_name']?.toString() ?? 'Group',
-      memberCount: (json['member_count'] as num?)?.toInt() ?? 0,
-      adultMemberCount: (json['adult_member_count'] as num?)?.toInt() ?? 0,
+      childUserId: storedCount(json['child_user_id']),
+      groupKind: storedText(json['group_kind']),
+      groupName: storedText(json['group_name']),
+      memberCount: storedCount(json['member_count']),
+      adultMemberCount: storedCount(json['adult_member_count']),
       moderationStatus: json['moderation_status']?.toString() ?? 'open',
       status: json['status']?.toString() ?? 'pending',
       expiresAt: parse(json['expires_at']?.toString()),
       decidedAt: parse((json['revoked_at'] ?? json['decided_at'])?.toString()),
-      childName: (json['child_name']?.toString().trim().isNotEmpty ?? false)
-          ? json['child_name'].toString().trim()
-          : null,
+      childName: storedText(json['child_name']),
     );
   }
 
@@ -123,7 +132,12 @@ class GuardianApprovalService {
       );
     }
     final list = json['requests'];
-    if (list is! List) return [];
+    if (list is! List) {
+      throw GuardianApiException(
+        code: json['code']?.toString(),
+        message: json['message']?.toString(),
+      );
+    }
     return list
         .whereType<Map>()
         .map(
@@ -259,8 +273,7 @@ class GuardianApprovalsScreen extends HookConsumerWidget {
       return null;
     }, const []);
 
-    String childOf(GuardianGroupJoinRequestRow r) =>
-        r.childName ?? l.gapLearnerFallback;
+    String? childOf(GuardianGroupJoinRequestRow r) => r.childName;
 
     Future<void> decide(GuardianGroupJoinRequestRow row, _Decision d) async {
       if (d == _Decision.deny) {
@@ -268,7 +281,9 @@ class GuardianApprovalsScreen extends HookConsumerWidget {
           context: context,
           builder: (ctx) => AlertDialog(
             title: Text(l.gapDenyConfirmTitle),
-            content: Text(l.gapDenyConfirmBody(childOf(row), row.groupName)),
+            content: Text(
+              l.gapDenyConfirmBody(childOf(row) ?? '', row.groupName ?? ''),
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
@@ -310,9 +325,9 @@ class GuardianApprovalsScreen extends HookConsumerWidget {
           if (ok) HapticFeedback.lightImpact();
           final msg = ok
               ? switch (d) {
-                  _Decision.approve => l.gapApprovedToast(row.groupName),
-                  _Decision.deny => l.gapDeniedToast(row.groupName),
-                  _Decision.revoke => l.gapRevokedToast(row.groupName),
+                  _Decision.approve => l.gapApprovedToast(row.groupName ?? ''),
+                  _Decision.deny => l.gapDeniedToast(row.groupName ?? ''),
+                  _Decision.revoke => l.gapRevokedToast(row.groupName ?? ''),
                 }
               : l.gapActionFailed;
           ScaffoldMessenger.of(
@@ -770,7 +785,7 @@ class _ApprovalCard extends StatelessWidget {
   });
 
   final GuardianGroupJoinRequestRow row;
-  final String childName;
+  final String? childName;
   final bool busy;
 
   /// A decision saved on this phone while offline, waiting to sync.
@@ -800,15 +815,26 @@ class _ApprovalCard extends StatelessWidget {
       'approval_required' => l.gapApprovalRequired,
       _ => l.gapOpenCommunity,
     };
-    final kind = row.groupKind == 'circle'
-        ? l.gapKindCircle
-        : l.gapKindClassroom;
-    final why = row.groupKind == 'circle'
-        ? l.gapWhyCircle(childName, row.groupName)
-        : l.gapWhyClass(childName, row.groupName);
-    final initial = childName.characters.isEmpty
-        ? '?'
-        : childName.characters.first.toUpperCase();
+    final String? kind = switch (row.groupKind) {
+      'circle' => l.gapKindCircle,
+      'classroom' => l.gapKindClassroom,
+      _ => row.groupKind,
+    };
+    final String? storedChild = childName;
+    final String? storedGroup = row.groupName;
+    final String why;
+    if (storedChild != null && storedGroup != null && row.groupKind == 'circle') {
+      why = l.gapWhyCircle(storedChild, storedGroup);
+    } else if (storedChild != null &&
+        storedGroup != null &&
+        row.groupKind == 'classroom') {
+      why = l.gapWhyClass(storedChild, storedGroup);
+    } else {
+      why = [?storedChild, ?storedGroup].join(' · ');
+    }
+    final String initial = (storedChild != null && storedChild.isNotEmpty)
+        ? storedChild.characters.first.toUpperCase()
+        : '';
     final stack = MediaQuery.textScalerOf(context).scale(10) >= 15;
 
     Widget action(
@@ -834,7 +860,9 @@ class _ApprovalCard extends StatelessWidget {
               // never broken mid-word: the button gets the full card width.
               label: Text(
                 label,
-                semanticsLabel: '$label, ${row.groupName}',
+                semanticsLabel: row.groupName == null
+                    ? label
+                    : '$label, ${row.groupName}',
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.visible,
@@ -845,7 +873,12 @@ class _ApprovalCard extends StatelessWidget {
               onPressed: busy ? null : onTap,
               icon: child,
               // Scoped for screen readers: "Approve, <group>".
-              label: Text(label, semanticsLabel: '$label, ${row.groupName}'),
+              label: Text(
+                label,
+                semanticsLabel: row.groupName == null
+                    ? label
+                    : '$label, ${row.groupName}',
+              ),
             );
       return ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
@@ -920,18 +953,28 @@ class _ApprovalCard extends StatelessWidget {
                         children: [
                           _Chip(label: status, emphasized: row.isPending),
                           SizedBox(height: PanAfricanSpacing.xs.h),
-                          Text(
-                            why,
-                            style: PanAfricanTypography.titleMedium(
-                              context,
-                            ).copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          SizedBox(height: PanAfricanSpacing.xs.h),
-                          Text(
-                            '$kind · ${l.gapMembers(row.memberCount)} · '
-                            '${l.gapAdults(row.adultMemberCount)}',
-                            style: PanAfricanTypography.bodyMedium(context),
-                          ),
+                          if (why.isNotEmpty)
+                            Text(
+                              why,
+                              style: PanAfricanTypography.titleMedium(
+                                context,
+                              ).copyWith(fontWeight: FontWeight.w700),
+                            ),
+                          if (why.isNotEmpty)
+                            SizedBox(height: PanAfricanSpacing.xs.h),
+                          if (kind != null ||
+                              row.memberCount != null ||
+                              row.adultMemberCount != null)
+                            Text(
+                              [
+                                ?kind,
+                                if (row.memberCount != null)
+                                  l.gapMembers(row.memberCount!),
+                                if (row.adultMemberCount != null)
+                                  l.gapAdults(row.adultMemberCount!),
+                              ].join(' · '),
+                              style: PanAfricanTypography.bodyMedium(context),
+                            ),
                           SizedBox(height: PanAfricanSpacing.xs.h),
                           Row(
                             children: [

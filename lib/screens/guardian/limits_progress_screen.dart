@@ -15,31 +15,34 @@ import 'package:lingafriq/widgets/responsive_safe_area.dart';
 class GuardianChildProgressRow {
   GuardianChildProgressRow({
     required this.childUserId,
-    required this.minutesLearnedToday,
-    required this.dailyMinutesLimit,
-    required this.canDoVerifiedCount,
+    this.minutesLearnedToday,
+    this.dailyMinutesLimit,
+    this.canDoVerifiedCount,
     required this.approvedGroups,
     this.childDisplayName,
   });
 
   final int childUserId;
-  final int minutesLearnedToday;
+  final int? minutesLearnedToday;
   final int? dailyMinutesLimit;
-  final int canDoVerifiedCount;
+  final int? canDoVerifiedCount;
   final List<GuardianApprovedGroupRow> approvedGroups;
 
-  /// Optional learner name surfaced by the API. Falls back to a stable
-  /// "Learner #id" label when the backend has not populated it yet, so the
-  /// screen degrades gracefully instead of inventing a fake name.
+  /// Optional learner name surfaced by the API. Missing names stay unlabeled.
   final String? childDisplayName;
 
-  String displayName() {
+  String? displayName() {
     final name = childDisplayName?.trim();
     if (name != null && name.isNotEmpty) return name;
-    return 'Learner #$childUserId';
+    return null;
   }
 
   factory GuardianChildProgressRow.fromJson(Map<String, dynamic> json) {
+    int? storedCount(Object? raw) {
+      if (raw is num) return raw.toInt();
+      return int.tryParse(raw?.toString() ?? '');
+    }
+
     final groupsRaw = json['approved_groups'];
     final groups = <GuardianApprovedGroupRow>[];
     if (groupsRaw is List) {
@@ -49,32 +52,39 @@ class GuardianChildProgressRow {
         }
       }
     }
+    final String? rawName = json['child_display_name']?.toString().trim();
     return GuardianChildProgressRow(
-      childUserId: (json['child_user_id'] as num?)?.toInt() ?? 0,
-      minutesLearnedToday: (json['minutes_learned_today'] as num?)?.toInt() ?? 0,
-      dailyMinutesLimit: (json['daily_minutes_limit'] as num?)?.toInt(),
-      canDoVerifiedCount: (json['can_do_verified_count'] as num?)?.toInt() ?? 0,
+      childUserId: storedCount(json['child_user_id']) ?? 0,
+      minutesLearnedToday: storedCount(json['minutes_learned_today']),
+      dailyMinutesLimit: storedCount(json['daily_minutes_limit']),
+      canDoVerifiedCount: storedCount(json['can_do_verified_count']),
       approvedGroups: groups,
-      childDisplayName: json['child_display_name']?.toString(),
+      childDisplayName: (rawName != null && rawName.isNotEmpty) ? rawName : null,
     );
   }
 }
 
 class GuardianApprovedGroupRow {
   GuardianApprovedGroupRow({
-    required this.groupKind,
-    required this.groupName,
+    this.groupKind,
+    this.groupName,
     required this.groupId,
   });
 
-  final String groupKind;
-  final String groupName;
+  final String? groupKind;
+  final String? groupName;
   final String groupId;
 
   factory GuardianApprovedGroupRow.fromJson(Map<String, dynamic> json) {
+    String? storedText(Object? raw) {
+      final String? text = raw?.toString().trim();
+      if (text == null || text.isEmpty) return null;
+      return text;
+    }
+
     return GuardianApprovedGroupRow(
-      groupKind: json['group_kind']?.toString() ?? 'circle',
-      groupName: json['group_name']?.toString() ?? 'Group',
+      groupKind: storedText(json['group_kind']),
+      groupName: storedText(json['group_name']),
       groupId: json['group_id']?.toString() ?? '',
     );
   }
@@ -183,7 +193,12 @@ class GuardianLimitsService {
       );
     }
     final list = json['children'];
-    if (list is! List) return [];
+    if (list is! List) {
+      throw GuardianApiException(
+        code: json['code']?.toString(),
+        message: json['message']?.toString(),
+      );
+    }
     return list
         .whereType<Map>()
         .map((e) => GuardianChildProgressRow.fromJson(Map<String, dynamic>.from(e)))
@@ -299,7 +314,10 @@ class GuardianLimitsProgressScreen extends HookConsumerWidget {
         rows.value = fetched;
         final drafts = <int, int>{};
         for (final row in fetched) {
-          drafts[row.childUserId] = row.dailyMinutesLimit ?? 45;
+          final int? storedLimit = row.dailyMinutesLimit;
+          if (storedLimit != null) {
+            drafts[row.childUserId] = storedLimit;
+          }
         }
         limitDrafts.value = drafts;
         uiState.value =
@@ -323,7 +341,8 @@ class GuardianLimitsProgressScreen extends HookConsumerWidget {
     }, const []);
 
     Future<void> onSaveLimit(int childUserId) async {
-      final minutes = limitDrafts.value[childUserId] ?? 45;
+      final minutes = limitDrafts.value[childUserId];
+      if (minutes == null) return;
       saveBusy.value = childUserId;
       try {
         final tz = DateTime.now().timeZoneName;
@@ -363,7 +382,8 @@ class GuardianLimitsProgressScreen extends HookConsumerWidget {
           ...rows.value.map(
             (row) => _ChildProgressCard(
               row: row,
-              limitMinutes: limitDrafts.value[row.childUserId] ?? row.dailyMinutesLimit ?? 45,
+              limitMinutes:
+                  limitDrafts.value[row.childUserId] ?? row.dailyMinutesLimit,
               reducedMotion: reducedMotion,
               onLimitChanged: (value) {
                 limitDrafts.value = {
@@ -710,8 +730,8 @@ class _MinutesRing extends StatelessWidget {
     required this.reducedMotion,
   });
 
-  final int minutesUsed;
-  final int minutesLimit;
+  final int? minutesUsed;
+  final int? minutesLimit;
   final bool reducedMotion;
 
   /// No shared design-system token exists yet for a progress-ring diameter
@@ -724,15 +744,23 @@ class _MinutesRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final ratio = minutesLimit <= 0 ? 0.0 : (minutesUsed / minutesLimit).clamp(0.0, 1.0);
-    final atLimit = minutesLimit > 0 && minutesUsed >= minutesLimit;
+    final int? used = minutesUsed;
+    final int? limit = minutesLimit;
+    final ratio = (used == null || limit == null || limit <= 0)
+        ? 0.0
+        : (used / limit).clamp(0.0, 1.0);
+    final atLimit = used != null && limit != null && limit > 0 && used >= limit;
     final diameter = _diameterBase.w;
     final strokeWidth = _strokeWidthBase.w;
 
     return Semantics(
-      label: atLimit
-          ? '$minutesUsed of $minutesLimit minutes used today. Daily limit reached.'
-          : '$minutesUsed of $minutesLimit minutes used today',
+      label: used == null
+          ? null
+          : limit == null
+          ? '$used minutes used today'
+          : atLimit
+          ? '$used of $limit minutes used today. Daily limit reached.'
+          : '$used of $limit minutes used today',
       child: SizedBox(
         width: diameter,
         height: diameter,
@@ -770,7 +798,7 @@ class _MinutesRing extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      '$minutesUsed',
+                      used == null ? '' : '$used',
                       maxLines: 1,
                       style: PanAfricanTypography.labelLarge(context).copyWith(
                         fontWeight: FontWeight.w700,
@@ -798,7 +826,7 @@ class _ChildProgressCard extends StatelessWidget {
   });
 
   final GuardianChildProgressRow row;
-  final int limitMinutes;
+  final int? limitMinutes;
   final ValueChanged<int> onLimitChanged;
   final VoidCallback onSave;
   final bool saving;
@@ -814,9 +842,17 @@ class _ChildProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final displayName = row.displayName();
-    final cardSemanticsLabel = '$displayName, ${row.minutesLearnedToday} of '
-        '$limitMinutes minutes used today, ${row.canDoVerifiedCount} can-dos verified';
+    final String? displayName = row.displayName();
+    final List<String> summaryParts = <String>[
+      if (displayName != null) displayName,
+      if (row.minutesLearnedToday != null && limitMinutes != null)
+        '${row.minutesLearnedToday} of $limitMinutes minutes used today'
+      else if (row.minutesLearnedToday != null)
+        '${row.minutesLearnedToday} minutes used today',
+      if (row.canDoVerifiedCount != null)
+        '${row.canDoVerifiedCount} can-dos verified',
+    ];
+    final String cardSemanticsLabel = summaryParts.join(', ');
 
     return Semantics(
       container: true,
@@ -851,25 +887,31 @@ class _ChildProgressCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            displayName,
-                            style: PanAfricanTypography.titleMedium(context)
-                                .copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          SizedBox(height: PanAfricanSpacing.xxxs.h),
-                          Text(
-                            '${row.minutesLearnedToday} of $limitMinutes min today',
-                            style: PanAfricanTypography.bodyMedium(context).copyWith(
-                              color: colorScheme.onSurfaceVariant,
+                          if (displayName != null)
+                            Text(
+                              displayName,
+                              style: PanAfricanTypography.titleMedium(context)
+                                  .copyWith(fontWeight: FontWeight.w700),
                             ),
-                          ),
+                          if (displayName != null)
+                            SizedBox(height: PanAfricanSpacing.xxxs.h),
+                          if (row.minutesLearnedToday != null)
+                            Text(
+                              limitMinutes == null
+                                  ? '${row.minutesLearnedToday} min today'
+                                  : '${row.minutesLearnedToday} of $limitMinutes min today',
+                              style: PanAfricanTypography.bodyMedium(context).copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
                         SizedBox(height: PanAfricanSpacing.xs.h),
                         // Can-do mastery is a LingAfriq curriculum concept
                         // with no Screen Time/Family Link equivalent — a
                         // small badge (not a plain progress line) gives it
                         // its own visual identity instead of reading as
                         // "just another usage stat".
-                        Container(
+                        if (row.canDoVerifiedCount != null)
+                          Container(
                           padding: EdgeInsets.symmetric(
                             horizontal: PanAfricanSpacing.xs.w,
                             vertical: PanAfricanSpacing.xxxs.h,
@@ -925,7 +967,7 @@ class _ChildProgressCard extends StatelessWidget {
                         size: _groupIconSize.sp,
                       ),
                     ),
-                    title: Text(g.groupName),
+                    title: g.groupName == null ? null : Text(g.groupName!),
                   ),
                 ),
               ],
@@ -936,26 +978,30 @@ class _ChildProgressCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Slider(
-                      value: limitMinutes.toDouble().clamp(15, 180),
+                      value: (limitMinutes ?? 15).toDouble().clamp(15, 180),
                       min: 15,
                       max: 180,
                       divisions: 11,
-                      label: '$limitMinutes min',
+                      label: limitMinutes == null ? null : '$limitMinutes min',
                       semanticFormatterCallback: (value) => '${value.round()} minutes a day',
                       onChanged: saving ? null : (v) => onLimitChanged(v.round()),
                     ),
                   ),
-                  SizedBox(width: PanAfricanSpacing.sm.w),
-                  Text(
-                    '$limitMinutes min',
-                    style: PanAfricanTypography.labelLarge(context),
-                  ),
+                  if (limitMinutes != null) ...[
+                    SizedBox(width: PanAfricanSpacing.sm.w),
+                    Text(
+                      '$limitMinutes min',
+                      style: PanAfricanTypography.labelLarge(context),
+                    ),
+                  ],
                 ],
               ),
               SizedBox(height: PanAfricanSpacing.xs.h),
               Semantics(
                 button: true,
-                label: 'Save daily limit for $displayName',
+                label: displayName == null
+                    ? 'Save daily limit'
+                    : 'Save daily limit for $displayName',
                 child: SizedBox(
                   width: double.infinity,
                   height: AdaptiveLayout.minTouchTarget.h,

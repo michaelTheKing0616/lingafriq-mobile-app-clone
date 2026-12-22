@@ -90,17 +90,30 @@ class ModerationAccess {
   final List<ModerationQueueItem>? queue;
 }
 
+/// One linked child on the family dashboard. A missing stored name stays null.
+class FamilyChildRow {
+  const FamilyChildRow({this.name});
+
+  final String? name;
+}
+
 class FamilyDashboardData {
   const FamilyDashboardData({
     required this.isGuardian,
     required this.childLabels,
     required this.approvalLabels,
+    this.children = const <FamilyChildRow>[],
     this.denial,
   });
 
   final bool isGuardian;
+
+  /// Stored child names only. Unnamed linked children stay off this list.
   final List<String> childLabels;
   final List<String> approvalLabels;
+
+  /// Every stored linked child, including rows whose name was not stored.
+  final List<FamilyChildRow> children;
   final String? denial;
 }
 
@@ -342,7 +355,7 @@ String? _storedSenderName(Map<dynamic, dynamic> row) {
 }
 
 FamilyDashboardData familyFromJson(Map<String, dynamic> json) {
-  if (json['ok'] != true || json['guardian'] != true) {
+  if (json['ok'] != true || json['guardian'] == false) {
     return FamilyDashboardData(
       isGuardian: false,
       childLabels: const <String>[],
@@ -350,13 +363,76 @@ FamilyDashboardData familyFromJson(Map<String, dynamic> json) {
       denial: json['message']?.toString(),
     );
   }
-  final List<String> children = _labels(json['children']);
-  final List<String> approvals = _labels(json['approvals']);
+
+  final bool revivedGuardian = json['guardian'] == true;
+  final bool liveHub = json['links'] is List;
+  if (!revivedGuardian && !liveHub) {
+    throw const SocialRequestException('The server did not return a result.');
+  }
+
+  final List<FamilyChildRow> children = revivedGuardian
+      ? _familyChildren(json['children'], revived: true)
+      : _familyChildren(json['links'], revived: false);
+  final List<String> approvals = json.containsKey('approvals')
+      ? _familyApprovalLabels(json['approvals'])
+      : json.containsKey('requests')
+      ? _familyApprovalLabels(json['requests'])
+      : const <String>[];
   return FamilyDashboardData(
     isGuardian: true,
-    childLabels: children,
+    children: children,
+    childLabels: children
+        .map((FamilyChildRow row) => row.name)
+        .whereType<String>()
+        .toList(growable: false),
     approvalLabels: approvals,
   );
+}
+
+List<FamilyChildRow> _familyChildren(Object? raw, {required bool revived}) {
+  if (raw is! List) {
+    throw const SocialRequestException('The server did not return a result.');
+  }
+  final List<FamilyChildRow> rows = <FamilyChildRow>[];
+  for (final Object? entry in raw) {
+    if (entry is! Map) continue;
+    final Map<dynamic, dynamic> row = entry;
+    if (!revived) {
+      final Object? rawId = row['child_user_id'];
+      final int? id = rawId is num
+          ? rawId.toInt()
+          : int.tryParse(rawId?.toString() ?? '');
+      if (id == null || id <= 0) continue;
+    }
+    rows.add(FamilyChildRow(name: _familyChildName(row, revived: revived)));
+  }
+  return rows;
+}
+
+String? _familyChildName(Map<dynamic, dynamic> row, {required bool revived}) {
+  if (revived) {
+    return _storedModerationText(
+      row['label'] ?? row['child_name'] ?? row['childName'] ?? row['name'],
+    );
+  }
+  return _storedModerationText(
+    row['child_name'] ?? row['childName'] ?? row['label'] ?? row['name'],
+  );
+}
+
+List<String> _familyApprovalLabels(Object? raw) {
+  if (raw is! List) {
+    throw const SocialRequestException('The server did not return a result.');
+  }
+  final List<String> labels = <String>[];
+  for (final Object? entry in raw) {
+    if (entry is! Map) continue;
+    final String? label = _storedModerationText(
+      entry['label'] ?? entry['group_name'] ?? entry['groupName'],
+    );
+    if (label != null) labels.add(label);
+  }
+  return labels;
 }
 
 PlusEntitlement plusFromJson(
@@ -450,7 +526,7 @@ class RevivedSocialClient {
   }
 
   Future<FamilyDashboardData> readFamily() async {
-    return familyFromJson(await get('/api/guardian/hub'));
+    return familyFromJson(await get('/api/v2/guardian/hub'));
   }
 
   Future<PlusEntitlement> confirmPlus({required bool storeConfigured}) async {

@@ -48,7 +48,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('waiting for a moderator'), findsOneWidget);
-      expect(find.text('Unknown user'), findsOneWidget);
+      expect(find.text('Unknown user'), findsNothing);
       expect(find.text('Messages stopped'), findsOneWidget);
       expect(f.calls.single.path, '/api/v2/guardian/children/7/dm-threads');
     });
