@@ -1021,6 +1021,8 @@ class _ErrorPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Existing guardian retry copy; Arabic ARB already has this string.
+    final retryLabel = AppLocalizations.of(context)?.gapRetry ?? 'Try again';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1030,10 +1032,7 @@ class _ErrorPanel extends StatelessWidget {
           width: double.infinity,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: _minTouchTarget.h),
-            child: FilledButton(
-              onPressed: onRetry,
-              child: const Text('Try again'),
-            ),
+            child: FilledButton(onPressed: onRetry, child: Text(retryLabel)),
           ),
         ),
       ],
