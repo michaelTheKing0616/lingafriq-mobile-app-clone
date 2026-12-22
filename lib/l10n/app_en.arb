@@ -12117,5 +12117,21 @@
   "marketBargaining068PolitenessUnavailable": "Politeness is not scored while the scorer is unavailable.",
   "@marketBargaining068PolitenessUnavailable": {
     "description": "Shown instead of a fabricated politeness percent when the scorer is unavailable"
+  },
+  "marketBargaining068ScoresUnavailable": "Practice mode. Goal, politeness, and correctness percents are not shown while the scorer is unavailable.",
+  "@marketBargaining068ScoresUnavailable": {
+    "description": "Practice copy shown instead of fabricated score percents when the scorer is unavailable"
+  },
+  "marketBargaining068PriceUnavailable": "The price step is unavailable. This build has no reviewed market price list.",
+  "@marketBargaining068PriceUnavailable": {
+    "description": "Shown when Market Bargaining cannot offer a reviewed ask, budget, or counter-offer"
+  },
+  "marketBargaining068PracticeInstructions": "Greet the trader respectfully. Price bargaining stays closed until a reviewed price list is available.",
+  "@marketBargaining068PracticeInstructions": {
+    "description": "Market Bargaining instructions when greeting practice runs without invented prices"
+  },
+  "marketBargaining068ContinuePractice": "Continue practice",
+  "@marketBargaining068ContinuePractice": {
+    "description": "Continue a Market Bargaining practice round without a fabricated score"
   }
 }

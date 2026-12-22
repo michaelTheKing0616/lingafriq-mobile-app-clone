@@ -16105,6 +16105,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Politeness is not scored while the scorer is unavailable.'**
   String get marketBargaining068PolitenessUnavailable;
+
+  /// Practice copy shown instead of fabricated score percents when the scorer is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Practice mode. Goal, politeness, and correctness percents are not shown while the scorer is unavailable.'**
+  String get marketBargaining068ScoresUnavailable;
+
+  /// Shown when Market Bargaining cannot offer a reviewed ask, budget, or counter-offer
+  ///
+  /// In en, this message translates to:
+  /// **'The price step is unavailable. This build has no reviewed market price list.'**
+  String get marketBargaining068PriceUnavailable;
+
+  /// Market Bargaining instructions when greeting practice runs without invented prices
+  ///
+  /// In en, this message translates to:
+  /// **'Greet the trader respectfully. Price bargaining stays closed until a reviewed price list is available.'**
+  String get marketBargaining068PracticeInstructions;
+
+  /// Continue a Market Bargaining practice round without a fabricated score
+  ///
+  /// In en, this message translates to:
+  /// **'Continue practice'**
+  String get marketBargaining068ContinuePractice;
 }
 
 class _AppLocalizationsDelegate

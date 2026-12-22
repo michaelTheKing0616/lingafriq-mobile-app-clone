@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9284,4 +9283,19 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get marketBargaining068PolitenessUnavailable =>
       'Politeness is not scored while the scorer is unavailable.';
+
+  @override
+  String get marketBargaining068ScoresUnavailable =>
+      'Practice mode. Goal, politeness, and correctness percents are not shown while the scorer is unavailable.';
+
+  @override
+  String get marketBargaining068PriceUnavailable =>
+      'The price step is unavailable. This build has no reviewed market price list.';
+
+  @override
+  String get marketBargaining068PracticeInstructions =>
+      'Greet the trader respectfully. Price bargaining stays closed until a reviewed price list is available.';
+
+  @override
+  String get marketBargaining068ContinuePractice => 'Continue practice';
 }

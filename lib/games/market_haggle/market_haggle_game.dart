@@ -246,6 +246,7 @@ List<HagglePhraseChoice> parseRegisterPhrasesFromJson(String raw) {
   final out = <HagglePhraseChoice>[];
   for (final unit in units) {
     if (unit is! Map) continue;
+    if (unit['label']?.toString() != 'expert_reviewed') continue;
     final unitId = unit['id']?.toString() ?? '';
     final items = unit['practice_items'];
     if (items is! List) continue;
@@ -309,19 +310,24 @@ class MarketHaggleRoundPlan {
   final List<HagglePhraseChoice> greetingOptions;
 }
 
+/// True only when this build ships an expert-reviewed market price list.
+///
+/// No such list is present, so live play must not invent naira amounts.
+const bool kHasReviewedMarketPriceList = false;
+
 MarketHaggleRoundPlan buildRoundPlan({
   required String languageCode,
   required List<HagglePhraseChoice> phrases,
   required Random rng,
   TraderPersonality? trader,
 }) {
-  final floor = 2000 + rng.nextInt(3) * 500;
-  final budget = (floor * 1.15).round();
-  final personality = trader ?? kTraderPersonalities[rng.nextInt(kTraderPersonalities.length)];
+  final personality = trader ??
+      kTraderPersonalities[
+          languageCode.hashCode.abs() % kTraderPersonalities.length];
   return MarketHaggleRoundPlan(
     trader: personality,
-    floorPrice: floor,
-    learnerBudget: budget,
+    floorPrice: 0,
+    learnerBudget: 0,
     greetingOptions: pickGreetingOptions(pool: phrases, rng: rng),
   );
 }

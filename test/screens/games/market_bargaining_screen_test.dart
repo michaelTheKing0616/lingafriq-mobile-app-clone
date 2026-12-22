@@ -57,6 +57,18 @@ void _expectNoYorubaFallbackPhrases() {
   expect(find.text('Jọ̀wọ́ fún mi'), findsNothing);
 }
 
+void _expectNoInventedNairaPrices() {
+  expect(find.textContaining('₦'), findsNothing);
+  expect(find.textContaining('Ask:'), findsNothing);
+}
+
+void _expectNoNumericScorePercents() {
+  expect(find.textContaining('%'), findsNothing);
+  expect(find.text('Goal'), findsNothing);
+  expect(find.text('Politeness'), findsNothing);
+  expect(find.text('Correctness'), findsNothing);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -92,6 +104,47 @@ void main() {
     expect(marketHaggleRegisterFileCode('amharic'), isNull);
   });
 
+  test('parseRegisterPhrasesFromJson skips units that are not expert_reviewed', () {
+    const raw = '''
+{
+  "units": [
+    {
+      "id": "yo.register.unreviewed",
+      "label": "draft",
+      "practice_items": [
+        {
+          "id": "g1",
+          "kind": "choose_register",
+          "correct_index": 0,
+          "options": [
+            {"text": "Unreviewed formal", "register": "formal", "translation_en": "formal"},
+            {"text": "Unreviewed informal", "register": "informal", "translation_en": "informal"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yo.register.greetings_elder",
+      "label": "expert_reviewed",
+      "practice_items": [
+        {
+          "id": "g1",
+          "kind": "choose_register",
+          "correct_index": 0,
+          "options": [
+            {"text": "Reviewed formal", "register": "formal", "translation_en": "formal"},
+            {"text": "Reviewed informal", "register": "informal", "translation_en": "informal"}
+          ]
+        }
+      ]
+    }
+  ]
+}
+''';
+    final phrases = parseRegisterPhrasesFromJson(raw);
+    expect(phrases.map((p) => p.phraseText), ['Reviewed formal', 'Reviewed informal']);
+  });
+
   testWidgets(
     'opening Market Bargaining does not show fallback scenarios',
     (tester) async {
@@ -112,7 +165,35 @@ void main() {
 
       expect(find.byType(MarketHaggleScreen), findsOneWidget);
       expect(find.byKey(MarketBargainingGame.emptyKey), findsNothing);
+      expect(find.text('How do you greet the trader first?'), findsOneWidget);
       _expectNoFallbackMarketScenarios();
+      _expectNoInventedNairaPrices();
+
+      final greetingChoices = [
+        'Ẹ kú àárọ̀',
+        'Báwo ni',
+        'Ẹ jọ̀wọ́',
+        'Jọ̀wọ́ fún mi',
+      ];
+      final visibleGreeting = greetingChoices
+          .map(find.text)
+          .firstWhere((finder) => finder.evaluate().isNotEmpty);
+      await tester.tap(visibleGreeting);
+      await tester.pump();
+      await _pumpUntil(tester, find.text('Continue practice'), maxPumps: 40);
+
+      expect(find.text('Continue practice'), findsOneWidget);
+      _expectNoInventedNairaPrices();
+      expect(find.textContaining('Offer a price'), findsNothing);
+
+      await tester.tap(find.text('Continue practice'));
+      await tester.pump();
+      await _pumpUntil(tester, find.text('Next stall'), maxPumps: 40);
+
+      expect(find.text('Next stall'), findsOneWidget);
+      _expectNoNumericScorePercents();
+      _expectNoInventedNairaPrices();
+
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
     },

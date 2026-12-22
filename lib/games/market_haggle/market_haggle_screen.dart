@@ -55,8 +55,6 @@ class MarketHaggleScreen extends ConsumerStatefulWidget {
 
 class _MarketHaggleScreenState extends ConsumerState<MarketHaggleScreen> {
   static const title = 'Market Haggle';
-  static const instructions =
-      'Greet the trader respectfully, then offer a fair price in numbers.';
   static const whyWrongCopy =
       'Elders expect honorific greetings before business. Try the formal line.';
   static const practiceLabel =
@@ -69,8 +67,8 @@ class _MarketHaggleScreenState extends ConsumerState<MarketHaggleScreen> {
   MarketHaggleRoundPlan? _plan;
   PriceHaggleState? _priceState;
   HagglePhraseChoice? _greetingPick;
-  int? _counterPick;
   HaggleRoundScore? _lastScore;
+  String? _impolitePhraseNamed;
   String _traderLine = '';
   bool _traderLineIsAi = false;
   bool _practiceNotScored = true;
@@ -134,14 +132,10 @@ class _MarketHaggleScreenState extends ConsumerState<MarketHaggleScreen> {
       rng: Random(),
     );
     _plan = plan;
-    _priceState = initialPriceState(
-      trader: plan.trader,
-      floorPrice: plan.floorPrice,
-      learnerBudget: plan.learnerBudget,
-    );
+    _priceState = null;
     _greetingPick = null;
-    _counterPick = null;
     _lastScore = null;
+    _impolitePhraseNamed = null;
     _scorerUnsure = false;
     _traderLine = plan.trader.openingLineEn;
     _traderLineIsAi = false;
@@ -194,6 +188,13 @@ class _MarketHaggleScreenState extends ConsumerState<MarketHaggleScreen> {
       return;
     }
     HapticFeedback.selectionClick();
+    _greetingPick = choice;
+    if (!kHasReviewedMarketPriceList) {
+      _counterOptions = const [];
+      _priceState = null;
+      setState(() => _phase = MarketHagglePhase.speak);
+      return;
+    }
     final plan = _plan!;
     final state = _priceState!;
     final next = applyGreetingMove(
@@ -201,7 +202,6 @@ class _MarketHaggleScreenState extends ConsumerState<MarketHaggleScreen> {
       choice: choice,
       trader: plan.trader,
     );
-    _greetingPick = choice;
     _priceState = next;
     _counterOptions = buildCounterOffers(
       currentAsk: next.currentAsk,
@@ -215,7 +215,6 @@ class _MarketHaggleScreenState extends ConsumerState<MarketHaggleScreen> {
     if (_plan == null) return;
     final state = _priceState!;
     final next = applyCounterOffer(state: state, offerNaira: offer);
-    _counterPick = offer;
     _priceState = next;
     setState(() => _phase = MarketHagglePhase.speak);
   }
@@ -223,6 +222,10 @@ class _MarketHaggleScreenState extends ConsumerState<MarketHaggleScreen> {
   Future<void> _holdSpeakStart() async {
     final granted = await _recorder.requestPermission();
     if (!granted) {
+      if (_practiceNotScored) {
+        _finishPracticeRoundWithoutScore();
+        return;
+      }
       setState(() {
         _phase = MarketHagglePhase.error;
         _loadError = 'Microphone access is needed to practice speaking.';
@@ -238,7 +241,7 @@ class _MarketHaggleScreenState extends ConsumerState<MarketHaggleScreen> {
     if (greeting == null) return;
 
     if (_practiceNotScored) {
-      _finishRoundWithoutScorer(greeting);
+      _finishPracticeRoundWithoutScore();
       return;
     }
 
@@ -269,21 +272,18 @@ class _MarketHaggleScreenState extends ConsumerState<MarketHaggleScreen> {
       setState(() => _phase = MarketHagglePhase.offline);
       return;
     }
-    _finishRoundWithoutScorer(greeting);
+    _finishPracticeRoundWithoutScore();
   }
 
-  void _finishRoundWithoutScorer(HagglePhraseChoice greeting) {
-    final score = scoreRound(
-      finalState: _priceState!,
-      greetingChoice: greeting,
-      counterOffer: _counterPick,
-    );
-    _lastScore = score;
-    final politeFail = score.impolitePhraseNamed != null;
+  void _finishPracticeRoundWithoutScore() {
+    final greeting = _greetingPick;
+    _lastScore = null;
+    _impolitePhraseNamed =
+        greeting != null && greeting.isImpoliteForElder ? greeting.phraseText : null;
     setState(() {
-      _phase = politeFail
+      _phase = _impolitePhraseNamed != null
           ? MarketHagglePhase.whyWrong
-          : (score.goalAchieved >= 1 ? MarketHagglePhase.correct : MarketHagglePhase.wrong);
+          : MarketHagglePhase.correct;
     });
   }
 
@@ -336,14 +336,21 @@ class _MarketHaggleScreenState extends ConsumerState<MarketHaggleScreen> {
               children: [
                 if (_practiceNotScored) const _PracticeBanner(label: practiceLabel),
                 Text(
-                  instructions,
+                  l10nOf(context).marketBargaining068PracticeInstructions,
                   style: PanAfricanTypography.bodyMedium(context),
                 ),
+                if (!kHasReviewedMarketPriceList) ...[
+                  SizedBox(height: PanAfricanSpacing.sm),
+                  Text(
+                    l10nOf(context).marketBargaining068PriceUnavailable,
+                    style: PanAfricanTypography.bodySmall(context),
+                  ),
+                ],
                 SizedBox(height: PanAfricanSpacing.sm),
                 _TraderBubble(
                   line: _traderLine,
                   showAiLabel: _traderLineIsAi,
-                  ask: _priceState?.currentAsk,
+                  ask: kHasReviewedMarketPriceList ? _priceState?.currentAsk : null,
                 ),
                 SizedBox(height: PanAfricanSpacing.md),
                 Expanded(child: _bodyForPhase(context)),
@@ -413,6 +420,12 @@ class _MarketHaggleScreenState extends ConsumerState<MarketHaggleScreen> {
   }
 
   Widget _counterPicker(BuildContext context) {
+    if (!kHasReviewedMarketPriceList) {
+      return Text(
+        l10nOf(context).marketBargaining068PriceUnavailable,
+        style: PanAfricanTypography.bodyMedium(context),
+      );
+    }
     return ListView(
       children: [
         Text(
@@ -466,12 +479,19 @@ class _MarketHaggleScreenState extends ConsumerState<MarketHaggleScreen> {
             ),
           ),
         ),
+        if (_practiceNotScored) ...[
+          SizedBox(height: PanAfricanSpacing.sm),
+          TextButton(
+            onPressed: _finishPracticeRoundWithoutScore,
+            child: Text(l10nOf(context).marketBargaining068ContinuePractice),
+          ),
+        ],
       ],
     );
   }
 
   Widget _whyWrong(BuildContext context) {
-    final named = _lastScore?.impolitePhraseNamed;
+    final named = _impolitePhraseNamed;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -494,17 +514,19 @@ class _MarketHaggleScreenState extends ConsumerState<MarketHaggleScreen> {
 
   Widget _roundSummary(BuildContext context) {
     final score = _lastScore;
+    final hideNumericScores = _practiceNotScored || score == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (score != null) ...[
+        if (!hideNumericScores) ...[
           _ScoreRow(label: 'Goal', value: score.goalAchieved),
+          _ScoreRow(label: 'Politeness', value: score.politeness),
+          _ScoreRow(label: 'Correctness', value: score.correctness),
+        ] else
           Text(
-            l10nOf(context).marketBargaining068PolitenessUnavailable,
+            l10nOf(context).marketBargaining068ScoresUnavailable,
             style: PanAfricanTypography.bodySmall(context),
           ),
-          _ScoreRow(label: 'Correctness', value: score.correctness),
-        ],
         if (_scorerUnsure)
           Text(
             'Pronunciation: unsure — no number stored.',
