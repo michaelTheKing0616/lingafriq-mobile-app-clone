@@ -32,10 +32,8 @@ class DailyGoalsProvider extends Notifier<BaseProviderState> with BaseProviderMi
       final backendGoals = await ref.read(apiProvider.notifier).getDailyGoals();
       if (backendGoals.containsKey('streak')) {
         final backendStreak = backendGoals['streak'] as int? ?? 0;
-        if (backendStreak > _currentStreak) {
-          _currentStreak = backendStreak;
-          await _saveStreak();
-        }
+        _currentStreak = backendStreak;
+        await _saveStreak();
       }
       
       // Sync individual goals if available from backend
@@ -93,47 +91,10 @@ class DailyGoalsProvider extends Notifier<BaseProviderState> with BaseProviderMi
   }
 
   void _initializeDailyGoals() {
-    if (_goals.isEmpty || !_goals.any((g) => g.isToday)) {
-      _goals.clear();
-      _goals.addAll([
-        DailyGoal(
-          id: 1,
-          type: 'lessons',
-          target: 3,
-          current: 0,
-          date: DateTime.now(),
-          completed: false,
-          streak: _currentStreak,
-        ),
-        DailyGoal(
-          id: 2,
-          type: 'quizzes',
-          target: 2,
-          current: 0,
-          date: DateTime.now(),
-          completed: false,
-          streak: _currentStreak,
-        ),
-        DailyGoal(
-          id: 3,
-          type: 'games',
-          target: 1,
-          current: 0,
-          date: DateTime.now(),
-          completed: false,
-          streak: _currentStreak,
-        ),
-        DailyGoal(
-          id: 4,
-          type: 'chat_minutes',
-          target: 10,
-          current: 0,
-          date: DateTime.now(),
-          completed: false,
-          streak: _currentStreak,
-        ),
-      ]);
-      _saveGoals();
+    // Do not invent today's goals on the phone. The screen shows an empty
+    // state until saved or server rows exist.
+    if (_goals.isNotEmpty && !_goals.any((g) => g.isToday)) {
+      _goals.removeWhere((g) => !g.isToday);
     }
   }
 
@@ -170,9 +131,7 @@ class DailyGoalsProvider extends Notifier<BaseProviderState> with BaseProviderMi
       _goals.add(updatedGoal);
     }
 
-    _checkStreak();
     _saveGoals();
-    _syncStreakToBackend(); // Sync streak to backend
     state = state.copyWith();
   }
 
@@ -192,37 +151,6 @@ class DailyGoalsProvider extends Notifier<BaseProviderState> with BaseProviderMi
       default:
         return 1;
     }
-  }
-
-  void _checkStreak() {
-    final today = DateTime.now();
-    final yesterday = today.subtract(const Duration(days: 1));
-
-    if (_lastActivityDate == null) {
-      _currentStreak = 1;
-      _lastActivityDate = today;
-      return;
-    }
-
-    if (_lastActivityDate!.year == today.year &&
-        _lastActivityDate!.month == today.month &&
-        _lastActivityDate!.day == today.day) {
-      // Already counted today
-      return;
-    }
-
-    if (_lastActivityDate!.year == yesterday.year &&
-        _lastActivityDate!.month == yesterday.month &&
-        _lastActivityDate!.day == yesterday.day) {
-      // Consecutive day
-      _currentStreak++;
-    } else {
-      // Streak broken
-      _currentStreak = 1;
-    }
-
-    _lastActivityDate = today;
-    _saveStreak();
   }
 
   Future<void> _saveGoals() async {
@@ -278,16 +206,6 @@ class DailyGoalsProvider extends Notifier<BaseProviderState> with BaseProviderMi
     _initializeDailyGoals();
     await _syncWithBackend();
     state = state.copyWith();
-  }
-
-  /// Sync streak to backend
-  Future<void> _syncStreakToBackend() async {
-    try {
-      // updateDailyStreak method not implemented in ApiProvider - streak synced via updateDailyGoal
-      // await ref.read(apiProvider.notifier).updateDailyStreak(_currentStreak);
-    } catch (e) {
-      logger.error('Error syncing streak to backend', tag: 'daily-goals', error: e);
-    }
   }
 }
 
