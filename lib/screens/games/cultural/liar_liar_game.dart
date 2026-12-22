@@ -1,23 +1,312 @@
-import 'package:flutter/material.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
-import '../../../models/game/game_session_model.dart';
-import '../../../providers/game_content_provider.dart';
-import '../../../services/polie_content_generator.dart';
-import '../../../widgets/error_boundary.dart';
-import '../../loading/dynamic_loading_screen.dart';
-import '../base_game_screen.dart';
-import '../mixins/round_progress_shell_mixin.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'dart:math';
+import 'dart:convert';
 
-/// Liar Liar Game - Detect grammatical errors
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/states/empty_state.dart';
+import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+
+import '../../../models/game/game_session_model.dart';
+import '../../../utils/modern_griot_design_system.dart';
+import '../base_game_screen.dart';
+
+/// Review markers that count as expert-reviewed learner content.
+const Set<String> kLiarLiarReviewedMarkers = {
+  'reviewed',
+  'native_reviewed',
+  'expert_reviewed',
+  'human_reviewed',
+};
+
+/// Item kinds Liar Liar may play. Other reviewed packs are ignored.
+const Set<String> kLiarLiarItemKinds = {
+  'liar_liar',
+  'liar-liar',
+  'liarliar',
+  'liar_liar_round',
+  'liar-liar-round',
+  'liar_liar_item',
+  'liar-liar-item',
+};
+
+/// Asset folders that may hold reviewed Liar Liar packs.
+const List<String> kLiarLiarReviewedAssetFolders = [
+  'assets/data/liar_liar',
+  'assets/data/liar-liar',
+  'assets/data/liarliar',
+];
+
+/// One reviewed Liar Liar round. Sentence, hasError, and explanation come
+/// from stored data.
+class LiarLiarReviewedItem {
+  const LiarLiarReviewedItem({
+    required this.id,
+    required this.sentence,
+    required this.hasError,
+    required this.explanation,
+  });
+
+  final String id;
+  final String sentence;
+  final bool hasError;
+  final String explanation;
+}
+
+/// Maps a Play language slug or name to pack file codes.
+List<String> liarLiarAssetCodes(String language) {
+  final normalized = language.trim().toLowerCase();
+  const aliases = <String, List<String>>{
+    'yoruba': ['yo', 'yoruba'],
+    'yo': ['yo', 'yoruba'],
+    'hausa': ['ha', 'hausa'],
+    'ha': ['ha', 'hausa'],
+    'igbo': ['ig', 'igbo'],
+    'ig': ['ig', 'igbo'],
+    'swahili': ['sw', 'swahili'],
+    'sw': ['sw', 'swahili'],
+    'zulu': ['zu', 'zulu', 'isizulu'],
+    'isizulu': ['zu', 'zulu', 'isizulu'],
+    'zu': ['zu', 'zulu', 'isizulu'],
+    'xhosa': ['xh', 'xhosa', 'isixhosa'],
+    'isixhosa': ['xh', 'xhosa', 'isixhosa'],
+    'xh': ['xh', 'xhosa', 'isixhosa'],
+    'pidgin': ['pcm', 'pidgin'],
+    'pcm': ['pcm', 'pidgin'],
+    'amharic': ['am', 'amharic'],
+    'am': ['am', 'amharic'],
+    'twi': ['tw', 'twi', 'akan'],
+    'akan': ['tw', 'twi', 'akan'],
+    'tw': ['tw', 'twi', 'akan'],
+    'wolof': ['wo', 'wolof'],
+    'wo': ['wo', 'wolof'],
+    'afrikaans': ['af', 'afrikaans'],
+    'af': ['af', 'afrikaans'],
+  };
+  return aliases[normalized] ?? [normalized];
+}
+
+/// Parses reviewed Liar Liar items. Unreviewed rows are skipped.
+///
+/// Does not invent sentences, error flags, explanations, scores, or
+/// accuracy percents.
+List<LiarLiarReviewedItem> parseLiarLiarReviewedItemsFromJson(
+  String raw, {
+  required String language,
+}) {
+  final decoded = jsonDecode(raw);
+  if (decoded is! Map<String, dynamic>) return const [];
+
+  final wanted = language.trim().toLowerCase();
+  final codes = liarLiarAssetCodes(wanted).toSet();
+  if (!_packLanguageMatches(decoded, wanted: wanted, codes: codes)) {
+    return const [];
+  }
+
+  final items = <LiarLiarReviewedItem>[];
+  for (final row in _collectRows(decoded)) {
+    final item = _itemFromReviewedRow(
+      row,
+      wanted: wanted,
+      codes: codes,
+    );
+    if (item != null) items.add(item);
+  }
+  return items;
+}
+
+bool _packLanguageMatches(
+  Map<String, dynamic> decoded, {
+  required String wanted,
+  required Set<String> codes,
+}) {
+  final packLanguage = (decoded['language'] as String?)?.trim().toLowerCase();
+  if (packLanguage == null || packLanguage.isEmpty) return true;
+  return packLanguage == wanted || codes.contains(packLanguage);
+}
+
+List<Map<String, dynamic>> _collectRows(Map<String, dynamic> decoded) {
+  final rows = <Map<String, dynamic>>[];
+  void collect(Object? value) {
+    if (value is List) {
+      for (final entry in value) {
+        if (entry is Map<String, dynamic>) rows.add(entry);
+      }
+    }
+  }
+
+  collect(decoded['items']);
+  collect(decoded['rounds']);
+  collect(decoded['liar_liar_rounds']);
+  collect(decoded['sentences']);
+  return rows;
+}
+
+LiarLiarReviewedItem? _itemFromReviewedRow(
+  Map<String, dynamic> row, {
+  required String wanted,
+  required Set<String> codes,
+}) {
+  if (!_hasReviewedMarker(row)) return null;
+  final kind = (row['kind'] as String? ??
+          row['type'] as String? ??
+          row['game'] as String? ??
+          '')
+      .trim()
+      .toLowerCase()
+      .replaceAll(' ', '_');
+  if (kind.isNotEmpty && !kLiarLiarItemKinds.contains(kind)) {
+    return null;
+  }
+
+  final rowLanguage = (row['language'] as String?)?.trim().toLowerCase();
+  if (rowLanguage != null &&
+      rowLanguage.isNotEmpty &&
+      rowLanguage != wanted &&
+      !codes.contains(rowLanguage)) {
+    return null;
+  }
+
+  return _itemFromFields(
+    row,
+    fallbackId: '${row['id'] ?? 'liar_liar'}',
+  );
+}
+
+LiarLiarReviewedItem? _itemFromFields(
+  Map<String, dynamic> row, {
+  required String fallbackId,
+}) {
+  final sentence = _firstNonEmpty([
+    row['sentence'],
+    row['statement'],
+    row['text'],
+    row['prompt'],
+  ]);
+  if (sentence == null) return null;
+
+  final hasError = _storedHasError(row);
+  if (hasError == null) return null;
+
+  final explanation = _firstNonEmpty([
+    row['explanation'],
+    row['reason'],
+    row['feedback'],
+  ]);
+  if (explanation == null) return null;
+
+  final rawId = row['id'];
+  final id = rawId is String && rawId.trim().isNotEmpty
+      ? rawId.trim()
+      : (rawId != null ? '$rawId' : fallbackId);
+
+  return LiarLiarReviewedItem(
+    id: id,
+    sentence: sentence,
+    hasError: hasError,
+    explanation: explanation,
+  );
+}
+
+/// Returns a stored error flag. Missing or non-boolean values are rejected.
+bool? _storedHasError(Map<String, dynamic> row) {
+  final candidates = [
+    row['has_error'],
+    row['hasError'],
+  ];
+  for (final candidate in candidates) {
+    if (candidate is bool) return candidate;
+  }
+  return null;
+}
+
+bool _hasReviewedMarker(Map<String, dynamic> row) {
+  final candidates = [
+    row['label'],
+    row['review'],
+    row['review_status'],
+    row['verification_status'],
+    row['status'],
+  ];
+  for (final candidate in candidates) {
+    if (candidate is String &&
+        kLiarLiarReviewedMarkers.contains(candidate.trim().toLowerCase())) {
+      return true;
+    }
+    if (candidate is Map<String, dynamic>) {
+      final nested = candidate['label'] ?? candidate['status'];
+      if (nested is String &&
+          kLiarLiarReviewedMarkers.contains(nested.trim().toLowerCase())) {
+        return true;
+      }
+    }
+  }
+  return row['native_reviewed'] == true ||
+      row['expert_reviewed'] == true ||
+      row['human_reviewed'] == true;
+}
+
+String? _firstNonEmpty(List<Object?> values) {
+  for (final value in values) {
+    if (value is String && value.trim().isNotEmpty) return value.trim();
+  }
+  return null;
+}
+
+/// Loads reviewed Liar Liar packs already in the asset bundle.
+///
+/// Missing packs return an empty list. Unreviewed game_content.json Liar
+/// Liar rounds, Polie-generated content, fallback sentences, and random
+/// error flags are not read.
+Future<List<LiarLiarReviewedItem>> loadLiarLiarReviewedItems(
+  String language,
+) async {
+  final items = <LiarLiarReviewedItem>[];
+  final codes = liarLiarAssetCodes(language);
+  for (final folder in kLiarLiarReviewedAssetFolders) {
+    for (final code in codes) {
+      final path = '$folder/$code.json';
+      try {
+        final raw = await rootBundle.loadString(path);
+        items.addAll(
+          parseLiarLiarReviewedItemsFromJson(
+            raw,
+            language: language,
+          ),
+        );
+      } catch (_) {
+        // A missing or unreadable pack is not learner content.
+      }
+    }
+  }
+  return items;
+}
+
+/// Liar Liar (F-089 / P-159).
+///
+/// Live play uses expert-reviewed Liar Liar packs only, each with a stored
+/// sentence, stored hasError flag, and stored explanation. Unreviewed
+/// bundled rounds, Polie-generated content, fallback sentences, random
+/// error flags, invented scores, and invented accuracy percents are not
+/// shown.
 class LiarLiarGame extends BaseGameScreen {
   const LiarLiarGame({
     super.key,
     required super.language,
     super.level,
     super.onBack,
+    this.reviewedItemsResolver,
   });
+
+  final Future<List<LiarLiarReviewedItem>> Function(String language)?
+      reviewedItemsResolver;
+
+  static const Key emptyKey = ValueKey<String>('liar-liar-empty');
+  static const Key unavailableKey = ValueKey<String>('liar-liar-unavailable');
+  static const Key finishKey = ValueKey<String>('liar-liar-finish');
+  static const Key hasErrorKey = ValueKey<String>('liar-liar-has-error');
+  static const Key noErrorKey = ValueKey<String>('liar-liar-no-error');
 
   @override
   GameType getGameType() => GameType.liarLiar;
@@ -26,352 +315,267 @@ class LiarLiarGame extends BaseGameScreen {
   ConsumerState<LiarLiarGame> createState() => _LiarLiarGameState();
 }
 
-class _LiarLiarGameState extends BaseGameScreenState<LiarLiarGame>
-    with RoundProgressGameShellMixin<LiarLiarGame> {
+enum _LiarLiarStatus { loading, empty, unavailable, ready }
 
-  Future<void> _initializeGame() async {
-    setLoading(true); setError(null);
-    try {
-      ref.read(polieContentGeneratorProvider);
-      // Initialize game content
-      setLoading(false);
-    } catch (e) {
-      setLoading(false); setError(e.toString());
-    }
-  }
-  String? _currentSentence;
-  bool? _hasError;
-  String? _errorExplanation;
-  int _score = 0;
-  int _round = 0;
-  final int _maxRounds = 5;
-
-  @override
-  int get gameRound => _round;
-
-  @override
-  int get gameMaxRounds => _maxRounds;
-
-  @override
-  int get gameScore => _score;
-  
+class _LiarLiarGameState extends BaseGameScreenState<LiarLiarGame> {
+  List<LiarLiarReviewedItem> _items = [];
+  int _currentIndex = 0;
   bool _showResult = false;
-  bool _userSelected = false;
+  bool _matchesStored = false;
+  _LiarLiarStatus _status = _LiarLiarStatus.loading;
+  DateTime? _roundStartedAt;
 
   @override
   bool get requiresPhraseCards => false;
 
   @override
+  int getCardCount() => _items.isEmpty ? 1 : _items.length;
+
+  @override
   Future<void> onGameInitialized() async {
-    await _loadNewSentence();
+    await _loadRound();
   }
 
-  Future<void> _loadNewSentence() async {
-    if (_round >= _maxRounds) {
-      await _endGame();
-      return;
-    }
-
-    setState(() {
-      setLoading(true);
-      _showResult = false;
-      _userSelected = false;
-      _hasError = null;
-      _errorExplanation = null;
-    });
+  Future<void> _loadRound() async {
+    _currentIndex = 0;
+    _showResult = false;
+    _matchesStored = false;
+    _status = _LiarLiarStatus.loading;
+    _items = [];
 
     try {
-      final lang = widget.language.toLowerCase();
-      final bundled = ref.read(
-        liarLiarRoundsProvider(GameContentFilter(language: lang)),
-      );
-      if (bundled.isNotEmpty) {
-        final round = bundled[Random().nextInt(bundled.length)];
+      final resolver = widget.reviewedItemsResolver;
+      final reviewed = resolver != null
+          ? await resolver(widget.language)
+          : await loadLiarLiarReviewedItems(widget.language);
+      if (!mounted) return;
+      final playable = reviewed
+          .where(
+            (item) =>
+                item.sentence.trim().isNotEmpty &&
+                item.explanation.trim().isNotEmpty,
+          )
+          .toList();
+      if (playable.isEmpty) {
         setState(() {
-          _round++;
-          _currentSentence = round.sentence;
-          _hasError = round.hasError;
-          _errorExplanation = round.explanation;
-          setLoading(false);
+          _status = _LiarLiarStatus.empty;
+          _items = [];
         });
         return;
       }
-
-      final polieGenerator = ref.read(polieContentGeneratorProvider);
-      final gameContent = await polieGenerator.generateGameContent(
-        gameType: 'liar_liar',
-        language: widget.language,
-      );
-
-      final content = gameContent['content']?.toString() ?? '';
-      final parsed = _parseSentence(content);
-
       setState(() {
-        _round++;
-        _currentSentence = parsed['sentence'];
-        _hasError = parsed['hasError'] as bool?;
-        _errorExplanation = parsed['explanation'];
-        setLoading(false);
+        _items = playable;
+        _status = _LiarLiarStatus.ready;
       });
-    } catch (e) {
-      debugPrint('Error loading sentence: $e');
-      // Use fallback content so game is still playable
+      _prepareCurrentItem();
+    } catch (_) {
+      if (!mounted) return;
       setState(() {
-        _round++;
-        _currentSentence = _getFallbackSentence();
-        _hasError = Random().nextBool();
-        _errorExplanation = 'Check grammar, word order, and verb conjugation.';
-        setLoading(false);
+        _status = _LiarLiarStatus.unavailable;
+        _items = [];
       });
     }
   }
 
-  Map<String, dynamic> _parseSentence(String content) {
-    final lines = content.split('\n');
-    String? sentence;
-    bool? hasError;
-    String? explanation;
-
-    for (var line in lines) {
-      if (line.toLowerCase().contains('sentence:') || 
-          (line.length > 10 && line.length < 100 && !line.toLowerCase().contains('error'))) {
-        sentence = line.replaceAll(RegExp(r'^[^\w]*'), '').trim();
-      }
-      if (line.toLowerCase().contains('error:') || line.toLowerCase().contains('has error:')) {
-        hasError = line.toLowerCase().contains('yes') || line.toLowerCase().contains('true');
-      }
-      if (line.toLowerCase().contains('explanation:') || line.toLowerCase().contains('reason:')) {
-        explanation = line.split(':').skip(1).join(':').trim();
-      }
-    }
-
-    return {
-      'sentence': sentence ?? _getFallbackSentence(),
-      'hasError': hasError ?? Random().nextBool(),
-      'explanation': explanation ?? 'Check grammar carefully.',
-    };
-  }
-
-  String _getFallbackSentence() {
-    final sentences = {
-      'Yoruba': 'Mo wa ile naa.',
-      'Swahili': 'Mimi ni mwalimu.',
-      'Hausa': 'Ina son karatu.',
-      'Igbo': 'Achọrọ m ịgụ akwụkwọ.',
-    };
-    return sentences[widget.language] ?? 'Hello, how are you?';
-  }
-
-  void _selectAnswer(bool hasError) {
-    if (_showResult) return;
-
-    final isCorrect = hasError == _hasError;
-
-    setState(() {
-      _userSelected = true;
-      _showResult = true;
-      
-      if (isCorrect) {
-        _score++;
-      }
-    });
-
-    completeTurn(
-      cardId: 'sentence_$_round',
-      result: isCorrect ? GameResult.correct : GameResult.incorrect,
-      durationMs: 3000,
-      confidence: isCorrect ? 1.0 : 0.0,
-      feedback: {'sentence': _currentSentence, 'hasError': hasError},
-    );
-
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        _loadNewSentence();
-      }
-    });
-  }
-
-  Future<void> _endGame() async {
-    await finishGame();
-    
+  void _prepareCurrentItem() {
+    if (_items.isEmpty) return;
+    _roundStartedAt = DateTime.now();
     if (mounted) {
-      final accuracy = _score / _maxRounds;
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Game Complete!'),
-          content: Text('You detected $_score out of $_maxRounds sentences correctly!\nAccuracy: ${(accuracy * 100).toStringAsFixed(0)}%'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
-            ),
-          ],
-        ),
-      );
+      setState(() {});
     }
+  }
+
+  Future<void> _selectAnswer(bool selectedHasError) async {
+    if (_showResult || _items.isEmpty) return;
+    HapticFeedback.mediumImpact();
+
+    final item = _items[_currentIndex];
+    final matchesStored = selectedHasError == item.hasError;
+    setState(() {
+      _matchesStored = matchesStored;
+      _showResult = true;
+    });
+
+    final started = _roundStartedAt ?? startTime;
+    final durationMs =
+        started == null ? 0 : DateTime.now().difference(started).inMilliseconds;
+
+    await completeTurn(
+      cardId: item.id,
+      result: matchesStored ? GameResult.correct : GameResult.incorrect,
+      durationMs: durationMs,
+      confidence: matchesStored ? 1.0 : 0.0,
+      feedback: {
+        'sentence': item.sentence,
+        'hasError': item.hasError,
+        'selected': selectedHasError,
+        'explanation': item.explanation,
+      },
+    );
+  }
+
+  Future<void> _advanceAfterResult() async {
+    if (!_showResult) return;
+    if (_currentIndex < _items.length - 1) {
+      setState(() {
+        _currentIndex++;
+        _showResult = false;
+        _matchesStored = false;
+      });
+      _prepareCurrentItem();
+      return;
+    }
+    await finishGame();
+  }
+
+  @override
+  String? get appBarTitle => l10nOf(context).liarLiar089Title;
+
+  Widget _statusScaffold({required Widget child}) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: child,
+      ),
+    );
   }
 
   @override
   Widget buildGameContent(BuildContext context) {
-    try {
-      if (isLoading) {
-        return const DynamicLoadingScreen();
-      }
+    final l10n = l10nOf(context);
+    switch (_status) {
+      case _LiarLiarStatus.loading:
+        return const Center(child: CircularProgressIndicator());
+      case _LiarLiarStatus.empty:
+        return _statusScaffold(
+          child: LingEmptyState(
+            key: LiarLiarGame.emptyKey,
+            title: l10n.liarLiar089UnderReview,
+            whatHappened: l10n.liarLiar089EmptyWhat,
+            why: l10n.liarLiar089EmptyWhy,
+            whatToDo: l10n.liarLiar089EmptyNext,
+            actionLabel: l10n.liarLiar089Retry,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _LiarLiarStatus.unavailable:
+        return _statusScaffold(
+          child: LingErrorState(
+            key: LiarLiarGame.unavailableKey,
+            whatHappened: l10n.liarLiar089UnavailableWhat,
+            why: l10n.liarLiar089UnavailableWhy,
+            whatToDo: l10n.liarLiar089UnavailableNext,
+            actionLabel: l10n.liarLiar089Retry,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _LiarLiarStatus.ready:
+        break;
+    }
 
-      if (error != null) {
-      return ErrorBoundary(
-        errorMessage: error!,
-        onRetry: () => _initializeGame(),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(error!),
-              SizedBox(height: 2.h),
-              FilledButton(
-                onPressed: () => _initializeGame(),
-                child: const Text('Retry'),
-              ),
-            ],
+    if (_items.isEmpty) return const SizedBox.shrink();
+    final item = _items[_currentIndex];
+
+    return Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+          child: Text(
+            l10n.liarLiar089Progress(
+              _currentIndex + 1,
+              _items.length,
+            ),
+            style: ModernGriotTypography.labelLarge(context: context),
           ),
         ),
-      );
-    }
-
-    if (_round > _maxRounds) {
-      return const Center(child: Text('Game Complete!'));
-    }
-
-    return SingleChildScrollView(
-        padding: EdgeInsets.all(4.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(height: 4.h),
-            Card(
-              elevation: 4,
-              child: Padding(
-                padding: EdgeInsets.all(4.w),
-                child: Column(
-                  children: [
-                    Icon(Icons.psychology, size: 48.sp, color: Colors.orange),
-                    SizedBox(height: 2.h),
-                    Text(
-                      'Does this sentence have a grammatical error?',
-                      style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: 2.h),
-                    Container(
-                      padding: EdgeInsets.all(4.w),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[100],
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        _currentSentence ?? '',
-                        style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w600),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: 4.h),
-            Row(
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            child: Column(
               children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: _showResult ? null : () => _selectAnswer(true),
-                    icon: const Icon(Icons.error),
-                    label: const Text('Has Error'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: _showResult && _hasError == true
-                          ? Colors.green
-                          : _showResult && _userSelected && _hasError != true
-                              ? Colors.red
-                              : Colors.orange,
-                      padding: EdgeInsets.symmetric(vertical: 3.h),
+                _buildSentenceCard(item),
+                SizedBox(height: 16.h),
+                Text(
+                  l10n.liarLiar089Prompt,
+                  style: ModernGriotTypography.titleMedium(context: context),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 12.h),
+                _buildAnswerButtons(),
+                if (_showResult) ...[
+                  SizedBox(height: 16.h),
+                  Text(
+                    _matchesStored
+                        ? l10n.liarLiar089MatchesStored
+                        : l10n.liarLiar089DoesNotMatchStored,
+                    style: ModernGriotTypography.bodyMedium(context: context),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 8.h),
+                  Text(
+                    item.explanation,
+                    style: ModernGriotTypography.bodyMedium(context: context),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 16.h),
+                  FilledButton(
+                    key: _currentIndex < _items.length - 1
+                        ? null
+                        : LiarLiarGame.finishKey,
+                    onPressed: _advanceAfterResult,
+                    child: Text(
+                      _currentIndex < _items.length - 1
+                          ? l10n.liarLiar089Next
+                          : l10n.liarLiar089Finish,
                     ),
                   ),
-                ),
-                SizedBox(width: 2.w),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: _showResult ? null : () => _selectAnswer(false),
-                    icon: const Icon(Icons.check_circle),
-                    label: const Text('Correct'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: _showResult && _hasError == false
-                          ? Colors.green
-                          : _showResult && _userSelected && _hasError != false
-                              ? Colors.red
-                              : Colors.green,
-                      padding: EdgeInsets.symmetric(vertical: 3.h),
-                    ),
-                  ),
-                ),
+                ],
               ],
             ),
-            if (_showResult) ...[
-              SizedBox(height: 2.h),
-              Card(
-                color: (_hasError == (_userSelected ? true : false))
-                    ? Colors.green.withValues(alpha: 0.2)
-                    : Colors.red.withValues(alpha: 0.2),
-                child: Padding(
-                  padding: EdgeInsets.all(4.w),
-                  child: Column(
-                    children: [
-                      Icon(
-                        (_hasError == (_userSelected ? true : false))
-                            ? Icons.check_circle
-                            : Icons.cancel,
-                        color: (_hasError == (_userSelected ? true : false))
-                            ? Colors.green
-                            : Colors.red,
-                        size: 32.sp,
-                      ),
-                      SizedBox(height: 1.h),
-                      Text(
-                        (_hasError == (_userSelected ? true : false))
-                            ? 'Correct!'
-                            : 'Incorrect',
-                        style: TextStyle(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold,
-                          color: (_hasError == (_userSelected ? true : false))
-                              ? Colors.green
-                              : Colors.red,
-                        ),
-                      ),
-                      if (_errorExplanation != null) ...[
-                        SizedBox(height: 1.h),
-                        Text(
-                          _errorExplanation!,
-                          style: TextStyle(fontSize: 14.sp),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ],
+          ),
         ),
+      ],
     );
-    } catch (e, st) {
-      debugPrint('LiarLiarGame buildGameContent: $e $st');
-      rethrow;
-    }
+  }
+
+  Widget _buildSentenceCard(LiarLiarReviewedItem item) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(20.r),
+      decoration: BoxDecoration(
+        color: ModernGriotColors.surface,
+        borderRadius: ModernGriotRadius.borderXl,
+        boxShadow: ModernGriotShadows.md,
+      ),
+      child: Text(
+        item.sentence,
+        style: ModernGriotTypography.titleLarge(context: context),
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
+
+  Widget _buildAnswerButtons() {
+    return Row(
+      children: [
+        Expanded(
+          child: FilledButton(
+            key: LiarLiarGame.hasErrorKey,
+            onPressed: _showResult ? null : () => _selectAnswer(true),
+            child: Text(l10nOf(context).liarLiar089HasError),
+          ),
+        ),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: FilledButton(
+            key: LiarLiarGame.noErrorKey,
+            onPressed: _showResult ? null : () => _selectAnswer(false),
+            child: Text(l10nOf(context).liarLiar089NoError),
+          ),
+        ),
+      ],
+    );
   }
 }
-
-
-
-
-
-

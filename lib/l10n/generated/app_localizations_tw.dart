@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10638,5 +10639,66 @@ class AppLocalizationsTw extends AppLocalizations {
   @override
   String foodQuest088Progress(int current, int total) {
     return 'Food $current of $total';
+  }
+
+  @override
+  String get liarLiar089Title => 'Liar Liar';
+
+  @override
+  String get liarLiar089UnderReview => 'Content under review';
+
+  @override
+  String get liarLiar089EmptyWhat =>
+      'Liar Liar has no expert-reviewed pack with a stored sentence, stored error flag, and stored explanation for this language.';
+
+  @override
+  String get liarLiar089EmptyWhy =>
+      'This game uses only expert-reviewed Liar Liar packs already in the repo. It does not load unreviewed bundled rounds, Polie-generated content, fallback sentences, random error flags, invented scores, or invented accuracy percents.';
+
+  @override
+  String get liarLiar089EmptyNext =>
+      'Retry after a reviewed Liar Liar pack is available.';
+
+  @override
+  String get liarLiar089Retry => 'Retry';
+
+  @override
+  String get liarLiar089UnavailableWhat =>
+      'Reviewed Liar Liar packs could not be loaded.';
+
+  @override
+  String get liarLiar089UnavailableWhy =>
+      'The reviewed Liar Liar pack did not open.';
+
+  @override
+  String get liarLiar089UnavailableNext =>
+      'Retry to reload reviewed Liar Liar packs.';
+
+  @override
+  String get liarLiar089Prompt =>
+      'Does this stored sentence have a grammatical error?';
+
+  @override
+  String get liarLiar089HasError => 'Has error';
+
+  @override
+  String get liarLiar089NoError => 'No error';
+
+  @override
+  String get liarLiar089MatchesStored => 'That matches the stored error flag.';
+
+  @override
+  String get liarLiar089DoesNotMatchStored =>
+      'That choice does not match the stored error flag.';
+
+  @override
+  String get liarLiar089Next => 'Next sentence';
+
+  @override
+  String get liarLiar089Finish => 'Finish';
+
+  @override
+  String liarLiar089Progress(int current, int total) {
+    return 'Sentence $current of $total';
   }
 }
