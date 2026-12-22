@@ -11447,5 +11447,53 @@
         "type": "String"
       }
     }
+  },
+  "wordMatch058EmptyTitle": "No due or reviewed words",
+  "@wordMatch058EmptyTitle": {
+    "description": "Word Match Audio empty title when no learner words exist"
+  },
+  "wordMatch058EmptyWhat": "Word Match Audio has no due or reviewed words, and no loaded cards, for this language.",
+  "@wordMatch058EmptyWhat": {
+    "description": "Word Match Audio empty what-happened"
+  },
+  "wordMatch058EmptyWhy": "This game uses only words already saved for review or cards already loaded for the session. It does not invent a sample word list.",
+  "@wordMatch058EmptyWhy": {
+    "description": "Word Match Audio empty why"
+  },
+  "wordMatch058EmptyNext": "Review some words, then try again.",
+  "@wordMatch058EmptyNext": {
+    "description": "Word Match Audio empty next step"
+  },
+  "wordMatch058UnavailableWhat": "Due and reviewed words could not be loaded.",
+  "@wordMatch058UnavailableWhat": {
+    "description": "Word Match Audio unavailable what-happened"
+  },
+  "wordMatch058UnavailableWhy": "The local vocabulary store did not open.",
+  "@wordMatch058UnavailableWhy": {
+    "description": "Word Match Audio unavailable why"
+  },
+  "wordMatch058UnavailableNext": "Try again to reload your words.",
+  "@wordMatch058UnavailableNext": {
+    "description": "Word Match Audio unavailable next step"
+  },
+  "wordMatch058AudioUnavailableWhat": "This round has no real audio for the target-language words.",
+  "@wordMatch058AudioUnavailableWhat": {
+    "description": "Word Match Audio unavailable when learner words have no audio files"
+  },
+  "wordMatch058AudioUnavailableWhy": "Word Match Audio plays only existing recordings. It does not invent speech.",
+  "@wordMatch058AudioUnavailableWhy": {
+    "description": "Word Match Audio missing-audio why"
+  },
+  "wordMatch058AudioMissing": "Audio is unavailable for this word.",
+  "@wordMatch058AudioMissing": {
+    "description": "Word Match Audio notice when a prompt has no audio file"
+  },
+  "wordMatch058CheckPairs": "Check pairs",
+  "@wordMatch058CheckPairs": {
+    "description": "Word Match Audio button that checks the selected pair"
+  },
+  "wordMatch058PerfectStreak": "Perfect streak",
+  "@wordMatch058PerfectStreak": {
+    "description": "Word Match Audio badge after consecutive correct matches"
   }
 }

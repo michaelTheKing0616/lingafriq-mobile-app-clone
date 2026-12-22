@@ -1,23 +1,179 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:lingafriq/design/states/empty_state.dart';
+import 'package:lingafriq/design/states/error_state.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/models/game/phrase_card_model.dart';
+import 'package:lingafriq/models/offline/local_vocabulary.dart';
+import 'package:lingafriq/services/offline/local_database_service.dart';
+import 'package:lingafriq/services/offline/vocabulary_store.dart';
+import 'package:lingafriq/utils/media_url_resolver.dart';
 import '../../models/game/game_session_model.dart';
 import '../../providers/game_provider.dart';
-import '../../widgets/content/vocab_audio_controls.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../utils/pan_african_design_system.dart';
 import 'base_game_screen.dart';
 
+/// Minimum due, reviewed, or already-loaded pairs needed to start a round.
+const int kWordMatchAudioMinPairs = 2;
+
+/// Cap a round so the two columns stay usable on a phone.
+const int kWordMatchAudioMaxPairs = 5;
+
+const Set<String> _kFallbackCardTags = {
+  'universal-fallback',
+  'language-words',
+};
+
+/// Outcome of binding Word Match Audio to learner content.
+enum WordMatchAudioLoadKind { empty, audioUnavailable, ready }
+
+/// One target-language prompt and its meaning, with an optional real audio path.
+class WordMatchAudioPair {
+  const WordMatchAudioPair({
+    required this.id,
+    required this.target,
+    required this.gloss,
+    this.audioPath,
+  });
+
+  final String id;
+  final String target;
+  final String gloss;
+  final String? audioPath;
+}
+
+/// Result of [selectWordMatchAudioPairs]. [pairs] is empty unless [kind] is ready.
+class WordMatchAudioLoadResult {
+  const WordMatchAudioLoadResult({
+    required this.kind,
+    this.pairs = const [],
+  });
+
+  final WordMatchAudioLoadKind kind;
+  final List<WordMatchAudioPair> pairs;
+}
+
+/// True when [audioPath] resolves to an existing media URL or file path.
+bool wordMatchAudioHasRealAudio(String? audioPath) {
+  final resolved = resolveMediaUrl(audioPath);
+  return resolved != null && resolved.isNotEmpty;
+}
+
+/// Selects due/reviewed words, or already-loaded non-fallback cards.
+///
+/// Sample and fallback cards are ignored. A round is ready only when at least
+/// [kWordMatchAudioMinPairs] items have real audio. Does not invent content,
+/// audio, scores, or learner-model writes.
+WordMatchAudioLoadResult selectWordMatchAudioPairs({
+  required List<LocalVocabulary> due,
+  required List<LocalVocabulary> reviewed,
+  required List<PhraseCard> loadedCards,
+}) {
+  var vocabPairs = _pairsFromVocabulary(due);
+  if (vocabPairs.length < kWordMatchAudioMinPairs) {
+    vocabPairs = _pairsFromVocabulary([...due, ...reviewed]);
+  }
+  final loadedPairs = _pairsFromLoadedCards(loadedCards);
+  final contentPairs =
+      vocabPairs.length >= kWordMatchAudioMinPairs ? vocabPairs : loadedPairs;
+  if (contentPairs.length < kWordMatchAudioMinPairs) {
+    return const WordMatchAudioLoadResult(kind: WordMatchAudioLoadKind.empty);
+  }
+
+  final playable = contentPairs
+      .where((pair) => wordMatchAudioHasRealAudio(pair.audioPath))
+      .take(kWordMatchAudioMaxPairs)
+      .toList();
+  if (playable.length < kWordMatchAudioMinPairs) {
+    return const WordMatchAudioLoadResult(
+      kind: WordMatchAudioLoadKind.audioUnavailable,
+    );
+  }
+  return WordMatchAudioLoadResult(
+    kind: WordMatchAudioLoadKind.ready,
+    pairs: playable,
+  );
+}
+
+List<WordMatchAudioPair> _pairsFromVocabulary(List<LocalVocabulary> words) {
+  final seen = <String>{};
+  final pairs = <WordMatchAudioPair>[];
+  for (final word in words) {
+    final target = word.word.trim();
+    final gloss = word.translation.trim();
+    if (target.isEmpty || gloss.isEmpty) continue;
+    final key = '${target.toLowerCase()}|${gloss.toLowerCase()}';
+    if (!seen.add(key)) continue;
+    pairs.add(
+      WordMatchAudioPair(
+        id: word.id,
+        target: target,
+        gloss: gloss,
+        audioPath: word.audioPath,
+      ),
+    );
+  }
+  return pairs;
+}
+
+List<WordMatchAudioPair> _pairsFromLoadedCards(List<PhraseCard> cards) {
+  final seen = <String>{};
+  final pairs = <WordMatchAudioPair>[];
+  for (final card in cards) {
+    if (card.tags.any(_kFallbackCardTags.contains)) continue;
+    final target = card.text.trim();
+    final gloss = card.gloss.trim();
+    if (target.isEmpty || gloss.isEmpty) continue;
+    final key = '${target.toLowerCase()}|${gloss.toLowerCase()}';
+    if (!seen.add(key)) continue;
+    pairs.add(
+      WordMatchAudioPair(
+        id: card.cardId,
+        target: target,
+        gloss: gloss,
+        audioPath: card.audioNativeUrl,
+      ),
+    );
+  }
+  return pairs;
+}
+
+/// Word Match Audio. Content comes from due or reviewed words, or from cards
+/// the session already loaded. Sample and fallback pools are not learner content.
 class WordMatchAudioGame extends BaseGameScreen {
   const WordMatchAudioGame({
     super.key,
     required super.language,
     super.level,
     super.onBack,
+    this.vocabularyStore,
+    this.ensureLocalStore,
+    this.dueWordsResolver,
+    this.reviewedWordsResolver,
+    this.loadedCardsResolver,
+    this.playWordAudio,
   });
+
+  final VocabularyStore? vocabularyStore;
+  final Future<void> Function()? ensureLocalStore;
+  final List<LocalVocabulary> Function(String language)? dueWordsResolver;
+  final List<LocalVocabulary> Function(String language)? reviewedWordsResolver;
+  final List<PhraseCard> Function()? loadedCardsResolver;
+  final Future<void> Function(String audioPath)? playWordAudio;
+
+  static const Key emptyKey = ValueKey<String>('word-match-audio-empty');
+  static const Key unavailableKey =
+      ValueKey<String>('word-match-audio-unavailable');
+  static const Key audioUnavailableKey =
+      ValueKey<String>('word-match-audio-audio-unavailable');
+  static const Key audioMissingKey =
+      ValueKey<String>('word-match-audio-audio-missing');
 
   @override
   GameType getGameType() => GameType.wordMatchAudio;
@@ -26,7 +182,10 @@ class WordMatchAudioGame extends BaseGameScreen {
   ConsumerState<WordMatchAudioGame> createState() => _WordMatchAudioGameState();
 }
 
-class _WordMatchAudioGameState extends BaseGameScreenState<WordMatchAudioGame> {
+enum _WordMatchAudioStatus { empty, unavailable, audioUnavailable, ready }
+
+class _WordMatchAudioGameState
+    extends BaseGameScreenState<WordMatchAudioGame> {
   List<_MatchTile> _leftTiles = [];
   List<_MatchTile> _rightTiles = [];
   String? _selectedLeft;
@@ -35,30 +194,122 @@ class _WordMatchAudioGameState extends BaseGameScreenState<WordMatchAudioGame> {
   final Set<String> _errorIds = {};
   int _consecutiveCorrect = 0;
   bool _showStreakBadge = false;
+  _WordMatchAudioStatus _status = _WordMatchAudioStatus.empty;
+  String? _audioNotice;
+  AudioPlayer? _audioPlayer;
 
   @override
   int getCardCount() => 10;
 
+  /// Phrase-card fallback would inject a sample deck when the session is empty.
+  @override
+  bool get requiresPhraseCards => false;
+
+  @override
+  void dispose() {
+    _audioPlayer?.dispose();
+    super.dispose();
+  }
+
   @override
   Future<void> onGameInitialized() async {
-    final gameProv = ref.read(gameProvider.notifier);
-    final cards = gameProv.availableCards;
-    if (cards.isEmpty) return;
+    await _loadRound();
+  }
 
-    final displayCards = cards.take(5).toList();
+  Future<void> _loadRound() async {
+    _audioNotice = null;
+    _matchedIds.clear();
+    _errorIds.clear();
+    _selectedLeft = null;
+    _selectedRight = null;
+    _consecutiveCorrect = 0;
+    _showStreakBadge = false;
+
+    try {
+      final dueResolver = widget.dueWordsResolver;
+      final reviewedResolver = widget.reviewedWordsResolver;
+      if (dueResolver == null && reviewedResolver == null) {
+        final ensure = widget.ensureLocalStore;
+        if (ensure != null) {
+          await ensure();
+        } else {
+          await LocalDatabaseService().init();
+        }
+      }
+
+      final store = widget.vocabularyStore ?? VocabularyStore();
+      final due = dueResolver != null
+          ? dueResolver(widget.language)
+          : store.getWordsDueForReview(widget.language);
+      final reviewed = reviewedResolver != null
+          ? reviewedResolver(widget.language)
+          : store
+              .getVocabularyByLanguage(widget.language)
+              .where(_isReviewedWord)
+              .toList();
+      final loadedCards = widget.loadedCardsResolver != null
+          ? widget.loadedCardsResolver!()
+          : ref.read(gameProvider.notifier).availableCards;
+      final selected = selectWordMatchAudioPairs(
+        due: due,
+        reviewed: reviewed,
+        loadedCards: loadedCards,
+      );
+      if (selected.kind == WordMatchAudioLoadKind.empty) {
+        if (!mounted) return;
+        setState(() {
+          _status = _WordMatchAudioStatus.empty;
+          _leftTiles = [];
+          _rightTiles = [];
+        });
+        return;
+      }
+      if (selected.kind == WordMatchAudioLoadKind.audioUnavailable) {
+        if (!mounted) return;
+        setState(() {
+          _status = _WordMatchAudioStatus.audioUnavailable;
+          _leftTiles = [];
+          _rightTiles = [];
+        });
+        return;
+      }
+
+      _startRound(selected.pairs);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _status = _WordMatchAudioStatus.unavailable;
+        _leftTiles = [];
+        _rightTiles = [];
+      });
+    }
+  }
+
+  bool _isReviewedWord(LocalVocabulary word) {
+    return word.lastReviewedAt != null || word.totalReviews > 0;
+  }
+
+  void _startRound(List<WordMatchAudioPair> pairs) {
     setState(() {
-      _leftTiles = displayCards
-          .map((c) => _MatchTile(id: c.cardId, label: c.text, audioUrl: c.audioNativeUrl))
+      _leftTiles = pairs
+          .map(
+            (pair) => _MatchTile(
+              id: pair.id,
+              label: pair.target,
+              audioUrl: pair.audioPath,
+            ),
+          )
           .toList()
         ..shuffle(Random());
-      _rightTiles = displayCards
-          .map((c) => _MatchTile(id: c.cardId, label: c.gloss))
+      _rightTiles = pairs
+          .map((pair) => _MatchTile(id: pair.id, label: pair.gloss))
           .toList()
         ..shuffle(Random());
+      _status = _WordMatchAudioStatus.ready;
     });
   }
 
-  void _selectTile(String side, String id) {
+  Future<void> _selectTile(String side, String id) async {
     if (_matchedIds.contains(id)) return;
     HapticFeedback.selectionClick();
     setState(() {
@@ -69,6 +320,59 @@ class _WordMatchAudioGameState extends BaseGameScreenState<WordMatchAudioGame> {
         _selectedRight = _selectedRight == id ? null : id;
       }
     });
+    if (side == 'left' && _selectedLeft == id) {
+      await _playTileAudio(id);
+    }
+  }
+
+  Future<void> _playTileAudio(String id) async {
+    _MatchTile? tile;
+    for (final candidate in _leftTiles) {
+      if (candidate.id == id) {
+        tile = candidate;
+        break;
+      }
+    }
+    final path = tile?.audioUrl?.trim();
+    if (path == null || path.isEmpty || !wordMatchAudioHasRealAudio(path)) {
+      if (!mounted) return;
+      setState(() {
+        _audioNotice = AppLocalizations.of(context)!.wordMatch058AudioMissing;
+      });
+      return;
+    }
+    try {
+      final play = widget.playWordAudio;
+      if (play != null) {
+        await play(path);
+      } else {
+        await _playExistingAudio(path);
+      }
+      if (!mounted) return;
+      setState(() => _audioNotice = null);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _audioNotice = AppLocalizations.of(context)!.wordMatch058AudioMissing;
+      });
+    }
+  }
+
+  Future<void> _playExistingAudio(String audioPath) async {
+    final player = _audioPlayer ??= AudioPlayer();
+    final resolved = resolveMediaUrl(audioPath);
+    if (resolved == null || resolved.isEmpty) {
+      throw StateError('missing audio');
+    }
+    final lower = resolved.toLowerCase();
+    if (lower.startsWith('file:') || resolved.startsWith('/')) {
+      final filePath =
+          lower.startsWith('file:') ? Uri.parse(resolved).toFilePath() : resolved;
+      await player.setFilePath(filePath);
+    } else {
+      await player.setUrl(resolved);
+    }
+    await player.play();
   }
 
   void _checkPairs() {
@@ -124,13 +428,72 @@ class _WordMatchAudioGameState extends BaseGameScreenState<WordMatchAudioGame> {
     return _TileState.idle;
   }
 
+  Widget _statusScaffold({required Widget child}) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: child,
+      ),
+    );
+  }
+
   @override
   Widget buildGameContent(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    switch (_status) {
+      case _WordMatchAudioStatus.empty:
+        return _statusScaffold(
+          child: LingEmptyState(
+            key: WordMatchAudioGame.emptyKey,
+            title: l10n.wordMatch058EmptyTitle,
+            whatHappened: l10n.wordMatch058EmptyWhat,
+            why: l10n.wordMatch058EmptyWhy,
+            whatToDo: l10n.wordMatch058EmptyNext,
+            actionLabel: l10n.tryAgain,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _WordMatchAudioStatus.unavailable:
+        return _statusScaffold(
+          child: LingErrorState(
+            key: WordMatchAudioGame.unavailableKey,
+            whatHappened: l10n.wordMatch058UnavailableWhat,
+            why: l10n.wordMatch058UnavailableWhy,
+            whatToDo: l10n.wordMatch058UnavailableNext,
+            actionLabel: l10n.tryAgain,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _WordMatchAudioStatus.audioUnavailable:
+        return _statusScaffold(
+          child: LingErrorState(
+            key: WordMatchAudioGame.audioUnavailableKey,
+            whatHappened: l10n.wordMatch058AudioUnavailableWhat,
+            why: l10n.wordMatch058AudioUnavailableWhy,
+            whatToDo: l10n.wordMatch058UnavailableNext,
+            actionLabel: l10n.tryAgain,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _WordMatchAudioStatus.ready:
+        break;
+    }
+
     if (_leftTiles.isEmpty) {
-      return Center(
-        child: Text('No pairs available',
-            style: ModernGriotTypography.bodyLarge(context: context)),
+      return _statusScaffold(
+        child: LingEmptyState(
+          key: WordMatchAudioGame.emptyKey,
+          title: l10n.wordMatch058EmptyTitle,
+          whatHappened: l10n.wordMatch058EmptyWhat,
+          why: l10n.wordMatch058EmptyWhy,
+          whatToDo: l10n.wordMatch058EmptyNext,
+          actionLabel: l10n.tryAgain,
+          unavailableLabel: l10n.commonStateUnavailable,
+          onAction: _loadRound,
+        ),
       );
     }
 
@@ -147,7 +510,6 @@ class _WordMatchAudioGameState extends BaseGameScreenState<WordMatchAudioGame> {
             child: Column(
               children: [
                 SizedBox(height: PanAfricanSpacing.sm),
-                // Progress (top bar style)
                 Container(
                   height: 10,
                   width: double.infinity,
@@ -195,8 +557,20 @@ class _WordMatchAudioGameState extends BaseGameScreenState<WordMatchAudioGame> {
                     ),
                   ],
                 ),
+                if (_audioNotice != null)
+                  Padding(
+                    key: WordMatchAudioGame.audioMissingKey,
+                    padding: EdgeInsets.only(top: PanAfricanSpacing.sm),
+                    child: Text(
+                      _audioNotice!,
+                      textAlign: TextAlign.center,
+                      style: ModernGriotTypography.bodyMedium(
+                        context: context,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
                 SizedBox(height: PanAfricanSpacing.lg),
-                // Two-column tile layout
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
@@ -243,7 +617,7 @@ class _WordMatchAudioGameState extends BaseGameScreenState<WordMatchAudioGame> {
                                         label: tile.label,
                                         state: _tileState(tile.id, true),
                                         showSpeaker: true,
-                                        audioLanguage: widget.language,
+                                        onPlayAudio: () => _playTileAudio(tile.id),
                                         useIndigoStyle: true,
                                         onTap: () => _selectTile('left', tile.id),
                                       );
@@ -310,7 +684,6 @@ class _WordMatchAudioGameState extends BaseGameScreenState<WordMatchAudioGame> {
               ],
             ),
           ),
-          // Bottom action bar
           Positioned(
             left: 0,
             right: 0,
@@ -357,7 +730,7 @@ class _WordMatchAudioGameState extends BaseGameScreenState<WordMatchAudioGame> {
                     ),
                   ),
                   child: Text(
-                    'CHECK PAIRS',
+                    l10n.wordMatch058CheckPairs,
                     style: ModernGriotTypography.titleSmall(context: context).copyWith(
                       fontWeight: FontWeight.w900,
                       letterSpacing: 0.6,
@@ -367,7 +740,6 @@ class _WordMatchAudioGameState extends BaseGameScreenState<WordMatchAudioGame> {
               ),
             ),
           ),
-          // Streak badge
           if (_showStreakBadge)
             Positioned(
               top: 60.h,
@@ -390,7 +762,7 @@ class _WordMatchAudioGameState extends BaseGameScreenState<WordMatchAudioGame> {
                       Icon(Icons.local_fire_department_rounded,
                           color: ModernGriotColors.onPrimary, size: 20.sp),
                       SizedBox(width: 6.w),
-                      Text('Perfect Streak!',
+                      Text(l10n.wordMatch058PerfectStreak,
                           style: ModernGriotTypography.titleSmall(
                               context: context, color: ModernGriotColors.onPrimary)),
                     ],
@@ -404,30 +776,30 @@ class _WordMatchAudioGameState extends BaseGameScreenState<WordMatchAudioGame> {
   }
 }
 
-// Tile states for word match
 enum _TileState { idle, selected, matched, error }
 
 class _WordTile extends StatelessWidget {
   final String label;
   final _TileState state;
   final bool showSpeaker;
-  final String? audioLanguage;
   final bool useIndigoStyle;
   final bool useBubbleStyle;
   final VoidCallback onTap;
+  final VoidCallback? onPlayAudio;
 
   const _WordTile({
     required this.label,
     required this.state,
     this.showSpeaker = false,
-    this.audioLanguage,
     this.useIndigoStyle = false,
     this.useBubbleStyle = false,
     required this.onTap,
+    this.onPlayAudio,
   });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isMatched = state == _TileState.matched;
     final isSelected = state == _TileState.selected;
     final isError = state == _TileState.error;
@@ -479,11 +851,11 @@ class _WordTile extends StatelessWidget {
           opacity: isMatched ? 0.6 : 1.0,
           child: Row(
             children: [
-              if (showSpeaker && audioLanguage != null) ...[
-                VocabAudioControls(
-                  language: audioLanguage!,
-                  text: label,
-                  compact: true,
+              if (showSpeaker) ...[
+                IconButton(
+                  tooltip: l10n.lessonListen,
+                  icon: const Icon(Icons.volume_up_outlined, size: 20),
+                  onPressed: isMatched ? null : onPlayAudio,
                 ),
                 SizedBox(width: 6.w),
               ],

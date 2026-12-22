@@ -8742,4 +8742,46 @@ class AppLocalizationsPcm extends AppLocalizations {
   String wordMatch057WordOption(String word) {
     return 'Word option: $word';
   }
+
+  @override
+  String get wordMatch058EmptyTitle => 'No due or reviewed words';
+
+  @override
+  String get wordMatch058EmptyWhat =>
+      'Word Match Audio has no due or reviewed words, and no loaded cards, for this language.';
+
+  @override
+  String get wordMatch058EmptyWhy =>
+      'This game uses only words already saved for review or cards already loaded for the session. It does not invent a sample word list.';
+
+  @override
+  String get wordMatch058EmptyNext => 'Review some words, then try again.';
+
+  @override
+  String get wordMatch058UnavailableWhat =>
+      'Due and reviewed words could not be loaded.';
+
+  @override
+  String get wordMatch058UnavailableWhy =>
+      'The local vocabulary store did not open.';
+
+  @override
+  String get wordMatch058UnavailableNext => 'Try again to reload your words.';
+
+  @override
+  String get wordMatch058AudioUnavailableWhat =>
+      'This round has no real audio for the target-language words.';
+
+  @override
+  String get wordMatch058AudioUnavailableWhy =>
+      'Word Match Audio plays only existing recordings. It does not invent speech.';
+
+  @override
+  String get wordMatch058AudioMissing => 'Audio is unavailable for this word.';
+
+  @override
+  String get wordMatch058CheckPairs => 'Check pairs';
+
+  @override
+  String get wordMatch058PerfectStreak => 'Perfect streak';
 }
