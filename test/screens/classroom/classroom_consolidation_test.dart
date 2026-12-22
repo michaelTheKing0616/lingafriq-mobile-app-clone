@@ -361,9 +361,19 @@ void main() {
     await tester.tap(find.byIcon(Icons.mic_rounded));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Active Lesson'), findsOneWidget);
-    expect(find.text('Greetings & Introductions'), findsOneWidget);
-    expect(find.text('Yoruba Conversations'), findsWidgets);
+    expect(find.text('Yoruba Conversations'), findsNothing);
+    expect(find.text('Active Lesson'), findsNothing);
+    expect(find.text('Greetings & Introductions'), findsNothing);
+    expect(find.text('Live Classroom'), findsWidgets);
+    expect(find.text('Adeola K.'), findsNothing);
+    expect(find.text('Chidi O.'), findsNothing);
+    expect(find.text('Amina N.'), findsNothing);
+    expect(find.text('Bawo ni'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('live-classroom-participant-count-missing')),
+      findsOneWidget,
+    );
+    expect(find.text('Mute'), findsOneWidget);
   });
 
   testWidgets('production catalog asks for classroom tribes', (tester) async {
@@ -386,27 +396,42 @@ void main() {
   testWidgets('in-room mute, lesson, listeners, and reactions', (tester) async {
     await _pump(
       tester,
-      const LiveClassroomScreen(roomName: 'Yoruba Conversations'),
+      const LiveClassroomScreen(entry: LiveClassroomEntry.room),
     );
     await tester.pump();
 
-    expect(find.byKey(const ValueKey('live-classroom-lesson')), findsOneWidget);
+    expect(find.text('Yoruba Conversations'), findsNothing);
+    expect(find.text('Live Classroom'), findsOneWidget);
+    expect(find.byKey(const ValueKey('live-classroom-lesson')), findsNothing);
     expect(
       find.text(
         'Practice everyday Yoruba greetings with proper tonal pronunciation',
       ),
+      findsNothing,
+    );
+    expect(find.text('Host · Speaking'), findsNothing);
+    expect(find.text('Adeola K.'), findsNothing);
+    expect(find.text('Chidi O.'), findsNothing);
+    expect(find.text('Amina N.'), findsNothing);
+    expect(find.text('Listeners'), findsOneWidget);
+    expect(find.text('8'), findsNothing);
+    expect(find.text('Fatima B.'), findsNothing);
+    expect(find.byKey(const ValueKey('listener-online-Fatima B.')), findsNothing);
+    expect(find.byKey(const ValueKey('listener-online-Sipho M.')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('live-classroom-participant-count')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('live-classroom-participant-count-missing')),
       findsOneWidget,
     );
-    expect(find.text('Host · Speaking'), findsOneWidget);
-    expect(find.text('Listeners'), findsOneWidget);
-    expect(find.text('8'), findsOneWidget);
-    expect(find.byKey(const ValueKey('listener-online-Fatima B.')), findsOneWidget);
-    expect(find.byKey(const ValueKey('listener-online-Sipho M.')), findsNothing);
     expect(find.text('Lit'), findsOneWidget);
     expect(find.text('🎉'), findsOneWidget);
     expect(find.text('👏'), findsOneWidget);
-    expect(find.text('Bawo ni'), findsOneWidget);
-    expect(find.text('How are you'), findsOneWidget);
+    expect(find.text('Bawo ni'), findsNothing);
+    expect(find.text('How are you'), findsNothing);
+    expect(find.text('Ẹ kú àárọ̀'), findsNothing);
     expect(find.text('Mute'), findsOneWidget);
     expect(find.text('Raise'), findsOneWidget);
     expect(find.text('Leave'), findsOneWidget);
@@ -415,13 +440,9 @@ void main() {
     await tester.pump();
     expect(find.text('Unmute'), findsOneWidget);
     expect(find.byIcon(Icons.mic_off_rounded), findsWidgets);
-
-    await tester.ensureVisible(find.text('Chidi O.'));
-    await tester.tap(find.text('Chidi O.'));
-    await tester.pump();
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('active-speaker-name'))).data,
-      'Chidi O.',
+      isNot('Chidi O.'),
     );
   });
 

@@ -172,6 +172,7 @@ class LiveClassroomLoaders {
     this.startSession,
     this.checkIn,
     this.enqueueCheckIn,
+    this.loadParticipants,
   });
 
   final Future<List<Map<String, dynamic>>> Function()? loadTribes;
@@ -192,6 +193,71 @@ class LiveClassroomLoaders {
     required String type,
     required Map<String, dynamic> payload,
   })? enqueueCheckIn;
+  final Future<List<Map<String, dynamic>>> Function()? loadParticipants;
+}
+
+/// Honest room title. A missing name uses the Live Classroom label.
+String liveClassroomRoomTitle({
+  String? roomName,
+  String? tribeName,
+  required String fallback,
+}) {
+  return _blankToNull(roomName) ?? _blankToNull(tribeName) ?? fallback;
+}
+
+/// Named live or stored classroom people. Blank names are dropped.
+List<LiveClassroomPerson> liveClassroomPeopleFromRows(
+  List<Map<String, dynamic>> rows,
+) {
+  final people = <LiveClassroomPerson>[];
+  for (final row in rows) {
+    final name = _personName(row);
+    if (name == null) continue;
+    people.add(
+      LiveClassroomPerson(
+        name: name,
+        role: _blankToNull(row['role']?.toString()) ??
+            _blankToNull(row['title']?.toString()),
+        isHost: row['isHost'] == true ||
+            row['is_host'] == true ||
+            (row['role']?.toString().toLowerCase() == 'host'),
+        isListener: _isListenerRole(row),
+        online: row['online'] != false && row['is_online'] != false,
+      ),
+    );
+  }
+  return people;
+}
+
+String? _personName(Map<String, dynamic> row) {
+  return _blankToNull(row['name']?.toString()) ??
+      _blankToNull(row['displayName']?.toString()) ??
+      _blankToNull(row['display_name']?.toString()) ??
+      _blankToNull(row['username']?.toString());
+}
+
+bool _isListenerRole(Map<String, dynamic> row) {
+  final role = row['role']?.toString().trim().toLowerCase() ?? '';
+  if (role == 'listener' || role == 'audience') return true;
+  if (row['isListener'] == true || row['is_listener'] == true) return true;
+  return false;
+}
+
+/// One live or stored classroom participant.
+class LiveClassroomPerson {
+  const LiveClassroomPerson({
+    required this.name,
+    required this.role,
+    required this.isHost,
+    required this.isListener,
+    required this.online,
+  });
+
+  final String name;
+  final String? role;
+  final bool isHost;
+  final bool isListener;
+  final bool online;
 }
 
 /// Parsed route arguments for the live classroom.
@@ -661,30 +727,8 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
   String? _mediaState;
   bool _isTeacher = false;
 
-  static const _speakers = [
-    _Speaker('Adeola K.', 'Host', true),
-    _Speaker('Chidi O.', 'Speaker', false),
-    _Speaker('Amina N.', 'Speaker', false),
-  ];
-
-  static const _listeners = [
-    _Listener('Fatima B.', true),
-    _Listener('Sipho M.', false),
-    _Listener('Selam T.', true),
-    _Listener('Kofi A.', false),
-    _Listener('Ngozi E.', true),
-    _Listener('Yaw M.', false),
-    _Listener('Zainab K.', true),
-    _Listener('Thabo R.', false),
-  ];
-
-  static const _vocabCards = [
-    _VocabCard('Bawo ni', 'How are you', 'Yoruba'),
-    _VocabCard('Ẹ kú àárọ̀', 'Good morning', 'Yoruba'),
-    _VocabCard('Ẹ ṣé', 'Thank you', 'Yoruba'),
-    _VocabCard('Ọdún ló', 'Goodbye', 'Yoruba'),
-    _VocabCard('Ẹ kú ilé', 'Welcome home', 'Yoruba'),
-  ];
+  List<LiveClassroomPerson> _roomPeople = const [];
+  bool _participantsLoaded = false;
 
   static const _labeledReactions = [
     ('🔥', 'Lit'),
@@ -725,6 +769,7 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
     } else {
       _catalogLoading = false;
       _sessionLoading = false;
+      _loadRoomParticipants();
     }
   }
 
@@ -743,6 +788,37 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
       await room.disconnect();
     }
   }
+
+  Future<void> _loadRoomParticipants() async {
+    final loader = widget.loaders?.loadParticipants;
+    if (loader == null) {
+      return;
+    }
+    try {
+      final rows = await loader();
+      if (!mounted) return;
+      setState(() {
+        _roomPeople = liveClassroomPeopleFromRows(rows);
+        _participantsLoaded = true;
+        _activeSpeaker = 0;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _roomPeople = const [];
+        _participantsLoaded = false;
+      });
+    }
+  }
+
+  List<LiveClassroomPerson> get _speakers =>
+      _roomPeople.where((person) => !person.isListener).toList();
+
+  List<LiveClassroomPerson> get _listeners =>
+      _roomPeople.where((person) => person.isListener).toList();
+
+  int? get _participantCount =>
+      _participantsLoaded ? _roomPeople.length : null;
 
   Future<void> _loadCatalog() async {
     setState(() {
@@ -1117,8 +1193,9 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
         onPressed: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => const LiveClassroomScreen(
-                roomName: 'Yoruba Conversations',
+              builder: (_) => LiveClassroomScreen(
+                entry: LiveClassroomEntry.room,
+                loaders: widget.loaders,
               ),
             ),
           );
@@ -1173,11 +1250,22 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
                       if (_catalogError != null)
                         Padding(
                           padding: EdgeInsets.only(bottom: 12.h),
-                          child: Text(
-                            _catalogError!,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _catalogError!,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                              SizedBox(height: 8.h),
+                              FilledButton(
+                                key: const ValueKey('catalog-retry'),
+                                onPressed: _loadCatalog,
+                                child: const Text('Retry'),
+                              ),
+                            ],
                           ),
                         ),
                     ],
@@ -1399,8 +1487,15 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
 
   Widget _buildRoom(BuildContext context) {
     final darkScheme = ModernGriotColorScheme.dark;
-    final title = widget.roomName ?? widget.tribeName ?? 'Yoruba Conversations';
-    final speaker = _speakers[_activeSpeaker];
+    final title = liveClassroomRoomTitle(
+      roomName: widget.roomName,
+      tribeName: widget.tribeName,
+      fallback: l10nOf(context).shellLiveClassroom,
+    );
+    final speakers = _speakers;
+    final LiveClassroomPerson? speaker = speakers.isEmpty
+        ? null
+        : speakers[_activeSpeaker < speakers.length ? _activeSpeaker : 0];
 
     return Theme(
       data: ThemeData.dark().copyWith(colorScheme: darkScheme),
@@ -1419,15 +1514,11 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
                         SizedBox(height: 12.h),
                         _buildActiveSpeaker(darkScheme, speaker),
                         SizedBox(height: 16.h),
-                        _buildLessonCard(darkScheme),
-                        SizedBox(height: 16.h),
-                        _buildSpeakerGrid(darkScheme),
-                        SizedBox(height: 16.h),
+                        if (speakers.isNotEmpty) _buildSpeakerGrid(darkScheme),
+                        if (speakers.isNotEmpty) SizedBox(height: 16.h),
                         _buildListenerGrid(darkScheme),
                         SizedBox(height: 12.h),
                         _buildReactionBar(darkScheme),
-                        SizedBox(height: 12.h),
-                        _buildVocabScroll(darkScheme),
                       ],
                     ),
                   ),
@@ -1493,35 +1584,48 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerHigh,
-              borderRadius: ModernGriotRadius.borderPill,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.people_rounded, size: 14.sp, color: cs.onSurface),
-                SizedBox(width: 4.w),
-                Text(
-                  '${_speakers.length + _listeners.length}',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w600,
-                    color: cs.onSurface,
+          if (_participantCount != null)
+            Container(
+              key: const ValueKey('live-classroom-participant-count'),
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerHigh,
+                borderRadius: ModernGriotRadius.borderPill,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.people_rounded, size: 14.sp, color: cs.onSurface),
+                  SizedBox(width: 4.w),
+                  Text(
+                    '$_participantCount',
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                      color: cs.onSurface,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
+            )
+          else
+            Text(
+              l10nOf(context).shellNotAvailableYet,
+              key: const ValueKey('live-classroom-participant-count-missing'),
+              style: TextStyle(
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w600,
+                color: cs.onSurfaceVariant,
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 
-  Widget _buildActiveSpeaker(ColorScheme cs, _Speaker speaker) {
+  Widget _buildActiveSpeaker(ColorScheme cs, LiveClassroomPerson? speaker) {
     final pulse = _micPulse;
+    final unavailable = l10nOf(context).shellNotAvailableYet;
     return Column(
       children: [
         if (pulse == null)
@@ -1550,13 +1654,17 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
           ),
         SizedBox(height: 12.h),
         Text(
-          speaker.name,
+          speaker?.name ?? unavailable,
           key: const ValueKey('active-speaker-name'),
           style: ModernGriotTypography.titleMedium(color: cs.onSurface),
         ),
         SizedBox(height: 2.h),
         Text(
-          speaker.isHost ? 'Host · Speaking' : speaker.role,
+          speaker == null
+              ? unavailable
+              : speaker.isHost
+                  ? 'Host · Speaking'
+                  : (speaker.role ?? unavailable),
           style: TextStyle(
             fontSize: 12.sp,
             color: ModernGriotColorsDark.primary,
@@ -1586,63 +1694,15 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
     );
   }
 
-  Widget _buildLessonCard(ColorScheme cs) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24.w),
-      child: Container(
-        key: const ValueKey('live-classroom-lesson'),
-        width: double.infinity,
-        padding: EdgeInsets.all(16.r),
-        decoration: BoxDecoration(
-          color: cs.surfaceContainer,
-          borderRadius: ModernGriotRadius.borderXl,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.menu_book_rounded,
-                  size: 16.sp,
-                  color: ModernGriotColorsDark.primary,
-                ),
-                SizedBox(width: 6.w),
-                Text(
-                  'Active Lesson',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w700,
-                    color: ModernGriotColorsDark.primary,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              'Greetings & Introductions',
-              style: ModernGriotTypography.titleSmall(color: cs.onSurface),
-            ),
-            SizedBox(height: 4.h),
-            Text(
-              'Practice everyday Yoruba greetings with proper tonal pronunciation',
-              style: ModernGriotTypography.bodySmall(color: cs.onSurfaceVariant),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildSpeakerGrid(ColorScheme cs) {
+    final speakers = _speakers;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: List.generate(_speakers.length, (i) {
-          final speaker = _speakers[i];
-          final isHost = i == 0;
+        children: List.generate(speakers.length, (i) {
+          final speaker = speakers[i];
+          final isHost = speaker.isHost;
           final isActive = i == _activeSpeaker;
           final size = isHost ? 80.0 : 64.0;
           final pulse = _pulseAnim;
@@ -1671,7 +1731,7 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
                     ),
                   ),
                   Text(
-                    speaker.role,
+                    speaker.role ?? '',
                     style: TextStyle(
                       fontSize: 10.sp,
                       color: cs.onSurfaceVariant,
@@ -1709,6 +1769,7 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
   }
 
   Widget _buildListenerGrid(ColorScheme cs) {
+    final listeners = _listeners;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 24.w),
       child: Column(
@@ -1726,74 +1787,85 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
                 ),
               ),
               SizedBox(width: 6.w),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainerHigh,
-                  borderRadius: ModernGriotRadius.borderPill,
-                ),
-                child: Text(
-                  '${_listeners.length}',
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.w700,
-                    color: cs.onSurfaceVariant,
+              if (_participantsLoaded)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
+                  decoration: BoxDecoration(
+                    color: cs.surfaceContainerHigh,
+                    borderRadius: ModernGriotRadius.borderPill,
+                  ),
+                  child: Text(
+                    '${listeners.length}',
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w700,
+                      color: cs.onSurfaceVariant,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           SizedBox(height: 12.h),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 4,
-              mainAxisSpacing: 12.h,
-              crossAxisSpacing: 16.w,
-              childAspectRatio: 0.75,
-            ),
-            itemCount: _listeners.length,
-            itemBuilder: (context, i) {
-              final listener = _listeners[i];
-              return Column(
-                children: [
-                  Stack(
-                    children: [
-                      const GriotAvatar(size: 40),
-                      if (listener.online)
-                        Positioned(
-                          key: ValueKey('listener-online-${listener.name}'),
-                          right: 0,
-                          bottom: 0,
-                          child: Container(
-                            width: 12.r,
-                            height: 12.r,
-                            decoration: BoxDecoration(
-                              color: ModernGriotColorsDark.secondary,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: const Color(0xFF111111),
-                                width: 2,
+          if (listeners.isEmpty)
+            Text(
+              l10nOf(context).shellNotAvailableYet,
+              key: const ValueKey('live-classroom-listeners-missing'),
+              style: TextStyle(
+                fontSize: 12.sp,
+                color: cs.onSurfaceVariant,
+              ),
+            )
+          else
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 4,
+                mainAxisSpacing: 12.h,
+                crossAxisSpacing: 16.w,
+                childAspectRatio: 0.75,
+              ),
+              itemCount: listeners.length,
+              itemBuilder: (context, i) {
+                final listener = listeners[i];
+                return Column(
+                  children: [
+                    Stack(
+                      children: [
+                        const GriotAvatar(size: 40),
+                        if (listener.online)
+                          Positioned(
+                            key: ValueKey('listener-online-${listener.name}'),
+                            right: 0,
+                            bottom: 0,
+                            child: Container(
+                              width: 12.r,
+                              height: 12.r,
+                              decoration: BoxDecoration(
+                                color: ModernGriotColorsDark.secondary,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0xFF111111),
+                                  width: 2,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    listener.name.split(' ').first,
-                    style: TextStyle(
-                      fontSize: 10.sp,
-                      color: cs.onSurfaceVariant,
+                      ],
                     ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              );
-            },
-          ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      listener.name.split(' ').first,
+                      style: TextStyle(
+                        fontSize: 10.sp,
+                        color: cs.onSurfaceVariant,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                );
+              },
+            ),
         ],
       ),
     );
@@ -1853,50 +1925,6 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
               ),
             ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildVocabScroll(ColorScheme cs) {
-    return SizedBox(
-      height: 72,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: 20.w),
-        itemCount: _vocabCards.length,
-        separatorBuilder: (_, __) => SizedBox(width: 10.w),
-        itemBuilder: (context, i) {
-          final card = _vocabCards[i];
-          return Container(
-            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainer,
-              borderRadius: ModernGriotRadius.borderLg,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  card.word,
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w700,
-                    color: ModernGriotColorsDark.primary,
-                  ),
-                ),
-                SizedBox(height: 2.h),
-                Text(
-                  card.translation,
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
       ),
     );
   }
@@ -2433,26 +2461,6 @@ class _SessionRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Speaker {
-  final String name;
-  final String role;
-  final bool isHost;
-  const _Speaker(this.name, this.role, this.isHost);
-}
-
-class _Listener {
-  final String name;
-  final bool online;
-  const _Listener(this.name, this.online);
-}
-
-class _VocabCard {
-  final String word;
-  final String translation;
-  final String language;
-  const _VocabCard(this.word, this.translation, this.language);
 }
 
 class _FloatingEmoji {
