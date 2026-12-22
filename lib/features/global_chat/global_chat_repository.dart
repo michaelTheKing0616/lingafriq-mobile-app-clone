@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/providers/chat_socket_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/services/polie_social_chat_helper.dart';
@@ -73,9 +74,12 @@ class ChatMessage {
                 (m['sender_id'] is Map ? null : m['sender_id']) ??
                 '')
             .toString();
+    // Only a stored sender name is shown. Do not invent a name from id or handle.
     final name =
         (s['username'] ?? s['first_name'] ?? m['username'] ?? m['sender'] ?? '')
-            .toString();
+            .toString()
+            .trim();
+    if (name.isEmpty) return null;
     final handle = (s['global_id'] ?? m['global_id'])?.toString();
     final avatar = s['avatar_url'] ?? s['avatar'] ?? m['avatar'];
     final ts = (m['createdAt'] ?? m['timestamp'])?.toString();
@@ -199,6 +203,14 @@ class GlobalChatAgeRestricted implements Exception {
 bool isAgeRestrictedResponse(int? status, Object? data) =>
     status == 403 && data is Map && data['code'] == 'age_restricted';
 
+/// Failed or non-2xx moderation calls must not look successful.
+void _requireSuccess(int? status, String action) {
+  final code = status ?? 0;
+  if (code < 200 || code >= 300) {
+    throw StateError('$action $code');
+  }
+}
+
 Future<Response<dynamic>> _guardAge(
   Future<Response<dynamic>> Function() call,
 ) async {
@@ -260,10 +272,14 @@ class ApiGlobalChatRepository implements GlobalChatRepository {
 
   @override
   Future<String> report(String messageId, String reason) async {
+    // Per-message report is not a named ApiContract helper; wrap the OpenAPI path.
     final r = await ApiService.post(
-      'chat/messages/$messageId/report',
+      ApiContract.url(
+        '/chat/messages/${Uri.encodeComponent(messageId)}/report',
+      ),
       data: {'reason': reason},
     );
+    _requireSuccess(r.statusCode, 'report');
     final body = r.data;
     final ref = body is Map ? body['referenceId']?.toString() ?? '' : '';
     if (ref.isEmpty) throw StateError('missing reference');
@@ -271,12 +287,22 @@ class ApiGlobalChatRepository implements GlobalChatRepository {
   }
 
   @override
-  Future<void> block(String userId) =>
-      ApiService.post(Api.connectionBlock(), data: {'targetUserId': userId});
+  Future<void> block(String userId) async {
+    final r = await ApiService.post(
+      ApiContract.url(ApiContract.social.connectionBlock),
+      data: {'targetUserId': userId},
+    );
+    _requireSuccess(r.statusCode, 'block');
+  }
 
   @override
-  Future<void> unblock(String userId) =>
-      ApiService.post(Api.connectionUnblock(), data: {'targetUserId': userId});
+  Future<void> unblock(String userId) async {
+    final r = await ApiService.post(
+      ApiContract.url(ApiContract.social.connectionUnblock),
+      data: {'targetUserId': userId},
+    );
+    _requireSuccess(r.statusCode, 'unblock');
+  }
 
   @override
   Future<List<BlockedChatPerson>> blocked() async {
