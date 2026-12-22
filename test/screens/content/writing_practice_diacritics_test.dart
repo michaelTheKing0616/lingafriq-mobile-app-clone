@@ -3,10 +3,12 @@ import 'package:lingafriq/screens/content/writing_practice_screen.dart';
 
 void main() {
   test('writing comparison keeps Yoruba and Igbo diacritics', () {
-    const typed = 'Ẹ káàrọ̀';
-    expect(typed.trim() == 'Ẹ káàrọ̀', isTrue);
-    expect(typed.trim() == 'E kaaro', isFalse);
-    expect('ị̀'.trim() == 'i', isFalse);
+    expect(writingPracticeAnswersMatch('Ẹ káàrọ̀', 'Ẹ káàrọ̀'), isTrue);
+    expect(writingPracticeAnswersMatch('  Ẹ káàrọ̀  ', 'Ẹ káàrọ̀'), isTrue);
+    expect(writingPracticeAnswersMatch('Ẹ káàrọ̀', 'E kaaro'), isFalse);
+    expect(writingPracticeAnswersMatch('E kaaro', 'Ẹ káàrọ̀'), isFalse);
+    expect(writingPracticeAnswersMatch('ị̀', 'i'), isFalse);
+    expect(writingPracticeAnswersMatch('káàrọ̀', 'kaaro'), isFalse);
   });
 
   test('WritingPracticeScreen is constructible without rewriting input', () {

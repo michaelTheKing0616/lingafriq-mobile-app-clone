@@ -11,6 +11,7 @@ import 'package:intl/intl.dart';
 import 'package:dio/dio.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:velocity_x/velocity_x.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:lingafriq/utils/media_url_resolver.dart';
 
@@ -277,7 +278,7 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
     }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Native audio is not available for this word.')),
+      SnackBar(content: Text(l10nOf(context).practiceNativeAudioUnavailableWord)),
     );
   }
 
@@ -310,11 +311,10 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
                     ? PracticeStatusPanel(
                         kind: _isLoading ? PracticeLoadKind.loading : _loadKind,
                         onRetry: _loadVocabulary,
-                        emptyTitle: 'No vocabulary packs yet',
-                        emptyWhat: 'No reviewed words came back.',
-                        emptyWhy:
-                            'This screen does not invent words, images, or audio.',
-                        emptyNext: 'Try again after vocabulary is published.',
+                        emptyTitle: l10nOf(context).practiceVocabEmptyTitle,
+                        emptyWhat: l10nOf(context).practiceVocabEmptyWhat,
+                        emptyWhy: l10nOf(context).practiceVocabEmptyWhy,
+                        emptyNext: l10nOf(context).practiceVocabEmptyNext,
                       )
                     : _buildTabContent(context),
               ),

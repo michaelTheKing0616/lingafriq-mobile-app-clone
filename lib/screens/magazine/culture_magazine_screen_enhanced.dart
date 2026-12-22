@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:share_plus/share_plus.dart';
@@ -225,7 +226,7 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
           if (!anyRealTranslation && context.mounted) {
             ErrorHandler.showError(
               context,
-              'Translation services are unavailable. Showing original text.',
+              l10nOf(context).magazineNoReviewedTranslation,
             );
             showTranslation.value = false;
           }
@@ -393,12 +394,12 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
                             ),
                             SizedBox(height: PanAfricanSpacing.md),
                             Text(
-                              'No articles yet',
+                              l10nOf(context).magazineNoReviewedArticles,
                               style: PanAfricanTypography.titleMedium(context),
                             ),
                             SizedBox(height: PanAfricanSpacing.xs),
                             Text(
-                              'Check back soon for cultural content.',
+                              l10nOf(context).magazineCheckBackSoon,
                               textAlign: TextAlign.center,
                               style: PanAfricanTypography.bodyMedium(context)
                                   .copyWith(
@@ -422,7 +423,7 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
                                 color: PanAfricanColors.primary,
                               ),
                               label: Text(
-                                'Retry',
+                                l10nOf(context).shellRetry,
                                 style: PanAfricanTypography.labelLarge(
                                   context,
                                 ).copyWith(color: PanAfricanColors.primary),

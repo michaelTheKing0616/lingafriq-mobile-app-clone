@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
 import 'package:lingafriq/widgets/portrait_video_player.dart';
@@ -395,9 +396,9 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
                           if (reviewed == null || reviewed.trim().isEmpty) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                   content: Text(
-                                    'No reviewed translation is available for this article.',
+                                    l10nOf(context).magazineNoReviewedTranslation,
                                   ),
                                 ),
                               );

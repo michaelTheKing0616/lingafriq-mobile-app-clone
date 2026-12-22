@@ -7,8 +7,16 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dio/dio.dart';
 import 'package:lingafriq/config/api_contract.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:velocity_x/velocity_x.dart';
+
+/// Exact match after trim. Diacritics and tone marks stay as typed.
+bool writingPracticeAnswersMatch(String typed, String? expected) {
+  final String userAnswer = typed.trim();
+  final String correctAnswer = expected?.trim() ?? '';
+  return userAnswer.isNotEmpty && userAnswer == correctAnswer;
+}
 
 /// Writing Practice Screen
 /// Translation exercises, sentence building, free writing with AI evaluation
@@ -164,15 +172,13 @@ class _WritingPracticeScreenState extends ConsumerState<WritingPracticeScreen>
   }
 
   void _evaluateFreeWritingUnavailable() {
+    final l10n = l10nOf(context);
     setState(() {
       _feedback = WritingFeedback(
         score: 0,
         isCorrect: false,
-        feedback:
-            'AI writing feedback is not available on this device. Your text was kept exactly as typed.',
-        suggestions: const [
-          'Keep your spelling and tone marks as you wrote them.',
-        ],
+        feedback: l10n.writingAiFeedbackUnavailable,
+        suggestions: [l10n.writingKeepToneMarks],
       );
     });
   }
@@ -180,24 +186,22 @@ class _WritingPracticeScreenState extends ConsumerState<WritingPracticeScreen>
   void _evaluateSimple() {
     if (_currentExercise == null) return;
 
-    // Compare the typed text as-is. Do not rewrite learner input or fold diacritics.
-    final userAnswer = _userAnswer.trim();
+    final l10n = l10nOf(context);
     final correctAnswer = _currentExercise!.correctAnswer?.trim() ?? '';
-    final isCorrect = userAnswer.isNotEmpty && userAnswer == correctAnswer;
+    final isCorrect =
+        writingPracticeAnswersMatch(_userAnswer, _currentExercise!.correctAnswer);
 
     setState(() {
       _feedback = WritingFeedback(
         score: isCorrect ? 100 : 60,
         isCorrect: isCorrect,
-        feedback: isCorrect
-            ? 'Correct! Well done.'
-            : 'Not quite right. Try again.',
+        feedback: isCorrect ? l10n.writingAnswerCorrect : l10n.writingAnswerNotQuite,
         suggestions: isCorrect
             ? []
             : [
-                'Check tone marks and spelling. Your text was not rewritten.',
+                l10n.writingCheckToneMarks,
                 if (correctAnswer.isNotEmpty)
-                  'Reviewed answer: $correctAnswer',
+                  l10n.writingReviewedAnswer(correctAnswer),
               ],
       );
     });
@@ -264,10 +268,10 @@ class _WritingPracticeScreenState extends ConsumerState<WritingPracticeScreen>
               ? PracticeStatusPanel(
                   kind: _isLoading ? PracticeLoadKind.loading : _loadKind,
                   onRetry: _loadExercises,
-                  emptyTitle: 'No writing exercises yet',
-                  emptyWhat: 'No reviewed writing items came back.',
-                  emptyWhy: 'This screen does not invent translations or prompts.',
-                  emptyNext: 'Try again after writing content is published.',
+                  emptyTitle: l10nOf(context).practiceWritingEmptyTitle,
+                  emptyWhat: l10nOf(context).practiceWritingEmptyWhat,
+                  emptyWhy: l10nOf(context).practiceWritingEmptyWhy,
+                  emptyNext: l10nOf(context).practiceWritingEmptyNext,
                 )
               : _buildExercisesList(context),
         ),

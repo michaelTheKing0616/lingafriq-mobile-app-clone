@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/culture_content_model.dart';
 import 'package:lingafriq/services/culture_magazine_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
@@ -60,8 +61,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
       setState(() {
         _allArticles = [];
         _isLoading = false;
-        _errorMessage =
-            'Unable to load cultural magazine. Please check your connection and try again.';
+        _errorMessage = l10nOf(context).magazineLoadFailed;
       });
     }
   }
@@ -93,7 +93,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
   @override
   Widget build(BuildContext context) {
     return ErrorBoundary(
-      errorMessage: 'Unable to load cultural magazine. Please check your connection and try again.',
+      errorMessage: l10nOf(context).magazineLoadFailed,
       onRetry: _loadArticles,
       child: _buildContent(context),
     );
@@ -114,11 +114,11 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('No reviewed culture articles are available yet.'),
+              Text(l10nOf(context).magazineNoReviewedArticles),
               SizedBox(height: 16.h),
               FilledButton(
                 onPressed: _loadArticles,
-                child: const Text('Retry'),
+                child: Text(l10nOf(context).shellRetry),
               ),
             ],
           ),
@@ -145,7 +145,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
               SizedBox(height: 16.h),
               FilledButton(
                 onPressed: _loadArticles,
-                child: const Text('Retry'),
+                child: Text(l10nOf(context).shellRetry),
               ),
             ],
           ),

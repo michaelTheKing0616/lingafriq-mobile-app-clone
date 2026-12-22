@@ -987,10 +987,10 @@ abstract class AppLocalizations {
   /// **'Practice mode'**
   String get pron_practice_mode;
 
-  /// States that pronunciation scoring is not available yet
+  /// States that this practice attempt shows no numeric score yet
   ///
   /// In en, this message translates to:
-  /// **'Scoring coming soon'**
+  /// **'No score is shown until scoring returns a result.'**
   String get pron_scoring_soon;
 
   /// Shown when pronunciation scoring returns 503/retryable; no numeric score is displayed
@@ -14689,6 +14689,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{number}. {step}'**
   String gamekitStepLine(int number, String step);
+
+  /// Subtitle on the Words tab Review Rush entry
+  ///
+  /// In en, this message translates to:
+  /// **'Open Review Rush'**
+  String get learnWordsReviewRushSubtitle;
+
+  /// Snackbar when a vocabulary word has no native audio
+  ///
+  /// In en, this message translates to:
+  /// **'Native audio is not available for this word.'**
+  String get practiceNativeAudioUnavailableWord;
+
+  /// Listening player copy when an item has no native audio
+  ///
+  /// In en, this message translates to:
+  /// **'Native audio is not available for this item.'**
+  String get practiceNativeAudioUnavailableItem;
+
+  /// Default empty title for practice screens
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show yet'**
+  String get practiceStatusEmptyTitle;
+
+  /// Default empty what-happened for practice screens
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed items came back.'**
+  String get practiceStatusEmptyWhat;
+
+  /// Default empty why for practice screens
+  ///
+  /// In en, this message translates to:
+  /// **'This screen does not invent practice content.'**
+  String get practiceStatusEmptyWhy;
+
+  /// Default empty next step for practice screens
+  ///
+  /// In en, this message translates to:
+  /// **'Try again after content is published.'**
+  String get practiceStatusEmptyNext;
+
+  /// Offline why for practice screens
+  ///
+  /// In en, this message translates to:
+  /// **'This practice list is not saved on the phone.'**
+  String get practiceStatusOfflineWhy;
+
+  /// Error what-happened for practice screens
+  ///
+  /// In en, this message translates to:
+  /// **'This practice list did not load.'**
+  String get practiceStatusErrorWhat;
+
+  /// Error why for practice screens
+  ///
+  /// In en, this message translates to:
+  /// **'The request failed or returned unreadable data.'**
+  String get practiceStatusErrorWhy;
+
+  /// Grammar hub empty title
+  ///
+  /// In en, this message translates to:
+  /// **'No grammar topics yet'**
+  String get practiceGrammarEmptyTitle;
+
+  /// Grammar hub empty what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed grammar topics came back.'**
+  String get practiceGrammarEmptyWhat;
+
+  /// Grammar hub empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This hub does not invent grammar explanations.'**
+  String get practiceGrammarEmptyWhy;
+
+  /// Grammar hub empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Try again after grammar content is published.'**
+  String get practiceGrammarEmptyNext;
+
+  /// Vocabulary builder empty title
+  ///
+  /// In en, this message translates to:
+  /// **'No vocabulary packs yet'**
+  String get practiceVocabEmptyTitle;
+
+  /// Vocabulary builder empty what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed words came back.'**
+  String get practiceVocabEmptyWhat;
+
+  /// Vocabulary builder empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This screen does not invent words, images, or audio.'**
+  String get practiceVocabEmptyWhy;
+
+  /// Vocabulary builder empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Try again after vocabulary is published.'**
+  String get practiceVocabEmptyNext;
+
+  /// Listening practice empty title
+  ///
+  /// In en, this message translates to:
+  /// **'No listening exercises yet'**
+  String get practiceListeningEmptyTitle;
+
+  /// Listening practice empty what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed listening items came back.'**
+  String get practiceListeningEmptyWhat;
+
+  /// Listening practice empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This screen does not invent audio or transcripts.'**
+  String get practiceListeningEmptyWhy;
+
+  /// Listening practice empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Try again after listening audio is published.'**
+  String get practiceListeningEmptyNext;
+
+  /// Writing practice empty title
+  ///
+  /// In en, this message translates to:
+  /// **'No writing exercises yet'**
+  String get practiceWritingEmptyTitle;
+
+  /// Writing practice empty what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed writing items came back.'**
+  String get practiceWritingEmptyWhat;
+
+  /// Writing practice empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This screen does not invent translations or prompts.'**
+  String get practiceWritingEmptyWhy;
+
+  /// Writing practice empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Try again after writing content is published.'**
+  String get practiceWritingEmptyNext;
+
+  /// Cultural hub empty title
+  ///
+  /// In en, this message translates to:
+  /// **'No cultural articles yet'**
+  String get practiceCultureEmptyTitle;
+
+  /// Cultural hub empty what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed culture items came back.'**
+  String get practiceCultureEmptyWhat;
+
+  /// Cultural hub empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This hub does not invent culture articles.'**
+  String get practiceCultureEmptyWhy;
+
+  /// Cultural hub empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Open Magazine, Heritage, History, or Mannerisms, or try again.'**
+  String get practiceCultureEmptyNext;
+
+  /// Writing practice free-writing feedback when AI is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'AI writing feedback is not available on this device. Your text was kept exactly as typed.'**
+  String get writingAiFeedbackUnavailable;
+
+  /// Writing practice suggestion that learner text was not rewritten
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your spelling and tone marks as you wrote them.'**
+  String get writingKeepToneMarks;
+
+  /// Writing practice exact-match success feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Correct! Well done.'**
+  String get writingAnswerCorrect;
+
+  /// Writing practice exact-match miss feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite right. Try again.'**
+  String get writingAnswerNotQuite;
+
+  /// Writing practice suggestion after a missed comparison
+  ///
+  /// In en, this message translates to:
+  /// **'Check tone marks and spelling. Your text was not rewritten.'**
+  String get writingCheckToneMarks;
+
+  /// Writing practice shows the reviewed answer after a miss
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed answer: {answer}'**
+  String writingReviewedAnswer(String answer);
+
+  /// Culture magazine empty state when no reviewed articles loaded
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed culture articles are available yet.'**
+  String get magazineNoReviewedArticles;
+
+  /// Culture magazine load error
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load cultural magazine. Please check your connection and try again.'**
+  String get magazineLoadFailed;
+
+  /// Magazine reader when no reviewed translation is stored
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed translation is available for this article.'**
+  String get magazineNoReviewedTranslation;
+
+  /// Cultural hub when History cannot open without a language list
+  ///
+  /// In en, this message translates to:
+  /// **'History needs a selected language. No language list came back.'**
+  String get cultureHistoryNeedsLanguage;
+
+  /// Cultural hub when Mannerisms cannot open without a language list
+  ///
+  /// In en, this message translates to:
+  /// **'Mannerisms need a selected language. No language list came back.'**
+  String get cultureMannerismsNeedsLanguage;
+
+  /// Cultural hub when History fails to open
+  ///
+  /// In en, this message translates to:
+  /// **'History could not open. Try again.'**
+  String get cultureHistoryOpenFailed;
+
+  /// Cultural hub when Mannerisms fails to open
+  ///
+  /// In en, this message translates to:
+  /// **'Mannerisms could not open. Try again.'**
+  String get cultureMannerismsOpenFailed;
+
+  /// Culture magazine empty-state next step
+  ///
+  /// In en, this message translates to:
+  /// **'Check back soon for cultural content.'**
+  String get magazineCheckBackSoon;
 }
 
 class _AppLocalizationsDelegate

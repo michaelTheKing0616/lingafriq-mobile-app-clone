@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/api.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:lingafriq/screens/magazine/culture_magazine_screen_enhanced.dart';
 import 'package:lingafriq/screens/heritage/flb_heritage_archive_screen.dart';
@@ -203,12 +204,10 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
                     ? PracticeStatusPanel(
                         kind: _isLoading ? PracticeLoadKind.loading : _loadKind,
                         onRetry: _loadContent,
-                        emptyTitle: 'No cultural articles yet',
-                        emptyWhat: 'No reviewed culture items came back.',
-                        emptyWhy:
-                            'This hub does not invent culture articles.',
-                        emptyNext:
-                            'Open Magazine, Heritage, History, or Mannerisms, or try again.',
+                        emptyTitle: l10nOf(context).practiceCultureEmptyTitle,
+                        emptyWhat: l10nOf(context).practiceCultureEmptyWhat,
+                        emptyWhy: l10nOf(context).practiceCultureEmptyWhy,
+                        emptyNext: l10nOf(context).practiceCultureEmptyNext,
                       )
                     : _buildTabContent(context),
               ),
@@ -273,8 +272,8 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
           SnackBar(
             content: Text(
               history
-                  ? 'History needs a selected language. No language list came back.'
-                  : 'Mannerisms need a selected language. No language list came back.',
+                  ? l10nOf(context).cultureHistoryNeedsLanguage
+                  : l10nOf(context).cultureMannerismsNeedsLanguage,
             ),
           ),
         );
@@ -316,8 +315,8 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
         SnackBar(
           content: Text(
             history
-                ? 'History could not open. Try again.'
-                : 'Mannerisms could not open. Try again.',
+                ? l10nOf(context).cultureHistoryOpenFailed
+                : l10nOf(context).cultureMannerismsOpenFailed,
           ),
         ),
       );
@@ -332,7 +331,7 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
         children: [
           _CultureShelfChip(
             key: const Key('culture-shelf-magazine'),
-            label: 'Magazine',
+            label: l10nOf(context).hubLearnMagazine,
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -343,7 +342,7 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
           ),
           _CultureShelfChip(
             key: const Key('culture-shelf-heritage'),
-            label: 'Heritage',
+            label: l10nOf(context).hubLearnHeritage,
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -354,12 +353,12 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
           ),
           _CultureShelfChip(
             key: const Key('culture-shelf-history'),
-            label: 'History',
+            label: l10nOf(context).hubLearnHistory,
             onTap: () => _openLanguageCultureScreen(history: true),
           ),
           _CultureShelfChip(
             key: const Key('culture-shelf-mannerisms'),
-            label: 'Mannerisms',
+            label: l10nOf(context).hubLearnMannerisms,
             onTap: () => _openLanguageCultureScreen(history: false),
           ),
         ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
 import 'package:lingafriq/design/states/error_state.dart';
 import 'package:lingafriq/design/states/offline_state.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/services/connectivity_service.dart';
 
 /// Load outcome for practice and culture screens.
@@ -17,19 +18,19 @@ class PracticeStatusPanel extends StatelessWidget {
   const PracticeStatusPanel({
     required this.kind,
     required this.onRetry,
-    this.emptyTitle = 'Nothing to show yet',
-    this.emptyWhat = 'No reviewed items came back.',
-    this.emptyWhy = 'This screen does not invent practice content.',
-    this.emptyNext = 'Try again after content is published.',
+    this.emptyTitle,
+    this.emptyWhat,
+    this.emptyWhy,
+    this.emptyNext,
     super.key,
   });
 
   final PracticeLoadKind kind;
   final VoidCallback onRetry;
-  final String emptyTitle;
-  final String emptyWhat;
-  final String emptyWhy;
-  final String emptyNext;
+  final String? emptyTitle;
+  final String? emptyWhat;
+  final String? emptyWhy;
+  final String? emptyNext;
 
   static const Key loadingKey = Key('practice-status-loading');
   static const Key emptyKey = Key('practice-status-empty');
@@ -38,6 +39,7 @@ class PracticeStatusPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
     switch (kind) {
       case PracticeLoadKind.loading:
         return const Center(
@@ -47,30 +49,30 @@ class PracticeStatusPanel extends StatelessWidget {
       case PracticeLoadKind.offline:
         return LingOfflineState(
           key: offlineKey,
-          whatHappened: 'The phone has no network.',
-          why: 'This practice list is not saved on the phone.',
-          whatToDo: 'Connect, then try again.',
+          whatHappened: l10n.shellOfflineWhat,
+          why: l10n.practiceStatusOfflineWhy,
+          whatToDo: l10n.shellOfflineNext,
           queuedActions: 0,
-          actionLabel: 'Try again',
+          actionLabel: l10n.commonActionTryAgain,
           onAction: onRetry,
         );
       case PracticeLoadKind.error:
         return LingErrorState(
           key: errorKey,
-          whatHappened: 'This practice list did not load.',
-          why: 'The request failed or returned unreadable data.',
-          whatToDo: 'Try again.',
-          actionLabel: 'Try again',
+          whatHappened: l10n.practiceStatusErrorWhat,
+          why: l10n.practiceStatusErrorWhy,
+          whatToDo: l10n.commonActionTryAgain,
+          actionLabel: l10n.commonActionTryAgain,
           onAction: onRetry,
         );
       case PracticeLoadKind.empty:
         return LingEmptyState(
           key: emptyKey,
-          title: emptyTitle,
-          whatHappened: emptyWhat,
-          why: emptyWhy,
-          whatToDo: emptyNext,
-          actionLabel: 'Try again',
+          title: emptyTitle ?? l10n.practiceStatusEmptyTitle,
+          whatHappened: emptyWhat ?? l10n.practiceStatusEmptyWhat,
+          why: emptyWhy ?? l10n.practiceStatusEmptyWhy,
+          whatToDo: emptyNext ?? l10n.practiceStatusEmptyNext,
+          actionLabel: l10n.commonActionTryAgain,
           onAction: onRetry,
         );
       case PracticeLoadKind.ready:

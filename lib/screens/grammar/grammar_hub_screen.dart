@@ -9,6 +9,7 @@ import 'package:lingafriq/widgets/polie/polie_components.dart';
 import 'package:lingafriq/providers/grammar_progress_provider.dart';
 import 'package:lingafriq/screens/grammar/grammar_lesson_screen.dart';
 import 'package:lingafriq/config/api_contract.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:lingafriq/utils/api_service.dart';
 
@@ -66,11 +67,10 @@ class GrammarHubScreen extends HookConsumerWidget {
                           isLoading,
                           loadKind,
                         ),
-                        emptyTitle: 'No grammar topics yet',
-                        emptyWhat: 'No reviewed grammar topics came back.',
-                        emptyWhy:
-                            'This hub does not invent grammar explanations.',
-                        emptyNext: 'Try again after grammar content is published.',
+                        emptyTitle: l10nOf(context).practiceGrammarEmptyTitle,
+                        emptyWhat: l10nOf(context).practiceGrammarEmptyWhat,
+                        emptyWhy: l10nOf(context).practiceGrammarEmptyWhy,
+                        emptyNext: l10nOf(context).practiceGrammarEmptyNext,
                       )
                     : _buildTopicsList(context, grammarTopics.value, progressMap, isDark),
               ),

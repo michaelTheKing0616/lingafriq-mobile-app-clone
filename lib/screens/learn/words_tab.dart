@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/screens/review/gamified_review_screen.dart';
 import 'package:lingafriq/screens/vocabulary/flashcard_review_screen.dart';
 import 'package:lingafriq/screens/vocabulary/my_words_screen.dart';
@@ -12,7 +13,6 @@ const String kLearnWordsCopyKey = 'learn.words';
 const String kLearnWordsTitle = 'Words';
 const String kLearnWordsMyWordsLabel = 'My Words';
 const String kLearnWordsReviewLabel = 'Review';
-const String kLearnWordsRushLabel = 'Review Rush';
 const String kLearnWordsReviewEmpty =
     'No words are due for review yet. Save words from lessons or Lens first.';
 
@@ -124,6 +124,7 @@ class _WordsTabState extends ConsumerState<WordsTab> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = l10nOf(context);
     return Scaffold(
       appBar: AppBar(
         title: Semantics(
@@ -155,8 +156,8 @@ class _WordsTabState extends ConsumerState<WordsTab> {
           _WordsEntryTile(
             key: const Key('learn_words_review_rush'),
             icon: Icons.bolt_outlined,
-            title: kLearnWordsRushLabel,
-            subtitle: 'Open the existing Review Rush route',
+            title: l10n.hubLearnReviewRush,
+            subtitle: l10n.learnWordsReviewRushSubtitle,
             onTap: _openRush,
           ),
           if (_dueCount == 0)

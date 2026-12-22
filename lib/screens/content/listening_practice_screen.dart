@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:velocity_x/velocity_x.dart';
 
@@ -261,10 +262,10 @@ class _ListeningPracticeScreenState extends ConsumerState<ListeningPracticeScree
               ? PracticeStatusPanel(
                   kind: _isLoading ? PracticeLoadKind.loading : _loadKind,
                   onRetry: _loadExercises,
-                  emptyTitle: 'No listening exercises yet',
-                  emptyWhat: 'No reviewed listening items came back.',
-                  emptyWhy: 'This screen does not invent audio or transcripts.',
-                  emptyNext: 'Try again after listening audio is published.',
+                  emptyTitle: l10nOf(context).practiceListeningEmptyTitle,
+                  emptyWhat: l10nOf(context).practiceListeningEmptyWhat,
+                  emptyWhy: l10nOf(context).practiceListeningEmptyWhy,
+                  emptyNext: l10nOf(context).practiceListeningEmptyNext,
                 )
               : _buildExercisesList(context),
         ),
@@ -508,7 +509,7 @@ class _ListeningPracticeScreenState extends ConsumerState<ListeningPracticeScree
           Text(
             (_currentExercise?.audioUrl == null ||
                     _currentExercise!.audioUrl!.isEmpty)
-                ? 'Native audio is not available for this item.'
+                ? l10nOf(context).practiceNativeAudioUnavailableItem
                 : 'Tap to play audio',
             style: PolieTypography.body(context).copyWith(
               color: PolieColors.textSecondary,
