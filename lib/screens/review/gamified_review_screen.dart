@@ -6,11 +6,31 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../models/offline/local_vocabulary.dart';
 import '../../providers/gamification_provider.dart';
+import '../../providers/onboarding_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../providers/api_provider.dart';
+import '../../screens/learn/words_tab.dart';
+import '../../services/offline/local_database_service.dart';
+import '../../services/offline/vocabulary_store.dart';
 import '../../services/review/intelligent_review_service.dart';
 import '../../widgets/material3/haptic_button.dart';
+
+/// Honest copy when Review Rush has no stored learner language.
+const String kReviewRushLanguageMissing =
+    'Choose a learning language to open Review Rush.';
+const String kReviewRushLanguageLoadFailed =
+    'The learning language could not be loaded.';
+const String kReviewRushLanguageRetry = 'Retry';
+const String kReviewRushEmpty = 'No stored words for this language.';
+const String kReviewRushLoadFailed = 'Review Rush could not load saved words.';
+
+/// Test hook: due or saved words for a stored language.
+typedef ReviewRushWordsLoader = List<LocalVocabulary> Function(String language);
+
+/// Test hook: stored learner language without reading device prefs.
+typedef ReviewRushStoredLanguageLoader = Future<String?> Function();
 
 class GamifiedReviewScreen extends ConsumerStatefulWidget {
   final VoidCallback? onComplete;
@@ -19,21 +39,42 @@ class GamifiedReviewScreen extends ConsumerStatefulWidget {
   /// Stored learner language when opened from Learn → Words. Null elsewhere.
   final String? languageCode;
 
+  /// When true, load due/saved words for the stored language instead of the rating prompt.
+  final bool wordReview;
+
+  final ReviewRushWordsLoader? reviewWords;
+  final ReviewRushStoredLanguageLoader? loadStoredLanguage;
+  final Future<void> Function()? ensureLocalStore;
+
   const GamifiedReviewScreen({
     super.key,
     this.onComplete,
     this.onDecline,
     this.languageCode,
+    this.wordReview = false,
+    this.reviewWords,
+    this.loadStoredLanguage,
+    this.ensureLocalStore,
   });
 
+  bool get loadsReviewWords =>
+      wordReview || (languageCode != null && languageCode!.trim().isNotEmpty);
+
   @override
-  ConsumerState<GamifiedReviewScreen> createState() => _GamifiedReviewScreenState();
+  ConsumerState<GamifiedReviewScreen> createState() =>
+      _GamifiedReviewScreenState();
 }
 
 class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
   int? _selectedRating;
   bool _isSubmitting = false;
   String? _selectedReason;
+  String? _languageCode;
+  bool _languageLoading = true;
+  bool _languageLoadFailed = false;
+  bool _wordsLoading = false;
+  String? _wordsError;
+  List<LocalVocabulary> _words = const [];
 
   final List<Map<String, dynamic>> _ratingReasons = [
     {'emoji': '🌟', 'text': 'Loving the journey!', 'value': 'loving'},
@@ -71,7 +112,7 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
         if (rating >= 4) {
           // High rating rewards - XP automatically awards ngwenya (5 per XP)
           await ref.read(gamificationProvider.notifier).awardXP('review');
-          
+
           // Award bonus currency for high ratings
           await ref.read(gamificationProvider.notifier).awardCurrency(
             cowries: 50, // Bonus cowries for review
@@ -108,7 +149,7 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
     final url = Uri.parse(
       'https://play.google.com/store/apps/details?id=$packageName',
     );
-    
+
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     }
@@ -122,8 +163,227 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
     }
   }
 
+  String? _normalizedLanguage(String? raw) {
+    final String trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+    return trimmed.toLowerCase();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.loadsReviewWords) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrapWordReview());
+    }
+  }
+
+  Future<void> _bootstrapWordReview() async {
+    await _resolveReviewLanguage();
+    if (!mounted) return;
+    if (_languageLoadFailed || _languageCode == null) return;
+    await _loadReviewWords();
+  }
+
+  Future<void> _resolveReviewLanguage() async {
+    final String? override = _normalizedLanguage(widget.languageCode);
+    if (override != null) {
+      if (!mounted) return;
+      setState(() {
+        _languageCode = override;
+        _languageLoading = false;
+        _languageLoadFailed = false;
+      });
+      return;
+    }
+
+    if (mounted) {
+      setState(() {
+        _languageLoading = true;
+        _languageLoadFailed = false;
+        _languageCode = null;
+        _words = const [];
+        _wordsError = null;
+      });
+    }
+
+    late final String? resolved;
+    try {
+      final ReviewRushStoredLanguageLoader loader =
+          widget.loadStoredLanguage ?? resolveLearnWordsStoredLanguage;
+      final String? stored = _normalizedLanguage(await loader());
+      resolved =
+          stored ??
+          _normalizedLanguage(ref.read(onboardingProvider).selectedLanguage);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _languageCode = null;
+        _languageLoading = false;
+        _languageLoadFailed = true;
+        _wordsLoading = false;
+      });
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _languageCode = resolved;
+      _languageLoading = false;
+      _languageLoadFailed = false;
+      _wordsLoading = resolved != null;
+    });
+  }
+
+  Future<void> _retryReviewLanguage() async {
+    await _resolveReviewLanguage();
+    if (!mounted) return;
+    if (_languageLoadFailed || _languageCode == null) return;
+    await _loadReviewWords();
+  }
+
+  Future<List<LocalVocabulary>> _storedWordsFor(String language) async {
+    final ReviewRushWordsLoader? injected = widget.reviewWords;
+    if (injected != null) return injected(language);
+    final Future<void> Function()? ensure = widget.ensureLocalStore;
+    if (ensure != null) {
+      await ensure();
+    } else {
+      await LocalDatabaseService().init();
+    }
+    final VocabularyStore store = VocabularyStore();
+    final List<LocalVocabulary> due = store.getWordsDueForReview(language);
+    if (due.isNotEmpty) return due;
+    return store.getVocabularyByLanguage(language);
+  }
+
+  Future<void> _loadReviewWords() async {
+    final String? language = _languageCode;
+    if (language == null) return;
+    setState(() {
+      _wordsLoading = true;
+      _wordsError = null;
+    });
+    try {
+      final List<LocalVocabulary> words = await _storedWordsFor(language);
+      if (!mounted) return;
+      setState(() {
+        _words = words
+            .where((LocalVocabulary item) => item.word.trim().isNotEmpty)
+            .toList();
+        _wordsLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _wordsError = e.toString();
+        _wordsLoading = false;
+        _words = const [];
+      });
+    }
+  }
+
+  Widget _reviewStatus({
+    required Key key,
+    required String message,
+    String? actionLabel,
+    VoidCallback? onAction,
+    Key? actionKey,
+  }) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Review Rush')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(message, key: key),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: 16),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: TextButton(
+                  key: actionKey,
+                  onPressed: onAction,
+                  child: Text(actionLabel),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWordReview(BuildContext context) {
+    if (_languageLoading) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Review Rush')),
+        body: const Center(
+          child: CircularProgressIndicator(
+            key: Key('review_rush_language_loading'),
+          ),
+        ),
+      );
+    }
+    if (_languageLoadFailed) {
+      return _reviewStatus(
+        key: const Key('review_rush_language_error'),
+        message: kReviewRushLanguageLoadFailed,
+        actionLabel: kReviewRushLanguageRetry,
+        actionKey: const Key('review_rush_language_retry'),
+        onAction: _retryReviewLanguage,
+      );
+    }
+    if (_languageCode == null) {
+      return _reviewStatus(
+        key: const Key('review_rush_language_missing'),
+        message: kReviewRushLanguageMissing,
+      );
+    }
+    if (_wordsLoading) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Review Rush')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (_wordsError != null) {
+      return _reviewStatus(
+        key: const Key('review_rush_load_error'),
+        message: kReviewRushLoadFailed,
+        actionLabel: kReviewRushLanguageRetry,
+        actionKey: const Key('review_rush_load_retry'),
+        onAction: _loadReviewWords,
+      );
+    }
+    if (_words.isEmpty) {
+      return _reviewStatus(
+        key: const Key('review_rush_empty'),
+        message: kReviewRushEmpty,
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(title: const Text('Review Rush')),
+      body: ListView.separated(
+        padding: const EdgeInsets.all(16),
+        itemCount: _words.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 8),
+        itemBuilder: (context, index) {
+          final LocalVocabulary word = _words[index];
+          return ListTile(
+            title: Text(word.word),
+            subtitle: word.translation.trim().isEmpty
+                ? Text(word.language)
+                : Text('${word.translation} · ${word.language}'),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.loadsReviewWords) {
+      return _buildWordReview(context);
+    }
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: EdgeInsets.all(20.w),
@@ -332,7 +592,7 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
                         ),
                       ),
                     ),
-                    
+
                     // Submit button
                     if (_selectedRating != null)
                       HapticFilledButton(
@@ -368,4 +628,3 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
     );
   }
 }
-

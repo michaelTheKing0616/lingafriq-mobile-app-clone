@@ -112,6 +112,16 @@ typedef ChatGatewayComplete = Future<Map<String, dynamic>> Function({
   required String languageCode,
 });
 
+/// Profile or stored learner language for chat. Missing stays empty. Does not invent Yoruba.
+String chatStoredLearningLanguage({
+  String? profileLanguage,
+  String? storedLanguage,
+}) {
+  final String fromProfile = profileLanguage?.trim() ?? '';
+  if (fromProfile.isNotEmpty) return fromProfile;
+  return storedLanguage?.trim() ?? '';
+}
+
 /// P9-945 — gloss, Tone Lens, pre-send check, and language status for chat rooms.
 class ChatRoomLearningService {
   ChatRoomLearningService({
@@ -294,6 +304,20 @@ class ChatRoomLearningService {
     if (lexeme == null || lexeme.lexemeId.isEmpty) {
       throw StateError('Cannot save without a verified lexeme');
     }
+    final String lemma = lexeme.standardOrthography.trim().isNotEmpty
+        ? lexeme.standardOrthography.trim()
+        : lexeme.lemma.trim();
+    if (lemma.isEmpty) {
+      throw StateError('Cannot save a chat word without a stored lemma');
+    }
+    final String lexemeLanguage = lexeme.language.trim();
+    final String storedLanguage = languageCode.trim();
+    final String language = lexemeLanguage.isNotEmpty
+        ? lexemeLanguage
+        : storedLanguage;
+    if (language.isEmpty) {
+      throw StateError('Cannot save a chat word without a stored language');
+    }
     await _sr.initializeUser(learnerUserId);
     final itemId = reviewItemIdForLexeme(lexeme.lexemeId);
     final hadCard = _sr
@@ -301,15 +325,6 @@ class ChatRoomLearningService {
         .any((c) => c.lessonItemId == itemId);
     _sr.getOrCreateCard(learnerUserId, itemId);
     final created = !hadCard;
-    final String lemma = lexeme.standardOrthography.trim().isNotEmpty
-        ? lexeme.standardOrthography.trim()
-        : lexeme.lemma.trim();
-    if (lemma.isEmpty) {
-      throw StateError('Cannot save a chat word without a stored lemma');
-    }
-    final String language = lexeme.language.trim().isNotEmpty
-        ? lexeme.language.trim()
-        : languageCode;
     await _ensureLocalStore();
     await _vocabulary.addWord(
       LocalVocabulary(

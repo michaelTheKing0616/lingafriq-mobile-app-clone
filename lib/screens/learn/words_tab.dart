@@ -233,7 +233,10 @@ class _WordsTabState extends ConsumerState<WordsTab> {
     }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => GamifiedReviewScreen(languageCode: language),
+        builder: (_) => GamifiedReviewScreen(
+          languageCode: language,
+          wordReview: true,
+        ),
       ),
     );
   }
