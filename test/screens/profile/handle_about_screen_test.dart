@@ -45,6 +45,13 @@ void main() {
       'lib/screens/tabs_view/profile/about_us_screen.dart',
     ).readAsStringSync();
     expect(about, isNot(contains('be the first to know when the app is out')));
+
+    final String policy = File(
+      'lib/screens/tabs_view/profile/app_policy_screen.dart',
+    ).readAsStringSync();
+    expect(policy, isNot(contains('be the first to know when the app is out')));
+    expect(policy, isNot(contains('We love Afrika')));
+    expect(app, contains("'policy': (_) => const AppPolicyScreen()"));
   });
 
   test('a handle verdict needs both server flags', () {

@@ -28,10 +28,11 @@ class AboutView {
 
 /// About LingAfriq.
 ///
-/// With no loader, the page is empty. A failed load clears any story that
-/// was on screen.
+/// There is no stored or API About source in the app. With no loader and no
+/// stored story, the page is empty. A failed load with nothing stored shows
+/// Retry. A stored story still shows when a later load fails.
 class AboutUsScreen extends StatefulWidget {
-  const AboutUsScreen({super.key, this.load});
+  const AboutUsScreen({super.key, this.load, this.stored});
 
   /// App route `/me/about`. The map key drops the leading slash.
   static const String routePath = '/me/about';
@@ -46,8 +47,11 @@ class AboutUsScreen extends StatefulWidget {
 
   static const Key storyKey = ValueKey<String>('me-about-story');
 
-  /// Loads the story. Null means there is no story to show.
+  /// Loads the story. Null means there is no remote story to fetch.
   final Future<AboutView> Function()? load;
+
+  /// Previously saved story. Shown when a load fails or no loader is passed.
+  final String? stored;
 
   @override
   State<AboutUsScreen> createState() => _AboutUsScreenState();
@@ -57,40 +61,49 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
   AboutPageStatus _status = AboutPageStatus.loading;
   String? _story;
 
+  String? get _storedStory {
+    final String text = (widget.stored ?? '').trim();
+    if (text.isEmpty) return null;
+    return text;
+  }
+
   @override
   void initState() {
     super.initState();
-    if (widget.load == null) {
-      _status = AboutPageStatus.empty;
-      _story = null;
-      return;
-    }
-    _status = AboutPageStatus.loading;
-    _story = null;
-    _run();
+    _start();
   }
 
   @override
   void didUpdateWidget(AboutUsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.load, widget.load)) {
-      _story = null;
-      if (widget.load == null) {
-        _status = AboutPageStatus.empty;
-        return;
-      }
-      _status = AboutPageStatus.loading;
-      _run();
+    if (!identical(oldWidget.load, widget.load) ||
+        oldWidget.stored != widget.stored) {
+      _start();
     }
+  }
+
+  void _start() {
+    final String? stored = _storedStory;
+    if (widget.load == null) {
+      _story = stored;
+      _status = stored == null ? AboutPageStatus.empty : AboutPageStatus.ready;
+      return;
+    }
+    _story = stored;
+    _status = stored == null ? AboutPageStatus.loading : AboutPageStatus.ready;
+    _run();
   }
 
   Future<void> _run() async {
     final Future<AboutView> Function()? load = widget.load;
     if (load == null) {
       if (!mounted) return;
+      final String? stored = _storedStory;
       setState(() {
-        _status = AboutPageStatus.empty;
-        _story = null;
+        _story = stored;
+        _status = stored == null
+            ? AboutPageStatus.empty
+            : AboutPageStatus.ready;
       });
       return;
     }
@@ -98,10 +111,16 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
       final AboutView view = await load();
       if (!mounted) return;
       final String story = (view.story ?? '').trim();
+      final String? stored = _storedStory;
       setState(() {
         if (view.status == AboutPageStatus.ready && story.isNotEmpty) {
           _status = AboutPageStatus.ready;
           _story = story;
+          return;
+        }
+        if (stored != null) {
+          _status = AboutPageStatus.ready;
+          _story = stored;
           return;
         }
         _story = null;
@@ -116,7 +135,13 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
       });
     } catch (_) {
       if (!mounted) return;
+      final String? stored = _storedStory;
       setState(() {
+        if (stored != null) {
+          _status = AboutPageStatus.ready;
+          _story = stored;
+          return;
+        }
         _status = AboutPageStatus.error;
         _story = null;
       });
@@ -124,9 +149,10 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
   }
 
   void _retry() {
+    final String? stored = _storedStory;
     setState(() {
-      _status = AboutPageStatus.loading;
-      _story = null;
+      _story = stored;
+      _status = stored == null ? AboutPageStatus.loading : AboutPageStatus.ready;
     });
     _run();
   }
@@ -192,7 +218,7 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
           whatHappened: l10n.revRvMeAboutErrorWhat,
           why: l10n.revRvMeAboutErrorWhy,
           whatToDo: l10n.revRvMeAboutErrorNext,
-          actionLabel: l10n.commonActionTryAgain,
+          actionLabel: l10n.shellRetry,
           unavailableLabel: l10n.commonStateUnavailable,
           onAction: _retry,
         );
@@ -203,7 +229,7 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
           why: l10n.revRvMeAboutOfflineWhy,
           whatToDo: l10n.shellOfflineNext,
           queuedActions: 0,
-          actionLabel: l10n.commonActionTryAgain,
+          actionLabel: l10n.shellRetry,
           unavailableLabel: l10n.commonStateUnavailable,
           onAction: _retry,
         );
