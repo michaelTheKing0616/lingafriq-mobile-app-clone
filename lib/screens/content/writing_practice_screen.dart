@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'dart:convert';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/utils/polie_design_tokens.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:lingafriq/providers/ai_chat_provider_groq.dart';
 import 'package:dio/dio.dart';
 import 'package:lingafriq/config/api_contract.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:velocity_x/velocity_x.dart';
+
+/// Exact match after trim. Diacritics and tone marks stay as typed.
+bool writingPracticeAnswersMatch(String typed, String? expected) {
+  final String userAnswer = typed.trim();
+  final String correctAnswer = expected?.trim() ?? '';
+  return userAnswer.isNotEmpty && userAnswer == correctAnswer;
+}
 
 /// Writing Practice Screen
 /// Translation exercises, sentence building, free writing with AI evaluation
@@ -31,10 +38,12 @@ class _WritingPracticeScreenState extends ConsumerState<WritingPracticeScreen>
   List<WritingExercise> _exercises = [];
   WritingExercise? _currentExercise;
   bool _isLoading = true;
+  PracticeLoadKind _loadKind = PracticeLoadKind.loading;
   String _userAnswer = '';
   bool _isEvaluating = false;
   WritingFeedback? _feedback;
   final Map<String, bool> _completedExercises = {};
+  final TextEditingController _answerController = TextEditingController();
 
   @override
   void initState() {
@@ -46,61 +55,44 @@ class _WritingPracticeScreenState extends ConsumerState<WritingPracticeScreen>
   @override
   void dispose() {
     _tabController.dispose();
+    _answerController.dispose();
     super.dispose();
   }
 
   Future<void> _loadExercises() async {
-    setState(() => _isLoading = true);
-    
+    setState(() {
+      _isLoading = true;
+      _loadKind = PracticeLoadKind.loading;
+    });
+
     try {
+      final online = await practiceIsOnline();
+      if (!online) {
+        if (!mounted) return;
+        setState(() {
+          _exercises = [];
+          _isLoading = false;
+          _loadKind = PracticeLoadKind.offline;
+        });
+        return;
+      }
       final fromApi = await _fetchExercisesFromApi();
-      _exercises = fromApi.isNotEmpty ? fromApi : _getDefaultExercises();
+      if (!mounted) return;
+      setState(() {
+        _exercises = fromApi;
+        _isLoading = false;
+        _loadKind =
+            fromApi.isEmpty ? PracticeLoadKind.empty : PracticeLoadKind.ready;
+      });
     } catch (e) {
       debugPrint('Error loading exercises: $e');
-      _exercises = _getDefaultExercises();
+      if (!mounted) return;
+      setState(() {
+        _exercises = [];
+        _isLoading = false;
+        _loadKind = PracticeLoadKind.error;
+      });
     }
-    
-    setState(() => _isLoading = false);
-  }
-
-  List<WritingExercise> _getDefaultExercises() {
-    return [
-      WritingExercise(
-        id: 'translate_1',
-        type: WritingExerciseType.translation,
-        title: 'Translate: "Hello, how are you?"',
-        instruction: 'Translate this sentence to Swahili',
-        sourceText: 'Hello, how are you?',
-        correctAnswer: 'Hujambo, habari gani?',
-        language: widget.language ?? 'sw',
-      ),
-      WritingExercise(
-        id: 'translate_2',
-        type: WritingExerciseType.translation,
-        title: 'Translate: "Thank you very much"',
-        instruction: 'Translate this sentence to Swahili',
-        sourceText: 'Thank you very much',
-        correctAnswer: 'Asante sana',
-        language: widget.language ?? 'sw',
-      ),
-      WritingExercise(
-        id: 'sentence_1',
-        type: WritingExerciseType.sentenceBuilding,
-        title: 'Build a Sentence',
-        instruction: 'Use these words to form a sentence: [mimi, ni, mwalimu]',
-        wordBank: ['mimi', 'ni', 'mwalimu', 'na', 'wewe'],
-        correctAnswer: 'Mimi ni mwalimu',
-        language: widget.language ?? 'sw',
-      ),
-      WritingExercise(
-        id: 'free_1',
-        type: WritingExerciseType.freeWriting,
-        title: 'Introduce Yourself',
-        instruction: 'Write 3-5 sentences introducing yourself in Swahili',
-        prompt: 'Tell me about yourself: your name, where you\'re from, and what you like to do.',
-        language: widget.language ?? 'sw',
-      ),
-    ];
   }
 
   Future<List<WritingExercise>> _fetchExercisesFromApi() async {
@@ -163,10 +155,8 @@ class _WritingPracticeScreenState extends ConsumerState<WritingPracticeScreen>
 
     try {
       if (_currentExercise?.type == WritingExerciseType.freeWriting) {
-        // Use AI to evaluate free writing
-        await _evaluateWithAI();
+        _evaluateFreeWritingUnavailable();
       } else {
-        // Simple comparison for translation/sentence building
         _evaluateSimple();
       }
     } catch (e) {
@@ -181,106 +171,38 @@ class _WritingPracticeScreenState extends ConsumerState<WritingPracticeScreen>
     }
   }
 
-  Future<void> _evaluateWithAI() async {
-    if (_currentExercise == null) return;
-
-    try {
-      final chatProvider = ref.read(groqChatProvider.notifier);
-      
-      final prompt = '''
-Evaluate this writing exercise in ${_currentExercise!.language}:
-
-Exercise: ${_currentExercise!.instruction}
-User's answer: $_userAnswer
-
-Return STRICT JSON ONLY with this exact shape:
-{
-  "score": <integer 0-100>,
-  "isCorrect": <boolean>,
-  "feedback": "<short sentence>",
-  "suggestions": ["<suggestion 1>", "<suggestion 2>"]
-}
-''';
-
-      final response = await chatProvider.sendMessage(prompt);
-      final parsed = _tryParseAiFeedbackJson(response);
-      if (parsed == null) {
-        _evaluateSimple();
-        return;
-      }
-
-      setState(() {
-        _feedback = parsed;
-      });
-      if (parsed.isCorrect) {
-        _markAsCompleted();
-      }
-    } catch (e) {
-      debugPrint('AI evaluation error: $e');
-      _evaluateSimple();
-    }
-  }
-
-  WritingFeedback? _tryParseAiFeedbackJson(String raw) {
-    String candidate = raw.trim();
-    final fenced = RegExp(r'```(?:json)?\s*([\s\S]*?)\s*```', caseSensitive: false)
-        .firstMatch(candidate);
-    if (fenced != null) {
-      candidate = fenced.group(1)?.trim() ?? candidate;
-    }
-
-    final objectMatch = RegExp(r'\{[\s\S]*\}').firstMatch(candidate);
-    if (objectMatch != null) {
-      candidate = objectMatch.group(0) ?? candidate;
-    }
-
-    try {
-      final decoded = jsonDecode(candidate);
-      if (decoded is! Map) return null;
-
-      final scoreValue = decoded['score'];
-      final score = scoreValue is num
-          ? scoreValue.round().clamp(0, 100)
-          : int.tryParse('$scoreValue')?.clamp(0, 100);
-      final feedback = decoded['feedback']?.toString().trim() ?? '';
-      final isCorrect = decoded['isCorrect'] == true;
-      final suggestionsRaw = decoded['suggestions'];
-      final suggestions = suggestionsRaw is List
-          ? suggestionsRaw.map((e) => e.toString()).where((s) => s.trim().isNotEmpty).toList()
-          : <String>[];
-
-      if (score == null || feedback.isEmpty) return null;
-      return WritingFeedback(
-        score: score,
-        isCorrect: isCorrect,
-        feedback: feedback,
-        suggestions: suggestions,
+  void _evaluateFreeWritingUnavailable() {
+    final l10n = l10nOf(context);
+    setState(() {
+      _feedback = WritingFeedback(
+        score: 0,
+        isCorrect: false,
+        feedback: l10n.writingAiFeedbackUnavailable,
+        suggestions: [l10n.writingKeepToneMarks],
       );
-    } catch (_) {
-      return null;
-    }
+    });
   }
 
   void _evaluateSimple() {
     if (_currentExercise == null) return;
 
-    final userAnswerLower = _userAnswer.trim().toLowerCase();
-    final correctAnswerLower = _currentExercise!.correctAnswer?.toLowerCase() ?? '';
-
-    final isCorrect = userAnswerLower == correctAnswerLower ||
-        userAnswerLower.contains(correctAnswerLower) ||
-        correctAnswerLower.contains(userAnswerLower);
+    final l10n = l10nOf(context);
+    final correctAnswer = _currentExercise!.correctAnswer?.trim() ?? '';
+    final isCorrect =
+        writingPracticeAnswersMatch(_userAnswer, _currentExercise!.correctAnswer);
 
     setState(() {
       _feedback = WritingFeedback(
         score: isCorrect ? 100 : 60,
         isCorrect: isCorrect,
-        feedback: isCorrect
-            ? 'Correct! Well done.'
-            : 'Not quite right. Try again.',
+        feedback: isCorrect ? l10n.writingAnswerCorrect : l10n.writingAnswerNotQuite,
         suggestions: isCorrect
             ? []
-            : ['Check your spelling', 'Review the correct answer: ${_currentExercise!.correctAnswer}'],
+            : [
+                l10n.writingCheckToneMarks,
+                if (correctAnswer.isNotEmpty)
+                  l10n.writingReviewedAnswer(correctAnswer),
+              ],
       );
     });
 
@@ -301,6 +223,7 @@ Return STRICT JSON ONLY with this exact shape:
   }
 
   void _startExercise(WritingExercise exercise) {
+    _answerController.clear();
     setState(() {
       _currentExercise = exercise;
       _userAnswer = '';
@@ -341,8 +264,15 @@ Return STRICT JSON ONLY with this exact shape:
         _buildHeader(context),
         _buildTabBar(context),
         Expanded(
-          child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: PolieColors.electricTeal))
+          child: _isLoading || _loadKind != PracticeLoadKind.ready
+              ? PracticeStatusPanel(
+                  kind: _isLoading ? PracticeLoadKind.loading : _loadKind,
+                  onRetry: _loadExercises,
+                  emptyTitle: l10nOf(context).practiceWritingEmptyTitle,
+                  emptyWhat: l10nOf(context).practiceWritingEmptyWhat,
+                  emptyWhy: l10nOf(context).practiceWritingEmptyWhy,
+                  emptyNext: l10nOf(context).practiceWritingEmptyNext,
+                )
               : _buildExercisesList(context),
         ),
       ],
@@ -606,9 +536,12 @@ Return STRICT JSON ONLY with this exact shape:
         Semantics(
           label: 'Your answer text input',
           textField: true,
-          child: TextField(
+          child:           TextField(
+            controller: _answerController,
             onChanged: (value) => setState(() => _userAnswer = value),
             maxLines: _currentExercise?.type == WritingExerciseType.freeWriting ? 10 : 3,
+            enableSuggestions: true,
+            autocorrect: false,
             decoration: InputDecoration(
               hintText: 'Type your answer here...',
               border: OutlineInputBorder(

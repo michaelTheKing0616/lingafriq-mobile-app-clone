@@ -1,11 +1,10 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:share_plus/share_plus.dart';
@@ -14,7 +13,6 @@ import 'package:lingafriq/utils/api.dart';
 import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/utils/performance_utils.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
-import 'package:lingafriq/services/hybrid_polie/translation_service.dart';
 import 'package:lingafriq/providers/onboarding_provider.dart';
 import 'package:lingafriq/services/curriculum_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -43,7 +41,6 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
     final hasMore = useState(true);
     final totalDocs = useState<int?>(null);
     final scrollController = useScrollController();
-    final translationService = useMemoized(() => TranslationService());
     final onboarding = ref.watch(onboardingProvider);
     final userLanguage = (onboarding.selectedLanguage ?? 'english')
         .toLowerCase();
@@ -162,41 +159,11 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
         }
       } catch (e) {
         if (reset) {
-          try {
-            final raw = await rootBundle.loadString('assets/data/magazine_articles_seed.json');
-            final data = jsonDecode(raw) as Map<String, dynamic>;
-            final seed = (data['articles'] as List<dynamic>?)
-                    ?.whereType<Map>()
-                    .map((m) => Map<String, dynamic>.from(m))
-                    .toList() ??
-                [];
-            if (seed.isNotEmpty) {
-              final filterLang = initialFilterLanguage?.trim();
-              if (filterLang != null && filterLang.isNotEmpty) {
-                final key = CurriculumService.normalizeLanguageKey(filterLang);
-                articles.value = seed
-                    .where((a) {
-                      final lang = (a['language'] as String?)?.toLowerCase() ?? '';
-                      return lang == key ||
-                          lang == filterLang.toLowerCase() ||
-                          (key == 'nigerian_pidgin' && lang == 'pidgin');
-                    })
-                    .toList();
-              } else {
-                articles.value = seed;
-              }
-              hasMore.value = false;
-            } else {
-              articles.value = [];
-              hasMore.value = false;
-            }
-          } catch (_) {
-            if (context.mounted) {
-              ErrorHandler.showError(context, e);
-            }
-            articles.value = [];
-            hasMore.value = false;
+          if (context.mounted) {
+            ErrorHandler.showError(context, e);
           }
+          articles.value = [];
+          hasMore.value = false;
         } else if (context.mounted) {
           ErrorHandler.showError(context, e);
         }
@@ -237,28 +204,20 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
 
           for (final article in articles.value) {
             final id = article['_id']?.toString() ?? '';
-            final title = article['title']?.toString() ?? '';
-            final excerpt = article['excerpt']?.toString() ?? '';
-
             if (id.isEmpty) continue;
 
-            final titleResult = await translationService.translate(
-              text: title,
-              sourceLang: 'english',
-              targetLang: language,
-            );
-
-            final excerptResult = await translationService.translate(
-              text: excerpt,
-              sourceLang: 'english',
-              targetLang: language,
-            );
-
-            if (titleResult.model != 'fallback') anyRealTranslation = true;
-
+            final reviewedTitle = article['title_translated']?.toString() ??
+                article['translated_title']?.toString();
+            final reviewedExcerpt = article['excerpt_translated']?.toString() ??
+                article['translated_excerpt']?.toString();
+            if ((reviewedTitle == null || reviewedTitle.isEmpty) &&
+                (reviewedExcerpt == null || reviewedExcerpt.isEmpty)) {
+              continue;
+            }
+            anyRealTranslation = true;
             translations[id] = {
-              'title': titleResult.translation,
-              'excerpt': excerptResult.translation,
+              'title': reviewedTitle ?? article['title']?.toString() ?? '',
+              'excerpt': reviewedExcerpt ?? article['excerpt']?.toString() ?? '',
             };
           }
 
@@ -267,7 +226,7 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
           if (!anyRealTranslation && context.mounted) {
             ErrorHandler.showError(
               context,
-              'Translation services are unavailable. Showing original text.',
+              l10nOf(context).magazineNoReviewedTranslation,
             );
             showTranslation.value = false;
           }
@@ -435,12 +394,12 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
                             ),
                             SizedBox(height: PanAfricanSpacing.md),
                             Text(
-                              'No articles yet',
+                              l10nOf(context).magazineNoReviewedArticles,
                               style: PanAfricanTypography.titleMedium(context),
                             ),
                             SizedBox(height: PanAfricanSpacing.xs),
                             Text(
-                              'Check back soon for cultural content.',
+                              l10nOf(context).magazineCheckBackSoon,
                               textAlign: TextAlign.center,
                               style: PanAfricanTypography.bodyMedium(context)
                                   .copyWith(
@@ -464,7 +423,7 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
                                 color: PanAfricanColors.primary,
                               ),
                               label: Text(
-                                'Retry',
+                                l10nOf(context).shellRetry,
                                 style: PanAfricanTypography.labelLarge(
                                   context,
                                 ).copyWith(color: PanAfricanColors.primary),

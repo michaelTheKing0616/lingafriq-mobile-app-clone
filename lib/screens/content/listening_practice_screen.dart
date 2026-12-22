@@ -8,6 +8,8 @@ import 'package:dio/dio.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 /// Listening Comprehension Practice Screen
@@ -29,6 +31,7 @@ class _ListeningPracticeScreenState extends ConsumerState<ListeningPracticeScree
   ListeningExercise? _currentExercise;
   String _selectedDifficulty = 'normal'; // slow, normal, fast
   bool _isLoading = true;
+  PracticeLoadKind _loadKind = PracticeLoadKind.loading;
   bool _isPlaying = false;
   final AudioPlayer _audioPlayer = AudioPlayer();
   Map<String, String> _answers = {};
@@ -52,62 +55,39 @@ class _ListeningPracticeScreenState extends ConsumerState<ListeningPracticeScree
   }
 
   Future<void> _loadExercises() async {
-    setState(() => _isLoading = true);
-    
+    setState(() {
+      _isLoading = true;
+      _loadKind = PracticeLoadKind.loading;
+    });
+
     try {
+      final online = await practiceIsOnline();
+      if (!online) {
+        if (!mounted) return;
+        setState(() {
+          _exercises = [];
+          _isLoading = false;
+          _loadKind = PracticeLoadKind.offline;
+        });
+        return;
+      }
       final fromApi = await _fetchExercisesFromApi();
-      _exercises = fromApi.isNotEmpty ? fromApi : _getDefaultExercises();
+      if (!mounted) return;
+      setState(() {
+        _exercises = fromApi;
+        _isLoading = false;
+        _loadKind =
+            fromApi.isEmpty ? PracticeLoadKind.empty : PracticeLoadKind.ready;
+      });
     } catch (e) {
       debugPrint('Error loading exercises: $e');
-      _exercises = _getDefaultExercises();
+      if (!mounted) return;
+      setState(() {
+        _exercises = [];
+        _isLoading = false;
+        _loadKind = PracticeLoadKind.error;
+      });
     }
-    
-    setState(() => _isLoading = false);
-  }
-
-  List<ListeningExercise> _getDefaultExercises() {
-    return [
-      ListeningExercise(
-        id: 'listen_1',
-        title: 'Greeting Conversation',
-        audioUrl: null,
-        difficulty: 'beginner',
-        transcript: 'Jambo! Habari gani? Nzuri sana, asante.',
-        questions: [
-          ComprehensionQuestion(
-            id: 'q1',
-            type: QuestionType.multipleChoice,
-            question: 'What does "Habari gani" mean?',
-            options: ['How are you?', 'Good morning', 'Thank you', 'Goodbye'],
-            correctAnswer: 'How are you?',
-          ),
-          ComprehensionQuestion(
-            id: 'q2',
-            type: QuestionType.fillInBlank,
-            question: 'Complete: "Nzuri ___, asante"',
-            correctAnswer: 'sana',
-          ),
-        ],
-        language: widget.language ?? 'sw',
-      ),
-      ListeningExercise(
-        id: 'listen_2',
-        title: 'Market Shopping',
-        audioUrl: null,
-        difficulty: 'intermediate',
-        transcript: 'Ninaomba bei. Bei gani? Hii ni shilingi mia tano.',
-        questions: [
-          ComprehensionQuestion(
-            id: 'q1',
-            type: QuestionType.multipleChoice,
-            question: 'What is the person asking for?',
-            options: ['Directions', 'Price', 'Help', 'Food'],
-            correctAnswer: 'Price',
-          ),
-        ],
-        language: widget.language ?? 'sw',
-      ),
-    ];
   }
 
   Future<List<ListeningExercise>> _fetchExercisesFromApi() async {
@@ -182,6 +162,7 @@ class _ListeningPracticeScreenState extends ConsumerState<ListeningPracticeScree
       }
     } catch (e) {
       debugPrint('Error playing audio: $e');
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Error playing audio')),
       );
@@ -277,8 +258,15 @@ class _ListeningPracticeScreenState extends ConsumerState<ListeningPracticeScree
         _buildHeader(context),
         _buildDifficultySelector(context),
         Expanded(
-          child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: PolieColors.electricTeal))
+          child: _isLoading || _loadKind != PracticeLoadKind.ready
+              ? PracticeStatusPanel(
+                  kind: _isLoading ? PracticeLoadKind.loading : _loadKind,
+                  onRetry: _loadExercises,
+                  emptyTitle: l10nOf(context).practiceListeningEmptyTitle,
+                  emptyWhat: l10nOf(context).practiceListeningEmptyWhat,
+                  emptyWhy: l10nOf(context).practiceListeningEmptyWhy,
+                  emptyNext: l10nOf(context).practiceListeningEmptyNext,
+                )
               : _buildExercisesList(context),
         ),
       ],
@@ -519,7 +507,10 @@ class _ListeningPracticeScreenState extends ConsumerState<ListeningPracticeScree
           ),
           SizedBox(height: PolieSpacing.sm),
           Text(
-            'Tap to play audio',
+            (_currentExercise?.audioUrl == null ||
+                    _currentExercise!.audioUrl!.isEmpty)
+                ? l10nOf(context).practiceNativeAudioUnavailableItem
+                : 'Tap to play audio',
             style: PolieTypography.body(context).copyWith(
               color: PolieColors.textSecondary,
             ),

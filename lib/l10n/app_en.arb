@@ -11087,5 +11087,186 @@
         "type": "String"
       }
     }
+  },
+  "learnWordsReviewRushSubtitle": "Open Review Rush",
+  "@learnWordsReviewRushSubtitle": {
+    "description": "Subtitle on the Words tab Review Rush entry"
+  },
+  "practiceNativeAudioUnavailableWord": "Native audio is not available for this word.",
+  "@practiceNativeAudioUnavailableWord": {
+    "description": "Snackbar when a vocabulary word has no native audio"
+  },
+  "practiceNativeAudioUnavailableItem": "Native audio is not available for this item.",
+  "@practiceNativeAudioUnavailableItem": {
+    "description": "Listening player copy when an item has no native audio"
+  },
+  "practiceStatusEmptyTitle": "Nothing to show yet",
+  "@practiceStatusEmptyTitle": {
+    "description": "Default empty title for practice screens"
+  },
+  "practiceStatusEmptyWhat": "No reviewed items came back.",
+  "@practiceStatusEmptyWhat": {
+    "description": "Default empty what-happened for practice screens"
+  },
+  "practiceStatusEmptyWhy": "This screen does not invent practice content.",
+  "@practiceStatusEmptyWhy": {
+    "description": "Default empty why for practice screens"
+  },
+  "practiceStatusEmptyNext": "Try again after content is published.",
+  "@practiceStatusEmptyNext": {
+    "description": "Default empty next step for practice screens"
+  },
+  "practiceStatusOfflineWhy": "This practice list is not saved on the phone.",
+  "@practiceStatusOfflineWhy": {
+    "description": "Offline why for practice screens"
+  },
+  "practiceStatusErrorWhat": "This practice list did not load.",
+  "@practiceStatusErrorWhat": {
+    "description": "Error what-happened for practice screens"
+  },
+  "practiceStatusErrorWhy": "The request failed or returned unreadable data.",
+  "@practiceStatusErrorWhy": {
+    "description": "Error why for practice screens"
+  },
+  "practiceGrammarEmptyTitle": "No grammar topics yet",
+  "@practiceGrammarEmptyTitle": {
+    "description": "Grammar hub empty title"
+  },
+  "practiceGrammarEmptyWhat": "No reviewed grammar topics came back.",
+  "@practiceGrammarEmptyWhat": {
+    "description": "Grammar hub empty what-happened"
+  },
+  "practiceGrammarEmptyWhy": "This hub does not invent grammar explanations.",
+  "@practiceGrammarEmptyWhy": {
+    "description": "Grammar hub empty why"
+  },
+  "practiceGrammarEmptyNext": "Try again after grammar content is published.",
+  "@practiceGrammarEmptyNext": {
+    "description": "Grammar hub empty next step"
+  },
+  "practiceVocabEmptyTitle": "No vocabulary packs yet",
+  "@practiceVocabEmptyTitle": {
+    "description": "Vocabulary builder empty title"
+  },
+  "practiceVocabEmptyWhat": "No reviewed words came back.",
+  "@practiceVocabEmptyWhat": {
+    "description": "Vocabulary builder empty what-happened"
+  },
+  "practiceVocabEmptyWhy": "This screen does not invent words, images, or audio.",
+  "@practiceVocabEmptyWhy": {
+    "description": "Vocabulary builder empty why"
+  },
+  "practiceVocabEmptyNext": "Try again after vocabulary is published.",
+  "@practiceVocabEmptyNext": {
+    "description": "Vocabulary builder empty next step"
+  },
+  "practiceListeningEmptyTitle": "No listening exercises yet",
+  "@practiceListeningEmptyTitle": {
+    "description": "Listening practice empty title"
+  },
+  "practiceListeningEmptyWhat": "No reviewed listening items came back.",
+  "@practiceListeningEmptyWhat": {
+    "description": "Listening practice empty what-happened"
+  },
+  "practiceListeningEmptyWhy": "This screen does not invent audio or transcripts.",
+  "@practiceListeningEmptyWhy": {
+    "description": "Listening practice empty why"
+  },
+  "practiceListeningEmptyNext": "Try again after listening audio is published.",
+  "@practiceListeningEmptyNext": {
+    "description": "Listening practice empty next step"
+  },
+  "practiceWritingEmptyTitle": "No writing exercises yet",
+  "@practiceWritingEmptyTitle": {
+    "description": "Writing practice empty title"
+  },
+  "practiceWritingEmptyWhat": "No reviewed writing items came back.",
+  "@practiceWritingEmptyWhat": {
+    "description": "Writing practice empty what-happened"
+  },
+  "practiceWritingEmptyWhy": "This screen does not invent translations or prompts.",
+  "@practiceWritingEmptyWhy": {
+    "description": "Writing practice empty why"
+  },
+  "practiceWritingEmptyNext": "Try again after writing content is published.",
+  "@practiceWritingEmptyNext": {
+    "description": "Writing practice empty next step"
+  },
+  "practiceCultureEmptyTitle": "No cultural articles yet",
+  "@practiceCultureEmptyTitle": {
+    "description": "Cultural hub empty title"
+  },
+  "practiceCultureEmptyWhat": "No reviewed culture items came back.",
+  "@practiceCultureEmptyWhat": {
+    "description": "Cultural hub empty what-happened"
+  },
+  "practiceCultureEmptyWhy": "This hub does not invent culture articles.",
+  "@practiceCultureEmptyWhy": {
+    "description": "Cultural hub empty why"
+  },
+  "practiceCultureEmptyNext": "Open Magazine, Heritage, History, or Mannerisms, or try again.",
+  "@practiceCultureEmptyNext": {
+    "description": "Cultural hub empty next step"
+  },
+  "writingAiFeedbackUnavailable": "AI writing feedback is not available on this device. Your text was kept exactly as typed.",
+  "@writingAiFeedbackUnavailable": {
+    "description": "Writing practice free-writing feedback when AI is unavailable"
+  },
+  "writingKeepToneMarks": "Keep your spelling and tone marks as you wrote them.",
+  "@writingKeepToneMarks": {
+    "description": "Writing practice suggestion that learner text was not rewritten"
+  },
+  "writingAnswerCorrect": "Correct! Well done.",
+  "@writingAnswerCorrect": {
+    "description": "Writing practice exact-match success feedback"
+  },
+  "writingAnswerNotQuite": "Not quite right. Try again.",
+  "@writingAnswerNotQuite": {
+    "description": "Writing practice exact-match miss feedback"
+  },
+  "writingCheckToneMarks": "Check tone marks and spelling. Your text was not rewritten.",
+  "@writingCheckToneMarks": {
+    "description": "Writing practice suggestion after a missed comparison"
+  },
+  "writingReviewedAnswer": "Reviewed answer: {answer}",
+  "@writingReviewedAnswer": {
+    "description": "Writing practice shows the reviewed answer after a miss",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "magazineNoReviewedArticles": "No reviewed culture articles are available yet.",
+  "@magazineNoReviewedArticles": {
+    "description": "Culture magazine empty state when no reviewed articles loaded"
+  },
+  "magazineLoadFailed": "Unable to load cultural magazine. Please check your connection and try again.",
+  "@magazineLoadFailed": {
+    "description": "Culture magazine load error"
+  },
+  "magazineNoReviewedTranslation": "No reviewed translation is available for this article.",
+  "@magazineNoReviewedTranslation": {
+    "description": "Magazine reader when no reviewed translation is stored"
+  },
+  "cultureHistoryNeedsLanguage": "History needs a selected language. No language list came back.",
+  "@cultureHistoryNeedsLanguage": {
+    "description": "Cultural hub when History cannot open without a language list"
+  },
+  "cultureMannerismsNeedsLanguage": "Mannerisms need a selected language. No language list came back.",
+  "@cultureMannerismsNeedsLanguage": {
+    "description": "Cultural hub when Mannerisms cannot open without a language list"
+  },
+  "cultureHistoryOpenFailed": "History could not open. Try again.",
+  "@cultureHistoryOpenFailed": {
+    "description": "Cultural hub when History fails to open"
+  },
+  "cultureMannerismsOpenFailed": "Mannerisms could not open. Try again.",
+  "@cultureMannerismsOpenFailed": {
+    "description": "Cultural hub when Mannerisms fails to open"
+  },
+  "magazineCheckBackSoon": "Check back soon for cultural content.",
+  "@magazineCheckBackSoon": {
+    "description": "Culture magazine empty-state next step"
   }
 }

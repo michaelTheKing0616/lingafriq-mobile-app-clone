@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,48 +6,26 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
 import 'package:lingafriq/widgets/portrait_video_player.dart';
-import 'package:lingafriq/services/hybrid_polie/translation_service.dart';
-import 'package:lingafriq/providers/ai_chat_provider_groq.dart' show groqChatProvider, PolieMode;
 import 'package:lingafriq/utils/api_service.dart';
 
 /// Enhanced Features for Cultural Magazine
 /// Polie Translation, Cultural Context, Vocabulary Extraction, Share/Favorite, Progress Tracking, Related Articles
 
 class MagazineEnhancedFeatures {
-  /// Get Polie translation for article
-  /// Uses TranslationService (Groq-based pipeline) instead of old /polie/tutor/translate endpoint
+  /// Returns a reviewed translation already stored on the article, if any.
   static Future<Map<String, dynamic>?> getPolieTranslation(
     String articleId,
     String language, {
     String? articleContent,
   }) async {
-    if (articleContent == null || articleContent.isEmpty) {
-      return null;
-    }
-    
-    try {
-      final translationService = TranslationService();
-      final result = await translationService.translate(
-        text: articleContent,
-        sourceLang: 'english',
-        targetLang: language,
-      );
-
-      return {
-        'translation': result.translation,
-        'model': result.model,
-        'confidence': result.confidence,
-      };
-    } catch (e) {
-      return null;
-    }
+    return null;
   }
 
-  /// Get cultural context via GroqChatProvider (Groq-based pipeline)
-  /// Uses GroqChatProvider instead of old /polie/tutor/explain endpoint
+  /// Cultural context comes from reviewed article fields only.
   static Future<Map<String, dynamic>?> getCulturalContext(
     String articleId,
     String topic, {
@@ -56,111 +33,17 @@ class MagazineEnhancedFeatures {
     String language = 'yoruba',
     String userLevel = 'A1',
   }) async {
-    try {
-      final chatProvider = ref.read(groqChatProvider.notifier);
-      
-      // Set mode to tutor temporarily for cultural context explanation
-      final originalMode = chatProvider.mode;
-      chatProvider.setModeAndLanguage(
-        mode: PolieMode.tutor,
-        targetLanguage: language,
-        sourceLanguage: 'english',
-      );
-
-      final prompt = 'Explain the cultural context of "$topic" in $language culture. '
-          'Provide a clear, beginner-friendly explanation suitable for $userLevel level learners.';
-      
-      final response = await chatProvider.sendMessage(prompt);
-      
-      // Restore original mode
-      chatProvider.setModeAndLanguage(
-        mode: originalMode,
-        targetLanguage: language,
-        sourceLanguage: 'english',
-      );
-
-      return {
-        'explanation': response,
-        'topic': topic,
-        'language': language,
-      };
-    } catch (e) {
-      return null;
-    }
+    return null;
   }
 
-  /// Extract vocabulary from article using GroqChatProvider (Groq-based pipeline)
-  /// Uses GroqChatProvider instead of old /polie/tutor/story endpoint
+  /// Vocabulary comes from reviewed article fields only. No client AI extraction.
   static Future<List<Map<String, dynamic>>> extractVocabulary(
     String articleId,
     String content, {
     required WidgetRef ref,
     String language = 'yoruba',
   }) async {
-    if (content.isEmpty) {
-      return [];
-    }
-    
-    try {
-      final chatProvider = ref.read(groqChatProvider.notifier);
-      
-      // Set mode to vocab temporarily for vocabulary extraction
-      final originalMode = chatProvider.mode;
-      chatProvider.setModeAndLanguage(
-        mode: PolieMode.vocab,
-        targetLanguage: language,
-        sourceLanguage: 'english',
-      );
-
-      final prompt = 'Extract key vocabulary words from this article content and provide their meanings:\n\n'
-          '$content\n\n'
-          'Format your response as a JSON array of objects with "word" and "meaning" fields. '
-          'Focus on important $language words that would help a language learner.';
-      
-      final response = await chatProvider.sendMessage(prompt);
-      
-      // Restore original mode
-      chatProvider.setModeAndLanguage(
-        mode: originalMode,
-        targetLanguage: language,
-        sourceLanguage: 'english',
-      );
-
-      // Try to parse JSON from response, or return simple word list
-      try {
-        // Look for JSON array in the response
-        final jsonMatch = RegExp(r'\[.*?\]', dotAll: true).firstMatch(response);
-        if (jsonMatch != null) {
-          final jsonStr = jsonMatch.group(0) ?? '';
-          final decoded = jsonDecode(jsonStr) as List;
-          return decoded.map((item) => {
-            'word': item['word'] ?? '',
-            'meaning': item['meaning'] ?? '',
-          }).toList();
-        }
-      } catch (e) {
-        // If JSON parsing fails, extract words manually
-      }
-
-      // Fallback: extract words from response text
-      final words = <Map<String, dynamic>>[];
-      final lines = response.split('\n');
-      for (final line in lines) {
-        if (line.contains(':') || line.contains('-')) {
-          final parts = line.split(RegExp(r'[:\-]')).map((s) => s.trim()).toList();
-          if (parts.length >= 2) {
-            words.add({
-              'word': parts[0],
-              'meaning': parts.sublist(1).join(' '),
-            });
-          }
-        }
-      }
-
-      return words;
-    } catch (e) {
-      return [];
-    }
+    return const [];
   }
 
   /// Toggle favorite article
@@ -407,7 +290,6 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
     final vocabulary = useState<List<Map<String, dynamic>>>([]);
     final culturalContext = useState<Map<String, dynamic>?>(null);
     final isTranslating = useState(false);
-    final translationService = useMemoized(() => TranslationService());
     final contentTranslation = useState<String?>(null);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -422,14 +304,19 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
       });
 
       // Extract vocabulary using Groq provider
-      MagazineEnhancedFeatures.extractVocabulary(
-        article['_id'] ?? '',
-        article['content'] ?? '',
-        ref: ref,
-        language: userLanguage,
-      ).then((vocab) {
-        vocabulary.value = vocab;
-      });
+      final rawVocab = article['vocabulary'];
+      if (rawVocab is List) {
+        vocabulary.value = rawVocab
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+      }
+      final reviewedContext = article['cultural_context'] ?? article['culturalContext'];
+      if (reviewedContext is Map) {
+        culturalContext.value = Map<String, dynamic>.from(reviewedContext);
+      } else if (reviewedContext is String && reviewedContext.trim().isNotEmpty) {
+        culturalContext.value = {'explanation': reviewedContext};
+      }
 
       return null;
     }, []);
@@ -504,34 +391,21 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
                     child: ElevatedButton.icon(
                       onPressed: isTranslating.value ? null : () async {
                         if (!showTranslationState.value && contentTranslation.value == null) {
-                          isTranslating.value = true;
-                          try {
-                            final content = article['content'] ?? article['excerpt'] ?? '';
-                            final result = await translationService.translate(
-                              text: content,
-                              sourceLang: 'english',
-                              targetLang: userLanguage,
-                            );
-                            contentTranslation.value = result.translation;
-                          } catch (e) {
+                          final reviewed = article['content_translated']?.toString() ??
+                              article['translation']?.toString();
+                          if (reviewed == null || reviewed.trim().isEmpty) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: const Text('Translation failed. Check your connection.'),
-                                  action: SnackBarAction(
-                                    label: 'Retry',
-                                    onPressed: () {
-                                      // Re-trigger translation on next tap
-                                      contentTranslation.value = null;
-                                      showTranslationState.value = false;
-                                    },
+                                  content: Text(
+                                    l10nOf(context).magazineNoReviewedTranslation,
                                   ),
                                 ),
                               );
                             }
-                          } finally {
-                            isTranslating.value = false;
+                            return;
                           }
+                          contentTranslation.value = reviewed;
                         }
                         showTranslationState.value = !showTranslationState.value;
                       },

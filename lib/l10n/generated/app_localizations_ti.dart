@@ -476,7 +476,8 @@ class AppLocalizationsTi extends AppLocalizations {
   String get pron_practice_mode => 'Practice mode';
 
   @override
-  String get pron_scoring_soon => 'Scoring coming soon';
+  String get pron_scoring_soon =>
+      'No score is shown until scoring returns a result.';
 
   @override
   String get pron_unavailable =>
@@ -8433,4 +8434,164 @@ class AppLocalizationsTi extends AppLocalizations {
   String gamekitStepLine(int number, String step) {
     return '$number. $step';
   }
+
+  @override
+  String get learnWordsReviewRushSubtitle => 'Open Review Rush';
+
+  @override
+  String get practiceNativeAudioUnavailableWord =>
+      'Native audio is not available for this word.';
+
+  @override
+  String get practiceNativeAudioUnavailableItem =>
+      'Native audio is not available for this item.';
+
+  @override
+  String get practiceStatusEmptyTitle => 'Nothing to show yet';
+
+  @override
+  String get practiceStatusEmptyWhat => 'No reviewed items came back.';
+
+  @override
+  String get practiceStatusEmptyWhy =>
+      'This screen does not invent practice content.';
+
+  @override
+  String get practiceStatusEmptyNext => 'Try again after content is published.';
+
+  @override
+  String get practiceStatusOfflineWhy =>
+      'This practice list is not saved on the phone.';
+
+  @override
+  String get practiceStatusErrorWhat => 'This practice list did not load.';
+
+  @override
+  String get practiceStatusErrorWhy =>
+      'The request failed or returned unreadable data.';
+
+  @override
+  String get practiceGrammarEmptyTitle => 'No grammar topics yet';
+
+  @override
+  String get practiceGrammarEmptyWhat =>
+      'No reviewed grammar topics came back.';
+
+  @override
+  String get practiceGrammarEmptyWhy =>
+      'This hub does not invent grammar explanations.';
+
+  @override
+  String get practiceGrammarEmptyNext =>
+      'Try again after grammar content is published.';
+
+  @override
+  String get practiceVocabEmptyTitle => 'No vocabulary packs yet';
+
+  @override
+  String get practiceVocabEmptyWhat => 'No reviewed words came back.';
+
+  @override
+  String get practiceVocabEmptyWhy =>
+      'This screen does not invent words, images, or audio.';
+
+  @override
+  String get practiceVocabEmptyNext =>
+      'Try again after vocabulary is published.';
+
+  @override
+  String get practiceListeningEmptyTitle => 'No listening exercises yet';
+
+  @override
+  String get practiceListeningEmptyWhat =>
+      'No reviewed listening items came back.';
+
+  @override
+  String get practiceListeningEmptyWhy =>
+      'This screen does not invent audio or transcripts.';
+
+  @override
+  String get practiceListeningEmptyNext =>
+      'Try again after listening audio is published.';
+
+  @override
+  String get practiceWritingEmptyTitle => 'No writing exercises yet';
+
+  @override
+  String get practiceWritingEmptyWhat => 'No reviewed writing items came back.';
+
+  @override
+  String get practiceWritingEmptyWhy =>
+      'This screen does not invent translations or prompts.';
+
+  @override
+  String get practiceWritingEmptyNext =>
+      'Try again after writing content is published.';
+
+  @override
+  String get practiceCultureEmptyTitle => 'No cultural articles yet';
+
+  @override
+  String get practiceCultureEmptyWhat => 'No reviewed culture items came back.';
+
+  @override
+  String get practiceCultureEmptyWhy =>
+      'This hub does not invent culture articles.';
+
+  @override
+  String get practiceCultureEmptyNext =>
+      'Open Magazine, Heritage, History, or Mannerisms, or try again.';
+
+  @override
+  String get writingAiFeedbackUnavailable =>
+      'AI writing feedback is not available on this device. Your text was kept exactly as typed.';
+
+  @override
+  String get writingKeepToneMarks =>
+      'Keep your spelling and tone marks as you wrote them.';
+
+  @override
+  String get writingAnswerCorrect => 'Correct! Well done.';
+
+  @override
+  String get writingAnswerNotQuite => 'Not quite right. Try again.';
+
+  @override
+  String get writingCheckToneMarks =>
+      'Check tone marks and spelling. Your text was not rewritten.';
+
+  @override
+  String writingReviewedAnswer(String answer) {
+    return 'Reviewed answer: $answer';
+  }
+
+  @override
+  String get magazineNoReviewedArticles =>
+      'No reviewed culture articles are available yet.';
+
+  @override
+  String get magazineLoadFailed =>
+      'Unable to load cultural magazine. Please check your connection and try again.';
+
+  @override
+  String get magazineNoReviewedTranslation =>
+      'No reviewed translation is available for this article.';
+
+  @override
+  String get cultureHistoryNeedsLanguage =>
+      'History needs a selected language. No language list came back.';
+
+  @override
+  String get cultureMannerismsNeedsLanguage =>
+      'Mannerisms need a selected language. No language list came back.';
+
+  @override
+  String get cultureHistoryOpenFailed => 'History could not open. Try again.';
+
+  @override
+  String get cultureMannerismsOpenFailed =>
+      'Mannerisms could not open. Try again.';
+
+  @override
+  String get magazineCheckBackSoon => 'Check back soon for cultural content.';
 }

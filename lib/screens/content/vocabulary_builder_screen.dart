@@ -11,7 +11,8 @@ import 'package:intl/intl.dart';
 import 'package:dio/dio.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:velocity_x/velocity_x.dart';
-import 'package:lingafriq/providers/tts_provider.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:lingafriq/utils/media_url_resolver.dart';
 
 /// Enhanced Vocabulary Builder Screen
@@ -36,6 +37,7 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
   VocabularyWord? _wordOfTheDay;
   VocabularyStats _stats = VocabularyStats();
   bool _isLoading = true;
+  PracticeLoadKind _loadKind = PracticeLoadKind.loading;
   final AudioPlayer _audioPlayer = AudioPlayer();
   String _selectedFamily = 'all';
 
@@ -56,19 +58,42 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
   }
 
   Future<void> _loadVocabulary() async {
-    setState(() => _isLoading = true);
-    
+    setState(() {
+      _isLoading = true;
+      _loadKind = PracticeLoadKind.loading;
+    });
+
     try {
+      final online = await practiceIsOnline();
+      if (!online) {
+        if (!mounted) return;
+        setState(() {
+          _allWords = [];
+          _wordFamilies = {};
+          _isLoading = false;
+          _loadKind = PracticeLoadKind.offline;
+        });
+        return;
+      }
       final fromApi = await _fetchVocabularyFromApi();
-      _allWords = fromApi.isNotEmpty ? fromApi : _getDefaultWords();
-      _wordFamilies = _organizeIntoFamilies(_allWords);
+      if (!mounted) return;
+      setState(() {
+        _allWords = fromApi;
+        _wordFamilies = _organizeIntoFamilies(_allWords);
+        _isLoading = false;
+        _loadKind =
+            fromApi.isEmpty ? PracticeLoadKind.empty : PracticeLoadKind.ready;
+      });
     } catch (e) {
       debugPrint('Error loading vocabulary: $e');
-      _allWords = _getDefaultWords();
-      _wordFamilies = _organizeIntoFamilies(_allWords);
+      if (!mounted) return;
+      setState(() {
+        _allWords = [];
+        _wordFamilies = {};
+        _isLoading = false;
+        _loadKind = PracticeLoadKind.error;
+      });
     }
-    
-    setState(() => _isLoading = false);
   }
 
   Future<void> _loadWordOfTheDay() async {
@@ -180,164 +205,6 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
     setState(() {});
   }
 
-  List<VocabularyWord> _getDefaultWords() {
-    return [
-      // Colors
-      VocabularyWord(
-        id: 'color_red',
-        word: 'nyekundu',
-        translation: 'red',
-        pronunciation: 'nye-KUN-du',
-        imageUrl: 'assets/images/colors/red.png',
-        audioUrl: null,
-        family: 'colors',
-        language: widget.language ?? 'sw',
-      ),
-      VocabularyWord(
-        id: 'color_blue',
-        word: 'bluu',
-        translation: 'blue',
-        pronunciation: 'BLOO',
-        imageUrl: 'assets/images/colors/blue.png',
-        audioUrl: null,
-        family: 'colors',
-        language: widget.language ?? 'sw',
-      ),
-      
-      // Animals
-      VocabularyWord(
-        id: 'animal_lion',
-        word: 'simba',
-        translation: 'lion',
-        pronunciation: 'SIM-ba',
-        imageUrl: 'assets/images/animals/lion.png',
-        audioUrl: null,
-        family: 'animals',
-        language: widget.language ?? 'sw',
-      ),
-      VocabularyWord(
-        id: 'animal_elephant',
-        word: 'tembo',
-        translation: 'elephant',
-        pronunciation: 'TEM-bo',
-        imageUrl: 'assets/images/animals/elephant.png',
-        audioUrl: null,
-        family: 'animals',
-        language: widget.language ?? 'sw',
-      ),
-      
-      // Food
-      VocabularyWord(
-        id: 'food_rice',
-        word: 'wali',
-        translation: 'rice',
-        pronunciation: 'WA-li',
-        imageUrl: 'assets/images/food/rice.png',
-        audioUrl: null,
-        family: 'food',
-        language: widget.language ?? 'sw',
-      ),
-      VocabularyWord(
-        id: 'food_bread',
-        word: 'mkate',
-        translation: 'bread',
-        pronunciation: 'm-KA-te',
-        imageUrl: 'assets/images/food/bread.png',
-        audioUrl: null,
-        family: 'food',
-        language: widget.language ?? 'sw',
-      ),
-      
-      // Family
-      VocabularyWord(
-        id: 'family_mother',
-        word: 'mama',
-        translation: 'mother',
-        pronunciation: 'MA-ma',
-        imageUrl: 'assets/images/family/mother.png',
-        audioUrl: null,
-        family: 'family',
-        language: widget.language ?? 'sw',
-      ),
-      VocabularyWord(
-        id: 'family_father',
-        word: 'baba',
-        translation: 'father',
-        pronunciation: 'BA-ba',
-        imageUrl: 'assets/images/family/father.png',
-        audioUrl: null,
-        family: 'family',
-        language: widget.language ?? 'sw',
-      ),
-      
-      // Numbers
-      VocabularyWord(
-        id: 'number_one',
-        word: 'moja',
-        translation: 'one',
-        pronunciation: 'MO-ja',
-        imageUrl: 'assets/images/numbers/one.png',
-        audioUrl: null,
-        family: 'numbers',
-        language: widget.language ?? 'sw',
-      ),
-      VocabularyWord(
-        id: 'number_two',
-        word: 'mbili',
-        translation: 'two',
-        pronunciation: 'MBI-li',
-        imageUrl: 'assets/images/numbers/two.png',
-        audioUrl: null,
-        family: 'numbers',
-        language: widget.language ?? 'sw',
-      ),
-      
-      // Body parts
-      VocabularyWord(
-        id: 'body_head',
-        word: 'kichwa',
-        translation: 'head',
-        pronunciation: 'KI-chwa',
-        imageUrl: 'assets/images/body/head.png',
-        audioUrl: null,
-        family: 'body',
-        language: widget.language ?? 'sw',
-      ),
-      VocabularyWord(
-        id: 'body_hand',
-        word: 'mkono',
-        translation: 'hand',
-        pronunciation: 'm-KO-no',
-        imageUrl: 'assets/images/body/hand.png',
-        audioUrl: null,
-        family: 'body',
-        language: widget.language ?? 'sw',
-      ),
-      
-      // Emotions
-      VocabularyWord(
-        id: 'emotion_happy',
-        word: 'furaha',
-        translation: 'happy',
-        pronunciation: 'fu-RA-ha',
-        imageUrl: 'assets/images/emotions/happy.png',
-        audioUrl: null,
-        family: 'emotions',
-        language: widget.language ?? 'sw',
-      ),
-      VocabularyWord(
-        id: 'emotion_sad',
-        word: 'huzuni',
-        translation: 'sad',
-        pronunciation: 'hu-ZU-ni',
-        imageUrl: 'assets/images/emotions/sad.png',
-        audioUrl: null,
-        family: 'emotions',
-        language: widget.language ?? 'sw',
-      ),
-    ];
-  }
-
   Map<String, WordFamily> _organizeIntoFamilies(List<VocabularyWord> words) {
     final families = <String, WordFamily>{};
     
@@ -409,12 +276,10 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
         debugPrint('Error playing audio: $e');
       }
     }
-    // Use TTS fallback for missing/broken audio.
-    await ref.read(ttsProvider.notifier).speak(
-      word,
-      languageName: widget.language ?? 'english',
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10nOf(context).practiceNativeAudioUnavailableWord)),
     );
-    HapticFeedback.lightImpact();
   }
 
   @override
@@ -442,8 +307,15 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
               _buildStatsBar(context),
               _buildTabBar(context),
               Expanded(
-                child: _isLoading
-                    ? const Center(child: CircularProgressIndicator(color: PolieColors.electricTeal))
+                child: _isLoading || _loadKind != PracticeLoadKind.ready
+                    ? PracticeStatusPanel(
+                        kind: _isLoading ? PracticeLoadKind.loading : _loadKind,
+                        onRetry: _loadVocabulary,
+                        emptyTitle: l10nOf(context).practiceVocabEmptyTitle,
+                        emptyWhat: l10nOf(context).practiceVocabEmptyWhat,
+                        emptyWhy: l10nOf(context).practiceVocabEmptyWhy,
+                        emptyNext: l10nOf(context).practiceVocabEmptyNext,
+                      )
                     : _buildTabContent(context),
               ),
             ],
@@ -730,7 +602,8 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          if (option.imageUrl != null && option.imageUrl!.isNotEmpty)
+                          if (option.imageUrl != null &&
+                              option.imageUrl!.startsWith('http'))
                             Expanded(
                               child: ClipRRect(
                                 borderRadius: BorderRadius.vertical(top: Radius.circular(PolieRadius.lg)),
@@ -1037,7 +910,7 @@ class _VocabularyCard extends StatelessWidget {
                     color: PolieColors.royalAmethyst.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.vertical(top: Radius.circular(PolieRadius.lg)),
                   ),
-                  child: word.imageUrl != null
+                  child: word.imageUrl != null && word.imageUrl!.startsWith('http')
                       ? CachedNetworkImage(
                           imageUrl: word.imageUrl!,
                           fit: BoxFit.cover,
@@ -1141,7 +1014,7 @@ class _WordDetailSheet extends StatelessWidget {
               ),
             ),
           ),
-          if (word.imageUrl != null)
+          if (word.imageUrl != null && word.imageUrl!.startsWith('http'))
             Container(
               height: 200.h,
               width: double.infinity,
@@ -1154,6 +1027,10 @@ class _WordDetailSheet extends StatelessWidget {
                 fit: BoxFit.cover,
                 placeholder: (context, url) => const Center(
                   child: CircularProgressIndicator(),
+                ),
+                errorWidget: (context, url, error) => Icon(
+                  Icons.image_not_supported_outlined,
+                  size: 48.sp,
                 ),
               ),
             ),

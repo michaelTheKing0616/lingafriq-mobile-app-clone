@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/screens/review/gamified_review_screen.dart';
 import 'package:lingafriq/screens/vocabulary/flashcard_review_screen.dart';
 import 'package:lingafriq/screens/vocabulary/my_words_screen.dart';
 import 'package:lingafriq/models/offline/local_vocabulary.dart';
@@ -29,6 +31,7 @@ class WordsTab extends ConsumerStatefulWidget {
     this.dueWordsForReview,
     this.onMyWordsTap,
     this.onReviewTap,
+    this.onRushTap,
   });
 
   final String languageCode;
@@ -37,6 +40,7 @@ class WordsTab extends ConsumerStatefulWidget {
   final List<LocalVocabulary> Function(String languageCode)? dueWordsForReview;
   final VoidCallback? onMyWordsTap;
   final VoidCallback? onReviewTap;
+  final VoidCallback? onRushTap;
 
   @override
   ConsumerState<WordsTab> createState() => _WordsTabState();
@@ -79,6 +83,19 @@ class _WordsTabState extends ConsumerState<WordsTab> {
     );
   }
 
+  void _openRush() {
+    HapticFeedback.selectionClick();
+    if (widget.onRushTap != null) {
+      widget.onRushTap!();
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const GamifiedReviewScreen(),
+      ),
+    );
+  }
+
   void _openReview() {
     HapticFeedback.selectionClick();
     if (widget.onReviewTap != null) {
@@ -107,6 +124,7 @@ class _WordsTabState extends ConsumerState<WordsTab> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = l10nOf(context);
     return Scaffold(
       appBar: AppBar(
         title: Semantics(
@@ -133,6 +151,14 @@ class _WordsTabState extends ConsumerState<WordsTab> {
                 ? '$_dueCount due for spaced repetition'
                 : 'Spaced repetition when words are due',
             onTap: _openReview,
+          ),
+          const SizedBox(height: 12),
+          _WordsEntryTile(
+            key: const Key('learn_words_review_rush'),
+            icon: Icons.bolt_outlined,
+            title: l10n.hubLearnReviewRush,
+            subtitle: l10n.learnWordsReviewRushSubtitle,
+            onTap: _openRush,
           ),
           if (_dueCount == 0)
             Padding(

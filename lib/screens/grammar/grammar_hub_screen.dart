@@ -9,6 +9,8 @@ import 'package:lingafriq/widgets/polie/polie_components.dart';
 import 'package:lingafriq/providers/grammar_progress_provider.dart';
 import 'package:lingafriq/screens/grammar/grammar_lesson_screen.dart';
 import 'package:lingafriq/config/api_contract.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:lingafriq/utils/api_service.dart';
 
 class GrammarHubScreen extends HookConsumerWidget {
@@ -18,11 +20,17 @@ class GrammarHubScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedLevel = useState<String?>('A1');
     final isLoading = useState(false);
+    final loadKind = useState(PracticeLoadKind.loading);
     final grammarTopics = useState<List<GrammarTopic>>([]);
     final progressMap = ref.watch(grammarProgressProvider);
 
     useEffect(() {
-      _loadGrammarTopics(ref, selectedLevel.value ?? 'A1', grammarTopics, isLoading);
+      _loadGrammarTopics(
+        selectedLevel.value ?? 'A1',
+        grammarTopics,
+        isLoading,
+        loadKind,
+      );
       return null;
     }, [selectedLevel.value]);
 
@@ -47,11 +55,22 @@ class GrammarHubScreen extends HookConsumerWidget {
               _buildHeader(context, isDark),
               _buildLevelFilter(context, selectedLevel, isDark),
               Expanded(
-                child: isLoading.value
-                    ? const Center(
-                        child: CircularProgressIndicator(
-                          color: PolieColors.goldEmber,
+                child: isLoading.value ||
+                        loadKind.value != PracticeLoadKind.ready
+                    ? PracticeStatusPanel(
+                        kind: isLoading.value
+                            ? PracticeLoadKind.loading
+                            : loadKind.value,
+                        onRetry: () => _loadGrammarTopics(
+                          selectedLevel.value ?? 'A1',
+                          grammarTopics,
+                          isLoading,
+                          loadKind,
                         ),
+                        emptyTitle: l10nOf(context).practiceGrammarEmptyTitle,
+                        emptyWhat: l10nOf(context).practiceGrammarEmptyWhat,
+                        emptyWhy: l10nOf(context).practiceGrammarEmptyWhy,
+                        emptyNext: l10nOf(context).practiceGrammarEmptyNext,
                       )
                     : _buildTopicsList(context, grammarTopics.value, progressMap, isDark),
               ),
@@ -314,9 +333,21 @@ class GrammarHubScreen extends HookConsumerWidget {
     );
   }
 
-  Future<void> _loadGrammarTopics(WidgetRef ref, String level, ValueNotifier<List<GrammarTopic>> topicsNotifier, ValueNotifier<bool> isLoadingNotifier) async {
+  Future<void> _loadGrammarTopics(
+    String level,
+    ValueNotifier<List<GrammarTopic>> topicsNotifier,
+    ValueNotifier<bool> isLoadingNotifier,
+    ValueNotifier<PracticeLoadKind> loadKindNotifier,
+  ) async {
     isLoadingNotifier.value = true;
+    loadKindNotifier.value = PracticeLoadKind.loading;
     try {
+      final online = await practiceIsOnline();
+      if (!online) {
+        topicsNotifier.value = [];
+        loadKindNotifier.value = PracticeLoadKind.offline;
+        return;
+      }
       final response = await ApiService.get(
         ApiContract.url('/api/grammar/topics'),
         queryParameters: {'level': level},
@@ -327,10 +358,15 @@ class GrammarHubScreen extends HookConsumerWidget {
             .map((t) => GrammarTopic.fromJson(t as Map<String, dynamic>))
             .toList();
         topicsNotifier.value = topics;
+        loadKindNotifier.value =
+            topics.isEmpty ? PracticeLoadKind.empty : PracticeLoadKind.ready;
+      } else {
+        topicsNotifier.value = [];
+        loadKindNotifier.value = PracticeLoadKind.error;
       }
     } catch (e) {
-      // Handle error - in production, show error message
       topicsNotifier.value = [];
+      loadKindNotifier.value = PracticeLoadKind.error;
     } finally {
       isLoadingNotifier.value = false;
     }
