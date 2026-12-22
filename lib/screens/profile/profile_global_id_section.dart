@@ -8,6 +8,7 @@ import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/utils/api_service.dart';
+import 'package:lingafriq/screens/profile/global_handle_edit_screen.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 /// Global ID Display and Edit Section for Profile
@@ -19,29 +20,37 @@ class ProfileGlobalIdSection extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userProvider);
     final isEditing = useState(false);
-    final handleController = useTextEditingController(text: user?.global_id?.replaceFirst('@', '') ?? '');
+    final handleController = useTextEditingController(
+      text: user?.global_id?.replaceFirst('@', '') ?? '',
+    );
     final isUpdating = useState(false);
     final colorScheme = Theme.of(context).colorScheme;
 
     Future<void> updateGlobalId() async {
       final newHandle = handleController.text.trim();
       if (newHandle.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Handle cannot be empty')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Handle cannot be empty')));
         return;
       }
 
       if (newHandle.length < 3 || newHandle.length > 30) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Handle must be between 3 and 30 characters')),
+          const SnackBar(
+            content: Text('Handle must be between 3 and 30 characters'),
+          ),
         );
         return;
       }
 
       if (!RegExp(r'^[a-zA-Z0-9_]+$').hasMatch(newHandle)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Handle may only contain letters, numbers, and underscores')),
+          const SnackBar(
+            content: Text(
+              'Handle may only contain letters, numbers, and underscores',
+            ),
+          ),
         );
         return;
       }
@@ -50,28 +59,40 @@ class ProfileGlobalIdSection extends HookConsumerWidget {
       try {
         final response = await ApiService.put(
           ApiContract.auth.userInfo,
-          data: {
-            'handle': newHandle,
-          },
+          data: {'handle': newHandle},
         );
 
-        if (response.statusCode == 200) {
-          await ref.read(userProvider.notifier).refreshUser();
+        final HandleView stored = parseHandleLoad(response.data);
+        final String? kept = stored.handle;
+        if (response.statusCode != 200 ||
+            stored.status != HandlePageStatus.ready ||
+            kept == null ||
+            kept.isEmpty) {
           if (!context.mounted) return;
-
-          isEditing.value = false;
-          HapticFeedback.mediumImpact();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text('Handle updated successfully!'),
-              backgroundColor: context.panSuccess,
+              content: const Text('Failed to update handle'),
+              backgroundColor: context.panError,
             ),
           );
+          return;
         }
+
+        await ref.read(userProvider.notifier).refreshUser();
+        if (!context.mounted) return;
+
+        isEditing.value = false;
+        HapticFeedback.mediumImpact();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Handle updated successfully!'),
+            backgroundColor: context.panSuccess,
+          ),
+        );
       } catch (e) {
         final errorMsg = e.toString();
         String message = 'Failed to update handle';
-        
+
         if (errorMsg.contains('already taken')) {
           message = 'This handle is already taken. Please choose another.';
         } else if (errorMsg.contains('reserved')) {
@@ -79,14 +100,12 @@ class ProfileGlobalIdSection extends HookConsumerWidget {
         } else if (errorMsg.contains('between 3 and 30')) {
           message = 'Handle must be between 3 and 30 characters.';
         } else if (errorMsg.contains('letters, numbers, and underscores')) {
-          message = 'Handle may only contain letters, numbers, and underscores.';
+          message =
+              'Handle may only contain letters, numbers, and underscores.';
         }
 
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-            backgroundColor: context.panError,
-          ),
+          SnackBar(content: Text(message), backgroundColor: context.panError),
         );
       } finally {
         isUpdating.value = false;
@@ -125,10 +144,10 @@ class ProfileGlobalIdSection extends HookConsumerWidget {
                 TextButton.icon(
                   onPressed: () {
                     isEditing.value = true;
-                    final editableHandle = (currentHandle ?? '')
-                        .replaceFirst('@', '')
-                        .replaceFirst('u_', '');
-                    handleController.text = editableHandle;
+                    handleController.text = (currentHandle ?? '').replaceFirst(
+                      '@',
+                      '',
+                    );
                     HapticFeedback.lightImpact();
                   },
                   icon: Icon(Icons.edit, size: 16.sp),
@@ -140,7 +159,7 @@ class ProfileGlobalIdSection extends HookConsumerWidget {
             ],
           ),
           SizedBox(height: PanAfricanSpacing.sm),
-          
+
           if (!isEditing.value)
             Container(
               padding: EdgeInsets.all(PanAfricanSpacing.md),
@@ -183,7 +202,8 @@ class ProfileGlobalIdSection extends HookConsumerWidget {
                     labelText: 'Handle',
                     hintText: 'e.g., myhandle123',
                     prefixText: '@',
-                    helperText: '3-30 characters, letters, numbers, and underscores only',
+                    helperText:
+                        '3-30 characters, letters, numbers, and underscores only',
                     filled: true,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -195,13 +215,13 @@ class ProfileGlobalIdSection extends HookConsumerWidget {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: isUpdating.value ? null : () {
-                          isEditing.value = false;
-                          final editableHandle = (currentHandle ?? '')
-                              .replaceFirst('@', '')
-                              .replaceFirst('u_', '');
-                          handleController.text = editableHandle;
-                        },
+                        onPressed: isUpdating.value
+                            ? null
+                            : () {
+                                isEditing.value = false;
+                                handleController.text = (currentHandle ?? '')
+                                    .replaceFirst('@', '');
+                              },
                         child: const Text('Cancel'),
                       ),
                     ),
@@ -231,17 +251,16 @@ class ProfileGlobalIdSection extends HookConsumerWidget {
                 ),
               ],
             ),
-          
+
           SizedBox(height: PanAfricanSpacing.xs),
           Text(
             'Your unique handle for finding you in chats and connecting with other learners',
-            style: PanAfricanTypography.bodySmall(context).copyWith(
-              color: PanAfricanColors.textSecondaryLight,
-            ),
+            style: PanAfricanTypography.bodySmall(
+              context,
+            ).copyWith(color: PanAfricanColors.textSecondaryLight),
           ),
         ],
       ),
     ).animate().fadeIn(duration: 300.ms);
   }
 }
-

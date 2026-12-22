@@ -169,10 +169,60 @@ String? _nestedReason(Object? value) {
   return _text(map['reason']) ?? _text(map['message']) ?? _text(map['detail']);
 }
 
+Map<String, dynamic>? _asMap(Object? data) {
+  if (data is Map<String, dynamic>) return data;
+  if (data is Map) return Map<String, dynamic>.from(data);
+  return null;
+}
+
+bool _looksLikeUserMap(Map<String, dynamic> map) {
+  return map.containsKey('id') ||
+      map.containsKey('username') ||
+      map.containsKey('email') ||
+      map.containsKey('global_id') ||
+      map.containsKey('handle');
+}
+
+/// Payload that may carry [global_id] or [handle]. Nested user maps are read
+/// only when the top-level object is not itself a user record.
+Map<String, dynamic>? _handlePayload(Object? data) {
+  final Map<String, dynamic>? map = _asMap(data);
+  if (map == null) return null;
+  if (_looksLikeUserMap(map)) return map;
+  for (final String key in const <String>['user', 'profile', 'data']) {
+    final Map<String, dynamic>? nested = _asMap(map[key]);
+    if (nested != null && _looksLikeUserMap(nested)) return nested;
+  }
+  return map;
+}
+
+bool _handleFieldMalformed(Map<String, dynamic> map) {
+  for (final String key in const <String>['global_id', 'handle']) {
+    if (!map.containsKey(key)) continue;
+    final Object? value = map[key];
+    if (value == null) continue;
+    if (value is! String) return true;
+  }
+  return false;
+}
+
 String? _storedHandle(Object? data) {
-  if (data is! Map) return null;
-  final Map<String, dynamic> map = Map<String, dynamic>.from(data);
+  final Map<String, dynamic>? map = _handlePayload(data);
+  if (map == null) return null;
   return _plainHandle(map['global_id'] ?? map['handle']);
+}
+
+/// A 200 user body with no handle is empty. Anything that is not a user map
+/// is a failed load, not a missing handle.
+HandleView parseHandleLoad(Object? data) {
+  final Map<String, dynamic>? map = _handlePayload(data);
+  if (map == null || !_looksLikeUserMap(map)) {
+    return const HandleView.error();
+  }
+  if (_handleFieldMalformed(map)) return const HandleView.error();
+  final String? handle = _storedHandle(map);
+  if (handle == null) return const HandleView.empty();
+  return HandleView.ready(handle);
 }
 
 String? _plainHandle(Object? value) {
@@ -204,9 +254,7 @@ class ApiHandleClient implements HandleClient {
         query: null,
       );
       if (response.statusCode != 200) return const HandleView.error();
-      final String? handle = _storedHandle(response.data);
-      if (handle == null) return const HandleView.empty();
-      return HandleView.ready(handle);
+      return parseHandleLoad(response.data);
     } catch (error) {
       if (_isOffline(error)) return const HandleView.offline();
       return const HandleView.error();
@@ -244,7 +292,11 @@ class ApiHandleClient implements HandleClient {
     if (code < 200 || code >= 300) {
       throw const HandleSaveException();
     }
-    return _storedHandle(response.data) ?? handle;
+    final String? stored = _storedHandle(response.data);
+    if (stored == null) {
+      throw const HandleSaveException();
+    }
+    return stored;
   }
 }
 
@@ -333,7 +385,7 @@ class GlobalHandleEditScreen extends StatefulWidget {
   /// Handle already on the profile, when the opener has one.
   final String? currentGlobalId;
 
-  /// Server seam. Null uses [ApiHandleClient] when no [currentGlobalId] is set.
+  /// Server seam. Null loads the stored handle from [ApiHandleClient].
   final HandleClient? client;
 
   @override
@@ -386,12 +438,6 @@ class _GlobalHandleEditScreenState extends State<GlobalHandleEditScreen> {
   Future<HandleView> _fetch() {
     final HandleClient? client = widget.client;
     if (client != null) return client.load();
-    if (widget.currentGlobalId != null) {
-      final String? handle = _plainHandle(widget.currentGlobalId);
-      if (handle == null)
-        return Future<HandleView>.value(const HandleView.empty());
-      return Future<HandleView>.value(HandleView.ready(handle));
-    }
     return ApiHandleClient().load();
   }
 
@@ -411,15 +457,16 @@ class _GlobalHandleEditScreenState extends State<GlobalHandleEditScreen> {
     setState(() {
       _clearOutcome();
       _saving = false;
-      if (view.status == HandlePageStatus.ready &&
-          view.handle != null &&
-          view.handle!.isNotEmpty) {
+      final String? loaded = _plainHandle(view.handle);
+      if (view.status == HandlePageStatus.ready && loaded != null) {
         _status = HandlePageStatus.ready;
-        _handle = view.handle;
-        _field.text = view.handle!;
+        _handle = loaded;
+        _field.text = loaded;
         _editing = true;
       } else {
-        _status = view.status == HandlePageStatus.loading
+        _status =
+            view.status == HandlePageStatus.loading ||
+                view.status == HandlePageStatus.ready
             ? HandlePageStatus.error
             : view.status;
         _handle = null;
@@ -489,11 +536,20 @@ class _GlobalHandleEditScreenState extends State<GlobalHandleEditScreen> {
       }
       final String stored = await _client.save(handle);
       if (!mounted) return;
+      final String? kept = _plainHandle(stored);
+      if (kept == null) {
+        setState(() {
+          _saving = false;
+          _saveFailed = true;
+          _saved = false;
+        });
+        return;
+      }
       setState(() {
         _saving = false;
         _saved = true;
-        _handle = stored;
-        _field.text = stored;
+        _handle = kept;
+        _field.text = kept;
         _status = HandlePageStatus.ready;
         _editing = true;
       });
