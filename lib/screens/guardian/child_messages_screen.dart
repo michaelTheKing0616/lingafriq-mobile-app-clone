@@ -145,7 +145,10 @@ class _GuardianChildMessagesScreenState
       body = _Centered(
         icon: Icons.cloud_off_outlined,
         title: l.gdmError,
-        action: OutlinedButton(onPressed: _load, child: Text(l.gdmRetry)),
+        action: OutlinedButton(
+          onPressed: _load,
+          child: Text(l.gdmRetry, textAlign: TextAlign.center),
+        ),
       );
     } else if (_threads == null) {
       // Skeleton cards at the final card height, announced to screen readers.
@@ -183,7 +186,7 @@ class _GuardianChildMessagesScreenState
             ),
           ),
           icon: const Icon(Icons.menu_book_outlined),
-          label: Text(l.gdmEmptyAction),
+          label: Text(l.gdmEmptyAction, textAlign: TextAlign.center),
         ),
       );
     } else {
@@ -194,7 +197,10 @@ class _GuardianChildMessagesScreenState
         padding: const EdgeInsetsDirectional.only(end: 8),
         child: FilterChip(
           key: ValueKey('gdm-filter-${f.name}'),
-          label: Text(f == _Filter.all ? label : '$label · $count'),
+          label: Text(
+            f == _Filter.all ? label : '$label · $count',
+            softWrap: true,
+          ),
           selected: _filter == f,
           showCheckmark: false,
           selectedColor: theme.colorScheme.primary,
@@ -476,6 +482,7 @@ class _Pill extends StatelessWidget {
           Flexible(
             child: Text(
               text,
+              softWrap: true,
               style: Theme.of(
                 context,
               ).textTheme.labelMedium?.copyWith(color: fg),
@@ -502,11 +509,13 @@ class _Centered extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Compact padding and a smaller illustration so 320dp / 200% still shows
+    // the empty/error title and keeps the next action on the same scroll.
     return ListView(
-      padding: const EdgeInsets.all(32),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
-        Icon(icon, size: _icon(context, 48), color: theme.colorScheme.primary),
-        const SizedBox(height: 16),
+        Icon(icon, size: _icon(context, 24), color: theme.colorScheme.primary),
+        const SizedBox(height: 4),
         Text(
           title,
           textAlign: TextAlign.center,
@@ -521,8 +530,13 @@ class _Centered extends StatelessWidget {
           ),
         ],
         if (action != null) ...[
-          const SizedBox(height: 16),
-          Center(child: action!),
+          const SizedBox(height: 12),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 288),
+              child: action!,
+            ),
+          ),
         ],
       ],
     );
