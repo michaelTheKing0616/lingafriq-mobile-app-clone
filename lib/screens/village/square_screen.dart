@@ -178,13 +178,13 @@ class SquareScreen extends HookConsumerWidget {
           SizedBox(height: PanAfricanSpacing.md),
           Semantics(
             button: true,
-            label: 'Try again',
+            label: 'Retry',
             child: FilledButton(
               onPressed: () {
                 HapticFeedback.lightImpact();
                 reload();
               },
-              child: const Text('Try again'),
+              child: const Text('Retry'),
             ),
           ),
         ],
@@ -331,15 +331,17 @@ class _SquarePostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lang = post['language_tag']?.toString() ?? '';
+    final lang = post['language_tag']?.toString().trim() ?? '';
     final body = post['body']?.toString() ?? '';
-    final author = post['author_display']?.toString() ?? 'Learner';
+    final author = post['author_display']?.toString().trim() ?? '';
     final postId = post['id']?.toString() ?? '';
     final authorOid = post['author_object_id']?.toString();
-    final service = ChatRoomLearningService(
-      languageCode: lang.isNotEmpty ? lang : 'yo',
-      learnerUserId: learnerUserId,
-    );
+    final ChatRoomLearningService? service = lang.isEmpty
+        ? null
+        : ChatRoomLearningService(
+            languageCode: lang,
+            learnerUserId: learnerUserId,
+          );
 
     return Material(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -386,11 +388,14 @@ class _SquarePostCard extends StatelessWidget {
               ],
             ),
             SizedBox(height: PanAfricanSpacing.xs),
-            Wrap(
-              spacing: PanAfricanSpacing.xxs,
-              runSpacing: PanAfricanSpacing.xxs,
-              children: _wordChips(context, body, postId, service),
-            ),
+            if (service == null)
+              Text(body, style: PanAfricanTypography.bodyLarge(context))
+            else
+              Wrap(
+                spacing: PanAfricanSpacing.xxs,
+                runSpacing: PanAfricanSpacing.xxs,
+                children: _wordChips(context, body, postId, service),
+              ),
           ],
         ),
       ),
