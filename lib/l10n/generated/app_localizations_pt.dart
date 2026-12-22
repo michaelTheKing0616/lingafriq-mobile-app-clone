@@ -1942,7 +1942,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get subPriceError =>
-      'We couldn\'t load store prices, so these are standard prices. The store shows the final price before you pay.';
+      'We couldn\'t load store prices. Retry to try again.';
 
   @override
   String get subPlanMonthly => 'Plus Monthly';

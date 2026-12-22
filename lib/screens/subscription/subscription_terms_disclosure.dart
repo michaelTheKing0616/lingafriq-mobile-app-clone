@@ -19,12 +19,13 @@ class StorePrices {
     this.trialDays,
   });
 
-  /// Used until (or if) RevenueCat offerings load. Matches the catalogue.
-  static const fallback = StorePrices(
-    premium: r'$4.99',
-    family: r'$9.99',
-    lifetime: r'$99.99',
-  );
+  /// Missing store prices stay unlabeled. Never invent catalogue amounts.
+  static const fallback = StorePrices(premium: '', family: '', lifetime: '');
+
+  static String _storedPrice(Package? package) {
+    final raw = package?.storeProduct.priceString.trim() ?? '';
+    return raw;
+  }
 
   final String premium;
   final String family;
@@ -45,44 +46,50 @@ class StorePrices {
     };
   }
 
-  /// Localised store prices from RevenueCat packages, per-field fallback.
+  /// Localised store prices from RevenueCat packages. Missing fields stay empty.
   static StorePrices fromPackages({
     Package? premium,
     Package? family,
     Package? lifetime,
   }) => StorePrices(
-    premium: premium?.storeProduct.priceString ?? fallback.premium,
-    family: family?.storeProduct.priceString ?? fallback.family,
-    lifetime: lifetime?.storeProduct.priceString ?? fallback.lifetime,
+    premium: _storedPrice(premium),
+    family: _storedPrice(family),
+    lifetime: _storedPrice(lifetime),
     trialDays: _trialDays(premium?.storeProduct.introductoryPrice),
   );
 }
 
 final storePricesProvider = FutureProvider<StorePrices>((ref) async {
-  try {
-    final rc = ref.watch(revenueCatServiceProvider);
-    final offerings = await rc.getOfferings();
-    if (offerings == null) return StorePrices.fallback;
-    return StorePrices.fromPackages(
-      premium: rc.packageForTier(offerings, RevenueCatTier.premium),
-      family: rc.packageForTier(offerings, RevenueCatTier.family),
-      lifetime: rc.packageForTier(offerings, RevenueCatTier.lifetime),
-    );
-  } catch (_) {
-    return StorePrices.fallback;
+  final rc = ref.watch(revenueCatServiceProvider);
+  final offerings = await rc.getOfferings();
+  if (offerings == null) {
+    throw StateError('Store prices are unavailable');
   }
+  return StorePrices.fromPackages(
+    premium: rc.packageForTier(offerings, RevenueCatTier.premium),
+    family: rc.packageForTier(offerings, RevenueCatTier.family),
+    lifetime: rc.packageForTier(offerings, RevenueCatTier.lifetime),
+  );
 });
 
 /// Auto-renewal disclosure shown beside the paywall CTAs (Cal. BPC §17602,
 /// ROSCA, Apple 3.1.2, Play subscriptions policy). One global wording.
 class SubscriptionTermsDisclosure extends ConsumerWidget {
-  const SubscriptionTermsDisclosure({super.key, this.renewsOn, this.isApple});
+  const SubscriptionTermsDisclosure({
+    super.key,
+    this.renewsOn,
+    this.isApple,
+    this.showPrices = true,
+  });
 
   /// Next renewal date of the active auto-renewing plan, if any.
   final DateTime? renewsOn;
 
   /// Overrides platform detection (tests).
   final bool? isApple;
+
+  /// When false, price and trial amounts stay hidden (kids/teens parent gate).
+  final bool showPrices;
 
   static const appleManageUrl = 'https://apps.apple.com/account/subscriptions';
   static const playManageUrl =
@@ -107,13 +114,18 @@ class SubscriptionTermsDisclosure extends ConsumerWidget {
     final theme = Theme.of(context);
     final apple = isApple ?? defaultTargetPlatform == TargetPlatform.iOS;
     final pricesAsync = ref.watch(storePricesProvider);
-    final prices = pricesAsync.value ?? StorePrices.fallback;
-    // Never show fallback numbers as if they were the store's: placeholder
-    // bars until real prices resolve.
+    // Only stored store prices. Missing or failed loads stay unlabeled.
+    final prices = showPrices ? pricesAsync.asData?.value : null;
     final loading =
-        pricesAsync.isLoading && !pricesAsync.hasValue && !pricesAsync.hasError;
+        showPrices &&
+        pricesAsync.isLoading &&
+        !pricesAsync.hasValue &&
+        !pricesAsync.hasError;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final body = theme.textTheme.bodyMedium;
+    final premium = prices?.premium ?? '';
+    final family = prices?.family ?? '';
+    final lifetime = prices?.lifetime ?? '';
 
     return Container(
       key: const ValueKey('subscription-terms'),
@@ -141,11 +153,8 @@ class SubscriptionTermsDisclosure extends ConsumerWidget {
             label: l.paywallRowPrice,
             loading: loading,
             values: [
-              l.paywallPriceValue(
-                ltr(prices.premium),
-                ltr(prices.family),
-                ltr(prices.lifetime),
-              ),
+              if (showPrices)
+                l.paywallPriceValue(ltr(premium), ltr(family), ltr(lifetime)),
               l.paywallChargedTo(ltr(apple ? 'App Store' : 'Google Play')),
             ],
           ),
@@ -164,12 +173,12 @@ class SubscriptionTermsDisclosure extends ConsumerWidget {
             label: l.paywallRowTrial,
             loading: loading,
             values: [
-              prices.trialDays != null
-                  ? l.paywallTrialOffered(
-                      prices.trialDays!,
-                      ltr(prices.premium),
-                    )
-                  : l.paywallTrialGeneric,
+              if (!showPrices)
+                l.paywallTrialGeneric
+              else
+                prices?.trialDays != null
+                    ? l.paywallTrialOffered(prices!.trialDays!, ltr(premium))
+                    : l.paywallTrialGeneric,
             ],
           ),
           _TermRow(

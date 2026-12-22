@@ -417,7 +417,6 @@
   "subBenefitNoAds": "Aucune publicité",
   "subYouHavePlus": "Tu as {plan}. Merci de soutenir les langues africaines !",
   "subChoosePlan": "Choisis une formule",
-  "subPriceError": "Impossible de charger les prix du store : voici les prix standard. Le store affiche le prix final avant paiement.",
   "subPlanMonthly": "Plus mensuel",
   "subPlanMonthlyDetail": "Facturé chaque mois. Résiliable à tout moment.",
   "subPlanFamily": "Plus Famille",

@@ -2584,7 +2584,7 @@
   "@subChoosePlan": {
     "description": "Plans header"
   },
-  "subPriceError": "We couldn't load store prices, so these are standard prices. The store shows the final price before you pay.",
+  "subPriceError": "We couldn't load store prices. Retry to try again.",
   "@subPriceError": {
     "description": "Price error"
   },

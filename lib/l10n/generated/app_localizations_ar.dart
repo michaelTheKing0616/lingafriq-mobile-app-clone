@@ -1951,7 +1951,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get subPriceError =>
-      'تعذّر تحميل أسعار المتجر، لذا هذه أسعار قياسية. يعرض المتجر السعر النهائي قبل الدفع.';
+      'We couldn\'t load store prices. Retry to try again.';
 
   @override
   String get subPlanMonthly => 'بلس الشهري';

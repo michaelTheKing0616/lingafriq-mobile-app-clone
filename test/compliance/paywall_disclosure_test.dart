@@ -19,6 +19,12 @@ Package _pkg(String id, String price, {IntroductoryPrice? intro}) => Package(
   const PresentedOfferingContext('default', null, null),
 );
 
+const _usd = StorePrices(
+  premium: r'$4.99',
+  family: r'$9.99',
+  lifetime: r'$99.99',
+);
+
 final _euro = StorePrices.fromPackages(
   premium: _pkg(
     'p',
@@ -58,7 +64,7 @@ void main() {
           ),
         ),
         overrides: [
-          storePricesProvider.overrideWith((ref) async => StorePrices.fallback),
+          storePricesProvider.overrideWith((ref) async => _usd),
         ],
       );
       expectNoLayoutErrors(t);
@@ -115,7 +121,7 @@ void main() {
         ),
       ),
       overrides: [
-        storePricesProvider.overrideWith((ref) async => StorePrices.fallback),
+        storePricesProvider.overrideWith((ref) async => _usd),
       ],
     );
     expect(find.text('Your plan renews on Nov 29, 2026.'), findsOneWidget);
@@ -155,7 +161,7 @@ void main() {
         goldenVariants[1],
         _host(SubscriptionTermsDisclosure(isApple: apple)),
         overrides: [
-          storePricesProvider.overrideWith((ref) async => StorePrices.fallback),
+          storePricesProvider.overrideWith((ref) async => _usd),
         ],
       );
       final texts = t
@@ -190,7 +196,7 @@ void main() {
     });
   }
 
-  test('fromPackages falls back per field and ignores paid intro offers', () {
+  test('fromPackages leaves missing fields unlabeled and ignores paid intro offers', () {
     final p = StorePrices.fromPackages(
       premium: _pkg(
         'p',
@@ -206,18 +212,17 @@ void main() {
       ),
     );
     expect(p.premium, '£4.49');
-    expect(p.family, StorePrices.fallback.family);
-    expect(p.lifetime, StorePrices.fallback.lifetime);
+    expect(p.family, isEmpty);
+    expect(p.lifetime, isEmpty);
     expect(p.trialDays, isNull);
     expect(_euro.trialDays, 7);
   });
 
-  test('provider falls back when RevenueCat is unavailable', () async {
+  test('provider fails when RevenueCat is unavailable', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     final c = ProviderContainer();
     addTearDown(c.dispose);
-    final p = await c.read(storePricesProvider.future);
-    expect(p.premium, StorePrices.fallback.premium);
+    await expectLater(c.read(storePricesProvider.future), throwsA(anything));
   });
 
   test('paywall wires disclosure beside restore and keeps free tier', () {
