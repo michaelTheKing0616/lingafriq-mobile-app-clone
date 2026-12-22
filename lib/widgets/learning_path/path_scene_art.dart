@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lingafriq/avatars/runtime/rive_file_cache.dart';
 import 'package:rive/rive.dart' as rive;
+import 'package:lingafriq/design/tokens.g.dart';
 
 /// L10n keys (ARB): [kPathPolieLabelKey], [kPathArtMissingKey].
 const String kPathPolieLabelKey = 'learn.f_007.polie';
@@ -54,13 +55,13 @@ const Map<String, List<String>> _sceneryByLanguage = {
 };
 
 const Map<String, Color> kPathParchmentByLanguage = {
-  'yo': Color(0xFFF6EAD3),
-  'ig': Color(0xFFF3E8D8),
-  'ha': Color(0xFFF5EDE0),
-  'zu': Color(0xFFF0E6D2),
-  'xh': Color(0xFFF4EBDC),
-  'sw': Color(0xFFF7ECD6),
-  'pcm': Color(0xFFF8EEE0),
+  'yo': LingAfriqTokens.hexFFF6EAD3,
+  'ig': LingAfriqTokens.hexFFF3E8D8,
+  'ha': LingAfriqTokens.hexFFF5EDE0,
+  'zu': LingAfriqTokens.hexFFF0E6D2,
+  'xh': LingAfriqTokens.hexFFF4EBDC,
+  'sw': LingAfriqTokens.hexFFF7ECD6,
+  'pcm': LingAfriqTokens.hexFFF8EEE0,
 };
 
 const Map<String, String> _sceneryAltText = {
@@ -387,18 +388,18 @@ class _SceneryClayIsland extends StatelessWidget {
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            color: const Color(0xFFE8D9C0),
+            color: LingAfriqTokens.hexFFE8D9C0,
             shape: BoxShape.circle,
             boxShadow: const [
               BoxShadow(
-                color: Color(0x332A1C0A),
+                color: LingAfriqTokens.hex332A1C0A,
                 blurRadius: 8,
                 offset: Offset(0, 4),
               ),
             ],
-            border: Border.all(color: const Color(0xFFC7B79C), width: 2.5),
+            border: Border.all(color: LingAfriqTokens.hexFFC7B79C, width: 2.5),
           ),
-          child: Icon(_icon, color: const Color(0xFF7B5733), size: 28),
+          child: Icon(_icon, color: LingAfriqTokens.hexFF7B5733, size: 28),
         ),
       ),
     );

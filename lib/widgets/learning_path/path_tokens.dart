@@ -1,32 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 /// Brand + path clay tokens (v3 DESIGN_BRIEF + LingAfriq Gold/Coral).
 ///
 /// Colour conveys state, but every node also uses a distinct shape/icon so
 /// colour is never the only cue (a11y upgrade from the reference pack).
 abstract final class PathBrandColors {
-  static const Color gold = Color(0xFFFFC53D);
-  static const Color coral = Color(0xFFE5603B);
-  static const Color parchment = Color(0xFFF6EAD3);
-  static const Color parchmentDark = Color(0xFF2A241C);
+  static const Color gold = LingAfriqTokens.hexFFFFC53D;
+  static const Color coral = LingAfriqTokens.hexFFE5603B;
+  static const Color parchment = LingAfriqTokens.hexFFF6EAD3;
+  static const Color parchmentDark = LingAfriqTokens.hexFF2A241C;
 
   /// Recipe: done nodes are gold with a check (not Duo green).
-  static const Color done = Color(0xFFFFC53D);
-  static const Color doneLip = Color(0xFFD4A017);
+  static const Color done = LingAfriqTokens.hexFFFFC53D;
+  static const Color doneLip = LingAfriqTokens.hexFFD4A017;
   /// Offline-saved tick — distinct from done-node gold.
-  static const Color savedOk = Color(0xFF5BC236);
-  static const Color current = Color(0xFFFF9F1C);
-  static const Color currentLip = Color(0xFFD9770A);
-  static const Color reviewDue = Color(0xFF3DB2F0);
-  static const Color reviewDueLip = Color(0xFF1F86C4);
-  static const Color locked = Color(0xFFE6DAC6);
-  static const Color lockedLip = Color(0xFFC7B79C);
-  static const Color lockedLabel = Color(0xFFA08D6E);
+  static const Color savedOk = LingAfriqTokens.hexFF5BC236;
+  static const Color current = LingAfriqTokens.hexFFFF9F1C;
+  static const Color currentLip = LingAfriqTokens.hexFFD9770A;
+  static const Color reviewDue = LingAfriqTokens.hexFF3DB2F0;
+  static const Color reviewDueLip = LingAfriqTokens.hexFF1F86C4;
+  static const Color locked = LingAfriqTokens.hexFFE6DAC6;
+  static const Color lockedLip = LingAfriqTokens.hexFFC7B79C;
+  static const Color lockedLabel = LingAfriqTokens.hexFFA08D6E;
 
   /// Candy Crush-style clay road fill (not a thin Duo dashed hairline).
-  static const Color road = Color(0xFFE2D0A8);
-  static const Color roadLip = Color(0xFFC4AE7E);
-  static const Color roadTravelled = Color(0xFFE5603B);
+  static const Color road = LingAfriqTokens.hexFFE2D0A8;
+  static const Color roadLip = LingAfriqTokens.hexFFC4AE7E;
+  static const Color roadTravelled = LingAfriqTokens.hexFFE5603B;
 }
 
 /// Place theme for Candy Crush-style scenery chapters (no sacred objects).
@@ -111,12 +112,12 @@ abstract final class PathLayout {
 
 /// Unit ribbon colours — African place themes, not a generic green clone.
 const List<Color> kPathUnitRibbonColors = [
-  Color(0xFFC8650C), // market clay
-  Color(0xFF1F7A5C), // coast / mangrove
-  Color(0xFF8B3A2B), // village earth
-  Color(0xFF5B4B8A), // dusk indigo
-  Color(0xFFB45309), // savannah gold-edge
-  Color(0xFF0E7490), // lagoon
+  LingAfriqTokens.hexFFC8650C, // market clay
+  LingAfriqTokens.hexFF1F7A5C, // coast / mangrove
+  LingAfriqTokens.hexFF8B3A2B, // village earth
+  LingAfriqTokens.hexFF5B4B8A, // dusk indigo
+  LingAfriqTokens.hexFFB45309, // savannah gold-edge
+  LingAfriqTokens.hexFF0E7490, // lagoon
 ];
 
 Color pathUnitRibbonColor(int unitOrdinal) {
@@ -140,20 +141,20 @@ Color pathPlaceWashColor(PathPlaceTheme theme, {required bool isDark}) {
   if (isDark) {
     switch (theme) {
       case PathPlaceTheme.market:
-        return const Color(0xFF3A2A18);
+        return LingAfriqTokens.hexFF3A2A18;
       case PathPlaceTheme.village:
-        return const Color(0xFF2C241C);
+        return LingAfriqTokens.hexFF2C241C;
       case PathPlaceTheme.coast:
-        return const Color(0xFF1C2A2E);
+        return LingAfriqTokens.hexFF1C2A2E;
     }
   }
   switch (theme) {
     case PathPlaceTheme.market:
-      return const Color(0xFFF3D9B0);
+      return LingAfriqTokens.hexFFF3D9B0;
     case PathPlaceTheme.village:
-      return const Color(0xFFE8DCC8);
+      return LingAfriqTokens.hexFFE8DCC8;
     case PathPlaceTheme.coast:
-      return const Color(0xFFD9E8E2);
+      return LingAfriqTokens.hexFFD9E8E2;
   }
 }
 

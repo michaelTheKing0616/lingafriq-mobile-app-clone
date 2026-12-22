@@ -5,6 +5,7 @@ import '../director/avatar_director.dart';
 import '../cast/cast_stage.dart';
 import '../personality_system.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 /// Onboarding Avatar Widget - Animated guide for onboarding steps
 ///
@@ -539,8 +540,8 @@ class OnboardingAvatarInfo {
       step: OnboardingStep.welcome,
       name: l10nOf(context).onboardingPaLingafriq,
       title: l10nOf(context).onboardingVillageElder,
-      primaryColor: const Color(0xFFD4AF37),
-      secondaryColor: const Color(0xFFA67C00),
+      primaryColor: LingAfriqTokens.hexFFD4AF37,
+      secondaryColor: LingAfriqTokens.hexFFA67C00,
       icon: Icons.elderly,
       characterEmoji: '👴🏿',
       defaultDialogues: [
@@ -553,8 +554,8 @@ class OnboardingAvatarInfo {
       step: OnboardingStep.languageSelection,
       name: 'Adisa',
       title: l10nOf(context).onboardingTheWeaver,
-      primaryColor: const Color(0xFF00D4AA),
-      secondaryColor: const Color(0xFF00A88A),
+      primaryColor: LingAfriqTokens.hexFF00D4AA,
+      secondaryColor: LingAfriqTokens.hexFF00A88A,
       icon: Icons.language,
       characterEmoji: '🧑🏿‍🎨',
       defaultDialogues: [
@@ -567,8 +568,8 @@ class OnboardingAvatarInfo {
       step: OnboardingStep.goals,
       name: 'Zuri',
       title: l10nOf(context).onboardingThePathfinder,
-      primaryColor: const Color(0xFF9B59B6),
-      secondaryColor: const Color(0xFF7D3C98),
+      primaryColor: LingAfriqTokens.hexFF9B59B6,
+      secondaryColor: LingAfriqTokens.hexFF7D3C98,
       icon: Icons.explore,
       characterEmoji: '🧭',
       defaultDialogues: [
@@ -581,8 +582,8 @@ class OnboardingAvatarInfo {
       step: OnboardingStep.schedule,
       name: 'Kofi',
       title: l10nOf(context).onboardingTheTimekeeper,
-      primaryColor: const Color(0xFF3498DB),
-      secondaryColor: const Color(0xFF2980B9),
+      primaryColor: LingAfriqTokens.hexFF3498DB,
+      secondaryColor: LingAfriqTokens.hexFF2980B9,
       icon: Icons.schedule,
       characterEmoji: '⏳',
       defaultDialogues: [
@@ -595,8 +596,8 @@ class OnboardingAvatarInfo {
       step: OnboardingStep.story,
       name: 'Amara',
       title: l10nOf(context).onboardingTheGriot,
-      primaryColor: const Color(0xFFE74C3C),
-      secondaryColor: const Color(0xFFC0392B),
+      primaryColor: LingAfriqTokens.hexFFE74C3C,
+      secondaryColor: LingAfriqTokens.hexFFC0392B,
       icon: Icons.auto_stories,
       characterEmoji: '📖',
       defaultDialogues: [
@@ -609,8 +610,8 @@ class OnboardingAvatarInfo {
       step: OnboardingStep.learningStyle,
       name: 'Nuru',
       title: l10nOf(context).onboardingTheRhythmMaster,
-      primaryColor: const Color(0xFFFF6B35),
-      secondaryColor: const Color(0xFFE85D26),
+      primaryColor: LingAfriqTokens.hexFFFF6B35,
+      secondaryColor: LingAfriqTokens.hexFFE85D26,
       icon: Icons.music_note_rounded,
       characterEmoji: '🥁',
       defaultDialogues: [
@@ -623,8 +624,8 @@ class OnboardingAvatarInfo {
       step: OnboardingStep.profile,
       name: l10nOf(context).onboardingPaLingafriq,
       title: l10nOf(context).onboardingVillageElder,
-      primaryColor: const Color(0xFFD4AF37),
-      secondaryColor: const Color(0xFFA67C00),
+      primaryColor: LingAfriqTokens.hexFFD4AF37,
+      secondaryColor: LingAfriqTokens.hexFFA67C00,
       icon: Icons.person_add_rounded,
       characterEmoji: '🪪',
       defaultDialogues: [
@@ -637,8 +638,8 @@ class OnboardingAvatarInfo {
       step: OnboardingStep.complete,
       name: l10nOf(context).onboardingPaLingafriq,
       title: l10nOf(context).onboardingVillageElder,
-      primaryColor: const Color(0xFFD4AF37),
-      secondaryColor: const Color(0xFFA67C00),
+      primaryColor: LingAfriqTokens.hexFFD4AF37,
+      secondaryColor: LingAfriqTokens.hexFFA67C00,
       icon: Icons.celebration,
       characterEmoji: '🎉',
       defaultDialogues: [

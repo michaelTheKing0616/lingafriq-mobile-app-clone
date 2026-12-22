@@ -2,6 +2,7 @@ import 'dart:ui' show Color;
 
 import 'package:lingafriq/avatars/contract/character_vm.dart';
 import 'package:rive/rive.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 /// Undertone tags from [cultural_design_bible.md] §4 (P11-034).
 enum AvatarSkinUndertone {
@@ -40,73 +41,73 @@ class AvatarSkinTone {
     AvatarSkinTone(
       id: 1,
       slug: 'porcelain-warm',
-      color: Color(0xFFF1D3B8),
+      color: LingAfriqTokens.hexFFF1D3B8,
       undertone: AvatarSkinUndertone.warm,
     ),
     AvatarSkinTone(
       id: 2,
       slug: 'sand-neutral',
-      color: Color(0xFFDDB28F),
+      color: LingAfriqTokens.hexFFDDB28F,
       undertone: AvatarSkinUndertone.neutral,
     ),
     AvatarSkinTone(
       id: 3,
       slug: 'honey-golden',
-      color: Color(0xFFC68D5E),
+      color: LingAfriqTokens.hexFFC68D5E,
       undertone: AvatarSkinUndertone.warmGolden,
     ),
     AvatarSkinTone(
       id: 4,
       slug: 'caramel-warm',
-      color: Color(0xFFA86F45),
+      color: LingAfriqTokens.hexFFA86F45,
       undertone: AvatarSkinUndertone.warmRed,
     ),
     AvatarSkinTone(
       id: 5,
       slug: 'bronze-olive',
-      color: Color(0xFF8A5A3C),
+      color: LingAfriqTokens.hexFF8A5A3C,
       undertone: AvatarSkinUndertone.olive,
     ),
     AvatarSkinTone(
       id: 6,
       slug: 'cocoa-red',
-      color: Color(0xFF7A4A2E),
+      color: LingAfriqTokens.hexFF7A4A2E,
       undertone: AvatarSkinUndertone.redWarm,
     ),
     AvatarSkinTone(
       id: 7,
       slug: 'chestnut-neutral',
-      color: Color(0xFF6B4226),
+      color: LingAfriqTokens.hexFF6B4226,
       undertone: AvatarSkinUndertone.neutral,
     ),
     AvatarSkinTone(
       id: 8,
       slug: 'umber-cool',
-      color: Color(0xFF5C3317),
+      color: LingAfriqTokens.hexFF5C3317,
       undertone: AvatarSkinUndertone.cool,
     ),
     AvatarSkinTone(
       id: 9,
       slug: 'espresso-warm',
-      color: Color(0xFF4A2800),
+      color: LingAfriqTokens.hexFF4A2800,
       undertone: AvatarSkinUndertone.warmDeep,
     ),
     AvatarSkinTone(
       id: 10,
       slug: 'ebony-blue',
-      color: Color(0xFF3B2216),
+      color: LingAfriqTokens.hexFF3B2216,
       undertone: AvatarSkinUndertone.blueDeep,
     ),
     AvatarSkinTone(
       id: 11,
       slug: 'onyx-deep',
-      color: Color(0xFF2E1A12),
+      color: LingAfriqTokens.hexFF2E1A12,
       undertone: AvatarSkinUndertone.neutral,
     ),
     AvatarSkinTone(
       id: 12,
       slug: 'albinism-pale',
-      color: Color(0xFFEED9C6),
+      color: LingAfriqTokens.hexFFEED9C6,
       undertone: AvatarSkinUndertone.warmPale,
     ),
   ];
@@ -132,18 +133,18 @@ class AvatarHairColor {
   final Color color;
 
   static const List<AvatarHairColor> catalog = [
-    AvatarHairColor(id: 0, name: 'jet', color: Color(0xFF0E0906)),
-    AvatarHairColor(id: 1, name: 'soft-black', color: Color(0xFF17100C)),
-    AvatarHairColor(id: 2, name: 'dark-brown', color: Color(0xFF1B120D)),
-    AvatarHairColor(id: 3, name: 'brown', color: Color(0xFF3A2215)),
-    AvatarHairColor(id: 4, name: 'chestnut', color: Color(0xFF6A4130)),
-    AvatarHairColor(id: 5, name: 'auburn', color: Color(0xFF7A4A2E)),
-    AvatarHairColor(id: 6, name: 'honey-brown', color: Color(0xFF9A6A48)),
-    AvatarHairColor(id: 7, name: 'silver', color: Color(0xFFD9D4CC)),
+    AvatarHairColor(id: 0, name: 'jet', color: LingAfriqTokens.hexFF0E0906),
+    AvatarHairColor(id: 1, name: 'soft-black', color: LingAfriqTokens.hexFF17100C),
+    AvatarHairColor(id: 2, name: 'dark-brown', color: LingAfriqTokens.hexFF1B120D),
+    AvatarHairColor(id: 3, name: 'brown', color: LingAfriqTokens.hexFF3A2215),
+    AvatarHairColor(id: 4, name: 'chestnut', color: LingAfriqTokens.hexFF6A4130),
+    AvatarHairColor(id: 5, name: 'auburn', color: LingAfriqTokens.hexFF7A4A2E),
+    AvatarHairColor(id: 6, name: 'honey-brown', color: LingAfriqTokens.hexFF9A6A48),
+    AvatarHairColor(id: 7, name: 'silver', color: LingAfriqTokens.hexFFD9D4CC),
     AvatarHairColor(
       id: 8,
       name: 'albinism-light',
-      color: Color(0xFFEED9C6),
+      color: LingAfriqTokens.hexFFEED9C6,
     ),
   ];
 
@@ -159,26 +160,26 @@ class AvatarHairColor {
 class AvatarOutfitPalette {
   const AvatarOutfitPalette._();
 
-  static const Color defaultPrimary = Color(0xFF1A1A2E);
-  static const Color defaultSecondary = Color(0xFF16213E);
+  static const Color defaultPrimary = LingAfriqTokens.hexFF1A1A2E;
+  static const Color defaultSecondary = LingAfriqTokens.hexFF16213E;
 
   static const List<Color> primarySwatches = [
-    Color(0xFF1A1A2E),
-    Color(0xFF2E9E6B),
-    Color(0xFFC8893F),
-    Color(0xFF2B4C7E),
-    Color(0xFF7A1F2B),
-    Color(0xFFF4EDE1),
-    Color(0xFFE5603B),
+    LingAfriqTokens.hexFF1A1A2E,
+    LingAfriqTokens.hexFF2E9E6B,
+    LingAfriqTokens.hexFFC8893F,
+    LingAfriqTokens.hexFF2B4C7E,
+    LingAfriqTokens.hexFF7A1F2B,
+    LingAfriqTokens.hexFFF4EDE1,
+    LingAfriqTokens.hexFFE5603B,
   ];
 
   static const List<Color> secondarySwatches = [
-    Color(0xFF16213E),
-    Color(0xFFE5603B),
-    Color(0xFFE2A72E),
-    Color(0xFF3FA7D6),
-    Color(0xFFF2B33D),
-    Color(0xFF7A2E6B),
+    LingAfriqTokens.hexFF16213E,
+    LingAfriqTokens.hexFFE5603B,
+    LingAfriqTokens.hexFFE2A72E,
+    LingAfriqTokens.hexFF3FA7D6,
+    LingAfriqTokens.hexFFF2B33D,
+    LingAfriqTokens.hexFF7A2E6B,
   ];
 }
 

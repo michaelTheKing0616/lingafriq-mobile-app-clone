@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../avatar_providers.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 /// User avatar customization options
 class UserAvatarConfig {
@@ -82,12 +83,12 @@ class SkinToneOption {
   const SkinToneOption(this.id, this.name, this.color);
   
   static const List<SkinToneOption> options = [
-    SkinToneOption(0, 'Ebony', Color(0xFF3D2314)),
-    SkinToneOption(1, 'Mahogany', Color(0xFF5C4033)),
-    SkinToneOption(2, 'Caramel', Color(0xFF8B6914)),
-    SkinToneOption(3, 'Honey', Color(0xFFB8860B)),
-    SkinToneOption(4, 'Almond', Color(0xFFD2B48C)),
-    SkinToneOption(5, 'Sand', Color(0xFFE6C9A8)),
+    SkinToneOption(0, 'Ebony', LingAfriqTokens.hexFF3D2314),
+    SkinToneOption(1, 'Mahogany', LingAfriqTokens.hexFF5C4033),
+    SkinToneOption(2, 'Caramel', LingAfriqTokens.hexFF8B6914),
+    SkinToneOption(3, 'Honey', LingAfriqTokens.hexFFB8860B),
+    SkinToneOption(4, 'Almond', LingAfriqTokens.hexFFD2B48C),
+    SkinToneOption(5, 'Sand', LingAfriqTokens.hexFFE6C9A8),
   ];
 }
 
@@ -121,14 +122,14 @@ class OutfitOption {
   const OutfitOption(this.id, this.name, this.region, this.primaryColor);
   
   static const List<OutfitOption> options = [
-    OutfitOption(0, 'Kente', 'Ghana', Color(0xFFFFD700)),
-    OutfitOption(1, 'Dashiki', 'West Africa', Color(0xFFE74C3C)),
-    OutfitOption(2, 'Kitenge', 'East Africa', Color(0xFF3498DB)),
-    OutfitOption(3, 'Shweshwe', 'South Africa', Color(0xFF2C3E50)),
-    OutfitOption(4, 'Boubou', 'Senegal', Color(0xFF9B59B6)),
-    OutfitOption(5, 'Kaftan', 'North Africa', Color(0xFF1ABC9C)),
-    OutfitOption(6, 'Agbada', 'Nigeria', Color(0xFFF39C12)),
-    OutfitOption(7, 'Modern', 'Pan-African', Color(0xFF34495E)),
+    OutfitOption(0, 'Kente', 'Ghana', LingAfriqTokens.hexFFFFD700),
+    OutfitOption(1, 'Dashiki', 'West Africa', LingAfriqTokens.hexFFE74C3C),
+    OutfitOption(2, 'Kitenge', 'East Africa', LingAfriqTokens.hexFF3498DB),
+    OutfitOption(3, 'Shweshwe', 'South Africa', LingAfriqTokens.hexFF2C3E50),
+    OutfitOption(4, 'Boubou', 'Senegal', LingAfriqTokens.hexFF9B59B6),
+    OutfitOption(5, 'Kaftan', 'North Africa', LingAfriqTokens.hexFF1ABC9C),
+    OutfitOption(6, 'Agbada', 'Nigeria', LingAfriqTokens.hexFFF39C12),
+    OutfitOption(7, 'Modern', 'Pan-African', LingAfriqTokens.hexFF34495E),
   ];
 }
 
@@ -673,14 +674,14 @@ class LingAfriqAvatar extends ConsumerWidget {
     // Deterministic color from username
     final hash = username.codeUnits.fold<int>(0, (sum, c) => sum + c);
     final colors = [
-      const Color(0xFF2D5F2D), // forest
-      const Color(0xFFD4AF37), // gold
-      const Color(0xFF8B4513), // earth
-      const Color(0xFF1A6B6B), // teal
-      const Color(0xFF6B3FA0), // amethyst
-      const Color(0xFFCC5500), // sunset
-      const Color(0xFF4A7C59), // sage
-      const Color(0xFFB8860B), // amber
+      LingAfriqTokens.hexFF2D5F2D, // forest
+      LingAfriqTokens.hexFFD4AF37, // gold
+      LingAfriqTokens.hexFF8B4513, // earth
+      LingAfriqTokens.hexFF1A6B6B, // teal
+      LingAfriqTokens.hexFF6B3FA0, // amethyst
+      LingAfriqTokens.hexFFCC5500, // sunset
+      LingAfriqTokens.hexFF4A7C59, // sage
+      LingAfriqTokens.hexFFB8860B, // amber
     ];
     final color = backgroundColor ?? colors[hash % colors.length];
     
