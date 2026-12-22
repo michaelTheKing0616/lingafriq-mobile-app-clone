@@ -13081,5 +13081,138 @@
         "type": "int"
       }
     }
+  },
+  "boardWord081MarketTitle": "Market Monopoly Challenge",
+  "@boardWord081MarketTitle": {
+    "description": "Title for Market Monopoly Challenge"
+  },
+  "boardWord081ScrabbleTitle": "Scrabble Sprint Arena",
+  "@boardWord081ScrabbleTitle": {
+    "description": "Title for Scrabble Sprint Arena"
+  },
+  "boardWord081UnderReview": "Content under review",
+  "@boardWord081UnderReview": {
+    "description": "Empty-state title when reviewed board-word or market packs are missing"
+  },
+  "boardWord081MarketEmptyWhat": "Market Monopoly Challenge has no expert-reviewed market pack for this language.",
+  "@boardWord081MarketEmptyWhat": {
+    "description": "What happened when Market Monopoly has no reviewed pack"
+  },
+  "boardWord081MarketEmptyWhy": "This game uses only expert-reviewed market packs already in the repo. It does not invent market events, bids, cowrie banks, profit, scores, or TTS as a recording.",
+  "@boardWord081MarketEmptyWhy": {
+    "description": "Why Market Monopoly stays empty without a reviewed pack"
+  },
+  "boardWord081ScrabbleEmptyWhat": "Scrabble Sprint Arena has no expert-reviewed board-word pack for this language.",
+  "@boardWord081ScrabbleEmptyWhat": {
+    "description": "What happened when Scrabble Sprint has no reviewed pack"
+  },
+  "boardWord081ScrabbleEmptyWhy": "This game uses only expert-reviewed board-word packs already in the repo. It does not load hardcoded word banks, a Swahili fallback bank, unreviewed hints, fallback cards, or TTS as a recording.",
+  "@boardWord081ScrabbleEmptyWhy": {
+    "description": "Why Scrabble Sprint stays empty without a reviewed pack"
+  },
+  "boardWord081EmptyNext": "Retry after a reviewed board-word or market pack is available.",
+  "@boardWord081EmptyNext": {
+    "description": "What to do when board-word or market content is under review"
+  },
+  "boardWord081Retry": "Retry",
+  "@boardWord081Retry": {
+    "description": "Retry loading reviewed board-word or market content"
+  },
+  "boardWord081MarketUnavailableWhat": "Reviewed Market Monopoly content could not be loaded.",
+  "@boardWord081MarketUnavailableWhat": {
+    "description": "What happened when a reviewed market pack failed to load"
+  },
+  "boardWord081ScrabbleUnavailableWhat": "Reviewed Scrabble Sprint content could not be loaded.",
+  "@boardWord081ScrabbleUnavailableWhat": {
+    "description": "What happened when a reviewed board-word pack failed to load"
+  },
+  "boardWord081UnavailableWhy": "The reviewed board-word or market pack did not open.",
+  "@boardWord081UnavailableWhy": {
+    "description": "Why reviewed board-word or market content is unavailable"
+  },
+  "boardWord081UnavailableNext": "Retry to reload reviewed board-word or market content.",
+  "@boardWord081UnavailableNext": {
+    "description": "What to do when reviewed board-word or market content is unavailable"
+  },
+  "boardWord081AudioMissing": "Audio is missing. This build has no real recording for this board-word or market item. Synthetic voice is not used.",
+  "@boardWord081AudioMissing": {
+    "description": "Shown when a reviewed board-word or market item has no real recording"
+  },
+  "boardWord081PlayAudio": "Play audio",
+  "@boardWord081PlayAudio": {
+    "description": "Play a real recording for the current board-word or market item"
+  },
+  "boardWord081Progress": "Round {current} of {total}",
+  "@boardWord081Progress": {
+    "description": "Board-word or market round position without a mastery score",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "boardWord081MarketEventLabel": "Market event",
+  "@boardWord081MarketEventLabel": {
+    "description": "Label for a stored reviewed market event"
+  },
+  "boardWord081MarketBank": "Market bank: {bank}",
+  "@boardWord081MarketBank": {
+    "description": "Stored starting bank from a reviewed market pack",
+    "placeholders": {
+      "bank": {
+        "type": "int"
+      }
+    }
+  },
+  "boardWord081MarketBidLabel": "Your bid",
+  "@boardWord081MarketBidLabel": {
+    "description": "Label for the learner bid field"
+  },
+  "boardWord081MarketPlaceBid": "Place bid",
+  "@boardWord081MarketPlaceBid": {
+    "description": "Submit the learner bid for the current reviewed market round"
+  },
+  "boardWord081MarketMatch": "Your bid matches the stored reviewed target.",
+  "@boardWord081MarketMatch": {
+    "description": "Feedback when the learner bid matches the reviewed market target"
+  },
+  "boardWord081MarketMiss": "Your bid does not match the stored reviewed target.",
+  "@boardWord081MarketMiss": {
+    "description": "Feedback when the learner bid misses the reviewed market target"
+  },
+  "boardWord081ScrabbleLettersLabel": "Board letters",
+  "@boardWord081ScrabbleLettersLabel": {
+    "description": "Label for stored reviewed board letters"
+  },
+  "boardWord081ScrabbleInputLabel": "Build the stored word",
+  "@boardWord081ScrabbleInputLabel": {
+    "description": "Label for the Scrabble Sprint answer field"
+  },
+  "boardWord081ScrabbleCheck": "Check word",
+  "@boardWord081ScrabbleCheck": {
+    "description": "Submit the learner word for the current reviewed board"
+  },
+  "boardWord081ScrabbleMatch": "That matches the stored reviewed word.",
+  "@boardWord081ScrabbleMatch": {
+    "description": "Feedback when the learner word matches the reviewed board word"
+  },
+  "boardWord081ScrabbleMiss": "That does not match the stored reviewed word.",
+  "@boardWord081ScrabbleMiss": {
+    "description": "Feedback when the learner word misses the reviewed board word"
+  },
+  "boardWord081NextRound": "Next round",
+  "@boardWord081NextRound": {
+    "description": "Advance to the next reviewed market round"
+  },
+  "boardWord081NextBoard": "Next board",
+  "@boardWord081NextBoard": {
+    "description": "Advance to the next reviewed Scrabble board"
+  },
+  "boardWord081Finish": "Finish game",
+  "@boardWord081Finish": {
+    "description": "Finish a reviewed board-word or market round"
   }
 }

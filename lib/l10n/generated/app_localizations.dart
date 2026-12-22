@@ -17371,6 +17371,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn {current} of {total}'**
   String conversationRelay080Progress(int current, int total);
+
+  /// Title for Market Monopoly Challenge
+  ///
+  /// In en, this message translates to:
+  /// **'Market Monopoly Challenge'**
+  String get boardWord081MarketTitle;
+
+  /// Title for Scrabble Sprint Arena
+  ///
+  /// In en, this message translates to:
+  /// **'Scrabble Sprint Arena'**
+  String get boardWord081ScrabbleTitle;
+
+  /// Empty-state title when reviewed board-word or market packs are missing
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get boardWord081UnderReview;
+
+  /// What happened when Market Monopoly has no reviewed pack
+  ///
+  /// In en, this message translates to:
+  /// **'Market Monopoly Challenge has no expert-reviewed market pack for this language.'**
+  String get boardWord081MarketEmptyWhat;
+
+  /// Why Market Monopoly stays empty without a reviewed pack
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed market packs already in the repo. It does not invent market events, bids, cowrie banks, profit, scores, or TTS as a recording.'**
+  String get boardWord081MarketEmptyWhy;
+
+  /// What happened when Scrabble Sprint has no reviewed pack
+  ///
+  /// In en, this message translates to:
+  /// **'Scrabble Sprint Arena has no expert-reviewed board-word pack for this language.'**
+  String get boardWord081ScrabbleEmptyWhat;
+
+  /// Why Scrabble Sprint stays empty without a reviewed pack
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed board-word packs already in the repo. It does not load hardcoded word banks, a Swahili fallback bank, unreviewed hints, fallback cards, or TTS as a recording.'**
+  String get boardWord081ScrabbleEmptyWhy;
+
+  /// What to do when board-word or market content is under review
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed board-word or market pack is available.'**
+  String get boardWord081EmptyNext;
+
+  /// Retry loading reviewed board-word or market content
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get boardWord081Retry;
+
+  /// What happened when a reviewed market pack failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Market Monopoly content could not be loaded.'**
+  String get boardWord081MarketUnavailableWhat;
+
+  /// What happened when a reviewed board-word pack failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Scrabble Sprint content could not be loaded.'**
+  String get boardWord081ScrabbleUnavailableWhat;
+
+  /// Why reviewed board-word or market content is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed board-word or market pack did not open.'**
+  String get boardWord081UnavailableWhy;
+
+  /// What to do when reviewed board-word or market content is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed board-word or market content.'**
+  String get boardWord081UnavailableNext;
+
+  /// Shown when a reviewed board-word or market item has no real recording
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is missing. This build has no real recording for this board-word or market item. Synthetic voice is not used.'**
+  String get boardWord081AudioMissing;
+
+  /// Play a real recording for the current board-word or market item
+  ///
+  /// In en, this message translates to:
+  /// **'Play audio'**
+  String get boardWord081PlayAudio;
+
+  /// Board-word or market round position without a mastery score
+  ///
+  /// In en, this message translates to:
+  /// **'Round {current} of {total}'**
+  String boardWord081Progress(int current, int total);
+
+  /// Label for a stored reviewed market event
+  ///
+  /// In en, this message translates to:
+  /// **'Market event'**
+  String get boardWord081MarketEventLabel;
+
+  /// Stored starting bank from a reviewed market pack
+  ///
+  /// In en, this message translates to:
+  /// **'Market bank: {bank}'**
+  String boardWord081MarketBank(int bank);
+
+  /// Label for the learner bid field
+  ///
+  /// In en, this message translates to:
+  /// **'Your bid'**
+  String get boardWord081MarketBidLabel;
+
+  /// Submit the learner bid for the current reviewed market round
+  ///
+  /// In en, this message translates to:
+  /// **'Place bid'**
+  String get boardWord081MarketPlaceBid;
+
+  /// Feedback when the learner bid matches the reviewed market target
+  ///
+  /// In en, this message translates to:
+  /// **'Your bid matches the stored reviewed target.'**
+  String get boardWord081MarketMatch;
+
+  /// Feedback when the learner bid misses the reviewed market target
+  ///
+  /// In en, this message translates to:
+  /// **'Your bid does not match the stored reviewed target.'**
+  String get boardWord081MarketMiss;
+
+  /// Label for stored reviewed board letters
+  ///
+  /// In en, this message translates to:
+  /// **'Board letters'**
+  String get boardWord081ScrabbleLettersLabel;
+
+  /// Label for the Scrabble Sprint answer field
+  ///
+  /// In en, this message translates to:
+  /// **'Build the stored word'**
+  String get boardWord081ScrabbleInputLabel;
+
+  /// Submit the learner word for the current reviewed board
+  ///
+  /// In en, this message translates to:
+  /// **'Check word'**
+  String get boardWord081ScrabbleCheck;
+
+  /// Feedback when the learner word matches the reviewed board word
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the stored reviewed word.'**
+  String get boardWord081ScrabbleMatch;
+
+  /// Feedback when the learner word misses the reviewed board word
+  ///
+  /// In en, this message translates to:
+  /// **'That does not match the stored reviewed word.'**
+  String get boardWord081ScrabbleMiss;
+
+  /// Advance to the next reviewed market round
+  ///
+  /// In en, this message translates to:
+  /// **'Next round'**
+  String get boardWord081NextRound;
+
+  /// Advance to the next reviewed Scrabble board
+  ///
+  /// In en, this message translates to:
+  /// **'Next board'**
+  String get boardWord081NextBoard;
+
+  /// Finish a reviewed board-word or market round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish game'**
+  String get boardWord081Finish;
 }
 
 class _AppLocalizationsDelegate
