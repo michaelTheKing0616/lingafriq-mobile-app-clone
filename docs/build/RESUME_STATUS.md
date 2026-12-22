@@ -83,6 +83,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-163 Rhythm Typing | partial | No expert-reviewed Rhythm Typing pack exists, so live play shows content under review with Retry. SpeedRound words, Polie content, fallback phrases, default rhythms, scores, and accuracy percents stay out. Reviewed packs, audio, and learner-model writeback remain |
 | P-179 Flashcard Focus | partial | Co-learners come only from the roster API. Empty, missing, failed, and solo rosters show empty copy. Online avatar status, the mock deck, and remaining F-109 ACs remain |
 | P-178 Practice session | partial | Live session shows only real named participants and payload speakers. Missing data shows Unavailable with Retry. Matching claim, invented room ids, Guest, and You stay out. Safety controls, summary vocab, and collaborative flashcards remain |
+| P-164 Tongue Twister | partial | No expert-reviewed Tongue Twister pack exists, so live play shows content under review with Retry. Bundled proverb rows, Polie content, fallback twisters, fallback guides, scores, and accuracy percents stay out. Reviewed packs, native audio, Scorer fluency, and learner-model writeback remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -130,6 +131,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-093 Rhythm Typing: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-108 Practice Rooms and Sessions: Partial (real participants only; safety controls, summary vocab, and collaborative flashcards remain)
 - F-109 Flashcard Focus: Partial (roster-only co-learners; online avatar status, mock deck, and remaining ACs remain)
+- F-094 Tongue Twister: Partial (honest empty state; reviewed packs, native audio, Scorer fluency, and learner-model writeback remain)
 - F-118 Social Hub: Partial (social calls use ApiContract.url(); search age and privacy controls remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
