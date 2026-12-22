@@ -6,14 +6,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import '../../utils/error_handler.dart';
+import '../../providers/age_policy_provider.dart';
 import '../../providers/gamification_provider.dart';
 import '../../providers/gamification_services_provider.dart';
 import '../../providers/user_provider.dart';
+import '../../services/gamification/tribes_service.dart';
 import '../../widgets/lingafriq_ui_helpers.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/responsive_safe_area.dart';
 import '../../screens/loading/dynamic_loading_screen.dart';
 import '../../screens/chat/tribe_chat_screen_material3.dart';
+import '../../screens/classroom/class_code_join_sheet.dart';
+import '../../screens/classroom/live_classroom_screen.dart';
 import '../../screens/gamification/leaderboard_screen.dart';
 
 /// Tribe Selection Screen
@@ -29,6 +33,7 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
   List<Map<String, dynamic>> _availableTribes = [];
   String? _currentTribeId;
   String? _loadError;
+  String? _joinDenied;
 
   @override
   void initState() {
@@ -53,6 +58,7 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
         'slug': tribe['slug'] as String?,
         'members_count': tribe['members_count'] as int?,
         'language_tag': tribe['language_tag'] as String?,
+        'is_classroom': tribeIsClassroom(tribe),
       }).toList();
 
       // Get user's current tribe if exists
@@ -73,13 +79,87 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
     }
   }
 
+  Future<String?> _registrationAgeBand() async {
+    final AsyncValue<AgePolicyState> policy = ref.read(agePolicyProvider);
+    if (policy.isLoading) {
+      try {
+        final AgePolicyState loaded = await ref.read(agePolicyProvider.future);
+        return loaded.ageBand;
+      } catch (_) {
+        return null;
+      }
+    }
+    return policy.asData?.value.ageBand;
+  }
+
+  Future<void> _onTribeTap(Map<String, dynamic> tribe) async {
+    final String id = tribe['id']?.toString() ?? '';
+    final String name = tribe['name']?.toString() ?? '';
+    if (id.isEmpty) return;
+    if (tribe['is_classroom'] == true) {
+      await _joinClassroomTribe();
+      return;
+    }
+    await _joinTribe(id, name);
+  }
+
+  Future<void> _joinClassroomTribe() async {
+    setState(() {
+      _isLoading = true;
+      _joinDenied = null;
+    });
+    try {
+      final String? ageBand = await _registrationAgeBand();
+      if (!mounted) return;
+      switch (classroomTribeJoinGate(ageBand)) {
+        case TribeClassroomJoinGate.guardianConsent:
+          setState(() => _isLoading = false);
+          await Navigator.push<void>(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => const ClassroomGuardianConsentPage(),
+            ),
+          );
+          return;
+        case TribeClassroomJoinGate.denied:
+          setState(() {
+            _joinDenied = ClassroomJoinDenied.forAgeBand(ageBand).message;
+          });
+          return;
+        case TribeClassroomJoinGate.allowCodePath:
+          setState(() => _isLoading = false);
+          await ClassCodeJoinSheet.show(context);
+          return;
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _joinDenied = e is ClassroomJoinDenied
+              ? e.message
+              : (e is DioException
+                  ? TransportErrorPolicy.toUserMessage(e)
+                  : 'Could not check classroom join. Try again.');
+        });
+        ErrorHandler.showError(context, e, customMessage: _tribeJoinErrorMessage(e));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
   Future<void> _joinTribe(String tribeId, String tribeName) async {
     final id = tribeId.toString();
     if (id.isEmpty) return;
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _joinDenied = null;
+    });
     try {
+      final String? ageBand = await _registrationAgeBand();
       final tribesService = ref.read(tribesServiceProvider);
-      await tribesService.joinTribe(id);
+      await tribesService.joinTribe(id, ageBand: ageBand);
 
       final gamification = ref.read(gamificationProvider.notifier);
       await gamification.selectTribe(tribeName);
@@ -91,14 +171,22 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
       }
     } catch (e) {
       if (mounted) {
+        if (e is ClassroomJoinDenied) {
+          setState(() => _joinDenied = e.message);
+        }
         ErrorHandler.showError(context, e, customMessage: _tribeJoinErrorMessage(e));
       }
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
   String? _tribeJoinErrorMessage(dynamic e) {
+    if (e is ClassroomJoinDenied) {
+      return e.message;
+    }
     if (e is DioException) {
       return TransportErrorPolicy.toUserMessage(e);
     }
@@ -387,6 +475,22 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
               style: PanAfricanTypography.titleMedium(context),
             ),
             SizedBox(height: PanAfricanSpacing.sm),
+            if (_joinDenied != null) ...[
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(PanAfricanSpacing.md),
+                decoration: BoxDecoration(
+                  color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
+                  borderRadius: PanAfricanRadius.lgBR,
+                  border: Border.all(color: context.panError),
+                ),
+                child: Text(
+                  _joinDenied!,
+                  style: PanAfricanTypography.bodyMedium(context),
+                ),
+              ),
+              SizedBox(height: PanAfricanSpacing.sm),
+            ],
             if (tribes.isEmpty)
               Container(
                 padding: EdgeInsets.all(PanAfricanSpacing.lg),
@@ -422,15 +526,18 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
               ),
             ...tribes.map((tribe) {
               final isSelected = currentTribe == tribe['name'] || _currentTribeId == tribe['id'];
+              final bool isClassroom = tribe['is_classroom'] == true;
               return Semantics(
-                label: '${tribe['name']} tribe. ${isSelected ? 'Joined' : 'Tap to join'}',
+                label: isClassroom
+                    ? '${tribe['name']} classroom. Join with a class code'
+                    : '${tribe['name']} tribe. ${isSelected ? 'Joined' : 'Tap to join'}',
                 button: !_isLoading,
                 child: GestureDetector(
                 onTap: _isLoading
                     ? null
                     : () {
                         HapticFeedback.lightImpact();
-                        _joinTribe(tribe['id'], tribe['name']);
+                        _onTribeTap(tribe);
                       },
                 child: Container(
                   margin: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
@@ -479,7 +586,9 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
                               ),
                               SizedBox(height: PanAfricanSpacing.xxxs),
                               Text(
-                                'Join the ${tribe['name']} tribe',
+                                isClassroom
+                                    ? 'Join with a class code'
+                                    : 'Join the ${tribe['name']} tribe',
                                 style: PanAfricanTypography.bodySmall(context),
                               ),
                             ],
