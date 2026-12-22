@@ -355,13 +355,16 @@ String? _storedSenderName(Map<dynamic, dynamic> row) {
 }
 
 FamilyDashboardData familyFromJson(Map<String, dynamic> json) {
-  if (json['ok'] != true || json['guardian'] == false) {
+  if (json['ok'] == false || json['guardian'] == false) {
     return FamilyDashboardData(
       isGuardian: false,
       childLabels: const <String>[],
       approvalLabels: const <String>[],
       denial: json['message']?.toString(),
     );
+  }
+  if (json['ok'] != true) {
+    throw const SocialRequestException('The server did not return a result.');
   }
 
   final bool revivedGuardian = json['guardian'] == true;

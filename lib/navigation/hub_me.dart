@@ -171,12 +171,17 @@ void openMeHub(
   NavigatorState navigator, {
   ProfileModel? account,
   MeHubStatus status = MeHubStatus.ready,
+  RevivedSocialClient? socialClient,
 }) {
   navigator.push<void>(
     MaterialPageRoute<void>(
       settings: const RouteSettings(name: MeRoutes.root),
       builder: (BuildContext context) {
-        return MeHub(account: account, status: status);
+        return MeHub(
+          account: account,
+          status: status,
+          socialClient: socialClient ?? liveRevivedSocialClient(),
+        );
       },
     ),
   );
@@ -240,7 +245,8 @@ class MeHub extends StatefulWidget {
     this.socialClient,
   });
 
-  /// Server client for Family and Plus. Null uses a client that fails closed.
+  /// Server client for Family and Plus. Live [openMeHub] passes
+  /// [liveRevivedSocialClient]. Null uses a client that fails closed.
 
   static Key placeKey(String id) => ValueKey<String>('me-place-$id');
 

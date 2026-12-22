@@ -93,7 +93,7 @@ class GuardianApprovedGroupRow {
 class GuardianChildLimitStatus {
   GuardianChildLimitStatus({
     required this.dailyMinutesLimit,
-    required this.minutesUsedToday,
+    this.minutesUsedToday,
     required this.sessionBlocked,
     required this.policyRevision,
     required this.localDayKey,
@@ -101,17 +101,22 @@ class GuardianChildLimitStatus {
   });
 
   final int? dailyMinutesLimit;
-  final int minutesUsedToday;
+  final int? minutesUsedToday;
   final bool sessionBlocked;
   final int policyRevision;
   final String localDayKey;
   final String timezone;
 
   factory GuardianChildLimitStatus.fromJson(Map<String, dynamic> json) {
+    int? storedCount(Object? raw) {
+      if (raw is num) return raw.toInt();
+      return int.tryParse(raw?.toString() ?? '');
+    }
+
     final limitRaw = json['daily_minutes_limit'];
     return GuardianChildLimitStatus(
       dailyMinutesLimit: limitRaw == null ? null : (limitRaw as num).toInt(),
-      minutesUsedToday: (json['minutes_used_today'] as num?)?.toInt() ?? 0,
+      minutesUsedToday: storedCount(json['minutes_used_today']),
       sessionBlocked: json['session_blocked'] == true,
       policyRevision: (json['policy_revision'] as num?)?.toInt() ?? 0,
       localDayKey: json['local_day_key']?.toString() ?? '',

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' show Tristate;
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +14,43 @@ import 'package:lingafriq/navigation/hub_me.dart';
 import 'package:lingafriq/navigation/tab_routes.dart';
 import 'package:lingafriq/screens/social/revived_social_screens.dart';
 import 'package:lingafriq/screens/tabs_view/profile/profile_tab.dart';
+import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/constants.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _RecordingAdapter implements HttpClientAdapter {
+  _RecordingAdapter({required this.statusCode, required this.body});
+
+  int statusCode;
+  String body;
+  final List<RequestOptions> requests = <RequestOptions>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    return ResponseBody.fromString(
+      body,
+      statusCode,
+      headers: <String, List<String>>{
+        Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+bool _requestedPath(_RecordingAdapter adapter, String fragment) {
+  return adapter.requests.any((RequestOptions request) {
+    final String path = '${request.path} ${request.uri.path}';
+    return path.contains(fragment);
+  });
+}
 
 Future<void> _loadFont(String family, String asset) async {
   final Future<ByteData> data = File(
@@ -384,5 +421,45 @@ void main() {
       expect(shell.routeNameOf(tab), ShellRoutes.root);
       expect(_tabSelected(tester, tab), isTrue);
     }
+  });
+
+  testWidgets('live Me hub Family uses the live client', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final _RecordingAdapter adapter = _RecordingAdapter(
+      statusCode: 200,
+      body:
+          '{"ok":true,"links":[{"child_user_id":42,"child_name":"Ada"},{"child_user_id":7}]}',
+    );
+    final Dio dio = Dio(BaseOptions(baseUrl: 'https://example.test/'));
+    dio.httpClientAdapter = adapter;
+    ApiService.bindSharedDio(dio);
+
+    await tester.pumpWidget(_host(const AppShell()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppShell.toolKey(ShellTool.me)));
+    await tester.pumpAndSettle();
+    expect(find.byType(MeHub), findsOneWidget);
+    expect(tester.widget<MeHub>(find.byType(MeHub)).socialClient, isNotNull);
+
+    await tester.tap(find.byKey(MeHub.placeKey('family')));
+    await tester.pumpAndSettle();
+    expect(find.byType(RevivedFamilyDashboardScreen), findsOneWidget);
+    expect(_requestedPath(adapter, '/api/v2/guardian/hub'), isTrue);
+    expect(find.text('Ada'), findsOneWidget);
+    expect(find.byKey(RevivedFamilyDashboardScreen.errorKey), findsNothing);
+    expect(find.text('Your learner'), findsNothing);
+    expect(find.textContaining('Learner #'), findsNothing);
+
+    final Finder back = find.text('Back to Me');
+    await tester.ensureVisible(back);
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(MeHub.placeKey('plus')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlusEntryScreen), findsOneWidget);
+    expect(
+      tester.widget<PlusEntryScreen>(find.byType(PlusEntryScreen)).client,
+      same(tester.widget<MeHub>(find.byType(MeHub)).socialClient),
+    );
   });
 }

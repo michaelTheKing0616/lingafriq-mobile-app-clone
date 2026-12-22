@@ -128,6 +128,14 @@ void main() {
       () => familyFromJson(const <String, dynamic>{'ok': true}),
       throwsA(isA<SocialRequestException>()),
     );
+    expect(
+      () => familyFromJson(const <String, dynamic>{}),
+      throwsA(isA<SocialRequestException>()),
+    );
+    final FamilyDashboardData notGuardian = familyFromJson(
+      const <String, dynamic>{'guardian': false},
+    );
+    expect(notGuardian.isGuardian, isFalse);
   });
 
   test('Plus stays off unless the store is configured and the server confirms', () {

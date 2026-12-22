@@ -165,8 +165,17 @@ void main() {
     );
     expect(denied.isGuardian, isFalse);
     expect(denied.denial, 'not a guardian');
+    final FamilyDashboardData notGuardian = familyFromJson(
+      const <String, dynamic>{'guardian': false, 'message': 'not a guardian'},
+    );
+    expect(notGuardian.isGuardian, isFalse);
+    expect(notGuardian.denial, 'not a guardian');
     expect(
       () => familyFromJson(const <String, dynamic>{'ok': true, 'guardian': true}),
+      throwsA(isA<SocialRequestException>()),
+    );
+    expect(
+      () => familyFromJson(const <String, dynamic>{}),
       throwsA(isA<SocialRequestException>()),
     );
   });
@@ -216,6 +225,15 @@ void main() {
     );
     expect(group.groupKind, isNull);
     expect(group.groupName, isNull);
+
+    final GuardianChildLimitStatus storedZero =
+        GuardianChildLimitStatus.fromJson(const <String, dynamic>{
+          'minutes_used_today': 0,
+        });
+    expect(storedZero.minutesUsedToday, 0);
+    final GuardianChildLimitStatus omittedMinutes =
+        GuardianChildLimitStatus.fromJson(const <String, dynamic>{});
+    expect(omittedMinutes.minutesUsedToday, isNull);
   });
 
   test('malformed guardian hub links are not an empty list', () async {
