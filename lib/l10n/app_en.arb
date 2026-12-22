@@ -11732,5 +11732,109 @@
   "memoryMap061Close": "Close",
   "@memoryMap061Close": {
     "description": "Memory Map close button tooltip"
+  },
+  "speedChallenge062Title": "Speed Challenge - {language}",
+  "@speedChallenge062Title": {
+    "description": "Speed Challenge app bar title",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "speedChallenge062Headline": "Speed Challenge",
+  "@speedChallenge062Headline": {
+    "description": "Speed Challenge intro headline"
+  },
+  "speedChallenge062Loading": "Loading due and reviewed words.",
+  "@speedChallenge062Loading": {
+    "description": "Speed Challenge loading copy while learner words load"
+  },
+  "speedChallenge062EmptyTitle": "No due or reviewed words",
+  "@speedChallenge062EmptyTitle": {
+    "description": "Speed Challenge empty title when no learner words exist"
+  },
+  "speedChallenge062EmptyWhat": "Speed Challenge has no due or reviewed words for this language.",
+  "@speedChallenge062EmptyWhat": {
+    "description": "Speed Challenge empty what-happened"
+  },
+  "speedChallenge062EmptyWhy": "This game uses only words already saved for review. It does not invent a sample word list.",
+  "@speedChallenge062EmptyWhy": {
+    "description": "Speed Challenge empty why"
+  },
+  "speedChallenge062EmptyNext": "Review some words, then try again.",
+  "@speedChallenge062EmptyNext": {
+    "description": "Speed Challenge empty next step"
+  },
+  "speedChallenge062UnavailableWhat": "Due and reviewed words could not be loaded.",
+  "@speedChallenge062UnavailableWhat": {
+    "description": "Speed Challenge unavailable what-happened"
+  },
+  "speedChallenge062UnavailableWhy": "The local vocabulary store did not open.",
+  "@speedChallenge062UnavailableWhy": {
+    "description": "Speed Challenge unavailable why"
+  },
+  "speedChallenge062UnavailableNext": "Try again to reload your words.",
+  "@speedChallenge062UnavailableNext": {
+    "description": "Speed Challenge unavailable next step"
+  },
+  "speedChallenge062Intro": "Answer as many reviewed words as you can before the countdown ends.",
+  "@speedChallenge062Intro": {
+    "description": "Speed Challenge intro copy with no sample pool and no score"
+  },
+  "speedChallenge062Start": "Start Game",
+  "@speedChallenge062Start": {
+    "description": "Speed Challenge start button"
+  },
+  "speedChallenge062Prompt": "What is \"{word}\"?",
+  "@speedChallenge062Prompt": {
+    "description": "Speed Challenge question prompt for a reviewed word",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "speedChallenge062Timer": "Timer",
+  "@speedChallenge062Timer": {
+    "description": "Speed Challenge countdown icon label"
+  },
+  "speedChallenge062TimeRemaining": "Time remaining: {seconds} seconds",
+  "@speedChallenge062TimeRemaining": {
+    "description": "Speed Challenge countdown semantics",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "speedChallenge062AnswerOption": "Answer option: {word}",
+  "@speedChallenge062AnswerOption": {
+    "description": "Speed Challenge semantics for an answer option",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "speedChallenge062Back": "Back",
+  "@speedChallenge062Back": {
+    "description": "Speed Challenge back button label"
+  },
+  "speedChallenge062Close": "Close and exit game",
+  "@speedChallenge062Close": {
+    "description": "Speed Challenge close button label during a round"
+  },
+  "speedChallenge062ExitTitle": "Exit Game?",
+  "@speedChallenge062ExitTitle": {
+    "description": "Speed Challenge exit confirmation title"
+  },
+  "speedChallenge062ExitBody": "Are you sure you want to exit? Your progress will not be saved.",
+  "@speedChallenge062ExitBody": {
+    "description": "Speed Challenge exit confirmation body"
+  },
+  "speedChallenge062Exit": "Exit",
+  "@speedChallenge062Exit": {
+    "description": "Speed Challenge exit confirmation action"
   }
 }
