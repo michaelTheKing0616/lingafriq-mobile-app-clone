@@ -17617,6 +17617,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry to reload the Cultural Games collection.'**
   String get culturalGames082UnavailableNext;
+
+  /// Accent Decoding Puzzle game title
+  ///
+  /// In en, this message translates to:
+  /// **'Accent Decoding Puzzle'**
+  String get accentPuzzle083Title;
+
+  /// Accent Puzzle title when reviewed accent packs are missing
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get accentPuzzle083UnderReview;
+
+  /// What happened when reviewed accent puzzles are missing
+  ///
+  /// In en, this message translates to:
+  /// **'Accent Decoding Puzzle has no expert-reviewed accent pack with a stored phrase, stored regional options, stored correct region, and a real recording for this language.'**
+  String get accentPuzzle083EmptyWhat;
+
+  /// Why Accent Puzzle stays empty without reviewed accent content
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed accent puzzles already in the repo. It does not load WordMatch bundled words, Polie-generated puzzles, fallback words, invented regions, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.'**
+  String get accentPuzzle083EmptyWhy;
+
+  /// What to do when reviewed accent puzzles are missing
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed accent pack is available.'**
+  String get accentPuzzle083EmptyNext;
+
+  /// Retry loading reviewed accent puzzles
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get accentPuzzle083Retry;
+
+  /// What happened when the reviewed accent pack failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed accent puzzles could not be loaded.'**
+  String get accentPuzzle083UnavailableWhat;
+
+  /// Why Accent Puzzle is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed accent pack did not open.'**
+  String get accentPuzzle083UnavailableWhy;
+
+  /// What to do when reviewed accent puzzles fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed accent puzzles.'**
+  String get accentPuzzle083UnavailableNext;
+
+  /// Named missing-audio notice; TTS is not used as a recording
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is missing. This build has no real recording for these accent puzzles. Synthetic voice is not used.'**
+  String get accentPuzzle083AudioMissing;
+
+  /// Play the stored accent recording
+  ///
+  /// In en, this message translates to:
+  /// **'Play recording'**
+  String get accentPuzzle083PlayAudio;
+
+  /// Prompt to match a stored accent recording to a stored region
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the stored recording and match the accent to its stored region.'**
+  String get accentPuzzle083ListenPrompt;
+
+  /// Instruction to choose among stored regional options
+  ///
+  /// In en, this message translates to:
+  /// **'Select the stored region:'**
+  String get accentPuzzle083SelectRegion;
+
+  /// Feedback when the selected region matches the stored correct region
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the stored region.'**
+  String get accentPuzzle083Correct;
+
+  /// Feedback when the selected region does not match the stored correct region
+  ///
+  /// In en, this message translates to:
+  /// **'That choice does not match the stored region: {region}'**
+  String accentPuzzle083WrongFeedback(String region);
+
+  /// Advance to the next reviewed accent puzzle
+  ///
+  /// In en, this message translates to:
+  /// **'Next puzzle'**
+  String get accentPuzzle083Next;
+
+  /// Finish a reviewed accent puzzle round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get accentPuzzle083Finish;
+
+  /// Accent Puzzle round position without an accuracy percent
+  ///
+  /// In en, this message translates to:
+  /// **'Puzzle {current} of {total}'**
+  String accentPuzzle083Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate

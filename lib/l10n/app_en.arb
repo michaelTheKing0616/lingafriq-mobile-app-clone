@@ -13258,5 +13258,90 @@
   "culturalGames082UnavailableNext": "Retry to reload the Cultural Games collection.",
   "@culturalGames082UnavailableNext": {
     "description": "What to do when the Cultural Games collection is unavailable"
+  },
+  "accentPuzzle083Title": "Accent Decoding Puzzle",
+  "@accentPuzzle083Title": {
+    "description": "Accent Decoding Puzzle game title"
+  },
+  "accentPuzzle083UnderReview": "Content under review",
+  "@accentPuzzle083UnderReview": {
+    "description": "Accent Puzzle title when reviewed accent packs are missing"
+  },
+  "accentPuzzle083EmptyWhat": "Accent Decoding Puzzle has no expert-reviewed accent pack with a stored phrase, stored regional options, stored correct region, and a real recording for this language.",
+  "@accentPuzzle083EmptyWhat": {
+    "description": "What happened when reviewed accent puzzles are missing"
+  },
+  "accentPuzzle083EmptyWhy": "This game uses only expert-reviewed accent puzzles already in the repo. It does not load WordMatch bundled words, Polie-generated puzzles, fallback words, invented regions, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.",
+  "@accentPuzzle083EmptyWhy": {
+    "description": "Why Accent Puzzle stays empty without reviewed accent content"
+  },
+  "accentPuzzle083EmptyNext": "Retry after a reviewed accent pack is available.",
+  "@accentPuzzle083EmptyNext": {
+    "description": "What to do when reviewed accent puzzles are missing"
+  },
+  "accentPuzzle083Retry": "Retry",
+  "@accentPuzzle083Retry": {
+    "description": "Retry loading reviewed accent puzzles"
+  },
+  "accentPuzzle083UnavailableWhat": "Reviewed accent puzzles could not be loaded.",
+  "@accentPuzzle083UnavailableWhat": {
+    "description": "What happened when the reviewed accent pack failed to load"
+  },
+  "accentPuzzle083UnavailableWhy": "The reviewed accent pack did not open.",
+  "@accentPuzzle083UnavailableWhy": {
+    "description": "Why Accent Puzzle is unavailable"
+  },
+  "accentPuzzle083UnavailableNext": "Retry to reload reviewed accent puzzles.",
+  "@accentPuzzle083UnavailableNext": {
+    "description": "What to do when reviewed accent puzzles fail to load"
+  },
+  "accentPuzzle083AudioMissing": "Audio is missing. This build has no real recording for these accent puzzles. Synthetic voice is not used.",
+  "@accentPuzzle083AudioMissing": {
+    "description": "Named missing-audio notice; TTS is not used as a recording"
+  },
+  "accentPuzzle083PlayAudio": "Play recording",
+  "@accentPuzzle083PlayAudio": {
+    "description": "Play the stored accent recording"
+  },
+  "accentPuzzle083ListenPrompt": "Listen to the stored recording and match the accent to its stored region.",
+  "@accentPuzzle083ListenPrompt": {
+    "description": "Prompt to match a stored accent recording to a stored region"
+  },
+  "accentPuzzle083SelectRegion": "Select the stored region:",
+  "@accentPuzzle083SelectRegion": {
+    "description": "Instruction to choose among stored regional options"
+  },
+  "accentPuzzle083Correct": "That matches the stored region.",
+  "@accentPuzzle083Correct": {
+    "description": "Feedback when the selected region matches the stored correct region"
+  },
+  "accentPuzzle083WrongFeedback": "That choice does not match the stored region: {region}",
+  "@accentPuzzle083WrongFeedback": {
+    "description": "Feedback when the selected region does not match the stored correct region",
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "accentPuzzle083Next": "Next puzzle",
+  "@accentPuzzle083Next": {
+    "description": "Advance to the next reviewed accent puzzle"
+  },
+  "accentPuzzle083Finish": "Finish",
+  "@accentPuzzle083Finish": {
+    "description": "Finish a reviewed accent puzzle round"
+  },
+  "accentPuzzle083Progress": "Puzzle {current} of {total}",
+  "@accentPuzzle083Progress": {
+    "description": "Accent Puzzle round position without an accuracy percent",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

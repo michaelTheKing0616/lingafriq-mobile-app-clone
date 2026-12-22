@@ -10196,4 +10196,70 @@ class AppLocalizationsTi extends AppLocalizations {
   @override
   String get culturalGames082UnavailableNext =>
       'Retry to reload the Cultural Games collection.';
+
+  @override
+  String get accentPuzzle083Title => 'Accent Decoding Puzzle';
+
+  @override
+  String get accentPuzzle083UnderReview => 'Content under review';
+
+  @override
+  String get accentPuzzle083EmptyWhat =>
+      'Accent Decoding Puzzle has no expert-reviewed accent pack with a stored phrase, stored regional options, stored correct region, and a real recording for this language.';
+
+  @override
+  String get accentPuzzle083EmptyWhy =>
+      'This game uses only expert-reviewed accent puzzles already in the repo. It does not load WordMatch bundled words, Polie-generated puzzles, fallback words, invented regions, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.';
+
+  @override
+  String get accentPuzzle083EmptyNext =>
+      'Retry after a reviewed accent pack is available.';
+
+  @override
+  String get accentPuzzle083Retry => 'Retry';
+
+  @override
+  String get accentPuzzle083UnavailableWhat =>
+      'Reviewed accent puzzles could not be loaded.';
+
+  @override
+  String get accentPuzzle083UnavailableWhy =>
+      'The reviewed accent pack did not open.';
+
+  @override
+  String get accentPuzzle083UnavailableNext =>
+      'Retry to reload reviewed accent puzzles.';
+
+  @override
+  String get accentPuzzle083AudioMissing =>
+      'Audio is missing. This build has no real recording for these accent puzzles. Synthetic voice is not used.';
+
+  @override
+  String get accentPuzzle083PlayAudio => 'Play recording';
+
+  @override
+  String get accentPuzzle083ListenPrompt =>
+      'Listen to the stored recording and match the accent to its stored region.';
+
+  @override
+  String get accentPuzzle083SelectRegion => 'Select the stored region:';
+
+  @override
+  String get accentPuzzle083Correct => 'That matches the stored region.';
+
+  @override
+  String accentPuzzle083WrongFeedback(String region) {
+    return 'That choice does not match the stored region: $region';
+  }
+
+  @override
+  String get accentPuzzle083Next => 'Next puzzle';
+
+  @override
+  String get accentPuzzle083Finish => 'Finish';
+
+  @override
+  String accentPuzzle083Progress(int current, int total) {
+    return 'Puzzle $current of $total';
+  }
 }
