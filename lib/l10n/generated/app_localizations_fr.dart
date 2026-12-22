@@ -10205,4 +10205,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get boardWord081Finish => 'Finish game';
+
+  @override
+  String get culturalGames082Title => 'Cultural Games';
+
+  @override
+  String get culturalGames082LoadMore => 'Load More Cultural Games';
+
+  @override
+  String get culturalGames082Honesty =>
+      'This shelf lists launchable cultural games. It does not show scores, accuracy, reviewed packs, or recordings.';
+
+  @override
+  String get culturalGames082UnderReview => 'Content under review';
+
+  @override
+  String get culturalGames082EmptyWhat =>
+      'The Cultural Games collection has no launchable games right now.';
+
+  @override
+  String get culturalGames082EmptyWhy =>
+      'This collection lists only catalog cultural games the Play hub can open. It does not invent scores, accuracy percents, reviewed packs, recordings, or mastery.';
+
+  @override
+  String get culturalGames082EmptyNext =>
+      'Retry after launchable cultural games are available.';
+
+  @override
+  String get culturalGames082Retry => 'Retry';
+
+  @override
+  String get culturalGames082UnavailableWhat =>
+      'The Cultural Games collection could not be loaded.';
+
+  @override
+  String get culturalGames082UnavailableWhy =>
+      'Launchable cultural games did not open.';
+
+  @override
+  String get culturalGames082UnavailableNext =>
+      'Retry to reload the Cultural Games collection.';
 }

@@ -17551,6 +17551,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finish game'**
   String get boardWord081Finish;
+
+  /// Title for the Cultural Games collection shelf
+  ///
+  /// In en, this message translates to:
+  /// **'Cultural Games'**
+  String get culturalGames082Title;
+
+  /// Reveal the next page of launchable cultural games
+  ///
+  /// In en, this message translates to:
+  /// **'Load More Cultural Games'**
+  String get culturalGames082LoadMore;
+
+  /// Honesty note on the Cultural Games collection launcher
+  ///
+  /// In en, this message translates to:
+  /// **'This shelf lists launchable cultural games. It does not show scores, accuracy, reviewed packs, or recordings.'**
+  String get culturalGames082Honesty;
+
+  /// Empty-state title when no launchable cultural games are available
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get culturalGames082UnderReview;
+
+  /// What happened when the Cultural Games collection has no launchable games
+  ///
+  /// In en, this message translates to:
+  /// **'The Cultural Games collection has no launchable games right now.'**
+  String get culturalGames082EmptyWhat;
+
+  /// Why the Cultural Games collection stays empty without launchable games
+  ///
+  /// In en, this message translates to:
+  /// **'This collection lists only catalog cultural games the Play hub can open. It does not invent scores, accuracy percents, reviewed packs, recordings, or mastery.'**
+  String get culturalGames082EmptyWhy;
+
+  /// What to do when the Cultural Games collection is under review
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after launchable cultural games are available.'**
+  String get culturalGames082EmptyNext;
+
+  /// Retry loading the Cultural Games collection
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get culturalGames082Retry;
+
+  /// What happened when the Cultural Games collection failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'The Cultural Games collection could not be loaded.'**
+  String get culturalGames082UnavailableWhat;
+
+  /// Why the Cultural Games collection is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Launchable cultural games did not open.'**
+  String get culturalGames082UnavailableWhy;
+
+  /// What to do when the Cultural Games collection is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload the Cultural Games collection.'**
+  String get culturalGames082UnavailableNext;
 }
 
 class _AppLocalizationsDelegate

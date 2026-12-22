@@ -5,6 +5,7 @@ import 'package:lingafriq/models/game/game_session_model.dart';
 import 'package:lingafriq/services/lazy_game_loader.dart';
 import 'language_games_screen_components.dart';
 import 'game_catalog.dart';
+import 'cultural_games.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Lazy-loaded game list with pagination
@@ -22,19 +23,16 @@ class LazyGameList extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final coreGamesPage = useState(0);
-    final culturalGamesPage = useState(0);
     final isLoadingMore = useState(false);
     
     const gamesPerPage = 6;
     
     final allCoreGames = GameCatalog.bySection(GameCatalogSection.core).map((e) => e.type).toList();
-    final allCulturalGames = GameCatalog.bySection(GameCatalogSection.cultural).map((e) => e.type).toList();
+    final allCulturalGames = launchableCulturalGames();
     
     final visibleCoreGames = allCoreGames.take((coreGamesPage.value + 1) * gamesPerPage).toList();
-    final visibleCulturalGames = allCulturalGames.take((culturalGamesPage.value + 1) * gamesPerPage).toList();
     
     final hasMoreCore = visibleCoreGames.length < allCoreGames.length;
-    final hasMoreCultural = visibleCulturalGames.length < allCulturalGames.length;
     
     // Preload games when they become visible
     useEffect(() {
@@ -44,12 +42,12 @@ class LazyGameList extends HookConsumerWidget {
         for (final game in visibleCoreGames) {
           await loader.loadGameOnDemand(game, language: lang);
         }
-        for (final game in visibleCulturalGames) {
+        for (final game in allCulturalGames) {
           await loader.loadGameOnDemand(game, language: lang);
         }
       });
       return null;
-    }, [visibleCoreGames.length, visibleCulturalGames.length, selectedLanguage]);
+    }, [visibleCoreGames.length, allCulturalGames.length, selectedLanguage]);
     
     return SingleChildScrollView(
       padding: EdgeInsets.all(4.w),
@@ -92,39 +90,12 @@ class LazyGameList extends HookConsumerWidget {
               ),
             ),
           SizedBox(height: 2.h),
-          // Cultural Games Section with Lazy Loading
-          GameSection(
-            title: 'Cultural Games',
-            games: visibleCulturalGames,
+          CulturalGamesCollection(
+            selectedLanguage: selectedLanguage,
             onGameSelected: onGameSelected,
           ),
-          if (hasMoreCultural)
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: 2.h),
-              child: FilledButton.icon(
-                onPressed: () async {
-                  isLoadingMore.value = true;
-                  await Future.delayed(const Duration(milliseconds: 300));
-                  culturalGamesPage.value++;
-                  isLoadingMore.value = false;
-                },
-                icon: isLoadingMore.value
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.expand_more),
-                label: const Text('Load More Cultural Games'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.purple.withValues(alpha: 0.1),
-                  foregroundColor: Colors.purple,
-                ),
-              ),
-            ),
         ],
       ),
     );
   }
 }
-
