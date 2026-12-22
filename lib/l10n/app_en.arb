@@ -11588,5 +11588,69 @@
         "type": "int"
       }
     }
+  },
+  "pictureWord060Progress": "Picture-Word ({current}/{total})",
+  "@pictureWord060Progress": {
+    "description": "Picture-Word Association app bar progress",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pictureWord060PracticeMode": "Practice mode. Pronunciation scoring is unavailable, so no score is shown.",
+  "@pictureWord060PracticeMode": {
+    "description": "Picture-Word practice-mode notice when no verified speech scorer result exists"
+  },
+  "pictureWord060UnderReview": "Content under review",
+  "@pictureWord060UnderReview": {
+    "description": "Shown on a Picture-Word card when a reviewed illustration is missing"
+  },
+  "pictureWord060UnderReviewDetail": "A reviewed illustration is not available for this word.",
+  "@pictureWord060UnderReviewDetail": {
+    "description": "Explains why a Picture-Word card has no illustration"
+  },
+  "pictureWord060EmptyTitle": "No reviewed illustrations",
+  "@pictureWord060EmptyTitle": {
+    "description": "Picture-Word empty title when reviewed illustrations are missing"
+  },
+  "pictureWord060EmptyWhat": "Picture-Word Association has no reviewed illustrations for this language.",
+  "@pictureWord060EmptyWhat": {
+    "description": "Picture-Word empty what-happened copy"
+  },
+  "pictureWord060EmptyWhy": "This game uses only reviewed illustrations. It does not invent placeholder or sample images.",
+  "@pictureWord060EmptyWhy": {
+    "description": "Picture-Word empty why copy"
+  },
+  "pictureWord060EmptyNext": "Try again after reviewed illustrations are available.",
+  "@pictureWord060EmptyNext": {
+    "description": "Picture-Word empty next-step copy"
+  },
+  "pictureWord060UnavailableWhat": "Reviewed illustrations could not be loaded.",
+  "@pictureWord060UnavailableWhat": {
+    "description": "Picture-Word unavailable what-happened copy"
+  },
+  "pictureWord060UnavailableWhy": "The illustration source did not open.",
+  "@pictureWord060UnavailableWhy": {
+    "description": "Picture-Word unavailable why copy"
+  },
+  "pictureWord060UnavailableNext": "Try again to reload reviewed illustrations.",
+  "@pictureWord060UnavailableNext": {
+    "description": "Picture-Word unavailable next-step copy"
+  },
+  "pictureWord060Check": "Check selection",
+  "@pictureWord060Check": {
+    "description": "Picture-Word button that checks the selected illustration"
+  },
+  "pictureWord060Correct": "Correct!",
+  "@pictureWord060Correct": {
+    "description": "Picture-Word feedback after a correct match"
+  },
+  "pictureWord060Incorrect": "Not quite. The matching illustration is highlighted.",
+  "@pictureWord060Incorrect": {
+    "description": "Picture-Word feedback after an incorrect match"
   }
 }
