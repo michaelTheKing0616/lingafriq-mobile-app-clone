@@ -15967,6 +15967,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mistake audio is unavailable because no recording exists for this case.'**
   String get grammarDetective065MistakeAudioMissing;
+
+  /// Grammar Jam back button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get grammarJam066Back;
+
+  /// Grammar Jam notice when licensed beat assets are missing
+  ///
+  /// In en, this message translates to:
+  /// **'Rhythm audio is unavailable. Licensed beat files are not in this build.'**
+  String get grammarJam066RhythmUnavailable;
+
+  /// Grammar Jam empty title when Word Forge cannot start
+  ///
+  /// In en, this message translates to:
+  /// **'Grammar Jam unavailable'**
+  String get grammarJam066EmptyTitle;
+
+  /// Grammar Jam empty what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Word Forge cannot start for this language.'**
+  String get grammarJam066EmptyWhat;
+
+  /// Grammar Jam empty why
+  ///
+  /// In en, this message translates to:
+  /// **'Grammar Jam uses expert-reviewed Word Forge items for Yoruba, Swahili, and Zulu. It does not load sample grammar rounds.'**
+  String get grammarJam066EmptyWhy;
+
+  /// Grammar Jam empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry, or pick Yoruba, Swahili, or Zulu.'**
+  String get grammarJam066EmptyNext;
+
+  /// Grammar Jam retry action on the unavailable state
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get grammarJam066Retry;
 }
 
 class _AppLocalizationsDelegate

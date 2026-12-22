@@ -12025,5 +12025,33 @@
   "grammarDetective065MistakeAudioMissing": "Mistake audio is unavailable because no recording exists for this case.",
   "@grammarDetective065MistakeAudioMissing": {
     "description": "Grammar Detective notice when a wrong accusation has no real mistake recording"
+  },
+  "grammarJam066Back": "Back",
+  "@grammarJam066Back": {
+    "description": "Grammar Jam back button tooltip"
+  },
+  "grammarJam066RhythmUnavailable": "Rhythm audio is unavailable. Licensed beat files are not in this build.",
+  "@grammarJam066RhythmUnavailable": {
+    "description": "Grammar Jam notice when licensed beat assets are missing"
+  },
+  "grammarJam066EmptyTitle": "Grammar Jam unavailable",
+  "@grammarJam066EmptyTitle": {
+    "description": "Grammar Jam empty title when Word Forge cannot start"
+  },
+  "grammarJam066EmptyWhat": "Word Forge cannot start for this language.",
+  "@grammarJam066EmptyWhat": {
+    "description": "Grammar Jam empty what happened"
+  },
+  "grammarJam066EmptyWhy": "Grammar Jam uses expert-reviewed Word Forge items for Yoruba, Swahili, and Zulu. It does not load sample grammar rounds.",
+  "@grammarJam066EmptyWhy": {
+    "description": "Grammar Jam empty why"
+  },
+  "grammarJam066EmptyNext": "Retry, or pick Yoruba, Swahili, or Zulu.",
+  "@grammarJam066EmptyNext": {
+    "description": "Grammar Jam empty next step"
+  },
+  "grammarJam066Retry": "Retry",
+  "@grammarJam066Retry": {
+    "description": "Grammar Jam retry action on the unavailable state"
   }
 }

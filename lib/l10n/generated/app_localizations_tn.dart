@@ -9202,4 +9202,29 @@ class AppLocalizationsTn extends AppLocalizations {
   @override
   String get grammarDetective065MistakeAudioMissing =>
       'Mistake audio is unavailable because no recording exists for this case.';
+
+  @override
+  String get grammarJam066Back => 'Back';
+
+  @override
+  String get grammarJam066RhythmUnavailable =>
+      'Rhythm audio is unavailable. Licensed beat files are not in this build.';
+
+  @override
+  String get grammarJam066EmptyTitle => 'Grammar Jam unavailable';
+
+  @override
+  String get grammarJam066EmptyWhat =>
+      'Word Forge cannot start for this language.';
+
+  @override
+  String get grammarJam066EmptyWhy =>
+      'Grammar Jam uses expert-reviewed Word Forge items for Yoruba, Swahili, and Zulu. It does not load sample grammar rounds.';
+
+  @override
+  String get grammarJam066EmptyNext =>
+      'Retry, or pick Yoruba, Swahili, or Zulu.';
+
+  @override
+  String get grammarJam066Retry => 'Retry';
 }
