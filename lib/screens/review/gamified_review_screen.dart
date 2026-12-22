@@ -16,10 +16,14 @@ class GamifiedReviewScreen extends ConsumerStatefulWidget {
   final VoidCallback? onComplete;
   final VoidCallback? onDecline;
 
+  /// Stored learner language when opened from Learn → Words. Null elsewhere.
+  final String? languageCode;
+
   const GamifiedReviewScreen({
     super.key,
     this.onComplete,
     this.onDecline,
+    this.languageCode,
   });
 
   @override
