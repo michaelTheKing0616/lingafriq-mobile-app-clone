@@ -45,7 +45,7 @@ class AncestralTreeScreen extends ConsumerWidget {
             ),
           );
         }
-        if (snapshot.hasError) {
+        if (snapshot.hasError || snapshot.data == null) {
           return Scaffold(
             backgroundColor: isDark ? PanAfricanColors.backgroundDark : PanAfricanColors.backgroundLight,
             appBar: AppBar(
@@ -77,7 +77,7 @@ class AncestralTreeScreen extends ConsumerWidget {
           );
         }
 
-        final data = snapshot.data ?? _AncestrySnapshot.empty();
+        final data = snapshot.data!;
 
     return Scaffold(
       backgroundColor: isDark ? PanAfricanColors.backgroundDark : PanAfricanColors.backgroundLight,
@@ -232,33 +232,103 @@ class AncestralTreeScreen extends ConsumerWidget {
   Future<_AncestrySnapshot> _loadTreeData(WidgetRef ref) async {
     final api = ref.read(apiProvider.notifier);
     final raw = await api.getAncestryMe();
-
-    final mentorsRaw = (raw['mentors'] is List) ? (raw['mentors'] as List) : const [];
-    final menteesRaw = (raw['mentees'] is List) ? (raw['mentees'] as List) : const [];
-
-    List<_TreePerson> parsePeople(List rows, {required String kind, required String key}) {
-      final out = <_TreePerson>[];
-      for (final r in rows) {
-        if (r is! Map) continue;
-        final person = r[key];
-        if (person is! Map) continue;
-        out.add(
-          _TreePerson(
-            kind: kind,
-            username: (person['username'] ?? person['global_id'] ?? 'Unknown').toString(),
-            globalId: person['global_id']?.toString(),
-            avatar: (person['avatar'] ?? person['avater'])?.toString(),
-          ),
-        );
-      }
-      return out;
-    }
-
-    return _AncestrySnapshot(
-      mentors: parsePeople(mentorsRaw, kind: 'Mentor', key: 'mentor_id'),
-      mentees: parsePeople(menteesRaw, kind: 'Mentee', key: 'mentee_id'),
-    );
+    return _parseStoredAncestrySnapshot(raw);
   }
+}
+
+/// Returns a stored non-empty string, otherwise null.
+String? _storedAncestryText(dynamic value) {
+  if (value == null) return null;
+  final text = value.toString().trim();
+  if (text.isEmpty) return null;
+  return text;
+}
+
+/// True when GET /api/ancestry/me returned stored mentor or mentee lists.
+///
+/// `getAncestryMe` maps a non-map 200 body to `{}`. That empty map is not a
+/// successful empty tree.
+bool _isStoredAncestryPayload(Map<String, dynamic> raw) {
+  if (raw.isEmpty) return false;
+  final hasMentors = raw.containsKey('mentors');
+  final hasMentees = raw.containsKey('mentees');
+  if (!hasMentors && !hasMentees) return false;
+  if (hasMentors && raw['mentors'] is! List) return false;
+  if (hasMentees && raw['mentees'] is! List) return false;
+  return true;
+}
+
+Map<dynamic, dynamic>? _personMapFromRow(dynamic row, String nestedKey) {
+  if (row is! Map) return null;
+  final nested = row[nestedKey];
+  if (nested is Map) return nested;
+  if (row.containsKey('username') || row.containsKey('global_id')) {
+    return row;
+  }
+  return null;
+}
+
+_TreePerson? _parseStoredAncestryPerson(
+  dynamic row, {
+  required String kind,
+  required String nestedKey,
+}) {
+  final person = _personMapFromRow(row, nestedKey);
+  if (person == null) return null;
+
+  final username = _storedAncestryText(person['username']);
+  final globalId = _storedAncestryText(person['global_id']);
+  final displayName = username ?? globalId;
+  if (displayName == null) return null;
+
+  return _TreePerson(
+    kind: kind,
+    username: displayName,
+    globalId: globalId,
+    avatar: _storedAncestryText(person['avatar'] ?? person['avater']),
+  );
+}
+
+List<_TreePerson> _parseStoredAncestryPeople(
+  List<dynamic> rows, {
+  required String kind,
+  required String nestedKey,
+}) {
+  final out = <_TreePerson>[];
+  for (final row in rows) {
+    final person = _parseStoredAncestryPerson(
+      row,
+      kind: kind,
+      nestedKey: nestedKey,
+    );
+    if (person != null) out.add(person);
+  }
+  return out;
+}
+
+/// Parses mentors and mentees from a stored ancestry payload.
+///
+/// Throws [FormatException] when the payload is missing stored lists.
+_AncestrySnapshot _parseStoredAncestrySnapshot(Map<String, dynamic> raw) {
+  if (!_isStoredAncestryPayload(raw)) {
+    throw const FormatException('Ancestry payload was malformed.');
+  }
+
+  final mentorsRaw = raw['mentors'] is List ? raw['mentors'] as List : const [];
+  final menteesRaw = raw['mentees'] is List ? raw['mentees'] as List : const [];
+
+  return _AncestrySnapshot(
+    mentors: _parseStoredAncestryPeople(
+      mentorsRaw,
+      kind: 'Mentor',
+      nestedKey: 'mentor_id',
+    ),
+    mentees: _parseStoredAncestryPeople(
+      menteesRaw,
+      kind: 'Mentee',
+      nestedKey: 'mentee_id',
+    ),
+  );
 }
 
 class _TreePerson {
@@ -280,8 +350,6 @@ class _AncestrySnapshot {
   final List<_TreePerson> mentees;
 
   const _AncestrySnapshot({required this.mentors, required this.mentees});
-
-  factory _AncestrySnapshot.empty() => const _AncestrySnapshot(mentors: [], mentees: []);
 }
 
 class _StatItem extends StatelessWidget {
@@ -335,8 +403,7 @@ class _TreeNodeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final colorScheme = Theme.of(context).colorScheme;
-    
+
     return Container(
       margin: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
       decoration: BoxDecoration(
@@ -349,18 +416,14 @@ class _TreeNodeCard extends StatelessWidget {
           HapticFeedback.selectionClick();
         },
         contentPadding: EdgeInsets.all(PanAfricanSpacing.md),
-        leading: CircleAvatar(
-          radius: 24.w,
-          backgroundColor: PanAfricanColors.primary,
-          child: Text(
-            person.username[0].toUpperCase(),
-            style: TextStyle(
-              color: colorScheme.onPrimary,
-              fontWeight: FontWeight.bold,
-              fontSize: 18.sp,
-            ),
-          ),
-        ),
+        leading: person.avatar == null
+            ? null
+            : CircleAvatar(
+                radius: 24.w,
+                backgroundColor: PanAfricanColors.primary,
+                backgroundImage: NetworkImage(person.avatar!),
+                onBackgroundImageError: (_, __) {},
+              ),
         title: Text(
           person.username,
           style: PanAfricanTypography.titleMedium(context).copyWith(
