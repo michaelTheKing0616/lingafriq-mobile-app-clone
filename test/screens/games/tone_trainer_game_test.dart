@@ -116,12 +116,25 @@ Widget _host(Widget child) {
 Future<void> _pumpUntil(
   WidgetTester tester,
   Finder finder, {
-  int maxPumps = 40,
+  int maxPumps = 80,
 }) async {
   for (var i = 0; i < maxPumps; i++) {
     await tester.pump(const Duration(milliseconds: 50));
     tester.takeException();
     if (finder.evaluate().isNotEmpty) return;
+  }
+}
+
+Future<void> _pumpUntilAny(
+  WidgetTester tester,
+  List<Finder> finders, {
+  int maxPumps = 80,
+}) async {
+  for (var i = 0; i < maxPumps; i++) {
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump(const Duration(milliseconds: 50));
+    tester.takeException();
+    if (finders.any((finder) => finder.evaluate().isNotEmpty)) return;
   }
 }
 
@@ -209,6 +222,16 @@ void main() {
     });
   });
 
+  test('default asset load reads bundled models.json', () async {
+    final catalog = await loadToneModelsCatalogFromAsset();
+    expect(catalog.entries.containsKey('yo'), isTrue);
+    expect(catalog.entries.containsKey('ig'), isTrue);
+    expect(catalog.entries.containsKey('ha'), isTrue);
+    expect(catalog.entries.containsKey('sw'), isTrue);
+    expect(isToneTrainerAvailable(catalog, 'yo'), isTrue);
+    expect(isToneTrainerAvailable(catalog, 'sw'), isFalse);
+  });
+
   test('Play slugs map to tone-model codes in models.json', () {
     expect(toneTrainerModelCodeForPlayLanguage('yoruba'), 'yo');
     expect(toneTrainerModelCodeForPlayLanguage('Yoruba'), 'yo');
@@ -278,6 +301,88 @@ void main() {
         ),
       );
       await _pumpUntil(tester, find.byKey(ToneTrainerGame.unavailableKey));
+
+      expect(find.byKey(ToneTrainerGame.unavailableKey), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      _expectNoHighMidLowUi();
+      _expectNoYorubaMinimalPairs();
+      _expectNoFabricatedScore();
+      await _unmount(tester);
+    },
+  );
+
+  testWidgets(
+    'opening Tone Trainer without an injected catalog loads bundled models.json',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      String? requestedCode;
+      var sawYoInventory = false;
+      await tester.pumpWidget(
+        _host(
+          ToneTrainerGame(
+            language: 'yoruba',
+            poolLoader: ({
+              required catalog,
+              required languageCode,
+              required fetchLimit,
+            }) async {
+              requestedCode = languageCode;
+              sawYoInventory = isToneTrainerAvailable(catalog, 'yo');
+              return _emptyPool();
+            },
+          ),
+        ),
+      );
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await _pumpUntilAny(tester, [
+        find.byKey(ToneTrainerGame.emptyKey),
+        find.byKey(ToneTrainerGame.unavailableKey),
+      ]);
+
+      expect(
+        find.byKey(ToneTrainerGame.unavailableKey),
+        findsNothing,
+        reason: 'Live Tone Trainer must load bundled models.json',
+      );
+      expect(requestedCode, 'yo');
+      expect(sawYoInventory, isTrue);
+      expect(find.byKey(ToneTrainerGame.emptyKey), findsOneWidget);
+      await _unmount(tester);
+    },
+  );
+
+  testWidgets(
+    'Swahili without an injected catalog still shows no High-Mid-Low UI',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        _host(
+          ToneTrainerGame(
+            language: 'swahili',
+            poolLoader: ({
+              required catalog,
+              required languageCode,
+              required fetchLimit,
+            }) async {
+              fail('Swahili must not load a lexical tone pool');
+            },
+          ),
+        ),
+      );
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await _pumpUntilAny(tester, [
+        find.byKey(ToneTrainerGame.unavailableKey),
+        find.byKey(ToneTrainerGame.emptyKey),
+        find.byKey(ToneTrainerGame.lexicalToneUiKey),
+      ]);
 
       expect(find.byKey(ToneTrainerGame.unavailableKey), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
