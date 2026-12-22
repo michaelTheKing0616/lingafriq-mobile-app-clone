@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/models/profile_model.dart';
 import 'package:lingafriq/providers/user_provider.dart';
+import 'package:lingafriq/screens/tabs_view/standings/leader_board_provider.dart';
 import 'package:lingafriq/screens/tabs_view/tabs_view.dart';
 import 'package:lingafriq/utils/constants.dart';
 import 'package:lingafriq/utils/utils.dart';
@@ -9,17 +10,20 @@ import 'package:lingafriq/avatars/avatars.dart';
 
 class StandingItem extends ConsumerWidget {
   final ProfileModel profile;
-  final int index;
   const StandingItem({
     super.key,
     required this.profile,
-    required this.index,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isMe =
         ref.watch(userProvider.select((value) => value?.id ?? 0)) == profile.id;
+    final facts = ref.watch(leaderboardProvider).facts[profile.id];
+    final username = facts?.username;
+    final points = facts?.points;
+    final rank = facts?.rank;
+    final nationality = facts?.nationality ?? profile.nationality;
     return Card(
       color: context.isDarkMode ? context.cardColor : Theme.of(context).colorScheme.surface,
       elevation: 12,
@@ -40,47 +44,49 @@ class StandingItem extends ConsumerWidget {
                 : null,
             child: isMe
                 ? const LingAfriqAvatar(size: 56)
-                : LingAfriqAvatar.fromInitials(
-                    username: profile.username,
-                    size: 56,
-                  ),
+                : username == null
+                    ? const SizedBox(width: 56, height: 56)
+                    : LingAfriqAvatar.fromInitials(
+                        username: username,
+                        size: 56,
+                      ),
           ).expand(flex: 2),
           16.widthBox,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              profile.username.firstLetterUpperCase().text.xl.medium.make(),
-              4.heightBox,
-              InkWell(
-                onTap: () {
-                  ref.read(tabIndexProvider.notifier).setIndex(1);
-                },
-                child: profile.completed_point.text.xl2
-                    .color(context.adaptive54)
-                    .make(),
-              ),
+              if (username != null)
+                username.firstLetterUpperCase().text.xl.medium.make(),
+              if (points != null) ...[
+                4.heightBox,
+                InkWell(
+                  onTap: () {
+                    ref.read(tabIndexProvider.notifier).setIndex(1);
+                  },
+                  child: points.text.xl2.color(context.adaptive54).make(),
+                ),
+              ],
             ],
           ).expand(flex: 6),
           12.widthBox,
-          if ((index + 1) < 4) ...[
+          if (rank != null && rank >= 1 && rank < 4) ...[
             Image.asset(
-              "assets/images/position_${index + 1}.png",
+              "assets/images/position_$rank.png",
               width: 42,
               height: 42,
             ),
           ],
           Column(
             children: [
-              Chip(
-                visualDensity: VisualDensity.compact,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                label:
-
-     Text(toOrdinal(index + 1)),
-              ),
+              if (rank != null)
+                Chip(
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  label: Text(toOrdinal(rank)),
+                ),
               4.heightBox,
-              if (kCountries.containsKey(profile.nationality))
-                kCountries[profile.nationality]!.text.xl3.make(),
+              if (kCountries.containsKey(nationality))
+                kCountries[nationality]!.text.xl3.make(),
             ],
           ).expand(flex: 3)
         ],

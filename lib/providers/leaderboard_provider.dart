@@ -1,15 +1,127 @@
 import 'dart:convert';
-import 'dart:math' as math;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/leaderboard_entry_model.dart';
-import '../models/user_gamification_model.dart';
 import 'base_provider.dart';
 import 'gamification_services_provider.dart';
 import '../services/gamification/leaderboards_service.dart';
 import '../utils/structured_logger.dart';
 import '../config/api_contract.dart';
 import 'dio_provider.dart' show client;
+
+int? leaderboardOptionalInt(dynamic value) {
+  if (value == null) return null;
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  if (value is String) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return null;
+    return int.tryParse(trimmed) ?? double.tryParse(trimmed)?.toInt();
+  }
+  return null;
+}
+
+String? leaderboardOptionalText(dynamic value) {
+  if (value == null) return null;
+  final text = value.toString().trim();
+  return text.isEmpty ? null : text;
+}
+
+/// Extract entries list from various backend response shapes.
+/// A body with no rankings list is malformed, not an empty board.
+List<dynamic> extractLeaderboardEntriesList(Map<String, dynamic> data) {
+  if (data['entries'] is List) return data['entries'] as List;
+  if (data['data'] is List) return data['data'] as List;
+  if (data['leaderboard'] is List) return data['leaderboard'] as List;
+  if (data['results'] is List) return data['results'] as List;
+  if (data['data'] is Map && (data['data'] as Map)['entries'] is List) {
+    return ((data['data'] as Map)['entries']) as List;
+  }
+  throw const FormatException('Leaderboard payload is missing a rankings list');
+}
+
+/// Parse API or cache rows. Missing XP, rank, username, streak, or level stay
+/// null. Stored 0 is kept. Level is never calculated from XP.
+List<LeaderboardEntry> parseLeaderboardEntries(List<dynamic> entries) {
+  final parsed = <LeaderboardEntry>[];
+  for (final raw in entries) {
+    if (raw is! Map) continue;
+    final entry = Map<String, dynamic>.from(raw);
+    final userData = entry['user'] ?? entry['user_id'] ?? entry;
+    final userDataMap = userData is Map
+        ? Map<String, dynamic>.from(userData)
+        : <String, dynamic>{};
+
+    final xp = leaderboardOptionalInt(
+      entry['xp'] ??
+          entry['score'] ??
+          userDataMap['xp'] ??
+          userDataMap['total_xp'],
+    );
+
+    final userId = leaderboardOptionalText(
+          entry['user_id'] ?? userDataMap['id'] ?? userDataMap['user_id'],
+        ) ??
+        '';
+    final username = leaderboardOptionalText(
+      entry['username'] ?? userDataMap['username'] ?? userDataMap['global_id'],
+    );
+
+    final gamificationData =
+        entry['gamification'] ?? userDataMap['gamification'];
+    final gamificationMap = gamificationData is Map
+        ? Map<String, dynamic>.from(gamificationData)
+        : <String, dynamic>{};
+
+    final level = leaderboardOptionalInt(
+      entry['level'] ?? userDataMap['level'] ?? gamificationMap['level'],
+    );
+    final levelTitle = leaderboardOptionalText(
+      gamificationMap['level_title'] ??
+          userDataMap['level_title'] ??
+          entry['level_title'] ??
+          entry['levelTitle'],
+    );
+    final dailyStreak = leaderboardOptionalInt(
+      gamificationMap['daily_streak'] ??
+          userDataMap['daily_streak'] ??
+          entry['daily_streak'] ??
+          entry['dailyStreak'],
+    );
+
+    final tribe = leaderboardOptionalText(
+      gamificationMap['tribe'] ?? userDataMap['tribe'] ?? entry['tribe'],
+    );
+    final avatar = leaderboardOptionalText(
+      entry['avatar'] ?? userDataMap['avatar'] ?? userDataMap['avater'],
+    );
+    final country = leaderboardOptionalText(
+      entry['nationality'] ??
+          userDataMap['nationality'] ??
+          entry['country'] ??
+          userDataMap['country'],
+    );
+
+    parsed.add(
+      LeaderboardEntry(
+        userId: userId,
+        username: username,
+        avatar: avatar,
+        xp: xp,
+        level: level,
+        levelTitle: levelTitle,
+        dailyStreak: dailyStreak,
+        tribe: tribe,
+        country: country,
+        rank: leaderboardOptionalInt(entry['rank'] ?? entry['position']),
+        previousRank: leaderboardOptionalInt(
+          entry['previous_rank'] ?? entry['previousRank'],
+        ),
+      ),
+    );
+  }
+  return parsed;
+}
 
 final leaderboardProvider =
     NotifierProvider<LeaderboardProvider, BaseProviderState>(() {
@@ -152,7 +264,7 @@ class LeaderboardProvider extends Notifier<BaseProviderState>
         break;
     }
 
-    final entries = _parseLeaderboardEntries(_extractEntriesList(data));
+    final entries = parseLeaderboardEntries(extractLeaderboardEntriesList(data));
     final hasMoreFlag = data['has_more'] == true ||
         (entries.length >= limit && entries.isNotEmpty);
     return (entries: entries, hasMore: hasMoreFlag);
@@ -278,111 +390,6 @@ class LeaderboardProvider extends Notifier<BaseProviderState>
     }
   }
 
-  /// Extract entries list from various backend response shapes
-  List<dynamic> _extractEntriesList(Map<String, dynamic> data) {
-    if (data['entries'] is List) return data['entries'] as List;
-    if (data['data'] is List) return data['data'] as List;
-    if (data['leaderboard'] is List) return data['leaderboard'] as List;
-    if (data['results'] is List) return data['results'] as List;
-    if (data['data'] is Map && (data['data'] as Map)['entries'] is List) {
-      return ((data['data'] as Map)['entries']) as List;
-    }
-    return [];
-  }
-
-  /// Parse API response to LeaderboardEntry list
-  List<LeaderboardEntry> _parseLeaderboardEntries(List<dynamic> entries) {
-    return entries.map((entry) {
-      // Handle different response formats
-      final userData = entry['user'] ?? entry['user_id'] ?? entry;
-      final userDataMap = userData is Map
-          ? userData as Map<String, dynamic>
-          : <String, dynamic>{};
-
-      // Extract XP/score (could be in entry or user data)
-      final xp =
-          (entry['xp'] ??
-                  entry['score'] ??
-                  userDataMap['xp'] ??
-                  userDataMap['total_xp'] ??
-                  0)
-              .toInt();
-
-      // Extract user information
-      final userId =
-          entry['user_id']?.toString() ??
-          userDataMap['id']?.toString() ??
-          userDataMap['user_id']?.toString() ??
-          '';
-      final username =
-          entry['username']?.toString() ??
-          userDataMap['username']?.toString() ??
-          userDataMap['global_id']?.toString() ??
-          'Unknown';
-
-      // Extract gamification data if available
-      final gamificationData =
-          entry['gamification'] ??
-          userDataMap['gamification'] ??
-          <String, dynamic>{};
-      final gamificationMap = gamificationData is Map
-          ? gamificationData as Map<String, dynamic>
-          : <String, dynamic>{};
-
-      // Calculate level from XP
-      final level = _calculateLevelFromXP(xp);
-
-      // Get level title from gamification data or calculate from level
-      final levelTitle =
-          gamificationMap['level_title']?.toString() ??
-          userDataMap['level_title']?.toString() ??
-          LevelTitles.getTitleForLevel(level);
-
-      // Get daily streak from gamification data
-      final dailyStreak =
-          (gamificationMap['daily_streak'] ??
-                  userDataMap['daily_streak'] ??
-                  entry['daily_streak'] ??
-                  0)
-              .toInt();
-
-      // Get tribe from gamification data or user data
-      final tribe =
-          gamificationMap['tribe']?.toString() ??
-          userDataMap['tribe']?.toString() ??
-          entry['tribe']?.toString();
-
-      final avatar =
-          entry['avatar']?.toString() ??
-          userDataMap['avatar']?.toString() ??
-          userDataMap['avater']?.toString();
-      final country =
-          entry['nationality']?.toString() ??
-          userDataMap['nationality']?.toString() ??
-          entry['country']?.toString() ??
-          userDataMap['country']?.toString();
-
-      return LeaderboardEntry(
-        userId: userId,
-        username: username,
-        avatar: avatar,
-        xp: xp,
-        level: level,
-        levelTitle: levelTitle,
-        dailyStreak: dailyStreak,
-        tribe: tribe,
-        country: country,
-        rank: (entry['rank'] ?? entry['position'] ?? 0).toInt(),
-      );
-    }).toList();
-  }
-
-  /// Calculate level from XP (simplified)
-  int _calculateLevelFromXP(int xp) {
-    // Simple level calculation: level = sqrt(xp / 100)
-    return math.sqrt(xp / 100).floor().clamp(1, 999);
-  }
-
   Map<String, dynamic>? _userRanks;
   Map<String, dynamic>? get userRanks => _userRanks;
 
@@ -430,19 +437,10 @@ class LeaderboardProvider extends Notifier<BaseProviderState>
       continent: continent,
     );
     final leaderboard = _cache[cacheKey] ?? [];
-    final entry = leaderboard.firstWhere(
-      (e) => e.userId == userId,
-      orElse: () => LeaderboardEntry(
-        userId: userId,
-        username: '',
-        xp: 0,
-        level: 1,
-        levelTitle: '',
-        dailyStreak: 0,
-        rank: leaderboard.length + 1,
-      ),
-    );
-    return entry.rank;
+    for (final entry in leaderboard) {
+      if (entry.userId == userId) return entry.rank;
+    }
+    return null;
   }
 
   /// Cache leaderboards locally for offline access
@@ -499,7 +497,7 @@ class LeaderboardProvider extends Notifier<BaseProviderState>
           final data = decoded['data'] as Map<String, dynamic>;
           for (var entry in data.entries) {
             if (entry.value is List) {
-              _cache[entry.key] = _parseLeaderboardEntries(entry.value as List);
+              _cache[entry.key] = parseLeaderboardEntries(entry.value as List);
             }
           }
         }
