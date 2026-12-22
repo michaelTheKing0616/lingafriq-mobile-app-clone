@@ -18541,6 +18541,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Relay {current} of {total}'**
   String multilingualRelay090Progress(int current, int total);
+
+  /// App bar title for Phrase Sniper
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase Sniper'**
+  String get phraseSniper091Title;
+
+  /// Empty-state title when Phrase Sniper has no reviewed pack
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get phraseSniper091UnderReview;
+
+  /// Empty-state what happened for Phrase Sniper
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase Sniper has no expert-reviewed pack with a stored phrase, stored correct translation, and stored translation options for this language.'**
+  String get phraseSniper091EmptyWhat;
+
+  /// Empty-state why for Phrase Sniper
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed Phrase Sniper packs already in the repo. It does not load unreviewed bundled rows, Polie-generated content, fallback phrases, padded options, invented scores, or invented accuracy percents.'**
+  String get phraseSniper091EmptyWhy;
+
+  /// Empty-state next step for Phrase Sniper
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed Phrase Sniper pack is available.'**
+  String get phraseSniper091EmptyNext;
+
+  /// Retry loading reviewed Phrase Sniper packs
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get phraseSniper091Retry;
+
+  /// Unavailable-state what happened for Phrase Sniper
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Phrase Sniper packs could not be loaded.'**
+  String get phraseSniper091UnavailableWhat;
+
+  /// Unavailable-state why for Phrase Sniper
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed Phrase Sniper pack did not open.'**
+  String get phraseSniper091UnavailableWhy;
+
+  /// Unavailable-state next step for Phrase Sniper
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed Phrase Sniper packs.'**
+  String get phraseSniper091UnavailableNext;
+
+  /// Label for the stored Phrase Sniper phrase
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase'**
+  String get phraseSniper091PhraseLabel;
+
+  /// Prompt to pick a stored Phrase Sniper translation option
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the stored translation for this phrase.'**
+  String get phraseSniper091Prompt;
+
+  /// Feedback when the selected option matches the stored correct translation
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the stored correct translation.'**
+  String get phraseSniper091MatchesStored;
+
+  /// Feedback when the selected option does not match the stored correct translation
+  ///
+  /// In en, this message translates to:
+  /// **'That choice does not match the stored correct translation.'**
+  String get phraseSniper091DoesNotMatchStored;
+
+  /// Advance to the next reviewed Phrase Sniper round
+  ///
+  /// In en, this message translates to:
+  /// **'Next phrase'**
+  String get phraseSniper091Next;
+
+  /// Finish a reviewed Phrase Sniper round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get phraseSniper091Finish;
+
+  /// Phrase Sniper round position without an accuracy percent
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase {current} of {total}'**
+  String phraseSniper091Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate

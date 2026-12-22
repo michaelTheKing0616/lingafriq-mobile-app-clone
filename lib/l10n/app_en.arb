@@ -13962,5 +13962,77 @@
         "type": "int"
       }
     }
+  },
+  "phraseSniper091Title": "Phrase Sniper",
+  "@phraseSniper091Title": {
+    "description": "App bar title for Phrase Sniper"
+  },
+  "phraseSniper091UnderReview": "Content under review",
+  "@phraseSniper091UnderReview": {
+    "description": "Empty-state title when Phrase Sniper has no reviewed pack"
+  },
+  "phraseSniper091EmptyWhat": "Phrase Sniper has no expert-reviewed pack with a stored phrase, stored correct translation, and stored translation options for this language.",
+  "@phraseSniper091EmptyWhat": {
+    "description": "Empty-state what happened for Phrase Sniper"
+  },
+  "phraseSniper091EmptyWhy": "This game uses only expert-reviewed Phrase Sniper packs already in the repo. It does not load unreviewed bundled rows, Polie-generated content, fallback phrases, padded options, invented scores, or invented accuracy percents.",
+  "@phraseSniper091EmptyWhy": {
+    "description": "Empty-state why for Phrase Sniper"
+  },
+  "phraseSniper091EmptyNext": "Retry after a reviewed Phrase Sniper pack is available.",
+  "@phraseSniper091EmptyNext": {
+    "description": "Empty-state next step for Phrase Sniper"
+  },
+  "phraseSniper091Retry": "Retry",
+  "@phraseSniper091Retry": {
+    "description": "Retry loading reviewed Phrase Sniper packs"
+  },
+  "phraseSniper091UnavailableWhat": "Reviewed Phrase Sniper packs could not be loaded.",
+  "@phraseSniper091UnavailableWhat": {
+    "description": "Unavailable-state what happened for Phrase Sniper"
+  },
+  "phraseSniper091UnavailableWhy": "The reviewed Phrase Sniper pack did not open.",
+  "@phraseSniper091UnavailableWhy": {
+    "description": "Unavailable-state why for Phrase Sniper"
+  },
+  "phraseSniper091UnavailableNext": "Retry to reload reviewed Phrase Sniper packs.",
+  "@phraseSniper091UnavailableNext": {
+    "description": "Unavailable-state next step for Phrase Sniper"
+  },
+  "phraseSniper091PhraseLabel": "Phrase",
+  "@phraseSniper091PhraseLabel": {
+    "description": "Label for the stored Phrase Sniper phrase"
+  },
+  "phraseSniper091Prompt": "Choose the stored translation for this phrase.",
+  "@phraseSniper091Prompt": {
+    "description": "Prompt to pick a stored Phrase Sniper translation option"
+  },
+  "phraseSniper091MatchesStored": "That matches the stored correct translation.",
+  "@phraseSniper091MatchesStored": {
+    "description": "Feedback when the selected option matches the stored correct translation"
+  },
+  "phraseSniper091DoesNotMatchStored": "That choice does not match the stored correct translation.",
+  "@phraseSniper091DoesNotMatchStored": {
+    "description": "Feedback when the selected option does not match the stored correct translation"
+  },
+  "phraseSniper091Next": "Next phrase",
+  "@phraseSniper091Next": {
+    "description": "Advance to the next reviewed Phrase Sniper round"
+  },
+  "phraseSniper091Finish": "Finish",
+  "@phraseSniper091Finish": {
+    "description": "Finish a reviewed Phrase Sniper round"
+  },
+  "phraseSniper091Progress": "Phrase {current} of {total}",
+  "@phraseSniper091Progress": {
+    "description": "Phrase Sniper round position without an accuracy percent",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

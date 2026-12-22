@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10762,5 +10761,64 @@ class AppLocalizationsTw extends AppLocalizations {
   @override
   String multilingualRelay090Progress(int current, int total) {
     return 'Relay $current of $total';
+  }
+
+  @override
+  String get phraseSniper091Title => 'Phrase Sniper';
+
+  @override
+  String get phraseSniper091UnderReview => 'Content under review';
+
+  @override
+  String get phraseSniper091EmptyWhat =>
+      'Phrase Sniper has no expert-reviewed pack with a stored phrase, stored correct translation, and stored translation options for this language.';
+
+  @override
+  String get phraseSniper091EmptyWhy =>
+      'This game uses only expert-reviewed Phrase Sniper packs already in the repo. It does not load unreviewed bundled rows, Polie-generated content, fallback phrases, padded options, invented scores, or invented accuracy percents.';
+
+  @override
+  String get phraseSniper091EmptyNext =>
+      'Retry after a reviewed Phrase Sniper pack is available.';
+
+  @override
+  String get phraseSniper091Retry => 'Retry';
+
+  @override
+  String get phraseSniper091UnavailableWhat =>
+      'Reviewed Phrase Sniper packs could not be loaded.';
+
+  @override
+  String get phraseSniper091UnavailableWhy =>
+      'The reviewed Phrase Sniper pack did not open.';
+
+  @override
+  String get phraseSniper091UnavailableNext =>
+      'Retry to reload reviewed Phrase Sniper packs.';
+
+  @override
+  String get phraseSniper091PhraseLabel => 'Phrase';
+
+  @override
+  String get phraseSniper091Prompt =>
+      'Choose the stored translation for this phrase.';
+
+  @override
+  String get phraseSniper091MatchesStored =>
+      'That matches the stored correct translation.';
+
+  @override
+  String get phraseSniper091DoesNotMatchStored =>
+      'That choice does not match the stored correct translation.';
+
+  @override
+  String get phraseSniper091Next => 'Next phrase';
+
+  @override
+  String get phraseSniper091Finish => 'Finish';
+
+  @override
+  String phraseSniper091Progress(int current, int total) {
+    return 'Phrase $current of $total';
   }
 }
