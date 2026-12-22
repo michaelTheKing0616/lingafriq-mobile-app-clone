@@ -5,19 +5,33 @@ import '../gamekit/game_result.dart';
 import '../gamekit/game_turn_context.dart';
 import '../gamekit/game_animation_bridge.dart';
 import '../gamekit/game_difficulty.dart';
+import '../../learning/pronunciation/tone_models.dart';
 import '../../services/polie_game_client.dart';
 import 'tone_forge_models.dart';
 import 'tone_forge_scoring.dart';
 import 'tone_forge_feedback.dart';
 
-/// ToneForge - Flagship game for tonal mastery
-/// This is the gold standard implementation that all other games should follow
+/// Tone Forge GameKit adapter.
+///
+/// [polieClient] is kept so [GameEngineService] can construct the game.
+/// Live rounds come from verified tone-marked lexemes and the existing
+/// tone-model inventories. Polie is not asked to invent rounds, and a
+/// missing pool does not become fallback text or an invented contour.
 class ToneForgeGame extends Game<ToneForgeContent, ToneForgeInput> {
   final PolieGameClient polieClient;
+  final Future<ToneModelsCatalog> Function()? catalogLoader;
+  final Future<ToneGamePoolBuildResult> Function({
+    required ToneModelsCatalog catalog,
+    required String languageCode,
+    required int fetchLimit,
+  })?
+  poolLoader;
 
   ToneForgeGame({
     required GameEngine engine,
     required this.polieClient,
+    this.catalogLoader,
+    this.poolLoader,
   }) : super(engine);
 
   @override
@@ -32,31 +46,42 @@ class ToneForgeGame extends Game<ToneForgeContent, ToneForgeInput> {
 
   @override
   Future<ToneForgeContent> loadContent(GameSession session) async {
-    try {
-      final polieContent = await polieClient.generateContent(
-        gameId: config.gameId,
-        language: session.language,
-        difficulty: session.level ?? 'A2',
-        userId: session.userId,
-        sessionId: session.sessionId,
-        previousPerformance: session.performanceProfile,
-        learningGoals: ['tones', 'fluency'],
-      );
-
-      return ToneForgeContent.fromPolieContent({
-        ...polieContent.toJson(),
-        'content_id': polieContent.contentId,
-      });
-    } catch (e) {
-      // Return fallback content instead of throwing
-      return ToneForgeContent(
-        text: 'Loading...',
-        targetPitchContour: [0.3, 0.5, 0.7, 0.5, 0.3],
-        pitchTolerance: 0.15,
-        timingTolerance: 0.2,
-        contentId: 'fallback_${DateTime.now().millisecondsSinceEpoch}',
+    final language = toneForgeModelCodeForPlayLanguage(session.language);
+    final catalog = await (catalogLoader ?? loadToneModelsCatalogFromAsset)();
+    if (!isToneTrainerAvailable(catalog, language)) {
+      throw StateError(
+        'No verified Tone Forge inventory is available for $language.',
       );
     }
+
+    final pool = await (poolLoader ?? _defaultPoolLoader)(
+      catalog: catalog,
+      languageCode: language,
+      fetchLimit: config.defaultCardCount,
+    );
+    if (pool.lexemes.isEmpty ||
+        pool.options.isEmpty ||
+        pool.inventory == null) {
+      throw StateError('No verified Tone Forge lexemes are available.');
+    }
+
+    final lexeme = pool.lexemes.first;
+    if (lexeme.toneMarkedForm.trim().isEmpty || lexeme.tonePattern.isEmpty) {
+      throw StateError('Verified Tone Forge lexeme is missing tone marks.');
+    }
+    return ToneForgeContent.fromVerifiedLexeme(lexeme);
+  }
+
+  Future<ToneGamePoolBuildResult> _defaultPoolLoader({
+    required ToneModelsCatalog catalog,
+    required String languageCode,
+    required int fetchLimit,
+  }) {
+    return buildToneGamePool(
+      catalog: catalog,
+      languageCode: languageCode,
+      fetchLimit: fetchLimit,
+    );
   }
 
   @override
@@ -92,25 +117,6 @@ class ToneForgeGameFactory {
       engine: engine,
       polieClient: polieClient,
     );
-  }
-}
-
-extension PolieGameContentJson on PolieGameContent {
-  Map<String, dynamic> toJson() {
-    return {
-      'content_id': contentId,
-      'game_id': gameId,
-      'language': language,
-      'text': text,
-      'ipa': ipa,
-      'tones': tones,
-      'audio_url': audioUrl,
-      'cultural_context': culturalContext,
-      'difficulty_score': difficultyScore,
-      'scoring_rules': scoringRules,
-      'animation_cues': animationCues,
-      'metadata': metadata,
-    };
   }
 }
 

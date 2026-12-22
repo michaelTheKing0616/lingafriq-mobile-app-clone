@@ -5,8 +5,47 @@ import '../../learning/pronunciation/tone_models.dart';
 import '../../models/verified_lexeme.dart';
 import '../../services/lexicon_lookup_service.dart';
 import '../../utils/api_service.dart';
+import '../../utils/media_url_resolver.dart';
 import '../../widgets/tone_contour_line.dart';
 import '../gamekit/batch_game_factory.dart';
+
+/// Play hub slugs and ISO codes that already exist as keys in
+/// `assets/data/tone/models.json`. Unknown values stay unchanged so one
+/// language never inherits another language's tone inventory.
+const Map<String, String> kToneForgePlaySlugToModelCode = {
+  'yoruba': 'yo',
+  'yo': 'yo',
+  'igbo': 'ig',
+  'ig': 'ig',
+  'hausa': 'ha',
+  'ha': 'ha',
+  'swahili': 'sw',
+  'kiswahili': 'sw',
+  'sw': 'sw',
+  'pidgin': 'pcm',
+  'pcm': 'pcm',
+  'zulu': 'zu',
+  'zu': 'zu',
+  'xhosa': 'xh',
+  'xh': 'xh',
+};
+
+/// Maps a Play language slug or ISO code to a tone-model catalog key.
+String toneForgeModelCodeForPlayLanguage(String language) {
+  final raw = language.trim().toLowerCase();
+  if (raw.isEmpty) return raw;
+  return kToneForgePlaySlugToModelCode[raw] ?? raw;
+}
+
+/// True when [audioUri] is a real recording, not TTS or a missing file.
+bool toneForgeHasRealRecording(String? audioUri) {
+  final trimmed = audioUri?.trim() ?? '';
+  if (trimmed.isEmpty) return false;
+  final lower = trimmed.toLowerCase();
+  if (lower.contains('tts') || lower.contains('synthetic')) return false;
+  final resolved = resolveMediaUrl(trimmed);
+  return resolved != null && resolved.isNotEmpty;
+}
 
 /// One selectable tone level for a tone-trainer turn (from [ToneLanguageModel.levels]).
 class ToneInventoryOption {
@@ -462,6 +501,22 @@ class ToneForgeContent {
     this.tonePattern = const [],
     this.languageCode,
   });
+
+  /// Builds play content from a verified tone-marked lexeme.
+  ///
+  /// Pitch contours are left empty. This path does not invent a contour.
+  factory ToneForgeContent.fromVerifiedLexeme(ToneGameLexeme lexeme) {
+    return ToneForgeContent(
+      text: lexeme.toneMarkedForm,
+      targetPitchContour: const <double>[],
+      audioUrl: lexeme.audioUri,
+      pitchTolerance: 0.15,
+      timingTolerance: 0.2,
+      contentId: lexeme.lexemeId,
+      tonePattern: lexeme.tonePattern,
+      languageCode: lexeme.language,
+    );
+  }
 
   factory ToneForgeContent.fromPolieContent(Map<String, dynamic> polieData) {
     final rawTones = polieData['tones'];
