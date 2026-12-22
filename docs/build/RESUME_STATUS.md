@@ -33,12 +33,14 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-064 Play catalogues | done | games, games_api_languages, and games_enhanced_catalog open PlayHub |
 | P-125 Games Arcade | partial | One Arcade route. Mastery chips and lazy shelf loading remain |
 | P-126 Game shell results | partial | Finished BaseGameScreen sessions open shared mastery results. Missing skill data stays unavailable. Mistake audio, add-to-review, and learner-model writeback remain |
+| P-127 Word Match | partial | Due or reviewed saved words only. Empty and unavailable states offer Retry. Shared results, no numeric score. Tone-twin scoring and skill writeback remain |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
 - F-052 Point & Say camera: Fixed on client; APK host/size Partial
 - F-055 Games Arcade: Partial (legacy catalogue routes open PlayHub; mastery chips and lazy shelf loading remain)
 - F-056 Game shell: Partial (shared mastery results; mistake audio, add-to-review, and learner-model writeback remain)
+- F-057 Word Match: Partial (due or reviewed words; tone-twin scoring and skill writeback remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
