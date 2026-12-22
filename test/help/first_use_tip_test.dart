@@ -102,6 +102,61 @@ void main() {
     expect(labels, contains('Game onboarding overlay'));
   });
 
+  testWidgets('features directory search returns hub-grouped rows', (tester) async {
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(390, 844),
+        builder: (_, __) => const MaterialApp(home: FeaturesGuideScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('All features'), findsOneWidget);
+    expect(find.byKey(const Key('features-directory')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('features-search')), 'Polie');
+    await tester.pump();
+    expect(find.text('AI Chat with Polie'), findsOneWidget);
+    expect(find.text('Games'), findsNothing);
+  });
+
+  testWidgets('a locked directory row shows unlock stage and preview', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: FeaturesGuideScreen()),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('features-search')), 'Classroom');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('feature-row-Classroom')));
+    await tester.pumpAndSettle();
+    expect(find.text('Unlocks when a teacher invites you'), findsWidgets);
+    expect(find.text('Join a live class with your teacher.'), findsWidgets);
+  });
+
+  testWidgets('first open of games shows a three-card sheet once', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = FirstUseTipStore.inMemory();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FirstUseTipLauncher(
+          tipId: FirstUseTipIds.games,
+          store: store,
+          child: const Scaffold(body: Text('Play hub')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('first-use-sheet-tip.games')), findsOneWidget);
+    expect(find.text('Play a short round'), findsOneWidget);
+    expect(find.text('Listen, then answer'), findsOneWidget);
+    expect(find.text('Come back tomorrow'), findsOneWidget);
+    await tester.ensureVisible(find.text('Got it'));
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    expect(store.isDismissed(FirstUseTipIds.games), isTrue);
+  });
+
   testWidgets('settings help rows expose both tour link labels', (tester) async {
     await tester.pumpWidget(
       _wrap(

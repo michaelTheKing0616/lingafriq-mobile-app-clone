@@ -94,8 +94,22 @@ class TransportErrorPolicy {
     final p = path.startsWith('/') ? path.substring(1) : path;
     return p == api_paths.Api.login ||
         p == api_paths.Api.refreshToken ||
-        p.contains('auth/jwt/');
+        p == api_paths.Api.resetPassword ||
+        p.contains('auth/jwt/') ||
+        p.contains('reset_password');
   }
+
+  /// Login, refresh, and password-reset replies must not say whether an email
+  /// is registered. The client owns this copy even when the server is specific.
+  static bool isAccountEnumerationPath(String path) {
+    return isAuthJwtRateLimitPath(path);
+  }
+
+  static const String genericSignInFailure =
+      'Email or password is incorrect. Try again, or reset your password.';
+
+  static const String genericResetSent =
+      'If that email has an account, we sent reset instructions.';
 
   /// User-facing message for HTTP 429, path-aware for auth/jwt.
   static String messageForHttp429({
@@ -136,6 +150,14 @@ class TransportErrorPolicy {
 
     if (error.type == DioExceptionType.badResponse) {
       final statusCode = error.response?.statusCode;
+      final path = error.requestOptions.path;
+      if (isAccountEnumerationPath(path) &&
+          statusCode != null &&
+          statusCode >= 400 &&
+          statusCode < 500 &&
+          statusCode != 429) {
+        return genericSignInFailure;
+      }
       if (statusCode == 401) return 'Authentication failed. Please log in again.';
       if (statusCode == 403) return 'You don\'t have permission to perform this action.';
       if (statusCode == 404) return 'The requested resource was not found.';
@@ -143,7 +165,7 @@ class TransportErrorPolicy {
         final retryAfter = error.response?.headers.value('retry-after');
         final seconds = retryAfter != null ? int.tryParse(retryAfter) : null;
         return messageForHttp429(
-          path: error.requestOptions.path,
+          path: path,
           retryAfterSeconds: seconds,
         );
       }

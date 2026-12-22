@@ -213,9 +213,9 @@ int unifiedOnboardingStepCount(List<String> reask) {
   if (reask.isEmpty) count += 1;
   if (ask(const ['proficiency_language', 'learning_language'])) count += 1;
   if (ask(const ['primary_goal', 'learning_reasons'])) count += 1;
+  if (reask.isEmpty) count += 1;
   if (ask(const ['self_reported_level']) || reask.isEmpty) count += 1;
   if (ask(const ['daily_duration_minutes'])) count += 1;
-  if (reask.isEmpty) count += 1;
   if (ask(const ['age_category'])) count += 1;
   if (ask(const ['preferred_time_of_day', 'reminders_enabled'])) count += 1;
   if (ask(const ['learning_style'])) count += 1;
@@ -342,6 +342,11 @@ class UnifiedOnboardingScreen extends HookConsumerWidget {
     if (ask(const ['primary_goal', 'learning_reasons'])) {
       addStep(_ReasonStep(onNext: capture, learningLanguage: language()));
     }
+    // First useful step: speak one greeting before level, daily goal, or
+    // other preference forms (F-148 long forms before value).
+    if (reask.isEmpty) {
+      addStep(_FirstWinStep(learningLanguage: language(), onNext: capture));
+    }
     if (ask(const ['self_reported_level']) || reask.isEmpty) {
       addStep(
         _LevelPlacementStep(learningLanguage: language(), onNext: capture),
@@ -349,9 +354,6 @@ class UnifiedOnboardingScreen extends HookConsumerWidget {
     }
     if (ask(const ['daily_duration_minutes'])) {
       addStep(_DailyGoalStep(onNext: capture));
-    }
-    if (reask.isEmpty) {
-      addStep(_FirstWinStep(learningLanguage: language(), onNext: capture));
     }
     if (ask(const ['age_category'])) {
       addStep(_BirthYearStep(onNext: capture));

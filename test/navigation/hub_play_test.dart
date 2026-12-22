@@ -55,6 +55,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   SharedPreferences.setMockInitialValues(<String, Object>{
     'learning_language': 'yoruba',
+    'first_use_tip_dismissed_tip.games': true,
   });
 
   test('play routes are registered and within two taps', () {

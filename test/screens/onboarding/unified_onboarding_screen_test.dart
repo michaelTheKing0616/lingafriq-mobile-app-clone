@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/avatars/cast/cast_file_cache.dart';
 import 'package:lingafriq/providers/shared_preferences_provider.dart';
 import 'package:lingafriq/screens/onboarding/unified_onboarding_screen.dart';
+import 'package:lingafriq/services/device_identity.dart';
 import 'package:rive/rive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -133,7 +134,7 @@ Future<void> next(WidgetTester tester, [String text = 'Continue']) async {
   await settleOnce(tester);
 }
 
-/// Welcome → language → reason → level → daily goal, landing on first win.
+/// Welcome → language → reason, landing on first win.
 Future<void> advanceToFirstWin(
   WidgetTester tester, {
   String language = 'Yoruba',
@@ -142,10 +143,6 @@ Future<void> advanceToFirstWin(
   await tapVisible(tester, label(language));
   await next(tester);
   await tapVisible(tester, label('Talk to family'));
-  await next(tester);
-  await tapVisible(tester, label("I'm new"));
-  await next(tester);
-  await tapVisible(tester, label('Steady'));
   await next(tester);
 }
 
@@ -177,9 +174,13 @@ Future<void> enterBirthYear(WidgetTester tester, int age) async {
   await tester.pump(const Duration(milliseconds: 300));
 }
 
-/// From the celebration through age, reminders, style, tone and profile.
+/// From the celebration through level, daily goal, age, reminders, style, tone and profile.
 Future<void> advanceToSaveProgress(WidgetTester tester, {int age = 25}) async {
   await next(tester, 'Keep going');
+  await tapVisible(tester, label("I'm new"));
+  await next(tester);
+  await tapVisible(tester, label('Steady'));
+  await next(tester);
   await enterBirthYear(tester, age);
   await next(tester);
   await next(tester, 'Not now');
@@ -409,11 +410,9 @@ void main() {
     testWidgets('daily goal waits for a choice', (tester) async {
       await pumpOnboarding(tester);
       await settleOnce(tester);
-      await next(tester, 'Get started');
-      await tapVisible(tester, label('Yoruba'));
-      await next(tester);
-      await tapVisible(tester, label('Talk to family'));
-      await next(tester);
+      await advanceToFirstWin(tester);
+      await completeFirstWin(tester);
+      await next(tester, 'Keep going');
       await tapVisible(tester, label("I'm new"));
       await next(tester);
 
@@ -460,6 +459,10 @@ void main() {
       await advanceToFirstWin(tester);
       await completeFirstWin(tester);
       await next(tester, 'Keep going');
+      await tapVisible(tester, label("I'm new"));
+      await next(tester);
+      await tapVisible(tester, label('Steady'));
+      await next(tester);
 
       expect(find.byType(ListWheelScrollView), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
@@ -484,6 +487,10 @@ void main() {
         await advanceToFirstWin(tester);
         await completeFirstWin(tester);
         await next(tester, 'Keep going');
+        await tapVisible(tester, label("I'm new"));
+        await next(tester);
+        await tapVisible(tester, label('Steady'));
+        await next(tester);
 
         expect(label('What year were you born?'), findsOneWidget);
         expect(
@@ -509,6 +516,10 @@ void main() {
       await advanceToFirstWin(tester);
       await completeFirstWin(tester);
       await next(tester, 'Keep going');
+      await tapVisible(tester, label("I'm new"));
+      await next(tester);
+      await tapVisible(tester, label('Steady'));
+      await next(tester);
       await enterBirthYear(tester, 10);
       await next(tester, 'Keep learning. My parent will add it later');
 
@@ -529,7 +540,12 @@ void main() {
 
       expect(label('Save your progress?'), findsOneWidget);
       expect(label('Continue with Google'), findsOneWidget);
-      expect(label('Continue with Apple'), findsOneWidget);
+      expect(
+        appleSignInOffered()
+            ? label('Continue with Apple')
+            : find.byKey(const Key('onboarding.apple_unavailable')),
+        findsOneWidget,
+      );
       expect(label('Sign up with email'), findsOneWidget);
       expect(label('I already have an account'), findsOneWidget);
 

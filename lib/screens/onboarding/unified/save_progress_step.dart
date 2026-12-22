@@ -82,15 +82,26 @@ class _SaveProgressStep extends StatelessWidget {
             busy: busyChoice == _AccountChoice.google,
           ),
           SizedBox(height: ModernGriotSpacing.sm.h),
-          _AuthProviderButton(
-            label: l10nOf(context).onboardingContinueWithApple,
-            icon: Icons.apple,
-            background: ModernGriotColors.inverseSurface,
-            foreground: ModernGriotColors.onInverseSurface,
-            border: ModernGriotColors.inverseSurface,
-            onPressed: go(_AccountChoice.apple),
-            busy: busyChoice == _AccountChoice.apple,
-          ),
+          if (appleSignInOffered())
+            _AuthProviderButton(
+              label: l10nOf(context).onboardingContinueWithApple,
+              icon: Icons.apple,
+              background: ModernGriotColors.inverseSurface,
+              foreground: ModernGriotColors.onInverseSurface,
+              border: ModernGriotColors.inverseSurface,
+              onPressed: go(_AccountChoice.apple),
+              busy: busyChoice == _AccountChoice.apple,
+            )
+          else
+            Text(
+              appleSignInUnavailableCopy,
+              key: const Key('onboarding.apple_unavailable'),
+              textAlign: TextAlign.center,
+              style: ModernGriotTypography.bodyMedium(
+                context: context,
+                color: ModernGriotColors.onSurfaceVariant,
+              ),
+            ),
           SizedBox(height: ModernGriotSpacing.sm.h),
           _AuthProviderButton(
             label: l10nOf(context).onboardingSignUpWithEmail,

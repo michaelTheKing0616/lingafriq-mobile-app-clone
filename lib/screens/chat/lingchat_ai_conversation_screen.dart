@@ -6,6 +6,7 @@ import 'package:lingafriq/providers/ai_chat_provider_groq.dart' show PolieMode;
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/ai_chat/polie_workspace_screen.dart';
 import 'package:lingafriq/utils/games_prefetch_language.dart';
+import 'package:lingafriq/widgets/first_use_tip.dart';
 
 /// Polie the learner opens from the tab, the menu, and AI chat.
 ///
@@ -24,10 +25,13 @@ class LearnerPolieScreen extends ConsumerWidget {
       future: resolveLearnerTargetLanguage(ref),
       builder: (context, snapshot) {
         final lang = (snapshot.data ?? 'Yoruba').trim();
-        return PolieWorkspaceScreen(
-          sourceLanguage: 'English',
-          targetLanguage: lang.isEmpty ? 'Yoruba' : lang,
-          initialMode: initialMode,
+        return FirstUseTipLauncher(
+          tipId: FirstUseTipIds.polie,
+          child: PolieWorkspaceScreen(
+            sourceLanguage: 'English',
+            targetLanguage: lang.isEmpty ? 'Yoruba' : lang,
+            initialMode: initialMode,
+          ),
         );
       },
     );

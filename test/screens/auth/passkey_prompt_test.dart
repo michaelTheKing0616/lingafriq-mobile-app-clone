@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/screens/auth/passkey_prompt.dart';
+import 'package:lingafriq/services/device_identity.dart';
 import 'package:lingafriq/services/passkey_codec.dart';
 
 void main() {
+  setUp(() => debugAppleSignInOffered = true);
+  tearDown(() => debugAppleSignInOffered = null);
+
   test('server authentication options become a platform request', () {
     final request = authenticationRequest({
       'challenge': 'abc',

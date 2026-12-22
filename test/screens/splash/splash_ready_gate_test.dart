@@ -5,9 +5,17 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/screens/splash/splash_ready_gate.dart';
+import 'package:lingafriq/screens/splash/splash_greeting.dart';
 import 'package:lingafriq/screens/splash/splash_screen_material3.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({
+      SplashGreeting.cacheKey: 'yo|Báwo',
+    });
+  });
+
   Future<void> pumpSplash(WidgetTester tester, Future<void> ready) {
     return tester.pumpWidget(
       ProviderScope(
@@ -65,5 +73,40 @@ void main() {
     ready.complete();
     await tester.pump();
     expect(find.byKey(SplashReadyGate.surfaceKey), findsNothing);
+  });
+
+  testWidgets('splash shows the cached target-language greeting', (tester) async {
+    final ready = Completer<void>();
+    await pumpSplash(tester, ready.future);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byKey(const Key('splash-greeting')), findsOneWidget);
+    expect(find.text('Báwo'), findsOneWidget);
+    ready.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a failed start shows retry instead of leaving splash', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: ScreenUtilInit(
+          designSize: const Size(428, 926),
+          minTextAdapt: true,
+          builder: (context, _) {
+            return MaterialApp(
+              home: SplashArtwork(
+                showProgress: false,
+                greeting: const SplashGreeting(languageCode: 'yo', text: 'Báwo'),
+                error: 'LingAfriq could not finish starting. Try again.',
+                onRetry: () {},
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('splash-error')), findsOneWidget);
+    expect(find.byKey(const Key('splash-retry')), findsOneWidget);
   });
 }

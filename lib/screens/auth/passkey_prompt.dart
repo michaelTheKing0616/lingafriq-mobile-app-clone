@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/services/device_identity.dart';
 
 class PasskeySummary {
   const PasskeySummary({required this.id, required this.backedUp});
@@ -69,7 +70,14 @@ class PasskeyPrompt extends StatelessWidget {
             if (state == PasskeyPromptState.unsupported || state == PasskeyPromptState.cancelled) ...[
               OutlinedButton(onPressed: onGoogle, child: const Text('Continue with Google')),
               const SizedBox(height: 8),
-              OutlinedButton(onPressed: onApple, child: const Text('Continue with Apple')),
+              if (appleSignInOffered())
+                OutlinedButton(onPressed: onApple, child: const Text('Continue with Apple'))
+              else
+                const Text(
+                  appleSignInUnavailableCopy,
+                  key: Key('passkey.apple_unavailable'),
+                  textAlign: TextAlign.center,
+                ),
               const SizedBox(height: 8),
               OutlinedButton(onPressed: onEmailLink, child: const Text('Email me a link')),
             ],
