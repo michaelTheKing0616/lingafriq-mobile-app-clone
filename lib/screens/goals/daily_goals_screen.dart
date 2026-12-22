@@ -7,7 +7,8 @@ import 'package:lingafriq/providers/daily_goals_provider.dart';
 import 'package:lingafriq/providers/navigation_provider.dart';
 import 'package:lingafriq/providers/api_provider.dart';
 import 'package:lingafriq/screens/ai_chat/ai_chat_language_setup_screen.dart';
-import 'package:lingafriq/providers/ai_chat_provider_groq.dart';
+import 'package:lingafriq/features/ai_chat/providers/groq_chat_models.dart';
+import 'package:lingafriq/services/connectivity_service.dart';
 import 'package:lingafriq/navigation/hub_play.dart';
 import 'package:lingafriq/screens/tabs_view/home/take_quiz_screen.dart';
 import 'package:lingafriq/lessons/screens/lessons_list_screen.dart';
@@ -68,6 +69,7 @@ class DailyGoalsScreen extends ConsumerStatefulWidget {
 class _DailyGoalsScreenState extends ConsumerState<DailyGoalsScreen> {
   bool _syncing = false;
   bool _syncFailed = false;
+  bool _offline = false;
 
   @override
   void initState() {
@@ -80,11 +82,18 @@ class _DailyGoalsScreenState extends ConsumerState<DailyGoalsScreen> {
     setState(() {
       _syncing = true;
       _syncFailed = false;
+      _offline = false;
     });
     try {
       await ref.read(dailyGoalsRefreshProvider)();
     } catch (_) {
-      if (mounted) setState(() => _syncFailed = true);
+      final online = await ConnectivityService.hasInternet();
+      if (mounted) {
+        setState(() {
+          _offline = !online;
+          _syncFailed = online;
+        });
+      }
     } finally {
       if (mounted) setState(() => _syncing = false);
     }
@@ -149,7 +158,10 @@ class _DailyGoalsScreenState extends ConsumerState<DailyGoalsScreen> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
                 _Hero(streak: view.streak, done: done, total: goals.length),
-                if (failed) ...[
+                if (_offline) ...[
+                  const SizedBox(height: 12),
+                  _OfflineBanner(onRetry: _refresh),
+                ] else if (failed) ...[
                   const SizedBox(height: 12),
                   _ErrorBanner(onRetry: _refresh),
                 ],
@@ -367,6 +379,37 @@ class _Hero extends StatelessWidget {
                 ring,
               ],
             ),
+    );
+  }
+}
+
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner({required this.onRetry});
+  final VoidCallback onRetry;
+  @override
+  Widget build(BuildContext context) {
+    final l = l10nOf(context);
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      key: const Key('dg-offline'),
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        children: [
+          Icon(Icons.cloud_off_rounded, color: cs.onSurface),
+          Text(l.shellOfflineWhat, style: TextStyle(color: cs.onSurface)),
+          TextButton(
+            key: const Key('dg-offline-retry'),
+            onPressed: onRetry,
+            child: Text(l.dgRetry),
+          ),
+        ],
+      ),
     );
   }
 }

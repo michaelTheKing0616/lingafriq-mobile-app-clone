@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/providers/snap_provider.dart';
 import 'package:lingafriq/screens/snap/ui/snap_theme.dart';
+import 'package:lingafriq/services/connectivity_service.dart';
 
 class SnapStreaksScreen extends ConsumerStatefulWidget {
   const SnapStreaksScreen({super.key});
@@ -11,12 +12,32 @@ class SnapStreaksScreen extends ConsumerStatefulWidget {
 }
 
 class _SnapStreaksScreenState extends ConsumerState<SnapStreaksScreen> {
+  bool _loading = true;
+  bool _offline = false;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(snapProvider.notifier).loadStreaks();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
+  }
+
+  Future<void> _reload() async {
+    setState(() {
+      _loading = true;
+      _offline = false;
     });
+    final online = await ConnectivityService.hasInternet();
+    if (!mounted) return;
+    if (!online) {
+      setState(() {
+        _loading = false;
+        _offline = true;
+      });
+      return;
+    }
+    await ref.read(snapProvider.notifier).loadStreaks();
+    if (!mounted) return;
+    setState(() => _loading = false);
   }
 
   @override
@@ -44,13 +65,27 @@ class _SnapStreaksScreenState extends ConsumerState<SnapStreaksScreen> {
                 Text('Streak', style: TextStyle(fontWeight: FontWeight.w800)),
                 SizedBox(width: 10),
                 Expanded(
-                  child: Text('Exchange snaps daily to keep your streak alive.'),
+                  child: Text(
+                    'Counts come from the server after a verified snap exchange.',
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 14),
-          if (state.streaks.isEmpty)
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_offline)
+            _statusCard(
+              isDark,
+              'You are offline. Streaks need a connection.',
+            )
+          else if (state.errorMessage != null)
+            _statusCard(isDark, state.errorMessage!)
+          else if (state.streaks.isEmpty)
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -58,13 +93,17 @@ class _SnapStreaksScreenState extends ConsumerState<SnapStreaksScreen> {
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Text('No active streaks yet.'),
-            ),
-          ...state.streaks.map(
-            (item) {
-              final userName = (item['peer_username'] ?? item['username'] ?? 'Friend').toString();
+            )
+          else
+            ...state.streaks.map((item) {
+              final userName =
+                  (item['peer_username'] ?? item['username'] ?? 'Friend')
+                      .toString();
               final countRaw = item['streak_count'];
-              final count = countRaw is num ? countRaw.toInt() : int.tryParse('$countRaw') ?? 0;
-              final expiring = item['expiring_soon'] == true;
+              final hasCount = countRaw is num || int.tryParse('$countRaw') != null;
+              final count = countRaw is num
+                  ? countRaw.toInt()
+                  : int.tryParse('$countRaw');
               return Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(12),
@@ -80,21 +119,51 @@ class _SnapStreaksScreenState extends ConsumerState<SnapStreaksScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(userName, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          Text(
+                            userName,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
                           const SizedBox(height: 2),
-                          Text(expiring ? 'Expiring soon' : '$count day streak'),
+                          Text(
+                            hasCount && count != null
+                                ? '$count day streak'
+                                : 'Streak count unavailable',
+                          ),
                         ],
                       ),
                     ),
                     FilledButton(
-                      onPressed: () => Navigator.pushNamed(context, '/snap-camera'),
-                      style: FilledButton.styleFrom(backgroundColor: SnapUi.accent()),
+                      onPressed: () =>
+                          Navigator.pushNamed(context, '/snap-camera'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: SnapUi.accent(),
+                      ),
                       child: const Icon(Icons.camera_alt, size: 18),
                     ),
                   ],
                 ),
               );
-            },
+            }),
+        ],
+      ),
+    );
+  }
+
+  Widget _statusCard(bool isDark, String message) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: SnapUi.cardBg(isDark),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(message),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: _reload,
+            child: const Text('Try again'),
           ),
         ],
       ),

@@ -18,8 +18,11 @@ import 'package:lingafriq/screens/tabs_view/home/language_detail_screen.dart';
 import 'package:lingafriq/screens/magazine/culture_magazine_screen_enhanced.dart';
 import 'package:lingafriq/navigation/hub_play.dart';
 import 'package:lingafriq/screens/goals/daily_goals_screen.dart';
+import 'package:lingafriq/models/language_response.dart';
+import 'package:lingafriq/providers/curriculum_provider.dart';
 import 'package:lingafriq/screens/tabs_view/home/home_tab_material3.dart'
     show languagesProvider;
+import 'package:lingafriq/services/connectivity_service.dart';
 import 'package:lingafriq/widgets/offline/offline_indicator.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
@@ -27,6 +30,38 @@ import 'package:lingafriq/widgets/adaptive_progress_indicator.dart';
 import 'package:lingafriq/widgets/error_widet.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+
+/// Progress used by Continue Learning. Prefers completed/total, then score.
+double continueLearningProgress(Language language) {
+  if (language.total_count > 0) {
+    return (language.completed / language.total_count).clamp(0.0, 1.0);
+  }
+  if (language.total_score > 0) {
+    return (language.total_score / 100).clamp(0.0, 1.0);
+  }
+  return 0.0;
+}
+
+/// Honest next language: furthest in-progress published course, else the first
+/// published course that has not started. Null when nothing can be opened.
+Language? pickContinueLearningLanguage(List<Language> languages) {
+  Language? inProgress;
+  var best = 0.0;
+  Language? startable;
+  for (final language in languages) {
+    if (!language.is_published || language.name.trim().isEmpty) continue;
+    final progress = continueLearningProgress(language);
+    if (progress > 0 && progress < 1) {
+      if (inProgress == null || progress > best) {
+        inProgress = language;
+        best = progress;
+      }
+    } else if (progress <= 0 && startable == null) {
+      startable = language;
+    }
+  }
+  return inProgress ?? startable;
+}
 
 /// Beautiful Material 3 Dashboard with Pan-African Design
 class DashboardScreenMaterial3 extends HookConsumerWidget {
@@ -466,131 +501,24 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
         SizedBox(height: PanAfricanSpacing.md),
         languagesAsync.when(
           data: (languages) {
-            final list = languages.results;
-            if (list.isEmpty) {
-              return _placeholderContinueLearning(context, isDark);
+            final next = pickContinueLearningLanguage(languages.results);
+            if (next != null) {
+              return _continueLearningCard(context, isDark, next);
             }
-            return SizedBox(
-              height: 120.h,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: list.length,
-                itemBuilder: (context, index) {
-                  final language = list[index];
-                  final progress = language.total_count > 0
-                      ? (language.completed / language.total_count).clamp(
-                          0.0,
-                          1.0,
-                        )
-                      : 0.0;
-                  final progressPercent = (progress * 100).toInt();
-                  return Semantics(
-                        label:
-                            'Continue learning ${language.name}. $progressPercent% complete. Tap to open.',
-                        button: true,
-                        child: GestureDetector(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            Navigator.push(
-                              context,
-                              SmoothPageRoute.platform(
-                                child: LanguageDetailScreen(language: language),
-                              ),
-                            );
-                          },
-                          child: Container(
-                            width: 200.w,
-                            margin: EdgeInsets.only(
-                              right: PanAfricanSpacing.md,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? PanAfricanColors.cardDark
-                                  : PanAfricanColors.cardLight,
-                              borderRadius: PanAfricanRadius.lgBR,
-                              boxShadow: PanAfricanShadows.sm,
-                              border: Border.all(
-                                color: isDark
-                                    ? PanAfricanColors.borderDark
-                                    : PanAfricanColors.borderLight,
-                                width: 1,
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.only(
-                                      topLeft: Radius.circular(
-                                        PanAfricanRadius.lg,
-                                      ),
-                                      topRight: Radius.circular(
-                                        PanAfricanRadius.lg,
-                                      ),
-                                    ),
-                                    child: CachedNetworkImage(
-                                      imageUrl: language.background ?? '',
-                                      width: double.infinity,
-                                      fit: BoxFit.cover,
-                                      placeholder: (_, __) => Container(
-                                        color: PanAfricanColors.neutralLight,
-                                        child: Icon(
-                                          Icons.language,
-                                          color: PanAfricanColors.neutralMedium,
-                                          size: 24.sp,
-                                        ),
-                                      ),
-                                      errorWidget: (_, __, ___) => Container(
-                                        color: PanAfricanColors.neutralLight,
-                                        child: Icon(
-                                          Icons.language,
-                                          color: PanAfricanColors.neutralMedium,
-                                          size: 24.sp,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Padding(
-                                  padding: EdgeInsets.all(PanAfricanSpacing.sm),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        language.name,
-                                        style: PanAfricanTypography.titleSmall(
-                                          context,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      SizedBox(height: PanAfricanSpacing.xxs),
-                                      LinearProgressIndicator(
-                                        value: progress,
-                                        backgroundColor:
-                                            PanAfricanColors.neutralLight,
-                                        valueColor:
-                                            const AlwaysStoppedAnimation<Color>(
-                                              PanAfricanColors.primary,
-                                            ),
-                                        minHeight: 6.h,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      )
-                      .animate(delay: (index * 80).ms)
-                      .fadeIn(duration: 300.ms)
-                      .slideX(begin: 0.2);
+            final selected =
+                ref.watch(curriculumProvider.notifier).selectedLanguage?.trim();
+            if (selected != null && selected.isNotEmpty) {
+              return _continueLearningNamedStep(
+                context,
+                isDark,
+                title: selected,
+                subtitle: 'Continue this course',
+                onTap: () {
+                  ref.read(tabIndexProvider.notifier).setIndex(1);
                 },
-              ),
-            );
+              );
+            }
+            return _honestContinueEmpty(context, isDark, ref);
           },
           loading: () => SizedBox(
             height: 120.h,
@@ -598,24 +526,107 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
               child: AdaptiveProgressIndicator(message: 'Loading...'),
             ),
           ),
-          error: (e, _) => SizedBox(
-            height: 120.h,
-            child: Center(
-              child: StreamErrorWidget(
-                error: e,
-                onTryAgain: () => ref.invalidate(languagesProvider),
-              ),
-            ),
-          ),
+          error: (e, _) => _continueLearningFailure(context, ref, e),
         ),
       ],
     );
   }
 
-  Widget _placeholderContinueLearning(BuildContext context, bool isDark) {
+  Widget _continueLearningCard(
+    BuildContext context,
+    bool isDark,
+    Language language,
+  ) {
+    final progress = continueLearningProgress(language);
+    final progressPercent = (progress * 100).toInt();
+    final started = progress > 0;
+    return _continueLearningNamedStep(
+      context,
+      isDark,
+      title: language.name,
+      subtitle: started
+          ? '$progressPercent% complete'
+          : 'Start this course',
+      progress: started ? progress : null,
+      onTap: () {
+        HapticFeedback.lightImpact();
+        Navigator.push(
+          context,
+          SmoothPageRoute.platform(
+            child: LanguageDetailScreen(language: language),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _continueLearningNamedStep(
+    BuildContext context,
+    bool isDark, {
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+    double? progress,
+  }) {
+    return Semantics(
+      label: '$title. $subtitle. Tap to open.',
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(PanAfricanSpacing.md),
+          decoration: BoxDecoration(
+            color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
+            borderRadius: PanAfricanRadius.lgBR,
+            boxShadow: PanAfricanShadows.sm,
+            border: Border.all(
+              color: isDark
+                  ? PanAfricanColors.borderDark
+                  : PanAfricanColors.borderLight,
+              width: 1,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: PanAfricanTypography.titleSmall(context),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              SizedBox(height: PanAfricanSpacing.xxs),
+              Text(
+                subtitle,
+                style: PanAfricanTypography.bodyMedium(context),
+              ),
+              if (progress != null) ...[
+                SizedBox(height: PanAfricanSpacing.sm),
+                LinearProgressIndicator(
+                  value: progress,
+                  backgroundColor: PanAfricanColors.neutralLight,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    PanAfricanColors.primary,
+                  ),
+                  minHeight: 6.h,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _honestContinueEmpty(
+    BuildContext context,
+    bool isDark,
+    WidgetRef ref,
+  ) {
     return Container(
-      height: 120.h,
-      alignment: Alignment.center,
+      width: double.infinity,
+      padding: EdgeInsets.all(PanAfricanSpacing.md),
       decoration: BoxDecoration(
         color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
         borderRadius: PanAfricanRadius.lgBR,
@@ -627,10 +638,60 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
           width: 1,
         ),
       ),
-      child: Text(
-        'Start a course to see progress',
-        style: PanAfricanTypography.bodyMedium(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'No course in progress',
+            style: PanAfricanTypography.titleSmall(context),
+          ),
+          SizedBox(height: PanAfricanSpacing.xxs),
+          Text(
+            'Open Courses to pick a language. Nothing is queued yet.',
+            style: PanAfricanTypography.bodyMedium(context),
+          ),
+          SizedBox(height: PanAfricanSpacing.sm),
+          TextButton(
+            onPressed: () {
+              ref.read(tabIndexProvider.notifier).setIndex(1);
+            },
+            child: const Text('Open Courses'),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _continueLearningFailure(
+    BuildContext context,
+    WidgetRef ref,
+    Object error,
+  ) {
+    return FutureBuilder<bool>(
+      future: ConnectivityService.hasInternet(),
+      builder: (context, snapshot) {
+        final offline = snapshot.data == false;
+        return SizedBox(
+          height: 120.h,
+          child: Center(
+            child: offline
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text('You are offline. Continue Learning needs a connection.'),
+                      TextButton(
+                        onPressed: () => ref.invalidate(languagesProvider),
+                        child: const Text('Try again'),
+                      ),
+                    ],
+                  )
+                : StreamErrorWidget(
+                    error: error,
+                    onTryAgain: () => ref.invalidate(languagesProvider),
+                  ),
+          ),
+        );
+      },
     );
   }
 

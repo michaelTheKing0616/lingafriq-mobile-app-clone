@@ -3,13 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
-import '../../utils/error_handler.dart';
 import '../../utils/performance_utils.dart';
 import '../../providers/quest_provider.dart';
-import '../../providers/ai_chat_provider_groq.dart';
 import '../../models/quest_model.dart';
-import '../../services/gamification/polie_story_generator.dart';
 import '../../screens/loading/dynamic_loading_screen.dart';
+import '../../services/connectivity_service.dart';
 import '../../widgets/animations/smooth_transitions.dart';
 
 /// "The Great Journey" Quest/Story Mode Screen
@@ -21,15 +19,47 @@ class QuestScreen extends ConsumerStatefulWidget {
 }
 
 class _QuestScreenState extends ConsumerState<QuestScreen> {
+  bool _loading = true;
+  bool _offline = false;
+  String? _error;
+
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Subscribe to journey updates via Socket.io (if available)
-    // Journey updates would come through user inbox notifications
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
+  }
+
+  Future<void> _reload() async {
+    setState(() {
+      _loading = true;
+      _offline = false;
+      _error = null;
+    });
+    try {
+      final online = await ConnectivityService.hasInternet();
+      if (!online) {
+        if (!mounted) return;
+        setState(() {
+          _loading = false;
+          _offline = true;
+        });
+        return;
+      }
+      ref.read(questProvider.notifier);
+      if (!mounted) return;
+      setState(() => _loading = false);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'Could not load quests.';
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final questState = ref.watch(questProvider);
     final questNotifier = ref.watch(questProvider.notifier);
     final chapters = questNotifier.chapters;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -94,7 +124,24 @@ class _QuestScreenState extends ConsumerState<QuestScreen> {
           ),
         ],
       ),
-      body: OptimizedListView.builder(
+      body: _loading || questState.isLoading
+          ? const DynamicLoadingScreen()
+          : _offline
+          ? _QuestStatus(
+              message: 'You are offline. Quests need a connection.',
+              onRetry: _reload,
+            )
+          : (_error != null || questState.hasError)
+          ? _QuestStatus(
+              message: _error ?? questState.errorMessage ?? 'Could not load quests.',
+              onRetry: _reload,
+            )
+          : chapters.isEmpty
+          ? _QuestStatus(
+              message: 'No quests are available yet.',
+              onRetry: _reload,
+            )
+          : OptimizedListView.builder(
         padding: EdgeInsets.all(PanAfricanSpacing.md),
         itemCount: chapters.length,
         itemBuilder: (context, index) {
@@ -118,6 +165,37 @@ class _QuestScreenState extends ConsumerState<QuestScreen> {
                 : null,
           );
         },
+      ),
+    );
+  }
+}
+
+class _QuestStatus extends StatelessWidget {
+  const _QuestStatus({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(PanAfricanSpacing.lg),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              message,
+              style: PanAfricanTypography.bodyLarge(context),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: PanAfricanSpacing.lg),
+            FilledButton(
+              onPressed: onRetry,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -265,19 +343,6 @@ class _ChapterCard extends StatelessWidget {
                   SizedBox(height: PanAfricanSpacing.sm),
                   Row(
                     children: [
-                      Icon(
-                        Icons.star_rounded,
-                        size: 18.sp,
-                        color: context.panSecondary,
-                      ),
-                      SizedBox(width: PanAfricanSpacing.xxs),
-                      Text(
-                        '${chapter.xpReward} XP',
-                        style: PanAfricanTypography.labelSmall(
-                          context,
-                          color: context.panSecondary,
-                        ),
-                      ),
                       if (chapter.badgeReward != null) ...[
                         SizedBox(width: PanAfricanSpacing.md),
                         Icon(
@@ -317,68 +382,39 @@ class _ChapterDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _ChapterDetailScreenState extends ConsumerState<_ChapterDetailScreen> {
-  bool _isGeneratingStory = false;
-  bool _isGeneratingLessons = false;
-  ChapterStory? _generatedStory;
-  List<QuestLesson> _generatedLessons = [];
+  bool _loading = true;
+  bool _offline = false;
   String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-    _generateStoryAndLessons();
+    _loadChapter();
   }
 
-  Future<void> _generateStoryAndLessons() async {
+  Future<void> _loadChapter() async {
     setState(() {
-      _isGeneratingStory = true;
-      _isGeneratingLessons = true;
+      _loading = true;
+      _offline = false;
       _errorMessage = null;
     });
-
     try {
-      final polieProvider = ref.read(groqChatProvider.notifier);
-      final storyGenerator = PolieStoryGenerator(polieProvider);
-      
-      // Get target language from chapter metadata or default
-      final targetLanguage = widget.chapter.metadata?['language']?.toString() ?? 'Yoruba';
-      
-      // Get user progress
-      final questNotifier = ref.read(questProvider.notifier);
-      final completedChapters = questNotifier.completedChapters;
-      final progressText = completedChapters.map((c) => c.title).join(', ');
-      
-      // Generate story and lessons in parallel
-      final results = await Future.wait([
-        storyGenerator.generateChapterStory(
-          chapter: widget.chapter,
-          targetLanguage: targetLanguage,
-          userProgress: progressText.isNotEmpty ? progressText : null,
-        ),
-        storyGenerator.generateChapterLessons(
-          chapter: widget.chapter,
-          targetLanguage: targetLanguage,
-          lessonCount: widget.chapter.lessons.length,
-        ),
-      ]);
-
-      if (mounted) {
+      final online = await ConnectivityService.hasInternet();
+      if (!mounted) return;
+      if (!online) {
         setState(() {
-          _generatedStory = results[0] as ChapterStory;
-          _generatedLessons = results[1] as List<QuestLesson>;
-          _isGeneratingStory = false;
-          _isGeneratingLessons = false;
+          _loading = false;
+          _offline = true;
         });
+        return;
       }
-    } catch (e) {
-      if (mounted) {
-        ErrorHandler.showError(context, e);
-        setState(() {
-          _errorMessage = 'Failed to generate story. Please try again.';
-          _isGeneratingStory = false;
-          _isGeneratingLessons = false;
-        });
-      }
+      setState(() => _loading = false);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _errorMessage = 'Could not load this chapter.';
+      });
     }
   }
 
@@ -386,7 +422,7 @@ class _ChapterDetailScreenState extends ConsumerState<_ChapterDetailScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    if (_isGeneratingStory || _isGeneratingLessons) {
+    if (_loading) {
       return Scaffold(
         appBar: AppBar(
           title: Text(
@@ -405,7 +441,7 @@ class _ChapterDetailScreenState extends ConsumerState<_ChapterDetailScreen> {
       );
     }
 
-    if (_errorMessage != null) {
+    if (_offline || _errorMessage != null) {
       return Scaffold(
         appBar: AppBar(
           title: Text(
@@ -433,7 +469,9 @@ class _ChapterDetailScreenState extends ConsumerState<_ChapterDetailScreen> {
                 ),
                 SizedBox(height: PanAfricanSpacing.md),
                 Text(
-                  _errorMessage!,
+                  _offline
+                      ? 'You are offline. This chapter needs a connection.'
+                      : _errorMessage!,
                   style: PanAfricanTypography.bodyLarge(context),
                   textAlign: TextAlign.center,
                 ),
@@ -441,7 +479,7 @@ class _ChapterDetailScreenState extends ConsumerState<_ChapterDetailScreen> {
                 FilledButton(
                   onPressed: () {
                     HapticFeedback.lightImpact();
-                    _generateStoryAndLessons();
+                    _loadChapter();
                   },
                   child: const Text('Retry'),
                 ),
@@ -494,7 +532,9 @@ class _ChapterDetailScreenState extends ConsumerState<_ChapterDetailScreen> {
                     widget.chapter.description,
                     style: PanAfricanTypography.bodyLarge(context),
                   ),
-                  if (_generatedStory != null) ...[
+                  if ((widget.chapter.metadata?['story']?.toString() ?? '')
+                      .trim()
+                      .isNotEmpty) ...[
                     SizedBox(height: PanAfricanSpacing.md),
                     Divider(color: isDark ? PanAfricanColors.borderDark : PanAfricanColors.borderLight),
                     SizedBox(height: PanAfricanSpacing.md),
@@ -504,53 +544,9 @@ class _ChapterDetailScreenState extends ConsumerState<_ChapterDetailScreen> {
                     ),
                     SizedBox(height: PanAfricanSpacing.sm),
                     Text(
-                      _generatedStory!.story,
+                      widget.chapter.metadata!['story'].toString(),
                       style: PanAfricanTypography.bodyMedium(context),
                     ),
-                    if (_generatedStory!.vocabulary.isNotEmpty) ...[
-                      SizedBox(height: PanAfricanSpacing.md),
-                      Divider(color: isDark ? PanAfricanColors.borderDark : PanAfricanColors.borderLight),
-                      SizedBox(height: PanAfricanSpacing.sm),
-                      Text(
-                        'Key Vocabulary',
-                        style: PanAfricanTypography.titleMedium(context),
-                      ),
-                      SizedBox(height: PanAfricanSpacing.sm),
-                      ..._generatedStory!.vocabulary.map((vocab) => Padding(
-                            padding: EdgeInsets.only(bottom: PanAfricanSpacing.xxs),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  Icons.circle,
-                                  size: 6.sp,
-                                  color: PanAfricanColors.primary,
-                                ),
-                                SizedBox(width: PanAfricanSpacing.xs),
-                                Expanded(
-                                  child: Text(
-                                    '${vocab.word} - ${vocab.translation}',
-                                    style: PanAfricanTypography.bodySmall(context),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )),
-                    ],
-                    if (_generatedStory!.culturalNotes.isNotEmpty) ...[
-                      SizedBox(height: PanAfricanSpacing.md),
-                      Divider(color: isDark ? PanAfricanColors.borderDark : PanAfricanColors.borderLight),
-                      SizedBox(height: PanAfricanSpacing.sm),
-                      Text(
-                        'Cultural Notes',
-                        style: PanAfricanTypography.titleMedium(context),
-                      ),
-                      SizedBox(height: PanAfricanSpacing.sm),
-                      Text(
-                        _generatedStory!.culturalNotes,
-                        style: PanAfricanTypography.bodySmall(context),
-                      ),
-                    ],
                   ],
                 ],
               ),
@@ -562,7 +558,10 @@ class _ChapterDetailScreenState extends ConsumerState<_ChapterDetailScreen> {
               style: PanAfricanTypography.titleMedium(context),
             ),
             SizedBox(height: PanAfricanSpacing.sm),
-            ...(_generatedLessons.isNotEmpty ? _generatedLessons : widget.chapter.lessons).map((lesson) => _buildLessonCard(context, lesson, isDark)),
+            if (widget.chapter.lessons.isEmpty)
+              const Text('No lessons are available for this chapter yet.')
+            else
+              ...widget.chapter.lessons.map((lesson) => _buildLessonCard(context, lesson, isDark)),
           ],
         ),
       ),
@@ -578,14 +577,16 @@ class _ChapterDetailScreenState extends ConsumerState<_ChapterDetailScreen> {
           : () async {
               HapticFeedback.lightImpact();
               final questNotifier = ref.read(questProvider.notifier);
-              await questNotifier.completeLesson(lesson.id);
+              final verified = await questNotifier.completeLesson(lesson.id);
 
               if (context.mounted) {
                 HapticFeedback.mediumImpact();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      'Completed: ${lesson.title}! +${lesson.xpReward} XP',
+                      verified
+                          ? 'Completed: ${lesson.title}. Reward stays with the server.'
+                          : 'Could not verify this lesson. No reward was added.',
                       style: PanAfricanTypography.bodyMedium(context, color: colorScheme.onPrimary),
                     ),
                     backgroundColor: context.panSuccess,
@@ -659,7 +660,7 @@ class _ChapterDetailScreenState extends ConsumerState<_ChapterDetailScreen> {
                   ),
                   SizedBox(width: PanAfricanSpacing.xxs),
                   Text(
-                    '${lesson.xpReward} XP',
+                    lesson.isCompleted ? 'Done' : 'Open',
                     style: PanAfricanTypography.labelSmall(
                       context,
                       color: context.panSecondary,

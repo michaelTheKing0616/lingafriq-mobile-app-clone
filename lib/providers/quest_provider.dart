@@ -2,7 +2,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../models/quest_model.dart';
-import 'gamification_provider.dart';
 import 'gamification_services_provider.dart';
 import 'user_provider.dart';
 import 'base_provider.dart';
@@ -73,11 +72,31 @@ class QuestProvider extends Notifier<BaseProviderState> {
     }
   }
 
-  /// Complete a lesson
-  Future<void> completeLesson(String lessonId) async {
-    _lessonProgress[lessonId] = 1; // 1 = completed
+  /// Complete a lesson only after the server accepts the journey node.
+  /// Returns false when the reward or completion cannot be verified.
+  Future<bool> completeLesson(String lessonId) async {
+    final user = ref.read(userProvider);
+    if (user == null) {
+      return false;
+    }
 
-    // Track lesson completion (but don't award XP yet - XP only after all lessons completed)
+    try {
+      final journeyService = ref.read(journeyServiceProvider);
+      final chapter = _chapters.firstWhere(
+        (c) => c.lessons.any((l) => l.id == lessonId),
+        orElse: () => _chapters.first,
+      );
+      final lesson = chapter.lessons.firstWhere((l) => l.id == lessonId);
+      final nodeId =
+          'great_journey_ch${chapter.chapterNumber}_l${lesson.order}';
+      await journeyService.completeNode('great_journey', nodeId);
+    } catch (e) {
+      logger.error('Error completing journey node', tag: 'quest', error: e);
+      return false;
+    }
+
+    _lessonProgress[lessonId] = 1;
+
     try {
       final chapter = _chapters.firstWhere(
         (c) => c.lessons.any((l) => l.id == lessonId),
@@ -87,36 +106,6 @@ class QuestProvider extends Notifier<BaseProviderState> {
       await ProgressIntegration.onStoryLessonCompleted(ref, language: targetLanguage);
     } catch (e) {
       logger.error('Error tracking lesson completion', tag: 'quest', error: e);
-    }
-
-    // Try to complete journey node via API
-    try {
-      final user = ref.read(userProvider);
-      if (user != null) {
-        final journeyService = ref.read(journeyServiceProvider);
-        
-        // Find the chapter and lesson to get node mapping
-        final chapter = _chapters.firstWhere(
-          (c) => c.lessons.any((l) => l.id == lessonId),
-          orElse: () => _chapters.first,
-        );
-        
-        // Map lesson to journey node
-        // Node ID format: campaign_chapter_lesson (e.g., "great_journey_ch1_l1")
-        final chapterNum = chapter.chapterNumber;
-        final lesson = chapter.lessons.firstWhere((l) => l.id == lessonId);
-        final lessonOrder = lesson.order;
-        final nodeId = 'great_journey_ch${chapterNum}_l$lessonOrder';
-        
-        // Complete the journey node via API
-        await journeyService.completeNode(
-          'great_journey',
-          nodeId,
-        );
-      }
-    } catch (e) {
-      logger.error('Error completing journey node', tag: 'quest', error: e);
-      // Continue - local completion is already tracked
     }
 
     // Check if chapter is completed
@@ -146,32 +135,7 @@ class QuestProvider extends Notifier<BaseProviderState> {
               metadata: chapter.metadata,
             );
 
-            // Award XP and badge via ProgressIntegration (server-authoritative)
-            // XP is only awarded after all lessons are completed (content fully consumed)
-            try {
-              await ProgressIntegration.onStoryCompleted(
-                ref,
-                chapterId: chapter.id,
-                chapterTitle: chapter.title,
-                wordsLearned: chapter.lessons.length * 5, // Estimate 5 words per lesson
-                xpReward: chapter.xpReward,
-                allLessonsCompleted: true, // All lessons are completed at this point
-              );
-            } catch (e) {
-              logger.error('Error awarding story completion XP', tag: 'quest', error: e);
-              // Continue - XP award failure shouldn't block chapter completion
-            }
-            
-            // Unlock badge
-            if (chapter.badgeReward != null) {
-              try {
-                final gamification = ref.read(gamificationProvider.notifier);
-                await gamification.unlockBadge(chapter.badgeReward!);
-              } catch (e) {
-                logger.error('Error unlocking badge', tag: 'quest', error: e);
-                // Continue - badge unlock failure shouldn't block chapter completion
-              }
-            }
+            // Rewards stay on the server. This client does not mint XP or badges.
 
             // Unlock next chapter
             _updateUnlockedChapters();
@@ -185,6 +149,7 @@ class QuestProvider extends Notifier<BaseProviderState> {
 
     await _saveQuestProgress();
     state = state.copyWith();
+    return true;
   }
 
   /// Update which chapters are unlocked

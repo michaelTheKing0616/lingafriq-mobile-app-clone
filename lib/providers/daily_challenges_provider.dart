@@ -3,7 +3,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/daily_challenge_model.dart';
 import '../services/sound_effects_service.dart';
-import 'gamification_provider.dart';
+import '../config/api_contract.dart';
+import '../utils/api_service.dart';
 import '../utils/structured_logger.dart';
 
 /// Provider for daily challenges
@@ -168,7 +169,12 @@ class DailyChallengesNotifier extends Notifier<DailyChallengesState> {
         return;
       }
       if (board.challenges.isEmpty) {
-        await _generateNewChallenges();
+        state = DailyChallengesState(
+          challenges: const <DailyChallenge>[],
+          weekendChallenges: const <DailyChallenge>[],
+          isLoading: false,
+          lastRefresh: DateTime.now(),
+        );
         return;
       }
       state = DailyChallengesState(
@@ -185,23 +191,6 @@ class DailyChallengesNotifier extends Notifier<DailyChallengesState> {
       );
       state = dailyChallengesAfterLoadFailure(e);
     }
-  }
-
-  /// Generate new daily challenges
-  Future<void> _generateNewChallenges() async {
-    final challenges = DailyChallengeTemplates.generateDailyChallenges();
-    final weekendChallenges = state.isWeekend
-        ? DailyChallengeTemplates.generateWeekendChallenges()
-        : <DailyChallenge>[];
-
-    state = state.copyWith(
-      challenges: challenges,
-      weekendChallenges: weekendChallenges,
-      isLoading: false,
-      lastRefresh: DateTime.now(),
-    );
-
-    await _saveChallenges();
   }
 
   /// Save challenges to storage
@@ -301,23 +290,15 @@ class DailyChallengesNotifier extends Notifier<DailyChallengesState> {
     }
 
     try {
-      // Award XP and cowries
-      await ref
-          .read(gamificationProvider.notifier)
-          .awardXP(
-            'daily_challenge',
-            multiplier: _getDifficultyMultiplier(challenge.difficulty),
-            sourceId: challengeId,
-          );
+      final response = await ApiService.post(
+        ApiContract.url('/api/gamification/challenges/claim'),
+        data: <String, dynamic>{'challenge_id': challengeId},
+      );
+      final ok = response.statusCode == 200 || response.statusCode == 201;
+      if (!ok) {
+        return false;
+      }
 
-      await ref
-          .read(gamificationProvider.notifier)
-          .awardCurrency(cowries: challenge.cowriesReward);
-
-      // Play reward sound
-      ref.read(soundEffectsProvider).playCelebration();
-
-      // Update challenge as claimed
       if (isWeekendChallenge) {
         final updated = List<DailyChallenge>.from(state.weekendChallenges);
         updated[weekendIndex] = challenge.copyWith(isClaimed: true);
@@ -350,19 +331,6 @@ class DailyChallengesNotifier extends Notifier<DailyChallengesState> {
     }
 
     return claimedCount;
-  }
-
-  double _getDifficultyMultiplier(ChallengeDifficulty difficulty) {
-    switch (difficulty) {
-      case ChallengeDifficulty.easy:
-        return 1.0;
-      case ChallengeDifficulty.medium:
-        return 1.5;
-      case ChallengeDifficulty.hard:
-        return 2.0;
-      case ChallengeDifficulty.expert:
-        return 3.0;
-    }
   }
 
   /// Force refresh challenges. Rows from the previous load are cleared first
