@@ -31,7 +31,7 @@ InputDecoration polieInputDecoration(ModeTheme theme, String hint) {
   final isDark = theme.background.computeLuminance() < 0.2;
   return InputDecoration(
     hintText: hint,
-    hintStyle: isDark ? const TextStyle(color: Color(0xFFD8C9B7)) : null,
+    hintStyle: isDark ? const TextStyle(color: LingAfriqTokens.hexFFD8C9B7) : null,
     filled: true,
     fillColor: theme.card,
     border: OutlineInputBorder(
@@ -67,7 +67,7 @@ Widget poliePeriodChip({
       decoration: BoxDecoration(
         color: selected ? LingAfriqTokens.hexFFD4822A : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFD9CBB6)),
+        border: Border.all(color: LingAfriqTokens.hexFFD9CBB6),
       ),
       child: Text(
         label,
@@ -88,8 +88,8 @@ ModeTheme polieThemeForMode(PolieMode mode) {
         background: LingAfriqTokens.hexFFFAF3E0,
         card: Colors.white,
         title: LingAfriqTokens.hexFF2D1B0E,
-        body: Color(0xFF3F2A1A),
-        border: Color(0xFFD9CBB6),
+        body: LingAfriqTokens.hexFF3F2A1A,
+        border: LingAfriqTokens.hexFFD9CBB6,
         accent: LingAfriqTokens.hexFFD4822A,
       );
     case PolieMode.tutor:
@@ -97,8 +97,8 @@ ModeTheme polieThemeForMode(PolieMode mode) {
         background: LingAfriqTokens.hexFFFAF3E0,
         card: Colors.white,
         title: LingAfriqTokens.hexFF2D1B0E,
-        body: Color(0xFF3F2A1A),
-        border: Color(0xFFD9CBB6),
+        body: LingAfriqTokens.hexFF3F2A1A,
+        border: LingAfriqTokens.hexFFD9CBB6,
         accent: LingAfriqTokens.hexFFD4822A,
       );
     case PolieMode.roleplay:
@@ -106,17 +106,17 @@ ModeTheme polieThemeForMode(PolieMode mode) {
         background: LingAfriqTokens.hexFF0F0A04,
         card: LingAfriqTokens.hexFF1A130C,
         title: LingAfriqTokens.hexFFFAF3E0,
-        body: Color(0xFFE8DAC5),
-        border: Color(0xFF3A2A1C),
+        body: LingAfriqTokens.hexFFE8DAC5,
+        border: LingAfriqTokens.hexFF3A2A1C,
         accent: LingAfriqTokens.hexFFC4663A,
       );
     case PolieMode.conversation:
       return const ModeTheme(
-        background: Color(0xFFF5F0E8),
+        background: LingAfriqTokens.hexFFF5F0E8,
         card: Colors.white,
         title: LingAfriqTokens.hexFF2D1B0E,
-        body: Color(0xFF3F2A1A),
-        border: Color(0xFFE0D5C4),
+        body: LingAfriqTokens.hexFF3F2A1A,
+        border: LingAfriqTokens.hexFFE0D5C4,
         accent: LingAfriqTokens.hexFFD4822A,
       );
     case PolieMode.vocab:
@@ -124,8 +124,8 @@ ModeTheme polieThemeForMode(PolieMode mode) {
         background: LingAfriqTokens.hexFF0F0A04,
         card: LingAfriqTokens.hexFF1A130C,
         title: LingAfriqTokens.hexFFFAF3E0,
-        body: Color(0xFFE8DAC5),
-        border: Color(0xFF3A2A1C),
+        body: LingAfriqTokens.hexFFE8DAC5,
+        border: LingAfriqTokens.hexFF3A2A1C,
         accent: LingAfriqTokens.hexFFF2C14E,
       );
     case PolieMode.review:
@@ -135,8 +135,8 @@ ModeTheme polieThemeForMode(PolieMode mode) {
         background: LingAfriqTokens.hexFFFAF3E0,
         card: Colors.white,
         title: LingAfriqTokens.hexFF2D1B0E,
-        body: Color(0xFF3F2A1A),
-        border: Color(0xFFD9CBB6),
+        body: LingAfriqTokens.hexFF3F2A1A,
+        border: LingAfriqTokens.hexFFD9CBB6,
         accent: LingAfriqTokens.hexFFD4822A,
       );
   }
@@ -187,7 +187,7 @@ Widget polieStatCard(
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: const Color(0xFFD9CBB6)),
+      border: Border.all(color: LingAfriqTokens.hexFFD9CBB6),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,7 +240,7 @@ Color polieSkillColor(String skill) {
   final s = skill.toLowerCase();
   if (s.contains('vocab')) return LingAfriqTokens.hexFFD4822A;
   if (s.contains('grammar')) return LingAfriqTokens.hexFF4A7C59;
-  if (s.contains('pronunciation')) return const Color(0xFFE2B93B);
+  if (s.contains('pronunciation')) return LingAfriqTokens.hexFFE2B93B;
   if (s.contains('conversation')) return LingAfriqTokens.hexFFC4663A;
   return LingAfriqTokens.hexFFD4822A;
 }

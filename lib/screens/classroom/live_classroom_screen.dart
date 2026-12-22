@@ -15,6 +15,7 @@ import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -1500,7 +1501,7 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
     return Theme(
       data: ThemeData.dark().copyWith(colorScheme: darkScheme),
       child: Scaffold(
-        backgroundColor: const Color(0xFF111111),
+        backgroundColor: LingAfriqTokens.hexFF111111,
         body: SafeArea(
           child: Stack(
             children: [
@@ -1549,7 +1550,7 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
           Container(
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
             decoration: BoxDecoration(
-              color: const Color(0xFFE53935),
+              color: LingAfriqTokens.hexFFE53935,
               borderRadius: ModernGriotRadius.borderPill,
             ),
             child: Row(
@@ -1845,7 +1846,7 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
                                 color: ModernGriotColorsDark.secondary,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: const Color(0xFF111111),
+                                  color: LingAfriqTokens.hexFF111111,
                                   width: 2,
                                 ),
                               ),
@@ -1989,7 +1990,7 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
                         height: 42.r,
                         decoration: BoxDecoration(
                           color: isLeave
-                              ? const Color(0xFFE53935)
+                              ? LingAfriqTokens.hexFFE53935
                               : cs.surfaceContainerHigh,
                           shape: BoxShape.circle,
                         ),
@@ -2006,7 +2007,7 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
                           fontSize: 9.sp,
                           fontWeight: FontWeight.w500,
                           color: isLeave
-                              ? const Color(0xFFE53935)
+                              ? LingAfriqTokens.hexFFE53935
                               : cs.onSurfaceVariant,
                         ),
                       ),
@@ -2267,11 +2268,11 @@ class _LivePulseBadgeState extends State<_LivePulseBadge>
         return Container(
           padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
           decoration: BoxDecoration(
-            color: const Color(0xFFE53935).withAlpha((200 + 55 * _ctrl.value).round()),
+            color: LingAfriqTokens.hexFFE53935.withAlpha((200 + 55 * _ctrl.value).round()),
             borderRadius: ModernGriotRadius.borderPill,
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFE53935).withAlpha((40 * scale).round()),
+                color: LingAfriqTokens.hexFFE53935.withAlpha((40 * scale).round()),
                 blurRadius: 8 * scale,
               ),
             ],
@@ -2310,10 +2311,10 @@ class _OverlappingAvatars extends StatelessWidget {
   final int count;
 
   static const _colors = [
-    Color(0xFFE8A87C),
-    Color(0xFF85DCB0),
-    Color(0xFF8BBEE8),
-    Color(0xFFE088A8),
+    LingAfriqTokens.hexFFE8A87C,
+    LingAfriqTokens.hexFF85DCB0,
+    LingAfriqTokens.hexFF8BBEE8,
+    LingAfriqTokens.hexFFE088A8,
   ];
 
   @override

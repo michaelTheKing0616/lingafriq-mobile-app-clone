@@ -19,7 +19,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
           Container(
             width: 230,
             padding: const EdgeInsets.fromLTRB(16, 16, 12, 12),
-            color: const Color(0xFF2A170B),
+            color: LingAfriqTokens.hexFF2A170B,
             child: SingleChildScrollView(
               child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,7 +36,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                 Text(
                   a.tutorStreakBannerText,
                   style: LingAfriqFonts.roleStyle(
-                    color: const Color(0xFFE8DAC5),
+                    color: LingAfriqTokens.hexFFE8DAC5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -44,19 +44,19 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                 Text(
                   'Difficulty',
                   style: LingAfriqFonts.roleStyle(
-                    color: const Color(0xFFE8DAC5),
+                    color: LingAfriqTokens.hexFFE8DAC5,
                   ),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   isExpanded: true,
                   initialValue: a.tutorDifficulty.value,
-                  dropdownColor: const Color(0xFF2A1F14),
+                  dropdownColor: LingAfriqTokens.hexFF2A1F14,
                   style: const TextStyle(color: LingAfriqTokens.hexFFFAF3E0),
                   decoration: polieInputDecoration(
                     a.theme,
                     'Difficulty',
-                  ).copyWith(fillColor: const Color(0xFF3A2A1C)),
+                  ).copyWith(fillColor: LingAfriqTokens.hexFF3A2A1C),
                   items: const ['beginner', 'intermediate', 'advanced']
                       .map((e) => DropdownMenuItem(value: e, child: Text(e)))
                       .toList(),
@@ -75,7 +75,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                       decoration: BoxDecoration(
                         color: topic == 'Greetings'
                             ? LingAfriqTokens.hexFFD4822A
-                            : const Color(0xFF3A2A1C),
+                            : LingAfriqTokens.hexFF3A2A1C,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
@@ -92,13 +92,13 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3A2A1C),
+                    color: LingAfriqTokens.hexFF3A2A1C,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     '💡 Quick Fact\nYoruba has 3 tones: high (á), mid (a), and low (à).',
                     style: LingAfriqFonts.roleStyle(
-                      color: const Color(0xFFE8DAC5),
+                      color: LingAfriqTokens.hexFFE8DAC5,
                     ),
                   ),
                 ),
@@ -122,7 +122,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                     padding: const EdgeInsets.all(12),
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2A170B),
+                      color: LingAfriqTokens.hexFF2A170B,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
@@ -131,19 +131,19 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                         Text(
                           a.tutorStreakBannerText,
                           style: LingAfriqFonts.roleStyle(
-                            color: const Color(0xFFE8DAC5),
+                            color: LingAfriqTokens.hexFFE8DAC5,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 8),
                         DropdownButtonFormField<String>(
                           initialValue: a.tutorDifficulty.value,
-                          dropdownColor: const Color(0xFF2A1F14),
+                          dropdownColor: LingAfriqTokens.hexFF2A1F14,
                           style: const TextStyle(color: LingAfriqTokens.hexFFFAF3E0),
                           decoration: polieInputDecoration(
                             a.theme,
                             'Difficulty',
-                          ).copyWith(fillColor: const Color(0xFF3A2A1C)),
+                          ).copyWith(fillColor: LingAfriqTokens.hexFF3A2A1C),
                           items: const ['beginner', 'intermediate', 'advanced']
                               .map(
                                 (e) =>
@@ -167,7 +167,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                                   decoration: BoxDecoration(
                                     color: topic == 'Greetings'
                                         ? LingAfriqTokens.hexFFD4822A
-                                        : const Color(0xFF3A2A1C),
+                                        : LingAfriqTokens.hexFF3A2A1C,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Text(
@@ -331,7 +331,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                           ),
                           const SizedBox(height: 14),
                           layout.card(
-                            color: const Color(0xFFF6EED8),
+                            color: LingAfriqTokens.hexFFF6EED8,
                             Padding(
                               padding: const EdgeInsets.all(12),
                               child: Row(
@@ -391,7 +391,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                           ),
                           const SizedBox(height: 10),
                           layout.card(
-                            color: const Color(0xFFF8F3E6),
+                            color: LingAfriqTokens.hexFFF8F3E6,
                             Padding(
                               padding: const EdgeInsets.all(10),
                               child: Text(
@@ -405,7 +405,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                           if ((a.tutorLesson?.watchOut ?? '').isNotEmpty) ...[
                             const SizedBox(height: 8),
                             layout.card(
-                              color: const Color(0xFFFBEAEC),
+                              color: LingAfriqTokens.hexFFFBEAEC,
                               Padding(
                                 padding: const EdgeInsets.all(10),
                                 child: Text(
