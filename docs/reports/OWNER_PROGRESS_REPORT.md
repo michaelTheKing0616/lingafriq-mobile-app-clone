@@ -109,11 +109,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Ancestral Tree shows only stored mentor and mentee names. A person without a stored name is not labeled Unknown. A failed or malformed load offers Retry.
 - Adult Global Chat now shows the community guidelines before the first send. Agreement is saved for the signed-in learner. Children, teens, and unknown ages still cannot open the chat.
 - Friend Quests shows only stored rewards and progress. A missing reward is not shown as extra XP. Friends without a stored name stay hidden. A failed load offers Retry. A failed create or send does not look successful. Challenge scores can still be faked.
+- Village moderation shows stored flagged messages to a steward. Someone who is not a steward sees a denial and no queue text. A failed load offers Retry. Mute, timeout, and slow mode are not on this screen yet.
 
 ## Progress
-- Cards: 759 Done, 126 Partial, 158 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 126 Partial out of 151.
-- Problems: 44 Fixed, 137 Partial, 4 Blocked, 35 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 127 Partial, 157 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 127 Partial out of 151.
+- Problems: 44 Fixed, 138 Partial, 4 Blocked, 34 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -221,6 +222,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/social/ancestral_tree_honesty_test.dart` passed (7 tests). Analyze of the Ancestral Tree Dart files: no issues.
 - `flutter test test/screens/chat/chat_welcome_honesty_test.dart test/screens/chat/global_chat_honesty_test.dart test/screens/chat/global_chat_screen_golden_test.dart` passed (71 tests). Tope approved the adult Global Chat golden update. Locked child, teen, and unknown goldens were left unchanged. Analyze of the Chat Welcome Dart files: one pre-existing info, no warnings or errors.
 - `flutter test test/screens/social/friend_quests_honesty_test.dart` passed (9 tests). Analyze of the Friend Quests Dart files: no issues.
+- `flutter test test/screens/social/moderation_tools_honesty_test.dart test/screens/chat/chat_welcome_honesty_test.dart` passed (21 tests). Analyze of the Moderation Tools Dart files: one pre-existing info, no warnings or errors.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
