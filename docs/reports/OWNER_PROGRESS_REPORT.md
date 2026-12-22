@@ -27,6 +27,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Home Continue learning opens a real published course, or says there is nothing to continue. Goals, challenges, and quests no longer award XP on the phone.
 - Learn screens no longer claim verified curriculum. A level note says it is local completion only. Lesson recap asks for a word from the lesson just finished.
 - Batch translate calls the translation service and fails when no translation comes back.
+- Review Rush opens from Words and from Learn. Writing practice keeps Yoruba and Igbo tone marks as typed. Cultural Hub opens Magazine, Heritage, History, and Mannerisms. Grammar, vocabulary, listening, and magazine show an honest empty state when reviewed content is missing.
+
+## Progress
+- Cards: 759 Done, 29 Partial, 255 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 29 Partial out of 151.
+- Problems: 34 Fixed, 36 Partial, 4 Blocked, 146 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -53,6 +59,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - After Village Create showed Verify and Contribute again, `flutter test test/screens/contribute/verify_contribute_test.dart test/navigation/hub_village_test.dart` passed (21 tests). The full suite was not re-run.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
+- `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
 - Analyze of the High-fix Dart files: no warnings after the unused import and context-gap fixes.
 - Device, nginx, LiveKit token, hosted model URL, and measured APK size are unverified here.
 

@@ -11,20 +11,20 @@ F-009	Elevate Lesson Flow	yes	script: CARD_STATUS + F yaml defects/ACs + named r
 F-010	Elevate Lesson detail & Level certificate	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
 F-011	Elevate Learning Path (personal plan)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
 F-012	Elevate Placement test	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
-F-013	Elevate Grammar Hub	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
-F-014	Elevate Vocabulary Builder	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-013	Elevate Grammar Hub	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes; practice client honesty pass on grokbuild/fix-practice-8823	1
+F-014	Elevate Vocabulary Builder	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes; practice client honesty pass on grokbuild/fix-practice-8823	1
 F-015	Elevate My Words & Review (SRS)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
-F-016	Elevate Review Rush (gamified review)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
-F-017	Elevate Listening Practice	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
-F-018	Elevate Writing Practice	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-016	Elevate Review Rush (gamified review)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes; practice client honesty pass on grokbuild/fix-practice-8823	1
+F-017	Elevate Listening Practice	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes; practice client honesty pass on grokbuild/fix-practice-8823	1
+F-018	Elevate Writing Practice	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes; practice client honesty pass on grokbuild/fix-practice-8823	1
 F-019	Elevate Phrase DNA	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
 F-020	Elevate Tone & Rhythm Trainer	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
 F-021	Elevate Tonal Lesson (Village)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
 F-022	Elevate Language Quiz	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
 F-023	Elevate History & History Quiz	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
 F-024	Elevate Mannerisms & etiquette	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
-F-025	Elevate Cultural Hub	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
-F-026	Elevate Culture Magazine	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-025	Elevate Cultural Hub	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes; practice client honesty pass on grokbuild/fix-practice-8823	1
+F-026	Elevate Culture Magazine	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes; practice client honesty pass on grokbuild/fix-practice-8823	1
 F-027	Elevate Heritage Milestones	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
 F-028	Elevate FLB Heritage Archive	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
 F-029	Elevate Dialect Preference	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
