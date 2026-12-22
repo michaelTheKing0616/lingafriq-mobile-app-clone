@@ -12698,5 +12698,78 @@
   "echoKaraoke075Fluency": "Fluency",
   "@echoKaraoke075Fluency": {
     "description": "Verified Echo Karaoke fluency score label"
+  },
+  "emojiTranslator076EmptyTitle": "No reviewed emoji items",
+  "@emojiTranslator076EmptyTitle": {
+    "description": "Emoji Translator empty title when no reviewed emoji mapping is available"
+  },
+  "emojiTranslator076EmptyWhat": "Emoji Translator has no reviewed emoji-to-sentence items for this language.",
+  "@emojiTranslator076EmptyWhat": {
+    "description": "Emoji Translator empty what-happened copy"
+  },
+  "emojiTranslator076EmptyWhy": "This game uses only reviewed emoji mappings already in the repo, or learner cards that already carry a reviewed emoji mapping. It does not invent emoji sets, English fallback riddles, scores, or audio.",
+  "@emojiTranslator076EmptyWhy": {
+    "description": "Emoji Translator empty why copy"
+  },
+  "emojiTranslator076EmptyNext": "Retry after reviewed emoji items are available.",
+  "@emojiTranslator076EmptyNext": {
+    "description": "Emoji Translator empty next-step copy"
+  },
+  "emojiTranslator076Retry": "Retry",
+  "@emojiTranslator076Retry": {
+    "description": "Retry loading Emoji Translator items"
+  },
+  "emojiTranslator076UnavailableWhat": "Reviewed emoji items could not be loaded.",
+  "@emojiTranslator076UnavailableWhat": {
+    "description": "Emoji Translator unavailable what-happened copy"
+  },
+  "emojiTranslator076UnavailableWhy": "The reviewed emoji source or loaded cards did not open.",
+  "@emojiTranslator076UnavailableWhy": {
+    "description": "Emoji Translator unavailable why copy"
+  },
+  "emojiTranslator076UnavailableNext": "Retry to reload reviewed emoji items.",
+  "@emojiTranslator076UnavailableNext": {
+    "description": "Emoji Translator unavailable next-step copy"
+  },
+  "emojiTranslator076AudioMissing": "This item has no real recording. Synthetic voice is not used.",
+  "@emojiTranslator076AudioMissing": {
+    "description": "Shown when an Emoji Translator item has no real recording"
+  },
+  "emojiTranslator076PlayRecording": "Play recording",
+  "@emojiTranslator076PlayRecording": {
+    "description": "Play the real recording for the current Emoji Translator item"
+  },
+  "emojiTranslator076DecodePrompt": "Translate this emoji sequence",
+  "@emojiTranslator076DecodePrompt": {
+    "description": "Prompt above the current Emoji Translator sequence"
+  },
+  "emojiTranslator076AnswerHint": "Type the sentence",
+  "@emojiTranslator076AnswerHint": {
+    "description": "Hint for the Emoji Translator answer field"
+  },
+  "emojiTranslator076Correct": "That matches the reviewed sentence.",
+  "@emojiTranslator076Correct": {
+    "description": "Emoji Translator correct-answer feedback without a score"
+  },
+  "emojiTranslator076Incorrect": "The reviewed sentence is: {sentence}",
+  "@emojiTranslator076Incorrect": {
+    "description": "Emoji Translator incorrect-answer feedback showing the reviewed sentence",
+    "placeholders": {
+      "sentence": {
+        "type": "String"
+      }
+    }
+  },
+  "emojiTranslator076Progress": "Item {current} of {total}",
+  "@emojiTranslator076Progress": {
+    "description": "Emoji Translator round position without a percent or score",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }
