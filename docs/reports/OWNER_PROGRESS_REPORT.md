@@ -120,7 +120,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Starred Messages and Media gallery show stored chat items only. Sample phrases, placeholder tiles, fake links, and fake docs are gone. A failed load offers Retry.
 - Snaps and streaks show stored captions, usernames, and streak counts. A blank caption is not labeled Story update or Snap message. A nameless streak is not labeled Friend. A failed load offers Retry. A send without a stored created snap does not look posted.
 - Status shows stored captions or stored text only. A blank row stays hidden. A failed load offers Retry. A create without a stored status id does not look posted.
-- Community Feed shows stored names and stored profile counts. A nameless post is not labeled Learner. A nameless notification is not labeled Someone. A failed load offers Retry.
+- Community Feed shows stored names and stored counts. A nameless post is not labeled Learner. A nameless notification is not labeled Someone. A missing like count is not shown as 0. A missing language is not labeled General. A failed load offers Retry.
 - Explore and Search show stored tags and stored scores. A missing score is not shown as 0. A nameless search person stays hidden. A failed load offers Retry.
 - Create Content uses the stored learner language, or asks the learner to choose. A failed create or share does not look successful. The hub shows stored titles only. A failed load offers Retry.
 - Native Content Review shows stored checklist rows and stored statuses. A missing status is not labeled pending. A failed load offers Retry. A failed save does not look signed off.
@@ -269,6 +269,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/snap/snaps_honesty_test.dart test/screens/snap/snap_viewer_actions_test.dart` passed (16 tests). Analyze of the Snaps Dart files: no issues.
 - `flutter test test/screens/wa/wa_status_honesty_test.dart` passed (9 tests). Analyze of the Status Dart files: no issues.
 - `flutter test test/screens/feed/community_feed_honesty_test.dart test/screens/feed/x_post_detail_screen_test.dart test/providers/social_feed_test.dart` passed (28 tests). Analyze of the Community Feed Dart files: no issues.
+- `flutter test test/screens/feed/community_feed_honesty_test.dart test/screens/feed/x_post_detail_screen_test.dart test/providers/social_feed_test.dart` passed (34 tests). Analyze of the Community Feed Dart files: no issues. Golden PNG files were not updated.
 - `flutter test test/services/ugc_service_test.dart test/screens/ugc/ugc_honesty_test.dart` passed (14 tests). Analyze of the Create Content Dart files: two pre-existing infos, no warnings or errors.
 - `flutter test test/screens/feed/explore_search_honesty_test.dart test/screens/feed/community_feed_honesty_test.dart test/screens/feed/x_post_detail_screen_test.dart` passed (40 tests). Analyze of the Explore and Search Dart files: no issues.
 - `flutter test test/screens/content/native_content_review_honesty_test.dart test/content/review_checklist_asset_test.dart` passed (7 tests). Analyze of the Native Content Review Dart files: no issues.
