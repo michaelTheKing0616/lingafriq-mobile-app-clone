@@ -23,6 +23,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - An adult is not offered a direct message to someone whose age is unknown or under 18. A reply cannot quote a message that shows a different room.
 - Android no longer offers Sign in with Apple, and the screen says why. A short network blip no longer signs the learner out.
 - Splash can retry a failed start. Play and Polie show a short first-use tip.
+- Village Create again opens Verify and Contribute.
 - Batch translate calls the translation service and fails when no translation comes back.
 
 ## Still open
@@ -46,7 +47,8 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/services/gamification/tribes_classroom_join_test.dart` passed (5 tests). Analyze of the tribe join Dart files: no issues.
 - `flutter test test/services/chat/dm_safety_policy_test.dart test/screens/social/revived_social_test.dart` passed (15 tests). Analyze of the DM Dart files: no warnings or errors.
 - Onboarding and auth focused tests passed (73 tests). Analyze of the touched Dart files: no warnings or errors.
-- Full `flutter test` on commit bca03129 finished with exit 1: 3138 passed, 2 failed, 1 skipped. Both failures are in test/screens/contribute/verify_contribute_test.dart.
+- Full `flutter test` on commit bca03129 finished with exit 1: 3138 passed, 2 failed, 1 skipped. Both failures were in test/screens/contribute/verify_contribute_test.dart.
+- After Village Create showed Verify and Contribute again, `flutter test test/screens/contribute/verify_contribute_test.dart test/navigation/hub_village_test.dart` passed (21 tests). The full suite was not re-run.
 - Analyze of the High-fix Dart files: no warnings after the unused import and context-gap fixes.
 - Device, nginx, LiveKit token, hosted model URL, and measured APK size are unverified here.
 

@@ -20,7 +20,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-037 unknown-age DMs | partial | Mobile offers DMs only between proven adults. Server must return a coarse age band and treat unknown age as minor |
 | P-038 reply room check | partial | Mobile drops a quote from another visible room. Server must still room-check replyToId |
 | onboarding and auth | partial | Android Apple sign-in hidden; session survives a blip; splash retry and first-use tips landed. Lockout still needs the server |
-| full test suite | recorded | flutter test on bca03129: 3138 passed, 2 failed, 1 skipped. Failures are in verify_contribute_test.dart |
+| full test suite | recorded | flutter test on bca03129: 3138 passed, 2 failed, 1 skipped. Village Create now exposes verify and contribute; that test file passed. Full suite not re-run |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
