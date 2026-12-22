@@ -5,10 +5,14 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:lingafriq/screens/auth/sign_in_errors.dart';
 import 'package:lingafriq/screens/auth/sign_in_options.dart';
+import 'package:lingafriq/services/device_identity.dart';
 
 import '../../onboarding/onboarding_art.dart';
 
 void main() {
+  setUp(() => debugAppleSignInOffered = true);
+  tearDown(() => debugAppleSignInOffered = null);
+
   testWidgets('sign-in options offer Google, Apple, and an email link', (
     tester,
   ) async {
@@ -182,6 +186,19 @@ void main() {
       );
       expect(find.byKey(const Key('signin-scroll-fade')), findsNothing);
     }
+    e.dispose();
+    t.dispose();
+  });
+
+  testWidgets('Android without a Services ID hides Apple and explains why', (
+    tester,
+  ) async {
+    debugAppleSignInOffered = false;
+    final e = TextEditingController(), t = TextEditingController();
+    await tester.pumpWidget(_app(home: _options(e, t)));
+    expect(find.text('Continue with Apple'), findsNothing);
+    expect(find.byKey(const Key('signin.apple_unavailable')), findsOneWidget);
+    expect(find.textContaining('no Apple Services ID'), findsOneWidget);
     e.dispose();
     t.dispose();
   });

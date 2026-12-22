@@ -12,6 +12,7 @@ import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/navigation/play_game_launch.dart';
 import 'package:lingafriq/screens/games/game_catalog.dart';
 import 'package:lingafriq/screens/games/game_mastery_results_screen.dart';
+import 'package:lingafriq/widgets/first_use_tip.dart';
 
 /// Play root, or a load that has no list, failed, or has no network.
 enum PlayHubStatus { ready, empty, error, offline }
@@ -247,12 +248,15 @@ class PlayHub extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _PlayHubData(
-      status: status,
-      onRetry: onRetry,
-      child: Navigator(
-        initialRoute: initialRoute,
-        onGenerateRoute: PlayRoutes.onGenerate,
+    return FirstUseTipLauncher(
+      tipId: FirstUseTipIds.games,
+      child: _PlayHubData(
+        status: status,
+        onRetry: onRetry,
+        child: Navigator(
+          initialRoute: initialRoute,
+          onGenerateRoute: PlayRoutes.onGenerate,
+        ),
       ),
     );
   }

@@ -154,6 +154,34 @@ class AuthProvider extends Notifier<BaseProviderState> with BaseProviderMixin {
       logger.warn('Silent re-auth via refresh token failed', error: e);
     }
 
+    // Keep a stored session across upgrades and brief refresh failures.
+    // Clearing here is what made a new release look like a mass logout.
+    final storedAccess = ref.read(sharedPreferencesProvider).getAccessToken();
+    if (storedAccess != null && storedAccess.isNotEmpty) {
+      apiNotifier.token = storedAccess;
+      try {
+        await ref.read(userProvider.notifier).refreshUser();
+        final hydrated = ref.read(userProvider);
+        if (hydrated != null) {
+          if (!hydrated.emailVerified) {
+            final userEmail =
+                (await credentialStorage.getStoredEmail()) ?? hydrated.email;
+            ref.read(navigationProvider).navigateOffAll(
+              EmailVerificationScreen(
+                email: userEmail,
+                firstName: hydrated.first_name,
+              ),
+            );
+            return;
+          }
+          ref.read(navigationProvider).navigateOffAll(const HomeScreen());
+          return;
+        }
+      } catch (e) {
+        logger.warn('Stored session could not be hydrated', error: e);
+      }
+    }
+
     // Navigate to login screen (either no credentials or login failed)
     ref.read(navigationProvider).navigateOffAll(const WorldClassLoginScreen());
   }

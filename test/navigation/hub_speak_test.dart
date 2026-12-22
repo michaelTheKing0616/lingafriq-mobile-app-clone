@@ -105,7 +105,9 @@ void main() {
   });
 
   testWidgets('every speak sitemap row opens in one tap', (tester) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'first_use_tip_dismissed_tip.polie': true,
+    });
     await tester.pumpWidget(_host(const SpeakHub()));
     await tester.pumpAndSettle();
 
@@ -164,7 +166,9 @@ void main() {
   });
 
   testWidgets('polie opens the consolidated workspace', (tester) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'first_use_tip_dismissed_tip.polie': true,
+    });
     await tester.pumpWidget(_host(const SpeakHub()));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(SpeakHub.placeKey('polie')));

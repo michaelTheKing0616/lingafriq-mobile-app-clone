@@ -14,6 +14,7 @@ import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/my_app.dart';
 import 'package:lingafriq/navigation/hub_play.dart';
 import 'package:lingafriq/screens/games/game_mastery_results_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const String _unsureCopy =
     'We could not score this clearly. No score is shown.';
@@ -26,6 +27,9 @@ const ToneForgeRound _round = ToneForgeRound(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues(<String, Object>{
+    'first_use_tip_dismissed_tip.games': true,
+  });
 
   test('import walk from lib/main.dart reaches both Play routes', () {
     final Set<String> reached = _reachableFrom('lib/main.dart');

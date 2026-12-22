@@ -12,6 +12,7 @@ import 'package:lingafriq/screens/tabs_view/tabs_view_material3.dart';
 import 'package:lingafriq/screens/auth/sign_in_errors.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
 import 'package:lingafriq/utils/api.dart';
+import 'package:lingafriq/services/device_identity.dart';
 
 enum SignInOptionsState { options, sending, linkSent, error }
 
@@ -30,6 +31,8 @@ const Map<String, String> _signInAr = {
       'تُحفظ إجاباتك وأول إنجاز لك في هذا الحساب.',
   'Continue with Google': 'المتابعة باستخدام Google',
   'Continue with Apple': 'المتابعة باستخدام Apple',
+  'Sign in with Apple works on iPhone and iPad. This Android build has no Apple Services ID, so that option stays off. Use Google or an email link.':
+      'تسجيل الدخول عبر Apple يعمل على آيفون وآيباد. هذا الإصدار لأندرويد بلا معرّف خدمات Apple، لذلك يبقى الخيار متوقفًا. استخدم Google أو رابط البريد.',
   'or': 'أو',
   'Email for a sign-in link': 'البريد الإلكتروني لرابط الدخول',
   'you@example.com': 'you@example.com',
@@ -66,6 +69,7 @@ class SignInOptionsView extends StatelessWidget {
     required this.onUseToken,
     this.errorCode,
     this.hero,
+    this.appleOffered,
   });
 
   /// Replaces the default Polie still (onboarding passes its own moment).
@@ -82,10 +86,14 @@ class SignInOptionsView extends StatelessWidget {
   /// A [signInErrorCodes] entry; shown as learner copy, never raw.
   final String? errorCode;
 
+  /// When null, [appleSignInOffered] decides. Tests can force either state.
+  final bool? appleOffered;
+
   @override
   Widget build(BuildContext context) {
     final linkSent = state == SignInOptionsState.linkSent;
     final lang = Localizations.maybeLocaleOf(context)?.languageCode;
+    final showApple = appleOffered ?? appleSignInOffered();
     final title = linkSent
         ? signInText(context, 'Check your email for a sign-in link')
         : signInText(context, 'Choose how to sign in');
@@ -162,14 +170,25 @@ class SignInOptionsView extends StatelessWidget {
                   onPressed: onGoogle,
                 ),
                 const SizedBox(height: 12),
-                _ProviderButton(
-                  label: signInText(context, 'Continue with Apple'),
-                  icon: Icons.apple,
-                  background: ModernGriotColors.onSurface,
-                  foreground: ModernGriotColors.surfaceContainerLowest,
-                  border: ModernGriotColors.onSurface,
-                  onPressed: onApple,
-                ),
+                if (showApple)
+                  _ProviderButton(
+                    label: signInText(context, 'Continue with Apple'),
+                    icon: Icons.apple,
+                    background: ModernGriotColors.onSurface,
+                    foreground: ModernGriotColors.surfaceContainerLowest,
+                    border: ModernGriotColors.onSurface,
+                    onPressed: onApple,
+                  )
+                else
+                  Text(
+                    signInText(context, appleSignInUnavailableCopy),
+                    key: const Key('signin.apple_unavailable'),
+                    textAlign: TextAlign.center,
+                    style: ModernGriotTypography.bodyMedium(
+                      context: context,
+                      color: ModernGriotColors.onSurfaceVariant,
+                    ),
+                  ),
                 const SizedBox(height: 24),
                 _OrDivider(),
                 const SizedBox(height: 24),
@@ -654,6 +673,7 @@ class _SignInOptionsScreenState extends ConsumerState<SignInOptionsScreen> {
       hero: widget.hero,
       onGoogle: _google,
       onApple: _apple,
+      appleOffered: appleSignInOffered(),
       onSendLink: _sendLink,
       onUseToken: _useToken,
     );

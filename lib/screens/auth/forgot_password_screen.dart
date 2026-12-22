@@ -172,8 +172,8 @@ class ForgotPasswordScreen extends HookConsumerWidget {
                         if (context.mounted) {
                           await ref.read(dialogProvider('')).showPlatformDialogue(
                               title: "Reset Password",
-                              content: Text(
-                                "An email with instructions to reset your password has been sent to ${emailController.text.trim()}",
+                              content: const Text(
+                                'If that email has an account, we sent reset instructions.',
                               ));
                           if (context.mounted) Navigator.of(context).pop();
                         }

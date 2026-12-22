@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/screens/auth/passkey_prompt.dart';
 import 'package:lingafriq/screens/auth/save_progress_screen.dart';
+import 'package:lingafriq/services/device_identity.dart';
 
 void main() {
+  setUp(() => debugAppleSignInOffered = true);
+  tearDown(() => debugAppleSignInOffered = null);
+
   testWidgets('creating a passkey links the anonymous progress id', (tester) async {
     var created = 0;
     await tester.pumpWidget(MaterialApp(

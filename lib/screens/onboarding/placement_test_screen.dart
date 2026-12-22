@@ -264,7 +264,8 @@ class PlacementTestScreen extends HookConsumerWidget {
           selectedIndices: selectedIndices,
         );
 
-        // Convert to result format
+        // Persist a structured score only. Raw option strings are dropped
+        // after scoring so placement answers are not kept as free text.
         result.value = {
           'cefr_level': placementResult.level,
           'score': placementResult.score,
@@ -281,6 +282,7 @@ class PlacementTestScreen extends HookConsumerWidget {
           'weaknesses': getWeaknesses(placementResult),
           'recommendations': getRecommendations(placementResult),
         };
+        answers.value = {};
 
         // Try to sync results to backend (non-blocking)
         try {

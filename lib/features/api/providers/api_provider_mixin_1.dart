@@ -117,7 +117,14 @@ mixin ApiProviderMixin1 on Notifier<BaseProviderState>, BaseProviderMixin {
           }
         }
         return null;
-      } catch (_) {
+      } catch (error) {
+        // A network or server blip must not look like a release logout.
+        // Keep the stored session so the next start can retry refresh.
+        if (error is DioException &&
+            (TransportErrorPolicy.isNetworkIssue(error) ||
+                TransportErrorPolicy.isBackendIssue(error))) {
+          return token;
+        }
         token = null;
         refreshToken = null;
         return null;
@@ -259,11 +266,23 @@ mixin ApiProviderMixin1 on Notifier<BaseProviderState>, BaseProviderMixin {
       state = state.copyWith(isLoading: true);
       final data = {"email": email};
       final res = await ref.read(client).post(Api.resetPassword, data: data);
-      if (res.statusCode != 204) throw res.data;
+      if (res.statusCode != 204 && res.statusCode != 200) {
+        // Unknown and known emails share one outcome so the reply cannot
+        // confirm that an address is registered.
+        if (res.statusCode == 404 || res.statusCode == 400) {
+          state = state.copyWith(isLoading: false);
+          return true;
+        }
+        throw res.data;
+      }
       state = state.copyWith(isLoading: false);
       return true;
     } catch (e) {
       state = state.copyWith(isLoading: false);
+      if (e is DioException) {
+        final status = e.response?.statusCode;
+        if (status == 404 || status == 400) return true;
+      }
       ref.read(dialogProvider(e)).showExceptionDialog();
       return false;
     }

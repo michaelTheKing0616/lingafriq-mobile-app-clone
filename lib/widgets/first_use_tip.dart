@@ -220,3 +220,154 @@ class FirstUseTip extends StatelessWidget {
     );
   }
 }
+
+/// Three contextual cards for a first open. Shown once per [tipId].
+class FirstUseTipCard {
+  const FirstUseTipCard({required this.title, required this.body});
+
+  final String title;
+  final String body;
+}
+
+const Map<String, List<FirstUseTipCard>> firstUseTipCards = {
+  FirstUseTipIds.games: [
+    FirstUseTipCard(
+      title: 'Play a short round',
+      body: 'Open any game and finish one round. You can leave whenever you want.',
+    ),
+    FirstUseTipCard(
+      title: 'Listen, then answer',
+      body: 'Many games speak a word first. Replay the audio before you choose.',
+    ),
+    FirstUseTipCard(
+      title: 'Come back tomorrow',
+      body: 'A short daily round helps more than one long session.',
+    ),
+  ],
+  FirstUseTipIds.polie: [
+    FirstUseTipCard(
+      title: 'Pick a mode',
+      body: 'Tutor, translation, roleplay, and review sit on the chips at the top.',
+    ),
+    FirstUseTipCard(
+      title: 'Ask in your own words',
+      body: 'Type or speak a question. Polie answers in the language you are learning.',
+    ),
+    FirstUseTipCard(
+      title: 'Practice out loud',
+      body: 'Say the line back when Polie offers a phrase. Skip if you cannot speak now.',
+    ),
+  ],
+  FirstUseTipIds.gamification: [
+    FirstUseTipCard(
+      title: 'XP marks practice',
+      body: 'Finishing a lesson or game adds XP. It is a record of practice, not a rank.',
+    ),
+    FirstUseTipCard(
+      title: 'Streaks are optional',
+      body: 'A streak counts days you practised. Missing a day does not erase your lessons.',
+    ),
+    FirstUseTipCard(
+      title: 'Badges stay on this account',
+      body: 'Badges unlock from real practice. Locked badges show what still opens them.',
+    ),
+  ],
+};
+
+/// Shows the three-card first-use sheet once, then records the dismiss.
+Future<void> showFirstUseTipSheet({
+  required BuildContext context,
+  required String tipId,
+  FirstUseTipStore? store,
+}) async {
+  final resolved = resolveFirstUseTipStore(store);
+  if (resolved.isDismissed(tipId)) return;
+  final cards = firstUseTipCards[tipId];
+  if (cards == null || cards.length != 3) return;
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (sheetContext) {
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+          child: SingleChildScrollView(
+            child: Column(
+              key: Key('first-use-sheet-$tipId'),
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final card in cards) ...[
+                  Text(
+                    card.title,
+                    style: PanAfricanTypography.titleMedium(sheetContext),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    card.body,
+                    style: PanAfricanTypography.bodyMedium(sheetContext),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                FilledButton(
+                  onPressed: () {
+                    resolved.dismiss(tipId);
+                    Navigator.of(sheetContext).pop();
+                  },
+                  child: const Text('Got it'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+  if (!resolved.isDismissed(tipId)) {
+    resolved.dismiss(tipId);
+  }
+}
+
+/// Shows [tipId] once after the first frame.
+class FirstUseTipLauncher extends StatefulWidget {
+  const FirstUseTipLauncher({
+    super.key,
+    required this.tipId,
+    required this.child,
+    this.store,
+  });
+
+  final String tipId;
+  final Widget child;
+  final FirstUseTipStore? store;
+
+  @override
+  State<FirstUseTipLauncher> createState() => _FirstUseTipLauncherState();
+}
+
+class _FirstUseTipLauncherState extends State<FirstUseTipLauncher> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      var store = widget.store;
+      if (store == null) {
+        final prefs = await SharedPreferences.getInstance();
+        store = FirstUseTipStore(
+          FirstUseTipDismissStorage.sharedPreferences(prefs),
+        );
+      }
+      if (!mounted) return;
+      await showFirstUseTipSheet(
+        context: context,
+        tipId: widget.tipId,
+        store: store,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

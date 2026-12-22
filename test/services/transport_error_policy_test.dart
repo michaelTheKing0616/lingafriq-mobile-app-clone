@@ -252,6 +252,26 @@ void main() {
         expect(message, contains('cancelled'));
       });
 
+      test('login failures use the same copy for unknown email and wrong password', () {
+        DioException loginError(String message) => DioException(
+          requestOptions: RequestOptions(path: 'auth/jwt/create/'),
+          type: DioExceptionType.badResponse,
+          response: Response(
+            requestOptions: RequestOptions(path: 'auth/jwt/create/'),
+            statusCode: 401,
+            data: {'message': message},
+          ),
+        );
+        expect(
+          TransportErrorPolicy.toUserMessage(loginError('User not Found')),
+          TransportErrorPolicy.genericSignInFailure,
+        );
+        expect(
+          TransportErrorPolicy.toUserMessage(loginError('Password is not a match')),
+          TransportErrorPolicy.genericSignInFailure,
+        );
+      });
+
       test('returns certificate error message for bad certificate', () {
         final error = DioException(
           requestOptions: RequestOptions(path: '/test'),
