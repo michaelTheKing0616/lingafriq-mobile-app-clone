@@ -467,9 +467,9 @@ class _CameraPermissionRationale extends StatelessWidget {
             const SizedBox(height: LingAfriqTokens.spacing8),
             TextButton(
               onPressed: onCancel,
-              child: Text(
+              child: const Text(
                 lensCameraRationaleCancelLabel,
-                style: const TextStyle(color: Colors.white70),
+                style: TextStyle(color: Colors.white70),
               ),
             ),
           ],
