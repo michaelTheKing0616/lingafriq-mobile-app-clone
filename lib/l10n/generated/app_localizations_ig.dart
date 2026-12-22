@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8850,4 +8851,57 @@ class AppLocalizationsIg extends AppLocalizations {
   String fillBlank059QuestionProgress(int current, int total) {
     return 'Question $current of $total';
   }
+
+  @override
+  String pictureWord060Progress(int current, int total) {
+    return 'Picture-Word ($current/$total)';
+  }
+
+  @override
+  String get pictureWord060PracticeMode =>
+      'Practice mode. Pronunciation scoring is unavailable, so no score is shown.';
+
+  @override
+  String get pictureWord060UnderReview => 'Content under review';
+
+  @override
+  String get pictureWord060UnderReviewDetail =>
+      'A reviewed illustration is not available for this word.';
+
+  @override
+  String get pictureWord060EmptyTitle => 'No reviewed illustrations';
+
+  @override
+  String get pictureWord060EmptyWhat =>
+      'Picture-Word Association has no reviewed illustrations for this language.';
+
+  @override
+  String get pictureWord060EmptyWhy =>
+      'This game uses only reviewed illustrations. It does not invent placeholder or sample images.';
+
+  @override
+  String get pictureWord060EmptyNext =>
+      'Try again after reviewed illustrations are available.';
+
+  @override
+  String get pictureWord060UnavailableWhat =>
+      'Reviewed illustrations could not be loaded.';
+
+  @override
+  String get pictureWord060UnavailableWhy =>
+      'The illustration source did not open.';
+
+  @override
+  String get pictureWord060UnavailableNext =>
+      'Try again to reload reviewed illustrations.';
+
+  @override
+  String get pictureWord060Check => 'Check selection';
+
+  @override
+  String get pictureWord060Correct => 'Correct!';
+
+  @override
+  String get pictureWord060Incorrect =>
+      'Not quite. The matching illustration is highlighted.';
 }

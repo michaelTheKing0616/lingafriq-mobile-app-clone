@@ -15379,6 +15379,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Question {current} of {total}'**
   String fillBlank059QuestionProgress(int current, int total);
+
+  /// Picture-Word Association app bar progress
+  ///
+  /// In en, this message translates to:
+  /// **'Picture-Word ({current}/{total})'**
+  String pictureWord060Progress(int current, int total);
+
+  /// Picture-Word practice-mode notice when no verified speech scorer result exists
+  ///
+  /// In en, this message translates to:
+  /// **'Practice mode. Pronunciation scoring is unavailable, so no score is shown.'**
+  String get pictureWord060PracticeMode;
+
+  /// Shown on a Picture-Word card when a reviewed illustration is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get pictureWord060UnderReview;
+
+  /// Explains why a Picture-Word card has no illustration
+  ///
+  /// In en, this message translates to:
+  /// **'A reviewed illustration is not available for this word.'**
+  String get pictureWord060UnderReviewDetail;
+
+  /// Picture-Word empty title when reviewed illustrations are missing
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed illustrations'**
+  String get pictureWord060EmptyTitle;
+
+  /// Picture-Word empty what-happened copy
+  ///
+  /// In en, this message translates to:
+  /// **'Picture-Word Association has no reviewed illustrations for this language.'**
+  String get pictureWord060EmptyWhat;
+
+  /// Picture-Word empty why copy
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only reviewed illustrations. It does not invent placeholder or sample images.'**
+  String get pictureWord060EmptyWhy;
+
+  /// Picture-Word empty next-step copy
+  ///
+  /// In en, this message translates to:
+  /// **'Try again after reviewed illustrations are available.'**
+  String get pictureWord060EmptyNext;
+
+  /// Picture-Word unavailable what-happened copy
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed illustrations could not be loaded.'**
+  String get pictureWord060UnavailableWhat;
+
+  /// Picture-Word unavailable why copy
+  ///
+  /// In en, this message translates to:
+  /// **'The illustration source did not open.'**
+  String get pictureWord060UnavailableWhy;
+
+  /// Picture-Word unavailable next-step copy
+  ///
+  /// In en, this message translates to:
+  /// **'Try again to reload reviewed illustrations.'**
+  String get pictureWord060UnavailableNext;
+
+  /// Picture-Word button that checks the selected illustration
+  ///
+  /// In en, this message translates to:
+  /// **'Check selection'**
+  String get pictureWord060Check;
+
+  /// Picture-Word feedback after a correct match
+  ///
+  /// In en, this message translates to:
+  /// **'Correct!'**
+  String get pictureWord060Correct;
+
+  /// Picture-Word feedback after an incorrect match
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite. The matching illustration is highlighted.'**
+  String get pictureWord060Incorrect;
 }
 
 class _AppLocalizationsDelegate
