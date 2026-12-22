@@ -63,8 +63,7 @@ class CommunityCorrectionsScreen extends HookConsumerWidget {
             .where((item) => item.hasStoredCorrectionText)
             .toList();
       } catch (_) {
-        errorMessage.value =
-            'We could not load native corrections right now. Pull to try again.';
+        errorMessage.value = 'We could not load native corrections right now.';
       } finally {
         isLoading.value = false;
       }
@@ -99,8 +98,12 @@ class CommunityCorrectionsScreen extends HookConsumerWidget {
       } catch (_) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Could not save your feedback. Try again in a moment.'),
+            SnackBar(
+              content: const Text('Could not save your feedback.'),
+              action: SnackBarAction(
+                label: 'Retry',
+                onPressed: () => markHelpful(item),
+              ),
             ),
           );
         }

@@ -18,6 +18,8 @@ class _CorrectionsAdapter implements HttpClientAdapter {
   String feedBody;
   int accessStatusCode = 200;
   String accessBody = '{"allowed":true}';
+  int helpfulStatusCode = 200;
+  String helpfulBody = '{"ok":true}';
   final List<RequestOptions> requests = <RequestOptions>[];
 
   @override
@@ -33,6 +35,9 @@ class _CorrectionsAdapter implements HttpClientAdapter {
     }
     if (path.contains('/native-corrections/feed')) {
       return _json(feedBody, feedStatusCode);
+    }
+    if (path.contains('/helpful')) {
+      return _json(helpfulBody, helpfulStatusCode);
     }
     return _json('{"error":"unexpected corrections request"}', 500);
   }
@@ -208,6 +213,8 @@ void main() {
 
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('Try again'), findsNothing);
+    expect(find.textContaining('try again'), findsNothing);
+    expect(find.textContaining('Try again'), findsNothing);
     expect(find.text('No corrections yet'), findsNothing);
   });
 
@@ -222,6 +229,31 @@ void main() {
 
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('Try again'), findsNothing);
+    expect(find.textContaining('try again'), findsNothing);
+    expect(find.textContaining('Try again'), findsNothing);
     expect(find.text('No corrections yet'), findsNothing);
+  });
+
+  testWidgets('failed helpful save does not show Try again', (tester) async {
+    await _setSurface(tester);
+    adapter.feedBody =
+        '{"corrections":[{"id":"ncs_help","language":"yo","originalText":"Helpful fail original","correctedText":"Helpful fail correction","status":"answered","helpful_count":2}]}';
+    adapter.helpfulStatusCode = 404;
+    adapter.helpfulBody = '{"error":"save failed"}';
+
+    await tester.pumpWidget(_host(const CommunityCorrectionsScreen()));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Helpful fail original'));
+
+    await tester.tap(find.text('Helpful (2)'));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Could not save your feedback.'));
+
+    expect(find.text('Could not save your feedback.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.textContaining('try again'), findsNothing);
+    expect(find.textContaining('Try again'), findsNothing);
+    expect(find.text('Helpful (2)'), findsOneWidget);
   });
 }
