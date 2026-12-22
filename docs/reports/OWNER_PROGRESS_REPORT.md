@@ -70,11 +70,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Social study-group, friend, and challenge calls now go through the shared API contract. Existing /connections paths stay because that is the live contract.
 - Offline Downloads still flushes queued work on start and resume. A permanent server rejection stays visible and is not sent again as success.
 - Crash reports no longer send default personal data. Sentry keeps the user id only, and screenshots stay off.
+- Profile shows badges, a week streak strip, and share from data already on the phone. Loading is a skeleton. A failed load keeps the header and Retry. The handle stays readable in Arabic at large text.
 
 ## Progress
 - Cards: 759 Done, 94 Partial, 190 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
 - Feature cards: 1 Done and 94 Partial out of 151.
-- Problems: 40 Fixed, 102 Partial, 4 Blocked, 74 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Problems: 41 Fixed, 102 Partial, 4 Blocked, 73 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -143,6 +144,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/services/social_api_contract_test.dart test/screens/social/revived_social_test.dart` passed (13 tests). Analyze of the social API Dart files: no issues.
 - `flutter test test/sync/outbox_test.dart test/services/offline/p1_035_outbox_test.dart test/sync/p060_offline_outbox_test.dart` passed (13 tests). Analyze of the new outbox test: no issues.
 - `flutter test test/services/monitoring/sentry_pii_test.dart` passed (1 test). Analyze of the Sentry Dart files: no issues.
+- `flutter test test/screens/tabs_view/profile/profile_tab_ui_pass_test.dart` passed (4 tests). Analyze of the profile UI_PASS test: no issues. Goldens were not regenerated.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
