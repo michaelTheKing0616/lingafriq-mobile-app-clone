@@ -35,6 +35,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-126 Game shell results | partial | Finished BaseGameScreen sessions open shared mastery results. Missing skill data stays unavailable. Mistake audio, add-to-review, and learner-model writeback remain |
 | P-127 Word Match | partial | Due or reviewed saved words only. Empty and unavailable states offer Retry. Shared results, no numeric score. Tone-twin scoring and skill writeback remain |
 | P-128 Word Match audio | partial | Real learner words and existing recordings only. Missing content or audio offers Retry. Autoplay lock, speaker rotation, and skill writeback remain |
+| P-129 Fill in the Blank | partial | Sample pool and score screen removed. No reviewed cloze bank is wired, so the game stays empty with Retry. Diacritics are kept when a real item is supplied |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
@@ -43,6 +44,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-056 Game shell: Partial (shared mastery results; mistake audio, add-to-review, and learner-model writeback remain)
 - F-057 Word Match: Partial (due or reviewed words; tone-twin scoring and skill writeback remain)
 - F-058 Word Match audio: Partial (real words and recordings; autoplay lock and speaker rotation remain)
+- F-059 Fill in the Blank: Partial (honest empty state; reviewed cloze bank and line audio remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
