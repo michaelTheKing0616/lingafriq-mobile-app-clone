@@ -18133,6 +18133,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pitch comparison unavailable'**
   String get talkingDrum920ContourUnavailableSemantics;
+
+  /// Flashcard Safari game title
+  ///
+  /// In en, this message translates to:
+  /// **'Flashcard Safari'**
+  String get flashcardSafari087Title;
+
+  /// Empty-state title when no expert-reviewed Flashcard Safari pack is available
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get flashcardSafari087UnderReview;
+
+  /// Empty-state explanation of missing reviewed Flashcard Safari content
+  ///
+  /// In en, this message translates to:
+  /// **'Flashcard Safari has no expert-reviewed pack with a stored word, stored translation options, stored correct translation, and a real recording for this language.'**
+  String get flashcardSafari087EmptyWhat;
+
+  /// Empty-state reason that unreviewed and invented Flashcard Safari content is not used
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed Flashcard Safari packs already in the repo. It does not load unreviewed bundled FlashcardSafari words, Polie-generated content, fallback words, fallback translations, padded options, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.'**
+  String get flashcardSafari087EmptyWhy;
+
+  /// Empty-state next step for Flashcard Safari
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed Flashcard Safari pack is available.'**
+  String get flashcardSafari087EmptyNext;
+
+  /// Retry loading reviewed Flashcard Safari content
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get flashcardSafari087Retry;
+
+  /// Unavailable-state explanation when reviewed Flashcard Safari packs fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Flashcard Safari packs could not be loaded.'**
+  String get flashcardSafari087UnavailableWhat;
+
+  /// Unavailable-state reason for Flashcard Safari
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed Flashcard Safari pack did not open.'**
+  String get flashcardSafari087UnavailableWhy;
+
+  /// Unavailable-state next step for Flashcard Safari
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed Flashcard Safari packs.'**
+  String get flashcardSafari087UnavailableNext;
+
+  /// Named missing-audio notice; TTS is not used as a recording
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is missing. This build has no real recording for these Flashcard Safari cards. Synthetic voice is not used.'**
+  String get flashcardSafari087AudioMissing;
+
+  /// Play the stored Flashcard Safari recording
+  ///
+  /// In en, this message translates to:
+  /// **'Play recording'**
+  String get flashcardSafari087PlayAudio;
+
+  /// Instruction to listen to the stored Flashcard Safari recording
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the stored recording and choose the stored translation.'**
+  String get flashcardSafari087ListenPrompt;
+
+  /// Prompt to choose among stored translation options
+  ///
+  /// In en, this message translates to:
+  /// **'Select the stored translation:'**
+  String get flashcardSafari087SelectTranslation;
+
+  /// Feedback when the selected option matches the stored correct translation
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the stored translation.'**
+  String get flashcardSafari087MatchesStored;
+
+  /// Feedback when the selected option does not match the stored correct translation
+  ///
+  /// In en, this message translates to:
+  /// **'That choice does not match the stored translation: {translation}'**
+  String flashcardSafari087DoesNotMatchStored(String translation);
+
+  /// Advance to the next reviewed Flashcard Safari card
+  ///
+  /// In en, this message translates to:
+  /// **'Next card'**
+  String get flashcardSafari087Next;
+
+  /// Finish a reviewed Flashcard Safari round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get flashcardSafari087Finish;
+
+  /// Flashcard Safari round position without an accuracy percent
+  ///
+  /// In en, this message translates to:
+  /// **'Card {current} of {total}'**
+  String flashcardSafari087Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate

@@ -13646,5 +13646,91 @@
   "talkingDrum920ContourUnavailableSemantics": "Pitch comparison unavailable",
   "@talkingDrum920ContourUnavailableSemantics": {
     "description": "Semantics label when the learner pitch overlay is unavailable"
+  },
+
+  "flashcardSafari087Title": "Flashcard Safari",
+  "@flashcardSafari087Title": {
+    "description": "Flashcard Safari game title"
+  },
+  "flashcardSafari087UnderReview": "Content under review",
+  "@flashcardSafari087UnderReview": {
+    "description": "Empty-state title when no expert-reviewed Flashcard Safari pack is available"
+  },
+  "flashcardSafari087EmptyWhat": "Flashcard Safari has no expert-reviewed pack with a stored word, stored translation options, stored correct translation, and a real recording for this language.",
+  "@flashcardSafari087EmptyWhat": {
+    "description": "Empty-state explanation of missing reviewed Flashcard Safari content"
+  },
+  "flashcardSafari087EmptyWhy": "This game uses only expert-reviewed Flashcard Safari packs already in the repo. It does not load unreviewed bundled FlashcardSafari words, Polie-generated content, fallback words, fallback translations, padded options, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.",
+  "@flashcardSafari087EmptyWhy": {
+    "description": "Empty-state reason that unreviewed and invented Flashcard Safari content is not used"
+  },
+  "flashcardSafari087EmptyNext": "Retry after a reviewed Flashcard Safari pack is available.",
+  "@flashcardSafari087EmptyNext": {
+    "description": "Empty-state next step for Flashcard Safari"
+  },
+  "flashcardSafari087Retry": "Retry",
+  "@flashcardSafari087Retry": {
+    "description": "Retry loading reviewed Flashcard Safari content"
+  },
+  "flashcardSafari087UnavailableWhat": "Reviewed Flashcard Safari packs could not be loaded.",
+  "@flashcardSafari087UnavailableWhat": {
+    "description": "Unavailable-state explanation when reviewed Flashcard Safari packs fail to load"
+  },
+  "flashcardSafari087UnavailableWhy": "The reviewed Flashcard Safari pack did not open.",
+  "@flashcardSafari087UnavailableWhy": {
+    "description": "Unavailable-state reason for Flashcard Safari"
+  },
+  "flashcardSafari087UnavailableNext": "Retry to reload reviewed Flashcard Safari packs.",
+  "@flashcardSafari087UnavailableNext": {
+    "description": "Unavailable-state next step for Flashcard Safari"
+  },
+  "flashcardSafari087AudioMissing": "Audio is missing. This build has no real recording for these Flashcard Safari cards. Synthetic voice is not used.",
+  "@flashcardSafari087AudioMissing": {
+    "description": "Named missing-audio notice; TTS is not used as a recording"
+  },
+  "flashcardSafari087PlayAudio": "Play recording",
+  "@flashcardSafari087PlayAudio": {
+    "description": "Play the stored Flashcard Safari recording"
+  },
+  "flashcardSafari087ListenPrompt": "Listen to the stored recording and choose the stored translation.",
+  "@flashcardSafari087ListenPrompt": {
+    "description": "Instruction to listen to the stored Flashcard Safari recording"
+  },
+  "flashcardSafari087SelectTranslation": "Select the stored translation:",
+  "@flashcardSafari087SelectTranslation": {
+    "description": "Prompt to choose among stored translation options"
+  },
+  "flashcardSafari087MatchesStored": "That matches the stored translation.",
+  "@flashcardSafari087MatchesStored": {
+    "description": "Feedback when the selected option matches the stored correct translation"
+  },
+  "flashcardSafari087DoesNotMatchStored": "That choice does not match the stored translation: {translation}",
+  "@flashcardSafari087DoesNotMatchStored": {
+    "description": "Feedback when the selected option does not match the stored correct translation",
+    "placeholders": {
+      "translation": {
+        "type": "String"
+      }
+    }
+  },
+  "flashcardSafari087Next": "Next card",
+  "@flashcardSafari087Next": {
+    "description": "Advance to the next reviewed Flashcard Safari card"
+  },
+  "flashcardSafari087Finish": "Finish",
+  "@flashcardSafari087Finish": {
+    "description": "Finish a reviewed Flashcard Safari round"
+  },
+  "flashcardSafari087Progress": "Card {current} of {total}",
+  "@flashcardSafari087Progress": {
+    "description": "Flashcard Safari round position without an accuracy percent",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }
