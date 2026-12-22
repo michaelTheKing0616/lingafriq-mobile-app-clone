@@ -19,6 +19,7 @@ class FeedPostModel {
   final String? languageCode;
   final List<String> mediaUrls;
   final String? audioUrl;
+  final bool isBookmarked;
 
   const FeedPostModel({
     required this.id,
@@ -35,6 +36,7 @@ class FeedPostModel {
     this.languageCode,
     this.mediaUrls = const [],
     this.audioUrl,
+    this.isBookmarked = false,
   });
 
   String get displayName {
@@ -72,6 +74,16 @@ class FeedPostModel {
       if (value is num) return value.toInt();
       if (value is String) return int.tryParse(value) ?? 0;
       return 0;
+    }
+
+    bool readBool(dynamic value) {
+      if (value is bool) return value;
+      if (value is num) return value != 0;
+      if (value is String) {
+        final normalized = value.trim().toLowerCase();
+        return normalized == 'true' || normalized == '1';
+      }
+      return false;
     }
 
     final rawAuthor = json['author_id'] ?? json['authorId'];
@@ -122,6 +134,9 @@ class FeedPostModel {
       languageCode: languageCode,
       mediaUrls: media,
       audioUrl: audioUrl,
+      isBookmarked: readBool(
+        json['bookmarked'] ?? json['is_bookmarked'] ?? json['isBookmarked'],
+      ),
     );
   }
 
@@ -140,6 +155,7 @@ class FeedPostModel {
     String? languageCode,
     List<String>? mediaUrls,
     String? audioUrl,
+    bool? isBookmarked,
   }) {
     return FeedPostModel(
       id: id ?? this.id,
@@ -156,6 +172,7 @@ class FeedPostModel {
       languageCode: languageCode ?? this.languageCode,
       mediaUrls: mediaUrls ?? this.mediaUrls,
       audioUrl: audioUrl ?? this.audioUrl,
+      isBookmarked: isBookmarked ?? this.isBookmarked,
     );
   }
 }

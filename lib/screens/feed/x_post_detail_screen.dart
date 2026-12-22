@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/models/feed_post_model.dart';
 import 'package:lingafriq/providers/x_feed_provider.dart';
 import 'package:lingafriq/screens/feed/ui/x_theme.dart';
 import 'package:share_plus/share_plus.dart';
@@ -21,7 +22,8 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(xFeedProvider.notifier).loadTimeline(mode: 'for_you');
+      if (!mounted) return;
+      _loadPost();
     });
   }
 
@@ -31,12 +33,50 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
     super.dispose();
   }
 
+  Future<void> _loadPost() {
+    return ref.read(xFeedProvider.notifier).loadPostById(widget.postId);
+  }
+
+  FeedPostModel? _resolvePost(XFeedState state) {
+    if (state.detailPostId == widget.postId && state.detailPost != null) {
+      return state.detailPost;
+    }
+    final selected = state.posts.where((p) => p.id == widget.postId).toList();
+    return selected.isNotEmpty ? selected.first : null;
+  }
+
+  Future<void> _copyPost(FeedPostModel post) async {
+    await Clipboard.setData(ClipboardData(text: post.content));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Post copied')),
+    );
+  }
+
+  Future<void> _toggleBookmark(FeedPostModel post) async {
+    await ref.read(xFeedProvider.notifier).toggleBookmark(post.id);
+    if (!mounted) return;
+    final latest = _resolvePost(ref.read(xFeedProvider));
+    final bookmarked = latest?.isBookmarked ?? !post.isBookmarked;
+    final error = ref.read(xFeedProvider).timelineError;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          error == 'Could not update bookmark.'
+              ? error!
+              : (bookmarked ? 'Bookmarked' : 'Bookmark removed'),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final state = ref.watch(xFeedProvider);
-    final selected = state.posts.where((p) => p.id == widget.postId).toList();
-    final post = selected.isNotEmpty ? selected.first : null;
+    final post = _resolvePost(state);
+    final showLoader =
+        post == null && (state.detailLoading || state.detailPostId != widget.postId);
 
     return Scaffold(
       backgroundColor: XUi.scaffoldBg(isDark),
@@ -55,7 +95,7 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
               border: Border.all(color: XUi.divider(isDark)),
             ),
             child: post == null
-                ? state.timelineLoading
+                ? showLoader
                       ? const Padding(
                           padding: EdgeInsets.symmetric(vertical: 24),
                           child: Center(child: CircularProgressIndicator()),
@@ -64,8 +104,15 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'Post unavailable',
+                              'Could not load this post',
                               style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              state.detailError ?? 'This post is unavailable.',
+                              style: TextStyle(
+                                color: XUi.secondaryText(isDark),
+                              ),
                             ),
                             const SizedBox(height: 8),
                             Text(
@@ -73,6 +120,11 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
                               style: TextStyle(
                                 color: XUi.secondaryText(isDark),
                               ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextButton(
+                              onPressed: _loadPost,
+                              child: const Text('Retry'),
                             ),
                           ],
                         )
@@ -126,16 +178,18 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
                             icon: const Icon(Icons.repeat_rounded),
                           ),
                           IconButton(
-                            tooltip: 'Copy post',
-                            onPressed: () {
-                              Clipboard.setData(
-                                ClipboardData(text: post.content),
-                              );
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Post copied')),
-                              );
-                            },
-                            icon: const Icon(Icons.bookmark_border_rounded),
+                            tooltip: 'Bookmark',
+                            onPressed: () => _toggleBookmark(post),
+                            icon: Icon(
+                              post.isBookmarked
+                                  ? Icons.bookmark_rounded
+                                  : Icons.bookmark_border_rounded,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Copy',
+                            onPressed: () => _copyPost(post),
+                            icon: const Icon(Icons.copy_outlined),
                           ),
                           IconButton(
                             tooltip: 'Share',
