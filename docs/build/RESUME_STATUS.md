@@ -71,6 +71,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-158 Food Quest | partial | No expert-reviewed Food Quest pack exists, so live play shows content under review with Retry. Unreviewed FoodQuest rows, Polie content, fallback foods, padded options, scores, and accuracy percents stay out. Reviewed packs, recipe quests, audio, and learner-model writeback remain |
 | P-048 Progress UI_PASS | done | Streak hero, error back with Retry, matched skeleton, and labeled bars are on the live dashboard. Focused widget tests cover those FAIL items |
 | P-159 Liar Liar | partial | No expert-reviewed Liar Liar pack exists, so live play shows content under review with Retry. Unreviewed bundled rounds, Polie content, fallback sentences, random error flags, scores, and accuracy percents stay out. Reviewed packs, audio, under-18 gating, and learner-model writeback remain |
+| P-050 Child messages UI_PASS | done | At 320dp and 200% the headline wraps, the empty title stays on screen, Messages stopped stays unclipped, and error offers Retry. Focused widget tests cover those FAIL items |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
