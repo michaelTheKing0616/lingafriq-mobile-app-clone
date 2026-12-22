@@ -44,6 +44,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Polie live speech-to-text, streaming replies, and verified gloss still need the backend and lexicon pack.
 - Yoruba and other African locale ARBs still leave most UI strings in English. Missing keys fall back to English.
 - Several UI_PASS FAIL screens already have later code fixes and still need a visual re-review.
+- Ten onboarding goldens still show the old Sign in with Apple button. Updating those images needs a per-image yes.
 - Direct messages stay closed until the server returns a coarse age band for the other person.
 - Sign-in lockout still needs the server.
 
@@ -62,6 +63,8 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Full `flutter test` on commit bca03129 finished with exit 1: 3138 passed, 2 failed, 1 skipped. Both failures were in test/screens/contribute/verify_contribute_test.dart.
 - After Village Create showed Verify and Contribute again, `flutter test test/screens/contribute/verify_contribute_test.dart test/navigation/hub_village_test.dart` passed (21 tests).
 - Full `flutter test` on commit 81508354 finished with exit 1: 3131 passed, 18 failed, 1 skipped. Onboarding tests could not tap "I'm new". Three passport goldens and some onboarding goldens differed. Four offline tests failed on Hive lock errors while another test process held the lock files.
+- Onboarding audit walks now follow the current order. `flutter test test/onboarding/unified_audit_test.dart` passed 5 cases. Golden walks no longer miss "I'm new". Ten onboarding goldens still differ because Android hides Sign in with Apple; the images were not regenerated.
+- `flutter test test/services/vocabulary_store_test.dart test/services/offline_progress_service_test.dart test/integration/offline_flow_test.dart test/chaos/p12_019_resilience_test.dart` passed (35 tests) when no other test process held the Hive locks.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
