@@ -55,25 +55,25 @@ class UserSearchGlobalIdScreen extends HookConsumerWidget {
           },
         );
 
-        if (response.statusCode == 200) {
-          final raw = response.data;
-          List<Map<String, dynamic>> list = [];
-          if (raw is List) {
-            list = raw
-                .whereType<Map>()
-                .map((e) => Map<String, dynamic>.from(e))
-                .toList();
-          } else if (raw is Map && raw['data'] is List) {
-            list = (raw['data'] as List)
-                .whereType<Map>()
-                .map((e) => Map<String, dynamic>.from(e))
-                .toList();
-          }
-          searchResults.value = list;
+        if (response.statusCode == null ||
+            response.statusCode! < 200 ||
+            response.statusCode! >= 300) {
+          searchResults.value = [];
+          searchError.value = 'Failed to search users. Please try again.';
+          return;
+        }
 
-          if (list.isNotEmpty && !searchHistory.value.contains(normalized)) {
-            searchHistory.value = [normalized, ...searchHistory.value.take(4)];
-          }
+        final parsed = _parseSearchHits(response.data);
+        if (parsed == null) {
+          searchResults.value = [];
+          searchError.value = 'Failed to search users. Please try again.';
+          return;
+        }
+        final list = parsed.where((user) => _storedPersonLabel(user) != null).toList();
+        searchResults.value = list;
+
+        if (list.isNotEmpty && !searchHistory.value.contains(normalized)) {
+          searchHistory.value = [normalized, ...searchHistory.value.take(4)];
         }
       } catch (e) {
         searchResults.value = [];
@@ -270,11 +270,14 @@ class _UserResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final globalId = user['global_id'] ?? '';
-    final username = user['username'] ?? 'Unknown';
+    final globalId = _storedNonEmpty(user['global_id'] ?? user['globalId']) ?? '';
+    final username = _storedPersonLabel(user);
+    if (username == null) {
+      return const SizedBox.shrink();
+    }
     final name = '${user['first_name'] ?? ''} ${user['last_name'] ?? ''}'.trim();
-    final avatar = user['avatar'] ?? user['avater'] ?? '';
-    final nationality = user['nationality'] ?? '';
+    final avatar = _storedNonEmpty(user['avatar'] ?? user['avater']) ?? '';
+    final nationality = _storedNonEmpty(user['nationality']) ?? '';
 
     return PanAfricanCard(
       margin: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
@@ -387,5 +390,45 @@ class _UserResultCard extends StatelessWidget {
       ),
     );
   }
+}
+
+String? _storedNonEmpty(Object? raw) {
+  final value = raw?.toString().trim() ?? '';
+  if (value.isEmpty || value == 'null') return null;
+  return value;
+}
+
+String? _storedPersonLabel(Map<String, dynamic> data) {
+  for (final key in <String>[
+    'username',
+    'displayName',
+    'display_name',
+    'global_id',
+    'globalId',
+  ]) {
+    final value = _storedNonEmpty(data[key]);
+    if (value != null) return value;
+  }
+  return null;
+}
+
+List<Map<String, dynamic>>? _parseSearchHits(Object? raw) {
+  Object? list = raw;
+  if (raw is Map) {
+    if (raw['data'] is List) {
+      list = raw['data'];
+    } else if (raw['result'] is List) {
+      list = raw['result'];
+    } else if (raw['users'] is List) {
+      list = raw['users'];
+    } else {
+      return null;
+    }
+  }
+  if (list is! List) return null;
+  return list
+      .whereType<Map>()
+      .map((entry) => Map<String, dynamic>.from(entry))
+      .toList();
 }
 

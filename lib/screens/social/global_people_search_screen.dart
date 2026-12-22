@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/models/private_chat_contact.dart';
 import 'package:lingafriq/providers/age_policy_provider.dart';
-import 'package:lingafriq/providers/api_provider.dart';
 import 'package:lingafriq/providers/onboarding_provider.dart';
 import 'package:lingafriq/screens/chat/private_chat_screen.dart';
 import 'package:lingafriq/services/chat/dm_safety_policy.dart';
-import 'package:lingafriq/utils/error_handler.dart';
+import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/widgets/empty_state_widget.dart';
 import 'package:lingafriq/widgets/error_state_widget.dart';
 import 'package:lingafriq/widgets/skeleton_loader.dart';
@@ -59,29 +59,63 @@ class _GlobalPeopleSearchScreenState
     });
 
     try {
-      final api = ref.read(apiProvider.notifier);
-      final data = await api.searchUsersByHandle(handle);
+      final response = await ApiService.get(
+        ApiContract.url(ApiContract.accounts.usersSearch),
+        queryParameters: {
+          'handle': handle,
+          'q': handle,
+        },
+      );
+      if (response.statusCode == null ||
+          response.statusCode! < 200 ||
+          response.statusCode! >= 300) {
+        setState(() {
+          _isLoading = false;
+          _results = const [];
+          _error = 'Something went wrong. Please try again.';
+        });
+        return;
+      }
+      final parsed = _parseSearchHits(response.data);
+      if (parsed == null) {
+        setState(() {
+          _isLoading = false;
+          _results = const [];
+          _error = 'Something went wrong. Please try again.';
+        });
+        return;
+      }
       setState(() {
-        _results = data
+        _results = parsed
+            .where((m) {
+              if (_storedPersonLabel(m) == null) return false;
+              // Adult discovery only: missing or non-adult stored age stays hidden.
+              return dmAgeBandFromMap(m) == DmAgeBand.adult;
+            })
             .map<PrivateChatContact>((m) => PrivateChatContact(
-                  id: (m['id'] as num?)?.toInt() ?? -1,
-                  username: (m['username'] ?? '') as String,
-                  email: m['email']?.toString(),
-                  avatarUrl: (m['avatar'] ?? m['avater'])?.toString(),
-                  language: m['nationality']?.toString(),
+                  id: (m['id'] as num?)?.toInt() ??
+                      int.tryParse(m['id']?.toString() ?? '') ??
+                      -1,
+                  username: _storedPersonLabel(m)!,
+                  email: _storedNonEmpty(m['email']),
+                  avatarUrl: _storedNonEmpty(m['avatar'] ?? m['avater']),
+                  language: _storedNonEmpty(
+                    m['learningLanguage'] ??
+                        m['learning_language'] ??
+                        m['language'],
+                  ),
                   ageBand: dmAgeBandFromMap(m),
                 ))
             .toList();
         _isLoading = false;
+        _error = null;
       });
     } catch (e) {
       setState(() {
         _isLoading = false;
-        _error = null;
+        _results = const [];
+        _error = 'Something went wrong. Please try again.';
       });
-      if (mounted) {
-        ErrorHandler.showError(context, e);
-      }
     }
   }
 
@@ -204,7 +238,7 @@ class _GlobalPeopleSearchScreenState
           child: Text(
             contact.username.isNotEmpty
                 ? contact.username[0].toUpperCase()
-                : '?',
+                : '',
             style: TextStyle(
               color: colorScheme.onPrimary,
               fontWeight: FontWeight.bold,
@@ -260,6 +294,46 @@ class _GlobalPeopleSearchScreenState
       ),
     );
   }
+}
+
+String? _storedNonEmpty(Object? raw) {
+  final value = raw?.toString().trim() ?? '';
+  if (value.isEmpty || value == 'null') return null;
+  return value;
+}
+
+String? _storedPersonLabel(Map<String, dynamic> data) {
+  for (final key in <String>[
+    'username',
+    'displayName',
+    'display_name',
+    'global_id',
+    'globalId',
+  ]) {
+    final value = _storedNonEmpty(data[key]);
+    if (value != null) return value;
+  }
+  return null;
+}
+
+List<Map<String, dynamic>>? _parseSearchHits(Object? raw) {
+  Object? list = raw;
+  if (raw is Map) {
+    if (raw['data'] is List) {
+      list = raw['data'];
+    } else if (raw['result'] is List) {
+      list = raw['result'];
+    } else if (raw['users'] is List) {
+      list = raw['users'];
+    } else {
+      return null;
+    }
+  }
+  if (list is! List) return null;
+  return list
+      .whereType<Map>()
+      .map((entry) => Map<String, dynamic>.from(entry))
+      .toList();
 }
 
 
