@@ -32,6 +32,8 @@ class _SocialAdapter implements HttpClientAdapter {
   String challengesBody = '{"active":[],"results":[]}';
   int tribesStatus = 200;
   String tribesBody = '{"data":[]}';
+  int feedStatus = 200;
+  String feedBody = '{"feed":[]}';
   final List<RequestOptions> requests = <RequestOptions>[];
 
   @override
@@ -64,7 +66,7 @@ class _SocialAdapter implements HttpClientAdapter {
       return _json(tribesBody, tribesStatus);
     }
     if (path.contains('/api/social/feed')) {
-      return _json('{"feed":[]}', 200);
+      return _json(feedBody, feedStatus);
     }
     return _json('{"ok":true}', 200);
   }
@@ -546,6 +548,230 @@ void main() {
         ),
         isEmpty,
       );
+    },
+  );
+
+  testWidgets(
+    'stored feed actor name and details render',
+    (tester) async {
+      await _setSurface(tester);
+      kSocialFeedSkipApi = false;
+      _adapter.feedBody = '''
+{
+  "feed": [
+    {
+      "id": "feed-stored",
+      "type": "lesson_complete",
+      "userId": "u-kofi",
+      "userName": "kofi",
+      "details": "Completed Greetings",
+      "timestamp": "2025-01-15T12:00:00.000Z"
+    }
+  ]
+}
+''';
+      await tester.pumpWidget(hostSocialHonestyApp(const SocialHubScreen()));
+      await _pumpUntil(tester, find.text('kofi completed a lesson'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('kofi completed a lesson'), findsOneWidget);
+      expect(find.text('Completed Greetings'), findsOneWidget);
+      _expectNoInventedIdentity();
+      expect(find.text('Great progress!'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'nameless feed rows stay unlabeled and are not shown as User',
+    (tester) async {
+      await _setSurface(tester);
+      kSocialFeedSkipApi = false;
+      _adapter.feedBody = '''
+{
+  "feed": [
+    {
+      "id": "feed-nameless",
+      "type": "badge_earned",
+      "userId": "ghost",
+      "timestamp": "2025-01-15T12:00:00.000Z"
+    },
+    {
+      "id": "feed-named",
+      "type": "quest_progress",
+      "userId": "u-ama",
+      "username": "ama",
+      "details": "Village quest",
+      "timestamp": "2025-01-16T10:00:00.000Z"
+    }
+  ]
+}
+''';
+      await tester.pumpWidget(hostSocialHonestyApp(const SocialHubScreen()));
+      await _pumpUntil(tester, find.text('ama made quest progress'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('ama made quest progress'), findsOneWidget);
+      expect(find.text('earned a badge'), findsOneWidget);
+      expect(find.text('User earned a badge'), findsNothing);
+      expect(find.textContaining('User'), findsNothing);
+      _expectNoInventedIdentity();
+      expect(find.text('Achievement unlocked!'), findsNothing);
+      expect(find.text('Quest update'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'stored empty-looking feed name is kept',
+    (tester) async {
+      await _setSurface(tester);
+      kSocialFeedSkipApi = false;
+      _adapter.feedBody = '''
+{
+  "feed": [
+    {
+      "id": "feed-zero",
+      "type": "streak_milestone",
+      "userId": "u-zero",
+      "userName": "0",
+      "timestamp": "2025-01-15T12:00:00.000Z"
+    }
+  ]
+}
+''';
+      await tester.pumpWidget(hostSocialHonestyApp(const SocialHubScreen()));
+      await _pumpUntil(tester, find.text('0 reached a streak milestone'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('0 reached a streak milestone'), findsOneWidget);
+      expect(find.text('Keep it up!'), findsNothing);
+      _expectNoInventedIdentity();
+    },
+  );
+
+  testWidgets(
+    'missing feed details stay blank and do not invent encouragement copy',
+    (tester) async {
+      await _setSurface(tester);
+      kSocialFeedSkipApi = false;
+      _adapter.feedBody = '''
+{
+  "feed": [
+    {
+      "id": "feed-lesson",
+      "type": "lesson_complete",
+      "userId": "u1",
+      "userName": "zola",
+      "timestamp": "2025-01-15T12:00:00.000Z"
+    },
+    {
+      "id": "feed-badge",
+      "type": "badge_earned",
+      "userId": "u2",
+      "userName": "nuru",
+      "timestamp": "2025-01-15T12:00:00.000Z"
+    },
+    {
+      "id": "feed-streak",
+      "type": "streak_milestone",
+      "userId": "u3",
+      "userName": "sade",
+      "timestamp": "2025-01-15T12:00:00.000Z"
+    },
+    {
+      "id": "feed-quest",
+      "type": "quest_progress",
+      "userId": "u4",
+      "userName": "chidi",
+      "timestamp": "2025-01-15T12:00:00.000Z"
+    }
+  ]
+}
+''';
+      await tester.pumpWidget(hostSocialHonestyApp(const SocialHubScreen()));
+      await _pumpUntil(tester, find.text('zola completed a lesson'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('zola completed a lesson'), findsOneWidget);
+      expect(find.text('Great progress!'), findsNothing);
+      expect(find.text('Achievement unlocked!'), findsNothing);
+      expect(find.text('Keep it up!'), findsNothing);
+      expect(find.text('Quest update'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'missing feed type is not treated as a completed lesson',
+    (tester) async {
+      await _setSurface(tester);
+      kSocialFeedSkipApi = false;
+      _adapter.feedBody = '''
+{
+  "feed": [
+    {
+      "id": "feed-no-type",
+      "userId": "u-amina",
+      "userName": "Amina",
+      "details": "Stored note",
+      "timestamp": "2025-01-15T12:00:00.000Z"
+    }
+  ]
+}
+''';
+      await tester.pumpWidget(hostSocialHonestyApp(const SocialHubScreen()));
+      await _pumpUntil(tester, find.text('Amina'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('Amina'), findsOneWidget);
+      expect(find.text('Stored note'), findsOneWidget);
+      expect(find.text('Amina completed a lesson'), findsNothing);
+      expect(find.textContaining('completed a lesson'), findsNothing);
+      expect(find.text('Great progress!'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'missing feed timestamp is not painted as Just now',
+    (tester) async {
+      await _setSurface(tester);
+      kSocialFeedSkipApi = false;
+      _adapter.feedBody = '''
+{
+  "feed": [
+    {
+      "id": "feed-no-time",
+      "type": "lesson_complete",
+      "userId": "u-kojo",
+      "userName": "Kojo"
+    }
+  ]
+}
+''';
+      await tester.pumpWidget(hostSocialHonestyApp(const SocialHubScreen()));
+      await _pumpUntil(tester, find.text('Kojo completed a lesson'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('Kojo completed a lesson'), findsOneWidget);
+      expect(find.text('Just now'), findsNothing);
+      expect(find.textContaining('ago'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'failed feed load shows Retry and does not look empty-success',
+    (tester) async {
+      await _setSurface(tester);
+      kSocialFeedSkipApi = false;
+      _adapter.feedStatus = 403;
+      _adapter.feedBody = '{"error":"nope"}';
+      await tester.pumpWidget(hostSocialHonestyApp(const SocialHubScreen()));
+      await _pumpUntil(tester, find.text('Retry'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      expect(find.text('Try Again'), findsNothing);
+      expect(find.text('No activity yet'), findsNothing);
+      _expectNoInventedIdentity();
     },
   );
 }

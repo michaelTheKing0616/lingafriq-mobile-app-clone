@@ -24,7 +24,7 @@ class SocialHubScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tabController = useTabController(initialLength: 4);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final feedItems = ref.watch(socialFeedProvider);
+    final feedState = ref.watch(socialFeedProvider);
 
     useEffect(() {
       ref.read(socialFeedProvider.notifier).loadFeed();
@@ -66,7 +66,10 @@ class SocialHubScreen extends HookConsumerWidget {
                 child: TabBarView(
                   controller: tabController,
                   children: [
-                    _FeedTab(feedItems: feedItems),
+                    _FeedTab(
+                      feedItems: feedState.items,
+                      loadFailed: feedState.hasLoadFailed,
+                    ),
                     _FriendsTab(),
                     _ChallengesTab(),
                     _TribesTab(),
@@ -158,8 +161,12 @@ class SocialHubScreen extends HookConsumerWidget {
 
 class _FeedTab extends HookConsumerWidget {
   final List<SocialFeedItem> feedItems;
+  final bool loadFailed;
 
-  const _FeedTab({required this.feedItems});
+  const _FeedTab({
+    required this.feedItems,
+    required this.loadFailed,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -170,6 +177,15 @@ class _FeedTab extends HookConsumerWidget {
       isLoading.value = true;
       await ref.read(socialFeedProvider.notifier).loadFeed();
       isLoading.value = false;
+    }
+
+    if (loadFailed && !isLoading.value) {
+      return Center(
+        child: TextButton(
+          onPressed: refreshFeed,
+          child: const Text('Retry'),
+        ),
+      );
     }
 
     if (feedItems.isEmpty && !isLoading.value) {
@@ -239,35 +255,38 @@ class _FeedTab extends HookConsumerWidget {
       case 'lesson_complete':
         icon = Icons.school;
         iconColor = PanAfricanColors.kenteBlue;
-        title = '${item.userName} completed a lesson';
-        subtitle = item.details ?? 'Great progress!';
+        title = _feedActorTitle(item.userName, 'completed a lesson');
+        subtitle = item.details ?? '';
         break;
       case 'badge_earned':
         icon = Icons.emoji_events;
         iconColor = PanAfricanColors.accent;
-        title = '${item.userName} earned a badge';
-        subtitle = item.details ?? 'Achievement unlocked!';
+        title = _feedActorTitle(item.userName, 'earned a badge');
+        subtitle = item.details ?? '';
         break;
       case 'streak_milestone':
         icon = Icons.local_fire_department;
         iconColor = context.panError;
-        title = '${item.userName} reached a streak milestone';
-        subtitle = item.details ?? 'Keep it up!';
+        title = _feedActorTitle(item.userName, 'reached a streak milestone');
+        subtitle = item.details ?? '';
         break;
       case 'quest_progress':
         icon = Icons.flag;
         iconColor = PanAfricanColors.ankaraPurple;
-        title = '${item.userName} made quest progress';
-        subtitle = item.details ?? 'Quest update';
+        title = _feedActorTitle(item.userName, 'made quest progress');
+        subtitle = item.details ?? '';
         break;
       default:
         icon = Icons.notifications;
         iconColor = PanAfricanColors.textSecondary;
-        title = '${item.userName} has an update';
+        title = item.type == null
+            ? (item.userName ?? '')
+            : _feedActorTitle(item.userName, 'has an update');
         subtitle = item.details ?? '';
     }
 
-    final timeAgo = _formatTimeAgo(item.timestamp);
+    final timeAgo =
+        item.timestamp == null ? null : _formatTimeAgo(item.timestamp!);
 
     return Padding(
       padding: EdgeInsets.only(bottom: PanAfricanSpacing.md),
@@ -302,14 +321,16 @@ class _FeedTab extends HookConsumerWidget {
                       ),
                     ),
                   ],
-                  SizedBox(height: PanAfricanSpacing.xs),
-                  Text(
-                    timeAgo,
-                    style: PanAfricanTypography.bodySmall(context).copyWith(
-                      color: PanAfricanColors.textSecondary,
-                      fontSize: 11.sp,
+                  if (timeAgo != null) ...[
+                    SizedBox(height: PanAfricanSpacing.xs),
+                    Text(
+                      timeAgo,
+                      style: PanAfricanTypography.bodySmall(context).copyWith(
+                        color: PanAfricanColors.textSecondary,
+                        fontSize: 11.sp,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -317,6 +338,11 @@ class _FeedTab extends HookConsumerWidget {
         ),
       ),
     );
+  }
+
+  String _feedActorTitle(String? userName, String action) {
+    if (userName == null) return action;
+    return '$userName $action';
   }
 
   String _formatTimeAgo(DateTime timestamp) {
