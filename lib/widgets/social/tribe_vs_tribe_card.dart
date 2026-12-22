@@ -27,7 +27,14 @@ class TribeVsTribeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sortedTribes = participatingTribes.toList()
-      ..sort((a, b) => (tribeScores[b] ?? 0).compareTo(tribeScores[a] ?? 0));
+      ..sort((a, b) {
+        final scoreA = tribeScores[a];
+        final scoreB = tribeScores[b];
+        if (scoreA == null && scoreB == null) return 0;
+        if (scoreA == null) return 1;
+        if (scoreB == null) return -1;
+        return scoreB.compareTo(scoreA);
+      });
     final daysRemaining = endDate.difference(DateTime.now()).inDays;
 
     return Card(
@@ -158,8 +165,8 @@ class TribeVsTribeCard extends StatelessWidget {
               ...sortedTribes.take(3).toList().asMap().entries.map((entry) {
                 final index = entry.key;
                 final tribe = entry.value;
-                final score = tribeScores[tribe] ?? 0;
-                final isWinning = index == 0;
+                final score = tribeScores[tribe];
+                final isWinning = index == 0 && score != null;
                 
                 return Container(
                   margin: EdgeInsets.only(bottom: 12.h),
@@ -213,43 +220,53 @@ class TribeVsTribeCard extends StatelessWidget {
                                 color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
-                            SizedBox(height: 4.h),
-                            ClipRRect(
-                          borderRadius: BorderRadius.circular(PanAfricanRadius.round),
-                              child: LinearProgressIndicator(
-                                value: score > 0 ? (score / 10000).clamp(0.0, 1.0) : 0.0,
-                                backgroundColor: Colors.grey[200],
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  isWinning
-                                  ? context.panSecondary
-                                  : PanAfricanColors.primary,
+                            if (score != null) ...[
+                              SizedBox(height: 4.h),
+                              ClipRRect(
+                                borderRadius:
+                                    BorderRadius.circular(PanAfricanRadius.round),
+                                child: LinearProgressIndicator(
+                                  value: score > 0
+                                      ? (score / 10000).clamp(0.0, 1.0)
+                                      : 0.0,
+                                  backgroundColor: Colors.grey[200],
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    isWinning
+                                        ? context.panSecondary
+                                        : PanAfricanColors.primary,
+                                  ),
+                                  minHeight: 6.h,
                                 ),
-                                minHeight: 6.h,
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
-                      SizedBox(width: 12.w),
-                      Container(
-                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                        decoration: BoxDecoration(
-                          color: isWinning
-                            ? context.panSecondary
-                            : PanAfricanColors.primary,
-                        borderRadius: BorderRadius.circular(PanAfricanRadius.round),
-                        ),
-                        child: Text(
-                          '$score',
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.onPrimary,
+                      if (score != null) ...[
+                        SizedBox(width: 12.w),
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 12.w, vertical: 6.h),
+                          decoration: BoxDecoration(
+                            color: isWinning
+                                ? context.panSecondary
+                                : PanAfricanColors.primary,
+                            borderRadius:
+                                BorderRadius.circular(PanAfricanRadius.round),
                           ),
-                        ),
-                      )
-                          .animate()
-                          .scale(delay: (600 + index * 100).ms, duration: 300.ms),
+                          child: Text(
+                            '$score',
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
+                          ),
+                        )
+                            .animate()
+                            .scale(
+                                delay: (600 + index * 100).ms, duration: 300.ms),
+                      ],
                     ],
                   ),
                 )
