@@ -18661,6 +18661,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get seasonalEventsRetry;
+
+  /// App bar title for Rhythm Typing
+  ///
+  /// In en, this message translates to:
+  /// **'Rhythm Typing'**
+  String get rhythmTyping093Title;
+
+  /// Empty-state title when Rhythm Typing has no reviewed pack
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get rhythmTyping093UnderReview;
+
+  /// Empty-state what happened for Rhythm Typing
+  ///
+  /// In en, this message translates to:
+  /// **'Rhythm Typing has no expert-reviewed pack with a stored target text and stored rhythm pattern for this language.'**
+  String get rhythmTyping093EmptyWhat;
+
+  /// Empty-state why for Rhythm Typing
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed Rhythm Typing packs already in the repo. It does not load unreviewed bundled SpeedRound words, Polie-generated content, fallback phrases, default rhythms, invented scores, or invented accuracy percents.'**
+  String get rhythmTyping093EmptyWhy;
+
+  /// Empty-state next step for Rhythm Typing
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed Rhythm Typing pack is available.'**
+  String get rhythmTyping093EmptyNext;
+
+  /// Retry loading reviewed Rhythm Typing packs
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get rhythmTyping093Retry;
+
+  /// Unavailable-state what happened for Rhythm Typing
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Rhythm Typing packs could not be loaded.'**
+  String get rhythmTyping093UnavailableWhat;
+
+  /// Unavailable-state why for Rhythm Typing
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed Rhythm Typing pack did not open.'**
+  String get rhythmTyping093UnavailableWhy;
+
+  /// Unavailable-state next step for Rhythm Typing
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed Rhythm Typing packs.'**
+  String get rhythmTyping093UnavailableNext;
+
+  /// Label for the stored Rhythm Typing rhythm pattern
+  ///
+  /// In en, this message translates to:
+  /// **'Stored rhythm'**
+  String get rhythmTyping093RhythmLabel;
+
+  /// Label for the stored Rhythm Typing target text
+  ///
+  /// In en, this message translates to:
+  /// **'Stored text'**
+  String get rhythmTyping093TargetLabel;
+
+  /// Prompt to type the stored Rhythm Typing target text
+  ///
+  /// In en, this message translates to:
+  /// **'Type the stored text for this rhythm.'**
+  String get rhythmTyping093Prompt;
+
+  /// Input label for typing the stored Rhythm Typing target text
+  ///
+  /// In en, this message translates to:
+  /// **'Type the stored text'**
+  String get rhythmTyping093InputLabel;
+
+  /// Check typed input against the stored Rhythm Typing target text
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get rhythmTyping093Check;
+
+  /// Feedback when typed input matches the stored target text
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the stored target text.'**
+  String get rhythmTyping093MatchesStored;
+
+  /// Feedback when typed input does not match the stored target text
+  ///
+  /// In en, this message translates to:
+  /// **'That typing does not match the stored target text.'**
+  String get rhythmTyping093DoesNotMatchStored;
+
+  /// Advance to the next reviewed Rhythm Typing round
+  ///
+  /// In en, this message translates to:
+  /// **'Next rhythm'**
+  String get rhythmTyping093Next;
+
+  /// Finish a reviewed Rhythm Typing round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get rhythmTyping093Finish;
+
+  /// Rhythm Typing round position without an accuracy percent
+  ///
+  /// In en, this message translates to:
+  /// **'Rhythm {current} of {total}'**
+  String rhythmTyping093Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate
