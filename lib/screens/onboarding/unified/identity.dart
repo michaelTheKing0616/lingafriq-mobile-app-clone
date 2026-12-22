@@ -5,7 +5,7 @@ part of '../unified_onboarding_screen.dart';
 
 /// Caption ink for onboarding: >= 7:1 on surface, >= 4.5:1 on overlays
 /// and the welcome gradient (darker than the app-wide onSurfaceVariant).
-const Color _captionInk = Color(0xFF4A453B);
+const Color _captionInk = LingAfriqTokens.hexFF4A453B;
 
 /// Native greeting per learn language (shown in its own script).
 Map<String, String> _greetings(BuildContext context) => {
@@ -25,22 +25,22 @@ Map<String, String> _greetings(BuildContext context) => {
 
 /// Decorative accents only (never text); each is >= 3:1 on surface white.
 const Map<String, Color> _accents = {
-  'yo': Color(0xFF2B3A8F), // indigo dye
-  'ha': Color(0xFF1E6B4F), // savanna green
-  'ig': Color(0xFF8A3B12), // uli earth
-  'tw': Color(0xFF8A6200), // woven gold
-  'wo': Color(0xFF00695C), // Atlantic teal
-  'pcm': Color(0xFF2E7D32),
-  'sw': Color(0xFF0B6E8A), // coast blue
-  'am': Color(0xFF7B2D26), // highland red
-  'zu': Color(0xFFB0381C), // bead red
-  'xh': Color(0xFF6A3D9A),
-  'ar-maghreb': Color(0xFF9C2A3A),
-  'ber': Color(0xFF1558B0),
+  'yo': LingAfriqTokens.hexFF2B3A8F, // indigo dye
+  'ha': LingAfriqTokens.hexFF1E6B4F, // savanna green
+  'ig': LingAfriqTokens.hexFF8A3B12, // uli earth
+  'tw': LingAfriqTokens.hexFF8A6200, // woven gold
+  'wo': LingAfriqTokens.hexFF00695C, // Atlantic teal
+  'pcm': LingAfriqTokens.hexFF2E7D32,
+  'sw': LingAfriqTokens.hexFF0B6E8A, // coast blue
+  'am': LingAfriqTokens.hexFF7B2D26, // highland red
+  'zu': LingAfriqTokens.hexFFB0381C, // bead red
+  'xh': LingAfriqTokens.hexFF6A3D9A,
+  'ar-maghreb': LingAfriqTokens.hexFF9C2A3A,
+  'ber': LingAfriqTokens.hexFF1558B0,
 };
 
 Color _accentFor(String? code) =>
-    _accents[code] ?? const Color(0xFFB8451F); // deep coral, 5:1 on white
+    _accents[code] ?? LingAfriqTokens.hexFFB8451F; // deep coral, 5:1 on white
 
 /// Original "woven strip" motif: diamonds on a zig-zag warp. Drawn in code.
 class _WovenStripPainter extends CustomPainter {

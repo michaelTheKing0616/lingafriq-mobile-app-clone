@@ -109,7 +109,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
     
     if (!_isLoading && _errorMessage == null && _allArticles.isEmpty) {
       return Scaffold(
-        backgroundColor: isDark ? const Color(0xFF102216) : const Color(0xFFF6F8F6),
+        backgroundColor: isDark ? LingAfriqTokens.hexFF102216 : LingAfriqTokens.hexFFF6F8F6,
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -129,7 +129,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
     // Show error message
     if (_errorMessage != null) {
       return Scaffold(
-        backgroundColor: isDark ? const Color(0xFF102216) : const Color(0xFFF6F8F6),
+        backgroundColor: isDark ? LingAfriqTokens.hexFF102216 : LingAfriqTokens.hexFFF6F8F6,
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -241,7 +241,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
                           name: 'Music',
                           icon: Icons.music_note_rounded,
                           gradient: const LinearGradient(
-                            colors: [Color(0xFFCE1126), Color(0xFFFF6B35)],
+                            colors: [LingAfriqTokens.hexFFCE1126, LingAfriqTokens.hexFFFF6B35],
                           ),
                           articles: _allArticles.where((a) => a.type == ContentType.music).length,
                           onTap: () {
@@ -255,7 +255,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
                           name: 'Stories',
                           icon: Icons.menu_book_rounded,
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF007A3D), LingAfriqTokens.hexFF00A8E8],
+                            colors: [LingAfriqTokens.hexFF007A3D, LingAfriqTokens.hexFF00A8E8],
                           ),
                           articles: _allArticles.where((a) => a.type == ContentType.story || a.type == ContentType.lore).length,
                           onTap: () {
@@ -269,7 +269,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
                           name: 'Articles',
                           icon: Icons.newspaper_rounded,
                           gradient: const LinearGradient(
-                            colors: [Color(0xFFFCD116), Color(0xFFFF6B35)],
+                            colors: [LingAfriqTokens.hexFFFCD116, LingAfriqTokens.hexFFFF6B35],
                           ),
                           articles: _allArticles.where((a) => a.type == ContentType.article).length,
                           onTap: () {
@@ -283,7 +283,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
                           name: 'History',
                           icon: Icons.public_rounded,
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF7B2CBF), Color(0xFFCE1126)],
+                            colors: [LingAfriqTokens.hexFF7B2CBF, LingAfriqTokens.hexFFCE1126],
                           ),
                           articles: _allArticles.where((a) => a.type == ContentType.lore).length,
                           onTap: () {
@@ -297,7 +297,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
                           name: 'Festivals',
                           icon: Icons.celebration_rounded,
                           gradient: const LinearGradient(
-                            colors: [Color(0xFFFF6B35), Color(0xFF7B2CBF)],
+                            colors: [LingAfriqTokens.hexFFFF6B35, LingAfriqTokens.hexFF7B2CBF],
                           ),
                           articles: _allArticles.where((a) => a.type == ContentType.festival).length,
                           onTap: () {
@@ -311,7 +311,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
                           name: 'Recipes',
                           icon: Icons.restaurant_rounded,
                           gradient: const LinearGradient(
-                            colors: [LingAfriqTokens.hexFF00A8E8, Color(0xFF007A3D)],
+                            colors: [LingAfriqTokens.hexFF00A8E8, LingAfriqTokens.hexFF007A3D],
                           ),
                           articles: _allArticles.where((a) => a.type == ContentType.recipe).length,
                           onTap: () {
