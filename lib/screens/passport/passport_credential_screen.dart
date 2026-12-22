@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lingafriq/config/api_contract.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/services/passport/passport_service.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -555,9 +556,18 @@ class _PassportCredentialScreenState extends State<PassportCredentialScreen> {
           Text('Your credential', style: textTheme.headlineSmall),
           const SizedBox(height: 4),
           Text(
-            'CEFR-aligned level ${widget.level} · score ${widget.score}',
+            _verifyResult == null
+                ? 'CEFR-aligned level ${widget.level} · score ${widget.score}'
+                : 'CEFR-aligned level ${widget.level} · score ${widget.score}',
             style: textTheme.titleMedium?.copyWith(color: cs.primary),
           ),
+          if (_verifyResult == null) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10nOf(context).gamesMasteryMapUnsure,
+              style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
+          ],
           if (_issuedAt != null) ...[
             const SizedBox(height: 6),
             Text(

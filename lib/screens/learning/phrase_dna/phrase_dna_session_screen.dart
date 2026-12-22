@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/services/learning/phrase_dna_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 
@@ -122,21 +123,27 @@ class _PhraseDnaSessionScreenState extends State<PhraseDnaSessionScreen> {
     );
 
     final queued = res['queued'] == true;
-    final wellFormed = res['wellFormed'] == true;
+    final unsure = res['unsure'] == true || queued;
     final score = res['score'];
+    final confidence = res['confidence'];
     final feedback = (res['feedback'] ?? '').toString();
     final corrections = res['corrections'];
     final corrList = corrections is List ? corrections.map((e) => e.toString()).where((e) => e.isNotEmpty).toList() : <String>[];
+    if (!mounted) return;
+    final l10n = l10nOf(context);
 
     final buffer = StringBuffer();
-    buffer.writeln(queued ? 'Saved offline (queued)' : 'Graded');
-    buffer.writeln('Well-formed: ${wellFormed ? 'Yes' : 'No'}');
-    if (score != null) buffer.writeln('Score: $score');
+    if (queued) {
+      buffer.writeln(l10n.homeOfflineTitle);
+    } else if (unsure || score == null || (confidence is num && confidence < 0.5)) {
+      buffer.writeln(l10n.gamesMasteryMapUnsure);
+    } else if (score is num) {
+      buffer.writeln('${l10n.shellSubmit}: $score');
+    }
     if (feedback.isNotEmpty) {
-      buffer.writeln('\nFeedback:\n$feedback');
+      buffer.writeln('\n$feedback');
     }
     if (corrList.isNotEmpty) {
-      buffer.writeln('\nCorrections:');
       for (final c in corrList) {
         buffer.writeln('- $c');
       }
@@ -172,12 +179,24 @@ class _PhraseDnaSessionScreenState extends State<PhraseDnaSessionScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(child: Text(l10nOf(context).loading))
           : _error != null
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
-                    child: Text(_error!),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(l10nOf(context).errorOccurred, textAlign: TextAlign.center),
+                        const SizedBox(height: 8),
+                        Text(l10nOf(context).homeOfflineTitle, textAlign: TextAlign.center),
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          onPressed: _load,
+                          child: Text(l10nOf(context).tryAgain),
+                        ),
+                      ],
+                    ),
                   ),
                 )
               : _buildBody(context),

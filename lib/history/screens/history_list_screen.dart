@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/language_response.dart';
 import 'package:lingafriq/providers/api_provider.dart';
 import 'package:lingafriq/utils/utils.dart';
@@ -60,15 +61,22 @@ class HistoryListScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Text(
+                  l10nOf(context).personaChipNoSource,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
               Builder(
                 builder: (context) {
                   final histories = historyResponse.results
                       .where((e) => e.history_language == language.id)
                       .toList();
                   if (histories.isEmpty) {
-                    return const InfoWidget(
-                      text: "No History Sections",
-                      subText: "We're working to add some history sections for you.",
+                    return InfoWidget(
+                      text: l10nOf(context).shellNativeContentReview,
+                      subText: l10nOf(context).personaChipNoSource,
                     );
                   }
                   return RefreshIndicator(

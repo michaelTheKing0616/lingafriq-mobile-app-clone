@@ -29,6 +29,21 @@ class LanguageDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    if (language.name.trim().isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10nOf(context).language)),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              l10nOf(context).shellNativeContentReview,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: isDark
           ? PanAfricanColors.surfaceDark

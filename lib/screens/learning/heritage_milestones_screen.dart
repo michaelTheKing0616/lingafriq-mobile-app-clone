@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/services/learning/heritage_milestone_service.dart';
 
 /// Surfaces `/api/v2/learning/heritage/milestones` (wired in [HeritageMilestoneService]).
@@ -73,7 +74,7 @@ class _HeritageMilestonesScreenState extends State<HeritageMilestonesScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(child: Text(l10nOf(context).loading))
           : _error != null
               ? Center(
                   child: Padding(
@@ -81,13 +82,25 @@ class _HeritageMilestonesScreenState extends State<HeritageMilestonesScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(_error!, textAlign: TextAlign.center),
+                        Text(l10nOf(context).errorOccurred, textAlign: TextAlign.center),
+                        const SizedBox(height: 8),
+                        Text(l10nOf(context).homeOfflineTitle, textAlign: TextAlign.center),
                         const SizedBox(height: 16),
-                        FilledButton(onPressed: _load, child: const Text('Retry')),
+                        FilledButton(onPressed: _load, child: Text(l10nOf(context).tryAgain)),
                       ],
                     ),
                   ),
                 )
+              : _items.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          l10nOf(context).shellNativeContentReview,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    )
               : ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: _items.length + (_dataSource != null ? 1 : 0),

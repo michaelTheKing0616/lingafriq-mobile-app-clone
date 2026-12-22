@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/services/passport/passport_service.dart';
 import 'package:lingafriq/services/voice/audio_recording_service.dart';
 import 'package:lingafriq/utils/polie_design_tokens.dart';
@@ -172,7 +173,16 @@ class _PassportProctoredSessionScreenState extends ConsumerState<PassportProctor
         filePath: p,
         durationSec: duration,
       );
-      const itemScore = 0.72;
+      final serverScore = up['itemScore'] ?? up['score'];
+      if (serverScore is! num) {
+        if (!mounted) return;
+        setState(() {
+          _phase = _CatPhase.resultUnsure;
+          _busy = false;
+        });
+        return;
+      }
+      final itemScore = serverScore.toDouble();
       _recordings.removeWhere((r) => r['promptId'] == prompt.promptId);
       _recordings.add({
         'promptId': prompt.promptId,
@@ -240,8 +250,11 @@ class _PassportProctoredSessionScreenState extends ConsumerState<PassportProctor
       }
       final token = submitted['verifyToken']?.toString() ?? '';
       final level = submitted['level']?.toString() ?? '';
-      final score = (submitted['score'] is num) ? (submitted['score'] as num).round() : 0;
-      if (token.isNotEmpty) {
+      final scoredByServer = submitted['score'] is num &&
+          submitted['scoredBy']?.toString() != 'local' &&
+          submitted['localOnly'] != true;
+      final score = scoredByServer ? (submitted['score'] as num).round() : 0;
+      if (token.isNotEmpty && scoredByServer && level.isNotEmpty) {
         await Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(
             builder: (_) => PassportCredentialScreen(
@@ -252,7 +265,10 @@ class _PassportProctoredSessionScreenState extends ConsumerState<PassportProctor
           ),
         );
       } else if (mounted) {
-        Navigator.of(context).pop();
+        setState(() {
+          _phase = _CatPhase.resultUnsure;
+          _busy = false;
+        });
       }
     } catch (e) {
       setState(() {
@@ -269,7 +285,7 @@ class _PassportProctoredSessionScreenState extends ConsumerState<PassportProctor
     final rules = _session?.rules ?? const {};
     return PopScope(
       canPop: _phase != _CatPhase.active || !_rec.isRecording,
-      onPopInvoked: (didPop) async {
+      onPopInvokedWithResult: (didPop, result) async {
         if (!_rec.isRecording) return;
         HapticFeedback.heavyImpact();
       },
@@ -391,7 +407,7 @@ class _PassportProctoredSessionScreenState extends ConsumerState<PassportProctor
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (_error != null)
+        if (_error != null) ...[
           Container(
             padding: EdgeInsets.all(PolieSpacing.md),
             decoration: BoxDecoration(
@@ -404,6 +420,11 @@ class _PassportProctoredSessionScreenState extends ConsumerState<PassportProctor
               style: PolieTypography.bodySmall(context).copyWith(color: PolieColors.textPrimary),
             ),
           ),
+          TextButton(
+            onPressed: _busy ? null : _bootstrap,
+            child: Text(l10nOf(context).tryAgain),
+          ),
+        ],
         if (_session != null && _phase == _CatPhase.active) ...[
           Text(
             'Prompt ${_idx + 1}/${_session!.prompts.length}',

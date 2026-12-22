@@ -237,6 +237,10 @@ class OfflineDownloadNotifier extends StateNotifier<OfflineDownloadState> {
     return bytes ?? 0;
   }
 
+  void clearDownloadFailed() {
+    state = state.copyWith(downloadFailed: false);
+  }
+
   /// Writes a measured size onto the state. A failed read clears the previous size.
   Future<void> refreshStorageUse() async {
     final int? bytes = await measureStorageBytes();
@@ -371,7 +375,15 @@ class OfflineDownloadsView extends StatelessWidget {
         whatToDo: l10n.revRvLearnDownloadsFailNext,
         actionLabel: l10n.commonActionTryAgain,
         unavailableLabel: l10n.commonStateUnavailable,
-        onAction: () {},
+        onAction: () {
+          final BuildContext ctx = context;
+          try {
+            final ProviderContainer container =
+                ProviderScope.containerOf(ctx, listen: false);
+            container.read(offlineDownloadProvider.notifier).refreshStorageUse();
+            container.read(offlineDownloadProvider.notifier).clearDownloadFailed();
+          } catch (_) {}
+        },
       );
     }
     if (inProgress) return _progress(l10n, palette);

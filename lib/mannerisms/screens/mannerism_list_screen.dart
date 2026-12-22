@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/language_response.dart';
 import 'package:lingafriq/providers/api_provider.dart';
 import 'package:lingafriq/providers/navigation_provider.dart';
@@ -59,15 +60,22 @@ class MannerismsListScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Text(
+                  l10nOf(context).commonStateUnavailable,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
               Builder(
                 builder: (context) {
                   final mannerisms = mannerismResponse.results
                       .where((e) => e.mannerism_language == language.id)
                       .toList();
                   if (mannerisms.isEmpty) {
-                    return const InfoWidget(
-                      text: "No Mannerism Sections",
-                      subText: "We're working to add some mannerism sections for you.",
+                    return InfoWidget(
+                      text: l10nOf(context).shellNativeContentReview,
+                      subText: l10nOf(context).commonStateUnavailable,
                     );
                   }
                   return RefreshIndicator(

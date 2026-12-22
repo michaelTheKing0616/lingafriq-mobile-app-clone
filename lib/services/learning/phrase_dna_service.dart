@@ -23,7 +23,11 @@ class PhraseDnaService {
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! List) return const [];
-      return decoded.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
+      return decoded
+          .whereType<Map>()
+          .map((e) => e.cast<String, dynamic>())
+          .where(isServableTemplate)
+          .toList();
     } catch (_) {
       return const [];
     }
@@ -54,7 +58,11 @@ class PhraseDnaService {
       if (data is! Map) return [];
       final templates = data['templates'];
       if (templates is! List) return [];
-      final parsed = templates.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
+      final parsed = templates
+          .whereType<Map>()
+          .map((e) => e.cast<String, dynamic>())
+          .where(isServableTemplate)
+          .toList();
       if (lang != null && lang.isNotEmpty) {
         await _writeCachedTemplates(lang, parsed);
       }
@@ -65,6 +73,30 @@ class PhraseDnaService {
       if (cached.isNotEmpty) return cached;
       rethrow;
     }
+  }
+
+  /// Keep a template unless it is empty or the payload marks it unreviewed.
+  static bool isServableTemplate(Map<String, dynamic> template) {
+    final title = (template['title'] ?? '').toString();
+    final pattern = (template['pattern'] ?? '').toString();
+    if (title.trim().isEmpty && pattern.trim().isEmpty) return false;
+    if (template['unreviewed'] == true || template['reviewed'] == false) {
+      return false;
+    }
+    final review = template['review'];
+    final status = (template['reviewStatus'] ??
+            template['review_status'] ??
+            (review is Map ? review['status'] : null))
+        ?.toString()
+        .trim()
+        .toLowerCase();
+    if (status != null &&
+        status.isNotEmpty &&
+        status != 'approved' &&
+        status != 'reviewed') {
+      return false;
+    }
+    return true;
   }
 
   Future<Map<String, dynamic>?> getCachedTemplate({
@@ -138,7 +170,7 @@ class PhraseDnaService {
       return {
         'success': true,
         'queued': true,
-        'wellFormed': built.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).length >= 2,
+        'unsure': true,
         'feedback': 'Saved offline. Will submit for grading when you’re back online.',
         'corrections': <String>[],
       };

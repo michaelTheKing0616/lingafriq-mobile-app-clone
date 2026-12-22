@@ -108,6 +108,18 @@ class FlbHeritageDetailScreen extends ConsumerWidget {
                 height: 1.45,
               ),
             ),
+            SizedBox(height: 20.h),
+            Text(
+              l10n.magazineSourceAndLicense,
+              style: PanAfricanTypography.titleSmall(context),
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              (content.license != null && content.license!.trim().isNotEmpty)
+                  ? content.license!.trim()
+                  : l10n.personaChipNoSource,
+              style: PanAfricanTypography.bodySmall(context),
+            ),
           ],
         ),
       ),

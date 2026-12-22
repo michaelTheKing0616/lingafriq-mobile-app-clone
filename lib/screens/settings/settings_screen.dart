@@ -345,11 +345,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     isDark: isDark,
                     index: 5,
                     children: [
-                      _SettingsInfoTile(
-                        icon: Icons.cloud_download,
-                        title: 'Downloaded Lessons',
-                        value: _isLoadingStorage ? 'Loading...' : '$_downloadedCount lessons',
-                        isDark: isDark,
+                      InkWell(
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const OfflineDownloadsScreen(),
+                            ),
+                          );
+                        },
+                        child: _SettingsInfoTile(
+                          icon: Icons.cloud_download,
+                          title: 'Downloaded Lessons',
+                          value: _isLoadingStorage ? 'Loading...' : '$_downloadedCount lessons',
+                          isDark: isDark,
+                        ),
                       ),
                       _SettingsDivider(isDark: isDark),
                       _SettingsInfoTile(

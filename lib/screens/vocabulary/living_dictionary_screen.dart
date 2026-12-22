@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/providers/onboarding_provider.dart';
 import 'package:lingafriq/services/learning/living_dictionary_service.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
@@ -398,6 +399,13 @@ class _LivingDictionaryScreenState
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: Text(
+                    l10nOf(context).personaChipNoSource,
+                    style: ModernGriotTypography.bodySmall(),
+                  ),
+                ),
                 if (_listDataSource == 'cache')
                   Material(
                     color: Theme.of(

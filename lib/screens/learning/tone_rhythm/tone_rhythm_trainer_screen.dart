@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lingafriq/config/api_contract.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/services/offline/tone_trainer_queue_service.dart';
 import 'package:lingafriq/services/voice/audio_recording_service.dart';
 import 'package:lingafriq/utils/api_service.dart';
@@ -204,7 +205,16 @@ class _ToneRhythmTrainerScreenState extends State<ToneRhythmTrainerScreen> {
       if (res.statusCode != 200 || res.data is! Map) {
         throw Exception('Tone evaluation failed');
       }
-      setState(() => _result = (res.data as Map).cast<String, dynamic>());
+      final data = (res.data as Map).cast<String, dynamic>();
+      final confidence = data['confidence'];
+      final unsure = data['unsure'] == true ||
+          data['accuracy'] == null ||
+          (confidence is num && confidence < 0.5);
+      setState(() {
+        _result = unsure
+            ? <String, dynamic>{'unsure': true, 'tone': data['tone']}
+            : data;
+      });
       await _clearDraft();
     } catch (e) {
       final decision = OfflineFallbackPolicy.decide(e);
@@ -241,6 +251,13 @@ class _ToneRhythmTrainerScreenState extends State<ToneRhythmTrainerScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              l10nOf(context).shellNativeContentReview,
+              style: PanAfricanTypography.bodySmall(context),
+            ),
+          ),
           _HeroHeader(
             title: 'Practice tone & rhythm',
             subtitle: 'Record a phrase. Get meaning-weighted feedback.\nWorks offline — submits when you’re back online.',
@@ -328,6 +345,11 @@ class _ToneRhythmTrainerScreenState extends State<ToneRhythmTrainerScreen> {
               title: _error != null ? 'Couldn’t analyze right now' : 'Saved offline',
               message: _error ?? _queuedNotice ?? '',
             ),
+            if (_error != null)
+              TextButton(
+                onPressed: _isSubmitting ? null : _submit,
+                child: Text(l10nOf(context).tryAgain),
+              ),
           ],
           if (_result != null) ...[
             const SizedBox(height: 16),
@@ -345,6 +367,14 @@ class _ResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (result['unsure'] == true) {
+      return _Card(
+        child: Text(
+          l10nOf(context).gamesMasteryMapUnsure,
+          style: PanAfricanTypography.titleMedium(context),
+        ),
+      );
+    }
     final tone = result['tone'];
     final accuracy = result['accuracy'];
     final meaningRisk = result['meaningRisk'] == true;

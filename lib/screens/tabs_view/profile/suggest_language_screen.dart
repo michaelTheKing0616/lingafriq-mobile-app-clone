@@ -100,8 +100,17 @@ class SuggestLanguageScreen extends HookConsumerWidget {
                   'body': body,
                 }),
               );
-              kLaunchUrl(emailLaunchUri.toString());
-              // Navigator.of(context).pop();
+              () async {
+                try {
+                  await kLaunchUrl(emailLaunchUri.toString());
+                } catch (_) {
+                  if (!context.mounted) return;
+                  VxToast.show(
+                    context,
+                    msg: l10nOf(context).errorOccurred,
+                  );
+                }
+              }();
             },
             label: l10nOf(context).shellSubmit,
           )
