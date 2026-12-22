@@ -221,22 +221,37 @@ class SearchIndexService {
   }
 
   /// The shipped route map. Labels are copied from that file, not invented.
+  ///
+  /// Staff report rows stay out unless [staffOrAdmin] is true.
   factory SearchIndexService.routeMapCatalog({
     List<SearchWord> words = const <SearchWord>[],
     List<SearchContent> content = const <SearchContent>[],
     Set<String>? builtRouteKeys,
+    bool staffOrAdmin = false,
   }) {
     return SearchIndexService.fromRouteMap(
       kRouteMapCsv,
       words: words,
       content: content,
       builtRouteKeys: builtRouteKeys,
-    );
+    ).visibleTo(staffOrAdmin: staffOrAdmin);
   }
 
   final List<SearchWord> words;
   final List<SearchFeature> features;
   final List<SearchContent> content;
+
+  /// Staff-only report hits stay hidden unless [staffOrAdmin] is true.
+  SearchIndexService visibleTo({required bool staffOrAdmin}) {
+    if (staffOrAdmin) return this;
+    return SearchIndexService(
+      words: words,
+      features: features
+          .where((SearchFeature feature) => !isStaffReportsSearchFeature(feature))
+          .toList(),
+      content: content,
+    );
+  }
 
   SearchResults search(String raw) {
     final String query = raw.trim();
@@ -313,6 +328,19 @@ class SearchIndexService {
       content: _take(contentHits),
     );
   }
+}
+
+/// Route-map keys that open staff micro-mentor reports.
+const Set<String> kStaffReportsSearchKeys = <String>{
+  'staff-micro-mentor-reports',
+  'shellMicroMentorReports',
+};
+
+/// True when [feature] is the staff reports search hit or its drawer alias.
+bool isStaffReportsSearchFeature(SearchFeature feature) {
+  if (kStaffReportsSearchKeys.contains(feature.key)) return true;
+  return feature.label == 'Staff Micro Mentor Reports' ||
+      feature.label == 'Micro-mentor reports';
 }
 
 List<T> _take<T>(List<T> hits) {

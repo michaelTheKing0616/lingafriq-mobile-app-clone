@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/features/global_chat/global_chat_policy.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 
 /// One-tap access to **named routes** that map Stitch mockup journeys (Phase 0–4 program).
 /// Deep links: `Navigator.pushNamed(context, '/stitch-hub')` or route name `stitch-hub`.
@@ -58,7 +59,13 @@ class StitchNavigationHubScreen extends ConsumerWidget {
           'score': 88,
         }),
         _HubRoute('Micro-mentor hub', 'micro-mentor-hub'),
-        _HubRoute('Staff mentor reports', 'staff-micro-mentor-reports'),
+        _HubRoute(
+          'Staff mentor reports',
+          'staff-micro-mentor-reports',
+          null,
+          false,
+          true,
+        ),
       ],
     ),
     _HubSection(
@@ -128,6 +135,7 @@ class StitchNavigationHubScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Same age gate as the drawers: adult-only routes are not listed for minors.
     final chatVisible = ref.watch(globalChatEntryVisibleProvider);
+    final staffVisible = ref.watch(userProvider)?.isStaffOrAdmin == true;
     return Scaffold(
       appBar: AppBar(title: const Text('Stitch feature map')),
       body: ListView.builder(
@@ -144,7 +152,11 @@ class StitchNavigationHubScreen extends ConsumerWidget {
               ),
               initiallyExpanded: i == 0,
               children: s.routes
-                  .where((r) => !r.adultOnly || chatVisible)
+                  .where(
+                    (r) =>
+                        (!r.adultOnly || chatVisible) &&
+                        (!r.staffOnly || staffVisible),
+                  )
                   .map(
                     (r) => ListTile(
                       title: Text(r.label),
@@ -182,9 +194,11 @@ class _HubRoute {
     this.name, [
     this.arguments,
     this.adultOnly = false,
+    this.staffOnly = false,
   ]);
   final String label;
   final bool adultOnly;
+  final bool staffOnly;
   final String name;
   final Object? arguments;
 }

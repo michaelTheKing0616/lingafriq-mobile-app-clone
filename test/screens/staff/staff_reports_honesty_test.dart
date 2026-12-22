@@ -8,8 +8,12 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/models/profile_model.dart';
 import 'package:lingafriq/my_app.dart';
+import 'package:lingafriq/navigation/global_search.dart';
+import 'package:lingafriq/providers/shared_preferences_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
+import 'package:lingafriq/screens/help/stitch_navigation_hub_screen.dart';
 import 'package:lingafriq/screens/staff/micro_mentor_reports_screen.dart';
+import 'package:lingafriq/services/search_index_service.dart';
 import 'package:lingafriq/services/staff/micro_mentor_moderation_service.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:riverpod/misc.dart' show Override;
@@ -93,6 +97,7 @@ ProfileModel _profile({
 
 late Dio _dio;
 late _RecordingAdapter _adapter;
+late SharedPreferences _prefs;
 
 Widget _host(
   Widget home, {
@@ -102,6 +107,9 @@ Widget _host(
 }) {
   return ProviderScope(
     overrides: <Override>[
+      sharedPreferencesProvider.overrideWithValue(
+        SharedPreferencesProvider(_prefs),
+      ),
       userProvider.overrideWith(
         () => _FixedUser(signedIn ? user : null, afterRefresh: afterRefresh),
       ),
@@ -175,6 +183,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    _prefs = await SharedPreferences.getInstance();
     _adapter = _RecordingAdapter();
     _dio = Dio(BaseOptions(baseUrl: 'https://example.test/'));
     _dio.httpClientAdapter = _adapter;
@@ -414,5 +423,108 @@ void main() {
 
     expect(find.byKey(StaffMicroMentorReportsScreen.forbiddenKey), findsOneWidget);
     _expectNoStaffQueue();
+  });
+
+  test('non-staff catalog hides Staff Micro Mentor Reports', () {
+    final SearchIndexService learner = SearchIndexService.routeMapCatalog();
+    expect(
+      learner.features.any(
+        (SearchFeature feature) => feature.label == 'Staff Micro Mentor Reports',
+      ),
+      isFalse,
+    );
+    expect(
+      learner.search('Staff Micro Mentor Reports').features,
+      isEmpty,
+    );
+
+    final SearchIndexService staff = SearchIndexService.routeMapCatalog(
+      staffOrAdmin: true,
+    );
+    expect(
+      staff.features.any(
+        (SearchFeature feature) => feature.label == 'Staff Micro Mentor Reports',
+      ),
+      isTrue,
+    );
+    expect(
+      staff
+          .search('Staff Micro Mentor Reports')
+          .features
+          .map((SearchFeatureHit hit) => hit.feature.key),
+      contains('staff-micro-mentor-reports'),
+    );
+  });
+
+  testWidgets('non-staff search does not show Staff Micro Mentor Reports', (tester) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      _host(const GlobalSearchPage(), user: _profile()),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Staff Micro Mentor Reports');
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(GlobalSearchPage.hitKey('staff-micro-mentor-reports')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(GlobalSearchPage.hitKey('shellMicroMentorReports')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('staff search still can show Staff Micro Mentor Reports', (tester) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      _host(const GlobalSearchPage(), user: _profile(isStaff: true)),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Staff Micro Mentor Reports');
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(GlobalSearchPage.hitKey('staff-micro-mentor-reports')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('non-staff stitch hub hides Staff mentor reports', (tester) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      _host(const StitchNavigationHubScreen(), user: _profile()),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Passport · micro-mentors'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Micro-mentor hub'), findsOneWidget);
+    expect(find.text('Staff mentor reports'), findsNothing);
+    expect(find.text('/staff-micro-mentor-reports'), findsNothing);
+  });
+
+  testWidgets('staff stitch hub still lists Staff mentor reports', (tester) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      _host(const StitchNavigationHubScreen(), user: _profile(isStaff: true)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Passport · micro-mentors'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Staff mentor reports'), findsOneWidget);
   });
 }
