@@ -11652,5 +11652,85 @@
   "pictureWord060Incorrect": "Not quite. The matching illustration is highlighted.",
   "@pictureWord060Incorrect": {
     "description": "Picture-Word feedback after an incorrect match"
+  },
+  "memoryMap061Progress": "Memory Map ({found}/{total})",
+  "@memoryMap061Progress": {
+    "description": "Memory Map app bar progress",
+    "placeholders": {
+      "found": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "memoryMap061EmptyTitle": "No reviewed words",
+  "@memoryMap061EmptyTitle": {
+    "description": "Memory Map empty title"
+  },
+  "memoryMap061EmptyWhat": "Memory Map has no reviewed words, and no loaded cards, for this language.",
+  "@memoryMap061EmptyWhat": {
+    "description": "Memory Map empty what-happened copy"
+  },
+  "memoryMap061EmptyWhy": "This game uses only words already saved for review or cards already loaded for the session. It does not invent a sample or fallback word list.",
+  "@memoryMap061EmptyWhy": {
+    "description": "Memory Map empty why copy"
+  },
+  "memoryMap061EmptyNext": "Review some words, then try again.",
+  "@memoryMap061EmptyNext": {
+    "description": "Memory Map empty next-step copy"
+  },
+  "memoryMap061UnavailableWhat": "Reviewed words could not be loaded.",
+  "@memoryMap061UnavailableWhat": {
+    "description": "Memory Map unavailable what-happened copy"
+  },
+  "memoryMap061UnavailableWhy": "The local vocabulary store did not open.",
+  "@memoryMap061UnavailableWhy": {
+    "description": "Memory Map unavailable why copy"
+  },
+  "memoryMap061UnavailableNext": "Try again to reload your words.",
+  "@memoryMap061UnavailableNext": {
+    "description": "Memory Map unavailable next-step copy"
+  },
+  "memoryMap061FamilyUnavailableTitle": "Family deck unavailable",
+  "@memoryMap061FamilyUnavailableTitle": {
+    "description": "Memory Map family deck unavailable title"
+  },
+  "memoryMap061FamilyUnavailableWhat": "The family deck has no reviewed kinship words for this language.",
+  "@memoryMap061FamilyUnavailableWhat": {
+    "description": "Memory Map family deck unavailable what-happened copy"
+  },
+  "memoryMap061FamilyUnavailableWhy": "Memory Map does not invent a family or kinship word list.",
+  "@memoryMap061FamilyUnavailableWhy": {
+    "description": "Memory Map family deck unavailable why copy"
+  },
+  "memoryMap061FamilyUnavailableNext": "Review family words, then try again.",
+  "@memoryMap061FamilyUnavailableNext": {
+    "description": "Memory Map family deck unavailable next-step copy"
+  },
+  "memoryMap061AudioMissing": "Audio is unavailable for this word.",
+  "@memoryMap061AudioMissing": {
+    "description": "Shown when a flipped Memory Map card has no real target-language audio"
+  },
+  "memoryMap061Time": "Time",
+  "@memoryMap061Time": {
+    "description": "Memory Map elapsed time label"
+  },
+  "memoryMap061Pairs": "Pairs",
+  "@memoryMap061Pairs": {
+    "description": "Memory Map matched pairs label"
+  },
+  "memoryMap061Moves": "Moves",
+  "@memoryMap061Moves": {
+    "description": "Memory Map moves label"
+  },
+  "memoryMap061Reset": "Reset Map",
+  "@memoryMap061Reset": {
+    "description": "Memory Map reset button"
+  },
+  "memoryMap061Finish": "See results",
+  "@memoryMap061Finish": {
+    "description": "Memory Map button that finishes a completed board"
+  },
+  "memoryMap061Close": "Close",
+  "@memoryMap061Close": {
+    "description": "Memory Map close button tooltip"
   }
 }

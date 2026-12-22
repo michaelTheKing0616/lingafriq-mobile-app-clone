@@ -15463,6 +15463,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not quite. The matching illustration is highlighted.'**
   String get pictureWord060Incorrect;
+
+  /// Memory Map app bar progress
+  ///
+  /// In en, this message translates to:
+  /// **'Memory Map ({found}/{total})'**
+  String memoryMap061Progress(int found, int total);
+
+  /// Memory Map empty title
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed words'**
+  String get memoryMap061EmptyTitle;
+
+  /// Memory Map empty what-happened copy
+  ///
+  /// In en, this message translates to:
+  /// **'Memory Map has no reviewed words, and no loaded cards, for this language.'**
+  String get memoryMap061EmptyWhat;
+
+  /// Memory Map empty why copy
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only words already saved for review or cards already loaded for the session. It does not invent a sample or fallback word list.'**
+  String get memoryMap061EmptyWhy;
+
+  /// Memory Map empty next-step copy
+  ///
+  /// In en, this message translates to:
+  /// **'Review some words, then try again.'**
+  String get memoryMap061EmptyNext;
+
+  /// Memory Map unavailable what-happened copy
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed words could not be loaded.'**
+  String get memoryMap061UnavailableWhat;
+
+  /// Memory Map unavailable why copy
+  ///
+  /// In en, this message translates to:
+  /// **'The local vocabulary store did not open.'**
+  String get memoryMap061UnavailableWhy;
+
+  /// Memory Map unavailable next-step copy
+  ///
+  /// In en, this message translates to:
+  /// **'Try again to reload your words.'**
+  String get memoryMap061UnavailableNext;
+
+  /// Memory Map family deck unavailable title
+  ///
+  /// In en, this message translates to:
+  /// **'Family deck unavailable'**
+  String get memoryMap061FamilyUnavailableTitle;
+
+  /// Memory Map family deck unavailable what-happened copy
+  ///
+  /// In en, this message translates to:
+  /// **'The family deck has no reviewed kinship words for this language.'**
+  String get memoryMap061FamilyUnavailableWhat;
+
+  /// Memory Map family deck unavailable why copy
+  ///
+  /// In en, this message translates to:
+  /// **'Memory Map does not invent a family or kinship word list.'**
+  String get memoryMap061FamilyUnavailableWhy;
+
+  /// Memory Map family deck unavailable next-step copy
+  ///
+  /// In en, this message translates to:
+  /// **'Review family words, then try again.'**
+  String get memoryMap061FamilyUnavailableNext;
+
+  /// Shown when a flipped Memory Map card has no real target-language audio
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is unavailable for this word.'**
+  String get memoryMap061AudioMissing;
+
+  /// Memory Map elapsed time label
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get memoryMap061Time;
+
+  /// Memory Map matched pairs label
+  ///
+  /// In en, this message translates to:
+  /// **'Pairs'**
+  String get memoryMap061Pairs;
+
+  /// Memory Map moves label
+  ///
+  /// In en, this message translates to:
+  /// **'Moves'**
+  String get memoryMap061Moves;
+
+  /// Memory Map reset button
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Map'**
+  String get memoryMap061Reset;
+
+  /// Memory Map button that finishes a completed board
+  ///
+  /// In en, this message translates to:
+  /// **'See results'**
+  String get memoryMap061Finish;
+
+  /// Memory Map close button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get memoryMap061Close;
 }
 
 class _AppLocalizationsDelegate
