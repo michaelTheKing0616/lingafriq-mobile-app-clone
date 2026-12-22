@@ -7,9 +7,12 @@ import 'package:lingafriq/features/global_chat/global_chat_policy.dart';
 import 'package:lingafriq/features/global_chat/global_chat_repository.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/chat/user_search_global_id_screen.dart';
 import 'package:lingafriq/screens/feed/x_profile_screen.dart';
 import 'package:lingafriq/screens/safety/community_guidelines_screen.dart';
+import 'package:lingafriq/screens/social/revived_social_screens.dart';
+import 'package:lingafriq/services/social/revived_social.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 
 const _navy = LingAfriqTokens.navy;
@@ -45,14 +48,84 @@ const double kGlobalChatMaxWidth = 640;
 
 /// Global chat. Access is decided by [globalChatAccessProvider]; every route
 /// into this screen is guarded here, so hidden entries cannot be bypassed.
+/// Adults must accept the guidelines pledge for their signed-in id before send.
 class GlobalChatScreenMaterial3 extends ConsumerWidget {
-  const GlobalChatScreenMaterial3({super.key});
+  const GlobalChatScreenMaterial3({super.key, this.welcomeStore});
+
+  /// Tests may inject a store. Production uses [ChatWelcomeStore.shared].
+  final ChatWelcomeStore? welcomeStore;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final access = ref.watch(globalChatAccessProvider);
-    if (access == GlobalChatAccess.allowed) return const _ChatView();
-    return _LockedView(access: access);
+    if (access != GlobalChatAccess.allowed) {
+      return _LockedView(access: access);
+    }
+    return _GuidelinesGate(store: welcomeStore ?? ChatWelcomeStore.shared);
+  }
+}
+
+/// Blocks the composer until the signed-in learner has accepted the pledge.
+class _GuidelinesGate extends ConsumerStatefulWidget {
+  const _GuidelinesGate({required this.store});
+
+  final ChatWelcomeStore store;
+
+  @override
+  ConsumerState<_GuidelinesGate> createState() => _GuidelinesGateState();
+}
+
+class _GuidelinesGateState extends ConsumerState<_GuidelinesGate> {
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _hydrate();
+  }
+
+  Future<void> _hydrate() async {
+    await widget.store.load();
+    if (!mounted) return;
+    setState(() => _ready = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10nOf(context);
+    final String? learnerId = signedInChatWelcomeUserId(
+      ref.watch(userProvider)?.id,
+    );
+    // Fail closed while disk is unread: send stays hidden until acceptance
+    // is known for this signed-in learner.
+    final bool accepted =
+        _ready && learnerId != null && widget.store.hasAccepted(learnerId);
+    if (accepted) return const _ChatView();
+    return Scaffold(
+      key: const Key('gc-welcome'),
+      backgroundColor: _bg,
+      appBar: _bar(
+        context,
+        title: Text(
+          l.gcTitle,
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20),
+        ),
+        actions: [
+          IconButton(
+            key: const Key('gc-welcome-rules'),
+            tooltip: l.gcGuidelines,
+            icon: const Icon(Icons.menu_book_outlined),
+            onPressed: () => CommunityGuidelinesScreen.open(context),
+          ),
+        ],
+      ),
+      body: RevivedChatWelcomeScreen(
+        store: widget.store,
+        onAccepted: () {
+          if (mounted) setState(() {});
+        },
+      ),
+    );
   }
 }
 

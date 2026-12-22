@@ -3,11 +3,16 @@
 /// Callers pass the HTTP functions. A missing or failed server result never
 /// becomes a success, a child list, or a Plus entitlement.
 
+import 'dart:async';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
 typedef SocialGet = Future<Map<String, dynamic>> Function(String path);
-typedef SocialPost = Future<Map<String, dynamic>> Function(
-  String path,
-  Map<String, dynamic> body,
-);
+typedef SocialPost =
+    Future<Map<String, dynamic>> Function(
+      String path,
+      Map<String, dynamic> body,
+    );
 
 /// Age band the server reports. Unknown and minor stay locked.
 enum SocialAgeBand { adult, minor, unknown }
@@ -94,15 +99,113 @@ class PlusEntitlement {
   bool get canPurchase => storeConfigured && !serverConfirmed;
 }
 
-class ChatWelcomeStore {
-  final Set<String> _accepted = <String>{};
+/// Placeholder ids used by unnamed routes. Acceptance is never stored for them.
+const Set<String> kChatWelcomePlaceholderUserIds = <String>{
+  'route',
+  'local',
+  'unknown',
+};
 
-  bool hasAccepted(String userId) => _accepted.contains(userId);
+/// Signed-in learner id for the chat guidelines pledge.
+///
+/// Returns null when the profile is missing or the id is a route placeholder.
+String? signedInChatWelcomeUserId(Object? rawId) {
+  if (rawId == null) return null;
+  final String id = rawId.toString().trim();
+  if (id.isEmpty || kChatWelcomePlaceholderUserIds.contains(id)) {
+    return null;
+  }
+  return id;
+}
+
+class ChatWelcomeStore {
+  ChatWelcomeStore({this.persist = true});
+
+  /// Production store shared by Global Chat and the village welcome route.
+  static final ChatWelcomeStore shared = ChatWelcomeStore();
+
+  static const String prefsKey = 'chat_welcome_accepted_user_ids';
+
+  /// When false, acceptance stays in this instance only.
+  final bool persist;
+
+  final Set<String> _accepted = <String>{};
+  Future<void>? _loading;
+
+  /// Hydrate from disk. Safe to call more than once.
+  Future<void> load() {
+    return _loading ??= _load();
+  }
+
+  Future<SharedPreferences?> _prefs() async {
+    try {
+      return await SharedPreferences.getInstance().timeout(
+        const Duration(seconds: 2),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _load() async {
+    if (!persist) return;
+    final SharedPreferences? prefs = await _prefs();
+    if (prefs == null) return;
+    final List<String> stored =
+        prefs.getStringList(prefsKey) ?? const <String>[];
+    for (final String raw in stored) {
+      final String? id = signedInChatWelcomeUserId(raw);
+      if (id != null) _accepted.add(id);
+    }
+  }
+
+  bool hasAccepted(String userId) {
+    final String? id = signedInChatWelcomeUserId(userId);
+    if (id == null) return false;
+    return _accepted.contains(id);
+  }
 
   void accept(String userId) {
-    final String id = userId.trim();
-    if (id.isEmpty) return;
+    final String? id = signedInChatWelcomeUserId(userId);
+    if (id == null) return;
     _accepted.add(id);
+    if (persist) {
+      unawaited(_persist());
+    }
+  }
+
+  /// Writes the current acceptance set to disk.
+  Future<void> flush() async {
+    if (!persist) return;
+    await _persist();
+  }
+
+  Future<void> _persist() async {
+    final SharedPreferences? prefs = await _prefs();
+    if (prefs == null) return;
+    try {
+      final List<String> stored =
+          prefs.getStringList(prefsKey) ?? const <String>[];
+      for (final String raw in stored) {
+        final String? id = signedInChatWelcomeUserId(raw);
+        if (id != null) _accepted.add(id);
+      }
+      await prefs.setStringList(prefsKey, _accepted.toList(growable: false));
+    } catch (_) {
+      // Memory still holds the pledge for this process.
+    }
+  }
+
+  /// Clears memory and disk. Tests call this between cases.
+  Future<void> reset() async {
+    _accepted.clear();
+    _loading = null;
+    if (!persist) return;
+    final SharedPreferences? prefs = await _prefs();
+    if (prefs == null) return;
+    try {
+      await prefs.remove(prefsKey);
+    } catch (_) {}
   }
 }
 
@@ -166,7 +269,10 @@ PlusEntitlement plusFromJson(
   required bool storeConfigured,
 }) {
   if (!storeConfigured) {
-    return const PlusEntitlement(storeConfigured: false, serverConfirmed: false);
+    return const PlusEntitlement(
+      storeConfigured: false,
+      serverConfirmed: false,
+    );
   }
   final bool confirmed =
       json['ok'] == true &&
@@ -276,9 +382,7 @@ class SocialRequestException implements Exception {
 /// the server accepted anything.
 RevivedSocialClient offlineSocialClient() {
   Future<Map<String, dynamic>> fail(String path, [Map<String, dynamic>? body]) {
-    throw const SocialRequestException(
-      'The server did not return a result.',
-    );
+    throw const SocialRequestException('The server did not return a result.');
   }
 
   return RevivedSocialClient(
