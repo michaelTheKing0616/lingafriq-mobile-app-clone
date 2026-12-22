@@ -30,11 +30,13 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Review Rush opens from Words and from Learn. Writing practice keeps Yoruba and Igbo tone marks as typed. Cultural Hub opens Magazine, Heritage, History, and Mannerisms. Grammar, vocabulary, listening, and magazine show an honest empty state when reviewed content is missing.
 - Phrase DNA, language quiz, dialect choice, Passport, and heritage screens no longer invent scores or lessons. Offline Downloads opens from Settings.
 - Speak tutor failures no longer invent a reply. Conversation scenarios and the two speaking coaches open from Speak. Coach insights show the corrections and words already saved on the phone.
+- Speak missions and persona missions no longer invent a reply or a score. LingChat opens Polie. Voice styles hide non-commercial models.
+- Point and Say, Live Translate, and Import Media name a missing meaning, missing audio, unverified reading, or unsupported speech language instead of inventing one.
 
 ## Progress
-- Cards: 759 Done, 52 Partial, 232 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 52 Partial out of 151.
-- Problems: 36 Fixed, 59 Partial, 4 Blocked, 121 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 60 Partial, 224 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 60 Partial out of 151.
+- Problems: 37 Fixed, 66 Partial, 4 Blocked, 113 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -59,7 +61,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Onboarding and auth focused tests passed (73 tests). Analyze of the touched Dart files: no warnings or errors.
 - Full `flutter test` on commit bca03129 finished with exit 1: 3138 passed, 2 failed, 1 skipped. Both failures were in test/screens/contribute/verify_contribute_test.dart.
 - After Village Create showed Verify and Contribute again, `flutter test test/screens/contribute/verify_contribute_test.dart test/navigation/hub_village_test.dart` passed (21 tests).
-- Full `flutter test` on commit 7a260bf1 ended with 3148 passed, 12 failed, 1 skipped. The captured output named onboarding contrast audits and one load failure. A rerun passed `test/screens/dashboard/continue_learning_honesty_test.dart` and failed 5 cases in `test/onboarding/unified_audit_test.dart` because the level step did not show "I'm new". The other failure names were not in the captured tail.
+- Full `flutter test` on commit 81508354 finished with exit 1: 3131 passed, 18 failed, 1 skipped. Onboarding tests could not tap "I'm new". Three passport goldens and some onboarding goldens differed. Four offline tests failed on Hive lock errors while another test process held the lock files.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
@@ -75,7 +77,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Village voice messages: GET /api/villages/{lang}/voice-messages must require authentication.
 - Sign-in lockout: login must return the same 401 body for an unknown email and a wrong password, count failed attempts per account, delay repeats, and return 429 with Retry-After after the threshold without revealing whether the account exists.
 - Daily goals need a goals endpoint. Challenge claims must be verified and rewarded on the server. Quest rewards must come from journey completeNode. Snap streak counts must be computed in socket.service.ts. Reminder pushes must be deduped.
-- Live Translate: nginx must allow the Socket.IO WebSocket upgrade, or polling, on admin.lingafriq.com/socket.io.
+- Live Translate: nginx must allow the Socket.IO WebSocket upgrade, or polling, on admin.lingafriq.com/socket.io. The server must bind live_translate_event to the session token and ignore a client-supplied userId.
 - Live Classroom: the LiveKit token endpoint must return a room token for an allowed learner.
 - Point and Say: host point_say_mobilenetv4.tflite at the model URL the app downloads after install.
 - Polie: the gateway must transcribe hold-to-talk audio and stream replies from the Gemini path, not llama-3.3.
