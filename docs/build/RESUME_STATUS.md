@@ -28,7 +28,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | Point and Say, Live Translate, Import Media | partial | Language pickers use the existing list. Missing gloss, audio, verified OCR, and unsupported on-device speech are named. Socket auth still needs the server |
 | onboarding audit walks | done | Audit and golden walks tap I'm new after first-win. Five audit cases passed. Tope approved all 10 onboarding goldens. Those images now match the Android UI without Sign in with Apple |
 | offline Hive lock rerun | done | vocabulary_store, offline_progress, offline_flow, and p12_019 passed when no other tester held /tmp locks |
-| P-085 My Words SRS | partial | Chat saves write VocabularyStore. yo and yoruba match. Learn Words review still defaults to yo. Insights and other SRS screens remain |
+| P-085 My Words SRS | partial | Chat saves write VocabularyStore. yo and yoruba match. Learn Words review uses the stored learner language. Insights, other SRS screens, My Words outside that hub, and Review Rush remain |
 | P-082 Placement | partial | Reviewed items only. Beginner skip starts at A1 with no score. Retake does not claim Path moved without a server result. Reviewed bank and Path retake entry still missing |
 | P-064 Play catalogues | done | games, games_api_languages, and games_enhanced_catalog open PlayHub |
 | P-125 Games Arcade | partial | One Arcade route. Mastery chips and lazy shelf loading remain |
