@@ -22,6 +22,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | onboarding and auth | partial | Android Apple sign-in hidden; session survives a blip; splash retry and first-use tips landed. Lockout still needs the server |
 | full test suite | recorded | flutter test on bca03129: 3138 passed, 2 failed, 1 skipped. Village Create now exposes verify and contribute; that test file passed. Full suite not re-run |
 | Today and Home | partial | Continue learning is honest. Client reward minting stopped. Goals, challenge rewards, quest rewards, and streak counts still need the server |
+| Learn and lessons | partial | Missing curriculum stays empty. Certificates say they are local only. Recap retrieves a word from the finished lesson. Reviewed content and verified certificates still missing |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)

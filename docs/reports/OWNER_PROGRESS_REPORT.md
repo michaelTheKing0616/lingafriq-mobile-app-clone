@@ -25,6 +25,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Splash can retry a failed start. Play and Polie show a short first-use tip.
 - Village Create again opens Verify and Contribute.
 - Home Continue learning opens a real published course, or says there is nothing to continue. Goals, challenges, and quests no longer award XP on the phone.
+- Learn screens no longer claim verified curriculum. A level note says it is local completion only. Lesson recap asks for a word from the lesson just finished.
 - Batch translate calls the translation service and fails when no translation comes back.
 
 ## Still open
@@ -51,6 +52,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Full `flutter test` on commit bca03129 finished with exit 1: 3138 passed, 2 failed, 1 skipped. Both failures were in test/screens/contribute/verify_contribute_test.dart.
 - After Village Create showed Verify and Contribute again, `flutter test test/screens/contribute/verify_contribute_test.dart test/navigation/hub_village_test.dart` passed (21 tests). The full suite was not re-run.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
+- `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - Analyze of the High-fix Dart files: no warnings after the unused import and context-gap fixes.
 - Device, nginx, LiveKit token, hosted model URL, and measured APK size are unverified here.
 
