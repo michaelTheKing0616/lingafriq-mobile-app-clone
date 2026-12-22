@@ -41,11 +41,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Fill in the Blank no longer uses a sample word list or a made-up score. No reviewed cloze items are available yet, so the game says that and offers Retry.
 - Picture-Word no longer uses emoji placeholders or a local score. If a reviewed illustration is missing, the card says the content is under review.
 - Memory Map deals reviewed words or cards already loaded for the session. A flip plays a real recording, or says the audio is missing.
+- Speed Challenge uses words already saved for review. If none are ready, it says so and offers Retry. A finished round opens the shared results screen and does not show a made-up score.
 
 ## Progress
-- Cards: 759 Done, 69 Partial, 215 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 69 Partial out of 151.
-- Problems: 38 Fixed, 75 Partial, 4 Blocked, 103 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 70 Partial, 214 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 70 Partial out of 151.
+- Problems: 38 Fixed, 76 Partial, 4 Blocked, 102 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -84,6 +85,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/games/fill_in_the_blank_game_test.dart` passed (3 tests). Analyze of the Fill in the Blank Dart files: no issues.
 - `flutter test test/screens/games/picture_word_association_screen_test.dart` passed (3 tests). Analyze of the Picture-Word Dart files: no issues.
 - `flutter test test/screens/games/memory_map_screen_test.dart` passed (3 tests). Analyze of the Memory Map Dart files: no issues.
+- `flutter test test/screens/games/speed_challenge_game_test.dart` passed (3 tests). Analyze of the Speed Challenge Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
