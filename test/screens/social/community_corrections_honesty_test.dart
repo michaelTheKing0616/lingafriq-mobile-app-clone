@@ -123,10 +123,69 @@ void main() {
     expect(find.text('answered'), findsOneWidget);
     expect(find.text('Helpful (4)'), findsOneWidget);
     expect(find.text('82% helpful'), findsOneWidget);
+    expect(find.text('YO'), findsOneWidget);
     expect(find.text('pending'), findsNothing);
     expect(find.text('Building reputation'), findsNothing);
     expect(find.text('Retry'), findsNothing);
     expect(find.text('Try again'), findsNothing);
+  });
+
+  testWidgets('missing language does not show an empty chip or General/Yoruba',
+      (tester) async {
+    await _setSurface(tester);
+    adapter.feedBody =
+        '{"corrections":[{"id":"ncs_missing_language","originalText":"Missing language original","correctedText":"Missing language correction","status":"answered","helpful_count":1}]}';
+
+    await tester.pumpWidget(_host(const CommunityCorrectionsScreen()));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Missing language original'));
+
+    expect(find.text('Missing language original'), findsOneWidget);
+    expect(find.text('Missing language correction'), findsOneWidget);
+    expect(find.text('answered'), findsOneWidget);
+    expect(find.text(''), findsNothing);
+    expect(find.text('YO'), findsNothing);
+    expect(find.text('General'), findsNothing);
+    expect(find.text('GENERAL'), findsNothing);
+    expect(find.text('Yoruba'), findsNothing);
+    expect(find.text('YORUBA'), findsNothing);
+    expect(find.text('pending'), findsNothing);
+  });
+
+  testWidgets('blank language does not show an empty chip or General/Yoruba',
+      (tester) async {
+    await _setSurface(tester);
+    adapter.feedBody =
+        '{"corrections":[{"id":"ncs_blank_language","language":"   ","originalText":"Blank language original","correctedText":"Blank language correction","status":"answered","helpful_count":1}]}';
+
+    await tester.pumpWidget(_host(const CommunityCorrectionsScreen()));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Blank language original'));
+
+    expect(find.text('Blank language original'), findsOneWidget);
+    expect(find.text('Blank language correction'), findsOneWidget);
+    expect(find.text(''), findsNothing);
+    expect(find.text('   '), findsNothing);
+    expect(find.text('YO'), findsNothing);
+    expect(find.text('General'), findsNothing);
+    expect(find.text('GENERAL'), findsNothing);
+    expect(find.text('Yoruba'), findsNothing);
+    expect(find.text('YORUBA'), findsNothing);
+  });
+
+  testWidgets('stored language still shows on the chip', (tester) async {
+    await _setSurface(tester);
+    adapter.feedBody =
+        '{"corrections":[{"id":"ncs_stored_language","language":"yo","originalText":"Stored language original","correctedText":"Stored language correction","status":"answered","helpful_count":1}]}';
+
+    await tester.pumpWidget(_host(const CommunityCorrectionsScreen()));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Stored language original'));
+
+    expect(find.text('Stored language original'), findsOneWidget);
+    expect(find.text('YO'), findsOneWidget);
+    expect(find.text('General'), findsNothing);
+    expect(find.text('Yoruba'), findsNothing);
   });
 
   testWidgets('missing status is not pending', (tester) async {
