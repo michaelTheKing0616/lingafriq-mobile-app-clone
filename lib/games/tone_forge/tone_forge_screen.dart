@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:just_audio/just_audio.dart';
 
 import '../../design/components/ling_button.dart';
 import '../../design/components/ling_state.dart';
@@ -20,13 +21,23 @@ import '../../games/gamekit/game_turn_context.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/l10n_of.dart';
 import '../../learning/pronunciation/tone_models.dart';
+import '../../screens/games/game_mastery_results_screen.dart';
 import '../../services/feature_flag_service.dart';
 import '../../services/lens/lens_scoring_client.dart';
 import '../../services/offline/tone_trainer_queue_service.dart';
+import '../../utils/media_url_resolver.dart';
 import '../../utils/pan_african_design_system.dart';
 import 'tone_forge_feedback.dart';
 import 'tone_forge_models.dart';
 import 'tone_forge_scoring.dart';
+
+typedef ToneForgeCatalogLoader = Future<ToneModelsCatalog> Function();
+
+typedef ToneForgePoolLoader = Future<ToneGamePoolBuildResult> Function({
+  required ToneModelsCatalog catalog,
+  required String languageCode,
+  required int fetchLimit,
+});
 
 /// One word the learner can try. An empty [word] is no round.
 class ToneForgeRound {
@@ -53,6 +64,10 @@ enum ToneForgePageStatus { loading, empty, error, offline, scored, unsure }
 
 /// Featured tone game. Lexicon inventory plus GameKit graph writes.
 ///
+/// Live play uses verified tone-marked lexemes and the existing tone-model
+/// inventories. Polie rounds, fallback text, invented contours, invented
+/// scores, and TTS-as-recording are not shown.
+///
 /// [ToneForgeScreen.play] is the Play route. With no loader the page is empty.
 /// A failed load clears the previous word and any score. A percent is painted
 /// only when [toneForgeShownPercent] has one.
@@ -62,6 +77,9 @@ class ToneForgeScreen extends StatefulWidget {
     required this.language,
     this.level,
     this.onBack,
+    this.catalogLoader,
+    this.poolLoader,
+    this.playLexemeAudio,
   }) : loadRound = null,
        scoreAttempt = null,
        post = null,
@@ -75,6 +93,9 @@ class ToneForgeScreen extends StatefulWidget {
     this.onBack,
   }) : language = 'yo',
        level = null,
+       catalogLoader = null,
+       poolLoader = null,
+       playLexemeAudio = null,
        routeEntry = true;
 
   /// App route `/play/tone-forge`. The map key drops the leading slash.
@@ -94,6 +115,18 @@ class ToneForgeScreen extends StatefulWidget {
 
   static const Key wordKey = ValueKey<String>('play-tone-forge-word');
 
+  static const Key audioMissingKey =
+      ValueKey<String>('play-tone-forge-audio-missing');
+
+  static const Key playAudioKey = ValueKey<String>('play-tone-forge-play-audio');
+
+  static const Key finishKey = ValueKey<String>('play-tone-forge-finish');
+
+  static const Key nextKey = ValueKey<String>('play-tone-forge-next');
+
+  static const Key lexicalToneUiKey =
+      ValueKey<String>('play-tone-forge-lexical-tone-ui');
+
   final String language;
   final String? level;
   final VoidCallback? onBack;
@@ -107,6 +140,10 @@ class ToneForgeScreen extends StatefulWidget {
 
   /// Real scorer post. Used when [scoreAttempt] is null.
   final LensScorePost? post;
+
+  final ToneForgeCatalogLoader? catalogLoader;
+  final ToneForgePoolLoader? poolLoader;
+  final Future<void> Function(String audioUri)? playLexemeAudio;
 
   @override
   State<ToneForgeScreen> createState() => _ToneForgeScreenState();
@@ -124,12 +161,16 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
   late gamekit_session.GameSession _kitSession;
   final GameKitLearnerGraphWriter _graphWriter = GameKitLearnerGraphWriter();
   int _turnCounter = 0;
+  String? _audioNotice;
+  AudioPlayer? _audioPlayer;
+  bool _finishing = false;
 
   ToneForgePageStatus _routeStatus = ToneForgePageStatus.loading;
   String? _routeWord;
   bool _scoreFault = false;
 
   static const int _cardCount = 10;
+  static const String _underReviewTitle = 'Content under review';
 
   @override
   void initState() {
@@ -152,6 +193,12 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
     }
     _resolvePracticeMode();
     _bootstrap(initial: true);
+  }
+
+  @override
+  void dispose() {
+    _audioPlayer?.dispose();
+    super.dispose();
   }
 
   @override
@@ -199,18 +246,21 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
       _clearGameResult();
     }
     try {
-      final lang = widget.language.toLowerCase();
-      final catalog = await loadToneModelsCatalogFromAsset();
+      final lang = toneForgeModelCodeForPlayLanguage(widget.language);
+      final catalogLoader =
+          widget.catalogLoader ?? loadToneModelsCatalogFromAsset;
+      final catalog = await catalogLoader();
       if (!mounted) return;
       if (!isToneTrainerAvailable(catalog, lang)) {
         setState(() {
           _clearGameResult();
-          _load = _ForgeLoad.empty;
+          _load = _ForgeLoad.error;
         });
         return;
       }
 
-      final pool = await buildToneGamePool(
+      final poolLoader = widget.poolLoader ?? _defaultPoolLoader;
+      final pool = await poolLoader(
         catalog: catalog,
         languageCode: lang,
         fetchLimit: 48,
@@ -250,6 +300,9 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
         _load = _questions.isEmpty ? _ForgeLoad.empty : _ForgeLoad.ready;
         if (_load == _ForgeLoad.empty) _clearGameResult();
       });
+      if (_load == _ForgeLoad.ready) {
+        await _prepareCurrentAudio();
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -259,6 +312,18 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
     }
   }
 
+  Future<ToneGamePoolBuildResult> _defaultPoolLoader({
+    required ToneModelsCatalog catalog,
+    required String languageCode,
+    required int fetchLimit,
+  }) {
+    return buildToneGamePool(
+      catalog: catalog,
+      languageCode: languageCode,
+      fetchLimit: fetchLimit,
+    );
+  }
+
   void _clearGameResult() {
     _questions.clear();
     _currentIndex = 0;
@@ -266,6 +331,63 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
     _answered = false;
     _shownPercent = null;
     _inventory = null;
+    _audioNotice = null;
+  }
+
+  Future<void> _prepareCurrentAudio() async {
+    final q = _current;
+    if (q == null) return;
+    if (!toneForgeHasRealRecording(q.lexeme.audioUri)) {
+      if (!mounted) return;
+      setState(() {
+        _audioNotice = l10nOf(context).toneTrainer072AudioMissing;
+      });
+      return;
+    }
+    await _playCurrentAudio();
+  }
+
+  Future<void> _playCurrentAudio() async {
+    final q = _current;
+    if (q == null) return;
+    final path = q.lexeme.audioUri?.trim();
+    if (path == null || path.isEmpty || !toneForgeHasRealRecording(path)) {
+      if (!mounted) return;
+      setState(() {
+        _audioNotice = l10nOf(context).toneTrainer072AudioMissing;
+      });
+      return;
+    }
+
+    try {
+      final custom = widget.playLexemeAudio;
+      if (custom != null) {
+        await custom(path);
+      } else {
+        final resolved = resolveMediaUrl(path);
+        if (resolved == null || resolved.isEmpty) {
+          throw StateError('missing audio');
+        }
+        final player = _audioPlayer ??= AudioPlayer();
+        await player.stop();
+        if (resolved.startsWith('assets/')) {
+          await player.setAsset(resolved);
+        } else if (resolved.startsWith('http://') ||
+            resolved.startsWith('https://')) {
+          await player.setUrl(resolved);
+        } else {
+          await player.setFilePath(resolved);
+        }
+        await player.play();
+      }
+      if (!mounted) return;
+      setState(() => _audioNotice = null);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _audioNotice = l10nOf(context).toneTrainer072AudioMissing;
+      });
+    }
   }
 
   Future<void> _loadRoute({bool initial = false}) async {
@@ -389,9 +511,6 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
     );
     final GameFeedback feedback = await const ToneForgeFeedbackEngine()
         .generate(_feedbackContext(q.lexeme.toneMarkedForm), gameScore);
-    final int? percent = toneForgeShownPercent(gameScore);
-    final bool measured =
-        percent != null && RegExp(r'\d').hasMatch(feedback.message);
 
     final turnId = 'tf_${_turnCounter++}';
     final context = GameTurnContext(
@@ -422,21 +541,48 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
     if (!mounted) return;
     setState(() {
       _answered = true;
-      _shownPercent = measured ? percent : null;
+      _shownPercent = null;
     });
   }
 
-  void _next() {
+  Future<void> _next() async {
     if (_currentIndex < _questions.length - 1) {
       setState(() {
         _currentIndex++;
         _selectedTone = null;
         _answered = false;
         _shownPercent = null;
+        _audioNotice = null;
       });
-    } else {
-      _back();
+      await _prepareCurrentAudio();
+      return;
     }
+    await _finishReviewedRound();
+  }
+
+  /// GameKit finish path for a completed reviewed round.
+  ///
+  /// Practice inventory choices are not a real scorer result, so the shared
+  /// mastery page is opened with practice-not-scored and no local accuracy
+  /// dialog.
+  Future<void> _finishReviewedRound() async {
+    if (_finishing) return;
+    _finishing = true;
+    if (!mounted) return;
+    final finished = _kitSession.copyWith(
+      metadata: <String, dynamic>{
+        ..._kitSession.metadata,
+        'practice_not_scored': true,
+      },
+    );
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => GameMasteryResultsScreen(
+          payload: GameMasteryResultsPayload.fromSession(finished),
+          onDone: widget.onBack,
+        ),
+      ),
+    );
   }
 
   void _back() {
@@ -622,18 +768,6 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
               ),
               SizedBox(height: PanAfricanSpacing.md),
               Expanded(child: _buildQuestion(context, cs)),
-              if (_answered) ...[
-                SizedBox(height: PanAfricanSpacing.md),
-                _shownPercent == null
-                    ? _unsure(l10n, palette)
-                    : Text(
-                        l10n.revRvPlayScoreValue(_shownPercent!),
-                        key: ToneForgeScreen.scoreKey,
-                        style: lingBody(palette.onSurface),
-                        softWrap: true,
-                        overflow: TextOverflow.visible,
-                      ),
-              ],
               SizedBox(height: PanAfricanSpacing.md),
               if (!_answered)
                 FilledButton(
@@ -642,6 +776,9 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
                 )
               else
                 FilledButton(
+                  key: _currentIndex < _questions.length - 1
+                      ? ToneForgeScreen.nextKey
+                      : ToneForgeScreen.finishKey,
                   onPressed: _next,
                   child: Text(
                     _currentIndex < _questions.length - 1
@@ -662,13 +799,15 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
       children: <Widget>[
         LingEmptyState(
           key: ToneForgeScreen.emptyKey,
-          title: l10n.hubHPlayToneForge,
-          whatHappened: l10n.revRvPlayEmptyWhat,
-          why: l10n.revRvPlayEmptyWhy,
-          whatToDo: l10n.revRvPlayEmptyNext,
-          actionLabel: l10n.hubHPlayBack,
+          title: _underReviewTitle,
+          whatHappened: l10n.practiceStatusEmptyWhat,
+          why: l10n.practiceStatusEmptyWhy,
+          whatToDo: l10n.practiceStatusEmptyNext,
+          actionLabel: l10n.shellRetry,
           unavailableLabel: l10n.commonStateUnavailable,
-          onAction: _back,
+          onAction: () {
+            _bootstrap();
+          },
         ),
       ],
     );
@@ -680,10 +819,10 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
       children: <Widget>[
         LingErrorState(
           key: ToneForgeScreen.errorKey,
-          whatHappened: l10n.revRvPlayErrorWhat,
-          why: l10n.revRvPlayErrorWhy,
-          whatToDo: l10n.revRvPlayErrorNext,
-          actionLabel: l10n.commonActionTryAgain,
+          whatHappened: l10n.practiceStatusErrorWhat,
+          why: l10n.practiceStatusErrorWhy,
+          whatToDo: l10n.commonActionTryAgain,
+          actionLabel: l10n.shellRetry,
           unavailableLabel: l10n.commonStateUnavailable,
           onAction: () {
             _bootstrap();
@@ -697,6 +836,7 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
     final q = _current!;
     final options = q.options;
     return Column(
+      key: ToneForgeScreen.lexicalToneUiKey,
       children: [
         Text(
           q.lexeme.toneMarkedForm,
@@ -711,6 +851,24 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
             textAlign: TextAlign.center,
           ),
         ],
+        if (_audioNotice != null) ...[
+          SizedBox(height: PanAfricanSpacing.sm),
+          Text(
+            _audioNotice!,
+            key: ToneForgeScreen.audioMissingKey,
+            style: PanAfricanTypography.bodySmall(context),
+            textAlign: TextAlign.center,
+          ),
+        ],
+        Align(
+          alignment: Alignment.center,
+          child: TextButton.icon(
+            key: ToneForgeScreen.playAudioKey,
+            onPressed: _playCurrentAudio,
+            icon: const Icon(Icons.volume_up_rounded),
+            label: Text(l10nOf(context).toneTrainer072PlayAudio),
+          ),
+        ),
         SizedBox(height: PanAfricanSpacing.lg),
         ...List.generate(options.length, (i) {
           final opt = options[i];
