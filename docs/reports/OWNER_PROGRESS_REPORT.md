@@ -103,11 +103,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - The inter-tribe leaderboard no longer shows Warriors, Scholars, Night Owls, or invented XP totals. Rankings come from real competition or tribe data. If none is available, the screen says it is unavailable and offers Retry.
 - Tone Forge practice uses verified tone-marked words. Generated Polie rounds and the Loading... fallback are gone. The Play route still opens Tone Forge without a word loader, so that route stays empty.
 - Whot no longer loads bundled greetings, market, travel, numbers, or vocabulary words, and card checks no longer invent distractors. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
+- Call History shows only stored call rows, peer names, and duration. Missing duration is not guessed. Minutes and words learned are not invented. If the list fails to load, Retry is offered.
 
 ## Progress
-- Cards: 759 Done, 120 Partial, 164 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 120 Partial out of 151.
-- Problems: 44 Fixed, 131 Partial, 4 Blocked, 41 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 121 Partial, 163 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 121 Partial out of 151.
+- Problems: 44 Fixed, 132 Partial, 4 Blocked, 40 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -209,6 +210,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/village/circle_clash_honesty_test.dart` passed (8 tests). Analyze of the Circle Clash Dart files: no issues.
 - `flutter test test/screens/games/tone_forge_honesty_test.dart` passed (10 tests). Analyze of the Tone Forge Dart files: no issues.
 - `flutter test test/screens/games/whot_honesty_test.dart` passed (7 tests). Analyze of the Whot Dart files: no issues.
+- `flutter test test/screens/chat/call_history_honesty_test.dart` passed (5 tests). Analyze of the Call History Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
