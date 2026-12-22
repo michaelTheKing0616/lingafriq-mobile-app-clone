@@ -11,6 +11,10 @@ class SocialAudioRoom {
   final RoomStatus status;
   final int currentParticipants;
   final int maxParticipants;
+  final bool hasStoredType;
+  final bool hasStoredStatus;
+  final bool hasStoredCurrentParticipants;
+  final bool hasStoredMaxParticipants;
   final List<String> speakerIds;
   final List<String> listenerIds;
   final DateTime createdAt;
@@ -42,6 +46,10 @@ class SocialAudioRoom {
     required this.status,
     this.currentParticipants = 0,
     this.maxParticipants = 50,
+    this.hasStoredType = true,
+    this.hasStoredStatus = true,
+    this.hasStoredCurrentParticipants = true,
+    this.hasStoredMaxParticipants = true,
     this.speakerIds = const [],
     this.listenerIds = const [],
     required this.createdAt,
@@ -62,9 +70,9 @@ class SocialAudioRoom {
     this.sourceKind,
   });
 
-  bool get isLive => status == RoomStatus.live;
-  bool get isScheduled => status == RoomStatus.scheduled;
-  bool get isEnded => status == RoomStatus.ended;
+  bool get isLive => hasStoredStatus && status == RoomStatus.live;
+  bool get isScheduled => hasStoredStatus && status == RoomStatus.scheduled;
+  bool get isEnded => hasStoredStatus && status == RoomStatus.ended;
   bool get hasSpace => currentParticipants < maxParticipants;
   bool get isFull => currentParticipants >= maxParticipants;
   bool get isPracticeRoom =>
@@ -78,10 +86,11 @@ class SocialAudioRoom {
         'host_id': hostId,
         'host_name': hostName,
         'host_avatar': hostAvatar,
-        'type': type.name,
-        'status': status.name,
-        'current_participants': currentParticipants,
-        'max_participants': maxParticipants,
+        if (hasStoredType) 'type': type.name,
+        if (hasStoredStatus) 'status': status.name,
+        if (hasStoredCurrentParticipants)
+          'current_participants': currentParticipants,
+        if (hasStoredMaxParticipants) 'max_participants': maxParticipants,
         'speaker_ids': speakerIds,
         'listener_ids': listenerIds,
         'created_at': createdAt.toIso8601String(),
@@ -102,24 +111,31 @@ class SocialAudioRoom {
         'source_kind': sourceKind,
       };
 
-  factory SocialAudioRoom.fromJson(Map<String, dynamic> json) => SocialAudioRoom(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        description: json['description'] as String,
-        language: json['language'] as String,
-        hostId: json['host_id'] as String?,
-        hostName: json['host_name'] as String?,
-        hostAvatar: json['host_avatar'] as String?,
-        type: RoomType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => RoomType.practice,
-        ),
-        status: RoomStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => RoomStatus.scheduled,
-        ),
-        currentParticipants: json['current_participants'] as int? ?? 0,
-        maxParticipants: json['max_participants'] as int? ?? 50,
+  factory SocialAudioRoom.fromJson(Map<String, dynamic> json) {
+    final RoomType? storedType = _parseRoomType(json['type']);
+    final RoomStatus? storedStatus = _parseRoomStatus(json['status']);
+    final int? storedCurrent = _parseStoredInt(
+      json['current_participants'] ?? json['currentParticipants'],
+    );
+    final int? storedMax = _parseStoredInt(
+      json['max_participants'] ?? json['maxParticipants'],
+    );
+    return SocialAudioRoom(
+        id: _readString(json['id']) ?? '',
+        name: _readString(json['name']) ?? '',
+        description: _readString(json['description']) ?? '',
+        language: _readString(json['language']) ?? '',
+        hostId: _readString(json['host_id'] ?? json['hostId']),
+        hostName: _readString(json['host_name'] ?? json['hostName']),
+        hostAvatar: _readString(json['host_avatar'] ?? json['hostAvatar']),
+        type: storedType ?? RoomType.practice,
+        status: storedStatus ?? RoomStatus.scheduled,
+        hasStoredType: storedType != null,
+        hasStoredStatus: storedStatus != null,
+        currentParticipants: storedCurrent ?? 0,
+        maxParticipants: storedMax ?? 50,
+        hasStoredCurrentParticipants: storedCurrent != null,
+        hasStoredMaxParticipants: storedMax != null,
         speakerIds: (json['speaker_ids'] as List<dynamic>?)
                 ?.map((e) => e as String)
                 .toList() ??
@@ -128,16 +144,20 @@ class SocialAudioRoom {
                 ?.map((e) => e as String)
                 .toList() ??
             [],
-        createdAt: DateTime.parse(json['created_at'] as String),
-        scheduledStartTime: json['scheduled_start_time'] != null
-            ? DateTime.parse(json['scheduled_start_time'] as String)
-            : null,
-        startedAt: json['started_at'] != null
-            ? DateTime.parse(json['started_at'] as String)
-            : null,
-        endedAt: json['ended_at'] != null
-            ? DateTime.parse(json['ended_at'] as String)
-            : null,
+        createdAt: DateTime.tryParse(
+              _readString(json['created_at'] ?? json['createdAt']) ?? '',
+            ) ??
+            DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+        scheduledStartTime: DateTime.tryParse(
+          _readString(json['scheduled_start_time'] ?? json['scheduledStartTime']) ??
+              '',
+        ),
+        startedAt: DateTime.tryParse(
+          _readString(json['started_at'] ?? json['startedAt']) ?? '',
+        ),
+        endedAt: DateTime.tryParse(
+          _readString(json['ended_at'] ?? json['endedAt']) ?? '',
+        ),
         metadata: json['metadata'] as Map<String, dynamic>? ?? {},
         isPrivate: json['is_private'] as bool? ?? false,
         tags: (json['tags'] as List<dynamic>?)
@@ -158,6 +178,7 @@ class SocialAudioRoom {
             false,
         sourceKind: json['source_kind'] as String? ?? json['sourceKind'] as String?,
       );
+  }
 
   SocialAudioRoom copyWith({
     String? id,
@@ -206,7 +227,67 @@ class SocialAudioRoom {
         tags: tags ?? this.tags,
         coverImageUrl: coverImageUrl ?? this.coverImageUrl,
         durationMinutes: durationMinutes ?? this.durationMinutes,
+        hasStoredType: type != null ? true : hasStoredType,
+        hasStoredStatus: status != null ? true : hasStoredStatus,
+        hasStoredCurrentParticipants: currentParticipants != null
+            ? true
+            : hasStoredCurrentParticipants,
+        hasStoredMaxParticipants:
+            maxParticipants != null ? true : hasStoredMaxParticipants,
       );
+}
+
+String? _readString(Object? value) {
+  if (value == null) return null;
+  if (value is String) return value;
+  return value.toString();
+}
+
+int? _parseStoredInt(Object? value) {
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  if (value is String) return int.tryParse(value.trim());
+  return null;
+}
+
+RoomType? _parseRoomType(Object? value) {
+  if (value is! String) return null;
+  for (final RoomType type in RoomType.values) {
+    if (type.name == value) return type;
+  }
+  return null;
+}
+
+RoomStatus? _parseRoomStatus(Object? value) {
+  if (value is! String) return null;
+  for (final RoomStatus status in RoomStatus.values) {
+    if (status.name == value) return status;
+  }
+  return null;
+}
+
+/// Parses a rooms list payload. Returns null when the body is not a room list.
+List<SocialAudioRoom>? parseSocialAudioRoomsPayload(dynamic data) {
+  dynamic list = data;
+  if (data is Map) {
+    list = data['data'] ?? data['results'] ?? data['rooms'];
+    if (list is Map) {
+      list = list['data'] ?? list['results'] ?? list['rooms'];
+    }
+  }
+  if (list is! List) return null;
+  final List<SocialAudioRoom> rooms = <SocialAudioRoom>[];
+  for (final Object? item in list) {
+    if (item is! Map) return null;
+    try {
+      rooms.add(
+        SocialAudioRoom.fromJson(Map<String, dynamic>.from(item)),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+  return rooms;
 }
 
 enum RoomType {

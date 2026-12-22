@@ -1,12 +1,14 @@
+import 'package:dio/dio.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/config/api_contract.dart';
 import '../models/social_audio/social_audio_room_model.dart';
 import '../services/social_audio/social_audio_service.dart';
-import '../services/social_audio/social_audio_cache.dart';
 import '../services/social_audio/social_audio_learning_tracker.dart';
 import '../providers/api_provider.dart';
 import '../providers/dio_provider.dart';
 import '../providers/user_provider.dart';
 import '../utils/structured_logger.dart';
+import '../utils/transport_error_policy.dart';
 
 final socialAudioServiceProvider = Provider<SocialAudioService>((ref) {
   final api = ref.read(apiProvider.notifier);
@@ -31,6 +33,9 @@ class SocialAudioState {
   final SocialAudioRoom? currentRoom;
   final bool isLoading;
   final String? error;
+  final String? discoveredError;
+  final String? scheduledError;
+  final String? myRoomsError;
   final String? searchQuery;
   final String? selectedLanguage;
   final RoomType? selectedType;
@@ -42,6 +47,9 @@ class SocialAudioState {
     this.currentRoom,
     this.isLoading = false,
     this.error,
+    this.discoveredError,
+    this.scheduledError,
+    this.myRoomsError,
     this.searchQuery,
     this.selectedLanguage,
     this.selectedType,
@@ -54,9 +62,15 @@ class SocialAudioState {
     SocialAudioRoom? currentRoom,
     bool? isLoading,
     String? error,
+    String? discoveredError,
+    String? scheduledError,
+    String? myRoomsError,
     String? searchQuery,
     String? selectedLanguage,
     RoomType? selectedType,
+    bool clearDiscoveredError = false,
+    bool clearScheduledError = false,
+    bool clearMyRoomsError = false,
   }) =>
       SocialAudioState(
         discoveredRooms: discoveredRooms ?? this.discoveredRooms,
@@ -65,6 +79,12 @@ class SocialAudioState {
         currentRoom: currentRoom ?? this.currentRoom,
         isLoading: isLoading ?? this.isLoading,
         error: error,
+        discoveredError:
+            clearDiscoveredError ? null : (discoveredError ?? this.discoveredError),
+        scheduledError:
+            clearScheduledError ? null : (scheduledError ?? this.scheduledError),
+        myRoomsError:
+            clearMyRoomsError ? null : (myRoomsError ?? this.myRoomsError),
         searchQuery: searchQuery ?? this.searchQuery,
         selectedLanguage: selectedLanguage ?? this.selectedLanguage,
         selectedType: selectedType ?? this.selectedType,
@@ -78,7 +98,11 @@ class SocialAudioNotifier extends Notifier<SocialAudioState> {
   SocialAudioService get _service => ref.read(socialAudioServiceProvider);
   SocialAudioLearningTracker get _learningTracker => ref.read(socialAudioLearningTrackerProvider);
 
-  /// Discover rooms with retry logic and caching
+  /// Discover rooms from the live rooms endpoint.
+  ///
+  /// A non-2xx or malformed body is stored as [SocialAudioState.discoveredError]
+  /// and does not become an empty successful list. Cache is not used as a
+  /// stand-in for a failed load.
   Future<void> discoverRooms({
     String? language,
     RoomType? type,
@@ -86,161 +110,139 @@ class SocialAudioNotifier extends Notifier<SocialAudioState> {
     String? searchQuery,
     bool forceRefresh = false,
   }) async {
-    state = state.copyWith(isLoading: true, error: null);
-    
-    // Load from cache first if not forcing refresh
-    if (!forceRefresh) {
-      try {
-        final cachedRooms = await SocialAudioCache.getDiscoveredRooms();
-        if (cachedRooms.isNotEmpty) {
-          state = state.copyWith(
-            discoveredRooms: cachedRooms,
-            isLoading: false,
-          );
-        }
-      } catch (e) {
-        logger.error('Error loading cached rooms', tag: 'social-audio', error: e);
-      }
-    }
+    state = state.copyWith(
+      isLoading: true,
+      error: null,
+      clearDiscoveredError: true,
+    );
 
-    // Retry logic
-    int retries = 3;
-    while (retries > 0) {
-      try {
-        final rooms = await _service.discoverRooms(
-          language: language ?? state.selectedLanguage,
-          type: type ?? state.selectedType,
-          status: status,
-          searchQuery: searchQuery ?? state.searchQuery,
-          useCache: !forceRefresh,
-        );
-        state = state.copyWith(
-          discoveredRooms: rooms,
-          isLoading: false,
-          error: null,
-          searchQuery: searchQuery,
-          selectedLanguage: language ?? state.selectedLanguage,
-          selectedType: type ?? state.selectedType,
-        );
-        return; // Success
-      } catch (e) {
-        retries--;
-        if (retries == 0) {
-          state = state.copyWith(
-            isLoading: false,
-            error: e.toString(),
-          );
-          // Keep cached data if available
-          if (state.discoveredRooms.isEmpty) {
-            try {
-              final cachedRooms = await SocialAudioCache.getDiscoveredRooms();
-              if (cachedRooms.isNotEmpty) {
-                state = state.copyWith(discoveredRooms: cachedRooms);
-              }
-            } catch (_) {}
-          }
-        } else {
-          // Wait before retry
-          await Future.delayed(Duration(milliseconds: 500 * (4 - retries)));
-        }
-      }
+    try {
+      final rooms = await _fetchRooms(
+        path: ApiContract.socialAudio.rooms,
+        query: <String, dynamic>{
+          'limit': 20,
+          'offset': 0,
+          if ((language ?? state.selectedLanguage)?.isNotEmpty ?? false)
+            'language': language ?? state.selectedLanguage,
+          if ((type ?? state.selectedType) != null)
+            'type': (type ?? state.selectedType)!.name,
+          if (status != null) 'status': status.name,
+          if ((searchQuery ?? state.searchQuery)?.isNotEmpty ?? false)
+            'search': searchQuery ?? state.searchQuery,
+        },
+      );
+      state = state.copyWith(
+        discoveredRooms: rooms,
+        isLoading: false,
+        error: null,
+        clearDiscoveredError: true,
+        searchQuery: searchQuery,
+        selectedLanguage: language ?? state.selectedLanguage,
+        selectedType: type ?? state.selectedType,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        discoveredRooms: const <SocialAudioRoom>[],
+        isLoading: false,
+        error: e.toString(),
+        discoveredError: e.toString(),
+      );
     }
   }
 
-  /// Get scheduled rooms with caching
+  /// Get scheduled rooms. A failed load stays distinguishable from an empty list.
   Future<void> loadScheduledRooms({String? language, bool forceRefresh = false}) async {
-    state = state.copyWith(isLoading: true, error: null);
-    
-    // Load from cache first
-    if (!forceRefresh) {
-      try {
-        final cachedRooms = await SocialAudioCache.getScheduledRooms();
-        if (cachedRooms.isNotEmpty) {
-          state = state.copyWith(
-            scheduledRooms: cachedRooms,
-            isLoading: false,
-          );
-        }
-      } catch (e) {
-        logger.error('Error loading cached scheduled rooms', tag: 'social-audio', error: e);
-      }
-    }
+    state = state.copyWith(
+      isLoading: true,
+      error: null,
+      clearScheduledError: true,
+    );
 
     try {
-      final rooms = await _service.getScheduledRooms(
-        language: language ?? state.selectedLanguage,
-        after: DateTime.now(),
-        useCache: !forceRefresh,
+      final rooms = await _fetchRooms(
+        path: ApiContract.socialAudio.roomsScheduled,
+        query: <String, dynamic>{
+          'status': RoomStatus.scheduled.name,
+          'limit': 20,
+          if ((language ?? state.selectedLanguage)?.isNotEmpty ?? false)
+            'language': language ?? state.selectedLanguage,
+          'after': DateTime.now().toIso8601String(),
+        },
       );
       state = state.copyWith(
         scheduledRooms: rooms,
         isLoading: false,
         error: null,
+        clearScheduledError: true,
       );
     } catch (e) {
       state = state.copyWith(
+        scheduledRooms: const <SocialAudioRoom>[],
         isLoading: false,
         error: e.toString(),
+        scheduledError: e.toString(),
       );
-      // Keep cached data if available
-      if (state.scheduledRooms.isEmpty) {
-        try {
-          final cachedRooms = await SocialAudioCache.getScheduledRooms();
-          if (cachedRooms.isNotEmpty) {
-            state = state.copyWith(scheduledRooms: cachedRooms);
-          }
-        } catch (_) {}
-      }
     }
   }
 
-  /// Get user's rooms with caching
+  /// Get user's rooms. A failed load stays distinguishable from an empty list.
   Future<void> loadMyRooms({bool hostedOnly = false, bool forceRefresh = false}) async {
     final user = ref.read(userProvider);
     if (user == null) return;
 
-    state = state.copyWith(isLoading: true, error: null);
-    
-    // Load from cache first
-    if (!forceRefresh) {
-      try {
-        final cachedRooms = await SocialAudioCache.getMyRooms();
-        if (cachedRooms.isNotEmpty) {
-          state = state.copyWith(
-            myRooms: cachedRooms,
-            isLoading: false,
-          );
-        }
-      } catch (e) {
-        logger.error('Error loading cached my rooms', tag: 'social-audio', error: e);
-      }
-    }
+    state = state.copyWith(
+      isLoading: true,
+      error: null,
+      clearMyRoomsError: true,
+    );
 
     try {
-      final rooms = await _service.getUserRooms(
-        userId: user.id.toString(),
-        hostedOnly: hostedOnly,
-        useCache: !forceRefresh,
+      final rooms = await _fetchRooms(
+        path: ApiContract.socialAudio.roomsUser,
+        query: <String, dynamic>{
+          'user_id': user.id.toString(),
+          if (hostedOnly) 'hosted_only': true,
+        },
       );
       state = state.copyWith(
         myRooms: rooms,
         isLoading: false,
         error: null,
+        clearMyRoomsError: true,
       );
     } catch (e) {
       state = state.copyWith(
+        myRooms: const <SocialAudioRoom>[],
         isLoading: false,
         error: e.toString(),
+        myRoomsError: e.toString(),
       );
-      // Keep cached data if available
-      if (state.myRooms.isEmpty) {
-        try {
-          final cachedRooms = await SocialAudioCache.getMyRooms();
-          if (cachedRooms.isNotEmpty) {
-            state = state.copyWith(myRooms: cachedRooms);
-          }
-        } catch (_) {}
+    }
+  }
+
+  /// Loads a rooms list. Throws when the response is non-2xx or malformed.
+  Future<List<SocialAudioRoom>> _fetchRooms({
+    required String path,
+    Map<String, dynamic>? query,
+  }) async {
+    final Dio dio = ref.read(client);
+    try {
+      final Response<dynamic> response = await dio.get(
+        ApiContract.url(path),
+        queryParameters: query,
+      );
+      final int statusCode = response.statusCode ?? 0;
+      if (statusCode < 200 || statusCode >= 300) {
+        throw Exception('Room list did not load');
       }
+      final List<SocialAudioRoom>? rooms =
+          parseSocialAudioRoomsPayload(response.data);
+      if (rooms == null) {
+        throw Exception('Room list was malformed');
+      }
+      return rooms;
+    } on DioException catch (e) {
+      throw Exception(TransportErrorPolicy.toUserMessage(e));
     }
   }
 

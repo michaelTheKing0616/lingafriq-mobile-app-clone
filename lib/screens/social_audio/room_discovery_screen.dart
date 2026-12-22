@@ -106,9 +106,21 @@ class _RoomDiscoveryScreenState extends ConsumerState<RoomDiscoveryScreen>
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  _buildRoomsList(state.discoveredRooms.where((r) => r.isLive).toList(), isDark),
-                  _buildRoomsList(state.scheduledRooms, isDark),
-                  _buildRoomsList(state.myRooms, isDark),
+                  _buildRoomsList(
+                    state.discoveredRooms.where((r) => r.isLive).toList(),
+                    isDark,
+                    error: state.discoveredError,
+                  ),
+                  _buildRoomsList(
+                    state.scheduledRooms,
+                    isDark,
+                    error: state.scheduledError,
+                  ),
+                  _buildRoomsList(
+                    state.myRooms,
+                    isDark,
+                    error: state.myRoomsError,
+                  ),
                 ],
               ),
             ),
@@ -247,8 +259,49 @@ class _RoomDiscoveryScreenState extends ConsumerState<RoomDiscoveryScreen>
     }
   }
 
-  Widget _buildRoomsList(List<SocialAudioRoom> rooms, bool isDark) {
-    if (rooms.isEmpty) {
+  List<SocialAudioRoom> _namedRooms(List<SocialAudioRoom> rooms) {
+    return rooms
+        .where((SocialAudioRoom room) => room.name.trim().isNotEmpty)
+        .toList(growable: false);
+  }
+
+  String? _participantCountLabel(SocialAudioRoom room) {
+    final bool hasCurrent = room.hasStoredCurrentParticipants;
+    final bool hasMax = room.hasStoredMaxParticipants;
+    if (hasCurrent && hasMax) {
+      return '${room.currentParticipants}/${room.maxParticipants}';
+    }
+    if (hasCurrent) return '${room.currentParticipants}';
+    if (hasMax) return '${room.maxParticipants}';
+    return null;
+  }
+
+  Widget _buildRoomsList(
+    List<SocialAudioRoom> rooms,
+    bool isDark, {
+    String? error,
+  }) {
+    if (error != null) {
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.all(PanAfricanSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Rooms did not load.'),
+              SizedBox(height: 2.h),
+              TextButton(
+                onPressed: _loadRooms,
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final List<SocialAudioRoom> namedRooms = _namedRooms(rooms);
+    if (namedRooms.isEmpty) {
       return LingAfriqEmptyState(
         icon: Icons.radio,
         title: 'No rooms available',
@@ -274,9 +327,9 @@ class _RoomDiscoveryScreenState extends ConsumerState<RoomDiscoveryScreen>
       },
       child: ListView.builder(
         padding: EdgeInsets.all(4.w),
-        itemCount: rooms.length,
+        itemCount: namedRooms.length,
         itemBuilder: (context, index) {
-          final room = rooms[index];
+          final room = namedRooms[index];
           return _buildRoomCard(room, isDark);
         },
       ),
@@ -284,11 +337,15 @@ class _RoomDiscoveryScreenState extends ConsumerState<RoomDiscoveryScreen>
   }
 
   Widget _buildRoomCard(SocialAudioRoom room, bool isDark) {
+    final String? countLabel = _participantCountLabel(room);
+    final String semanticsLabel = countLabel == null
+        ? 'Room: ${room.name}. Tap to view or join.'
+        : 'Room: ${room.name}. $countLabel participants. Tap to view or join.';
     return Card(
       margin: EdgeInsets.only(bottom: 2.h),
       elevation: 2,
       child: Semantics(
-        label: 'Room: ${room.name}. ${room.currentParticipants} of ${room.maxParticipants} participants. Tap to view or join.',
+        label: semanticsLabel,
         button: true,
         child: InkWell(
           onTap: () async {
@@ -316,9 +373,11 @@ class _RoomDiscoveryScreenState extends ConsumerState<RoomDiscoveryScreen>
                     height: 12.h,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: room.isLive
-                          ? Colors.green
-                          : (room.isScheduled ? Colors.blue : Colors.grey),
+                      color: !room.hasStoredStatus
+                          ? Colors.grey
+                          : (room.isLive
+                              ? Colors.green
+                              : (room.isScheduled ? Colors.blue : Colors.grey)),
                     ),
                   ),
                   SizedBox(width: 2.w),
@@ -331,11 +390,11 @@ class _RoomDiscoveryScreenState extends ConsumerState<RoomDiscoveryScreen>
                       ),
                     ),
                   ),
-                  // Participant count
-                  Chip(
-                    label: Text('${room.currentParticipants}/${room.maxParticipants}'),
-                    avatar: const Icon(Icons.people, size: 16),
-                  ),
+                  if (countLabel != null)
+                    Chip(
+                      label: Text(countLabel),
+                      avatar: const Icon(Icons.people, size: 16),
+                    ),
                 ],
               ),
               SizedBox(height: 1.h),
@@ -353,12 +412,13 @@ class _RoomDiscoveryScreenState extends ConsumerState<RoomDiscoveryScreen>
                     label: Text(room.language),
                     backgroundColor: PanAfricanColors.primary.withValues(alpha: 0.1),
                   ),
-                  SizedBox(width: 2.w),
-                  // Type badge
-                  Chip(
-                    label: Text(_getRoomTypeLabel(room.type)),
-                    backgroundColor: PanAfricanColors.kenteRed.withValues(alpha: 0.1),
-                  ),
+                  if (room.hasStoredType) ...[
+                    SizedBox(width: 2.w),
+                    Chip(
+                      label: Text(_getRoomTypeLabel(room.type)),
+                      backgroundColor: PanAfricanColors.kenteRed.withValues(alpha: 0.1),
+                    ),
+                  ],
                   const Spacer(),
                   // Host info
                   if (room.hostName != null)
