@@ -48,7 +48,10 @@ void main() {
 
   test('pitch alignment scores closer contours higher', () {
     const target = [1.0, 0.5, 0.0];
-    final close = pitchAlignmentScore(target: target, learner: [0.95, 0.48, 0.05]);
+    final close = pitchAlignmentScore(
+      target: target,
+      learner: [0.95, 0.48, 0.05],
+    );
     final far = pitchAlignmentScore(target: target, learner: [0.2, 0.8, 0.9]);
     expect(close, greaterThan(far));
   });
@@ -100,5 +103,31 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Phrase complete'), findsOneWidget);
+  });
+
+  testWidgets('echo_karaoke_offline scoring shows Retry and no ranked score', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    final piece = kEchoKaraokeSeedCatalog.first;
+    await tester.pumpWidget(
+      _wrap(
+        EchoKaraokeScreen(
+          language: 'yo',
+          initialPhase: EchoKaraokePhase.offline,
+          previewPiece: piece,
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text(EchoKaraokeScreen.offlineCopy), findsOneWidget);
+    expect(find.text(EchoKaraokeScreen.retryLabel), findsOneWidget);
+    expect(find.text('Continue'), findsNothing);
+    expect(find.textContaining('%'), findsNothing);
+    await tester.tap(find.text(EchoKaraokeScreen.retryLabel));
+    await tester.pump();
+    expect(find.text(EchoKaraokeScreen.offlineCopy), findsNothing);
+    expect(find.text('Hold to sing'), findsOneWidget);
+    await tester.binding.setSurfaceSize(null);
   });
 }
