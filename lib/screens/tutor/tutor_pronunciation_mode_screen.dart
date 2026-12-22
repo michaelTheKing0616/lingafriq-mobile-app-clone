@@ -14,6 +14,7 @@ import 'package:lingafriq/services/localization/dynamic_localization_service.dar
 import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/services/voice/audio_recording_service.dart';
 import 'package:lingafriq/screens/pronunciation/tone_overlay_view.dart';
+import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
 
 /// Pronunciation Mode — minimal layout, large record orb, waveform, phoneme heatmap, regional toggle, streak.
 class TutorPronunciationModeScreen extends HookConsumerWidget {
@@ -182,6 +183,7 @@ class TutorPronunciationModeScreen extends HookConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const TutorCurriculumNotice(),
                   _PronPracticeBanner(
                     analyzeStatus: analyzeStatus.value,
                     analyzeBody: analyzeBody.value,

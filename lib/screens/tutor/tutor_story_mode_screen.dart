@@ -14,12 +14,33 @@ import 'package:lingafriq/services/localization/dynamic_localization_service.dar
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/providers/tts_provider.dart';
+import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
 
 /// Story Mode — cultural banner, paragraph reveal, tap-for-translation, TTS narration, moral card, save to library, alternate endings.
 class TutorStoryModeScreen extends HookConsumerWidget {
-  const TutorStoryModeScreen({super.key});
+  const TutorStoryModeScreen({
+    super.key,
+    this.generateStoryOverride,
+    this.alternateEndingOverride,
+  });
 
   static const String _kSavedStoriesKey = 'polie_saved_stories';
+
+  static const Key alternateErrorKey = ValueKey<String>(
+    'tutor-story-alternate-error',
+  );
+
+  static const Key alternateRetryKey = ValueKey<String>(
+    'tutor-story-alternate-retry',
+  );
+
+  static const Key saveErrorKey = ValueKey<String>('tutor-story-save-error');
+
+  /// Test seam. Production leaves this null and calls the gateway.
+  final Future<Map<String, dynamic>> Function()? generateStoryOverride;
+
+  /// Test seam. Production leaves this null and calls the gateway.
+  final Future<String> Function()? alternateEndingOverride;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,6 +57,8 @@ class TutorStoryModeScreen extends HookConsumerWidget {
     final savedToLibrary = useState(false);
     final alternateEnding = useState<String?>(null);
     final isLoadingAlternate = useState(false);
+    final alternateError = useState<String?>(null);
+    final saveError = useState<String?>(null);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -109,23 +132,7 @@ Quality requirements:
           : '';
       if (content.trim().isEmpty)
         throw Exception('AI returned an empty response. Please try again.');
-      try {
-        return jsonDecode(content) as Map<String, dynamic>;
-      } catch (_) {
-        final start = content.indexOf('{');
-        final end = content.lastIndexOf('}');
-        if (start >= 0 && end > start) {
-          return jsonDecode(content.substring(start, end + 1))
-              as Map<String, dynamic>;
-        }
-        return {
-          'title': 'Story',
-          'story': content.trim(),
-          'translation': content.trim(),
-          'vocabulary': <Object>[],
-          'comprehension': <Object>[],
-        };
-      }
+      return parseTutorJsonOrThrow(content);
     }
 
     Future<void> generateStory() async {
@@ -140,16 +147,20 @@ Quality requirements:
       await safeAsync(
         context: context,
         operation: () async {
-          final result = await generateStoryWithGroq(
-            theme: themeController.text.trim(),
-            language: selectedLanguage.value.name,
-            userLevel: userLevel.value,
-          );
+          final result = generateStoryOverride != null
+              ? await generateStoryOverride!()
+              : await generateStoryWithGroq(
+                  theme: themeController.text.trim(),
+                  language: selectedLanguage.value.name,
+                  userLevel: userLevel.value,
+                );
 
           storyResult.value = result;
           revealedParagraphs.value = 1;
           savedToLibrary.value = false;
           alternateEnding.value = null;
+          alternateError.value = null;
+          saveError.value = null;
         },
         errorContext: 'generateStory',
         showError: true,
@@ -177,6 +188,7 @@ Quality requirements:
             child: SafeArea(
               child: Column(
                 children: [
+                  const TutorCurriculumNotice(),
                   _buildHeader(
                     context,
                     showTranslation.value,
@@ -201,6 +213,7 @@ Quality requirements:
                             savedToLibrary.value,
                             () async {
                               if (savedToLibrary.value) return;
+                              saveError.value = null;
                               try {
                                 final prefs =
                                     await SharedPreferences.getInstance();
@@ -227,48 +240,83 @@ Quality requirements:
                                       content: Text('Saved to library'),
                                     ),
                                   );
-                              } catch (_) {}
+                              } catch (_) {
+                                saveError.value =
+                                    'The story was not saved. Try again.';
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'The story was not saved. Try again.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              }
                             },
                             alternateEnding.value,
                             isLoadingAlternate.value,
+                            alternateError.value,
+                            saveError.value,
                             () async {
                               if (storyResult.value == null) return;
                               isLoadingAlternate.value = true;
+                              alternateError.value = null;
                               try {
-                                final theme =
-                                    storyResult.value!['title'] ?? 'Story';
-                                final storyText =
-                                    storyResult.value!['story'] ?? '';
-                                final resp = await ApiService.post(
-                                  '/api/ai/chat/completion',
-                                  data: {
-                                    'messages': [
-                                      {
-                                        'role': 'user',
-                                        'content':
-                                            'Write a short alternate ending (2-4 sentences) for this story. Story title: $theme. Story text (end): ${storyText.length > 200 ? storyText.substring(storyText.length - 200) : storyText}. Return only the alternate ending text, no JSON.',
-                                      },
-                                    ],
-                                    'temperature': 0.4,
-                                    'max_tokens': 200,
-                                    'language': selectedLanguage.value.name,
-                                    'languageCode': selectedLanguage.value.code,
-                                    'sourceLanguage': 'en',
-                                    'targetLanguage':
-                                        selectedLanguage.value.code,
-                                    'cefr': userLevel.value,
-                                    'mode': 'story',
-                                  },
-                                );
-                                if (resp.statusCode == 200 &&
-                                    resp.data != null) {
-                                  final content = (resp.data is Map)
-                                      ? (resp.data['content']?.toString() ?? '')
-                                      : resp.data.toString();
-                                  if (content.isNotEmpty)
-                                    alternateEnding.value = content.trim();
+                                final String content;
+                                if (alternateEndingOverride != null) {
+                                  content = (await alternateEndingOverride!())
+                                      .trim();
+                                } else {
+                                  final theme =
+                                      storyResult.value!['title'] ?? 'Story';
+                                  final storyText =
+                                      storyResult.value!['story'] ?? '';
+                                  final resp = await ApiService.post(
+                                    '/api/ai/chat/completion',
+                                    data: {
+                                      'messages': [
+                                        {
+                                          'role': 'user',
+                                          'content':
+                                              'Write a short alternate ending (2-4 sentences) for this story. Story title: $theme. Story text (end): ${storyText.length > 200 ? storyText.substring(storyText.length - 200) : storyText}. Return only the alternate ending text, no JSON.',
+                                        },
+                                      ],
+                                      'temperature': 0.4,
+                                      'max_tokens': 200,
+                                      'language': selectedLanguage.value.name,
+                                      'languageCode':
+                                          selectedLanguage.value.code,
+                                      'sourceLanguage': 'en',
+                                      'targetLanguage':
+                                          selectedLanguage.value.code,
+                                      'cefr': userLevel.value,
+                                      'mode': 'story',
+                                    },
+                                  );
+                                  if (resp.statusCode != 200 ||
+                                      resp.data == null) {
+                                    throw Exception(
+                                      'AI request failed. Please try again.',
+                                    );
+                                  }
+                                  content = ((resp.data is Map)
+                                          ? (resp.data['content']?.toString() ??
+                                                '')
+                                          : resp.data.toString())
+                                      .trim();
                                 }
-                              } catch (_) {}
+                                if (content.isEmpty) {
+                                  throw Exception(
+                                    'No reply came back. The tutor cannot answer right now. Try again later. Polie did not speak for you.',
+                                  );
+                                }
+                                alternateEnding.value = content;
+                              } catch (_) {
+                                alternateEnding.value = null;
+                                alternateError.value =
+                                    'No reply came back. The tutor cannot answer right now. Try again later. Polie did not speak for you.';
+                              }
                               isLoadingAlternate.value = false;
                             },
                             (String text) => speakParagraph(
@@ -416,6 +464,7 @@ Quality requirements:
                   ),
                   child: DropdownButtonFormField<AppLanguage>(
                     initialValue: selectedLanguage.value,
+                    isExpanded: true,
                     dropdownColor: PolieColors.surfaceContainer,
                     decoration: const InputDecoration(
                       labelText: 'Language',
@@ -448,6 +497,7 @@ Quality requirements:
                   ),
                   child: DropdownButtonFormField<String>(
                     initialValue: userLevel,
+                    isExpanded: true,
                     dropdownColor: PolieColors.surfaceContainer,
                     decoration: const InputDecoration(
                       labelText: 'Level',
@@ -500,6 +550,8 @@ Quality requirements:
     VoidCallback onSaveToLibrary,
     String? alternateEnding,
     bool isLoadingAlternate,
+    String? alternateError,
+    String? saveError,
     VoidCallback onGenerateAlternateEnding,
     void Function(String)? onSpeakParagraph,
   ) {
@@ -618,43 +670,57 @@ Quality requirements:
                     ),
                   ),
                 ],
-                Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        label: savedToLibrary
-                            ? 'Saved to library'
-                            : 'Save to library',
-                        button: true,
-                        child: PoliePrimaryButton(
-                          label: savedToLibrary ? 'Saved' : 'Save to library',
-                          icon: savedToLibrary
-                              ? Icons.check_circle
-                              : Icons.bookmark_add_rounded,
-                          onPressed: savedToLibrary ? null : onSaveToLibrary,
-                          enabled: !savedToLibrary,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: PolieSpacing.sm),
-                    Expanded(
-                      child: Semantics(
-                        label: 'Generate alternate ending',
-                        button: true,
-                        child: PoliePrimaryButton(
-                          label: alternateEnding != null
-                              ? 'Alternate ending'
-                              : 'Alternate ending',
-                          icon: Icons.lightbulb_outline_rounded,
-                          loading: isLoadingAlternate,
-                          onPressed: isLoadingAlternate
-                              ? null
-                              : onGenerateAlternateEnding,
-                        ),
-                      ),
-                    ),
-                  ],
+                Semantics(
+                  label: savedToLibrary
+                      ? 'Saved to library'
+                      : 'Save to library',
+                  button: true,
+                  child: PoliePrimaryButton(
+                    label: savedToLibrary ? 'Saved' : 'Save to library',
+                    icon: savedToLibrary
+                        ? Icons.check_circle
+                        : Icons.bookmark_add_rounded,
+                    onPressed: savedToLibrary ? null : onSaveToLibrary,
+                    enabled: !savedToLibrary,
+                  ),
                 ),
+                SizedBox(height: PolieSpacing.sm),
+                Semantics(
+                  label: 'Generate alternate ending',
+                  button: true,
+                  child: PoliePrimaryButton(
+                    label: 'Alternate ending',
+                    icon: Icons.lightbulb_outline_rounded,
+                    loading: isLoadingAlternate,
+                    onPressed: isLoadingAlternate
+                        ? null
+                        : onGenerateAlternateEnding,
+                  ),
+                ),
+                if (saveError != null && saveError.isNotEmpty) ...[
+                  SizedBox(height: PolieSpacing.md),
+                  Text(
+                    saveError,
+                    key: TutorStoryModeScreen.saveErrorKey,
+                    style: PolieTypography.body(context),
+                  ),
+                ],
+                if (alternateError != null && alternateError.isNotEmpty) ...[
+                  SizedBox(height: PolieSpacing.md),
+                  Text(
+                    alternateError,
+                    key: TutorStoryModeScreen.alternateErrorKey,
+                    style: PolieTypography.body(context),
+                  ),
+                  SizedBox(height: PolieSpacing.sm),
+                  PoliePrimaryButton(
+                    key: TutorStoryModeScreen.alternateRetryKey,
+                    label: 'Retry',
+                    onPressed: isLoadingAlternate
+                        ? null
+                        : onGenerateAlternateEnding,
+                  ),
+                ],
                 if (alternateEnding != null && alternateEnding.isNotEmpty) ...[
                   SizedBox(height: PolieSpacing.md),
                   PolieGlassCard(

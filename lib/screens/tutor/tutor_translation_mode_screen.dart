@@ -16,6 +16,7 @@ import 'package:lingafriq/services/telemetry_service.dart';
 import 'package:lingafriq/services/localization/dynamic_localization_service.dart'
     show AppLanguage;
 import 'package:lingafriq/services/vocabulary/vocabulary_service.dart';
+import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:permission_handler/permission_handler.dart';
 
@@ -115,35 +116,8 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
           return;
         }
 
-        // Hybrid orchestrator returned fallback — use Groq LLM as final fallback.
-        // This ensures translation works whenever the user has a valid Groq API key,
-        // even if backend translation, HuggingFace, and offline services all fail.
-        final srcName = sourceLanguage.value.name;
-        final tgtName = targetLanguage.value.name;
-        final groqTranslation = await groqProvider.sendMessage(
-          'Translate the following text from $srcName to $tgtName. '
-          'Output ONLY the translation with correct diacritics, nothing else:\n\n'
-          '${textController.text}',
-          systemPromptOverride:
-              'You are a precise translator. Translate from $srcName to $tgtName. '
-              'Output ONLY the translated text with correct orthography and diacritics. '
-              'Do not add explanations, notes, or formatting — just the translation.',
-        );
-
-        if (groqTranslation.trim().isNotEmpty) {
-          translationResult.value = {
-            'translation': groqTranslation.trim(),
-            'confidence': 0.80,
-            'model': 'groq-llm-fallback',
-            'diacriticsCorrected': false,
-            'metadata': <String, dynamic>{'fallback': true},
-          };
-          return;
-        }
-
-        // Both orchestrator and Groq failed
         throw Exception(
-          'Translation is temporarily unavailable. Please ensure you are online and the AI services are configured.',
+          'No reply came back. The tutor cannot answer right now. Try again later. Polie did not speak for you.',
         );
       } catch (e) {
         if (context.mounted) ErrorHandler.showError(context, e);
@@ -237,6 +211,7 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const TutorCurriculumNotice(),
                     _buildTranslationTypeToggle(
                       context,
                       translationType.value,

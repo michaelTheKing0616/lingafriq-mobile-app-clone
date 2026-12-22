@@ -10,7 +10,10 @@ import 'package:lingafriq/screens/content/speak_mission_evaluate_screen.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
-import 'package:lingafriq/config/api_contract.dart';
+import 'package:lingafriq/utils/api_service.dart';
+import 'package:lingafriq/screens/ai_chat/roleplay_completion_summary_screen.dart';
+import 'package:lingafriq/screens/ai_chat/roleplay_progress_dashboard_screen.dart';
+import 'package:lingafriq/utils/transport_error_policy.dart';
 import 'package:velocity_x/velocity_x.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
@@ -35,6 +38,8 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
   List<ConversationScenario> _scenarios = [];
   final Map<String, ScenarioProgress> _progressMap = {};
   bool _isLoading = true;
+  bool _loadFailed = false;
+  bool _loadOffline = false;
   String _selectedPracticeType = 'all';
 
   @override
@@ -45,24 +50,42 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
   }
 
   Future<void> _loadScenarios() async {
-    setState(() => _isLoading = true);
-    
-    // Load scenarios from backend or use default curated scenarios
+    setState(() {
+      _isLoading = true;
+      _loadFailed = false;
+      _loadOffline = false;
+    });
+
     try {
       final fromApi = await _fetchScenariosFromApi();
-      _scenarios = fromApi.isNotEmpty ? fromApi : _getDefaultScenarios();
+      if (!mounted) return;
+      setState(() {
+        _scenarios = fromApi;
+        _isLoading = false;
+      });
+    } on DioException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _scenarios = [];
+        _isLoading = false;
+        _loadOffline = TransportErrorPolicy.isNetworkIssue(e);
+        _loadFailed = !_loadOffline;
+      });
     } catch (e) {
       debugPrint('Error loading scenarios: $e');
-      _scenarios = _getDefaultScenarios();
+      if (!mounted) return;
+      setState(() {
+        _scenarios = [];
+        _isLoading = false;
+        _loadFailed = true;
+      });
     }
-    
-    setState(() => _isLoading = false);
   }
 
   Future<List<ConversationScenario>> _fetchScenariosFromApi() async {
     final language = widget.language ?? 'sw';
-    final response = await Dio().get(
-      '${ApiContract.baseUrl}/api/content/scenarios',
+    final response = await ApiService.get(
+      '/api/content/scenarios',
       queryParameters: {
         'language': language,
         'limit': 50,
@@ -168,121 +191,6 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
     }
   }
 
-  List<ConversationScenario> _getDefaultScenarios() {
-    return [
-      ConversationScenario(
-        id: 'market',
-        title: 'At the Market',
-        description: 'Practice buying fruits, vegetables, and goods at a local market',
-        difficulty: 'beginner',
-        estimatedTime: 5,
-        contextImage: 'assets/images/market.png',
-        context: 'You are shopping at a busy African market. Practice negotiating prices and asking about products.',
-        language: widget.language ?? 'sw',
-        practiceType: 'roleplay',
-      ),
-      ConversationScenario(
-        id: 'meeting_people',
-        title: 'Meeting New People',
-        description: 'Learn how to introduce yourself and make new friends',
-        difficulty: 'beginner',
-        estimatedTime: 4,
-        contextImage: 'assets/images/people.png',
-        context: 'You are at a social gathering. Practice introducing yourself and having friendly conversations.',
-        language: widget.language ?? 'sw',
-        practiceType: 'roleplay',
-      ),
-      ConversationScenario(
-        id: 'restaurant',
-        title: 'At a Restaurant',
-        description: 'Order food, ask about dishes, and interact with waitstaff',
-        difficulty: 'intermediate',
-        estimatedTime: 6,
-        contextImage: 'assets/images/restaurant.png',
-        context: 'You are dining at a local restaurant. Practice ordering food and asking about ingredients.',
-        language: widget.language ?? 'sw',
-        practiceType: 'roleplay',
-      ),
-      ConversationScenario(
-        id: 'directions',
-        title: 'Asking for Directions',
-        description: 'Navigate the city by asking locals for directions',
-        difficulty: 'beginner',
-        estimatedTime: 4,
-        contextImage: 'assets/images/directions.png',
-        context: 'You are lost and need to find your way. Practice asking for directions politely.',
-        language: widget.language ?? 'sw',
-        practiceType: 'roleplay',
-      ),
-      ConversationScenario(
-        id: 'airport',
-        title: 'At the Airport',
-        description: 'Handle check-in, security, and travel conversations',
-        difficulty: 'intermediate',
-        estimatedTime: 7,
-        contextImage: 'assets/images/airport.png',
-        context: 'You are traveling and need to navigate the airport. Practice check-in and security conversations.',
-        language: widget.language ?? 'sw',
-        practiceType: 'roleplay',
-      ),
-      ConversationScenario(
-        id: 'job_interview',
-        title: 'Job Interview',
-        description: 'Practice professional conversations for job interviews',
-        difficulty: 'advanced',
-        estimatedTime: 10,
-        contextImage: 'assets/images/interview.png',
-        context: 'You are interviewing for a job. Practice answering questions professionally.',
-        language: widget.language ?? 'sw',
-        practiceType: 'debate',
-      ),
-      ConversationScenario(
-        id: 'doctor',
-        title: 'Doctor Visit',
-        description: 'Describe symptoms and communicate with healthcare providers',
-        difficulty: 'intermediate',
-        estimatedTime: 8,
-        contextImage: 'assets/images/doctor.png',
-        context: 'You are visiting a doctor. Practice describing symptoms and understanding medical advice.',
-        language: widget.language ?? 'sw',
-        practiceType: 'roleplay',
-      ),
-      ConversationScenario(
-        id: 'phone_call',
-        title: 'Phone Call',
-        description: 'Practice making and receiving phone calls',
-        difficulty: 'beginner',
-        estimatedTime: 5,
-        contextImage: 'assets/images/phone.png',
-        context: 'You are making a phone call. Practice phone etiquette and clear communication.',
-        language: widget.language ?? 'sw',
-        practiceType: 'roleplay',
-      ),
-      ConversationScenario(
-        id: 'making_plans',
-        title: 'Making Plans',
-        description: 'Plan activities and coordinate with friends',
-        difficulty: 'intermediate',
-        estimatedTime: 6,
-        contextImage: 'assets/images/plans.png',
-        context: 'You are planning an activity with friends. Practice suggesting ideas and coordinating schedules.',
-        language: widget.language ?? 'sw',
-        practiceType: 'debate',
-      ),
-      ConversationScenario(
-        id: 'photo_market_stall',
-        title: 'Photo Context: Market Stall',
-        description: 'Use visual clues from a market photo to drive the conversation',
-        difficulty: 'intermediate',
-        estimatedTime: 7,
-        contextImage: 'assets/images/market.png',
-        context: 'Describe what you see in the image, ask follow-up questions, and negotiate naturally using local expressions.',
-        language: widget.language ?? 'sw',
-        practiceType: 'photo',
-      ),
-    ];
-  }
-
   Future<void> _startScenario(ConversationScenario scenario) async {
     HapticFeedback.mediumImpact();
 
@@ -347,6 +255,14 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
       ).then((_) {
         // Update progress after completion
         _updateScenarioProgress(scenario.id, completed: true);
+
+        if (!mounted) return;
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const RoleplayCompletionSummaryScreen(),
+          ),
+        );
 
         // Offer a Speak-to-Understand evaluation flow immediately after practice.
         // This is production-scored server-side and will return an error if AI providers are unavailable.
@@ -435,6 +351,53 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
               Expanded(
                 child: _isLoading
                     ? const Center(child: CircularProgressIndicator(color: PolieColors.electricTeal))
+                    : _loadOffline
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Scenarios could not load because the phone is offline.'),
+                            TextButton(
+                              onPressed: _loadScenarios,
+                              child: const Text('Try again'),
+                            ),
+                          ],
+                        ),
+                      )
+                    : _loadFailed
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Scenarios did not load.'),
+                            TextButton(
+                              onPressed: _loadScenarios,
+                              child: const Text('Try again'),
+                            ),
+                          ],
+                        ),
+                      )
+                    : _scenarios.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('No approved conversation scenarios are available.'),
+                            TextButton(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        const RoleplayProgressDashboardScreen(),
+                                  ),
+                                );
+                              },
+                              child: const Text('Open roleplay progress'),
+                            ),
+                          ],
+                        ),
+                      )
                     : Column(
                         children: [
                           _buildPracticeTypeFilter(context),
@@ -456,10 +419,18 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
         children: [
           IconButton(
             icon: const Icon(Icons.arrow_back_rounded, color: PolieColors.textPrimary),
+            tooltip: 'Back to Speak',
             onPressed: () {
               HapticFeedback.lightImpact();
               Navigator.of(context).pop();
             },
+          ),
+          TextButton(
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              Navigator.of(context).pop();
+            },
+            child: const Text('Back to Speak'),
           ),
           SizedBox(width: PolieSpacing.md),
           Expanded(

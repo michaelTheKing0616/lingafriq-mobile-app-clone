@@ -12,6 +12,8 @@ import 'package:lingafriq/screens/chat/lingchat_ai_conversation_screen.dart';
 import 'package:lingafriq/screens/ai_chat/roleplay_completion_summary_screen.dart';
 import 'package:lingafriq/screens/ai_chat/roleplay_progress_dashboard_screen.dart';
 import 'package:lingafriq/screens/tutor/shadowing_exercise_screen.dart';
+import 'package:lingafriq/screens/content/conversation_scenarios_screen.dart';
+import 'package:lingafriq/screens/learning/speak_engine_lab_screen.dart';
 
 /// How far a Speak place is built.
 ///
@@ -57,6 +59,14 @@ final class SpeakPolieOpening extends SpeakOpening {
 
 final class SpeakShadowingOpening extends SpeakOpening {
   const SpeakShadowingOpening();
+}
+
+final class SpeakScenariosOpening extends SpeakOpening {
+  const SpeakScenariosOpening();
+}
+
+final class SpeakCodeSwitchOpening extends SpeakOpening {
+  const SpeakCodeSwitchOpening();
 }
 
 final class SpeakCoachOpening extends SpeakOpening {
@@ -114,15 +124,11 @@ abstract final class SpeakRoutes {
     roleplayProgress,
   ];
 
-  /// Sitemap order. Polie, Shadowing, Coach insights, and the roleplay
-  /// summary and progress places are ready. The other places are not built yet.
+  /// Sitemap order. Polie, Scenarios, Shadowing, coaches, Coach insights,
+  /// and the roleplay summary and progress places are ready.
   static const List<SpeakPlace> places = <SpeakPlace>[
     SpeakPlace(id: 'polie', path: polie, kind: SpeakPlaceKind.ready),
-    SpeakPlace(
-      id: 'scenarios',
-      path: scenarios,
-      kind: SpeakPlaceKind.notAvailable,
-    ),
+    SpeakPlace(id: 'scenarios', path: scenarios, kind: SpeakPlaceKind.ready),
     SpeakPlace(
       id: 'personas',
       path: personas,
@@ -135,11 +141,7 @@ abstract final class SpeakRoutes {
       onRoot: false,
     ),
     SpeakPlace(id: 'shadowing', path: shadowing, kind: SpeakPlaceKind.ready),
-    SpeakPlace(
-      id: 'codeSwitch',
-      path: codeSwitch,
-      kind: SpeakPlaceKind.notAvailable,
-    ),
+    SpeakPlace(id: 'codeSwitch', path: codeSwitch, kind: SpeakPlaceKind.ready),
     SpeakPlace(
       id: 'missions',
       path: missions,
@@ -185,6 +187,8 @@ abstract final class SpeakRoutes {
     if (path == root) return const SpeakHubOpening();
     if (path == polie) return const SpeakPolieOpening();
     if (path == shadowing) return const SpeakShadowingOpening();
+    if (path == scenarios) return const SpeakScenariosOpening();
+    if (path == codeSwitch) return const SpeakCodeSwitchOpening();
     if (path == coachInsights) return const SpeakCoachOpening();
     if (path == roleplaySummary) return const SpeakRoleplaySummaryOpening();
     if (path == roleplayProgress) return const SpeakRoleplayProgressOpening();
@@ -236,6 +240,8 @@ Widget _pageFor(BuildContext context, String routePath) {
     SpeakHubOpening() => const SpeakHubPage(),
     SpeakPolieOpening() => const LearnerPolieScreen(),
     SpeakShadowingOpening() => const ShadowingExerciseScreen(),
+    SpeakScenariosOpening() => const ConversationScenariosScreen(),
+    SpeakCodeSwitchOpening() => const SpeakEngineLabScreen(),
     SpeakCoachOpening() => const ConversationAnalyticsScreen(),
     SpeakRoleplaySummaryOpening() => const RoleplayCompletionSummaryScreen(),
     SpeakRoleplayProgressOpening() => const RoleplayProgressDashboardScreen(),

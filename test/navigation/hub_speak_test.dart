@@ -12,6 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/screens/ai_chat/roleplay_completion_summary_screen.dart';
 import 'package:lingafriq/screens/ai_chat/roleplay_progress_dashboard_screen.dart';
 import 'package:lingafriq/screens/tutor/shadowing_exercise_screen.dart';
+import 'package:lingafriq/screens/content/conversation_scenarios_screen.dart';
+import 'package:lingafriq/screens/learning/speak_engine_lab_screen.dart';
 
 Widget _host(Widget child, {double scale = 1, bool reduced = false}) {
   return ProviderScope(
@@ -87,7 +89,9 @@ void main() {
           .map((SpeakPlace place) => place.id),
       <String>[
         'polie',
+        'scenarios',
         'shadowing',
+        'codeSwitch',
         'coach',
         'roleplaySummary',
         'roleplayProgress',
@@ -114,10 +118,10 @@ void main() {
     expect(find.text('Speak'), findsOneWidget);
     const List<(String, String, Type)> rows = <(String, String, Type)>[
       ('polie', 'Polie', LearnerPolieScreen),
-      ('scenarios', 'Scenarios', SpeakNotAvailablePage),
+      ('scenarios', 'Scenarios', ConversationScenariosScreen),
       ('personas', 'Personas and Missions', SpeakNotAvailablePage),
       ('shadowing', 'Shadowing', ShadowingExerciseScreen),
-      ('codeSwitch', 'Code-Switch and Respect', SpeakNotAvailablePage),
+      ('codeSwitch', 'Code-Switch and Respect', SpeakEngineLabScreen),
       ('missions', 'Speak Missions', SpeakNotAvailablePage),
       ('coach', 'Coach insights', ConversationAnalyticsScreen),
       ('roleplaySummary', 'Scenario summary', RoleplayCompletionSummaryScreen),
@@ -157,8 +161,12 @@ void main() {
         expect(find.byType(LearnerPolieScreen), findsNothing);
       } else {
         final Finder back = find.text('Back to Speak');
-        await tester.ensureVisible(back);
-        await tester.tap(back);
+        if (back.evaluate().isNotEmpty) {
+          await tester.ensureVisible(back);
+          await tester.tap(back);
+        } else {
+          Navigator.of(tester.element(find.byType(page))).pop();
+        }
         await tester.pumpAndSettle();
       }
       expect(find.byType(SpeakHubPage), findsOneWidget);
@@ -182,13 +190,13 @@ void main() {
 
   testWidgets('a place that is not built shows no sample rows', (tester) async {
     await tester.pumpWidget(
-      _host(const SpeakHub(initialRoute: SpeakRoutes.scenarios)),
+      _host(const SpeakHub(initialRoute: SpeakRoutes.personas)),
     );
     await tester.pumpAndSettle();
 
     expect(find.byType(SpeakNotAvailablePage), findsOneWidget);
     expect(
-      SpeakRoutes.openingFor(SpeakRoutes.scenarios),
+      SpeakRoutes.openingFor(SpeakRoutes.personas),
       isA<SpeakGapOpening>(),
     );
     final Set<String> lines = tester
@@ -196,9 +204,9 @@ void main() {
         .map((Text text) => text.data ?? '')
         .toSet();
     expect(lines, <String>{
-      'Scenarios',
+      'Personas and Missions',
       'Not available yet',
-      'Scenarios is not available yet.',
+      'Personas and Missions is not available yet.',
       'This screen is not built yet.',
       'Go back to Speak.',
       'Back to Speak',
