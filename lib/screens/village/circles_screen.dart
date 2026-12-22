@@ -149,60 +149,75 @@ class CirclesScreen extends HookConsumerWidget {
       );
     }
     if (circles.isEmpty) {
-      return ListView(
+      // Pin the primary action so 320dp / 200% / RTL still shows the full
+      // button. Copy above it scrolls when the scaled type needs the room.
+      return Column(
         key: const ValueKey('gcir-empty'),
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
         children: [
-          Center(
-            child: Container(
-              width: 96,
-              height: 96,
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.groups_outlined,
-                size: 48,
-                color: scheme.onPrimaryContainer,
-              ),
+          Expanded(
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+              children: [
+                Center(
+                  child: Container(
+                    width: 96,
+                    height: 96,
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.groups_outlined,
+                      size: 48,
+                      color: scheme.onPrimaryContainer,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l.gcirEmptyTitle,
+                    textAlign: TextAlign.center,
+                    style: text.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l.gcirEmpty,
+                  textAlign: TextAlign.center,
+                  style: text.bodyLarge?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 24),
-          Semantics(
-            header: true,
-            child: Text(
-              l.gcirEmptyTitle,
-              textAlign: TextAlign.center,
-              style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l.gcirEmpty,
-            textAlign: TextAlign.center,
-            style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 24),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: FilledButton.icon(
-              key: const ValueKey('gcir-join-code'),
-              onPressed: () =>
-                  ClassCodeJoinSheet.show(context, onJoined: reload),
-              icon: const Icon(Icons.vpn_key_outlined),
-              label: Text(l.gcirJoinWithCode),
-            ),
-          ),
-          const SizedBox(height: 12),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: OutlinedButton.icon(
-              key: const ValueKey('gcir-explore'),
-              onPressed: () => Navigator.of(context).pushNamed('/villages'),
-              icon: const Icon(Icons.explore_outlined),
-              label: Text(l.gcirExplore),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _WrappingActionButton(
+                  key: const ValueKey('gcir-join-code'),
+                  filled: true,
+                  icon: Icons.vpn_key_outlined,
+                  label: l.gcirJoinWithCode,
+                  onPressed: () =>
+                      ClassCodeJoinSheet.show(context, onJoined: reload),
+                ),
+                const SizedBox(height: 12),
+                _WrappingActionButton(
+                  key: const ValueKey('gcir-explore'),
+                  filled: false,
+                  icon: Icons.explore_outlined,
+                  label: l.gcirExplore,
+                  onPressed: () => Navigator.of(context).pushNamed('/villages'),
+                ),
+              ],
             ),
           ),
         ],
@@ -390,6 +405,44 @@ class CirclesScreen extends HookConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Full-width empty-state action whose label wraps at 200% text instead of
+/// clipping the icon or the last word.
+class _WrappingActionButton extends StatelessWidget {
+  const _WrappingActionButton({
+    super.key,
+    required this.filled,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final bool filled;
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(label, textAlign: TextAlign.center, softWrap: true),
+        ),
+      ],
+    );
+    final button = filled
+        ? FilledButton(onPressed: onPressed, child: child)
+        : OutlinedButton(onPressed: onPressed, child: child);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: button,
     );
   }
 }
