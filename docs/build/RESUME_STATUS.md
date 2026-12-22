@@ -101,7 +101,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-172 Tone Forge | partial | Live practice and Play use verified tone lexemes and the stored learner language. Missing language stays Unavailable with Retry. Scoring with a missing language stays unavailable and does not send yo. Tone Forge speaking scores no longer fall back to the session language. Shared GameKit fromContext still does for other games. Licensed audio and learner-model writeback remain |
 | P-170 Whot | partial | No expert-reviewed Whot pack exists, so live play shows content under review with Retry. Bundled suit and vocabulary words, invented distractors, and auto-counted language credit stay out. Reviewed packs, audio, and learner-model writeback remain |
 | P-184 Call History | partial | History uses stored API fields only. Missing duration and peer names stay omitted. Minutes and words learned are not invented. Labeled takeaway copy and transcript save remain |
-| P-183 Global Chat | partial | Messages without a stored sender name stay hidden. Failed report or block does not look successful. Age gate stays closed. Socket identity, steward moderation, and Language Squares remain |
+| P-183 Global Chat | partial | Messages without a stored sender name stay hidden. Failed report or block does not look successful. Age gate stays closed. Village Square feed keeps a missing author unlabeled and does not default a missing language to yo. Failed Square loads show Retry. Composer yo, post Try again, and learner id 0 remain. Socket identity, steward moderation, and Language Squares remain |
 | P-193 Micro-Mentors | partial | Live hub uses stored learner language and does not default to Yoruba. Missing language stays Unavailable with Retry. Nameless mentors, missing ratings, and missing verification stay hidden. Safeguarding, payouts, and sample audio remain |
 | P-192 Ancestral Tree | partial | Only stored mentor and mentee rows render. Nameless rows stay hidden. Malformed payloads show Retry. Curriculum links, kinship labels, invites, and the under-18 gate remain |
 | P-185 Chat Welcome | partial | Adult Global Chat shows the guidelines pledge before send. Acceptance is stored for the signed-in learner. Placeholder ids and a missing user id do not unlock send. Illustrated cards, Me → Safety revisit, and reviewed locale pledge copy remain |
@@ -111,7 +111,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-189 Share Progress | partial | Stored streak, weekly stats, and achievements only. Missing data stays unavailable with Retry. Milestone branding, privacy checks, and the under-18 share block remain |
 | P-190 Social Gifting | partial | Stored balance and catalog costs only. Missing cost does not become 50 Cowries. Failed sends do not look successful. Friend profile receiver, server-validated currency, and the under-18 gate remain |
 | P-191 Community Corrections | partial | Village and Social Hub feeds show stored correction text only. Missing status, votes, reputation, and language stay unlabeled. Failed loads show Retry. Reputation percent and content-review routing remain |
-| P-196 Social Audio Rooms | partial | Radio discovery and room detail show stored names, counts, language, and status only. Missing counts stay unlabeled. Failed loads show Retry. Scheduling, following, and minor moderation remain |
+| P-196 Social Audio Rooms | partial | Radio discovery and room detail show stored names, counts, language, and status only. Missing counts stay unlabeled. Failed loads show Retry. Join and create failures show Retry. Scheduling, following, and minor moderation remain |
 | P-195 Teacher Classroom Dashboard | partial | Stored roster names and metrics only. Nameless members stay hidden. Failed loads show Retry. Heatmap, assignment tools, and live game launch remain |
 | P-194 Live Classroom | partial | Room hides fake speakers, listeners, vocab, and Yoruba title. Catalog, pickers, route args, roster, and speaker-queue show stored names only. Missing fields stay unlabeled. Speaker-queue keeps a missing queue_total unlabeled. School provisioning shows Retry, leaves missing student fields unlabeled, and refuses an invented birth year. Live participant fetch and LiveKit token unverified |
 | P-198 Starred Messages and Media Gallery | partial | Stored starred and chat media only. Sample phrases and placeholder gallery rows stay out. Failed loads show Retry. My Words feed, older media pages, search, and under-18 gate remain |
@@ -205,7 +205,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-102 Tone Forge: Partial (Play uses verified lexemes and stored language; scoring no longer treats a missing language as yo; Tone Forge speaking input no longer falls back to the session language; shared GameKit fallback and licensed audio remain)
 - F-100 Whot: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-115 Call History: Partial (stored history fields only; labeled takeaway and transcript save remain)
-- F-113 Global Chat: Partial (stored sender names; failed moderation stays failed; socket identity and Squares remain)
+- F-113 Global Chat: Partial (stored sender names; failed moderation stays failed; Square feed missing author and language stay unlabeled; composer yo, post Try again, and learner id 0 remain; socket identity and Squares remain)
 - F-124 Micro-Mentors: Partial (stored language and named mentors only; safeguarding, payouts, and sample audio remain)
 - F-123 Ancestral Tree: Partial (stored ancestry rows only; curriculum links, kinship labels, invites, and the under-18 gate remain)
 - F-116 Chat Welcome: Partial (pledge before first send; illustrated cards, Me → Safety revisit, and reviewed locale copy remain)
@@ -215,7 +215,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-120 Share Progress: Partial (stored values only; milestone branding, privacy checks, and under-18 share block remain)
 - F-121 Social Gifting: Partial (stored balance and catalog costs; friend profile receiver, server-validated currency, and under-18 gate remain)
 - F-122 Community Corrections: Partial (Village and Social Hub stored rows only; reputation percent and content-review routing remain)
-- F-127 Social Audio Rooms: Partial (discovery and room detail stored fields only; scheduling, following, and minor moderation remain)
+- F-127 Social Audio Rooms: Partial (discovery and room detail stored fields only; join and create failures show Retry; scheduling, following, and minor moderation remain)
 - F-126 Teacher Classroom Dashboard: Partial (stored roster and metrics; heatmap, assignment tools, and live game launch remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
