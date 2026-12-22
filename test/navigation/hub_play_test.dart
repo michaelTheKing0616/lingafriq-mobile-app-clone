@@ -109,11 +109,18 @@ void main() {
         .map((SearchFeature feature) => feature.key)
         .toSet();
     expect(validatePlayShelfCoverage(keys), isEmpty);
+    final Set<String> shelfRouteKeys = keys.difference(kPlayCatalogueAliasKeys);
     expect(
       kPlayShelfGames.map((PlayShelfGame game) => game.key).toSet(),
-      containsAll(keys),
+      containsAll(shelfRouteKeys),
     );
-    expect(playShelfGameCount, keys.length + GameCatalog.entries.length);
+    expect(
+      playShelfGameCount,
+      shelfRouteKeys.length + GameCatalog.entries.length,
+    );
+    for (final String alias in kPlayCatalogueAliasKeys) {
+      expect(playGameByKey(alias), isNull, reason: alias);
+    }
     for (final GameCatalogEntry entry in GameCatalog.entries) {
       expect(
         playGameByKey(entry.type.name),
@@ -130,6 +137,7 @@ void main() {
 
     final AppLocalizations l10n = lookupAppLocalizations(const Locale('en'));
     for (final SearchFeature feature in features) {
+      if (kPlayCatalogueAliasKeys.contains(feature.key)) continue;
       expect(
         playGameLabel(l10n, feature.key),
         feature.label,
@@ -232,9 +240,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Flashcard Focus'), findsOneWidget);
     expect(find.text('Matching Pairs'), findsOneWidget);
-    expect(find.text('Games'), findsOneWidget);
-    expect(find.text('Games API Languages'), findsOneWidget);
-    expect(find.text('Games Enhanced Catalog'), findsOneWidget);
+    expect(find.text('Games'), findsNothing);
+    expect(find.text('Games API Languages'), findsNothing);
+    expect(find.text('Games Enhanced Catalog'), findsNothing);
     expect(find.text('Challenge Friend'), findsNothing);
     expect(find.text('Word Match Audio'), findsOneWidget);
     expect(find.text('Tone Trainer'), findsNothing);

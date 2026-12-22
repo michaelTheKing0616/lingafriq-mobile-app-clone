@@ -151,11 +151,8 @@ String playShelfLabel(AppLocalizations l10n, PlayShelfId shelf) {
 
 String playGameLabel(AppLocalizations l10n, String key) {
   return switch (key) {
-    'games' => l10n.hubHPlayGameGames,
     'challenge-friend' => l10n.hubHPlayGameChallengeFriend,
     'flashcard-focus' => l10n.hubHPlayGameFlashcardFocus,
-    'games_api_languages' => l10n.hubHPlayGameApiLanguages,
-    'games_enhanced_catalog' => l10n.hubHPlayGameEnhancedCatalog,
     'matching-pairs' => l10n.hubHPlayGameMatchingPairs,
     _ => () {
       final type = GameCatalog.gameTypeFromPolieId(key);

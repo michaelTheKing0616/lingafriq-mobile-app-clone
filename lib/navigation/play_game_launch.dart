@@ -7,8 +7,6 @@ import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/game/game_session_model.dart';
 import 'package:lingafriq/screens/games/game_catalog.dart';
 import 'package:lingafriq/screens/games/game_router.dart';
-import 'package:lingafriq/screens/games/games_screen.dart';
-import 'package:lingafriq/screens/games/games_screen_enhanced_with_all_games.dart';
 import 'package:lingafriq/screens/social/challenge_friend_screen.dart';
 import 'package:lingafriq/screens/village/flashcard_focus_screen.dart';
 import 'package:lingafriq/screens/village/matching_pairs_screen.dart';
@@ -108,11 +106,6 @@ class _PlayGameLaunchPageState extends ConsumerState<PlayGameLaunchPage> {
 
   Widget _gameForKey(String key, String language) {
     switch (key) {
-      case 'games':
-      case 'games_enhanced_catalog':
-        return const GamesScreenEnhanced();
-      case 'games_api_languages':
-        return const GamesScreen();
       case 'flashcard-focus':
         return const FlashcardFocusScreen();
       case 'matching-pairs':

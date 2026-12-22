@@ -30,8 +30,6 @@ import 'screens/content/native_content_review_screen.dart';
 import 'screens/curriculum/authentic_curriculum_entry_screen.dart';
 import 'games/tone_forge/tone_forge_screen.dart';
 import 'screens/games/game_mastery_results_screen.dart';
-import 'screens/games/games_screen.dart';
-import 'screens/games/games_screen_enhanced_with_all_games.dart';
 import 'screens/goals/daily_challenges_screen.dart';
 import 'screens/goals/daily_goals_screen.dart';
 import 'screens/help/feature_preloader_screen.dart';
@@ -350,11 +348,9 @@ Route<dynamic>? generateAppRoute(RouteSettings settings) {
     'native-content-review': (_) => const NativeContentReviewScreen(),
     'games': (_) => const PlayHub(),
 
-    /// Legacy flow: languages from `getLanguages()` API, then [GameTypesScreen].
-    'games_api_languages': (_) => const GamesScreen(),
-
-    /// Full static catalog (35+ games) with hub-aligned [AppLanguage] dropdown.
-    'games_enhanced_catalog': (_) => const GamesScreenEnhanced(),
+    /// Legacy catalogue aliases. Play has one Arcade.
+    'games_api_languages': (_) => const PlayHub(),
+    'games_enhanced_catalog': (_) => const PlayHub(),
     'daily_goals': (_) => const DailyGoalsScreen(),
     DailyChallengesScreen.routeKey: (_) => const DailyChallengesScreen.saved(),
     GamesPreloader.routeKey: (_) => const GamesPreloader(),
