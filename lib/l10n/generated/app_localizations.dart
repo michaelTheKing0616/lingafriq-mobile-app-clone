@@ -19585,6 +19585,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This word has no real recording. Synthetic voice is not used.'**
   String get suwe099AudioMissing;
+
+  /// Title of the Whot card game
+  ///
+  /// In en, this message translates to:
+  /// **'Whot'**
+  String get whot100Title;
+
+  /// Empty-state title when no reviewed Whot pack exists
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get whot100UnderReview;
+
+  /// What happened when reviewed Whot content is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Whot has no expert-reviewed pack with stored word text and a stored gloss or translation for this language.'**
+  String get whot100EmptyWhat;
+
+  /// Why Whot stays empty without a reviewed pack
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed Whot packs already in the repo. It does not load bundled game_content.json greetings, market, travel, numbers, or vocabulary words, LanguageWords, invented distractors, invented scores, or invented accuracy percents.'**
+  String get whot100EmptyWhy;
+
+  /// What to do when reviewed Whot content is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed Whot pack is available.'**
+  String get whot100EmptyNext;
+
+  /// Retry loading reviewed Whot packs
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get whot100Retry;
+
+  /// What happened when reviewed Whot packs failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Whot packs could not be loaded.'**
+  String get whot100UnavailableWhat;
+
+  /// Why reviewed Whot packs are unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed Whot pack did not open.'**
+  String get whot100UnavailableWhy;
+
+  /// What to do when reviewed Whot packs fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed Whot packs.'**
+  String get whot100UnavailableNext;
+
+  /// Shell score showing remaining hand cards and market cards
+  ///
+  /// In en, this message translates to:
+  /// **'Hand {hand} · Market {market}'**
+  String whot100Score(int hand, int market);
+
+  /// Message when the player taps a card that cannot be played
+  ///
+  /// In en, this message translates to:
+  /// **'That card cannot be played on the current top.'**
+  String get whot100IllegalCard;
+
+  /// Message after missing a stored Whot card-gate check
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong gloss. You draw from market instead.'**
+  String get whot100WrongGloss;
+
+  /// Title of the suit demand sheet after playing a Whot wild
+  ///
+  /// In en, this message translates to:
+  /// **'Demand a suit'**
+  String get whot100DemandSuit;
+
+  /// Title of the stored-option Whot card check
+  ///
+  /// In en, this message translates to:
+  /// **'Card gate'**
+  String get whot100CardGate;
+
+  /// Prompt asking the player to pick the stored gloss before playing a card
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the stored meaning of \"{text}\" to play this card.'**
+  String whot100CardPrompt(String text);
+
+  /// Status after an opponent draws from market
+  ///
+  /// In en, this message translates to:
+  /// **'Player {player} drew from market.'**
+  String whot100PlayerDrew(int player);
+
+  /// Status after an opponent plays a card
+  ///
+  /// In en, this message translates to:
+  /// **'Player {player} played a card.'**
+  String whot100PlayerPlayed(int player);
+
+  /// Opponent seat label
+  ///
+  /// In en, this message translates to:
+  /// **'P{player}'**
+  String whot100Player(int player);
+
+  /// Label for the discard pile
+  ///
+  /// In en, this message translates to:
+  /// **'Pile'**
+  String get whot100Pile;
+
+  /// Label for the draw market
+  ///
+  /// In en, this message translates to:
+  /// **'Market'**
+  String get whot100Market;
+
+  /// Label showing the suit demanded by a Whot wild
+  ///
+  /// In en, this message translates to:
+  /// **'Demand: {suit}'**
+  String whot100DemandLabel(String suit);
+
+  /// Label showing a pending pick-two stack
+  ///
+  /// In en, this message translates to:
+  /// **'Pick {count}'**
+  String whot100PickStack(int count);
+
+  /// Label on a Whot wild card
+  ///
+  /// In en, this message translates to:
+  /// **'WHOT'**
+  String get whot100Wild;
+
+  /// Circle suit name
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get whot100SuitCircle;
+
+  /// Cross suit name
+  ///
+  /// In en, this message translates to:
+  /// **'Cross'**
+  String get whot100SuitCross;
+
+  /// Square suit name
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get whot100SuitSquare;
+
+  /// Star suit name
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get whot100SuitStar;
+
+  /// Whot wild suit name
+  ///
+  /// In en, this message translates to:
+  /// **'Whot'**
+  String get whot100SuitWhot;
+
+  /// Notice when a reviewed Whot word has no stored recording
+  ///
+  /// In en, this message translates to:
+  /// **'This word has no real recording. Synthetic voice is not used.'**
+  String get whot100AudioMissing;
 }
 
 class _AppLocalizationsDelegate

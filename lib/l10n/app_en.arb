@@ -14874,5 +14874,159 @@
   "suwe099AudioMissing": "This word has no real recording. Synthetic voice is not used.",
   "@suwe099AudioMissing": {
     "description": "Notice when a reviewed Suwe word has no stored recording"
+  },
+  "whot100Title": "Whot",
+  "@whot100Title": {
+    "description": "Title of the Whot card game"
+  },
+  "whot100UnderReview": "Content under review",
+  "@whot100UnderReview": {
+    "description": "Empty-state title when no reviewed Whot pack exists"
+  },
+  "whot100EmptyWhat": "Whot has no expert-reviewed pack with stored word text and a stored gloss or translation for this language.",
+  "@whot100EmptyWhat": {
+    "description": "What happened when reviewed Whot content is missing"
+  },
+  "whot100EmptyWhy": "This game uses only expert-reviewed Whot packs already in the repo. It does not load bundled game_content.json greetings, market, travel, numbers, or vocabulary words, LanguageWords, invented distractors, invented scores, or invented accuracy percents.",
+  "@whot100EmptyWhy": {
+    "description": "Why Whot stays empty without a reviewed pack"
+  },
+  "whot100EmptyNext": "Retry after a reviewed Whot pack is available.",
+  "@whot100EmptyNext": {
+    "description": "What to do when reviewed Whot content is missing"
+  },
+  "whot100Retry": "Retry",
+  "@whot100Retry": {
+    "description": "Retry loading reviewed Whot packs"
+  },
+  "whot100UnavailableWhat": "Reviewed Whot packs could not be loaded.",
+  "@whot100UnavailableWhat": {
+    "description": "What happened when reviewed Whot packs failed to load"
+  },
+  "whot100UnavailableWhy": "The reviewed Whot pack did not open.",
+  "@whot100UnavailableWhy": {
+    "description": "Why reviewed Whot packs are unavailable"
+  },
+  "whot100UnavailableNext": "Retry to reload reviewed Whot packs.",
+  "@whot100UnavailableNext": {
+    "description": "What to do when reviewed Whot packs fail to load"
+  },
+  "whot100Score": "Hand {hand} · Market {market}",
+  "@whot100Score": {
+    "description": "Shell score showing remaining hand cards and market cards",
+    "placeholders": {
+      "hand": {
+        "type": "int"
+      },
+      "market": {
+        "type": "int"
+      }
+    }
+  },
+  "whot100IllegalCard": "That card cannot be played on the current top.",
+  "@whot100IllegalCard": {
+    "description": "Message when the player taps a card that cannot be played"
+  },
+  "whot100WrongGloss": "Wrong gloss. You draw from market instead.",
+  "@whot100WrongGloss": {
+    "description": "Message after missing a stored Whot card-gate check"
+  },
+  "whot100DemandSuit": "Demand a suit",
+  "@whot100DemandSuit": {
+    "description": "Title of the suit demand sheet after playing a Whot wild"
+  },
+  "whot100CardGate": "Card gate",
+  "@whot100CardGate": {
+    "description": "Title of the stored-option Whot card check"
+  },
+  "whot100CardPrompt": "Pick the stored meaning of \"{text}\" to play this card.",
+  "@whot100CardPrompt": {
+    "description": "Prompt asking the player to pick the stored gloss before playing a card",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "whot100PlayerDrew": "Player {player} drew from market.",
+  "@whot100PlayerDrew": {
+    "description": "Status after an opponent draws from market",
+    "placeholders": {
+      "player": {
+        "type": "int"
+      }
+    }
+  },
+  "whot100PlayerPlayed": "Player {player} played a card.",
+  "@whot100PlayerPlayed": {
+    "description": "Status after an opponent plays a card",
+    "placeholders": {
+      "player": {
+        "type": "int"
+      }
+    }
+  },
+  "whot100Player": "P{player}",
+  "@whot100Player": {
+    "description": "Opponent seat label",
+    "placeholders": {
+      "player": {
+        "type": "int"
+      }
+    }
+  },
+  "whot100Pile": "Pile",
+  "@whot100Pile": {
+    "description": "Label for the discard pile"
+  },
+  "whot100Market": "Market",
+  "@whot100Market": {
+    "description": "Label for the draw market"
+  },
+  "whot100DemandLabel": "Demand: {suit}",
+  "@whot100DemandLabel": {
+    "description": "Label showing the suit demanded by a Whot wild",
+    "placeholders": {
+      "suit": {
+        "type": "String"
+      }
+    }
+  },
+  "whot100PickStack": "Pick {count}",
+  "@whot100PickStack": {
+    "description": "Label showing a pending pick-two stack",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whot100Wild": "WHOT",
+  "@whot100Wild": {
+    "description": "Label on a Whot wild card"
+  },
+  "whot100SuitCircle": "Circle",
+  "@whot100SuitCircle": {
+    "description": "Circle suit name"
+  },
+  "whot100SuitCross": "Cross",
+  "@whot100SuitCross": {
+    "description": "Cross suit name"
+  },
+  "whot100SuitSquare": "Square",
+  "@whot100SuitSquare": {
+    "description": "Square suit name"
+  },
+  "whot100SuitStar": "Star",
+  "@whot100SuitStar": {
+    "description": "Star suit name"
+  },
+  "whot100SuitWhot": "Whot",
+  "@whot100SuitWhot": {
+    "description": "Whot wild suit name"
+  },
+  "whot100AudioMissing": "This word has no real recording. Synthetic voice is not used.",
+  "@whot100AudioMissing": {
+    "description": "Notice when a reviewed Whot word has no stored recording"
   }
 }
