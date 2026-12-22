@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 /// Status of a single processing step.
 enum ProcessingStepStatus { pending, active, completed, failed }
@@ -87,7 +88,7 @@ class _StepRow extends StatelessWidget {
                 width: 2.w,
                 margin: EdgeInsets.symmetric(vertical: 4.h),
                 color: step.status == ProcessingStepStatus.completed
-                    ? const Color(0xFF4CAF50)
+                    ? LingAfriqTokens.hexFF4CAF50
                     : colors.onSurface.withValues(alpha: 0.1),
               ),
             ),
@@ -103,7 +104,7 @@ class _StepRow extends StatelessWidget {
           width: 24.w,
           height: 24.w,
           decoration: const BoxDecoration(
-            color: Color(0xFF4CAF50),
+            color: LingAfriqTokens.hexFF4CAF50,
             shape: BoxShape.circle,
           ),
           child: Icon(

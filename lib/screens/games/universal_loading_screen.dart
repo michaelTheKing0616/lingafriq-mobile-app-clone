@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 class UniversalLoadingScreen extends ConsumerStatefulWidget {
   const UniversalLoadingScreen({
@@ -121,7 +122,7 @@ class _UniversalLoadingScreenState extends ConsumerState<UniversalLoadingScreen>
               child: Icon(
                 Icons.lightbulb_rounded,
                 size: 40.sp,
-                color: const Color(0xFFFFC107),
+                color: LingAfriqTokens.hexFFFFC107,
               ),
             ),
             Positioned(
@@ -257,7 +258,7 @@ class _FactCard extends StatelessWidget {
                 Icon(
                   Icons.auto_awesome_rounded,
                   size: 16.sp,
-                  color: const Color(0xFFFFC107),
+                  color: LingAfriqTokens.hexFFFFC107,
                 ),
                 SizedBox(width: 8.w),
                 Text(

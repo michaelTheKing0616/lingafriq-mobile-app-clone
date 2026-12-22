@@ -213,6 +213,7 @@ abstract final class LingAfriqTokens {
   static const Color hexFF605B50 = Color(0xFF605B50);
   static const Color hexFF66BB6A = Color(0xFF66BB6A);
   static const Color hexFF690005 = Color(0xFF690005);
+  static const Color hexFF6A1B9A = Color(0xFF6A1B9A);
   static const Color hexFF6A3D9A = Color(0xFF6A3D9A);
   static const Color hexFF6A3FA0 = Color(0xFF6A3FA0);
   static const Color hexFF6A4130 = Color(0xFF6A4130);
@@ -361,6 +362,7 @@ abstract final class LingAfriqTokens {
   static const Color hexFFD4C4A8 = Color(0xFFD4C4A8);
   static const Color hexFFD6ED79 = Color(0xFFD6ED79);
   static const Color hexFFD8C9B7 = Color(0xFFD8C9B7);
+  static const Color hexFFD8D4CC = Color(0xFFD8D4CC);
   static const Color hexFFD9481C = Color(0xFFD9481C);
   static const Color hexFFD9770A = Color(0xFFD9770A);
   static const Color hexFFD9CBB6 = Color(0xFFD9CBB6);
@@ -385,6 +387,7 @@ abstract final class LingAfriqTokens {
   static const Color hexFFE2E5F6 = Color(0xFFE2E5F6);
   static const Color hexFFE3E5EF = Color(0xFFE3E5EF);
   static const Color hexFFE3E8E5 = Color(0xFFE3E8E5);
+  static const Color hexFFE3F2FD = Color(0xFFE3F2FD);
   static const Color hexFFE46B37 = Color(0xFFE46B37);
   static const Color hexFFE53935 = Color(0xFFE53935);
   static const Color hexFFE5603B = Color(0xFFE5603B);
@@ -484,6 +487,7 @@ abstract final class LingAfriqTokens {
   static const Color hexFFFF7043 = Color(0xFFFF7043);
   static const Color hexFFFF7A35 = Color(0xFFFF7A35);
   static const Color hexFFFF8A3D = Color(0xFFFF8A3D);
+  static const Color hexFFFF9800 = Color(0xFFFF9800);
   static const Color hexFFFF9B5C = Color(0xFFFF9B5C);
   static const Color hexFFFF9F1C = Color(0xFFFF9F1C);
   static const Color hexFFFFA500 = Color(0xFFFFA500);
@@ -492,6 +496,7 @@ abstract final class LingAfriqTokens {
   static const Color hexFFFFB4AB = Color(0xFFFFB4AB);
   static const Color hexFFFFB68A = Color(0xFFFFB68A);
   static const Color hexFFFFB800 = Color(0xFFFFB800);
+  static const Color hexFFFFC107 = Color(0xFFFFC107);
   static const Color hexFFFFC53D = Color(0xFFFFC53D);
   static const Color hexFFFFD34D = Color(0xFFFFD34D);
   static const Color hexFFFFD700 = Color(0xFFFFD700);
@@ -507,6 +512,7 @@ abstract final class LingAfriqTokens {
   static const Color hexFFFFF3CD = Color(0xFFFFF3CD);
   static const Color hexFFFFF3D6 = Color(0xFFFFF3D6);
   static const Color hexFFFFF4D6 = Color(0xFFFFF4D6);
+  static const Color hexFFFFF4E0 = Color(0xFFFFF4E0);
   static const Color hexFFFFF6E8 = Color(0xFFFFF6E8);
   static const Color hexFFFFF7F0 = Color(0xFFFFF7F0);
   static const Color hexFFFFF8E7 = Color(0xFFFFF8E7);

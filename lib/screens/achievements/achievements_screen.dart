@@ -14,6 +14,7 @@ import '../../providers/gamification_provider.dart';
 import '../../providers/gamification_state.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 const String _defaultLevelTitle = 'Stranger at the Village Gate';
 
@@ -248,7 +249,7 @@ class _RankCard extends StatelessWidget {
             height: 56.r,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFFFCD116), Color(0xFFFF9800)],
+                colors: [LingAfriqTokens.hexFFFCD116, LingAfriqTokens.hexFFFF9800],
               ),
               borderRadius: ModernGriotRadius.borderLg,
             ),
