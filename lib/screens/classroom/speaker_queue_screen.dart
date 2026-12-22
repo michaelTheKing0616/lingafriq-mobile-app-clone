@@ -429,16 +429,18 @@ class _SpeakerQueueScreenState extends ConsumerState<SpeakerQueueScreen> {
   }
 
   Widget _buildStatsRow(ColorScheme cs, dynamic queueTotal, int waitingLen) {
-    final total = queueTotal is int ? queueTotal : (queueTotal is num ? queueTotal.toInt() : waitingLen);
+    final storedTotal = _storedQueueTotal(queueTotal);
     return Row(
       children: [
-        _StatPill(
-          icon: Icons.queue_rounded,
-          label: '$total in queue',
-          color: ModernGriotColors.primary.withAlpha(25),
-          textColor: ModernGriotColors.primary,
-        ),
-        SizedBox(width: 8.w),
+        if (storedTotal != null) ...[
+          _StatPill(
+            icon: Icons.queue_rounded,
+            label: '$storedTotal in queue',
+            color: ModernGriotColors.primary.withAlpha(25),
+            textColor: ModernGriotColors.primary,
+          ),
+          SizedBox(width: 8.w),
+        ],
         _StatPill(
           icon: Icons.hourglass_bottom_rounded,
           label: '$waitingLen waiting',
@@ -563,6 +565,16 @@ String? _storedClassroomRoomName(dynamic raw) {
   final trimmed = raw?.toString().trim() ?? '';
   if (trimmed.isEmpty) return null;
   return trimmed;
+}
+
+/// Stored speaker-queue total. Missing values stay null. A stored 0 is kept.
+/// Waiting-list length is not treated as a stored queue total.
+int? _storedQueueTotal(dynamic raw) {
+  if (raw == null) return null;
+  if (raw is int) return raw;
+  if (raw is num) return raw.toInt();
+  if (raw is String) return int.tryParse(raw.trim());
+  return null;
 }
 
 class _SpeakingCard extends StatelessWidget {

@@ -50,17 +50,40 @@ class SchoolProvisionStatus {
 }
 
 class SchoolProvisionStudentRow {
-  SchoolProvisionStudentRow({required this.studentUserId, required this.status});
+  SchoolProvisionStudentRow({
+    this.studentUserId,
+    this.status,
+    this.firstName,
+  });
 
-  final int studentUserId;
-  final String status;
+  final int? studentUserId;
+  final String? status;
+  final String? firstName;
 
   factory SchoolProvisionStudentRow.fromJson(Map<String, dynamic> json) {
     return SchoolProvisionStudentRow(
-      studentUserId: (json['student_user_id'] as num?)?.toInt() ?? 0,
-      status: json['status']?.toString() ?? 'pending_consent',
+      studentUserId: _storedStudentUserId(json['student_user_id']),
+      status: _storedStudentLabel(json['status']),
+      firstName: _storedStudentLabel(json['first_name']) ??
+          _storedStudentLabel(json['display_name']),
     );
   }
+}
+
+/// Stored school-provision student id. Missing or unreadable values stay null.
+int? _storedStudentUserId(dynamic raw) {
+  if (raw == null) return null;
+  if (raw is int) return raw;
+  if (raw is num) return raw.toInt();
+  if (raw is String) return int.tryParse(raw.trim());
+  return null;
+}
+
+/// Stored school-provision label. Missing or blank values stay null.
+String? _storedStudentLabel(dynamic raw) {
+  final trimmed = raw?.toString().trim() ?? '';
+  if (trimmed.isEmpty) return null;
+  return trimmed;
 }
 
 typedef SchoolProvisionGet = Future<Map<String, dynamic>> Function(String path);
@@ -177,6 +200,7 @@ class SchoolProvisioningScreen extends HookConsumerWidget {
     final titleController = useTextEditingController();
     final studentIdController = useTextEditingController();
     final firstNameController = useTextEditingController();
+    final birthYearController = useTextEditingController();
 
     Future<void> load() async {
       phase.value = SchoolProvisionUiPhase.loading;
@@ -224,15 +248,20 @@ class SchoolProvisioningScreen extends HookConsumerWidget {
     }
 
     Future<void> addStudent() async {
+      final enteredBirthYear = int.tryParse(birthYearController.text.trim());
+      if (enteredBirthYear == null) {
+        errorMessage.value =
+            'A stored or entered birth year is required to add a learner.';
+        return;
+      }
       submitting.value = true;
       phase.value = SchoolProvisionUiPhase.provisioning;
       try {
-        final birthYear = DateTime.now().year - 10;
         final ok = await svc.provisionStudent(
           classroomTribeId: classroomTribeId,
           studentLocalId: studentIdController.text.trim(),
           firstName: firstNameController.text.trim(),
-          birthYear: birthYear,
+          birthYear: enteredBirthYear,
         );
         if (!ok) {
           errorMessage.value = 'We could not add that learner yet.';
@@ -241,6 +270,7 @@ class SchoolProvisioningScreen extends HookConsumerWidget {
         }
         studentIdController.clear();
         firstNameController.clear();
+        birthYearController.clear();
         await load();
       } finally {
         submitting.value = false;
@@ -289,9 +319,11 @@ class SchoolProvisioningScreen extends HookConsumerWidget {
               classroomName: classroomName,
               studentIdController: studentIdController,
               firstNameController: firstNameController,
+              birthYearController: birthYearController,
               onAddStudent: addStudent,
               onRefresh: load,
               submitting: submitting.value,
+              errorMessage: errorMessage.value,
             ),
         },
       ),
@@ -316,11 +348,11 @@ class _ErrorBody extends StatelessWidget {
           SizedBox(height: PanAfricanSpacing.lg.h),
           Semantics(
             button: true,
-            label: 'Try again',
+            label: 'Retry',
             child: SizedBox(
               width: double.infinity,
               height: 48.h,
-              child: FilledButton(onPressed: onRetry, child: const Text('Try again')),
+              child: FilledButton(onPressed: onRetry, child: const Text('Retry')),
             ),
           ),
         ],
@@ -369,11 +401,13 @@ class _ConsentForm extends StatelessWidget {
             ),
           ),
         SizedBox(height: PanAfricanSpacing.md.h),
-        Text(
-          'Class: $classroomName',
-          style: PanAfricanTypography.titleMedium(context),
-        ),
-        SizedBox(height: PanAfricanSpacing.lg.h),
+        if (classroomName.trim().isNotEmpty)
+          Text(
+            'Class: $classroomName',
+            style: PanAfricanTypography.titleMedium(context),
+          ),
+        if (classroomName.trim().isNotEmpty)
+          SizedBox(height: PanAfricanSpacing.lg.h),
         TextField(
           controller: schoolController,
           decoration: const InputDecoration(labelText: 'School name'),
@@ -416,18 +450,22 @@ class _ActiveBody extends StatelessWidget {
     required this.classroomName,
     required this.studentIdController,
     required this.firstNameController,
+    required this.birthYearController,
     required this.onAddStudent,
     required this.onRefresh,
     required this.submitting,
+    this.errorMessage,
   });
 
   final SchoolProvisionStatus? status;
   final String classroomName;
   final TextEditingController studentIdController;
   final TextEditingController firstNameController;
+  final TextEditingController birthYearController;
   final Future<void> Function() onAddStudent;
   final Future<void> Function() onRefresh;
   final bool submitting;
+  final String? errorMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -437,10 +475,11 @@ class _ActiveBody extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.all(PanAfricanSpacing.lg.w),
         children: [
-          Text(
-            classroomName,
-            style: PanAfricanTypography.titleMedium(context),
-          ),
+          if (classroomName.trim().isNotEmpty)
+            Text(
+              classroomName,
+              style: PanAfricanTypography.titleMedium(context),
+            ),
           if (status?.authorityName != null && status!.authorityName!.isNotEmpty)
             Padding(
               padding: EdgeInsets.only(top: PanAfricanSpacing.sm.h),
@@ -460,12 +499,18 @@ class _ActiveBody extends StatelessWidget {
               ),
             )
           else
-            ...students.map(
-              (s) => ListTile(
-                title: Text('Learner #${s.studentUserId}'),
-                subtitle: Text(s.status.replaceAll('_', ' ')),
-              ),
-            ),
+            ...students.map((s) {
+              final storedName = s.firstName;
+              final storedId = s.studentUserId;
+              final storedStatus = s.status;
+              final title = storedName ?? (storedId != null ? '$storedId' : null);
+              return ListTile(
+                title: title == null ? null : Text(title),
+                subtitle: storedStatus == null
+                    ? null
+                    : Text(storedStatus.replaceAll('_', ' ')),
+              );
+            }),
           SizedBox(height: PanAfricanSpacing.lg.h),
           TextField(
             controller: studentIdController,
@@ -476,6 +521,19 @@ class _ActiveBody extends StatelessWidget {
             controller: firstNameController,
             decoration: const InputDecoration(labelText: 'First name'),
           ),
+          SizedBox(height: PanAfricanSpacing.md.h),
+          TextField(
+            controller: birthYearController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Birth year'),
+          ),
+          if (errorMessage != null) ...[
+            SizedBox(height: PanAfricanSpacing.md.h),
+            Text(
+              errorMessage!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
           SizedBox(height: PanAfricanSpacing.lg.h),
           Semantics(
             button: true,
