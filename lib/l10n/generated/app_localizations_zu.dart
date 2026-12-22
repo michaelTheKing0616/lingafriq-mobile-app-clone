@@ -11337,4 +11337,90 @@ class AppLocalizationsZu extends AppLocalizations {
   @override
   String get languageLudo098AudioMissing =>
       'This word has no real recording. Synthetic voice is not used.';
+
+  @override
+  String get suwe099Title => 'Suwe (Hopscotch)';
+
+  @override
+  String get suwe099UnderReview => 'Content under review';
+
+  @override
+  String get suwe099EmptyWhat =>
+      'Suwe has no expert-reviewed pack with stored word text and a stored gloss or translation for this language.';
+
+  @override
+  String get suwe099EmptyWhy =>
+      'This game uses only expert-reviewed Suwe packs already in the repo. It does not load bundled game_content.json hopscotch or vocabulary words, LanguageWords, invented distractors, invented scores, or invented accuracy percents.';
+
+  @override
+  String get suwe099EmptyNext =>
+      'Retry after a reviewed Suwe pack is available.';
+
+  @override
+  String get suwe099Retry => 'Retry';
+
+  @override
+  String get suwe099UnavailableWhat =>
+      'Reviewed Suwe packs could not be loaded.';
+
+  @override
+  String get suwe099UnavailableWhy => 'The reviewed Suwe pack did not open.';
+
+  @override
+  String get suwe099UnavailableNext => 'Retry to reload reviewed Suwe packs.';
+
+  @override
+  String suwe099Progress(int round, int total) {
+    return 'Round $round/$total';
+  }
+
+  @override
+  String suwe099TossPrompt(int round) {
+    return 'Round $round. Tap square $round to toss the stone.';
+  }
+
+  @override
+  String suwe099HopPrompt(int round) {
+    return 'Tap each square to hop. Avoid square $round, where the stone sits. Pick up the stone to advance.';
+  }
+
+  @override
+  String suwe099AimSquare(int round) {
+    return 'Aim for square $round in this round.';
+  }
+
+  @override
+  String suwe099TossFirst(int round) {
+    return 'Toss the stone first onto square $round.';
+  }
+
+  @override
+  String get suwe099CannotHopStone =>
+      'The stone square stays empty until the other squares are hopped.';
+
+  @override
+  String get suwe099AlreadyHopped =>
+      'That square is already hopped. Pick another.';
+
+  @override
+  String suwe099RoundCleared(int round) {
+    return 'Round $round cleared.';
+  }
+
+  @override
+  String suwe099LostBalance(int round) {
+    return 'Lost balance. Restarting round $round.';
+  }
+
+  @override
+  String get suwe099HopChallenge => 'Hop challenge';
+
+  @override
+  String suwe099HopMeaningPrompt(String text) {
+    return 'Pick the stored meaning of \"$text\" to stay balanced.';
+  }
+
+  @override
+  String get suwe099AudioMissing =>
+      'This word has no real recording. Synthetic voice is not used.';
 }

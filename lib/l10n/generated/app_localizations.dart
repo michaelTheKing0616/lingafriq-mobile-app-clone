@@ -19459,6 +19459,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This word has no real recording. Synthetic voice is not used.'**
   String get languageLudo098AudioMissing;
+
+  /// Title of the Suwe hopscotch game
+  ///
+  /// In en, this message translates to:
+  /// **'Suwe (Hopscotch)'**
+  String get suwe099Title;
+
+  /// Empty-state title when no reviewed Suwe pack exists
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get suwe099UnderReview;
+
+  /// What happened when reviewed Suwe content is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Suwe has no expert-reviewed pack with stored word text and a stored gloss or translation for this language.'**
+  String get suwe099EmptyWhat;
+
+  /// Why Suwe stays empty without a reviewed pack
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed Suwe packs already in the repo. It does not load bundled game_content.json hopscotch or vocabulary words, LanguageWords, invented distractors, invented scores, or invented accuracy percents.'**
+  String get suwe099EmptyWhy;
+
+  /// What to do when reviewed Suwe content is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed Suwe pack is available.'**
+  String get suwe099EmptyNext;
+
+  /// Retry loading reviewed Suwe packs
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get suwe099Retry;
+
+  /// What happened when reviewed Suwe packs failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Suwe packs could not be loaded.'**
+  String get suwe099UnavailableWhat;
+
+  /// Why reviewed Suwe packs are unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed Suwe pack did not open.'**
+  String get suwe099UnavailableWhy;
+
+  /// What to do when reviewed Suwe packs fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed Suwe packs.'**
+  String get suwe099UnavailableNext;
+
+  /// Shell progress showing the current Suwe round
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round}/{total}'**
+  String suwe099Progress(int round, int total);
+
+  /// Prompt to toss the stone onto the current round square
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round}. Tap square {round} to toss the stone.'**
+  String suwe099TossPrompt(int round);
+
+  /// Prompt to hop the grid while avoiding the stone square
+  ///
+  /// In en, this message translates to:
+  /// **'Tap each square to hop. Avoid square {round}, where the stone sits. Pick up the stone to advance.'**
+  String suwe099HopPrompt(int round);
+
+  /// Notice when the stone is tossed onto the wrong square
+  ///
+  /// In en, this message translates to:
+  /// **'Aim for square {round} in this round.'**
+  String suwe099AimSquare(int round);
+
+  /// Notice when a hop is attempted before the stone is tossed
+  ///
+  /// In en, this message translates to:
+  /// **'Toss the stone first onto square {round}.'**
+  String suwe099TossFirst(int round);
+
+  /// Notice when the player tries to hop onto the stone square too early
+  ///
+  /// In en, this message translates to:
+  /// **'The stone square stays empty until the other squares are hopped.'**
+  String get suwe099CannotHopStone;
+
+  /// Notice when the player taps a square already hopped this round
+  ///
+  /// In en, this message translates to:
+  /// **'That square is already hopped. Pick another.'**
+  String get suwe099AlreadyHopped;
+
+  /// Notice after the stone is picked up and the round is complete
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} cleared.'**
+  String suwe099RoundCleared(int round);
+
+  /// Notice after a missed stored hop language check
+  ///
+  /// In en, this message translates to:
+  /// **'Lost balance. Restarting round {round}.'**
+  String suwe099LostBalance(int round);
+
+  /// Title of the stored hop language check
+  ///
+  /// In en, this message translates to:
+  /// **'Hop challenge'**
+  String get suwe099HopChallenge;
+
+  /// Prompt to choose the stored gloss for a hop check
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the stored meaning of \"{text}\" to stay balanced.'**
+  String suwe099HopMeaningPrompt(String text);
+
+  /// Notice when a reviewed Suwe word has no stored recording
+  ///
+  /// In en, this message translates to:
+  /// **'This word has no real recording. Synthetic voice is not used.'**
+  String get suwe099AudioMissing;
 }
 
 class _AppLocalizationsDelegate

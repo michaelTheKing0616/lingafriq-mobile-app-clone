@@ -14747,5 +14747,132 @@
   "languageLudo098AudioMissing": "This word has no real recording. Synthetic voice is not used.",
   "@languageLudo098AudioMissing": {
     "description": "Notice when a reviewed Language Ludo word has no stored recording"
+  },
+  "suwe099Title": "Suwe (Hopscotch)",
+  "@suwe099Title": {
+    "description": "Title of the Suwe hopscotch game"
+  },
+  "suwe099UnderReview": "Content under review",
+  "@suwe099UnderReview": {
+    "description": "Empty-state title when no reviewed Suwe pack exists"
+  },
+  "suwe099EmptyWhat": "Suwe has no expert-reviewed pack with stored word text and a stored gloss or translation for this language.",
+  "@suwe099EmptyWhat": {
+    "description": "What happened when reviewed Suwe content is missing"
+  },
+  "suwe099EmptyWhy": "This game uses only expert-reviewed Suwe packs already in the repo. It does not load bundled game_content.json hopscotch or vocabulary words, LanguageWords, invented distractors, invented scores, or invented accuracy percents.",
+  "@suwe099EmptyWhy": {
+    "description": "Why Suwe stays empty without a reviewed pack"
+  },
+  "suwe099EmptyNext": "Retry after a reviewed Suwe pack is available.",
+  "@suwe099EmptyNext": {
+    "description": "What to do when reviewed Suwe content is missing"
+  },
+  "suwe099Retry": "Retry",
+  "@suwe099Retry": {
+    "description": "Retry loading reviewed Suwe packs"
+  },
+  "suwe099UnavailableWhat": "Reviewed Suwe packs could not be loaded.",
+  "@suwe099UnavailableWhat": {
+    "description": "What happened when reviewed Suwe packs failed to load"
+  },
+  "suwe099UnavailableWhy": "The reviewed Suwe pack did not open.",
+  "@suwe099UnavailableWhy": {
+    "description": "Why reviewed Suwe packs are unavailable"
+  },
+  "suwe099UnavailableNext": "Retry to reload reviewed Suwe packs.",
+  "@suwe099UnavailableNext": {
+    "description": "What to do when reviewed Suwe packs fail to load"
+  },
+  "suwe099Progress": "Round {round}/{total}",
+  "@suwe099Progress": {
+    "description": "Shell progress showing the current Suwe round",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "suwe099TossPrompt": "Round {round}. Tap square {round} to toss the stone.",
+  "@suwe099TossPrompt": {
+    "description": "Prompt to toss the stone onto the current round square",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "suwe099HopPrompt": "Tap each square to hop. Avoid square {round}, where the stone sits. Pick up the stone to advance.",
+  "@suwe099HopPrompt": {
+    "description": "Prompt to hop the grid while avoiding the stone square",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "suwe099AimSquare": "Aim for square {round} in this round.",
+  "@suwe099AimSquare": {
+    "description": "Notice when the stone is tossed onto the wrong square",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "suwe099TossFirst": "Toss the stone first onto square {round}.",
+  "@suwe099TossFirst": {
+    "description": "Notice when a hop is attempted before the stone is tossed",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "suwe099CannotHopStone": "The stone square stays empty until the other squares are hopped.",
+  "@suwe099CannotHopStone": {
+    "description": "Notice when the player tries to hop onto the stone square too early"
+  },
+  "suwe099AlreadyHopped": "That square is already hopped. Pick another.",
+  "@suwe099AlreadyHopped": {
+    "description": "Notice when the player taps a square already hopped this round"
+  },
+  "suwe099RoundCleared": "Round {round} cleared.",
+  "@suwe099RoundCleared": {
+    "description": "Notice after the stone is picked up and the round is complete",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "suwe099LostBalance": "Lost balance. Restarting round {round}.",
+  "@suwe099LostBalance": {
+    "description": "Notice after a missed stored hop language check",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "suwe099HopChallenge": "Hop challenge",
+  "@suwe099HopChallenge": {
+    "description": "Title of the stored hop language check"
+  },
+  "suwe099HopMeaningPrompt": "Pick the stored meaning of \"{text}\" to stay balanced.",
+  "@suwe099HopMeaningPrompt": {
+    "description": "Prompt to choose the stored gloss for a hop check",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "suwe099AudioMissing": "This word has no real recording. Synthetic voice is not used.",
+  "@suwe099AudioMissing": {
+    "description": "Notice when a reviewed Suwe word has no stored recording"
   }
 }
