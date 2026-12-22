@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import '../providers/loading_screen_provider.dart';
 import '../models/loading_screen_content.dart';
 import '../utils/pan_african_design_system.dart';
@@ -300,9 +301,9 @@ class _AfricanLoadingOverlayState extends ConsumerState<AfricanLoadingOverlay>
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color(0xFF0D2818), // Deep forest green
-                    Color(0xFF1A1A2E), // Dark blue-black
-                    Color(0xFF16213E), // Navy
+                    LingAfriqTokens.hexFF0D2818, // Deep forest green
+                    LingAfriqTokens.hexFF1A1A2E, // Dark blue-black
+                    LingAfriqTokens.hexFF16213E, // Navy
                   ],
                   stops: [0.0, 0.5, 1.0],
                 ),
@@ -396,7 +397,7 @@ class _AfricanLoadingOverlayState extends ConsumerState<AfricanLoadingOverlay>
               margin: EdgeInsets.all(4.w),
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color(0xFF1A1A2E),
+                color: LingAfriqTokens.hexFF1A1A2E,
               ),
               child: Center(
                 child: Column(

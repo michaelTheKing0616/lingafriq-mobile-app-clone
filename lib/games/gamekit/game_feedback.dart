@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 import '../../learning/learner_model/error_taxonomy.dart';
 import '../../models/game/game_content_models.dart';
@@ -125,7 +126,7 @@ class GameKitVerdictSlot extends StatelessWidget {
       case GameKitFeedbackPhase.finalVerdict:
         final ok = isCorrect;
         final icon = ok ? Icons.check_circle : Icons.cancel;
-        final color = ok ? const Color(0xFF1B7F4A) : const Color(0xFFC62828);
+        final color = ok ? LingAfriqTokens.hexFF1B7F4A : LingAfriqTokens.hexFFC62828;
         child = Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -229,7 +230,7 @@ class _GameKitStreakCelebrationState extends State<GameKitStreakCelebration> {
           child: Material(
             elevation: 4,
             borderRadius: BorderRadius.circular(24),
-            color: const Color(0xFFE85D04),
+            color: LingAfriqTokens.hexFFE85D04,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               child: Row(
@@ -269,7 +270,7 @@ class GameKitStaticCelebrationChip extends StatelessWidget {
     return Chip(
       avatar: const Icon(Icons.check, size: 18),
       label: Text(message),
-      backgroundColor: const Color(0xFF1B7F4A).withValues(alpha: 0.15),
+      backgroundColor: LingAfriqTokens.hexFF1B7F4A.withValues(alpha: 0.15),
     );
   }
 }
