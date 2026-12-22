@@ -50,11 +50,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Market Bargaining opens expert-reviewed register phrases for languages that have a register pack. Other languages say the game is unavailable. Practice rounds do not show a made-up price or a score percent. The price step stays closed until a reviewed price list exists.
 - Quiz Chef no longer uses unreviewed bundled scenarios or hardcoded recipe templates. No reviewed recipe items are available yet, so the game says that and offers Retry. Missing recipe-step audio is named.
 - Roleplay Adventure no longer uses unreviewed bundled scenarios, hardcoded fallback scenes, or a respect percent. No reviewed adventure scenes are available yet, so the game says that and offers Retry. Missing scene audio is named.
+- Taxi Survival no longer shows unreviewed hardcoded stop calls. Swahili and Pidgin map to their own stop lists. No reviewed conductor recordings are available yet, so the game says that and offers Retry. Synthetic voice is not used.
 
 ## Progress
-- Cards: 759 Done, 78 Partial, 206 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 78 Partial out of 151.
-- Problems: 38 Fixed, 84 Partial, 4 Blocked, 94 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 79 Partial, 205 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 79 Partial out of 151.
+- Problems: 38 Fixed, 85 Partial, 4 Blocked, 93 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -102,6 +103,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/games/market_bargaining_screen_test.dart` passed (7 tests). Analyze of the Market Bargaining Dart files: no issues.
 - `flutter test test/screens/games/quiz_chef_screen_test.dart` passed (3 tests). Analyze of the Quiz Chef Dart files: no issues.
 - `flutter test test/screens/games/roleplay_adventure_game_test.dart` passed (3 tests). Analyze of the Roleplay Adventure Dart files: no issues.
+- `flutter test test/games/p8_f071_taxi_survival_honesty_test.dart test/games/p8_923_danfo_rush_test.dart` passed (13 tests). Analyze of the Taxi Survival Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.

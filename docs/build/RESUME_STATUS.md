@@ -47,6 +47,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-138 Market Bargaining | partial | Play slugs map to register files. Expert-reviewed phrases only. Fallback scenarios, invented prices, and practice score percents stay out. Unavailable languages offer Retry. Reviewed price list, mic-verified speech, and scorer output remain |
 | P-139 Quiz Chef | partial | Expert-reviewed recipe or listening items only. None exist, so the game stays empty with Retry. Bundled scenarios, templates, XP, and made-up scores stay out. Missing audio is named. Reviewed recipes, recordings, and skill writeback remain |
 | P-140 Roleplay Adventure | partial | Expert-reviewed adventure scenes only. None exist, so the game stays empty with Retry. Fallback scenes, invented options, and respect percents stay out. Missing audio is named. Scenario Theatre, reviewed packs, recordings, and skill writeback remain |
+| P-141 Taxi Survival | partial | Play slugs map to sw and pcm. Unreviewed hardcoded stops stay out. No reviewed human recordings exist, so the game stays empty with Retry. Native-speed recordings and listening writeback remain |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
@@ -67,6 +68,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-068 Market Bargaining: Partial (reviewed register phrases; reviewed prices and verified scorer remain)
 - F-069 Quiz Chef: Partial (honest empty state; reviewed recipes, recordings, and skill writeback remain)
 - F-070 Roleplay Adventure: Partial (honest empty state; Scenario Theatre, reviewed scenes, and recordings remain)
+- F-071 Taxi Survival: Partial (honest empty state; native-speed recordings and listening writeback remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
