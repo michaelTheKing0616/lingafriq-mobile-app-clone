@@ -62,24 +62,27 @@ class GriotSecondaryButton extends StatelessWidget {
                   valueColor: AlwaysStoppedAnimation(cs.onSecondary),
                 ),
               )
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, size: 20.sp, color: cs.onSecondary),
-                    SizedBox(width: 8.w),
-                  ],
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w700,
-                      color: cs.onSecondary,
-                      letterSpacing: 0.3,
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 20.sp, color: cs.onSecondary),
+                      SizedBox(width: 8.w),
+                    ],
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSecondary,
+                        letterSpacing: 0.3,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
       ),
     );

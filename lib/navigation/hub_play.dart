@@ -9,6 +9,8 @@ import 'package:lingafriq/games/gamekit/play_shelves.dart';
 import 'package:lingafriq/games/tone_forge/tone_forge_screen.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/navigation/play_game_launch.dart';
+import 'package:lingafriq/screens/games/game_catalog.dart';
 import 'package:lingafriq/screens/games/game_mastery_results_screen.dart';
 
 /// Play root, or a load that has no list, failed, or has no network.
@@ -48,6 +50,12 @@ final class PlayGapOpening extends PlayOpening {
   const PlayGapOpening(this.gap);
 
   final PlayNotAvailable gap;
+}
+
+final class PlayGameOpening extends PlayOpening {
+  const PlayGameOpening(this.gameKey);
+
+  final String gameKey;
 }
 
 final class PlayUnknownOpening extends PlayOpening {
@@ -115,7 +123,7 @@ abstract final class PlayRoutes {
     if (path == toneForge) return const PlayToneForgeOpening();
     if (path == masteryResults) return const PlayMasteryResultsOpening();
     final PlayShelfGame? game = gameForPath(path);
-    if (game != null) return PlayGapOpening(PlayNotAvailable(game.key));
+    if (game != null) return PlayGameOpening(game.key);
     return PlayUnknownOpening(path);
   }
 
@@ -148,7 +156,11 @@ String playGameLabel(AppLocalizations l10n, String key) {
     'games_api_languages' => l10n.hubHPlayGameApiLanguages,
     'games_enhanced_catalog' => l10n.hubHPlayGameEnhancedCatalog,
     'matching-pairs' => l10n.hubHPlayGameMatchingPairs,
-    _ => l10n.hubHPlayNotAvailableTitle,
+    _ => () {
+      final type = GameCatalog.gameTypeFromPolieId(key);
+      if (type == null) return l10n.hubHPlayNotAvailableTitle;
+      return GameCatalog.byType[type]?.name ?? l10n.hubHPlayNotAvailableTitle;
+    }(),
   };
 }
 
@@ -189,6 +201,10 @@ Widget _pageFor(BuildContext context, String routePath) {
     ),
     PlayMasteryResultsOpening() => GameMasteryResultsScreen.play(
       onDone: () => playBackToRoot(context),
+    ),
+    PlayGameOpening(:final gameKey) => PlayGameLaunchPage(
+      gameKey: gameKey,
+      onBack: () => playBackToRoot(context),
     ),
     PlayGapOpening(:final gap) => PlayNotAvailablePage(gap: gap),
     PlayUnknownOpening(:final path) => PlayUnknownPage(path: path),

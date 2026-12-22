@@ -1,32 +1,46 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/games/gamekit/play_shelves.dart';
 import 'package:lingafriq/games/tone_forge/tone_forge_screen.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/navigation/hub_play.dart';
+import 'package:lingafriq/navigation/play_game_launch.dart';
+import 'package:lingafriq/models/game/game_session_model.dart';
+import 'package:lingafriq/screens/games/game_catalog.dart';
 import 'package:lingafriq/screens/games/game_mastery_results_screen.dart';
+import 'package:lingafriq/screens/village/flashcard_focus_screen.dart';
 import 'package:lingafriq/services/search_index_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _host(Widget child, {double scale = 1, bool reduced = false}) {
-  return MaterialApp(
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    builder: (BuildContext context, Widget? child) {
-      final MediaQueryData data = MediaQuery.of(context);
-      return MediaQuery(
-        data: data.copyWith(
-          disableAnimations: reduced,
-          textScaler: TextScaler.linear(scale),
-        ),
-        child: child ?? const SizedBox.shrink(),
-      );
-    },
-    home: child,
+  return ProviderScope(
+    child: ScreenUtilInit(
+      designSize: const Size(390, 844),
+      builder: (BuildContext context, Widget? _) {
+        return MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (BuildContext context, Widget? child) {
+            final MediaQueryData data = MediaQuery.of(context);
+            return MediaQuery(
+              data: data.copyWith(
+                disableAnimations: reduced,
+                textScaler: TextScaler.linear(scale),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: child,
+        );
+      },
+    ),
   );
 }
 
@@ -39,6 +53,9 @@ List<SearchFeature> _playFeatures() {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues(<String, Object>{
+    'learning_language': 'yoruba',
+  });
 
   test('play routes are registered and within two taps', () {
     const List<String> required = <String>[
@@ -79,8 +96,8 @@ void main() {
       expect(PlayRoutes.isRegistered(game.path), isTrue, reason: game.path);
       expect(PlayRoutes.tapsFromRoot(game.path), 2);
       final PlayOpening opening = PlayRoutes.openingFor(game.path);
-      expect(opening, isA<PlayGapOpening>());
-      expect((opening as PlayGapOpening).gap.placeId, game.key);
+      expect(opening, isA<PlayGameOpening>());
+      expect((opening as PlayGameOpening).gameKey, game.key);
     }
     expect(kPlayShelfOrder, hasLength(7));
   });
@@ -91,11 +108,18 @@ void main() {
         .map((SearchFeature feature) => feature.key)
         .toSet();
     expect(validatePlayShelfCoverage(keys), isEmpty);
-    expect(playShelfGameCount, features.length);
     expect(
-      kPlayShelfGames.map((PlayShelfGame game) => game.key).toList(),
-      <String>[for (final SearchFeature feature in features) feature.key],
+      kPlayShelfGames.map((PlayShelfGame game) => game.key).toSet(),
+      containsAll(keys),
     );
+    expect(playShelfGameCount, keys.length + GameCatalog.entries.length);
+    for (final GameCatalogEntry entry in GameCatalog.entries) {
+      expect(
+        playGameByKey(entry.type.name),
+        isNotNull,
+        reason: entry.type.name,
+      );
+    }
 
     final Map<String, int> shelves = <String, int>{};
     for (final PlayShelfGame game in kPlayShelfGames) {
@@ -111,28 +135,13 @@ void main() {
         reason: feature.key,
       );
     }
-    const List<String> invented = <String>[
-      'Tone Trainer',
-      'Word Match',
-      'Word Match (audio)',
-      'Memory Map',
-      'Fill in the Blank',
-      'Grammar Detective',
-      'Market Bargaining',
-      'Pronunciation Duel',
-      'Proverb Unlocker',
-      'Quiz Chef',
-      'Ayo (mancala)',
-      'Conversation Relay',
-      'Liar Liar',
-    ];
-    final Set<String> labels = features
-        .map((SearchFeature feature) => feature.label)
-        .toSet();
-    for (final String name in invented) {
-      expect(labels.contains(name), isFalse, reason: name);
-    }
-    expect(labels.contains('Tone Forge'), isFalse);
+    final Set<String> catalogLabels = <String>{
+      for (final GameCatalogEntry entry in GameCatalog.entries) entry.name,
+    };
+    expect(catalogLabels.contains('Tone Trainer'), isTrue);
+    expect(catalogLabels.contains('Grammar Detective'), isTrue);
+    expect(catalogLabels.contains('Tone Forge'), isFalse);
+    expect(playGameLabel(l10n, 'tone_trainer'), 'Tone Trainer');
   });
 
   testWidgets('every sitemap row opens within two taps', (tester) async {
@@ -226,33 +235,27 @@ void main() {
     expect(find.text('Games API Languages'), findsOneWidget);
     expect(find.text('Games Enhanced Catalog'), findsOneWidget);
     expect(find.text('Challenge Friend'), findsNothing);
+    expect(find.text('Word Match Audio'), findsOneWidget);
     expect(find.text('Tone Trainer'), findsNothing);
     expect(find.text('Ọmọ'), findsNothing);
 
     await tester.tap(find.byKey(PlayHub.gameKey('flashcard-focus')));
-    await tester.pumpAndSettle();
-    expect(find.byType(PlayNotAvailablePage), findsOneWidget);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(PlayNotAvailablePage), findsNothing);
+    expect(find.byType(PlayGameLaunchPage), findsOneWidget);
+    expect(find.byType(FlashcardFocusScreen), findsOneWidget);
     expect(
       PlayRoutes.tapsFromRoot(
         ModalRoute.of(
-          tester.element(find.byType(PlayNotAvailablePage)),
+          tester.element(find.byType(PlayGameLaunchPage)),
         )!.settings.name!,
       ),
       2,
     );
-    final Set<String> lines = tester
-        .widgetList<Text>(find.byType(Text))
-        .map((Text text) => text.data ?? '')
-        .toSet();
-    expect(lines, <String>{
-      'Flashcard Focus',
-      'Not available yet',
-      'Flashcard Focus is not available yet.',
-      'This screen is not built yet.',
-      'Go back to Play.',
-      'Back to Play',
-    });
-    expect(lines.contains('Ọmọ'), isFalse);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 50));
   });
 
   testWidgets('tone forge opens with an empty state', (tester) async {
@@ -274,19 +277,19 @@ void main() {
     expect(find.text('100'), findsNothing);
   });
 
-  testWidgets('an empty shelf points back to the arcade', (tester) async {
+  testWidgets('the grammar shelf lists built grammar games', (tester) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(
       _host(const PlayHub(initialRoute: '/play/grammar')),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(PlayHub.shelfEmptyKey), findsOneWidget);
-    expect(find.text('This shelf has no game.'), findsOneWidget);
-    expect(find.text('No game is listed on this shelf.'), findsOneWidget);
-    expect(find.text('Open the Arcade.'), findsOneWidget);
-    expect(find.text('Grammar Detective'), findsNothing);
-    await tester.tap(find.text('Open the Arcade'));
-    await tester.pumpAndSettle();
-    expect(find.byType(PlayHubPage), findsOneWidget);
+    expect(find.byKey(PlayHub.shelfEmptyKey), findsNothing);
+    expect(find.text('Grammar Detective'), findsOneWidget);
+    expect(find.text('Grammar Jam'), findsOneWidget);
   });
 
   testWidgets('an empty hub points to a next step', (tester) async {

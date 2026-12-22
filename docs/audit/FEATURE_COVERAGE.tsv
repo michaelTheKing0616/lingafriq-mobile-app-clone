@@ -1,0 +1,158 @@
+feature_card	feature_name	checked	how_checked	problems_found
+F-001	Elevate Home / Today session	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	4
+F-002	Elevate Daily Goals	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-003	Elevate Daily Challenges (revived)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-004	Elevate Quests	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-005	Elevate Seasonal Events / Village Festival	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-006	Elevate Streaks & reminders	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-007	Elevate Lessons map / Courses	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-008	Elevate Authentic Path (A1–C1)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-009	Elevate Lesson Flow	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	3
+F-010	Elevate Lesson detail & Level certificate	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-011	Elevate Learning Path (personal plan)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-012	Elevate Placement test	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-013	Elevate Grammar Hub	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-014	Elevate Vocabulary Builder	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-015	Elevate My Words & Review (SRS)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-016	Elevate Review Rush (gamified review)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-017	Elevate Listening Practice	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-018	Elevate Writing Practice	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-019	Elevate Phrase DNA	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-020	Elevate Tone & Rhythm Trainer	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-021	Elevate Tonal Lesson (Village)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-022	Elevate Language Quiz	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-023	Elevate History & History Quiz	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-024	Elevate Mannerisms & etiquette	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-025	Elevate Cultural Hub	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-026	Elevate Culture Magazine	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-027	Elevate Heritage Milestones	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-028	Elevate FLB Heritage Archive	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-029	Elevate Dialect Preference	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-030	Elevate Living Dictionary	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-031	Elevate Offline Downloads	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-032	Elevate Language detail & Suggest a language	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-033	Elevate Passport (proctored test & credential)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-034	Elevate Lesson Recap	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-035	Elevate Polie AI Tutor workspace	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	7
+F-036	Elevate Tutor Dialogue mode	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-037	Elevate Tutor Grammar mode	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-038	Elevate Tutor Story mode	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-039	Elevate Tutor Translation mode	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-040	Elevate Tutor Pronunciation mode	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	3
+F-041	Elevate Tutor Assess mode	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-042	Elevate Tutor dashboard	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-043	Elevate Shadowing (revived)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-044	Elevate Conversation Scenarios and Roleplay	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-045	Elevate Conversation Analytics	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-046	Elevate Speak Engine Lab coaches	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-047	Elevate Speak Missions	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-048	Elevate Historical Personas	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-049	Elevate Persona Missions	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-050	Elevate LingChat AI conversation entry	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-051	Elevate Synthetic Voice Styles	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-052	Elevate Point and Say Lens	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	5
+F-053	Elevate Live Translate Bridge	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	3
+F-054	Elevate Import Media OCR and clips	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-055	Elevate Games Arcade (hub & catalogue)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	3
+F-056	Elevate Game shell, guides & results (revived)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-057	Elevate Word Match	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-058	Elevate Word Match (audio)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-059	Elevate Fill in the Blank	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-060	Elevate Picture–Word Association	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-061	Elevate Memory Map	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-062	Elevate Speed Challenge	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-063	Elevate Speed Round	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-064	Elevate Story Builder	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-065	Elevate Grammar Detective	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-066	Elevate Grammar Jam	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-067	Elevate Greeting Diplomacy	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-068	Elevate Market Bargaining	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-069	Elevate Quiz Chef	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-070	Elevate Roleplay Adventure	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-071	Elevate Taxi Survival	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-072	Elevate Tone Trainer	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-073	Elevate Pronunciation Duel	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-074	Elevate Pronunciation Game	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-075	Elevate Pronunciation Karaoke	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-076	Elevate Emoji Translator	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-077	Elevate Elders' Blessings	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-078	Elevate Folktale Reconstruction	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-079	Elevate Clan Lineage Story Builder	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-080	Elevate Conversation Relay	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-081	Elevate Board Word Games	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-082	Elevate Cultural Games collection	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-083	Elevate Accent Puzzle	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-084	Elevate Call & Response	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-085	Elevate Cultural Etiquette	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-086	Elevate Drum Word	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-087	Elevate Flashcard Safari	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-088	Elevate Food Quest	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-089	Elevate Liar Liar	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-090	Elevate Multilingual Relay	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-091	Elevate Phrase Sniper	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-092	Elevate Proverb Unlocker	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-093	Elevate Rhythm Typing	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-094	Elevate Tongue Twister Race	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-095	Elevate Village Quest	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-096	Elevate Ayo (mancala)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-097	Elevate Snakes & Ladders (cultural)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-098	Elevate Language Ludo	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-099	Elevate Suwe (hopscotch)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-100	Elevate Whot!	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-101	Elevate Drum Rhythm	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-102	Elevate Tone Forge (revived)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-103	Elevate Villages hub and Language Villages	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-104	Elevate Swahili Village Map template	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-105	Elevate Village Market	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-106	Elevate Village Café	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-107	Elevate Elder Hut	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-108	Elevate Practice Rooms and Sessions	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-109	Elevate Flashcard Focus (group)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-110	Elevate Matching Pairs (group)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-111	Elevate Tribes as Circles	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	3
+F-112	Elevate Circle Clash competitions	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-113	Elevate Global Chat as Language Squares	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	3
+F-114	Elevate private chat: learning tools + voice transcript + contact report/block (private_chat_screen.dart)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-115	Elevate Call History	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-116	Elevate Chat Welcome and Community Guidelines	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-117	Elevate Moderation Tools for Community Stewards	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-118	Elevate Social Hub and Connections	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-119	Elevate Friend Quests and Challenge a Friend	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-120	Elevate Share Progress	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-121	Elevate Social Gifting	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-122	Elevate Community Corrections	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-123	Elevate Ancestral Tree	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-124	Elevate Micro-Mentors	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-125	Elevate Live Classroom	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	3
+F-126	Elevate Teacher Classroom Dashboard	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-127	Elevate Social Audio Rooms	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-128	Elevate Status (WhatsApp-style)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-129	Elevate Starred Messages and Media Gallery	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-130	Elevate Snaps and Streaks	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	4
+F-131	Elevate Community Feed	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	3
+F-132	Elevate Explore, Search and Community Profile	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-133	Elevate Create Content (UGC)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-134	Elevate Voice Contribution	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-135	Elevate Native Speaker Verification Queue	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-136	Elevate Native Content Review	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-137	Elevate Profile	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-138	Elevate Global Handle (@id)	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-139	Elevate Progress Dashboard	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	2
+F-140	Elevate Achievements & Badges	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-141	Elevate Leaderboards	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-142	Elevate Magic Items	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-143	Elevate Settings, Privacy & Appearance	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	5
+F-144	Elevate Subscription & Plans	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	3
+F-145	Elevate Family / Guardian Dashboard	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	7
+F-146	Elevate About & Policy	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-147	Elevate Sign in, Sign up & Email Verification	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	4
+F-148	Elevate Onboarding & Placement	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-149	Elevate Splash	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-150	Elevate Features Guide & First-use Tips	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+F-151	Elevate Staff & Micro-mentor Reports	yes	script: CARD_STATUS + F yaml defects/ACs + named routes + TODO/dead-button/color/l10n/analyze sweeps + prior-doc grep + known device notes	1
+X-STITCH	Stitch navigation hub	yes	named route stitch-hub in my_app.dart	0
+X-ADMIN	Admin panel (55 UI_PASS todo screens)	no	admin repo not visible; listed as needs backend/admin access	1
+X-BACKEND	Node backend API	no	backend repo not visible; mobile contract docs grepped	1
+X-ROUTES	Named routes in my_app.dart (135)	yes	extracted route keys; each mapped to an F card or extra row	0
+X-ANALYZE	flutter analyze whole repo	yes	290 infos, 0 warnings, 0 errors	0
+X-TESTS	Full test suite	no	no last-run log; suite deferred to first fix wave per token rules	0

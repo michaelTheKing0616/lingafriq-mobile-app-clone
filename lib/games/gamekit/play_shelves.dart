@@ -1,3 +1,6 @@
+import 'package:lingafriq/models/game/game_session_model.dart';
+import 'package:lingafriq/screens/games/game_catalog.dart';
+
 /// Skill shelves on the Play arcade.
 ///
 /// The seven ids are the sitemap shelves. A route-map game sits on one of
@@ -42,26 +45,44 @@ const List<PlayShelfId> kPlayShelfOrder = <PlayShelfId>[
   PlayShelfId.multiplayer,
 ];
 
-/// Play features in route-map order.
+/// Route-map Play features, then every built catalogue game.
 ///
 /// Drawer `Games` and route `games` open the same screen, so the route key
 /// is the one row. Flashcards and matching pairs are word practice. A
-/// challenge with a friend is multiplayer. The three Games lists are the
-/// old catalogues. They stay on Words, the retrieval shelf, and they are
-/// not opened, so games that are not in the route map are not painted.
-const List<PlayShelfGame> kPlayShelfGames = <PlayShelfGame>[
-  PlayShelfGame(key: 'games', shelf: PlayShelfId.words),
-  PlayShelfGame(key: 'challenge-friend', shelf: PlayShelfId.multiplayer),
-  PlayShelfGame(key: 'flashcard-focus', shelf: PlayShelfId.words),
-  PlayShelfGame(key: 'games_api_languages', shelf: PlayShelfId.words),
-  PlayShelfGame(key: 'games_enhanced_catalog', shelf: PlayShelfId.words),
-  PlayShelfGame(key: 'matching-pairs', shelf: PlayShelfId.words),
+/// challenge with a friend is multiplayer. Catalogue games use [GameType.name]
+/// as the key so Play can open [buildGameScreen].
+final List<PlayShelfGame> kPlayShelfGames = <PlayShelfGame>[
+  const PlayShelfGame(key: 'games', shelf: PlayShelfId.words),
+  const PlayShelfGame(key: 'challenge-friend', shelf: PlayShelfId.multiplayer),
+  const PlayShelfGame(key: 'flashcard-focus', shelf: PlayShelfId.words),
+  const PlayShelfGame(key: 'games_api_languages', shelf: PlayShelfId.words),
+  const PlayShelfGame(key: 'games_enhanced_catalog', shelf: PlayShelfId.words),
+  const PlayShelfGame(key: 'matching-pairs', shelf: PlayShelfId.words),
+  for (final GameCatalogEntry entry in GameCatalog.entries)
+    PlayShelfGame(key: entry.type.name, shelf: shelfForCatalogEntry(entry)),
 ];
 
-/// How many route-map games are on shelves.
+/// How many Play games sit on shelves, including the catalogue.
 int get playShelfGameCount => kPlayShelfGames.length;
 
+/// Shelf for a built catalogue game.
+PlayShelfId shelfForCatalogEntry(GameCatalogEntry entry) {
+  if (entry.category == 'Traditional') return PlayShelfId.traditional;
+  if (entry.category == 'Grammar') return PlayShelfId.grammar;
+  if (entry.type == GameType.toneTrainer ||
+      entry.type == GameType.drumRhythmShadowing ||
+      entry.type == GameType.drumToWordMatching) {
+    return PlayShelfId.toneAndSound;
+  }
+  if (entry.category == 'Pronunciation') return PlayShelfId.speaking;
+  if (entry.category == 'Vocabulary') return PlayShelfId.words;
+  if (entry.category == 'Cultural') return PlayShelfId.culture;
+  return PlayShelfId.culture;
+}
+
 PlayShelfId shelfForPlayKey(String key) {
+  final PlayShelfGame? listed = playGameByKey(key);
+  if (listed != null) return listed.shelf;
   final String id = key.toLowerCase();
   if (id.contains('challenge') || id.contains('friend')) {
     return PlayShelfId.multiplayer;
@@ -93,7 +114,7 @@ PlayShelfGame? playGameByKey(String key) {
   return null;
 }
 
-/// Empty when [routeMapKeys] are the Play features and each is on one shelf.
+/// Route-map keys must sit on a shelf. Catalogue games may add extra keys.
 List<String> validatePlayShelfCoverage(Set<String> routeMapKeys) {
   final List<String> problems = <String>[];
   final Set<String> seen = <String>{};
@@ -104,15 +125,14 @@ List<String> validatePlayShelfCoverage(Set<String> routeMapKeys) {
     if (game.shelf != shelfForPlayKey(game.key)) {
       problems.add('shelf:${game.key}');
     }
-    if (!routeMapKeys.contains(game.key)) {
-      problems.add('extra:${game.key}');
-    }
   }
   for (final String key in routeMapKeys) {
     if (!seen.contains(key)) problems.add('missing:$key');
   }
-  if (playShelfGameCount != routeMapKeys.length) {
-    problems.add('count:$playShelfGameCount:${routeMapKeys.length}');
+  for (final GameCatalogEntry entry in GameCatalog.entries) {
+    if (!seen.contains(entry.type.name)) {
+      problems.add('missing-catalog:${entry.type.name}');
+    }
   }
   return problems;
 }

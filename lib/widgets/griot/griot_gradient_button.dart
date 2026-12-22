@@ -117,23 +117,26 @@ class _GriotGradientButtonState extends State<GriotGradientButton>
                         valueColor: AlwaysStoppedAnimation(cs.onPrimary),
                       ),
                     )
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (widget.icon != null) ...[
-                          Icon(widget.icon, size: 20.sp, color: cs.onPrimary),
-                          SizedBox(width: 8.w),
-                        ],
-                        Text(
-                          widget.label,
-                          style: TextStyle(
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w700,
-                            color: cs.onPrimary,
-                            letterSpacing: 0.3,
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.icon != null) ...[
+                            Icon(widget.icon, size: 20.sp, color: cs.onPrimary),
+                            SizedBox(width: 8.w),
+                          ],
+                          Text(
+                            widget.label,
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w700,
+                              color: cs.onPrimary,
+                              letterSpacing: 0.3,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
             ),
           ),
