@@ -9251,4 +9251,51 @@ class AppLocalizationsSn extends AppLocalizations {
 
   @override
   String get greetingDiplomacy067Retry => 'Retry';
+
+  @override
+  String get marketBargaining068Title => 'Market Bargaining';
+
+  @override
+  String get marketBargaining068Back => 'Back';
+
+  @override
+  String get marketBargaining068EmptyTitle => 'Market Bargaining unavailable';
+
+  @override
+  String get marketBargaining068EmptyWhat =>
+      'Reviewed market phrases cannot load for this language.';
+
+  @override
+  String get marketBargaining068EmptyWhy =>
+      'Market Bargaining uses expert-reviewed register phrases. It does not load fallback market scenarios or unreviewed bundled MarketBargaining content.';
+
+  @override
+  String get marketBargaining068EmptyNext =>
+      'Retry, or pick a language that has reviewed market phrases.';
+
+  @override
+  String get marketBargaining068Retry => 'Retry';
+
+  @override
+  String get marketBargaining068LoadError =>
+      'We could not load this market round. Check your connection and try again.';
+
+  @override
+  String get marketBargaining068PolitenessUnavailable =>
+      'Politeness is not scored while the scorer is unavailable.';
+
+  @override
+  String get marketBargaining068ScoresUnavailable =>
+      'Practice mode. Goal, politeness, and correctness percents are not shown while the scorer is unavailable.';
+
+  @override
+  String get marketBargaining068PriceUnavailable =>
+      'The price step is unavailable. This build has no reviewed market price list.';
+
+  @override
+  String get marketBargaining068PracticeInstructions =>
+      'Greet the trader respectfully. Price bargaining stays closed until a reviewed price list is available.';
+
+  @override
+  String get marketBargaining068ContinuePractice => 'Continue practice';
 }

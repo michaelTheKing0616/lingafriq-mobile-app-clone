@@ -8,6 +8,33 @@ import 'package:flutter/services.dart';
 
 import 'trader_personalities.dart';
 
+/// Play hub slugs and ISO codes that already have register pack files.
+const Map<String, String> kMarketHaggleRegisterFileCodes = {
+  'yoruba': 'yo',
+  'yo': 'yo',
+  'hausa': 'ha',
+  'ha': 'ha',
+  'igbo': 'ig',
+  'ig': 'ig',
+  'swahili': 'sw',
+  'sw': 'sw',
+  'zulu': 'zu',
+  'zu': 'zu',
+  'xhosa': 'xh',
+  'xh': 'xh',
+  'pidgin': 'pcm',
+  'pcm': 'pcm',
+};
+
+/// Maps a Play language slug or ISO code to an existing register filename stem.
+///
+/// Returns `null` when this build has no register pack for [language].
+String? marketHaggleRegisterFileCode(String language) {
+  final key = language.trim().toLowerCase();
+  if (key.isEmpty) return null;
+  return kMarketHaggleRegisterFileCodes[key];
+}
+
 /// One learner phrase option sourced from register packs (see [kBundledRegisterPhrases]).
 class HagglePhraseChoice {
   const HagglePhraseChoice({
@@ -191,22 +218,24 @@ const Map<String, List<HagglePhraseChoice>> kBundledRegisterPhrases = {
   ],
 };
 
+/// Loads expert-reviewed register phrases for [languageCode].
+///
+/// Play slugs such as `hausa` map to register stems such as `ha`. Missing
+/// packs return an empty list. This loader does not substitute Yoruba phrases
+/// or unreviewed bundled MarketBargaining scenarios.
 Future<List<HagglePhraseChoice>> loadHagglePhrasesForLanguage(
   String languageCode,
 ) async {
-  final lang = languageCode.trim().toLowerCase();
+  final mapped = marketHaggleRegisterFileCode(languageCode);
+  if (mapped == null) return const [];
   try {
     final raw = await rootBundle.loadString(
-      'assets/data/units/register/$lang.json',
+      'assets/data/units/register/$mapped.json',
     );
-    final parsed = parseRegisterPhrasesFromJson(raw);
-    if (parsed.isNotEmpty) return parsed;
+    return parseRegisterPhrasesFromJson(raw);
   } catch (_) {
-    // Fall through to bundled mirror.
+    return const [];
   }
-  return List<HagglePhraseChoice>.from(
-    kBundledRegisterPhrases[lang] ?? kBundledRegisterPhrases['yo']!,
-  );
 }
 
 /// Test hook: parse register JSON from disk in unit tests.
@@ -217,6 +246,7 @@ List<HagglePhraseChoice> parseRegisterPhrasesFromJson(String raw) {
   final out = <HagglePhraseChoice>[];
   for (final unit in units) {
     if (unit is! Map) continue;
+    if (unit['label']?.toString() != 'expert_reviewed') continue;
     final unitId = unit['id']?.toString() ?? '';
     final items = unit['practice_items'];
     if (items is! List) continue;
@@ -280,19 +310,24 @@ class MarketHaggleRoundPlan {
   final List<HagglePhraseChoice> greetingOptions;
 }
 
+/// True only when this build ships an expert-reviewed market price list.
+///
+/// No such list is present, so live play must not invent naira amounts.
+const bool kHasReviewedMarketPriceList = false;
+
 MarketHaggleRoundPlan buildRoundPlan({
   required String languageCode,
   required List<HagglePhraseChoice> phrases,
   required Random rng,
   TraderPersonality? trader,
 }) {
-  final floor = 2000 + rng.nextInt(3) * 500;
-  final budget = (floor * 1.15).round();
-  final personality = trader ?? kTraderPersonalities[rng.nextInt(kTraderPersonalities.length)];
+  final personality = trader ??
+      kTraderPersonalities[
+          languageCode.hashCode.abs() % kTraderPersonalities.length];
   return MarketHaggleRoundPlan(
     trader: personality,
-    floorPrice: floor,
-    learnerBudget: budget,
+    floorPrice: 0,
+    learnerBudget: 0,
     greetingOptions: pickGreetingOptions(pool: phrases, rng: rng),
   );
 }
