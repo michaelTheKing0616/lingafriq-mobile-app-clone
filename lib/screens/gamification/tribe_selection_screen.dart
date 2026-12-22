@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/utils/transport_error_policy.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -20,9 +21,22 @@ import '../../screens/classroom/class_code_join_sheet.dart';
 import '../../screens/classroom/live_classroom_screen.dart';
 import '../../screens/gamification/leaderboard_screen.dart';
 
+/// Loads live tribe selection rows from an injected payload or the tribes API.
+typedef TribeSelectionLoader = Future<List<Map<String, dynamic>>?> Function();
+
+int? tribeSelectionMembersCount(dynamic value) {
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  if (value is String) return int.tryParse(value.trim());
+  return null;
+}
+
 /// Tribe Selection Screen
 class TribeSelectionScreen extends ConsumerStatefulWidget {
-  const TribeSelectionScreen({super.key});
+  const TribeSelectionScreen({super.key, this.tribesLoader});
+
+  /// When set, skips the tribes API and uses this loader. Tests inject this.
+  final TribeSelectionLoader? tribesLoader;
 
   @override
   ConsumerState<TribeSelectionScreen> createState() => _TribeSelectionScreenState();
@@ -47,35 +61,58 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
       _loadError = null;
     });
     try {
-      final tribesService = ref.read(tribesServiceProvider);
-      final user = ref.read(userProvider);
+      List<Map<String, dynamic>> tribes;
+      if (widget.tribesLoader != null) {
+        final loaded = await widget.tribesLoader!();
+        if (loaded == null) {
+          _loadError = 'missing';
+          _availableTribes = [];
+          return;
+        }
+        tribes = loaded;
+      } else {
+        final tribesService = ref.read(tribesServiceProvider);
+        final user = ref.read(userProvider);
 
-      // Fetch tribes from API
-      final tribes = await tribesService.getAllTribes();
-      _availableTribes = tribes.map((tribe) => {
-        'name': tribe['name'] as String,
-        'id': tribe['id'] as String,
-        'slug': tribe['slug'] as String?,
-        'members_count': tribe['members_count'] as int?,
-        'language_tag': tribe['language_tag'] as String?,
-        'is_classroom': tribeIsClassroom(tribe),
-      }).toList();
+        // Fetch tribes from API
+        tribes = await tribesService.getAllTribes();
 
-      // Get user's current tribe if exists
-      if (user != null) {
-        final userTribes = await tribesService.getUserTribes(user.id.toString());
-        if (userTribes.isNotEmpty) {
-          _currentTribeId = userTribes.first['tribe_id'] as String?;
+        // Get user's current tribe if exists
+        if (user != null) {
+          final userTribes = await tribesService.getUserTribes(user.id.toString());
+          if (userTribes.isNotEmpty) {
+            _currentTribeId = userTribes.first['tribe_id'] as String?;
+          }
         }
       }
+
+      _availableTribes = tribes
+          .where((tribe) =>
+              (tribe['name']?.toString().trim().isNotEmpty ?? false) &&
+              (tribe['id']?.toString().trim().isNotEmpty ?? false))
+          .map((tribe) => {
+                'name': tribe['name'].toString(),
+                'id': tribe['id'].toString(),
+                'slug': tribe['slug'] as String?,
+                'members_count': tribeSelectionMembersCount(
+                  tribe['members_count'] ??
+                      tribe['membersCount'] ??
+                      tribe['member_count'],
+                ),
+                'language_tag': tribe['language_tag'] as String?,
+                'is_classroom': tribeIsClassroom(tribe),
+              })
+          .toList();
     } catch (e) {
       _loadError = e is DioException ? TransportErrorPolicy.toUserMessage(e) : e.toString();
-      if (mounted) {
+      if (mounted && widget.tribesLoader == null) {
         ErrorHandler.showError(context, e);
       }
       _availableTribes = [];
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -203,7 +240,7 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
       (t) => t?['name'] == tribeName,
       orElse: () => null,
     );
-    final memberCount = matchingTribe?['members_count'] as int?;
+    final memberCount = tribeSelectionMembersCount(matchingTribe?['members_count']);
     final tribeId = matchingTribe?['id']?.toString() ?? '';
 
     return Container(
@@ -322,12 +359,18 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     
     if (_isLoading && _availableTribes.isEmpty && _loadError == null) {
+      if (widget.tribesLoader != null) {
+        return const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        );
+      }
       return const Scaffold(
         body: DynamicLoadingScreen(),
       );
     }
 
     if (_loadError != null && _availableTribes.isEmpty) {
+      final l10n = AppLocalizations.of(context);
       return Scaffold(
         appBar: AppBar(
           title: Text(
@@ -360,16 +403,24 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
                   ),
                   SizedBox(height: PanAfricanSpacing.md),
                   Text(
-                    _loadError!,
+                    l10n?.commonStateUnavailable ?? '',
                     textAlign: TextAlign.center,
                     style: PanAfricanTypography.bodyLarge(context),
                   ),
+                  SizedBox(height: PanAfricanSpacing.sm),
+                  Text(
+                    l10n?.content_not_available_yet ??
+                        l10n?.liarLiar089UnderReview ??
+                        '',
+                    textAlign: TextAlign.center,
+                    style: PanAfricanTypography.bodyMedium(context),
+                  ),
                   SizedBox(height: PanAfricanSpacing.lg),
                   Semantics(
-                    label: 'Try again',
+                    label: l10n?.lessonRetry ?? l10n?.liarLiar089Retry ?? '',
                     button: true,
                     child: PrimaryButton(
-                      text: 'Try again',
+                      text: l10n?.lessonRetry ?? l10n?.liarLiar089Retry ?? '',
                       onTap: () {
                         HapticFeedback.lightImpact();
                         _loadTribes();
@@ -447,9 +498,11 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
                         size: 32.sp,
                       ),
                       SizedBox(width: PanAfricanSpacing.sm),
-                      Text(
-                        'Join a Tribe',
-                        style: PanAfricanTypography.titleLarge(context, color: colorScheme.onPrimary),
+                      Expanded(
+                        child: Text(
+                          'Join a Tribe',
+                          style: PanAfricanTypography.titleLarge(context, color: colorScheme.onPrimary),
+                        ),
                       ),
                     ],
                   ),
@@ -591,6 +644,16 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
                                     : 'Join the ${tribe['name']} tribe',
                                 style: PanAfricanTypography.bodySmall(context),
                               ),
+                              if (tribeSelectionMembersCount(
+                                    tribe['members_count'],
+                                  ) !=
+                                  null) ...[
+                                SizedBox(height: PanAfricanSpacing.xxxs),
+                                Text(
+                                  '${tribeSelectionMembersCount(tribe['members_count'])}',
+                                  style: PanAfricanTypography.bodySmall(context),
+                                ),
+                              ],
                             ],
                           ),
                         ),
