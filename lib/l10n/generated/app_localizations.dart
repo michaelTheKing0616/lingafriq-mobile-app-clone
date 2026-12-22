@@ -16609,6 +16609,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scoring returned a result for this attempt.'**
   String get pronunciationDuel073ScoringResult;
+
+  /// Pronunciation Practice screen title with the selected language
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation Practice - {language}'**
+  String pronunciationGame074Title(String language);
+
+  /// Pronunciation Practice loading copy
+  ///
+  /// In en, this message translates to:
+  /// **'Loading reviewed pronunciation words.'**
+  String get pronunciationGame074Loading;
+
+  /// Pronunciation Practice empty title when no real learner or verified items are available
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed pronunciation words'**
+  String get pronunciationGame074EmptyTitle;
+
+  /// Pronunciation Practice empty what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation Practice has no real learner cards or reviewed words ready for this language.'**
+  String get pronunciationGame074EmptyWhat;
+
+  /// Pronunciation Practice empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only real learner cards or reviewed words already available. It does not use the static word pool, universal-fallback, or language-words cards, and it does not invent audio, scores, or points.'**
+  String get pronunciationGame074EmptyWhy;
+
+  /// Pronunciation Practice empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after real learner cards or reviewed words are available.'**
+  String get pronunciationGame074EmptyNext;
+
+  /// Retry loading Pronunciation Practice words
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get pronunciationGame074Retry;
+
+  /// Pronunciation Practice unavailable what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed pronunciation words could not be loaded.'**
+  String get pronunciationGame074UnavailableWhat;
+
+  /// Pronunciation Practice unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The local vocabulary store or loaded cards did not open.'**
+  String get pronunciationGame074UnavailableWhy;
+
+  /// Pronunciation Practice unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed words.'**
+  String get pronunciationGame074UnavailableNext;
+
+  /// Shown when a Pronunciation Practice item has no real recording
+  ///
+  /// In en, this message translates to:
+  /// **'This word has no real recording. Synthetic voice is not used.'**
+  String get pronunciationGame074AudioMissing;
+
+  /// Play the real recording for the current Pronunciation Practice word
+  ///
+  /// In en, this message translates to:
+  /// **'Play recording'**
+  String get pronunciationGame074PlayRecording;
+
+  /// Prompt to play the real recording
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to hear the recording'**
+  String get pronunciationGame074HearPrompt;
+
+  /// Prompt to choose the meaning of the current word
+  ///
+  /// In en, this message translates to:
+  /// **'What word is this?'**
+  String get pronunciationGame074WhatWord;
+
+  /// Pronunciation Practice round position without a percent or score
+  ///
+  /// In en, this message translates to:
+  /// **'Word {current} of {total}'**
+  String pronunciationGame074Progress(int current, int total);
+
+  /// Advance to the next Pronunciation Practice word
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get pronunciationGame074Next;
+
+  /// Finish a completed Pronunciation Practice round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get pronunciationGame074Finish;
+
+  /// Pronunciation Practice exit dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Exit game?'**
+  String get pronunciationGame074ExitTitle;
+
+  /// Pronunciation Practice exit dialog body
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this practice round? No score will be saved.'**
+  String get pronunciationGame074ExitBody;
+
+  /// Cancel leaving Pronunciation Practice
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get pronunciationGame074Cancel;
+
+  /// Confirm leaving Pronunciation Practice
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get pronunciationGame074Exit;
+
+  /// Close Pronunciation Practice
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get pronunciationGame074Close;
+
+  /// Semantics label for a Pronunciation Practice answer option
+  ///
+  /// In en, this message translates to:
+  /// **'Answer option: {word}'**
+  String pronunciationGame074AnswerOption(String word);
 }
 
 class _AppLocalizationsDelegate
