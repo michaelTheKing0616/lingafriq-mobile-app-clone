@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n_of.dart';
 import '../../utils/pan_african_design_system.dart';
 
 /// Native drum contour with optional learner F0 overlay (P8-920 AC3).
@@ -22,10 +23,11 @@ class TalkingDrumContourOverlay extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final nativeColor = PanAfricanColors.primary;
     final learnerColor = cs.secondary;
+    final l10n = l10nOf(context);
     return Semantics(
       label: unsure
-          ? 'Pitch comparison unavailable'
-          : 'Talking drum contour with your pitch line',
+          ? l10n.talkingDrum920ContourUnavailableSemantics
+          : l10n.talkingDrum920ContourSemantics,
       child: SizedBox(
         height: height,
         child: CustomPaint(

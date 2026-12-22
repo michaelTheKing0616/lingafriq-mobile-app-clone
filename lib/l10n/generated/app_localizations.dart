@@ -17947,6 +17947,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scenario {current} of {total}'**
   String culturalEtiquette085Progress(int current, int total);
+
+  /// Talking Drum shelf and app bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Talking Drum'**
+  String get talkingDrum920Title;
+
+  /// Talking Drum round position without an accuracy percent
+  ///
+  /// In en, this message translates to:
+  /// **'Talking Drum ({current}/{total})'**
+  String talkingDrum920Progress(int current, int total);
+
+  /// Talking Drum empty title when fewer than 3 verified tone-marked phrases are ready
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get talkingDrum920UnderReview;
+
+  /// Talking Drum empty what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Talking Drum has no verified tone-marked phrases ready for this language.'**
+  String get talkingDrum920EmptyWhat;
+
+  /// Talking Drum empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only verified tone-marked lexemes from the existing tone pool. It does not invent words, contours, scores, or audio.'**
+  String get talkingDrum920EmptyWhy;
+
+  /// Talking Drum empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after verified tone-marked phrases are available.'**
+  String get talkingDrum920EmptyNext;
+
+  /// Talking Drum retry action on the empty, unavailable, or error state
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get talkingDrum920Retry;
+
+  /// Talking Drum unavailable what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Talking Drum could not load a verified tone inventory for this language.'**
+  String get talkingDrum920UnavailableWhat;
+
+  /// Talking Drum unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The language is not a Stage 1 tonal language, or the tone catalog is missing.'**
+  String get talkingDrum920UnavailableWhy;
+
+  /// Talking Drum unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload the tone inventory and verified phrases.'**
+  String get talkingDrum920UnavailableNext;
+
+  /// Talking Drum load error what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Talking Drum could not load verified tone content.'**
+  String get talkingDrum920LoadErrorWhat;
+
+  /// Talking Drum load error why
+  ///
+  /// In en, this message translates to:
+  /// **'The tone catalog or verified lexicon request failed.'**
+  String get talkingDrum920LoadErrorWhy;
+
+  /// Talking Drum load error next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload Talking Drum.'**
+  String get talkingDrum920LoadErrorNext;
+
+  /// Talking Drum perception prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Which phrase matches the drum tones?'**
+  String get talkingDrum920MatchPrompt;
+
+  /// Advance from a correct perception pick to spoken recall
+  ///
+  /// In en, this message translates to:
+  /// **'Speak the phrase'**
+  String get talkingDrum920SpeakPhrase;
+
+  /// Talking Drum why-wrong heading before the verified tone-marked phrase
+  ///
+  /// In en, this message translates to:
+  /// **'The drum was asking for:'**
+  String get talkingDrum920DrumAskedFor;
+
+  /// Advance after a wrong Talking Drum perception pick
+  ///
+  /// In en, this message translates to:
+  /// **'Try another contour'**
+  String get talkingDrum920TryAnother;
+
+  /// Talking Drum hold-to-speak control label
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to speak'**
+  String get talkingDrum920HoldToSpeak;
+
+  /// Talking Drum hold-to-speak semantics label
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to speak the phrase'**
+  String get talkingDrum920HoldToSpeakSemantics;
+
+  /// Advance to the next Talking Drum turn
+  ///
+  /// In en, this message translates to:
+  /// **'Next drum'**
+  String get talkingDrum920NextDrum;
+
+  /// Talking Drum practice-not-scored banner
+  ///
+  /// In en, this message translates to:
+  /// **'Practice mode — ranked scores unlock when the live scorer is on.'**
+  String get talkingDrum920PracticeBanner;
+
+  /// Honest Talking Drum copy when the scorer is unsure; no score is invented
+  ///
+  /// In en, this message translates to:
+  /// **'We could not score this clearly. Practice mode — try again when you are ready.'**
+  String get talkingDrum920ScorerUnsure;
+
+  /// Talking Drum scorer unavailable what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation scoring is unavailable. Practice mode only — no ranked score.'**
+  String get talkingDrum920ScorerUnavailableWhat;
+
+  /// Talking Drum scorer unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The live pronunciation scorer did not return a contour.'**
+  String get talkingDrum920ScorerUnavailableWhy;
+
+  /// Talking Drum scorer unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Continue in practice mode. A ranked score is not shown.'**
+  String get talkingDrum920ScorerUnavailableNext;
+
+  /// Continue Talking Drum after an honest scorer-unavailable state
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get talkingDrum920Continue;
+
+  /// Talking Drum perception feedback after a correct pick
+  ///
+  /// In en, this message translates to:
+  /// **'You heard the contour.'**
+  String get talkingDrum920HeardContour;
+
+  /// Talking Drum perception feedback after a wrong pick
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the drum tones again.'**
+  String get talkingDrum920ListenAgain;
+
+  /// Talking Drum honest practice score message
+  ///
+  /// In en, this message translates to:
+  /// **'Practice — scores are not ranked yet.'**
+  String get talkingDrum920HonestPractice;
+
+  /// Semantics label for the Talking Drum contour overlay
+  ///
+  /// In en, this message translates to:
+  /// **'Talking drum contour with your pitch line'**
+  String get talkingDrum920ContourSemantics;
+
+  /// Semantics label when the learner pitch overlay is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch comparison unavailable'**
+  String get talkingDrum920ContourUnavailableSemantics;
 }
 
 class _AppLocalizationsDelegate

@@ -10401,4 +10401,116 @@ class AppLocalizationsMg extends AppLocalizations {
   String culturalEtiquette085Progress(int current, int total) {
     return 'Scenario $current of $total';
   }
+
+  @override
+  String get talkingDrum920Title => 'Talking Drum';
+
+  @override
+  String talkingDrum920Progress(int current, int total) {
+    return 'Talking Drum ($current/$total)';
+  }
+
+  @override
+  String get talkingDrum920UnderReview => 'Content under review';
+
+  @override
+  String get talkingDrum920EmptyWhat =>
+      'Talking Drum has no verified tone-marked phrases ready for this language.';
+
+  @override
+  String get talkingDrum920EmptyWhy =>
+      'This game uses only verified tone-marked lexemes from the existing tone pool. It does not invent words, contours, scores, or audio.';
+
+  @override
+  String get talkingDrum920EmptyNext =>
+      'Retry after verified tone-marked phrases are available.';
+
+  @override
+  String get talkingDrum920Retry => 'Retry';
+
+  @override
+  String get talkingDrum920UnavailableWhat =>
+      'Talking Drum could not load a verified tone inventory for this language.';
+
+  @override
+  String get talkingDrum920UnavailableWhy =>
+      'The language is not a Stage 1 tonal language, or the tone catalog is missing.';
+
+  @override
+  String get talkingDrum920UnavailableNext =>
+      'Retry to reload the tone inventory and verified phrases.';
+
+  @override
+  String get talkingDrum920LoadErrorWhat =>
+      'Talking Drum could not load verified tone content.';
+
+  @override
+  String get talkingDrum920LoadErrorWhy =>
+      'The tone catalog or verified lexicon request failed.';
+
+  @override
+  String get talkingDrum920LoadErrorNext => 'Retry to reload Talking Drum.';
+
+  @override
+  String get talkingDrum920MatchPrompt =>
+      'Which phrase matches the drum tones?';
+
+  @override
+  String get talkingDrum920SpeakPhrase => 'Speak the phrase';
+
+  @override
+  String get talkingDrum920DrumAskedFor => 'The drum was asking for:';
+
+  @override
+  String get talkingDrum920TryAnother => 'Try another contour';
+
+  @override
+  String get talkingDrum920HoldToSpeak => 'Hold to speak';
+
+  @override
+  String get talkingDrum920HoldToSpeakSemantics => 'Hold to speak the phrase';
+
+  @override
+  String get talkingDrum920NextDrum => 'Next drum';
+
+  @override
+  String get talkingDrum920PracticeBanner =>
+      'Practice mode — ranked scores unlock when the live scorer is on.';
+
+  @override
+  String get talkingDrum920ScorerUnsure =>
+      'We could not score this clearly. Practice mode — try again when you are ready.';
+
+  @override
+  String get talkingDrum920ScorerUnavailableWhat =>
+      'Pronunciation scoring is unavailable. Practice mode only — no ranked score.';
+
+  @override
+  String get talkingDrum920ScorerUnavailableWhy =>
+      'The live pronunciation scorer did not return a contour.';
+
+  @override
+  String get talkingDrum920ScorerUnavailableNext =>
+      'Continue in practice mode. A ranked score is not shown.';
+
+  @override
+  String get talkingDrum920Continue => 'Continue';
+
+  @override
+  String get talkingDrum920HeardContour => 'You heard the contour.';
+
+  @override
+  String get talkingDrum920ListenAgain => 'Listen to the drum tones again.';
+
+  @override
+  String get talkingDrum920HonestPractice =>
+      'Practice — scores are not ranked yet.';
+
+  @override
+  String get talkingDrum920ContourSemantics =>
+      'Talking drum contour with your pitch line';
+
+  @override
+  String get talkingDrum920ContourUnavailableSemantics =>
+      'Pitch comparison unavailable';
 }

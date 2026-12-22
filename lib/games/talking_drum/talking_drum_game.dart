@@ -4,7 +4,7 @@ library;
 import 'dart:math';
 
 import '../../learning/pronunciation/tone_models.dart';
-import '../drum_rhythm/drum_rhythm_game.dart';
+import '../../screens/games/tone_trainer_game.dart';
 import '../tone_forge/tone_forge_models.dart';
 
 /// One multiple-choice phrase in the perception step.
@@ -32,6 +32,30 @@ class TalkingDrumPerceptionTurn {
   final List<double> contour;
   final List<TalkingDrumCandidate> candidates;
   final String rhythmCue;
+}
+
+/// Maps a Play language slug or ISO code to a tone-model catalog key.
+///
+/// Uses the same Play-slug table as Tone Trainer. Unknown values stay
+/// unchanged so one language never inherits another language's inventory.
+String talkingDrumModelCodeForPlayLanguage(String language) {
+  return toneTrainerModelCodeForPlayLanguage(language);
+}
+
+/// Keeps only lexemes that already carry verified tone marks and a contour
+/// the inventory can render. Does not invent words, marks, or contours.
+List<ToneGameLexeme> talkingDrumVerifiedTonePool({
+  required List<ToneGameLexeme> lexemes,
+  required ToneLanguageModel inventory,
+}) {
+  return lexemes
+      .where((lexeme) {
+        if (lexeme.toneMarkedForm.trim().isEmpty) return false;
+        if (lexeme.tonePattern.isEmpty) return false;
+        return drumContourFromTonePattern(lexeme.tonePattern, inventory)
+            .isNotEmpty;
+      })
+      .toList(growable: false);
 }
 
 /// Maps inventory tone codes to normalised drum pitch heights (0–1).
@@ -125,6 +149,6 @@ TalkingDrumPerceptionTurn? buildTalkingDrumPerceptionTurn({
     correctLexemeId: lexeme.lexemeId,
     contour: contour,
     candidates: candidates,
-    rhythmCue: drumRhythmShadowPatternForTurn(rng.nextInt(1 << 20)),
+    rhythmCue: '',
   );
 }
