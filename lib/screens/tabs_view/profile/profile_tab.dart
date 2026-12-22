@@ -121,7 +121,7 @@ class ProfileTab extends HookConsumerWidget {
                 child: PanAfricanErrorState(
                   title: l.profErrorTitle,
                   description: l.profErrorBody,
-                  retryLabel: l.profRetry,
+                  retryLabel: l.shellRetry,
                   onRetry: load,
                 ),
               ),
@@ -184,23 +184,24 @@ class _ProfileBody extends ConsumerWidget {
         l.profXpValue(user.completed_point),
         l.profXpLabel,
       ),
-      private
-          ? _Stat(
-              Icons.lock_rounded,
-              scheme.onSurfaceVariant,
-              l.profPrivateValue,
-              l.profRankLabel,
-              key: const Key('profile-private'),
-            )
-          : _Stat(
-              Icons.emoji_events_rounded,
-              PanAfricanColors.primary,
-              user.rank == null ? l.profRankNone : l.profRankValue(user.rank!),
-              l.profRankLabel,
-              onTap: () => ref.read(tabIndexProvider.notifier).setIndex(2),
-              a11yHint: l.profOpenLeaderboard,
-              key: const Key('profile-rank'),
-            ),
+      if (private)
+        _Stat(
+          Icons.lock_rounded,
+          scheme.onSurfaceVariant,
+          l.profPrivateValue,
+          l.profRankLabel,
+          key: const Key('profile-private'),
+        )
+      else if (user.rank != null)
+        _Stat(
+          Icons.emoji_events_rounded,
+          PanAfricanColors.primary,
+          l.profRankValue(user.rank!),
+          l.profRankLabel,
+          onTap: () => ref.read(tabIndexProvider.notifier).setIndex(2),
+          a11yHint: l.profOpenLeaderboard,
+          key: const Key('profile-rank'),
+        ),
       _Stat(
         Icons.school_rounded,
         LingAfriqTokens.hexFF6A3FA0,
@@ -565,8 +566,10 @@ class _StatsGrid extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: tile(stats[r])),
-                SizedBox(width: gap),
-                Expanded(child: tile(stats[r + 1])),
+                if (r + 1 < stats.length) ...[
+                  SizedBox(width: gap),
+                  Expanded(child: tile(stats[r + 1])),
+                ],
               ],
             ),
           ),

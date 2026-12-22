@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/models/language_response.dart';
 import 'package:lingafriq/models/profile_model.dart';
 import 'package:lingafriq/models/user_gamification_model.dart';
 import 'package:lingafriq/providers/dio_provider.dart';
@@ -12,7 +13,9 @@ import 'package:lingafriq/providers/gamification_state.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/profile/profile_screen_material3.dart';
 import 'package:lingafriq/screens/profile/user_profile_screen.dart';
+import 'package:lingafriq/screens/progress/progress_dashboard_data.dart';
 import 'package:lingafriq/screens/settings/edit_profile_screen.dart';
+import 'package:lingafriq/screens/tabs_view/home/home_tab_material3.dart';
 import 'package:lingafriq/screens/tabs_view/profile/profile_edit_screen.dart';
 import 'package:lingafriq/screens/tabs_view/profile/profile_tab.dart';
 import 'package:lingafriq/screens/tabs_view/profile/profile_tab_material3.dart';
@@ -241,6 +244,24 @@ List<Override> _baseOverrides({
   ];
 }
 
+List<Override> _profileTabOverrides({
+  required UserProvider Function() user,
+}) {
+  return <Override>[
+    ..._baseOverrides(
+      user: user,
+      gamificationPayload: const <String, dynamic>{},
+    ),
+    ageTierStatusProvider.overrideWith((ref) async => null),
+    profileOnlineProvider.overrideWith((ref) async => true),
+    profileWalletProvider.overrideWithValue((120, 45, 3)),
+    profileWeekProvider.overrideWithValue(<int>[10, 0, 25, 12, 0, 30, 18]),
+    progressClockProvider.overrideWithValue(() => DateTime(2026, 10, 29, 18)),
+    profileLanguagesProvider.overrideWith((ref) async => <Language>[]),
+    profileBadgesProvider.overrideWithValue(const []),
+  ];
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -401,6 +422,52 @@ void main() {
     );
     expect(_retryFinder(), findsWidgets);
     _expectNoInventedIdentity();
+  });
+
+  testWidgets('ProfileTab failed load shows Retry, not Try again', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const ProfileTab(),
+      overrides: _profileTabOverrides(user: _FailingUser.new),
+    );
+    expect(find.byKey(const Key('profile-error')), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    _expectNoInventedIdentity();
+  });
+
+  testWidgets('ProfileTab missing rank is not labeled Not ranked yet', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const ProfileTab(),
+      overrides: _profileTabOverrides(
+        user: () => _User(
+          ProfileModel.fromMap(_storedProfileMap(includeRank: false)),
+        ),
+      ),
+    );
+    expect(find.text('Not ranked yet'), findsNothing);
+    expect(find.byKey(const Key('profile-rank')), findsNothing);
+    expect(find.text('#0'), findsNothing);
+    expect(find.text('Adaobi Okafor'), findsOneWidget);
+    _expectNoInventedIdentity();
+  });
+
+  testWidgets('ProfileTab stored 0 rank still shows', (tester) async {
+    await _pump(
+      tester,
+      const ProfileTab(),
+      overrides: _profileTabOverrides(
+        user: () => _User(ProfileModel.fromMap(_storedProfileMap(rank: 0))),
+      ),
+    );
+    expect(find.byKey(const Key('profile-rank')), findsOneWidget);
+    expect(find.text('#0'), findsOneWidget);
+    expect(find.text('Not ranked yet'), findsNothing);
   });
 
   testWidgets('failed stats load shows Retry', (tester) async {
