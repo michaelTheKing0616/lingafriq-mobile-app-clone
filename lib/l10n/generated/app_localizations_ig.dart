@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -11088,4 +11087,126 @@ class AppLocalizationsIg extends AppLocalizations {
 
   @override
   String get ayoMancala096AiStore => 'AI store';
+
+  @override
+  String get snakesLadders097Title => 'Snakes and Ladders';
+
+  @override
+  String get snakesLadders097UnderReview => 'Content under review';
+
+  @override
+  String get snakesLadders097EmptyWhat =>
+      'Snakes and Ladders has no expert-reviewed pack with stored proverb or word text and a stored gloss or translation for this language.';
+
+  @override
+  String get snakesLadders097EmptyWhy =>
+      'This game uses only expert-reviewed Snakes and Ladders packs already in the repo. It does not load bundled game_content.json proverbs or snakes_ladders words, LanguageWords, invented distractors, invented scores, or invented accuracy percents.';
+
+  @override
+  String get snakesLadders097EmptyNext =>
+      'Retry after a reviewed Snakes and Ladders pack is available.';
+
+  @override
+  String get snakesLadders097Retry => 'Retry';
+
+  @override
+  String get snakesLadders097UnavailableWhat =>
+      'Reviewed Snakes and Ladders packs could not be loaded.';
+
+  @override
+  String get snakesLadders097UnavailableWhy =>
+      'The reviewed Snakes and Ladders pack did not open.';
+
+  @override
+  String get snakesLadders097UnavailableNext =>
+      'Retry to reload reviewed Snakes and Ladders packs.';
+
+  @override
+  String snakesLadders097Score(int player, int ai) {
+    return 'You $player · AI $ai';
+  }
+
+  @override
+  String snakesLadders097YouRolled(int roll) {
+    return 'You rolled $roll';
+  }
+
+  @override
+  String get snakesLadders097RollTooHigh =>
+      'Roll too high. Try again next turn.';
+
+  @override
+  String snakesLadders097LadderClimbed(int player) {
+    return 'Wisdom ladder. Climbed to $player.';
+  }
+
+  @override
+  String snakesLadders097LadderSlipped(int player) {
+    return 'Ladder slipped. You stop at $player.';
+  }
+
+  @override
+  String snakesLadders097SnakeDodged(int player) {
+    return 'Snake dodged. You stay at $player.';
+  }
+
+  @override
+  String snakesLadders097SnakeBite(int player) {
+    return 'Snake bite. Slid down to $player.';
+  }
+
+  @override
+  String snakesLadders097MovedTo(int player) {
+    return 'Moved to $player.';
+  }
+
+  @override
+  String snakesLadders097AiRolled(int roll) {
+    return 'AI rolled $roll';
+  }
+
+  @override
+  String snakesLadders097AiRolledTooHigh(int ai) {
+    return 'AI rolled too high. Stays at $ai.';
+  }
+
+  @override
+  String snakesLadders097AiClimbed(int target) {
+    return 'AI climbed a ladder to $target.';
+  }
+
+  @override
+  String snakesLadders097AiSnake(int target) {
+    return 'AI hit a snake. Slid to $target.';
+  }
+
+  @override
+  String get snakesLadders097WisdomLadder => 'Wisdom ladder';
+
+  @override
+  String snakesLadders097LadderPrompt(String text) {
+    return 'Pick the stored meaning of \"$text\" to climb the ladder.';
+  }
+
+  @override
+  String get snakesLadders097MistakeCorrection => 'Mistake correction';
+
+  @override
+  String snakesLadders097SnakePrompt(String text) {
+    return 'Pick the stored meaning of \"$text\" to dodge the snake.';
+  }
+
+  @override
+  String get snakesLadders097YourTurn => 'Your turn. Roll the die.';
+
+  @override
+  String get snakesLadders097AiThinking => 'AI is thinking.';
+
+  @override
+  String get snakesLadders097Roll => 'Roll';
+
+  @override
+  String snakesLadders097Rolled(int roll) {
+    return 'Rolled $roll';
+  }
 }

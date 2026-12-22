@@ -14368,5 +14368,194 @@
   "ayoMancala096AiStore": "AI store",
   "@ayoMancala096AiStore": {
     "description": "Label for the local opponent Ayo store"
+  },
+  "snakesLadders097Title": "Snakes and Ladders",
+  "@snakesLadders097Title": {
+    "description": "Title of the cultural Snakes and Ladders game"
+  },
+  "snakesLadders097UnderReview": "Content under review",
+  "@snakesLadders097UnderReview": {
+    "description": "Empty-state title when no reviewed Snakes and Ladders pack exists"
+  },
+  "snakesLadders097EmptyWhat": "Snakes and Ladders has no expert-reviewed pack with stored proverb or word text and a stored gloss or translation for this language.",
+  "@snakesLadders097EmptyWhat": {
+    "description": "What happened when reviewed Snakes and Ladders content is missing"
+  },
+  "snakesLadders097EmptyWhy": "This game uses only expert-reviewed Snakes and Ladders packs already in the repo. It does not load bundled game_content.json proverbs or snakes_ladders words, LanguageWords, invented distractors, invented scores, or invented accuracy percents.",
+  "@snakesLadders097EmptyWhy": {
+    "description": "Why Snakes and Ladders stays empty without a reviewed pack"
+  },
+  "snakesLadders097EmptyNext": "Retry after a reviewed Snakes and Ladders pack is available.",
+  "@snakesLadders097EmptyNext": {
+    "description": "What to do when reviewed Snakes and Ladders content is missing"
+  },
+  "snakesLadders097Retry": "Retry",
+  "@snakesLadders097Retry": {
+    "description": "Retry loading reviewed Snakes and Ladders packs"
+  },
+  "snakesLadders097UnavailableWhat": "Reviewed Snakes and Ladders packs could not be loaded.",
+  "@snakesLadders097UnavailableWhat": {
+    "description": "What happened when reviewed Snakes and Ladders packs failed to load"
+  },
+  "snakesLadders097UnavailableWhy": "The reviewed Snakes and Ladders pack did not open.",
+  "@snakesLadders097UnavailableWhy": {
+    "description": "Why reviewed Snakes and Ladders packs are unavailable"
+  },
+  "snakesLadders097UnavailableNext": "Retry to reload reviewed Snakes and Ladders packs.",
+  "@snakesLadders097UnavailableNext": {
+    "description": "What to do when reviewed Snakes and Ladders packs fail to load"
+  },
+  "snakesLadders097Score": "You {player} · AI {ai}",
+  "@snakesLadders097Score": {
+    "description": "Shell score showing player and AI board squares",
+    "placeholders": {
+      "player": {
+        "type": "int"
+      },
+      "ai": {
+        "type": "int"
+      }
+    }
+  },
+  "snakesLadders097YouRolled": "You rolled {roll}",
+  "@snakesLadders097YouRolled": {
+    "description": "Status after the player rolls the die",
+    "placeholders": {
+      "roll": {
+        "type": "int"
+      }
+    }
+  },
+  "snakesLadders097RollTooHigh": "Roll too high. Try again next turn.",
+  "@snakesLadders097RollTooHigh": {
+    "description": "Status when the player roll would pass square 100"
+  },
+  "snakesLadders097LadderClimbed": "Wisdom ladder. Climbed to {player}.",
+  "@snakesLadders097LadderClimbed": {
+    "description": "Status after climbing a ladder",
+    "placeholders": {
+      "player": {
+        "type": "int"
+      }
+    }
+  },
+  "snakesLadders097LadderSlipped": "Ladder slipped. You stop at {player}.",
+  "@snakesLadders097LadderSlipped": {
+    "description": "Status after missing a stored ladder language check",
+    "placeholders": {
+      "player": {
+        "type": "int"
+      }
+    }
+  },
+  "snakesLadders097SnakeDodged": "Snake dodged. You stay at {player}.",
+  "@snakesLadders097SnakeDodged": {
+    "description": "Status after a correct stored snake language check",
+    "placeholders": {
+      "player": {
+        "type": "int"
+      }
+    }
+  },
+  "snakesLadders097SnakeBite": "Snake bite. Slid down to {player}.",
+  "@snakesLadders097SnakeBite": {
+    "description": "Status after a snake slide",
+    "placeholders": {
+      "player": {
+        "type": "int"
+      }
+    }
+  },
+  "snakesLadders097MovedTo": "Moved to {player}.",
+  "@snakesLadders097MovedTo": {
+    "description": "Status after a normal board move",
+    "placeholders": {
+      "player": {
+        "type": "int"
+      }
+    }
+  },
+  "snakesLadders097AiRolled": "AI rolled {roll}",
+  "@snakesLadders097AiRolled": {
+    "description": "Status after the AI rolls the die",
+    "placeholders": {
+      "roll": {
+        "type": "int"
+      }
+    }
+  },
+  "snakesLadders097AiRolledTooHigh": "AI rolled too high. Stays at {ai}.",
+  "@snakesLadders097AiRolledTooHigh": {
+    "description": "Status when the AI roll would pass square 100",
+    "placeholders": {
+      "ai": {
+        "type": "int"
+      }
+    }
+  },
+  "snakesLadders097AiClimbed": "AI climbed a ladder to {target}.",
+  "@snakesLadders097AiClimbed": {
+    "description": "Status after the AI climbs a ladder",
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "snakesLadders097AiSnake": "AI hit a snake. Slid to {target}.",
+  "@snakesLadders097AiSnake": {
+    "description": "Status after the AI hits a snake",
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "snakesLadders097WisdomLadder": "Wisdom ladder",
+  "@snakesLadders097WisdomLadder": {
+    "description": "Title of the stored ladder language check"
+  },
+  "snakesLadders097LadderPrompt": "Pick the stored meaning of \"{text}\" to climb the ladder.",
+  "@snakesLadders097LadderPrompt": {
+    "description": "Prompt to choose the stored gloss for a ladder check",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "snakesLadders097MistakeCorrection": "Mistake correction",
+  "@snakesLadders097MistakeCorrection": {
+    "description": "Title of the stored snake language check"
+  },
+  "snakesLadders097SnakePrompt": "Pick the stored meaning of \"{text}\" to dodge the snake.",
+  "@snakesLadders097SnakePrompt": {
+    "description": "Prompt to choose the stored gloss for a snake check",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "snakesLadders097YourTurn": "Your turn. Roll the die.",
+  "@snakesLadders097YourTurn": {
+    "description": "Prompt when it is the player turn"
+  },
+  "snakesLadders097AiThinking": "AI is thinking.",
+  "@snakesLadders097AiThinking": {
+    "description": "Prompt when it is the AI turn"
+  },
+  "snakesLadders097Roll": "Roll",
+  "@snakesLadders097Roll": {
+    "description": "Label on the die roll button"
+  },
+  "snakesLadders097Rolled": "Rolled {roll}",
+  "@snakesLadders097Rolled": {
+    "description": "Die roll button label after a roll",
+    "placeholders": {
+      "roll": {
+        "type": "int"
+      }
+    }
   }
 }

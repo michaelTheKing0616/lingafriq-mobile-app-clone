@@ -1,33 +1,378 @@
-// Cultural Snakes & Ladders — a language-learning twist on the classic. The
-// 10x10 board has 100 squares numbered 1..100. Ladders are anchored on
-// "proverb squares" that surface a real African proverb; if the player can
-// answer a proverb-meaning MCQ correctly, the ladder lifts them up. Snakes
-// are anchored on "mistake squares" that confront the player with a common
-// learner mistake; tapping the correct fix neutralises the snake (otherwise
-// the snake bites and the token slides down).
+// Cultural Snakes & Ladders — language-learning variant.
 //
-// 2-player: you vs. an AI (the AI just rolls + moves; no MCQ gates).
+// Authentic 10x10 board movement and dice stay on this screen. Live language
+// content comes only from expert-reviewed Snakes & Ladders packs already in
+// the repo, each with stored proverb or word text and a stored gloss or
+// translation. Unreviewed bundled game_content.json proverbs and
+// snakes_ladders words, LanguageWords, vocabulary fallbacks, invented
+// distractors, invented scores, and invented accuracy percents are not used.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/states/empty_state.dart';
+import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 
 import 'package:lingafriq/models/game/game_session_model.dart';
 import 'package:lingafriq/screens/games/base_game_screen.dart';
-import 'package:lingafriq/screens/games/game_scenario_loader.dart';
 import 'package:lingafriq/services/audio/african_tts_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 
+/// Review markers that count as expert-reviewed learner content.
+const Set<String> kSnakesLaddersReviewedMarkers = {
+  'reviewed',
+  'native_reviewed',
+  'expert_reviewed',
+  'human_reviewed',
+};
+
+/// Item kinds Snakes & Ladders may play. Other reviewed packs are ignored.
+const Set<String> kSnakesLaddersItemKinds = {
+  'snakes_ladders',
+  'snakes-ladders',
+  'snakesandladders',
+  'snakes_and_ladders',
+  'snakes-and-ladders',
+  'cultural_snakes_ladders',
+  'cultural-snakes-ladders',
+  'snakes_ladders_item',
+  'snakes-ladders-item',
+  'proverb',
+  'word',
+  'ladder',
+  'snake',
+};
+
+/// Asset folders that may hold reviewed Snakes & Ladders packs.
+const List<String> kSnakesLaddersReviewedAssetFolders = [
+  'assets/data/snakes_ladders',
+  'assets/data/snakes-ladders',
+  'assets/data/snakes_and_ladders',
+  'assets/data/snakes-and-ladders',
+  'assets/data/cultural_snakes_ladders',
+];
+
+/// One reviewed Snakes & Ladders proverb or word. Text and gloss come from
+/// stored data. Language-check options are used only when the pack stored them.
+class SnakesLaddersReviewedItem {
+  const SnakesLaddersReviewedItem({
+    required this.id,
+    required this.text,
+    required this.gloss,
+    this.options = const [],
+    this.kind = '',
+  });
+
+  final String id;
+  final String text;
+  final String gloss;
+  final List<String> options;
+  final String kind;
+
+  bool get hasStoredCheckOptions =>
+      options.length >= 2 && options.contains(gloss);
+
+  bool get isProverbKind {
+    final normalized = kind.trim().toLowerCase().replaceAll('-', '_');
+    return normalized == 'proverb' || normalized == 'ladder';
+  }
+
+  bool get isWordKind {
+    final normalized = kind.trim().toLowerCase().replaceAll('-', '_');
+    return normalized == 'word' || normalized == 'snake';
+  }
+}
+
+/// Maps a Play language slug or name to pack file codes.
+List<String> snakesLaddersAssetCodes(String language) {
+  final normalized = language.trim().toLowerCase();
+  const aliases = <String, List<String>>{
+    'yoruba': ['yo', 'yoruba'],
+    'yo': ['yo', 'yoruba'],
+    'hausa': ['ha', 'hausa'],
+    'ha': ['ha', 'hausa'],
+    'igbo': ['ig', 'igbo'],
+    'ig': ['ig', 'igbo'],
+    'swahili': ['sw', 'swahili'],
+    'sw': ['sw', 'swahili'],
+    'zulu': ['zu', 'zulu', 'isizulu'],
+    'isizulu': ['zu', 'zulu', 'isizulu'],
+    'zu': ['zu', 'zulu', 'isizulu'],
+    'xhosa': ['xh', 'xhosa', 'isixhosa'],
+    'isixhosa': ['xh', 'xhosa', 'isixhosa'],
+    'xh': ['xh', 'xhosa', 'isixhosa'],
+    'pidgin': ['pcm', 'pidgin'],
+    'pcm': ['pcm', 'pidgin'],
+    'amharic': ['am', 'amharic'],
+    'am': ['am', 'amharic'],
+    'twi': ['tw', 'twi', 'akan'],
+    'akan': ['tw', 'twi', 'akan'],
+    'tw': ['tw', 'twi', 'akan'],
+    'wolof': ['wo', 'wolof'],
+    'wo': ['wo', 'wolof'],
+    'afrikaans': ['af', 'afrikaans'],
+    'af': ['af', 'afrikaans'],
+  };
+  return aliases[normalized] ?? [normalized];
+}
+
+/// Parses reviewed Snakes & Ladders items. Unreviewed rows are skipped.
+///
+/// Does not invent proverbs, words, glosses, distractors, scores, or accuracy
+/// percents.
+List<SnakesLaddersReviewedItem> parseSnakesLaddersReviewedItemsFromJson(
+  String raw, {
+  required String language,
+}) {
+  final decoded = jsonDecode(raw);
+  if (decoded is! Map<String, dynamic>) return const [];
+
+  final wanted = language.trim().toLowerCase();
+  final codes = snakesLaddersAssetCodes(wanted).toSet();
+  if (!_packLanguageMatches(decoded, wanted: wanted, codes: codes)) {
+    return const [];
+  }
+
+  final items = <SnakesLaddersReviewedItem>[];
+  for (final row in _collectRows(decoded)) {
+    final item = _itemFromReviewedRow(
+      row,
+      wanted: wanted,
+      codes: codes,
+    );
+    if (item != null) items.add(item);
+  }
+  return items;
+}
+
+bool _packLanguageMatches(
+  Map<String, dynamic> decoded, {
+  required String wanted,
+  required Set<String> codes,
+}) {
+  final packLanguage = (decoded['language'] as String?)?.trim().toLowerCase();
+  if (packLanguage == null || packLanguage.isEmpty) return true;
+  return packLanguage == wanted || codes.contains(packLanguage);
+}
+
+List<Map<String, dynamic>> _collectRows(Map<String, dynamic> decoded) {
+  final rows = <Map<String, dynamic>>[];
+  void collect(Object? value) {
+    if (value is List) {
+      for (final entry in value) {
+        if (entry is Map<String, dynamic>) rows.add(entry);
+      }
+    }
+  }
+
+  collect(decoded['items']);
+  collect(decoded['proverbs']);
+  collect(decoded['words']);
+  collect(decoded['rounds']);
+  collect(decoded['snakes_ladders']);
+  collect(decoded['snakesAndLadders']);
+  return rows;
+}
+
+SnakesLaddersReviewedItem? _itemFromReviewedRow(
+  Map<String, dynamic> row, {
+  required String wanted,
+  required Set<String> codes,
+}) {
+  if (!_hasReviewedMarker(row)) return null;
+  final kind = (row['kind'] as String? ??
+          row['type'] as String? ??
+          row['game'] as String? ??
+          '')
+      .trim()
+      .toLowerCase()
+      .replaceAll(' ', '_');
+  if (kind.isNotEmpty && !kSnakesLaddersItemKinds.contains(kind)) {
+    return null;
+  }
+
+  final rowLanguage = (row['language'] as String?)?.trim().toLowerCase();
+  if (rowLanguage != null &&
+      rowLanguage.isNotEmpty &&
+      rowLanguage != wanted &&
+      !codes.contains(rowLanguage)) {
+    return null;
+  }
+
+  return _itemFromFields(
+    row,
+    fallbackId: '${row['id'] ?? 'snakes_ladders'}',
+    kind: kind,
+  );
+}
+
+SnakesLaddersReviewedItem? _itemFromFields(
+  Map<String, dynamic> row, {
+  required String fallbackId,
+  required String kind,
+}) {
+  final text = _firstNonEmpty([
+    row['proverb'],
+    row['original'],
+    row['word'],
+    row['term'],
+    row['lemma'],
+    row['text'],
+  ]);
+  if (text == null) return null;
+
+  final gloss = _firstNonEmpty([
+    row['gloss'],
+    row['translation'],
+    row['english_meaning'],
+    row['englishMeaning'],
+    row['meaning'],
+  ]);
+  if (gloss == null) return null;
+
+  final options = _stringList(
+    row['gloss_options'] ??
+        row['glossOptions'] ??
+        row['translation_options'] ??
+        row['translationOptions'] ??
+        row['options'] ??
+        row['choices'],
+  );
+  if (options.isNotEmpty && !options.contains(gloss)) {
+    return null;
+  }
+
+  final rawId = row['id'];
+  final id = rawId is String && rawId.trim().isNotEmpty
+      ? rawId.trim()
+      : (rawId != null ? '$rawId' : fallbackId);
+
+  return SnakesLaddersReviewedItem(
+    id: id,
+    text: text,
+    gloss: gloss,
+    options: List<String>.unmodifiable(options),
+    kind: kind,
+  );
+}
+
+bool _hasReviewedMarker(Map<String, dynamic> row) {
+  final candidates = [
+    row['label'],
+    row['review'],
+    row['review_status'],
+    row['verification_status'],
+    row['status'],
+  ];
+  for (final candidate in candidates) {
+    if (candidate is String &&
+        kSnakesLaddersReviewedMarkers.contains(candidate.trim().toLowerCase())) {
+      return true;
+    }
+    if (candidate is Map<String, dynamic>) {
+      final nested = candidate['label'] ?? candidate['status'];
+      if (nested is String &&
+          kSnakesLaddersReviewedMarkers.contains(nested.trim().toLowerCase())) {
+        return true;
+      }
+    }
+  }
+  return row['native_reviewed'] == true ||
+      row['expert_reviewed'] == true ||
+      row['human_reviewed'] == true;
+}
+
+List<String> _stringList(Object? value) {
+  if (value is! List) return const [];
+  final out = <String>[];
+  for (final entry in value) {
+    if (entry is String && entry.trim().isNotEmpty) {
+      out.add(entry.trim());
+    } else if (entry is Map<String, dynamic>) {
+      final text = _firstNonEmpty([
+        entry['text'],
+        entry['label'],
+        entry['gloss'],
+        entry['translation'],
+        entry['option'],
+      ]);
+      if (text != null) out.add(text);
+    }
+  }
+  return out;
+}
+
+String? _firstNonEmpty(List<Object?> values) {
+  for (final value in values) {
+    if (value is String && value.trim().isNotEmpty) return value.trim();
+  }
+  return null;
+}
+
+/// Loads reviewed Snakes & Ladders packs already in the asset bundle.
+///
+/// Missing packs return an empty list. Unreviewed game_content.json proverbs
+/// or snakes_ladders words, LanguageWords, and vocabulary fallbacks are not
+/// read.
+Future<List<SnakesLaddersReviewedItem>> loadSnakesLaddersReviewedItems(
+  String language,
+) async {
+  final items = <SnakesLaddersReviewedItem>[];
+  final codes = snakesLaddersAssetCodes(language);
+  for (final folder in kSnakesLaddersReviewedAssetFolders) {
+    for (final code in codes) {
+      final path = '$folder/$code.json';
+      try {
+        final raw = await rootBundle.loadString(path);
+        items.addAll(
+          parseSnakesLaddersReviewedItemsFromJson(
+            raw,
+            language: language,
+          ),
+        );
+      } catch (_) {
+        // A missing or unreadable pack is not learner content.
+      }
+    }
+  }
+  return items;
+}
+
+/// Cultural Snakes & Ladders (F-097 / P-167).
+///
+/// Live play uses expert-reviewed Snakes & Ladders packs only, each with
+/// stored proverb or word text and a stored gloss or translation. Unreviewed
+/// bundled proverbs or snakes_ladders words, LanguageWords, invented
+/// distractors, invented scores, and invented accuracy percents are not shown.
 class CulturalSnakesLaddersGame extends BaseGameScreen {
   const CulturalSnakesLaddersGame({
     super.key,
     required super.language,
     super.level,
     super.onBack,
+    this.reviewedItemsResolver,
   });
+
+  final Future<List<SnakesLaddersReviewedItem>> Function(String language)?
+      reviewedItemsResolver;
+
+  static const Key emptyKey = ValueKey<String>('snakes-ladders-empty');
+  static const Key unavailableKey =
+      ValueKey<String>('snakes-ladders-unavailable');
+  static const Key boardKey = ValueKey<String>('snakes-ladders-board');
+  static const Key rollKey = ValueKey<String>('snakes-ladders-roll');
+  static const Key ladderChallengeKey =
+      ValueKey<String>('snakes-ladders-ladder-challenge');
+  static const Key snakeChallengeKey =
+      ValueKey<String>('snakes-ladders-snake-challenge');
+
+  static Key optionKey(String option) =>
+      ValueKey<String>('snakes-ladders-option-$option');
 
   @override
   GameType getGameType() => GameType.snakesAndLaddersCultural;
@@ -37,10 +382,11 @@ class CulturalSnakesLaddersGame extends BaseGameScreen {
       _CulturalSnakesLaddersGameState();
 }
 
+enum _SnakesLaddersStatus { loading, empty, unavailable, ready }
+
 class _CulturalSnakesLaddersGameState
     extends BaseGameScreenState<CulturalSnakesLaddersGame> {
-  // Fixed ladder/snake topology — culturally meaningful: 1->38 is the "elder's
-  // wisdom" ladder, 36->6 is the "haste" snake, etc.
+  // Fixed ladder/snake topology. Authentic board movement stays.
   static const Map<int, int> _ladders = {
     1: 38,
     4: 14,
@@ -67,62 +413,123 @@ class _CulturalSnakesLaddersGameState
   int _turn = 0; // 0 = user, 1 = ai
   int? _lastRoll;
   bool _busy = false;
-  String? _status;
-  List<GameProverb> _proverbs = const [];
-  List<GameWord> _vocab = const [];
+  String? _statusMessage;
+  List<SnakesLaddersReviewedItem> _items = const [];
+  int _itemCursor = 0;
   int _correctChecks = 0;
   int _missedChecks = 0;
+  _SnakesLaddersStatus _status = _SnakesLaddersStatus.loading;
   final Random _rng = Random();
 
   @override
   bool get requiresPhraseCards => false;
 
   @override
-  String? get shellScoreLabel => 'You $_player · AI $_ai';
+  String? get appBarTitle => l10nOf(context).snakesLadders097Title;
+
+  @override
+  String? get shellScoreLabel =>
+      l10nOf(context).snakesLadders097Score(_player, _ai);
 
   @override
   Future<void> onGameInitialized() async {
-    final p = await loadBundledProverbsAsync(
-      ref,
-      language: widget.language,
-      max: 24,
-    );
-    final w = await loadBundledGameWordsAsync(
-      ref,
-      language: widget.language,
-      gameTag: 'snakes_ladders',
-      max: 32,
-    );
-    setState(() {
-      _proverbs = p;
-      _vocab = w.isEmpty
-          ? List<GameWord>.empty(growable: true)
-          : List<GameWord>.from(w);
-    });
+    await _loadRound();
+  }
+
+  Future<void> _loadRound() async {
+    _player = 1;
+    _ai = 1;
+    _turn = 0;
+    _lastRoll = null;
+    _busy = false;
+    _statusMessage = null;
+    _itemCursor = 0;
+    _correctChecks = 0;
+    _missedChecks = 0;
+    _status = _SnakesLaddersStatus.loading;
+    _items = const [];
+
+    try {
+      final resolver = widget.reviewedItemsResolver;
+      final reviewed = resolver != null
+          ? await resolver(widget.language)
+          : await loadSnakesLaddersReviewedItems(widget.language);
+      if (!mounted) return;
+      final playable = reviewed
+          .where(
+            (item) =>
+                item.text.trim().isNotEmpty && item.gloss.trim().isNotEmpty,
+          )
+          .toList();
+      if (playable.isEmpty) {
+        setState(() {
+          _status = _SnakesLaddersStatus.empty;
+          _items = const [];
+        });
+        return;
+      }
+      setState(() {
+        _items = playable;
+        _status = _SnakesLaddersStatus.ready;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _status = _SnakesLaddersStatus.unavailable;
+        _items = const [];
+      });
+    }
+  }
+
+  SnakesLaddersReviewedItem? _nextReviewedItem({required bool preferProverb}) {
+    if (_items.isEmpty) return null;
+    if (preferProverb) {
+      final proverbs = _items.where((item) => item.isProverbKind).toList();
+      if (proverbs.isNotEmpty) {
+        final item = proverbs[_itemCursor % proverbs.length];
+        _itemCursor++;
+        return item;
+      }
+    } else {
+      final words = _items.where((item) => item.isWordKind).toList();
+      if (words.isNotEmpty) {
+        final item = words[_itemCursor % words.length];
+        _itemCursor++;
+        return item;
+      }
+    }
+    final item = _items[_itemCursor % _items.length];
+    _itemCursor++;
+    return item;
   }
 
   Future<void> _userRoll() async {
     if (_busy || _turn != 0) return;
+    final l10n = l10nOf(context);
     final roll = _rng.nextInt(6) + 1;
     setState(() {
       _lastRoll = roll;
-      _status = 'You rolled $roll';
+      _statusMessage = l10n.snakesLadders097YouRolled(roll);
     });
     HapticFeedback.lightImpact();
     final target = (_player + roll).clamp(1, 100);
     if (target > 100) {
-      setState(() => _status = 'Roll too high — try again next turn.');
+      setState(() => _statusMessage = l10n.snakesLadders097RollTooHigh);
       _turn = 1;
       await _aiTurn();
       return;
     }
-    // Ladder check
     if (_ladders.containsKey(target)) {
-      final ok = await _askLadderChallenge(target);
-      if (ok) {
+      final check = await _askLanguageCheck(
+        preferProverb: true,
+        challengeKey: CulturalSnakesLaddersGame.ladderChallengeKey,
+        title: l10n.snakesLadders097WisdomLadder,
+        promptFor: l10n.snakesLadders097LadderPrompt,
+      );
+      if (check == true) {
         setState(() {
           _player = _ladders[target]!;
-          _status = 'Wisdom ladder! Climbed to $_player.';
+          _statusMessage = l10n.snakesLadders097LadderClimbed(_player);
           _correctChecks++;
         });
         await completeTurn(
@@ -131,10 +538,10 @@ class _CulturalSnakesLaddersGameState
           durationMs: _elapsed(),
           feedback: {'game': 'snakes_ladders', 'event': 'ladder_climbed'},
         );
-      } else {
+      } else if (check == false) {
         setState(() {
           _player = target;
-          _status = 'Ladder slipped — you stop at $_player.';
+          _statusMessage = l10n.snakesLadders097LadderSlipped(_player);
           _missedChecks++;
         });
         await completeTurn(
@@ -143,13 +550,24 @@ class _CulturalSnakesLaddersGameState
           durationMs: _elapsed(),
           feedback: {'game': 'snakes_ladders', 'event': 'ladder_missed'},
         );
+      } else {
+        // Missing stored options: authentic ladder climb, no language credit.
+        setState(() {
+          _player = _ladders[target]!;
+          _statusMessage = l10n.snakesLadders097LadderClimbed(_player);
+        });
       }
     } else if (_snakes.containsKey(target)) {
-      final ok = await _askSnakeChallenge(target);
-      if (ok) {
+      final check = await _askLanguageCheck(
+        preferProverb: false,
+        challengeKey: CulturalSnakesLaddersGame.snakeChallengeKey,
+        title: l10n.snakesLadders097MistakeCorrection,
+        promptFor: l10n.snakesLadders097SnakePrompt,
+      );
+      if (check == true) {
         setState(() {
           _player = target;
-          _status = 'Snake dodged — you stay at $_player.';
+          _statusMessage = l10n.snakesLadders097SnakeDodged(_player);
           _correctChecks++;
         });
         await completeTurn(
@@ -158,10 +576,10 @@ class _CulturalSnakesLaddersGameState
           durationMs: _elapsed(),
           feedback: {'game': 'snakes_ladders', 'event': 'snake_dodged'},
         );
-      } else {
+      } else if (check == false) {
         setState(() {
           _player = _snakes[target]!;
-          _status = 'Snake bite! Slid down to $_player.';
+          _statusMessage = l10n.snakesLadders097SnakeBite(_player);
           _missedChecks++;
         });
         await completeTurn(
@@ -170,11 +588,17 @@ class _CulturalSnakesLaddersGameState
           durationMs: _elapsed(),
           feedback: {'game': 'snakes_ladders', 'event': 'snake_bit'},
         );
+      } else {
+        // Missing stored options: authentic snake slide, not a language pass.
+        setState(() {
+          _player = _snakes[target]!;
+          _statusMessage = l10n.snakesLadders097SnakeBite(_player);
+        });
       }
     } else {
       setState(() {
         _player = target;
-        _status = 'Moved to $_player.';
+        _statusMessage = l10n.snakesLadders097MovedTo(_player);
       });
     }
     if (_player >= 100) {
@@ -188,20 +612,20 @@ class _CulturalSnakesLaddersGameState
 
   Future<void> _aiTurn() async {
     if (!mounted) return;
+    final l10n = l10nOf(context);
     await Future<void>.delayed(const Duration(milliseconds: 600));
     final roll = _rng.nextInt(6) + 1;
-    setState(() => _status = 'AI rolled $roll');
+    setState(() => _statusMessage = l10n.snakesLadders097AiRolled(roll));
     var target = _ai + roll;
     if (target > 100) {
-      // AI must roll exactly to land on 100.
-      setState(() => _status = 'AI rolled too high — stays at $_ai.');
+      setState(() => _statusMessage = l10n.snakesLadders097AiRolledTooHigh(_ai));
     } else {
       if (_ladders.containsKey(target)) {
         target = _ladders[target]!;
-        setState(() => _status = 'AI climbed a ladder to $target.');
+        setState(() => _statusMessage = l10n.snakesLadders097AiClimbed(target));
       } else if (_snakes.containsKey(target)) {
         target = _snakes[target]!;
-        setState(() => _status = 'AI hit a snake — slid to $target.');
+        setState(() => _statusMessage = l10n.snakesLadders097AiSnake(target));
       }
       _ai = target;
     }
@@ -214,61 +638,47 @@ class _CulturalSnakesLaddersGameState
     setState(() => _lastRoll = null);
   }
 
-  Future<bool> _askLadderChallenge(int square) async {
-    if (_proverbs.length < 4) return true;
-    final target = _proverbs[Random().nextInt(_proverbs.length)];
-    unawaited(AfricanTtsService().speak(
-      language: widget.language,
-      text: target.original,
-    ));
-    final pool = List<GameProverb>.from(_proverbs)
-      ..removeWhere((p) => p.translation == target.translation)
-      ..shuffle();
-    final distractors = pool.take(3).toList();
-    final options = [target, ...distractors]..shuffle();
-    return await _confirm(
-      title: 'Wisdom ladder',
-      prompt:
-          'Pick the meaning of the proverb "${target.original}" to climb the ladder.',
-      options: options.map((o) => o.translation).toList(),
-      correctIndex: options.indexOf(target),
+  /// Language checks use stored options only. Missing stored options return
+  /// null so the authentic board move can proceed without counting as correct
+  /// language knowledge. Distractors are never invented.
+  Future<bool?> _askLanguageCheck({
+    required bool preferProverb,
+    required Key challengeKey,
+    required String title,
+    required String Function(String text) promptFor,
+  }) async {
+    final item = _nextReviewedItem(preferProverb: preferProverb);
+    if (item == null || !item.hasStoredCheckOptions) return null;
+    unawaited(
+      AfricanTtsService().speak(
+        language: widget.language,
+        text: item.text,
+      ),
     );
-  }
-
-  Future<bool> _askSnakeChallenge(int square) async {
-    if (_vocab.length < 4) return true;
-    final target = _vocab[Random().nextInt(_vocab.length)];
-    unawaited(AfricanTtsService().speak(
-      language: widget.language,
-      text: target.word,
-    ));
-    final pool = List<GameWord>.from(_vocab)
-      ..removeWhere((w) => w.englishMeaning == target.englishMeaning)
-      ..shuffle();
-    final distractors = pool.take(3).toList();
-    final options = [target, ...distractors]..shuffle();
-    return await _confirm(
-      title: 'Mistake correction',
-      prompt:
-          'Pick the correct meaning of "${target.word}" to dodge the snake.',
-      options: options.map((o) => o.englishMeaning).toList(),
-      correctIndex: options.indexOf(target),
+    return _confirm(
+      challengeKey: challengeKey,
+      title: title,
+      prompt: promptFor(item.text),
+      options: item.options,
+      correctOption: item.gloss,
     );
   }
 
   Future<bool> _confirm({
+    required Key challengeKey,
     required String title,
     required String prompt,
     required List<String> options,
-    required int correctIndex,
+    required String correctOption,
   }) async {
     setState(() => _busy = true);
-    final res = await showModalBottomSheet<int>(
+    final res = await showModalBottomSheet<String>(
       context: context,
       isDismissible: false,
       enableDrag: false,
       backgroundColor: Theme.of(context).colorScheme.surface,
       builder: (ctx) => Padding(
+        key: challengeKey,
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 28).copyWith(
           bottom: 28 + MediaQuery.of(ctx).viewInsets.bottom,
         ),
@@ -280,16 +690,17 @@ class _CulturalSnakesLaddersGameState
             const SizedBox(height: 4),
             Text(prompt, style: PanAfricanTypography.bodyMedium(ctx)),
             const SizedBox(height: 14),
-            for (var i = 0; i < options.length; i++)
+            for (final option in options)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: OutlinedButton(
-                  onPressed: () => Navigator.of(ctx).pop(i),
+                  key: CulturalSnakesLaddersGame.optionKey(option),
+                  onPressed: () => Navigator.of(ctx).pop(option),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                     alignment: Alignment.centerLeft,
                   ),
-                  child: Text(options[i]),
+                  child: Text(option),
                 ),
               ),
           ],
@@ -297,7 +708,7 @@ class _CulturalSnakesLaddersGameState
       ),
     );
     setState(() => _busy = false);
-    return res == correctIndex;
+    return res == correctOption;
   }
 
   int _elapsed() =>
@@ -318,8 +729,50 @@ class _CulturalSnakesLaddersGameState
     await finishGame();
   }
 
+  Widget _statusScaffold({required Widget child}) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: child,
+      ),
+    );
+  }
+
   @override
   Widget buildGameContent(BuildContext context) {
+    final l10n = l10nOf(context);
+    switch (_status) {
+      case _SnakesLaddersStatus.loading:
+        return const Center(child: CircularProgressIndicator());
+      case _SnakesLaddersStatus.empty:
+        return _statusScaffold(
+          child: LingEmptyState(
+            key: CulturalSnakesLaddersGame.emptyKey,
+            title: l10n.snakesLadders097UnderReview,
+            whatHappened: l10n.snakesLadders097EmptyWhat,
+            why: l10n.snakesLadders097EmptyWhy,
+            whatToDo: l10n.snakesLadders097EmptyNext,
+            actionLabel: l10n.snakesLadders097Retry,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _SnakesLaddersStatus.unavailable:
+        return _statusScaffold(
+          child: LingErrorState(
+            key: CulturalSnakesLaddersGame.unavailableKey,
+            whatHappened: l10n.snakesLadders097UnavailableWhat,
+            why: l10n.snakesLadders097UnavailableWhy,
+            whatToDo: l10n.snakesLadders097UnavailableNext,
+            actionLabel: l10n.snakesLadders097Retry,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _SnakesLaddersStatus.ready:
+        break;
+    }
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -330,28 +783,35 @@ class _CulturalSnakesLaddersGameState
                 Expanded(
                   child: Text(
                     _turn == 0
-                        ? 'Your turn — roll the die.'
-                        : 'AI is thinking…',
+                        ? l10n.snakesLadders097YourTurn
+                        : l10n.snakesLadders097AiThinking,
                     style: PanAfricanTypography.bodyMedium(context),
                   ),
                 ),
                 FilledButton.icon(
-                  onPressed:
-                      _turn == 0 && !_busy ? _userRoll : null,
+                  key: CulturalSnakesLaddersGame.rollKey,
+                  onPressed: _turn == 0 && !_busy ? _userRoll : null,
                   icon: const Icon(Icons.casino_outlined),
-                  label: Text(_lastRoll == null ? 'Roll' : 'Rolled $_lastRoll'),
+                  label: Text(
+                    _lastRoll == null
+                        ? l10n.snakesLadders097Roll
+                        : l10n.snakesLadders097Rolled(_lastRoll!),
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 6),
-            if (_status != null)
-              Text(_status!,
-                  style: PanAfricanTypography.labelMedium(context)),
+            if (_statusMessage != null)
+              Text(
+                _statusMessage!,
+                style: PanAfricanTypography.labelMedium(context),
+              ),
             const SizedBox(height: 10),
             Expanded(
               child: AspectRatio(
                 aspectRatio: 1,
                 child: _BoardGrid(
+                  key: CulturalSnakesLaddersGame.boardKey,
                   playerSquare: _player,
                   aiSquare: _ai,
                   ladders: _ladders,
@@ -372,6 +832,7 @@ class _BoardGrid extends StatelessWidget {
   final Map<int, int> ladders;
   final Map<int, int> snakes;
   const _BoardGrid({
+    super.key,
     required this.playerSquare,
     required this.aiSquare,
     required this.ladders,
