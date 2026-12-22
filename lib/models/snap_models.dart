@@ -1,5 +1,11 @@
 import 'package:lingafriq/utils/api_identity.dart';
 
+String storedSnapMediaType(Map<String, dynamic> json) {
+  final dynamic raw = json['media_type'] ?? json['mediaType'];
+  if (raw == null) return '';
+  return raw.toString().trim();
+}
+
 class SnapMessageModel {
   final String id;
   final String senderId;
@@ -24,7 +30,7 @@ class SnapMessageModel {
         senderId: firstNonEmptyId(json, const ['sender_id', 'senderId']),
         recipientId: firstNonEmptyId(json, const ['recipient_id', 'recipientId']),
         mediaUrl: (json['media_url'] ?? '').toString(),
-        mediaType: (json['media_type'] ?? 'image').toString(),
+        mediaType: storedSnapMediaType(json),
         caption: (json['caption'] ?? '').toString(),
         opened: json['viewed_at'] != null,
       );
@@ -49,7 +55,7 @@ class SnapStoryModel {
         id: firstNonEmptyId(json, const ['_id', 'id']),
         userId: firstNonEmptyId(json, const ['user_id', 'userId']),
         mediaUrl: (json['media_url'] ?? '').toString(),
-        mediaType: (json['media_type'] ?? 'image').toString(),
+        mediaType: storedSnapMediaType(json),
         caption: (json['caption'] ?? '').toString(),
       );
 }

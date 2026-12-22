@@ -85,7 +85,7 @@ class _SnapStreaksScreenState extends ConsumerState<SnapStreaksScreen> {
             )
           else if (state.errorMessage != null)
             _statusCard(isDark, state.errorMessage!)
-          else if (state.streaks.isEmpty)
+          else if (_namedStreaks(state.streaks).isEmpty)
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -95,13 +95,10 @@ class _SnapStreaksScreenState extends ConsumerState<SnapStreaksScreen> {
               child: const Text('No active streaks yet.'),
             )
           else
-            ...state.streaks.map((item) {
-              final userName =
-                  (item['peer_username'] ?? item['username'] ?? 'Friend')
-                      .toString();
-              final countRaw = item['streak_count'];
-              final hasCount = countRaw is num || int.tryParse('$countRaw') != null;
-              final count = countRaw is num
+            ..._namedStreaks(state.streaks).map((item) {
+              final String userName = _storedStreakUsername(item);
+              final dynamic countRaw = item['streak_count'] ?? item['streakCount'];
+              final int? count = countRaw is num
                   ? countRaw.toInt()
                   : int.tryParse('$countRaw');
               return Container(
@@ -123,12 +120,10 @@ class _SnapStreaksScreenState extends ConsumerState<SnapStreaksScreen> {
                             userName,
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            hasCount && count != null
-                                ? '$count day streak'
-                                : 'Streak count unavailable',
-                          ),
+                          if (count != null) ...[
+                            const SizedBox(height: 2),
+                            Text('$count day streak'),
+                          ],
                         ],
                       ),
                     ),
@@ -163,10 +158,23 @@ class _SnapStreaksScreenState extends ConsumerState<SnapStreaksScreen> {
           const SizedBox(height: 8),
           TextButton(
             onPressed: _reload,
-            child: const Text('Try again'),
+            child: const Text('Retry'),
           ),
         ],
       ),
     );
   }
+}
+
+String _storedStreakUsername(Map<String, dynamic> item) {
+  final dynamic raw =
+      item['peer_username'] ?? item['username'] ?? item['peerUsername'];
+  if (raw == null) return '';
+  return raw.toString().trim();
+}
+
+List<Map<String, dynamic>> _namedStreaks(List<Map<String, dynamic>> streaks) {
+  return streaks
+      .where((Map<String, dynamic> item) => _storedStreakUsername(item).isNotEmpty)
+      .toList();
 }

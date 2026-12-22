@@ -49,21 +49,16 @@ class _SnapStoryFeedScreenState extends ConsumerState<SnapStoryFeedScreen> {
                   label: const Text('Create story'),
                 ),
                 const SizedBox(height: 12),
-                if (state.errorMessage != null)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.red.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(state.errorMessage!),
-                  ),
                 if (state.loading)
                   const Center(child: Padding(
                     padding: EdgeInsets.all(16),
                     child: CircularProgressIndicator(),
                   ))
+                else if (state.errorMessage != null)
+                  _SnapLoadError(
+                    message: state.errorMessage!,
+                    onRetry: () => ref.read(snapProvider.notifier).loadStories(),
+                  )
                 else if (state.stories.isEmpty)
                   const AppEmptyState(
                     icon: Icons.auto_stories_outlined,
@@ -82,8 +77,10 @@ class _SnapStoryFeedScreenState extends ConsumerState<SnapStoryFeedScreen> {
                       ),
                       child: ListTile(
                         leading: const CircleAvatar(child: Icon(Icons.play_circle_outline_rounded)),
-                        title: Text(story.caption.isEmpty ? 'Story update' : story.caption),
-                        subtitle: Text(story.mediaType.toUpperCase()),
+                        title: story.caption.trim().isEmpty ? null : Text(story.caption),
+                        subtitle: story.mediaType.trim().isEmpty
+                            ? null
+                            : Text(story.mediaType.toUpperCase()),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => Navigator.pushNamed(
                           context,
@@ -97,6 +94,39 @@ class _SnapStoryFeedScreenState extends ConsumerState<SnapStoryFeedScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SnapLoadError extends StatelessWidget {
+  const _SnapLoadError({
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.red.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(message),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: onRetry,
+            child: const Text('Retry'),
+          ),
+        ],
       ),
     );
   }
