@@ -1,36 +1,134 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'dart:convert';
+
+import 'package:flutter/material.dart' hide Badge;
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../models/achievement_model.dart';
+import '../../models/badge_model.dart';
+import '../../models/user_gamification_model.dart';
+import '../../providers/achievements_provider.dart';
+import '../../providers/gamification_provider.dart';
+import '../../providers/gamification_state.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
 
-class AchievementsScreen extends ConsumerWidget {
+const String _defaultLevelTitle = 'Stranger at the Village Gate';
+
+class AchievementsScreen extends HookConsumerWidget {
   const AchievementsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final GamificationState gamificationState = ref.watch(gamificationProvider);
+    ref.watch(achievementsProvider);
+    final GamificationProvider gamificationNotifier =
+        ref.read(gamificationProvider.notifier);
+    final AchievementsProvider achievementsNotifier =
+        ref.read(achievementsProvider.notifier);
+    final UserGamificationModel gamification = gamificationNotifier.gamification;
+
+    final ValueNotifier<bool?> fetching = useState<bool?>(null);
+    final ValueNotifier<Map<String, dynamic>?> gamificationPayload =
+        useState<Map<String, dynamic>?>(null);
+    final ValueNotifier<int?> storedAchievementXp = useState<int?>(null);
+    final ValueNotifier<List<Achievement>> storedUnlockedAchievements =
+        useState<List<Achievement>>(const <Achievement>[]);
+
+    Future<void> load() async {
+      fetching.value = true;
+      try {
+        gamificationPayload.value = await _loadStoredGamificationPayload();
+        storedAchievementXp.value = await _loadStoredAchievementXp();
+        storedUnlockedAchievements.value =
+            await _loadStoredUnlockedAchievements();
+        await gamificationNotifier.refreshGamification();
+        gamificationPayload.value = await _loadStoredGamificationPayload();
+        storedAchievementXp.value = await _loadStoredAchievementXp();
+        storedUnlockedAchievements.value =
+            await _loadStoredUnlockedAchievements();
+      } catch (_) {
+        // Fall through to Retry when nothing stored is available.
+      }
+      if (context.mounted) fetching.value = false;
+    }
+
+    useEffect(() {
+      Future.microtask(load);
+      return null;
+    }, const []);
+
+    final int? storedXp = _honestXp(
+      payload: gamificationPayload.value,
+      modelXp: gamification.xp,
+      modelTotalXp: gamification.totalXP,
+      achievementXp: storedAchievementXp.value ??
+          (achievementsNotifier.totalXP != 0
+              ? achievementsNotifier.totalXP
+              : null),
+    );
+    final int? storedLevel = _honestLevel(
+      payload: gamificationPayload.value,
+      modelLevel: gamification.level,
+    );
+    final String? storedRankTitle = _honestRankTitle(
+      payload: gamificationPayload.value,
+      modelTitle: gamification.levelTitle,
+    );
+    final List<String> storedUnlockedBadgeIds = _honestUnlockedBadgeIds(
+      payload: gamificationPayload.value,
+      modelIds: gamification.unlockedBadges,
+    );
+    final List<Badge> storedUnlockedBadges = BadgeDefinitions.getAllBadges()
+        .where((Badge badge) => storedUnlockedBadgeIds.contains(badge.id))
+        .toList();
+    final List<Achievement> unlockedAchievements = _mergeUnlockedAchievements(
+      storedUnlockedAchievements.value,
+      achievementsNotifier.unlockedAchievements,
+    );
+
+    final bool hasStoredAwards = storedXp != null ||
+        storedLevel != null ||
+        storedRankTitle != null ||
+        storedUnlockedBadges.isNotEmpty ||
+        unlockedAchievements.isNotEmpty;
+    final bool loadFailed = fetching.value == false &&
+        _gamificationLoadFailed(gamificationState) &&
+        !hasStoredAwards;
+
     return GriotScaffold(
       body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-          children: [
-            _buildHeader(context),
-            SizedBox(height: 24.h),
-            _TotalHonorCard(),
-            SizedBox(height: 20.h),
-            _RankCard(),
-            SizedBox(height: 24.h),
-            _TotemGridSection(),
-            SizedBox(height: 24.h),
-            _CertificatePreview(),
-            SizedBox(height: 20.h),
-            _buildCTAs(context),
-            SizedBox(height: 24.h),
-            _PathContinuesBanner(),
-            SizedBox(height: 32.h),
-          ],
-        ),
+        child: loadFailed
+            ? _AchievementsRetry(onRetry: load)
+            : ListView(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                children: [
+                  _buildHeader(context),
+                  if (storedXp != null) ...[
+                    SizedBox(height: 24.h),
+                    _TotalHonorCard(xp: storedXp),
+                  ],
+                  if (storedLevel != null || storedRankTitle != null) ...[
+                    SizedBox(height: 20.h),
+                    _RankCard(
+                      level: storedLevel,
+                      title: storedRankTitle,
+                      xp: storedXp,
+                    ),
+                  ],
+                  if (storedUnlockedBadges.isNotEmpty ||
+                      unlockedAchievements.isNotEmpty) ...[
+                    SizedBox(height: 24.h),
+                    _StoredAwardsSection(
+                      badges: storedUnlockedBadges,
+                      achievements: unlockedAchievements,
+                    ),
+                  ],
+                  SizedBox(height: 32.h),
+                ],
+              ),
       ),
     );
   }
@@ -52,55 +150,9 @@ class AchievementsScreen extends ConsumerWidget {
         ),
         SizedBox(width: 12.w),
         Expanded(
-          child: Text('Achievements',
-              style: ModernGriotTypography.headlineSmall()),
-        ),
-        Icon(Icons.share_rounded,
-            size: 22.sp,
-            color: Theme.of(context).colorScheme.onSurfaceVariant),
-      ],
-    );
-  }
-
-  Widget _buildCTAs(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Expanded(
-          child: GriotGradientButton(
-            label: 'Download PDF',
-            icon: Icons.download_rounded,
-            onPressed: () => HapticFeedback.mediumImpact(),
-          ),
-        ),
-        SizedBox(width: 12.w),
-        Expanded(
-          child: GestureDetector(
-            onTap: () => HapticFeedback.lightImpact(),
-            child: Container(
-              height: 52.h,
-              decoration: BoxDecoration(
-                color: cs.surfaceContainerLow,
-                borderRadius: ModernGriotRadius.borderPill,
-                border: Border.all(
-                  color: cs.primary.withAlpha(60),
-                  width: 1.5,
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.share_rounded, size: 18.sp, color: cs.primary),
-                  SizedBox(width: 8.w),
-                  Text(
-                    'Share Path',
-                    style: ModernGriotTypography.labelLarge(
-                      color: cs.primary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          child: Text(
+            'Achievements',
+            style: ModernGriotTypography.headlineSmall(),
           ),
         ),
       ],
@@ -108,7 +160,40 @@ class AchievementsScreen extends ConsumerWidget {
   }
 }
 
+class _AchievementsRetry extends StatelessWidget {
+  const _AchievementsRetry({required this.onRetry});
+
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(24.r),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Achievements',
+              style: ModernGriotTypography.headlineSmall(),
+            ),
+            SizedBox(height: 16.h),
+            FilledButton(
+              onPressed: onRetry,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _TotalHonorCard extends StatelessWidget {
+  const _TotalHonorCard({required this.xp});
+
+  final int xp;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -129,28 +214,10 @@ class _TotalHonorCard extends StatelessWidget {
           ),
           SizedBox(height: 8.h),
           Text(
-            '12,450 XP',
+            '$xp XP',
             style: ModernGriotTypography.displaySmall(
               color: ModernGriotColors.onPrimary,
             ),
-          ),
-          SizedBox(height: 12.h),
-          Row(
-            children: [
-              GriotBadgePill(
-                label: 'Today +150',
-                icon: Icons.trending_up_rounded,
-                color: ModernGriotColors.onPrimary.withAlpha(40),
-                textColor: ModernGriotColors.onPrimary,
-              ),
-              SizedBox(width: 8.w),
-              GriotBadgePill(
-                label: 'Top 5%',
-                icon: Icons.star_rounded,
-                color: ModernGriotColors.onPrimary.withAlpha(40),
-                textColor: ModernGriotColors.onPrimary,
-              ),
-            ],
           ),
         ],
       ),
@@ -159,9 +226,20 @@ class _TotalHonorCard extends StatelessWidget {
 }
 
 class _RankCard extends StatelessWidget {
+  const _RankCard({
+    required this.level,
+    required this.title,
+    required this.xp,
+  });
+
+  final int? level;
+  final String? title;
+  final int? xp;
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final ColorScheme cs = Theme.of(context).colorScheme;
+    final double? progress = _rankProgress(xp: xp, level: level);
     return GriotCard(
       child: Row(
         children: [
@@ -174,8 +252,11 @@ class _RankCard extends StatelessWidget {
               ),
               borderRadius: ModernGriotRadius.borderLg,
             ),
-            child: Icon(Icons.shield_rounded,
-                size: 28.sp, color: Colors.white),
+            child: Icon(
+              Icons.shield_rounded,
+              size: 28.sp,
+              color: Colors.white,
+            ),
           ),
           SizedBox(width: 16.w),
           Expanded(
@@ -184,27 +265,30 @@ class _RankCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text('Griot',
-                        style: ModernGriotTypography.titleLarge()),
-                    SizedBox(width: 8.w),
-                    GriotBadgePill(
-                      label: 'Rank 3',
-                      color: cs.secondaryContainer,
-                      textColor: cs.onSecondaryContainer,
-                    ),
+                    if (title != null)
+                      Flexible(
+                        child: Text(
+                          title!,
+                          style: ModernGriotTypography.titleLarge(),
+                        ),
+                      ),
+                    if (title != null && level != null) SizedBox(width: 8.w),
+                    if (level != null)
+                      GriotBadgePill(
+                        label: 'Rank $level',
+                        color: cs.secondaryContainer,
+                        textColor: cs.onSecondaryContainer,
+                      ),
                   ],
                 ),
-                SizedBox(height: 8.h),
-                const GriotProgressBar(
-                  value: 0.72,
-                  height: 8,
-                  showGlowTip: true,
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  '2,800 XP to Elder',
-                  style: ModernGriotTypography.bodySmall(),
-                ),
+                if (progress != null) ...[
+                  SizedBox(height: 8.h),
+                  GriotProgressBar(
+                    value: progress,
+                    height: 8,
+                    showGlowTip: true,
+                  ),
+                ],
               ],
             ),
           ),
@@ -214,31 +298,32 @@ class _RankCard extends StatelessWidget {
   }
 }
 
-class _TotemGridSection extends StatelessWidget {
-  static const _totems = [
-    _Totem('Greetings', Icons.waving_hand_rounded, true),
-    _Totem('Numbers', Icons.tag_rounded, true),
-    _Totem('Family', Icons.family_restroom_rounded, true),
-    _Totem('Market', Icons.storefront_rounded, true),
-    _Totem('Nature', Icons.eco_rounded, false),
-    _Totem('Travel', Icons.flight_rounded, false),
-    _Totem('Culture', Icons.theater_comedy_rounded, false),
-    _Totem('Mastery', Icons.auto_awesome_rounded, false),
-  ];
+class _StoredAwardsSection extends StatelessWidget {
+  const _StoredAwardsSection({
+    required this.badges,
+    required this.achievements,
+  });
+
+  final List<Badge> badges;
+  final List<Achievement> achievements;
 
   @override
   Widget build(BuildContext context) {
+    final List<_AwardCellData> awards = <_AwardCellData>[
+      ...badges.map(
+        (Badge badge) => _AwardCellData(label: badge.name, iconText: badge.icon),
+      ),
+      ...achievements.map(
+        (Achievement achievement) => _AwardCellData(
+          label: achievement.name,
+          iconText: achievement.icon,
+        ),
+      ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Text('Totems', style: ModernGriotTypography.titleLarge()),
-            const Spacer(),
-            Text('4 / 8 unlocked',
-                style: ModernGriotTypography.bodySmall()),
-          ],
-        ),
+        Text('Achievements', style: ModernGriotTypography.titleLarge()),
         SizedBox(height: 12.h),
         GridView.builder(
           shrinkWrap: true,
@@ -248,10 +333,9 @@ class _TotemGridSection extends StatelessWidget {
             mainAxisSpacing: 12.h,
             crossAxisSpacing: 12.w,
           ),
-          itemCount: _totems.length,
-          itemBuilder: (context, i) {
-            final t = _totems[i];
-            return _TotemCell(totem: t);
+          itemCount: awards.length,
+          itemBuilder: (BuildContext context, int index) {
+            return _AwardCell(award: awards[index]);
           },
         ),
       ],
@@ -259,200 +343,211 @@ class _TotemGridSection extends StatelessWidget {
   }
 }
 
-class _Totem {
-  const _Totem(this.label, this.icon, this.unlocked);
+class _AwardCellData {
+  const _AwardCellData({required this.label, required this.iconText});
+
   final String label;
-  final IconData icon;
-  final bool unlocked;
+  final String iconText;
 }
 
-class _TotemCell extends StatelessWidget {
-  const _TotemCell({required this.totem});
-  final _Totem totem;
+class _AwardCell extends StatelessWidget {
+  const _AwardCell({required this.award});
+
+  final _AwardCellData award;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final ColorScheme cs = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: totem.unlocked ? cs.surfaceContainerLow : cs.surface,
+        color: cs.surfaceContainerLow,
         borderRadius: ModernGriotRadius.borderXl,
-        border: totem.unlocked
-            ? null
-            : Border.all(
-                color: cs.outlineVariant.withAlpha(80),
-                width: 1.5,
-                strokeAlign: BorderSide.strokeAlignInside,
-              ),
-        boxShadow: totem.unlocked ? ModernGriotShadows.sm : null,
+        boxShadow: ModernGriotShadows.sm,
       ),
-      child: Stack(
-        alignment: Alignment.center,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Opacity(
-            opacity: totem.unlocked ? 1.0 : 0.3,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  totem.icon,
-                  size: 24.sp,
-                  color: totem.unlocked ? cs.primary : cs.onSurfaceVariant,
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  totem.label,
-                  style: TextStyle(
-                    fontSize: 9.sp,
-                    fontWeight: FontWeight.w600,
-                    color: cs.onSurface,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+          Text(award.iconText, style: TextStyle(fontSize: 20.sp)),
+          SizedBox(height: 4.h),
+          Text(
+            award.label,
+            style: TextStyle(
+              fontSize: 9.sp,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurface,
             ),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
-          if (totem.unlocked)
-            Positioned(
-              top: 6.r,
-              right: 6.r,
-              child: Container(
-                width: 16.r,
-                height: 16.r,
-                decoration: const BoxDecoration(
-                  color: ModernGriotColors.secondary,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.check_rounded,
-                    size: 10.sp, color: ModernGriotColors.onSecondary),
-              ),
-            ),
-          if (!totem.unlocked)
-            Icon(Icons.lock_rounded,
-                size: 14.sp, color: cs.onSurfaceVariant.withAlpha(100)),
         ],
       ),
     );
   }
 }
 
-class _CertificatePreview extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Transform.rotate(
-      angle: -0.035,
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(24.r),
-        decoration: BoxDecoration(
-          color: cs.surfaceContainerLowest,
-          borderRadius: ModernGriotRadius.borderXl,
-          border: Border.all(
-            color: ModernGriotColors.primaryContainer.withAlpha(100),
-            width: 2,
-          ),
-          boxShadow: ModernGriotShadows.md,
-        ),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.verified_rounded,
-                    size: 20.sp, color: ModernGriotColors.primaryContainer),
-                SizedBox(width: 8.w),
-                Text('Certificate of Achievement',
-                    style: ModernGriotTypography.labelLarge(
-                      color: ModernGriotColors.primary,
-                    )),
-              ],
-            ),
-            SizedBox(height: 12.h),
-            Container(
-              width: 48.r,
-              height: 48.r,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: ModernGriotColors.primaryContainer.withAlpha(80),
-                  width: 3,
-                ),
-              ),
-              child: Icon(Icons.workspace_premium_rounded,
-                  size: 24.sp, color: ModernGriotColors.primary),
-            ),
-            SizedBox(height: 12.h),
-            Text(
-              'Yoruba Griot — Level 3',
-              style: ModernGriotTypography.titleMedium(),
-            ),
-            SizedBox(height: 4.h),
-            Text(
-              'Awarded for mastering 4 totem collections',
-              style: ModernGriotTypography.bodySmall(),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 8.h),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
-              decoration: BoxDecoration(
-                color: ModernGriotColors.primary.withAlpha(15),
-                borderRadius: ModernGriotRadius.borderPill,
-              ),
-              child: Text(
-                'April 3, 2026',
-                style: ModernGriotTypography.labelSmall(
-                    color: ModernGriotColors.primary),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+bool _gamificationLoadFailed(GamificationState state) {
+  return state.hasError ||
+      (state.serverBalanceError != null &&
+          state.serverBalanceError!.trim().isNotEmpty);
+}
+
+Map<String, dynamic>? _decodeStoredJsonMap(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return null;
+  try {
+    final dynamic decoded = jsonDecode(raw);
+    if (decoded is Map<String, dynamic>) return decoded;
+    if (decoded is Map) return Map<String, dynamic>.from(decoded);
+  } catch (_) {
+    return null;
+  }
+  return null;
+}
+
+Future<Map<String, dynamic>?> _loadStoredGamificationPayload() async {
+  try {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return _decodeStoredJsonMap(prefs.getString('user_gamification'));
+  } catch (_) {
+    return null;
   }
 }
 
-class _PathContinuesBanner extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 20.w),
-      decoration: BoxDecoration(
-        gradient: ModernGriotGradients.forestGrowth,
-        borderRadius: ModernGriotRadius.borderXl,
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.route_rounded,
-              size: 24.sp, color: ModernGriotColors.onSecondary),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'The Path Continues',
-                  style: ModernGriotTypography.titleSmall(
-                    color: ModernGriotColors.onSecondary,
-                  ),
-                ),
-                SizedBox(height: 2.h),
-                Text(
-                  '4 more totems to collect on your journey',
-                  style: ModernGriotTypography.bodySmall(
-                    color: ModernGriotColors.onSecondary.withAlpha(200),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Icon(Icons.arrow_forward_rounded,
-              size: 20.sp, color: ModernGriotColors.onSecondary),
-        ],
-      ),
+Future<int?> _loadStoredAchievementXp() async {
+  try {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (!prefs.containsKey('total_xp')) return null;
+    return prefs.getInt('total_xp');
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<List<Achievement>> _loadStoredUnlockedAchievements() async {
+  try {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final List<String> raw = prefs.getStringList('achievements') ?? <String>[];
+    return raw
+        .map((String json) {
+          try {
+            return Achievement.fromJson(json);
+          } catch (_) {
+            return null;
+          }
+        })
+        .whereType<Achievement>()
+        .where((Achievement achievement) => achievement.isUnlocked)
+        .toList();
+  } catch (_) {
+    return const <Achievement>[];
+  }
+}
+
+bool _payloadContainsAnyKey(Map<String, dynamic>? payload, List<String> keys) {
+  if (payload == null) return false;
+  for (final String key in keys) {
+    if (payload.containsKey(key) && payload[key] != null) return true;
+  }
+  return false;
+}
+
+int? _storedIntFromPayload(Map<String, dynamic>? payload, List<String> keys) {
+  if (payload == null) return null;
+  for (final String key in keys) {
+    if (!payload.containsKey(key) || payload[key] == null) continue;
+    final dynamic raw = payload[key];
+    if (raw is num) return raw.toInt();
+    final int? parsed = int.tryParse(raw.toString());
+    if (parsed != null) return parsed;
+  }
+  return null;
+}
+
+int? _honestXp({
+  required Map<String, dynamic>? payload,
+  required int modelXp,
+  required int modelTotalXp,
+  required int? achievementXp,
+}) {
+  if (payload != null) {
+    return _storedIntFromPayload(
+      payload,
+      const <String>['xp', 'totalXP', 'total_xp'],
     );
   }
+  if (achievementXp != null) return achievementXp;
+  if (modelXp != 0) return modelXp;
+  if (modelTotalXp != 0) return modelTotalXp;
+  return null;
+}
+
+int? _honestLevel({
+  required Map<String, dynamic>? payload,
+  required int modelLevel,
+}) {
+  if (payload != null) {
+    return _storedIntFromPayload(payload, const <String>['level']);
+  }
+  if (modelLevel != 1) return modelLevel;
+  return null;
+}
+
+String? _honestRankTitle({
+  required Map<String, dynamic>? payload,
+  required String modelTitle,
+}) {
+  if (payload != null && payload.containsKey('levelTitle')) {
+    final String title = payload['levelTitle']?.toString().trim() ?? '';
+    if (title.isEmpty) return null;
+    return title;
+  }
+  final String trimmed = modelTitle.trim();
+  if (trimmed.isEmpty || trimmed == _defaultLevelTitle) return null;
+  return trimmed;
+}
+
+List<String> _honestUnlockedBadgeIds({
+  required Map<String, dynamic>? payload,
+  required List<String> modelIds,
+}) {
+  if (payload != null &&
+      _payloadContainsAnyKey(
+        payload,
+        const <String>['unlockedBadges', 'unlocked_badges'],
+      )) {
+    final dynamic raw =
+        payload['unlockedBadges'] ?? payload['unlocked_badges'] ?? <dynamic>[];
+    if (raw is List) {
+      return raw
+          .map((dynamic id) => id?.toString() ?? '')
+          .where((String id) => id.isNotEmpty)
+          .toList();
+    }
+  }
+  return modelIds.where((String id) => id.trim().isNotEmpty).toList();
+}
+
+List<Achievement> _mergeUnlockedAchievements(
+  List<Achievement> stored,
+  List<Achievement> live,
+) {
+  final Map<String, Achievement> byId = <String, Achievement>{};
+  for (final Achievement achievement in stored) {
+    if (achievement.isUnlocked) byId[achievement.id] = achievement;
+  }
+  for (final Achievement achievement in live) {
+    if (achievement.isUnlocked) byId[achievement.id] = achievement;
+  }
+  return byId.values.toList();
+}
+
+double? _rankProgress({required int? xp, required int? level}) {
+  if (xp == null || level == null || level < 1) return null;
+  final int currentFloor = LevelTitles.getXPForLevel(level);
+  final int nextFloor = LevelTitles.getXPForLevel(level + 1);
+  final int span = nextFloor - currentFloor;
+  if (span <= 0) return null;
+  final double raw = (xp - currentFloor) / span;
+  if (raw.isNaN) return null;
+  return raw.clamp(0.0, 1.0);
 }
