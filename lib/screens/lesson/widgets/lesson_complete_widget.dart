@@ -5,14 +5,15 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 
 /// Header-band colours for the three result tiles. All carry white labels at
 /// >= 4.5:1 (checked in lesson_complete_widget_test.dart).
-const kLessonResultXp = Color(0xFF8C5A00);
+const kLessonResultXp = LingAfriqTokens.hexFF8C5A00;
 const kLessonResultAccuracy = PanAfricanColors.primary;
-const kLessonResultTime = Color(0xFFA3322B);
+const kLessonResultTime = LingAfriqTokens.hexFFA3322B;
 
 /// Cast who celebrate the learner (bundled stills shared with the tutorial).
 const kLessonCompleteCast = [
@@ -338,9 +339,9 @@ class SunburstPainter extends CustomPainter {
   const SunburstPainter();
 
   static const rays = [
-    Color(0xFFF2B705),
+    LingAfriqTokens.hexFFF2B705,
     PanAfricanColors.primary,
-    Color(0xFFC0392B),
+    LingAfriqTokens.hexFFC0392B,
   ];
 
   @override
@@ -373,7 +374,7 @@ class SunburstPainter extends CustomPainter {
         width: size.height * 1.3,
         height: 10,
       ),
-      Paint()..color = const Color(0x22000000),
+      Paint()..color = LingAfriqTokens.hex22000000,
     );
   }
 

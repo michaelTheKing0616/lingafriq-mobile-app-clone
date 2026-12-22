@@ -174,13 +174,13 @@ class _ProfileBody extends ConsumerWidget {
     final stats = <_Stat>[
       _Stat(
         Icons.local_fire_department_rounded,
-        const Color(0xFFB4401A),
+        LingAfriqTokens.hexFFB4401A,
         user.streak > 0 ? l.profStreakDays(user.streak) : l.profStreakZero,
         l.profStreakLabel,
       ),
       _Stat(
         Icons.bolt_rounded,
-        const Color(0xFF8C5A00),
+        LingAfriqTokens.hexFF8C5A00,
         l.profXpValue(user.completed_point),
         l.profXpLabel,
       ),
@@ -203,7 +203,7 @@ class _ProfileBody extends ConsumerWidget {
             ),
       _Stat(
         Icons.school_rounded,
-        const Color(0xFF6A3FA0),
+        LingAfriqTokens.hexFF6A3FA0,
         (user.level ?? '').trim().isEmpty ? l.profLevelNone : user.level!,
         l.profLevelLabel,
       ),
@@ -301,19 +301,19 @@ class _ProfileBody extends ConsumerWidget {
                       items: [
                         (
                           Icons.toll_rounded,
-                          const Color(0xFF8C5A00),
+                          LingAfriqTokens.hexFF8C5A00,
                           wallet.$1,
                           l.profNgwenya,
                         ),
                         (
                           Icons.spa_rounded,
-                          const Color(0xFFB4401A),
+                          LingAfriqTokens.hexFFB4401A,
                           wallet.$2,
                           l.profCowries,
                         ),
                         (
                           Icons.diamond_rounded,
-                          const Color(0xFF6A3FA0),
+                          LingAfriqTokens.hexFF6A3FA0,
                           wallet.$3,
                           l.profBeads,
                         ),
@@ -921,7 +921,7 @@ class _WeekStrip extends StatelessWidget {
                                   ? const Icon(
                                       Icons.local_fire_department_rounded,
                                       size: 18,
-                                      color: Color(0xFF8A2E0C),
+                                      color: LingAfriqTokens.hexFF8A2E0C,
                                     )
                                   : null,
                             ),
@@ -1160,14 +1160,14 @@ class _BadgeView extends StatelessWidget {
               shape: BoxShape.circle,
               color: on ? kProgressGold : scheme.surface,
               border: Border.all(
-                color: on ? const Color(0xFF8C5A00) : scheme.outlineVariant,
+                color: on ? LingAfriqTokens.hexFF8C5A00 : scheme.outlineVariant,
                 width: 3,
               ),
             ),
             child: Icon(
               on ? _badgeIcon(a.type) : Icons.lock_rounded,
               size: 30,
-              color: on ? const Color(0xFF5C3B00) : scheme.onSurfaceVariant,
+              color: on ? LingAfriqTokens.hexFF5C3B00 : scheme.onSurfaceVariant,
             ),
           ),
           SizedBox(height: PanAfricanSpacing.xxs),
@@ -1243,7 +1243,7 @@ class _ShareCard extends StatelessWidget {
                     onPressed: onShare,
                     style: FilledButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF14321F),
+                      foregroundColor: LingAfriqTokens.hexFF14321F,
                       minimumSize: const Size(0, AdaptiveLayout.minTouchTarget),
                     ),
                     icon: const Icon(Icons.ios_share_rounded),
@@ -1576,7 +1576,7 @@ class _TeenPrivacyCard extends StatelessWidget {
       key: const Key('profile-teen-card'),
       padding: EdgeInsets.all(PanAfricanSpacing.sm),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9ECFA),
+        color: LingAfriqTokens.hexFFE9ECFA,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: kProfileNavy.withValues(alpha: 0.35),

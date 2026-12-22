@@ -13,7 +13,7 @@ import 'package:lingafriq/widgets/pan_african_components.dart';
 
 /// Gold used for active days and bars (text-safe dark variant for labels).
 const kProgressGold = LingAfriqTokens.hexFFFFC53D;
-const kProgressGoldText = Color(0xFF8C5A00);
+const kProgressGoldText = LingAfriqTokens.hexFF8C5A00;
 
 /// Progress (profile-progress pack 01 stats grid, 02 streak calendar,
 /// 03 weekly trend chart): this-week hero with trend, daily bars, 2x2 stats,
@@ -138,7 +138,7 @@ class _Body extends ConsumerWidget {
             if (m.hasWordsLearned)
               _Tile(
                 Icons.auto_stories_rounded,
-                const Color(0xFF8C5A00),
+                LingAfriqTokens.hexFF8C5A00,
                 '${m.wordsLearned}',
                 l.pgWordsLearned,
               ),
@@ -152,14 +152,14 @@ class _Body extends ConsumerWidget {
             if (m.hasListeningHours)
               _Tile(
                 Icons.headphones_rounded,
-                const Color(0xFF1F5FA8),
+                LingAfriqTokens.hexFF1F5FA8,
                 h(m.listeningHours),
                 l.pgListening,
               ),
             if (m.hasSpeakingHours)
               _Tile(
                 Icons.record_voice_over_rounded,
-                const Color(0xFFB4401A),
+                LingAfriqTokens.hexFFB4401A,
                 h(m.speakingHours),
                 l.pgSpeaking,
               ),
@@ -413,7 +413,7 @@ class _Dot extends StatelessWidget {
             : null,
       ),
       child: active
-          ? const Icon(Icons.check_rounded, size: 16, color: Color(0xFF5C3B00))
+          ? const Icon(Icons.check_rounded, size: 16, color: LingAfriqTokens.hexFF5C3B00)
           : null,
     );
   }
@@ -737,7 +737,7 @@ class _StreakHeroState extends State<StreakHero>
                             l.pgStreakTitle.toUpperCase(),
                             style: PanAfricanTypography.labelLarge(context)
                                 .copyWith(
-                                  color: const Color(0xFFC9D1FF),
+                                  color: LingAfriqTokens.hexFFC9D1FF,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 0.8,
                                 ),
@@ -822,7 +822,7 @@ class _FlamePainter extends CustomPainter {
   void paint(Canvas canvas, Size sz) {
     final w = sz.width, h = sz.height;
     final c = Offset(w / 2, h / 2);
-    canvas.drawCircle(c, w / 2, Paint()..color = const Color(0x33FFC53D));
+    canvas.drawCircle(c, w / 2, Paint()..color = LingAfriqTokens.hex33FFC53D);
     canvas.drawCircle(c, w * 0.42, Paint()..color = kProgressGold);
     Path flame(double s, double dy) {
       final p = Path();
@@ -848,9 +848,9 @@ class _FlamePainter extends CustomPainter {
       return p;
     }
 
-    canvas.drawPath(flame(1, 0), Paint()..color = const Color(0xFFD9481C));
-    canvas.drawPath(flame(0.62, 0), Paint()..color = const Color(0xFFFF8A3D));
-    canvas.drawPath(flame(0.30, 0), Paint()..color = const Color(0xFFFFF1C2));
+    canvas.drawPath(flame(1, 0), Paint()..color = LingAfriqTokens.hexFFD9481C);
+    canvas.drawPath(flame(0.62, 0), Paint()..color = LingAfriqTokens.hexFFFF8A3D);
+    canvas.drawPath(flame(0.30, 0), Paint()..color = LingAfriqTokens.hexFFFFF1C2);
   }
 
   @override
@@ -865,9 +865,9 @@ class _KentePainter extends CustomPainter {
   void paint(Canvas canvas, Size sz) {
     const colors = [
       kProgressGold,
-      Color(0xFF1E7B47),
-      Color(0xFFC0392B),
-      Color(0xFF1B1B1B),
+      LingAfriqTokens.hexFF1E7B47,
+      LingAfriqTokens.hexFFC0392B,
+      LingAfriqTokens.hexFF1B1B1B,
     ];
     const bw = 18.0;
     var i = 0;
