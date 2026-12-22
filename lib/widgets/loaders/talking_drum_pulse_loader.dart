@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 class TalkingDrumPulseLoader extends StatefulWidget {
   const TalkingDrumPulseLoader({super.key, this.size = 220, this.bpm = 100});
@@ -58,7 +59,7 @@ class _TalkingDrumPulseLoaderState extends State<TalkingDrumPulseLoader>
           width: widget.size + 28,
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFF141010),
+            color: LingAfriqTokens.hexFF141010,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
@@ -84,7 +85,7 @@ class _TalkingDrumPulseLoaderState extends State<TalkingDrumPulseLoader>
                 style: GoogleFonts.libreBaskerville(
                   fontSize: 13,
                   fontStyle: FontStyle.italic,
-                  color: const Color(0xFFF5F0E8),
+                  color: LingAfriqTokens.hexFFF5F0E8,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -97,10 +98,10 @@ class _TalkingDrumPulseLoaderState extends State<TalkingDrumPulseLoader>
 
   List<Widget> _buildRings(double nowMs) {
     const ringColors = <Color>[
-      Color(0xFF6B2FA0), // Bantu
-      Color(0xFFE8660A), // Kwa
-      Color(0xFF0A9396), // Afroasiatic
-      Color(0xFF9B1D20), // Nilotic
+      LingAfriqTokens.hexFF6B2FA0, // Bantu
+      LingAfriqTokens.hexFFE8660A, // Kwa
+      LingAfriqTokens.hexFF0A9396, // Afroasiatic
+      LingAfriqTokens.hexFF9B1D20, // Nilotic
     ];
     const waveDuration = 1200.0;
     const stagger = 150.0;
@@ -140,12 +141,12 @@ class _DjembePainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFFD09B67), Color(0xFF8E5B3A)],
+        colors: [LingAfriqTokens.hexFFD09B67, LingAfriqTokens.hexFF8E5B3A],
       ).createShader(Offset.zero & size);
     final rope = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4
-      ..color = const Color(0xFFE9DCCB);
+      ..color = LingAfriqTokens.hexFFE9DCCB;
     final body = Path()
       ..moveTo(center.dx - size.width * 0.18, center.dy - size.height * 0.38)
       ..quadraticBezierTo(
@@ -169,7 +170,7 @@ class _DjembePainter extends CustomPainter {
         width: size.width * 0.52,
         height: size.height * 0.18,
       ),
-      Paint()..color = const Color(0xFFF0DAC0),
+      Paint()..color = LingAfriqTokens.hexFFF0DAC0,
     );
 
     for (int i = 0; i < 7; i++) {

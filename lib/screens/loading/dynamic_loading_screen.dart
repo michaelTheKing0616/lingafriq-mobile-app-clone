@@ -195,7 +195,7 @@ class _DynamicLoadingScreenState
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF102216) : const Color(0xFF0A0A0A),
+      backgroundColor: isDark ? LingAfriqTokens.hexFF102216 : LingAfriqTokens.hexFF0A0A0A,
       body: SafeArea(
         child: Stack(
           children: [
@@ -217,12 +217,12 @@ class _DynamicLoadingScreenState
                   end: Alignment.bottomCenter,
                   colors: isDark
                       ? [
-                          const Color(0xFF102216),
-                          const Color(0xFF0A0A0A),
+                          LingAfriqTokens.hexFF102216,
+                          LingAfriqTokens.hexFF0A0A0A,
                         ]
                       : [
                           LingAfriqTokens.hexFF1A1A1A,
-                          const Color(0xFF0A0A0A),
+                          LingAfriqTokens.hexFF0A0A0A,
                         ],
                 ),
               ),
@@ -316,7 +316,7 @@ class _DynamicLoadingScreenState
               margin: EdgeInsets.all(4.sp),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark ? const Color(0xFF102216) : const Color(0xFF0A0A0A),
+                color: isDark ? LingAfriqTokens.hexFF102216 : LingAfriqTokens.hexFF0A0A0A,
               ),
               child: ClipOval(
                 child: Stack(
@@ -329,9 +329,9 @@ class _DynamicLoadingScreenState
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            const Color(0xFFD4A574).withValues(alpha: 0.3),
-                            const Color(0xFF8B6F47).withValues(alpha: 0.3),
-                            const Color(0xFFD4A574).withValues(alpha: 0.3),
+                            LingAfriqTokens.hexFFD4A574.withValues(alpha: 0.3),
+                            LingAfriqTokens.hexFF8B6F47.withValues(alpha: 0.3),
+                            LingAfriqTokens.hexFFD4A574.withValues(alpha: 0.3),
                           ],
                         ),
                       ),

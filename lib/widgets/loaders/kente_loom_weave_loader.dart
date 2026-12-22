@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 class KenteLoomWeaveLoader extends StatefulWidget {
   const KenteLoomWeaveLoader({super.key, this.width = 280, this.height = 180});
@@ -33,7 +34,7 @@ class _KenteLoomWeaveLoaderState extends State<KenteLoomWeaveLoader>
           width: widget.width + 24,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFF0A0A0A),
+            color: LingAfriqTokens.hexFF0A0A0A,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -52,7 +53,7 @@ class _KenteLoomWeaveLoaderState extends State<KenteLoomWeaveLoader>
                 style: GoogleFonts.playfairDisplay(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFFFFD700),
+                  color: LingAfriqTokens.hexFFFFD700,
                 ),
               ),
             ],
@@ -69,11 +70,11 @@ class _KenteWeavePainter extends CustomPainter {
   final double progress;
 
   static const _palette = <Color>[
-    Color(0xFF003F91),
-    Color(0xFFFFD700),
-    Color(0xFF228B22),
-    Color(0xFFCC0000),
-    Color(0xFF111111),
+    LingAfriqTokens.hexFF003F91,
+    LingAfriqTokens.hexFFFFD700,
+    LingAfriqTokens.hexFF228B22,
+    LingAfriqTokens.hexFFCC0000,
+    LingAfriqTokens.hexFF111111,
   ];
 
   @override
@@ -83,11 +84,11 @@ class _KenteWeavePainter extends CustomPainter {
 
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..color = const Color(0xFF111111),
+      Paint()..color = LingAfriqTokens.hexFF111111,
     );
 
     final warp = Paint()
-      ..color = const Color(0xFF000000).withValues(alpha: 0.5)
+      ..color = LingAfriqTokens.hexFF000000.withValues(alpha: 0.5)
       ..strokeWidth = 2;
     for (double x = 0; x < size.width; x += 22) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), warp);
@@ -125,7 +126,7 @@ class _KenteWeavePainter extends CustomPainter {
         shimmerRect,
         Paint()
           ..shader = const LinearGradient(
-            colors: [Color(0x00FFFFFF), Color(0x55FFFFFF), Color(0x00FFFFFF)],
+            colors: [LingAfriqTokens.hex00FFFFFF, LingAfriqTokens.hex55FFFFFF, LingAfriqTokens.hex00FFFFFF],
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
           ).createShader(shimmerRect),

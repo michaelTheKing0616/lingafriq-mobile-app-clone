@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 class BaobabGrowthRingLoader extends StatefulWidget {
   const BaobabGrowthRingLoader({
@@ -43,7 +44,7 @@ class _BaobabGrowthRingLoaderState extends State<BaobabGrowthRingLoader>
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF0D0D2B), Color(0xFF0D0D2B), Color(0xFFFF6B35)],
+              colors: [LingAfriqTokens.hexFF0D0D2B, LingAfriqTokens.hexFF0D0D2B, LingAfriqTokens.hexFFFF6B35],
               stops: [0, 0.68, 1],
             ),
           ),
@@ -66,7 +67,7 @@ class _BaobabGrowthRingLoaderState extends State<BaobabGrowthRingLoader>
                 style: GoogleFonts.cinzel(
                   fontSize: 12,
                   letterSpacing: 1.8,
-                  color: const Color(0xFFF5F0E8),
+                  color: LingAfriqTokens.hexFFF5F0E8,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -90,7 +91,7 @@ class _BaobabPainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFF0D0D2B), Color(0xFF0D0D2B), Color(0xFFFF6B35)],
+        colors: [LingAfriqTokens.hexFF0D0D2B, LingAfriqTokens.hexFF0D0D2B, LingAfriqTokens.hexFFFF6B35],
         stops: [0, 0.68, 1],
       ).createShader(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, sky);
@@ -111,7 +112,7 @@ class _BaobabPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 5
-      ..color = const Color(0xFFA0522D);
+      ..color = LingAfriqTokens.hexFFA0522D;
 
     final rootPath = Path()
       ..moveTo(size.width * 0.5, size.height * 0.8)
@@ -192,7 +193,7 @@ class _BaobabPainter extends CustomPainter {
       Offset(size.width * 0.72, size.height * 0.18),
       Offset(size.width * 0.84, size.height * 0.22),
     ];
-    final leafPaint = Paint()..color = const Color(0xFF90EE60);
+    final leafPaint = Paint()..color = LingAfriqTokens.hexFF90EE60;
     final revealCount = (phase * leaves.length).clamp(0, leaves.length).toInt();
 
     for (int i = 0; i < revealCount; i++) {
@@ -203,7 +204,7 @@ class _BaobabPainter extends CustomPainter {
         text: TextSpan(
           text: word,
           style: GoogleFonts.cinzel(
-            color: const Color(0xFFF5F0E8),
+            color: LingAfriqTokens.hexFFF5F0E8,
             fontSize: 8,
             fontWeight: FontWeight.w500,
           ),

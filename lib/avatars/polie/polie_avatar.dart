@@ -4,16 +4,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../director/avatar_director.dart';
 import '../cast/cast_stage.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 /// Polie Avatar Colors - Afro-futurist palette
 class PolieAvatarColors {
-  static const Color electricTeal = Color(0xFF00D4AA);
-  static const Color goldEmber = Color(0xFFFFB800);
-  static const Color royalAmethyst = Color(0xFF9B59B6);
-  static const Color cosmicBlue = Color(0xFF3498DB);
-  static const Color ancestralGold = Color(0xFFD4AF37);
-  static const Color deepSpace = Color(0xFF1A1A2E);
-  static const Color nebulaPurple = Color(0xFF6B5B95);
+  static const Color electricTeal = LingAfriqTokens.hexFF00D4AA;
+  static const Color goldEmber = LingAfriqTokens.hexFFFFB800;
+  static const Color royalAmethyst = LingAfriqTokens.hexFF9B59B6;
+  static const Color cosmicBlue = LingAfriqTokens.hexFF3498DB;
+  static const Color ancestralGold = LingAfriqTokens.hexFFD4AF37;
+  static const Color deepSpace = LingAfriqTokens.hexFF1A1A2E;
+  static const Color nebulaPurple = LingAfriqTokens.hexFF6B5B95;
 
   static const LinearGradient glowGradient = LinearGradient(
     begin: Alignment.topLeft,
@@ -24,7 +25,7 @@ class PolieAvatarColors {
   static const LinearGradient auraGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0x4000D4AA), Color(0x209B59B6), Color(0x00000000)],
+    colors: [LingAfriqTokens.hex4000D4AA, LingAfriqTokens.hex209B59B6, LingAfriqTokens.hex00000000],
   );
 }
 
