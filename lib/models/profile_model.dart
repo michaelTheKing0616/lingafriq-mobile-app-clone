@@ -100,7 +100,9 @@ class ProfileModel {
     result.addAll({'first_name': first_name});
     result.addAll({'last_name': last_name});
     result.addAll({'is_current_user': is_current_user});
-    result.addAll({'rank': rank});
+    if (rank != null) {
+      result.addAll({'rank': rank});
+    }
     result.addAll({'nationality': nationality});
     result.addAll({'agree_to_privacy_terms': agree_to_privacy_terms});
     if (avatar != null) {
@@ -130,6 +132,19 @@ class ProfileModel {
     return false;
   }
 
+  /// Stored rank, including a stored 0. Omitted, null, or blank stays missing.
+  static int? storedProfileRank(dynamic rank) {
+    if (rank == null) return null;
+    if (rank is int) return rank;
+    if (rank is num) return rank.toInt();
+    if (rank is String) {
+      final String trimmed = rank.trim();
+      if (trimmed.isEmpty) return null;
+      return num.parse(trimmed).toInt();
+    }
+    return null;
+  }
+
   factory ProfileModel.fromMap(Map<String, dynamic> map) {
     return ProfileModel(
       id: map['id']?.toInt() ?? 0,
@@ -138,13 +153,7 @@ class ProfileModel {
       first_name: map['first_name'] ?? '',
       last_name: map['last_name'] ?? '',
       is_current_user: map['is_current_user'] ?? false,
-      rank: () {
-        final rank = map['rank'];
-        if (rank is String) {
-          return num.parse(rank).toInt();
-        }
-        return rank??0;
-      }.call(),
+      rank: storedProfileRank(map['rank']),
       nationality: map['nationality'] ?? '',
       agree_to_privacy_terms: map['agree_to_privacy_terms'] ?? false,
       avatar: map['avatar'] ?? map['avater'],

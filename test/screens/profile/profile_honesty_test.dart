@@ -29,6 +29,7 @@ ProfileModel _storedUser({
   String? level = 'A2',
   String? learningLanguage = 'igbo',
   int streak = 12,
+  int? rank = 4,
 }) {
   return ProfileModel(
     id: id,
@@ -37,7 +38,7 @@ ProfileModel _storedUser({
     first_name: firstName,
     last_name: lastName,
     is_current_user: true,
-    rank: 4,
+    rank: rank,
     nationality: 'NG',
     agree_to_privacy_terms: true,
     avatar: null,
@@ -47,6 +48,28 @@ ProfileModel _storedUser({
     learningLanguage: learningLanguage,
     streak: streak,
   );
+}
+
+Map<String, dynamic> _storedProfileMap({
+  Object? rank = 4,
+  bool includeRank = true,
+}) {
+  return <String, dynamic>{
+    'id': 7,
+    'email': 'ada@example.com',
+    'username': 'adaobi',
+    'first_name': 'Adaobi',
+    'last_name': 'Okafor',
+    'is_current_user': true,
+    if (includeRank) 'rank': rank,
+    'nationality': 'NG',
+    'agree_to_privacy_terms': true,
+    'completed_point': 40,
+    'global_id': 'adaobi',
+    'level': 'A2',
+    'learning_language': 'igbo',
+    'streak': 12,
+  };
 }
 
 class _User extends UserProvider {
@@ -303,6 +326,55 @@ void main() {
     );
     expect(find.text('Streak 0'), findsNothing);
     expect(find.text('0'), findsNothing);
+  });
+
+  test('omitted stored rank stays missing', () {
+    final ProfileModel missing = ProfileModel.fromMap(
+      _storedProfileMap(includeRank: false),
+    );
+    expect(missing.rank, isNull);
+
+    final ProfileModel explicitNull = ProfileModel.fromMap(
+      _storedProfileMap(rank: null),
+    );
+    expect(explicitNull.rank, isNull);
+  });
+
+  test('stored 0 rank stays 0', () {
+    expect(ProfileModel.fromMap(_storedProfileMap(rank: 0)).rank, 0);
+    expect(ProfileModel.fromMap(_storedProfileMap(rank: '0')).rank, 0);
+  });
+
+  testWidgets('missing rank is not shown as 0', (tester) async {
+    await _pump(
+      tester,
+      const ProfileTabMaterial3(),
+      overrides: _baseOverrides(
+        user: () => _User(ProfileModel.fromMap(_storedProfileMap(includeRank: false))),
+        profilePayload: _storedProfileMap(includeRank: false),
+        gamificationPayload: const <String, dynamic>{},
+      ),
+    );
+    expect(find.text('#0'), findsNothing);
+    expect(find.text('Global rank: 0'), findsNothing);
+    expect(find.text('Rank #0'), findsNothing);
+    expect(find.text('Global Ranking'), findsNothing);
+    expect(find.text('adaobi'), findsOneWidget);
+    _expectNoInventedIdentity();
+  });
+
+  testWidgets('stored 0 rank still shows', (tester) async {
+    await _pump(
+      tester,
+      const ProfileTabMaterial3(),
+      overrides: _baseOverrides(
+        user: () => _User(ProfileModel.fromMap(_storedProfileMap(rank: 0))),
+        profilePayload: _storedProfileMap(rank: 0),
+        gamificationPayload: const <String, dynamic>{},
+      ),
+    );
+    expect(find.text('#0'), findsOneWidget);
+    expect(find.text('Global Ranking'), findsOneWidget);
   });
 
   testWidgets('stored 0 streak still shows', (tester) async {

@@ -1844,6 +1844,18 @@ bool payloadContainsAnyKey(Map<String, dynamic>? payload, List<String> keys) {
   return false;
 }
 
+/// Profile rank. An omitted payload rank stays unlabeled. A stored 0 still shows.
+int? honestProfileRank(
+  ProfileModel? user,
+  Map<String, dynamic>? payload,
+) {
+  if (payload != null) {
+    if (!payloadContainsAnyKey(payload, const <String>['rank'])) return null;
+    return storedIntFromPayload(payload, const <String>['rank']);
+  }
+  return user?.rank;
+}
+
 /// Profile streak. A model default of 0 is not treated as stored unless the
 /// payload actually contains streak. A stored 0 still shows.
 int? honestProfileStreak(
