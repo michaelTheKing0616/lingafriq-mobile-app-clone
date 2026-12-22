@@ -18775,6 +18775,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rhythm {current} of {total}'**
   String rhythmTyping093Progress(int current, int total);
+
+  /// App bar title for Tongue Twister Race
+  ///
+  /// In en, this message translates to:
+  /// **'Tongue Twister'**
+  String get tongueTwister094Title;
+
+  /// Empty-state title when Tongue Twister Race has no reviewed pack
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get tongueTwister094UnderReview;
+
+  /// Empty-state what happened for Tongue Twister Race
+  ///
+  /// In en, this message translates to:
+  /// **'Tongue Twister Race has no expert-reviewed pack with a stored twister and stored pronunciation guide for this language.'**
+  String get tongueTwister094EmptyWhat;
+
+  /// Empty-state why for Tongue Twister Race
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed Tongue Twister packs already in the repo. It does not load unreviewed bundled proverb rows, Polie-generated content, fallback twisters, fallback pronunciation guides, invented scores, or invented accuracy percents.'**
+  String get tongueTwister094EmptyWhy;
+
+  /// Empty-state next step for Tongue Twister Race
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed Tongue Twister pack is available.'**
+  String get tongueTwister094EmptyNext;
+
+  /// Retry loading reviewed Tongue Twister packs
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get tongueTwister094Retry;
+
+  /// Unavailable-state what happened for Tongue Twister Race
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Tongue Twister packs could not be loaded.'**
+  String get tongueTwister094UnavailableWhat;
+
+  /// Unavailable-state why for Tongue Twister Race
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed Tongue Twister pack did not open.'**
+  String get tongueTwister094UnavailableWhy;
+
+  /// Unavailable-state next step for Tongue Twister Race
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed Tongue Twister packs.'**
+  String get tongueTwister094UnavailableNext;
+
+  /// Label for the stored Tongue Twister text
+  ///
+  /// In en, this message translates to:
+  /// **'Stored twister'**
+  String get tongueTwister094TwisterLabel;
+
+  /// Label for the stored Tongue Twister pronunciation guide
+  ///
+  /// In en, this message translates to:
+  /// **'Stored pronunciation guide'**
+  String get tongueTwister094GuideLabel;
+
+  /// Prompt to say the stored Tongue Twister
+  ///
+  /// In en, this message translates to:
+  /// **'Say the stored twister using the stored pronunciation guide.'**
+  String get tongueTwister094Prompt;
+
+  /// Mark the current stored Tongue Twister round complete
+  ///
+  /// In en, this message translates to:
+  /// **'Mark complete'**
+  String get tongueTwister094Complete;
+
+  /// Feedback after marking a stored Tongue Twister complete
+  ///
+  /// In en, this message translates to:
+  /// **'This stored twister is marked complete.'**
+  String get tongueTwister094MarkedComplete;
+
+  /// Advance to the next reviewed Tongue Twister round
+  ///
+  /// In en, this message translates to:
+  /// **'Next twister'**
+  String get tongueTwister094Next;
+
+  /// Finish a reviewed Tongue Twister round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get tongueTwister094Finish;
+
+  /// Tongue Twister round position without an accuracy percent
+  ///
+  /// In en, this message translates to:
+  /// **'Twister {current} of {total}'**
+  String tongueTwister094Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate
