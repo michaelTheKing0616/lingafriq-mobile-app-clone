@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/avatars/runtime/rive_file_cache.dart';
 import 'package:lingafriq/widgets/learning_path/path_tokens.dart';
 import 'package:rive/rive.dart' as rive;
+import 'package:lingafriq/design/tokens.g.dart';
 
 /// Polie moods from polie_path.riv / PolieVM (v3).
 enum PoliePathMood { idle, cheer, pointUp, sleepy }
@@ -283,9 +284,9 @@ class _PoliePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final body = Paint()..color = const Color(0xFF5B8DEF);
+    final body = Paint()..color = LingAfriqTokens.hexFF5B8DEF;
     final gold = Paint()..color = PathBrandColors.gold;
-    final cream = Paint()..color = const Color(0xFFFFF6E8);
+    final cream = Paint()..color = LingAfriqTokens.hexFFFFF6E8;
     final cx = size.width / 2;
 
     // Hover disc
@@ -295,7 +296,7 @@ class _PoliePainter extends CustomPainter {
         width: size.width * 0.55,
         height: size.height * 0.1,
       ),
-      Paint()..color = const Color(0x6639D0E0),
+      Paint()..color = LingAfriqTokens.hex6639D0E0,
     );
 
     // Pod / body
@@ -336,7 +337,7 @@ class _PoliePainter extends CustomPainter {
     // Visor eyes by mood
     final eyeY = size.height * 0.32;
     final eyePaint = Paint()
-      ..color = const Color(0xFF1A2744)
+      ..color = LingAfriqTokens.hexFF1A2744
       ..strokeWidth = 2.5
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
@@ -375,7 +376,7 @@ class _PoliePainter extends CustomPainter {
           text: const TextSpan(
             text: 'z',
             style: TextStyle(
-              color: Color(0xFF1A2744),
+              color: LingAfriqTokens.hexFF1A2744,
               fontSize: 10,
               fontWeight: FontWeight.w700,
             ),
@@ -389,14 +390,14 @@ class _PoliePainter extends CustomPainter {
             Rect.fromCenter(center: Offset(cx - 8, eyeY), width: 8, height: 5),
             const Radius.circular(3),
           ),
-          Paint()..color = const Color(0xFF1A2744),
+          Paint()..color = LingAfriqTokens.hexFF1A2744,
         );
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             Rect.fromCenter(center: Offset(cx + 8, eyeY), width: 8, height: 5),
             const Radius.circular(3),
           ),
-          Paint()..color = const Color(0xFF1A2744),
+          Paint()..color = LingAfriqTokens.hexFF1A2744,
         );
     }
   }

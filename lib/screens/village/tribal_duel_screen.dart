@@ -116,7 +116,7 @@ class _TribalDuelScreenState extends ConsumerState<TribalDuelScreen>
                       width: 6.r,
                       height: 6.r,
                       decoration: const BoxDecoration(
-                        color: Color(0xFFEF4444),
+                        color: LingAfriqTokens.hexFFEF4444,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -125,7 +125,7 @@ class _TribalDuelScreenState extends ConsumerState<TribalDuelScreen>
                         style: TextStyle(
                           fontSize: 10.sp,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFFEF4444),
+                          color: LingAfriqTokens.hexFFEF4444,
                         )),
                   ],
                 ),
@@ -207,7 +207,7 @@ class _TribalDuelScreenState extends ConsumerState<TribalDuelScreen>
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
           decoration: BoxDecoration(
             color: isUrgent
-                ? const Color(0xFFEF4444).withAlpha(15)
+                ? LingAfriqTokens.hexFFEF4444.withAlpha(15)
                 : ModernGriotColors.surfaceContainerLow,
             borderRadius: ModernGriotRadius.borderPill,
           ),
@@ -218,7 +218,7 @@ class _TribalDuelScreenState extends ConsumerState<TribalDuelScreen>
                 Icons.timer_rounded,
                 size: 20.sp,
                 color: isUrgent
-                    ? const Color(0xFFEF4444)
+                    ? LingAfriqTokens.hexFFEF4444
                     : ModernGriotColors.primaryContainer,
               ),
               SizedBox(width: 8.w),
@@ -228,7 +228,7 @@ class _TribalDuelScreenState extends ConsumerState<TribalDuelScreen>
                   fontSize: 20.sp,
                   fontWeight: FontWeight.w800,
                   color: isUrgent
-                      ? const Color(0xFFEF4444)
+                      ? LingAfriqTokens.hexFFEF4444
                       : ModernGriotColors.onSurface,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -416,7 +416,7 @@ class _TribalDuelScreenState extends ConsumerState<TribalDuelScreen>
         height: 56.r,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [LingAfriqTokens.hexFFFFD700, Color(0xFFFFA500)],
+            colors: [LingAfriqTokens.hexFFFFD700, LingAfriqTokens.hexFFFFA500],
           ),
           shape: BoxShape.circle,
           boxShadow: [

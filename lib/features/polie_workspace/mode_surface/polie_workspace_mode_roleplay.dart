@@ -38,7 +38,7 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF8E2E09), Color(0xFFE09A18)],
+              colors: [LingAfriqTokens.hexFF8E2E09, LingAfriqTokens.hexFFE09A18],
             ),
             borderRadius: BorderRadius.circular(12),
           ),
@@ -149,7 +149,7 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                             fontSize: layout.isTinyPhone ? 11 : 12,
                           ),
                         ),
-                        backgroundColor: const Color(0xFF2BDB8C),
+                        backgroundColor: LingAfriqTokens.hexFF2BDB8C,
                         visualDensity: layout.isTinyPhone
                             ? const VisualDensity(horizontal: -2, vertical: -2)
                             : null,
@@ -214,7 +214,7 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF15110D),
+                    color: LingAfriqTokens.hexFF15110D,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: LingAfriqTokens.hexFFD4822A.withValues(alpha: 0.4),
@@ -256,7 +256,7 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                       Text(
                         'English: ${ai.characterResponse.english}',
                         style: layout.bodyStyle.copyWith(
-                          color: const Color(0xFFD8C9B7),
+                          color: LingAfriqTokens.hexFFD8C9B7,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -270,7 +270,7 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                       Text(
                         ai.coaching.feedback,
                         style: layout.bodyStyle.copyWith(
-                          color: const Color(0xFFF2E6D7),
+                          color: LingAfriqTokens.hexFFF2E6D7,
                         ),
                       ),
                       if ((ai.coaching.betterPhrasing ?? '').isNotEmpty)
@@ -325,7 +325,7 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                 style: const TextStyle(color: LingAfriqTokens.hexFFFAF3E0),
                 decoration: polieInputDecoration(a.theme, 'Speak your line...')
                     .copyWith(
-                      hintStyle: const TextStyle(color: Color(0xFFD8C9B7)),
+                      hintStyle: const TextStyle(color: LingAfriqTokens.hexFFD8C9B7),
                     ),
               ),
             ),
