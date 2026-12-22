@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/navigation/hub_village.dart';
+import 'package:lingafriq/screens/classroom/live_classroom_screen.dart';
 import 'package:lingafriq/screens/contribute/lesson_item_verification_screen.dart';
 import 'package:lingafriq/screens/village/villages_hub_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const List<String> _fake = <String>[
   'Swahili',
@@ -22,23 +25,29 @@ Widget _host(
   double scale = 1,
   bool reduced = false,
   ThemeData? theme,
+  String ageBand = 'adult',
 }) {
-  return MaterialApp(
-    theme: theme,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    builder: (BuildContext context, Widget? child) {
-      final MediaQueryData data = MediaQuery.of(context);
-      return MediaQuery(
-        data: data.copyWith(
-          disableAnimations: reduced,
-          textScaler: TextScaler.linear(scale),
-        ),
-        child: child ?? const SizedBox.shrink(),
-      );
-    },
-    home: child,
+  SharedPreferences.setMockInitialValues(<String, Object>{
+    'registration_age_band': ageBand,
+  });
+  return ProviderScope(
+    child: MaterialApp(
+      theme: theme,
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: (BuildContext context, Widget? child) {
+        final MediaQueryData data = MediaQuery.of(context);
+        return MediaQuery(
+          data: data.copyWith(
+            disableAnimations: reduced,
+            textScaler: TextScaler.linear(scale),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+      home: child,
+    ),
   );
 }
 
@@ -110,6 +119,14 @@ void main() {
       isA<VillageGapOpening>(),
     );
     expect(
+      VillageRoutes.find(VillageRoutes.school)!.kind,
+      VillagePlaceKind.ready,
+    );
+    expect(
+      VillageRoutes.openingFor(VillageRoutes.school),
+      isA<VillageHubOpening>(),
+    );
+    expect(
       VillageRoutes.openingFor(
         VillageRoutes.chats,
         audience: VillageAudience.minor,
@@ -164,7 +181,6 @@ void main() {
       'square',
       'status',
       'radio',
-      'school',
       'elder hut',
       'corrections',
     ];
@@ -200,9 +216,9 @@ void main() {
     await _tap(tester, find.byKey(VillageHub.openAnywayKey('create')));
     expect(find.byType(VillageNotAvailablePage), findsOneWidget);
     expect(
-      ModalRoute.of(tester.element(find.byType(VillageNotAvailablePage)))!
-          .settings
-          .name,
+      ModalRoute.of(
+        tester.element(find.byType(VillageNotAvailablePage)),
+      )!.settings.name,
       VillageRoutes.create,
     );
     await _tap(tester, find.byKey(VillageHub.verifyKey));
@@ -220,6 +236,48 @@ void main() {
     await _tap(tester, find.text('Back to Village'));
     expect(find.byType(VillageHubPage), findsOneWidget);
     expect(find.text('Create'), findsOneWidget);
+  });
+
+  testWidgets('Village School opens the live classroom for an adult', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(const VillagesHubScreen()));
+    await tester.pumpAndSettle();
+
+    await _tap(tester, find.byKey(VillageHub.placeKey('school')));
+    expect(find.byType(VillageSchoolPage), findsOneWidget);
+    expect(find.byType(LiveClassroomScreen), findsOneWidget);
+    expect(find.byType(VillageNotAvailablePage), findsNothing);
+    expect(find.byKey(VillageHub.teacherKey), findsOneWidget);
+    expect(
+      VillageRoutes.tapsFor(
+        ModalRoute.of(
+          tester.element(find.byType(VillageSchoolPage)),
+        )!.settings.name!,
+      ),
+      1,
+    );
+  });
+
+  testWidgets('a minor opening School sees the guardian consent path', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const VillagesHubScreen(audience: VillageAudience.minor),
+        ageBand: 'child',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await _tap(tester, find.byKey(VillageHub.placeKey('school')));
+    expect(find.byType(ClassroomGuardianConsentPage), findsOneWidget);
+    expect(find.byType(LiveClassroomScreen), findsNothing);
+    expect(
+      find.byKey(ClassroomGuardianConsentPage.familyHubKey),
+      findsOneWidget,
+    );
+    expect(find.text('A guardian must open this.'), findsWidgets);
   });
 
   testWidgets('a place that is not built shows no sample rows', (tester) async {

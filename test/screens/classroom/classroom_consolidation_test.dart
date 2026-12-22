@@ -9,9 +9,12 @@ import 'package:riverpod/misc.dart' show Override;
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/my_app.dart';
 import 'package:lingafriq/providers/gamification_services_provider.dart';
+import 'package:lingafriq/screens/chat/live_classroom_screen_material3.dart';
 import 'package:lingafriq/screens/classroom/live_classroom_screen.dart';
 import 'package:lingafriq/screens/gamification/classroom_dashboard_screen.dart';
+import 'package:lingafriq/screens/home_screen.dart';
 import 'package:lingafriq/services/gamification/tribes_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -669,6 +672,59 @@ void main() {
       findsOneWidget,
     );
   });
+
+  test('classroom age access keeps teens in class and blocks unknown', () {
+    expect(classroomAgeAccess('adult'), ClassroomAgeAccess.allowed);
+    expect(classroomAgeAccess('teen'), ClassroomAgeAccess.allowed);
+    expect(classroomAgeAccess('child'), ClassroomAgeAccess.guardianConsent);
+    expect(classroomAgeAccess('unknown'), ClassroomAgeAccess.unknownBlocked);
+    expect(classroomAgeAccess(null), ClassroomAgeAccess.unknownBlocked);
+    expect(classroomAllowsPrivateChat('adult'), isTrue);
+    expect(classroomAllowsPrivateChat('teen'), isFalse);
+    expect(classroomAllowsPrivateChat('child'), isFalse);
+    expect(liveClassroomMissingTokenCopy, contains('LiveKit token'));
+  });
+
+  testWidgets('a teen can open classroom learning and cannot open private chat', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      LiveClassroomScreen(
+        loaders: LiveClassroomLoaders(loadTribes: () async => const []),
+      ),
+      ageBand: 'teen',
+    );
+    await _flush(tester);
+    expect(find.text('Practice Rooms'), findsOneWidget);
+    expect(find.byType(ClassroomGuardianConsentPage), findsNothing);
+    expect(classroomAllowsPrivateChat('teen'), isFalse);
+  });
+
+  testWidgets('under-13 sees the guardian consent path instead of class', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const LiveClassroomScreenMaterial3(),
+      ageBand: 'child',
+    );
+    await _flush(tester);
+    expect(find.byType(ClassroomGuardianConsentPage), findsOneWidget);
+    expect(find.text('Create Classroom'), findsNothing);
+    expect(find.byKey(ClassroomGuardianConsentPage.familyHubKey), findsOneWidget);
+  });
+
+  testWidgets('unknown age stays blocked on Live Classroom', (tester) async {
+    await _pump(
+      tester,
+      const LiveClassroomScreenMaterial3(),
+      ageBand: null,
+    );
+    await _flush(tester);
+    expect(find.byType(AgeRestrictedSurfaceScreen), findsOneWidget);
+    expect(find.text('Create Classroom'), findsNothing);
+  });
 }
 
 class _RecordingTribes extends TribesService {
@@ -691,6 +747,7 @@ Future<void> _pump(
   Widget screen, {
   List<Override> overrides = const [],
   RouteFactory? onGenerateRoute,
+  String? ageBand = 'adult',
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 1400);
@@ -699,6 +756,11 @@ Future<void> _pump(
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
+  SharedPreferences.setMockInitialValues(
+    ageBand == null
+        ? <String, Object>{}
+        : <String, Object>{'registration_age_band': ageBand},
+  );
   await tester.pumpWidget(
     ProviderScope(
       overrides: overrides,
@@ -718,4 +780,5 @@ Future<void> _pump(
 Future<void> _flush(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
+  await tester.pump();
 }

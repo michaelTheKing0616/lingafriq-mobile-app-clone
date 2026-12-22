@@ -7,13 +7,16 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/config/app_config.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/providers/gamification_services_provider.dart';
+import 'package:lingafriq/screens/home_screen.dart';
 import 'package:lingafriq/services/offline/persisted_outbox_service.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:livekit_client/livekit_client.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../widgets/griot/griot_widgets.dart';
 import 'class_code_join_sheet.dart';
@@ -24,6 +27,139 @@ import 'classroom_v2_route_args.dart';
 /// Catalog is the practice-room list. Session is the class check-in flow.
 /// Room is the in-call layout.
 enum LiveClassroomEntry { catalog, session, room }
+
+/// Who may open a live classroom, from the stored age band.
+enum ClassroomAgeAccess { allowed, guardianConsent, unknownBlocked }
+
+/// Honest copy when the server returns no LiveKit token.
+const String liveClassroomMissingTokenCopy =
+    'Live classroom needs a LiveKit token from the server. '
+    'Ask your admin to configure the classroom token endpoint, or open this room from a scheduled class that includes credentials.';
+
+/// Adults and teens may enter classroom learning. Under-13 needs a guardian.
+/// Unknown or missing age stays blocked.
+ClassroomAgeAccess classroomAgeAccess(String? ageBand) {
+  final String band = ageBand?.trim().toLowerCase() ?? '';
+  if (band == 'adult' || band == 'teen') return ClassroomAgeAccess.allowed;
+  if (band == 'child') return ClassroomAgeAccess.guardianConsent;
+  return ClassroomAgeAccess.unknownBlocked;
+}
+
+/// Private DMs stay closed for every learner who is not an adult.
+bool classroomAllowsPrivateChat(String? ageBand) {
+  return ageBand?.trim().toLowerCase() == 'adult';
+}
+
+/// Under-13 classroom block. Opens the existing family / guardian path.
+class ClassroomGuardianConsentPage extends StatelessWidget {
+  const ClassroomGuardianConsentPage({super.key});
+
+  static const Key pageKey = ValueKey<String>('classroom-guardian-consent');
+  static const Key familyHubKey = ValueKey<String>('classroom-family-hub');
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = l10nOf(context);
+    return Scaffold(
+      key: pageKey,
+      appBar: AppBar(
+        title: Text(l10n.shellLiveClassroom),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: l10n.shellBackToLearningHome,
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                l10n.hubHVillageGuardian,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.shellPrivateMessagesCallsSnapsAndThe,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              const Spacer(),
+              FilledButton(
+                key: familyHubKey,
+                onPressed: () => Navigator.of(
+                  context,
+                  rootNavigator: true,
+                ).pushNamed('/family-hub'),
+                child: Text(l10n.gccOpenFamilyHub),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Reads the stored age band without requiring Riverpod prefs overrides.
+/// A missing or unreadable store stays unknown, which keeps social classroom
+/// surfaces blocked.
+Future<String?> loadClassroomAgeBand() async {
+  try {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return prefs.getString('registration_age_band') ??
+        prefs.getString('age_category') ??
+        prefs.getString('onboarding_age_category');
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Age gate shared by the catalog classroom and the Material 3 live room.
+class ClassroomAgeGate extends StatefulWidget {
+  const ClassroomAgeGate({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  State<ClassroomAgeGate> createState() => _ClassroomAgeGateState();
+}
+
+class _ClassroomAgeGateState extends State<ClassroomAgeGate> {
+  String? _ageBand;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final String? band = await loadClassroomAgeBand();
+    if (!mounted) return;
+    setState(() {
+      _ageBand = band;
+      _ready = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_ready) {
+      return const Scaffold(body: SizedBox.expand());
+    }
+    switch (classroomAgeAccess(_ageBand)) {
+      case ClassroomAgeAccess.allowed:
+        return widget.child;
+      case ClassroomAgeAccess.guardianConsent:
+        return const ClassroomGuardianConsentPage();
+      case ClassroomAgeAccess.unknownBlocked:
+        return const AgeRestrictedSurfaceScreen(showBack: true);
+    }
+  }
+}
 
 /// Stand-ins for the tribe list, session list, and offline check-in queue.
 /// Production leaves these null and calls the classroom services.
@@ -853,6 +989,9 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
       if (payload?['success'] != true) throw Exception('live_token_failed');
       final token = payload!['token']?.toString() ?? '';
       final url = payload['url']?.toString() ?? AppConfig.liveKitUrl;
+      if (token.trim().isEmpty || url.trim().isEmpty) {
+        throw Exception(liveClassroomMissingTokenCopy);
+      }
       _isTeacher = payload['canPublish'] == true;
 
       final room = Room();
@@ -961,14 +1100,12 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
 
   @override
   Widget build(BuildContext context) {
-    switch (_entry) {
-      case LiveClassroomEntry.catalog:
-        return _buildCatalog(context);
-      case LiveClassroomEntry.session:
-        return _buildSession(context);
-      case LiveClassroomEntry.room:
-        return _buildRoom(context);
-    }
+    final Widget surface = switch (_entry) {
+      LiveClassroomEntry.catalog => _buildCatalog(context),
+      LiveClassroomEntry.session => _buildSession(context),
+      LiveClassroomEntry.room => _buildRoom(context),
+    };
+    return ClassroomAgeGate(child: surface);
   }
 
   Widget _buildCatalog(BuildContext context) {

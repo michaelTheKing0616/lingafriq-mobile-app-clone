@@ -14,6 +14,7 @@ import 'package:lingafriq/config/app_config.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/navigation/village_navigation.dart';
 import 'package:lingafriq/providers/onboarding_provider.dart';
+import 'package:lingafriq/screens/classroom/live_classroom_screen.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/api.dart';
 import 'package:lingafriq/widgets/lingafriq_ui_helpers.dart';
@@ -66,16 +67,15 @@ class LiveClassroomScreenMaterial3 extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // If no room provided, show room selection/creation
-    if (roomId == null || roomName == null) {
-      return _RoomSelectionScreen();
-    }
-
-    return _ClassroomView(
-      roomId: roomId!,
-      roomName: roomName!,
-      initialLivekitToken: livekitToken,
-      initialLivekitUrl: livekitUrl,
-    );
+    final Widget surface = (roomId == null || roomName == null)
+        ? _RoomSelectionScreen()
+        : _ClassroomView(
+            roomId: roomId!,
+            roomName: roomName!,
+            initialLivekitToken: livekitToken,
+            initialLivekitUrl: livekitUrl,
+          );
+    return ClassroomAgeGate(child: surface);
   }
 }
 
