@@ -35,6 +35,20 @@ const List<String> kSquareLanguageTags = [
   'ti',
 ];
 
+/// Stored Square language tag, or null when missing, blank, or not a Square tag.
+String? storedSquareLanguageTag(String? raw) {
+  final tag = raw?.trim().toLowerCase() ?? '';
+  if (tag.isEmpty) return null;
+  if (kSquareLanguageTags.contains(tag)) return tag;
+  return null;
+}
+
+/// Signed-in learner id as stored. Missing user stays unlabeled; never invents 0.
+String? storedSquareLearnerId(int? id) {
+  if (id == null) return null;
+  return id.toString();
+}
+
 /// Village public feed — reference: Twitter/X learning community + Duolingo forum cards.
 class SquareScreen extends HookConsumerWidget {
   const SquareScreen({
@@ -54,6 +68,8 @@ class SquareScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(userProvider);
+    final learnerUserId = storedSquareLearnerId(me?.id);
+    final storedLanguage = storedSquareLanguageTag(me?.learningLanguage);
     final posts = useState<List<Map<String, dynamic>>>([]);
     final loading = useState(true);
     final error = useState<String?>(null);
@@ -110,7 +126,12 @@ class SquareScreen extends HookConsumerWidget {
               button: true,
               label: 'Write a Square post',
               child: FloatingActionButton.extended(
-                onPressed: () => _openComposer(context, me.id.toString(), load, poster),
+                onPressed: () => _openComposer(
+                  context,
+                  load,
+                  poster,
+                  storedLanguage,
+                ),
                 icon: const Icon(Icons.edit_outlined),
                 label: const Text('Share'),
               ),
@@ -125,7 +146,7 @@ class SquareScreen extends HookConsumerWidget {
                   loading.value,
                   error.value,
                   posts.value,
-                  me?.id.toString() ?? '0',
+                  learnerUserId,
                   load,
                 ),
               ),
@@ -157,7 +178,7 @@ class SquareScreen extends HookConsumerWidget {
     bool loading,
     String? error,
     List<Map<String, dynamic>> posts,
-    String learnerUserId,
+    String? learnerUserId,
     Future<void> Function() reload,
   ) {
     if (loading && posts.isEmpty) {
@@ -220,101 +241,164 @@ class SquareScreen extends HookConsumerWidget {
 
   static Future<void> _openComposer(
     BuildContext context,
-    String learnerUserId,
     Future<void> Function() reload,
     Future<Map<String, dynamic>> Function({
       required String languageTag,
       required String body,
     })? poster,
+    String? storedLanguage,
   ) async {
-    final bodyCtrl = TextEditingController();
-    var language = kSquareLanguageTags.first;
     final posted = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (ctx) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: PanAfricanSpacing.md,
-            right: PanAfricanSpacing.md,
-            bottom: MediaQuery.viewInsetsOf(ctx).bottom + PanAfricanSpacing.lg,
-            top: PanAfricanSpacing.sm,
-          ),
-          child: StatefulBuilder(
-            builder: (ctx, setLocal) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('Share a phrase', style: PanAfricanTypography.titleMedium(ctx)),
-                  SizedBox(height: PanAfricanSpacing.sm),
-                  DropdownButtonFormField<String>(
-                    value: language,
-                    decoration: const InputDecoration(labelText: 'Language'),
-                    items: kSquareLanguageTags
-                        .map(
-                          (t) => DropdownMenuItem(
-                            value: t,
-                            child: Text(t.toUpperCase()),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (v) {
-                      if (v != null) setLocal(() => language = v);
-                    },
-                  ),
-                  SizedBox(height: PanAfricanSpacing.sm),
-                  TextField(
-                    controller: bodyCtrl,
-                    maxLines: 4,
-                    maxLength: 500,
-                    decoration: const InputDecoration(
-                      hintText: 'What are you practising today?',
-                    ),
-                  ),
-                  SizedBox(height: PanAfricanSpacing.sm),
-                  FilledButton(
-                    onPressed: () async {
-                      final body = bodyCtrl.text.trim();
-                      if (body.isEmpty) return;
-                      try {
-                        final res = poster != null
-                            ? await poster(languageTag: language, body: body)
-                            : (await ApiService.post(
-                                '/api/v2/square/posts',
-                                data: {'languageTag': language, 'body': body},
-                              ))
-                                .data;
-                        if (res is Map && res['ok'] == true) {
-                          if (res['held'] == true && ctx.mounted) {
-                            ScaffoldMessenger.of(ctx).showSnackBar(
-                              const SnackBar(content: Text(kSquareHeldNotice)),
-                            );
-                          }
-                          if (ctx.mounted) Navigator.of(ctx).pop(true);
-                        }
-                      } catch (_) {
-                        if (ctx.mounted) {
-                          ScaffoldMessenger.of(ctx).showSnackBar(
-                            const SnackBar(
-                              content: Text('We could not post that. Try again.'),
-                            ),
-                          );
-                        }
-                      }
-                    },
-                    child: const Text('Post'),
-                  ),
-                ],
-              );
-            },
-          ),
+        return _SquareComposerSheet(
+          storedLanguage: storedLanguage,
+          poster: poster,
         );
       },
     );
-    bodyCtrl.dispose();
     if (posted == true) await reload();
+  }
+}
+
+class _SquareComposerSheet extends StatefulWidget {
+  const _SquareComposerSheet({
+    required this.storedLanguage,
+    required this.poster,
+  });
+
+  final String? storedLanguage;
+  final Future<Map<String, dynamic>> Function({
+    required String languageTag,
+    required String body,
+  })? poster;
+
+  @override
+  State<_SquareComposerSheet> createState() => _SquareComposerSheetState();
+}
+
+class _SquareComposerSheetState extends State<_SquareComposerSheet> {
+  late final TextEditingController _bodyCtrl;
+  String? _language;
+
+  @override
+  void initState() {
+    super.initState();
+    _bodyCtrl = TextEditingController();
+    _language = storedSquareLanguageTag(widget.storedLanguage);
+  }
+
+  @override
+  void dispose() {
+    _bodyCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final body = _bodyCtrl.text.trim();
+    final selectedLanguage = _language?.trim() ?? '';
+    if (body.isEmpty || selectedLanguage.isEmpty) return;
+    try {
+      final poster = widget.poster;
+      final res = poster != null
+          ? await poster(languageTag: selectedLanguage, body: body)
+          : (await ApiService.post(
+              '/api/v2/square/posts',
+              data: {'languageTag': selectedLanguage, 'body': body},
+            ))
+              .data;
+      if (res is Map && res['ok'] == true) {
+        if (res['held'] == true && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text(kSquareHeldNotice)),
+          );
+        }
+        if (mounted) Navigator.of(context).pop(true);
+        return;
+      }
+      _showPostFailed();
+    } catch (_) {
+      _showPostFailed();
+    }
+  }
+
+  void _showPostFailed() {
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: const Text('We could not post that.'),
+        action: SnackBarAction(
+          label: 'Retry',
+          onPressed: _submit,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      resizeToAvoidBottomInset: false,
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: PanAfricanSpacing.md,
+            right: PanAfricanSpacing.md,
+            bottom:
+                MediaQuery.viewInsetsOf(context).bottom + PanAfricanSpacing.lg,
+            top: PanAfricanSpacing.sm,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Share a phrase',
+                style: PanAfricanTypography.titleMedium(context),
+              ),
+              SizedBox(height: PanAfricanSpacing.sm),
+              DropdownButtonFormField<String>(
+                key: ValueKey<String?>(_language),
+                initialValue: _language,
+                decoration: const InputDecoration(labelText: 'Language'),
+                hint: const Text('Choose a language'),
+                items: kSquareLanguageTags
+                    .map(
+                      (t) => DropdownMenuItem(
+                        value: t,
+                        child: Text(t.toUpperCase()),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) setState(() => _language = v);
+                },
+              ),
+              SizedBox(height: PanAfricanSpacing.sm),
+              TextField(
+                controller: _bodyCtrl,
+                maxLines: 4,
+                maxLength: 500,
+                decoration: const InputDecoration(
+                  hintText: 'What are you practising today?',
+                ),
+              ),
+              SizedBox(height: PanAfricanSpacing.sm),
+              FilledButton(
+                onPressed: _submit,
+                child: const Text('Post'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -326,7 +410,7 @@ class _SquarePostCard extends StatelessWidget {
   });
 
   final Map<String, dynamic> post;
-  final String learnerUserId;
+  final String? learnerUserId;
   final Future<void> Function() onChanged;
 
   @override
@@ -336,12 +420,14 @@ class _SquarePostCard extends StatelessWidget {
     final author = post['author_display']?.toString().trim() ?? '';
     final postId = post['id']?.toString() ?? '';
     final authorOid = post['author_object_id']?.toString();
-    final ChatRoomLearningService? service = lang.isEmpty
-        ? null
-        : ChatRoomLearningService(
-            languageCode: lang,
-            learnerUserId: learnerUserId,
-          );
+    final signedInLearnerId = learnerUserId?.trim() ?? '';
+    final ChatRoomLearningService? service =
+        lang.isEmpty || signedInLearnerId.isEmpty
+            ? null
+            : ChatRoomLearningService(
+                languageCode: lang,
+                learnerUserId: signedInLearnerId,
+              );
 
     return Material(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
