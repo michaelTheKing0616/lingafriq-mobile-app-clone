@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/providers/age_policy_provider.dart';
 import 'package:lingafriq/providers/chat_socket_provider.dart';
+import 'package:lingafriq/providers/onboarding_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
+import 'package:lingafriq/services/chat/dm_safety_policy.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/utils.dart';
 import 'package:lingafriq/widgets/error_boundary.dart';
@@ -345,6 +348,23 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('This user is not ready for private chats yet.'),
+                ),
+              );
+              return;
+            }
+            final String? viewerBand =
+                ref.read(agePolicyProvider).value?.ageBand ??
+                ref.read(onboardingProvider.notifier).registrationAgeBand ??
+                ref.read(onboardingProvider).ageCategory;
+            if (!mayOfferDirectMessage(
+              viewer: dmAgeBandFromRaw(viewerBand),
+              peer: contact.ageBand,
+            )) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Direct messages are only available with people confirmed as adults.',
+                  ),
                 ),
               );
               return;

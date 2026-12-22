@@ -15,6 +15,37 @@ void main() {
     expect(ageGateFromJson({'ok': false, 'band': 'adult'}).allowsChat, isFalse);
   });
 
+  test('adult chat tools do not offer a DM to unknown or minor peers', () {
+    expect(
+      revivedAdultMayOfferDirectMessage(
+        viewer: SocialAgeBand.adult,
+        peer: SocialAgeBand.unknown,
+      ),
+      isFalse,
+    );
+    expect(
+      revivedAdultMayOfferDirectMessage(
+        viewer: SocialAgeBand.adult,
+        peer: SocialAgeBand.minor,
+      ),
+      isFalse,
+    );
+    expect(
+      revivedAdultMayOfferDirectMessage(
+        viewer: SocialAgeBand.adult,
+        peer: socialAgeBandFromPeer(const <String, dynamic>{}),
+      ),
+      isFalse,
+    );
+    expect(
+      revivedAdultMayOfferDirectMessage(
+        viewer: SocialAgeBand.adult,
+        peer: SocialAgeBand.adult,
+      ),
+      isTrue,
+    );
+  });
+
   test('block and report stay in retry when the server declines', () {
     final SafetyActionResult declined = safetyActionFromJson(
       const <String, dynamic>{'ok': false},

@@ -6,8 +6,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../providers/age_policy_provider.dart';
+import '../../providers/onboarding_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../providers/wa_status_provider.dart';
+import '../../services/chat/dm_safety_policy.dart';
 import '../../services/chat/wa_private_chat_service.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../utils/pan_african_design_system.dart' show PanAfricanSpacing;
@@ -41,6 +44,17 @@ class _PrivateChatListScreenState extends ConsumerState<PrivateChatListScreen>
 
   void _onSearchChanged() {
     if (mounted) setState(() {});
+  }
+
+  bool _mayOpenDirectMessage(DmAgeBand peer) {
+    final String? viewerBand =
+        ref.read(agePolicyProvider).value?.ageBand ??
+        ref.read(onboardingProvider.notifier).registrationAgeBand ??
+        ref.read(onboardingProvider).ageCategory;
+    return mayOfferDirectMessage(
+      viewer: dmAgeBandFromRaw(viewerBand),
+      peer: peer,
+    );
   }
 
   static String _formatTime(DateTime? t) {
@@ -189,12 +203,23 @@ class _PrivateChatListScreenState extends ConsumerState<PrivateChatListScreen>
                   final name = u['username']?.toString() ??
                       u['first_name']?.toString() ??
                       'User';
+                  if (!_mayOpenDirectMessage(dmAgeBandFromMap(u))) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Direct messages are only available with people confirmed as adults.',
+                        ),
+                      ),
+                    );
+                    return;
+                  }
                   Navigator.push<void>(
                     context,
                     MaterialPageRoute(
                       builder: (_) => PrivateChatScreen(
                         otherUserId: uid,
                         otherDisplayName: name,
+                        contact: u,
                       ),
                     ),
                   );
@@ -467,6 +492,16 @@ class _PrivateChatListScreenState extends ConsumerState<PrivateChatListScreen>
           vertical: PanAfricanSpacing.sm,
         ),
         onTap: () {
+          if (!_mayOpenDirectMessage(chat.peerAgeBand)) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Direct messages are only available with people confirmed as adults.',
+                ),
+              ),
+            );
+            return;
+          }
           Navigator.push<void>(
             context,
             MaterialPageRoute(
@@ -476,6 +511,7 @@ class _PrivateChatListScreenState extends ConsumerState<PrivateChatListScreen>
                 contact: {
                   'isOnline': false,
                   'initial': initial,
+                  'age_band': chat.peerAgeBand.name,
                 },
               ),
             ),

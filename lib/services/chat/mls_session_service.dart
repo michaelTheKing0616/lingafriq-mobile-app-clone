@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:lingafriq/services/capability_gate.dart';
+import 'package:lingafriq/services/chat/dm_safety_policy.dart';
 import 'package:lingafriq/utils/api.dart';
 import 'package:lingafriq/utils/api_service.dart';
 
@@ -318,6 +319,8 @@ class MlsSessionService {
     String? clientMessageId,
     String? replyToId,
     bool firstDmIntro = false,
+    String? currentRoomId,
+    String? quotedRoomId,
   }) async {
     if (snapshot.e2eeActive) {
       final attempt = await _post(
@@ -331,6 +334,11 @@ class MlsSessionService {
       }
     }
 
+    final String? safeReplyToId = sanitizedReplyToId(
+      replyToId: replyToId,
+      currentRoomId: currentRoomId,
+      quotedRoomId: quotedRoomId,
+    );
     final res = await ApiService.post(
       Api.waMessages,
       data: {
@@ -341,7 +349,7 @@ class MlsSessionService {
         if (firstDmIntro) 'first_dm_intro': true,
         if (clientMessageId != null && clientMessageId.isNotEmpty)
           'client_message_id': clientMessageId,
-        if (replyToId != null && replyToId.isNotEmpty) 'reply_to_id': replyToId,
+        if (safeReplyToId != null) 'reply_to_id': safeReplyToId,
       },
     );
     final raw = res.data;
