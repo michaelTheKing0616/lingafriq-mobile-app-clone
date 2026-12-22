@@ -58,7 +58,10 @@ void main() {
           .map(harvestedProverbMeaning)
           .toSet();
       for (var seed = 1; seed <= 12; seed++) {
-        final deal = dealProverbUnlocker(seed: seed);
+        final deal = dealProverbUnlocker(
+          seed: seed,
+          catalog: kHarvestedProverbUnlockerCatalog,
+        );
         expect(meanings, contains(deal.correctAnswer));
         expect(deal.options, contains(deal.correctAnswer));
         for (final option in deal.options) {
@@ -77,8 +80,14 @@ void main() {
   group('P3-069 seeded outcomes', () {
     test('the same seed returns the same proverb and outcome', () {
       for (var seed = 1; seed <= 12; seed++) {
-        final first = dealProverbUnlocker(seed: seed);
-        final second = dealProverbUnlocker(seed: seed);
+        final first = dealProverbUnlocker(
+          seed: seed,
+          catalog: kHarvestedProverbUnlockerCatalog,
+        );
+        final second = dealProverbUnlocker(
+          seed: seed,
+          catalog: kHarvestedProverbUnlockerCatalog,
+        );
         expect(second.proverb.original, first.proverb.original);
         expect(second.options, first.options);
         expect(second.blankIndices, first.blankIndices);
@@ -136,7 +145,10 @@ void main() {
     test('a different seed can return a different proverb', () {
       final seen = <String>{
         for (var seed = 1; seed <= 12; seed++)
-          dealProverbUnlocker(seed: seed).proverb.original,
+          dealProverbUnlocker(
+            seed: seed,
+            catalog: kHarvestedProverbUnlockerCatalog,
+          ).proverb.original,
       };
       expect(seen.length, greaterThan(1));
     });
@@ -145,10 +157,12 @@ void main() {
       for (final proverb in kHarvestedProverbUnlockerCatalog) {
         final upper = dealProverbUnlocker(
           seed: 3,
+          catalog: kHarvestedProverbUnlockerCatalog,
           language: proverb.language,
         );
         final lower = dealProverbUnlocker(
           seed: 8,
+          catalog: kHarvestedProverbUnlockerCatalog,
           language: proverb.language.toLowerCase(),
         );
         expect(upper.proverb.original, proverb.original);

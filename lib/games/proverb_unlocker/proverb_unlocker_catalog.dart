@@ -145,18 +145,21 @@ List<HarvestedProverb> proverbsForLanguage(
 }
 
 /// Seeded replacement for the live tablet's shuffle, blank picker, and token
-/// order. Meaning choices are other harvested meanings, not invented lines.
+/// order. Meaning choices come from the supplied catalog, not invented lines.
+///
+/// [catalog] is required. Omitting it does not deal
+/// [kHarvestedProverbUnlockerCatalog]. Tests may pass that harvested fixture
+/// explicitly.
 ProverbUnlockerDeal dealProverbUnlocker({
   required int seed,
-  List<HarvestedProverb>? catalog,
+  required List<HarvestedProverb> catalog,
   String? language,
   int roundIndex = 0,
 }) {
-  final source = catalog ?? kHarvestedProverbUnlockerCatalog;
-  if (source.isEmpty) {
+  if (catalog.isEmpty) {
     throw ArgumentError('proverb catalog is empty');
   }
-  final pool = proverbsForLanguage(source, language);
+  final pool = proverbsForLanguage(catalog, language);
   final rng = Random(seed);
   final ordered = List<HarvestedProverb>.of(pool)..shuffle(rng);
   final session = ordered.length > 6
@@ -192,7 +195,7 @@ ProverbUnlockerDeal dealProverbUnlocker({
 
   final correctAnswer = harvestedProverbMeaning(proverb);
   final otherMeanings = <String>[];
-  for (final entry in source) {
+  for (final entry in catalog) {
     final meaning = harvestedProverbMeaning(entry);
     if (meaning == correctAnswer || otherMeanings.contains(meaning)) continue;
     otherMeanings.add(meaning);
