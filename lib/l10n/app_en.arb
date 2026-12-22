@@ -13732,5 +13732,83 @@
         "type": "int"
       }
     }
+  },
+
+  "foodQuest088Title": "Food Quest",
+  "@foodQuest088Title": {
+    "description": "Food Quest game title"
+  },
+  "foodQuest088UnderReview": "Content under review",
+  "@foodQuest088UnderReview": {
+    "description": "Empty-state title when no expert-reviewed Food Quest pack is available"
+  },
+  "foodQuest088EmptyWhat": "Food Quest has no expert-reviewed pack with a stored food name, stored description, stored options, and stored correct answer for this language.",
+  "@foodQuest088EmptyWhat": {
+    "description": "Empty-state explanation of missing reviewed Food Quest content"
+  },
+  "foodQuest088EmptyWhy": "This game uses only expert-reviewed Food Quest packs already in the repo. It does not load unreviewed bundled FoodQuest rows, Polie-generated content, fallback foods, padded options, invented scores, invented accuracy percents, or TTS as a recording.",
+  "@foodQuest088EmptyWhy": {
+    "description": "Empty-state reason that unreviewed and invented Food Quest content is not used"
+  },
+  "foodQuest088EmptyNext": "Retry after a reviewed Food Quest pack is available.",
+  "@foodQuest088EmptyNext": {
+    "description": "Empty-state next step for Food Quest"
+  },
+  "foodQuest088Retry": "Retry",
+  "@foodQuest088Retry": {
+    "description": "Retry loading reviewed Food Quest content"
+  },
+  "foodQuest088UnavailableWhat": "Reviewed Food Quest packs could not be loaded.",
+  "@foodQuest088UnavailableWhat": {
+    "description": "Unavailable-state explanation when reviewed Food Quest packs fail to load"
+  },
+  "foodQuest088UnavailableWhy": "The reviewed Food Quest pack did not open.",
+  "@foodQuest088UnavailableWhy": {
+    "description": "Unavailable-state reason for Food Quest"
+  },
+  "foodQuest088UnavailableNext": "Retry to reload reviewed Food Quest packs.",
+  "@foodQuest088UnavailableNext": {
+    "description": "Unavailable-state next step for Food Quest"
+  },
+  "foodQuest088ReadPrompt": "Read the stored description and choose the stored food.",
+  "@foodQuest088ReadPrompt": {
+    "description": "Instruction to read the stored Food Quest description"
+  },
+  "foodQuest088SelectFood": "Select the stored food:",
+  "@foodQuest088SelectFood": {
+    "description": "Prompt to choose among stored food options"
+  },
+  "foodQuest088MatchesStored": "That matches the stored food.",
+  "@foodQuest088MatchesStored": {
+    "description": "Feedback when the selected option matches the stored correct answer"
+  },
+  "foodQuest088DoesNotMatchStored": "That choice does not match the stored food: {food}",
+  "@foodQuest088DoesNotMatchStored": {
+    "description": "Feedback when the selected option does not match the stored correct answer",
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "foodQuest088Next": "Next food",
+  "@foodQuest088Next": {
+    "description": "Advance to the next reviewed Food Quest item"
+  },
+  "foodQuest088Finish": "Finish",
+  "@foodQuest088Finish": {
+    "description": "Finish a reviewed Food Quest round"
+  },
+  "foodQuest088Progress": "Food {current} of {total}",
+  "@foodQuest088Progress": {
+    "description": "Food Quest round position without an accuracy percent",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

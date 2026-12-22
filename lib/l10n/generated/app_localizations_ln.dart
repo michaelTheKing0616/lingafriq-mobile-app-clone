@@ -10580,4 +10580,63 @@ class AppLocalizationsLn extends AppLocalizations {
   String flashcardSafari087Progress(int current, int total) {
     return 'Card $current of $total';
   }
+
+  @override
+  String get foodQuest088Title => 'Food Quest';
+
+  @override
+  String get foodQuest088UnderReview => 'Content under review';
+
+  @override
+  String get foodQuest088EmptyWhat =>
+      'Food Quest has no expert-reviewed pack with a stored food name, stored description, stored options, and stored correct answer for this language.';
+
+  @override
+  String get foodQuest088EmptyWhy =>
+      'This game uses only expert-reviewed Food Quest packs already in the repo. It does not load unreviewed bundled FoodQuest rows, Polie-generated content, fallback foods, padded options, invented scores, invented accuracy percents, or TTS as a recording.';
+
+  @override
+  String get foodQuest088EmptyNext =>
+      'Retry after a reviewed Food Quest pack is available.';
+
+  @override
+  String get foodQuest088Retry => 'Retry';
+
+  @override
+  String get foodQuest088UnavailableWhat =>
+      'Reviewed Food Quest packs could not be loaded.';
+
+  @override
+  String get foodQuest088UnavailableWhy =>
+      'The reviewed Food Quest pack did not open.';
+
+  @override
+  String get foodQuest088UnavailableNext =>
+      'Retry to reload reviewed Food Quest packs.';
+
+  @override
+  String get foodQuest088ReadPrompt =>
+      'Read the stored description and choose the stored food.';
+
+  @override
+  String get foodQuest088SelectFood => 'Select the stored food:';
+
+  @override
+  String get foodQuest088MatchesStored => 'That matches the stored food.';
+
+  @override
+  String foodQuest088DoesNotMatchStored(String food) {
+    return 'That choice does not match the stored food: $food';
+  }
+
+  @override
+  String get foodQuest088Next => 'Next food';
+
+  @override
+  String get foodQuest088Finish => 'Finish';
+
+  @override
+  String foodQuest088Progress(int current, int total) {
+    return 'Food $current of $total';
+  }
 }

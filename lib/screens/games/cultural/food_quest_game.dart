@@ -1,23 +1,357 @@
-import 'package:flutter/material.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
-import '../../../models/game/game_session_model.dart';
-import '../../../services/polie_content_generator.dart';
-import '../game_scenario_loader.dart';
-import '../../../widgets/error_boundary.dart';
-import '../../loading/dynamic_loading_screen.dart';
-import '../base_game_screen.dart';
-import '../mixins/round_progress_shell_mixin.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'dart:math';
+import 'dart:convert';
 
-/// Food Quest Game
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/states/empty_state.dart';
+import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+
+import '../../../models/game/game_session_model.dart';
+import '../../../utils/modern_griot_design_system.dart';
+import '../base_game_screen.dart';
+
+/// Review markers that count as expert-reviewed learner content.
+const Set<String> kFoodQuestReviewedMarkers = {
+  'reviewed',
+  'native_reviewed',
+  'expert_reviewed',
+  'human_reviewed',
+};
+
+/// Item kinds Food Quest may play. Other reviewed packs are ignored.
+const Set<String> kFoodQuestItemKinds = {
+  'food_quest',
+  'food-quest',
+  'foodquest',
+  'food_quest_item',
+  'food-quest-item',
+  'food',
+  'dish',
+};
+
+/// Asset folders that may hold reviewed Food Quest packs.
+const List<String> kFoodQuestReviewedAssetFolders = [
+  'assets/data/food_quest',
+  'assets/data/food-quest',
+  'assets/data/foodquest',
+];
+
+/// One reviewed Food Quest round. Food name, description, options, and the
+/// correct answer come from stored data.
+class FoodQuestReviewedItem {
+  const FoodQuestReviewedItem({
+    required this.id,
+    required this.foodName,
+    required this.description,
+    required this.options,
+    required this.correctAnswer,
+  });
+
+  final String id;
+  final String foodName;
+  final String description;
+  final List<String> options;
+  final String correctAnswer;
+}
+
+/// Maps a Play language slug or name to pack file codes.
+List<String> foodQuestAssetCodes(String language) {
+  final normalized = language.trim().toLowerCase();
+  const aliases = <String, List<String>>{
+    'yoruba': ['yo', 'yoruba'],
+    'yo': ['yo', 'yoruba'],
+    'hausa': ['ha', 'hausa'],
+    'ha': ['ha', 'hausa'],
+    'igbo': ['ig', 'igbo'],
+    'ig': ['ig', 'igbo'],
+    'swahili': ['sw', 'swahili'],
+    'sw': ['sw', 'swahili'],
+    'zulu': ['zu', 'zulu', 'isizulu'],
+    'isizulu': ['zu', 'zulu', 'isizulu'],
+    'zu': ['zu', 'zulu', 'isizulu'],
+    'xhosa': ['xh', 'xhosa', 'isixhosa'],
+    'isixhosa': ['xh', 'xhosa', 'isixhosa'],
+    'xh': ['xh', 'xhosa', 'isixhosa'],
+    'pidgin': ['pcm', 'pidgin'],
+    'pcm': ['pcm', 'pidgin'],
+    'amharic': ['am', 'amharic'],
+    'am': ['am', 'amharic'],
+    'twi': ['tw', 'twi', 'akan'],
+    'akan': ['tw', 'twi', 'akan'],
+    'tw': ['tw', 'twi', 'akan'],
+    'wolof': ['wo', 'wolof'],
+    'wo': ['wo', 'wolof'],
+    'afrikaans': ['af', 'afrikaans'],
+    'af': ['af', 'afrikaans'],
+  };
+  return aliases[normalized] ?? [normalized];
+}
+
+/// Parses reviewed Food Quest items. Unreviewed rows are skipped.
+///
+/// Does not invent foods, descriptions, options, scores, or recordings.
+List<FoodQuestReviewedItem> parseFoodQuestReviewedItemsFromJson(
+  String raw, {
+  required String language,
+}) {
+  final decoded = jsonDecode(raw);
+  if (decoded is! Map<String, dynamic>) return const [];
+
+  final wanted = language.trim().toLowerCase();
+  final codes = foodQuestAssetCodes(wanted).toSet();
+  if (!_packLanguageMatches(decoded, wanted: wanted, codes: codes)) {
+    return const [];
+  }
+
+  final items = <FoodQuestReviewedItem>[];
+  for (final row in _collectRows(decoded)) {
+    final item = _itemFromReviewedRow(
+      row,
+      wanted: wanted,
+      codes: codes,
+    );
+    if (item != null) items.add(item);
+  }
+  return items;
+}
+
+bool _packLanguageMatches(
+  Map<String, dynamic> decoded, {
+  required String wanted,
+  required Set<String> codes,
+}) {
+  final packLanguage = (decoded['language'] as String?)?.trim().toLowerCase();
+  if (packLanguage == null || packLanguage.isEmpty) return true;
+  return packLanguage == wanted || codes.contains(packLanguage);
+}
+
+List<Map<String, dynamic>> _collectRows(Map<String, dynamic> decoded) {
+  final rows = <Map<String, dynamic>>[];
+  void collect(Object? value) {
+    if (value is List) {
+      for (final entry in value) {
+        if (entry is Map<String, dynamic>) rows.add(entry);
+      }
+    }
+  }
+
+  collect(decoded['items']);
+  collect(decoded['foods']);
+  collect(decoded['dishes']);
+  collect(decoded['rounds']);
+  collect(decoded['scenarios']);
+  return rows;
+}
+
+FoodQuestReviewedItem? _itemFromReviewedRow(
+  Map<String, dynamic> row, {
+  required String wanted,
+  required Set<String> codes,
+}) {
+  if (!_hasReviewedMarker(row)) return null;
+  final kind = (row['kind'] as String? ??
+          row['type'] as String? ??
+          row['game'] as String? ??
+          '')
+      .trim()
+      .toLowerCase()
+      .replaceAll(' ', '_');
+  if (kind.isNotEmpty && !kFoodQuestItemKinds.contains(kind)) {
+    return null;
+  }
+
+  final rowLanguage = (row['language'] as String?)?.trim().toLowerCase();
+  if (rowLanguage != null &&
+      rowLanguage.isNotEmpty &&
+      rowLanguage != wanted &&
+      !codes.contains(rowLanguage)) {
+    return null;
+  }
+
+  return _itemFromFields(
+    row,
+    fallbackId: '${row['id'] ?? 'food_quest'}',
+  );
+}
+
+FoodQuestReviewedItem? _itemFromFields(
+  Map<String, dynamic> row, {
+  required String fallbackId,
+}) {
+  final foodName = _firstNonEmpty([
+    row['food_name'],
+    row['foodName'],
+    row['food'],
+    row['dish'],
+    row['name'],
+  ]);
+  if (foodName == null) return null;
+
+  final description = _firstNonEmpty([
+    row['description'],
+    row['food_description'],
+    row['foodDescription'],
+    row['prompt'],
+    row['body'],
+  ]);
+  if (description == null) return null;
+
+  final options = _stringList(
+    row['options'] ??
+        row['food_options'] ??
+        row['foodOptions'] ??
+        row['choices'],
+  );
+  if (options.length < 2) return null;
+  if (options.any((option) => option == '—')) return null;
+
+  final correct = _firstNonEmpty([
+        row['correct_answer'],
+        row['correctAnswer'],
+        row['correct'],
+        row['correct_food'],
+        row['correctFood'],
+        row['expected_response'],
+        row['expectedResponse'],
+      ]) ??
+      _correctFromIndexedChoices(row, options);
+  if (correct == null || !options.contains(correct)) return null;
+  if (!options.contains(foodName)) return null;
+
+  final rawId = row['id'];
+  final id = rawId is String && rawId.trim().isNotEmpty
+      ? rawId.trim()
+      : (rawId != null ? '$rawId' : fallbackId);
+
+  return FoodQuestReviewedItem(
+    id: id,
+    foodName: foodName,
+    description: description,
+    options: List<String>.unmodifiable(options),
+    correctAnswer: correct,
+  );
+}
+
+bool _hasReviewedMarker(Map<String, dynamic> row) {
+  final candidates = [
+    row['label'],
+    row['review'],
+    row['review_status'],
+    row['verification_status'],
+    row['status'],
+  ];
+  for (final candidate in candidates) {
+    if (candidate is String &&
+        kFoodQuestReviewedMarkers.contains(candidate.trim().toLowerCase())) {
+      return true;
+    }
+    if (candidate is Map<String, dynamic>) {
+      final nested = candidate['label'] ?? candidate['status'];
+      if (nested is String &&
+          kFoodQuestReviewedMarkers.contains(nested.trim().toLowerCase())) {
+        return true;
+      }
+    }
+  }
+  return row['native_reviewed'] == true ||
+      row['expert_reviewed'] == true ||
+      row['human_reviewed'] == true;
+}
+
+String? _correctFromIndexedChoices(
+  Map<String, dynamic> row,
+  List<String> choices,
+) {
+  final index = row['correct_index'] ?? row['correctIndex'];
+  if (index is int && index >= 0 && index < choices.length) {
+    return choices[index];
+  }
+  return null;
+}
+
+List<String> _stringList(Object? value) {
+  if (value is! List) return const [];
+  final out = <String>[];
+  for (final entry in value) {
+    if (entry is String && entry.trim().isNotEmpty) {
+      out.add(entry.trim());
+    } else if (entry is Map<String, dynamic>) {
+      final text = _firstNonEmpty([
+        entry['text'],
+        entry['label'],
+        entry['name'],
+        entry['food'],
+        entry['food_name'],
+      ]);
+      if (text != null) out.add(text);
+    }
+  }
+  return out;
+}
+
+String? _firstNonEmpty(List<Object?> values) {
+  for (final value in values) {
+    if (value is String && value.trim().isNotEmpty) return value.trim();
+  }
+  return null;
+}
+
+/// Loads reviewed Food Quest packs already in the asset bundle.
+///
+/// Missing packs return an empty list. Unreviewed game_content.json FoodQuest
+/// rows, Polie-generated content, fallback foods, padded options, and TTS
+/// recordings are not read.
+Future<List<FoodQuestReviewedItem>> loadFoodQuestReviewedItems(
+  String language,
+) async {
+  final items = <FoodQuestReviewedItem>[];
+  final codes = foodQuestAssetCodes(language);
+  for (final folder in kFoodQuestReviewedAssetFolders) {
+    for (final code in codes) {
+      final path = '$folder/$code.json';
+      try {
+        final raw = await rootBundle.loadString(path);
+        items.addAll(
+          parseFoodQuestReviewedItemsFromJson(
+            raw,
+            language: language,
+          ),
+        );
+      } catch (_) {
+        // A missing or unreadable pack is not learner content.
+      }
+    }
+  }
+  return items;
+}
+
+/// Food Quest (F-088 / P-158).
+///
+/// Live play uses expert-reviewed Food Quest packs only, each with a stored
+/// food name, stored description, stored options, and stored correct answer.
+/// Unreviewed game_content.json FoodQuest rows, Polie-generated content,
+/// fallback foods, padded options, invented scores, invented accuracy
+/// percents, and TTS-as-recording are not shown.
 class FoodQuestGame extends BaseGameScreen {
   const FoodQuestGame({
     super.key,
     required super.language,
     super.level,
     super.onBack,
+    this.reviewedItemsResolver,
   });
+
+  final Future<List<FoodQuestReviewedItem>> Function(String language)?
+      reviewedItemsResolver;
+
+  static const Key emptyKey = ValueKey<String>('food-quest-empty');
+  static const Key unavailableKey = ValueKey<String>('food-quest-unavailable');
+  static const Key finishKey = ValueKey<String>('food-quest-finish');
+
+  static Key optionKey(String food) =>
+      ValueKey<String>('food-quest-option-$food');
 
   @override
   GameType getGameType() => GameType.foodQuest;
@@ -26,365 +360,328 @@ class FoodQuestGame extends BaseGameScreen {
   ConsumerState<FoodQuestGame> createState() => _FoodQuestGameState();
 }
 
-class _FoodQuestGameState extends BaseGameScreenState<FoodQuestGame>
-    with RoundProgressGameShellMixin<FoodQuestGame> {
+enum _FoodQuestStatus { loading, empty, unavailable, ready }
 
-  Future<void> _initializeGame() async {
-    setLoading(true);
-    setError(null);
-    try {
-      ref.read(polieContentGeneratorProvider);
-      await _loadNewFood();
-      setLoading(false);
-    } catch (e) {
-      setLoading(false);
-      setError(e.toString());
-    }
-  }
-  // ignore: unused_field
-  Map<String, dynamic>? _currentFood;
-  List<String> _foodOptions = [];
+class _FoodQuestGameState extends BaseGameScreenState<FoodQuestGame> {
+  List<FoodQuestReviewedItem> _items = [];
+  int _currentIndex = 0;
   String? _selectedFood;
   bool _showResult = false;
-  bool _isCorrect = false;
-  int _score = 0;
-  int _round = 0;
-  final int _maxRounds = 5;
-
-  @override
-  int get gameRound => _round;
-
-  @override
-  int get gameMaxRounds => _maxRounds;
-
-  @override
-  int get gameScore => _score;
-  bool _isLoadingFood = false;
-  String _foodDescription = '';
-  String? _correctFood;
-  List<GameScenario> _scenarios = [];
+  bool _matchesStored = false;
+  _FoodQuestStatus _status = _FoodQuestStatus.loading;
+  DateTime? _roundStartedAt;
 
   @override
   bool get requiresPhraseCards => false;
 
   @override
+  int getCardCount() => _items.isEmpty ? 1 : _items.length;
+
+  @override
   Future<void> onGameInitialized() async {
-    _scenarios = loadBundledGameScenarios(
-      ref,
-      language: widget.language,
-      game: 'FoodQuest',
-      max: _maxRounds,
-    );
-    await _loadNewFood();
+    await _loadRound();
   }
 
-  Future<void> _loadNewFood() async {
-    if (_round >= _maxRounds) {
-      await _endGame();
-      return;
-    }
-
-    setState(() {
-      _isLoadingFood = true;
-      _showResult = false;
-      _selectedFood = null;
-    });
-
-    if (_scenarios.isNotEmpty) {
-      final scenario = _scenarios[_round % _scenarios.length];
-      final correct = (scenario.expectedResponse ?? scenario.prompt).trim();
-      final pool = _scenarios
-          .map((s) => (s.expectedResponse ?? s.prompt).trim())
-          .where((text) => text.isNotEmpty)
-          .toSet()
-          .toList();
-      final options = <String>[correct];
-      for (final candidate in pool) {
-        if (options.length >= 4) break;
-        if (!options.contains(candidate)) options.add(candidate);
-      }
-      while (options.length < 4) {
-        options.addAll(_getFallbackFoods());
-      }
-      options.shuffle(Random());
-      setState(() {
-        _currentFood = {'bundled': true, 'id': scenario.id};
-        _round++;
-        _foodDescription = scenario.title;
-        _correctFood = correct;
-        _foodOptions = options.take(4).toList();
-        _isLoadingFood = false;
-      });
-      return;
-    }
+  Future<void> _loadRound() async {
+    _currentIndex = 0;
+    _selectedFood = null;
+    _showResult = false;
+    _matchesStored = false;
+    _status = _FoodQuestStatus.loading;
+    _items = [];
 
     try {
-      final polieGenerator = ref.read(polieContentGeneratorProvider);
-      final gameContent = await polieGenerator.generateGameContent(
-        gameType: 'food_quest',
-        language: widget.language,
-        difficulty: widget.level ?? 'intermediate',
-      );
-
-      final content = gameContent['content']?.toString() ?? '';
-      final foods = _extractFoodsFromContent(content);
-
-      setState(() {
-        _currentFood = gameContent;
-        _round++;
-        _foodDescription = _extractDescription(content);
-        _correctFood = foods.isNotEmpty ? foods.first : null;
-        _foodOptions = List<String>.from(foods)..shuffle(Random());
-        _isLoadingFood = false;
-      });
-    } catch (e) {
-      debugPrint('Error loading food quest: $e');
-      // Use fallback content so game is still playable
-      final fallbackFoods = _getFallbackFoods();
-      setState(() {
-        _currentFood = {'content': 'Traditional African food'};
-        _round++;
-        _foodDescription = 'Traditional African food';
-        _correctFood = fallbackFoods.first;
-        _foodOptions = List<String>.from(fallbackFoods)..shuffle(Random());
-        _isLoadingFood = false;
-      });
-    }
-  }
-
-  List<String> _extractFoodsFromContent(String content) {
-    final foods = <String>[];
-    final lines = content.split('\n');
-    for (var line in lines) {
-      if (line.toLowerCase().contains('food:') || 
-          line.toLowerCase().contains('dish:') ||
-          (line.length < 30 && line.isNotEmpty)) {
-        final food = line.replaceAll(RegExp(r'[^\w\s]'), '').trim();
-        if (food.isNotEmpty && food.length < 30) {
-          foods.add(food);
-        }
+      final resolver = widget.reviewedItemsResolver;
+      final reviewed = resolver != null
+          ? await resolver(widget.language)
+          : await loadFoodQuestReviewedItems(widget.language);
+      if (!mounted) return;
+      final playable = reviewed
+          .where(
+            (item) =>
+                item.foodName.trim().isNotEmpty &&
+                item.description.trim().isNotEmpty &&
+                item.options.length >= 2 &&
+                item.options.contains(item.correctAnswer) &&
+                item.options.contains(item.foodName) &&
+                !item.options.contains('—'),
+          )
+          .toList();
+      if (playable.isEmpty) {
+        setState(() {
+          _status = _FoodQuestStatus.empty;
+          _items = [];
+        });
+        return;
       }
+      setState(() {
+        _items = playable;
+        _status = _FoodQuestStatus.ready;
+      });
+      _prepareCurrentItem();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _status = _FoodQuestStatus.unavailable;
+        _items = [];
+      });
     }
-    
-    if (foods.length < 4) {
-      foods.addAll(_getFallbackFoods());
-    }
-    
-    return foods.take(4).toList();
   }
 
-  List<String> _getFallbackFoods() {
-    final allFoods = {
-      'Yoruba': ['Jollof Rice', 'Egusi Soup', 'Pounded Yam', 'Suya'],
-      'Swahili': ['Pilau', 'Ugali', 'Nyama Choma', 'Samosas'],
-      'Hausa': ['Tuwo Shinkafa', 'Miyan Kuka', 'Fura', 'Kilishi'],
-      'Igbo': ['Ofe Onugbu', 'Abacha', 'Nkwobi', 'Isi Ewu'],
-    };
-    return allFoods[widget.language] ?? ['Jollof Rice', 'Egusi Soup', 'Pounded Yam', 'Suya'];
-  }
-
-  String _extractDescription(String content) {
-    final sentences = content.split('.');
-    if (sentences.isNotEmpty) {
-      return sentences.first.trim();
+  void _prepareCurrentItem() {
+    if (_items.isEmpty) return;
+    _roundStartedAt = DateTime.now();
+    if (mounted) {
+      setState(() {});
     }
-    return 'Learn about traditional African food';
   }
 
-  void _selectFood(String food) {
-    if (_showResult) return;
-    
-    final isCorrect = food == _correctFood;
-    
+  Future<void> _selectFood(String food) async {
+    if (_showResult || _items.isEmpty) return;
+    HapticFeedback.mediumImpact();
+
+    final item = _items[_currentIndex];
+    final matchesStored = food == item.correctAnswer;
     setState(() {
       _selectedFood = food;
-      _isCorrect = isCorrect;
+      _matchesStored = matchesStored;
       _showResult = true;
-      
-      if (_isCorrect) {
-        _score++;
-      }
     });
 
-    completeTurn(
-      cardId: 'food_$_round',
-      result: _isCorrect ? GameResult.correct : GameResult.incorrect,
-      durationMs: 5000,
-      confidence: _isCorrect ? 1.0 : 0.0,
+    final started = _roundStartedAt ?? startTime;
+    final durationMs =
+        started == null ? 0 : DateTime.now().difference(started).inMilliseconds;
+
+    await completeTurn(
+      cardId: item.id,
+      result: matchesStored ? GameResult.correct : GameResult.incorrect,
+      durationMs: durationMs,
+      confidence: matchesStored ? 1.0 : 0.0,
       feedback: {
-        'food': food,
-        'description': _foodDescription,
+        'food_name': item.foodName,
+        'description': item.description,
+        'selected': food,
+        'correct': item.correctAnswer,
       },
     );
-
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        _loadNewFood();
-      }
-    });
   }
 
-  Future<void> _endGame() async {
-    await finishGame();
-    
-    if (mounted) {
-      final accuracy = _score / _maxRounds;
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Quest Complete!'),
-          content: Text('You discovered $_score out of $_maxRounds foods!\nAccuracy: ${(accuracy * 100).toStringAsFixed(0)}%'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
-            ),
-          ],
-        ),
-      );
+  Future<void> _advanceAfterResult() async {
+    if (!_showResult) return;
+    if (_currentIndex < _items.length - 1) {
+      setState(() {
+        _currentIndex++;
+        _selectedFood = null;
+        _showResult = false;
+        _matchesStored = false;
+      });
+      _prepareCurrentItem();
+      return;
     }
+    await finishGame();
+  }
+
+  @override
+  String? get appBarTitle => l10nOf(context).foodQuest088Title;
+
+  Widget _statusScaffold({required Widget child}) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: child,
+      ),
+    );
   }
 
   @override
   Widget buildGameContent(BuildContext context) {
-    try {
-      if (isLoading || _isLoadingFood) {
-        return const DynamicLoadingScreen();
-      }
+    final l10n = l10nOf(context);
+    switch (_status) {
+      case _FoodQuestStatus.loading:
+        return const Center(child: CircularProgressIndicator());
+      case _FoodQuestStatus.empty:
+        return _statusScaffold(
+          child: LingEmptyState(
+            key: FoodQuestGame.emptyKey,
+            title: l10n.foodQuest088UnderReview,
+            whatHappened: l10n.foodQuest088EmptyWhat,
+            why: l10n.foodQuest088EmptyWhy,
+            whatToDo: l10n.foodQuest088EmptyNext,
+            actionLabel: l10n.foodQuest088Retry,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _FoodQuestStatus.unavailable:
+        return _statusScaffold(
+          child: LingErrorState(
+            key: FoodQuestGame.unavailableKey,
+            whatHappened: l10n.foodQuest088UnavailableWhat,
+            why: l10n.foodQuest088UnavailableWhy,
+            whatToDo: l10n.foodQuest088UnavailableNext,
+            actionLabel: l10n.foodQuest088Retry,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _FoodQuestStatus.ready:
+        break;
+    }
 
-      if (error != null) {
-      return ErrorBoundary(
-        errorMessage: error!,
-        onRetry: () {
-          _initializeGame();
-        },
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(error!),
-              SizedBox(height: 2.h),
-              FilledButton(
-                onPressed: () {
-                  _initializeGame();
-                },
-                child: const Text('Retry'),
-              ),
-            ],
+    if (_items.isEmpty) return const SizedBox.shrink();
+    final item = _items[_currentIndex];
+
+    return Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+          child: Text(
+            l10n.foodQuest088Progress(
+              _currentIndex + 1,
+              _items.length,
+            ),
+            style: ModernGriotTypography.labelLarge(context: context),
           ),
         ),
-      );
-    }
-
-    if (_round > _maxRounds) {
-      return const Center(child: Text('Quest Complete!'));
-    }
-
-    return SingleChildScrollView(
-        padding: EdgeInsets.all(4.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(height: 4.h),
-            Card(
-              elevation: 4,
-              child: Padding(
-                padding: EdgeInsets.all(4.w),
-                child: Column(
-                  children: [
-                    Icon(Icons.restaurant, size: 48.sp, color: Colors.orange),
-                    SizedBox(height: 2.h),
-                    Text(
-                      'Food Quest',
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
-                    ),
-                    SizedBox(height: 1.h),
-                    Text(
-                      _foodDescription,
-                      style: TextStyle(fontSize: 16.sp),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            child: Column(
+              children: [
+                _buildDescriptionCard(item),
+                SizedBox(height: 16.h),
+                Text(
+                  l10n.foodQuest088SelectFood,
+                  style: ModernGriotTypography.titleMedium(context: context),
+                  textAlign: TextAlign.center,
                 ),
-              ),
-            ),
-            SizedBox(height: 4.h),
-            Text(
-              'Which food matches this description?',
-              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 2.h),
-            ..._foodOptions.map((food) {
-              final isSelected = _selectedFood == food;
-              final isCorrectOption = food == _correctFood;
-              
-              Color? backgroundColor;
-              if (_showResult) {
-                if (isCorrectOption) {
-                  backgroundColor = Colors.green.withValues(alpha: 0.3);
-                } else if (isSelected && !isCorrectOption) {
-                  backgroundColor = Colors.red.withValues(alpha: 0.3);
-                }
-              } else if (isSelected) {
-                backgroundColor = Colors.blue.withValues(alpha: 0.3);
-              }
-
-              return Padding(
-                padding: EdgeInsets.only(bottom: 2.h),
-                child: Card(
-                  color: backgroundColor,
-                  child: ListTile(
-                    leading: const Icon(Icons.restaurant_menu, color: Colors.orange),
-                    title: Text(food),
-                    trailing: _showResult && isCorrectOption
-                        ? const Icon(Icons.check_circle, color: Colors.green)
-                        : _showResult && isSelected && !isCorrectOption
-                            ? const Icon(Icons.cancel, color: Colors.red)
-                            : null,
-                    onTap: () => _selectFood(food),
+                SizedBox(height: 12.h),
+                _buildOptions(item),
+                if (_showResult) ...[
+                  SizedBox(height: 16.h),
+                  Text(
+                    _matchesStored
+                        ? l10n.foodQuest088MatchesStored
+                        : l10n.foodQuest088DoesNotMatchStored(
+                            item.correctAnswer,
+                          ),
+                    style: ModernGriotTypography.bodyMedium(context: context),
+                    textAlign: TextAlign.center,
                   ),
-                ),
-              );
-            }),
-            if (_showResult) ...[
-              SizedBox(height: 2.h),
-              Card(
-                color: _isCorrect ? Colors.green.withValues(alpha: 0.2) : Colors.red.withValues(alpha: 0.2),
-                child: Padding(
-                  padding: EdgeInsets.all(4.w),
-                  child: Column(
-                    children: [
-                      Icon(
-                        _isCorrect ? Icons.check_circle : Icons.cancel,
-                        color: _isCorrect ? Colors.green : Colors.red,
-                        size: 32.sp,
-                      ),
-                      SizedBox(height: 1.h),
-                      Text(
-                        _isCorrect ? 'Correct!' : 'Incorrect',
-                        style: TextStyle(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold,
-                          color: _isCorrect ? Colors.green : Colors.red,
-                        ),
-                      ),
-                    ],
+                  SizedBox(height: 16.h),
+                  FilledButton(
+                    key: _currentIndex < _items.length - 1
+                        ? null
+                        : FoodQuestGame.finishKey,
+                    onPressed: _advanceAfterResult,
+                    child: Text(
+                      _currentIndex < _items.length - 1
+                          ? l10n.foodQuest088Next
+                          : l10n.foodQuest088Finish,
+                    ),
                   ),
-                ),
-              ),
-            ],
-          ],
+                ],
+              ],
+            ),
+          ),
         ),
+      ],
     );
-    } catch (e, st) {
-      debugPrint('FoodQuestGame buildGameContent: $e $st');
-      rethrow;
-    }
+  }
+
+  Widget _buildDescriptionCard(FoodQuestReviewedItem item) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(20.r),
+      decoration: BoxDecoration(
+        color: ModernGriotColors.surface,
+        borderRadius: ModernGriotRadius.borderXl,
+        boxShadow: ModernGriotShadows.md,
+      ),
+      child: Column(
+        children: [
+          Text(
+            l10nOf(context).foodQuest088ReadPrompt,
+            style: ModernGriotTypography.titleMedium(context: context),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            item.description,
+            style: ModernGriotTypography.titleLarge(context: context),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOptions(FoodQuestReviewedItem item) {
+    return Column(
+      children: [
+        for (final food in item.options)
+          Padding(
+            padding: EdgeInsets.only(bottom: 10.h),
+            child: _FoodOptionCard(
+              key: FoodQuestGame.optionKey(food),
+              label: food,
+              selected: _selectedFood == food,
+              showResult: _showResult,
+              isCorrectChoice: food == item.correctAnswer,
+              onTap: () => _selectFood(food),
+            ),
+          ),
+      ],
+    );
   }
 }
 
+class _FoodOptionCard extends StatelessWidget {
+  const _FoodOptionCard({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.showResult,
+    required this.isCorrectChoice,
+    required this.onTap,
+  });
 
+  final String label;
+  final bool selected;
+  final bool showResult;
+  final bool isCorrectChoice;
+  final VoidCallback onTap;
 
+  @override
+  Widget build(BuildContext context) {
+    Color border = ModernGriotColors.outlineVariant;
+    if (showResult && isCorrectChoice) {
+      border = ModernGriotColors.secondary;
+    } else if (showResult && selected && !isCorrectChoice) {
+      border = ModernGriotColors.error;
+    } else if (selected) {
+      border = ModernGriotColors.primary;
+    }
 
-
+    return Material(
+      color: ModernGriotColors.surface,
+      borderRadius: ModernGriotRadius.borderXl,
+      child: InkWell(
+        onTap: showResult ? null : onTap,
+        borderRadius: ModernGriotRadius.borderXl,
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(16.r),
+          decoration: BoxDecoration(
+            borderRadius: ModernGriotRadius.borderXl,
+            border: Border.all(color: border, width: selected ? 2 : 1),
+          ),
+          child: Text(
+            label,
+            style: ModernGriotTypography.bodyMedium(context: context),
+          ),
+        ),
+      ),
+    );
+  }
+}
