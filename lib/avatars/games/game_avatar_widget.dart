@@ -5,6 +5,7 @@ import '../../games/greeting_gauntlet/scenario_matrix.dart';
 import '../cast/cast_stage.dart';
 import '../director/avatar_director.dart';
 import '../personality_system.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 /// Game Avatar Widget - Displays the appropriate avatar for each game category
 class GameAvatarWidget extends StatefulWidget {
@@ -184,13 +185,13 @@ class _GameAvatarWidgetState extends State<GameAvatarWidget>
   Color _getCategoryColor() {
     switch (widget.category) {
       case GameCategory.vocabulary:
-        return const Color(0xFF00D4AA); // Teal for Malaika
+        return LingAfriqTokens.hexFF00D4AA; // Teal for Malaika
       case GameCategory.cultural:
-        return const Color(0xFFD4AF37); // Gold for Baba
+        return LingAfriqTokens.hexFFD4AF37; // Gold for Baba
       case GameCategory.pronunciation:
-        return const Color(0xFF9B59B6); // Purple for Okonkwo
+        return LingAfriqTokens.hexFF9B59B6; // Purple for Okonkwo
       case GameCategory.grammar:
-        return const Color(0xFF3498DB); // Blue for Nneka
+        return LingAfriqTokens.hexFF3498DB; // Blue for Nneka
     }
   }
 
@@ -328,7 +329,7 @@ class CategoryAvatarInfo {
       name: 'Malaika',
       title: 'Vocabulary Guide',
       description: 'Playful word explorer',
-      primaryColor: Color(0xFF00D4AA),
+      primaryColor: LingAfriqTokens.hexFF00D4AA,
       icon: Icons.auto_stories,
     ),
     CategoryAvatarInfo(
@@ -336,7 +337,7 @@ class CategoryAvatarInfo {
       name: 'Baba',
       title: 'Cultural Elder',
       description: 'Wise keeper of traditions',
-      primaryColor: Color(0xFFD4AF37),
+      primaryColor: LingAfriqTokens.hexFFD4AF37,
       icon: Icons.public,
     ),
     CategoryAvatarInfo(
@@ -344,7 +345,7 @@ class CategoryAvatarInfo {
       name: 'Okonkwo',
       title: 'Tone Master',
       description: 'Precise pronunciation guide',
-      primaryColor: Color(0xFF9B59B6),
+      primaryColor: LingAfriqTokens.hexFF9B59B6,
       icon: Icons.record_voice_over,
     ),
     CategoryAvatarInfo(
@@ -352,7 +353,7 @@ class CategoryAvatarInfo {
       name: 'Nneka',
       title: 'Grammar Teacher',
       description: 'Methodical sentence builder',
-      primaryColor: Color(0xFF3498DB),
+      primaryColor: LingAfriqTokens.hexFF3498DB,
       icon: Icons.format_shapes,
     ),
   ];

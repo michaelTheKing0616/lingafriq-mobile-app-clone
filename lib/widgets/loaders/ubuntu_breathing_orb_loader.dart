@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 class UbuntuBreathingOrbLoader extends StatefulWidget {
   const UbuntuBreathingOrbLoader({super.key, this.size = 240});
@@ -37,7 +38,7 @@ class _UbuntuBreathingOrbLoaderState extends State<UbuntuBreathingOrbLoader>
           width: widget.size + 28,
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFF1C0F0A),
+            color: LingAfriqTokens.hexFF1C0F0A,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
@@ -60,21 +61,21 @@ class _UbuntuBreathingOrbLoaderState extends State<UbuntuBreathingOrbLoader>
                         iconCount: 10,
                         progress: _controller.value,
                         direction: 1,
-                        color: const Color(0xFFF2E8D5).withValues(alpha: 0.85),
+                        color: LingAfriqTokens.hexFFF2E8D5.withValues(alpha: 0.85),
                       ),
                       _PeopleRing(
                         size: widget.size * 0.66,
                         iconCount: 8,
                         progress: _controller.value,
                         direction: -1,
-                        color: const Color(0xFFD4880A).withValues(alpha: 0.8),
+                        color: LingAfriqTokens.hexFFD4880A.withValues(alpha: 0.8),
                       ),
                       _PeopleRing(
                         size: widget.size * 0.43,
                         iconCount: 6,
                         progress: _controller.value,
                         direction: 1,
-                        color: const Color(0xFFC1440E).withValues(alpha: 0.9),
+                        color: LingAfriqTokens.hexFFC1440E.withValues(alpha: 0.9),
                       ),
                       Container(
                         width: widget.size * 0.2,
@@ -82,11 +83,11 @@ class _UbuntuBreathingOrbLoaderState extends State<UbuntuBreathingOrbLoader>
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
                           gradient: RadialGradient(
-                            colors: [Color(0xFFE46B37), Color(0xFFC1440E)],
+                            colors: [LingAfriqTokens.hexFFE46B37, LingAfriqTokens.hexFFC1440E],
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Color(0x66C1440E),
+                              color: LingAfriqTokens.hex66C1440E,
                               blurRadius: 30,
                               spreadRadius: 4,
                             ),
@@ -103,7 +104,7 @@ class _UbuntuBreathingOrbLoaderState extends State<UbuntuBreathingOrbLoader>
                 style: GoogleFonts.cormorantGaramond(
                   fontSize: 14,
                   fontStyle: FontStyle.italic,
-                  color: const Color(0xFFF2E8D5),
+                  color: LingAfriqTokens.hexFFF2E8D5,
                 ),
               ),
             ],
@@ -176,7 +177,7 @@ class _ParticleField extends StatelessWidget {
           height: 4,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: const Color(0xFFF2E8D5).withValues(alpha: opacity),
+            color: LingAfriqTokens.hexFFF2E8D5.withValues(alpha: opacity),
           ),
         ),
       );

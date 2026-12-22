@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 class AdinkraSymbolWeaveLoader extends StatefulWidget {
   const AdinkraSymbolWeaveLoader({super.key, this.size = 200, this.message});
@@ -44,9 +45,9 @@ class _AdinkraSymbolWeaveLoaderState extends State<AdinkraSymbolWeaveLoader>
   @override
   Widget build(BuildContext context) {
     final fgColors = [
-      const Color(0xFFD4AF37),
-      const Color(0xFFE2703A),
-      const Color(0xFFF5F0E8),
+      LingAfriqTokens.hexFFD4AF37,
+      LingAfriqTokens.hexFFE2703A,
+      LingAfriqTokens.hexFFF5F0E8,
     ];
     return AnimatedBuilder(
       animation: _controller,
@@ -62,7 +63,7 @@ class _AdinkraSymbolWeaveLoaderState extends State<AdinkraSymbolWeaveLoader>
           width: widget.size + 32,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF1A1A2E),
+            color: LingAfriqTokens.hexFF1A1A2E,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
@@ -95,7 +96,7 @@ class _AdinkraSymbolWeaveLoaderState extends State<AdinkraSymbolWeaveLoader>
                 '${symbol.name} · ${symbol.meaning}',
                 style: GoogleFonts.philosopher(
                   fontSize: 14,
-                  color: const Color(0xFFF5F0E8),
+                  color: LingAfriqTokens.hexFFF5F0E8,
                   fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,
@@ -106,7 +107,7 @@ class _AdinkraSymbolWeaveLoaderState extends State<AdinkraSymbolWeaveLoader>
                   widget.message!,
                   style: GoogleFonts.philosopher(
                     fontSize: 12,
-                    color: const Color(0xFFF5F0E8).withValues(alpha: 0.85),
+                    color: LingAfriqTokens.hexFFF5F0E8.withValues(alpha: 0.85),
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -233,7 +234,7 @@ class _KenteTexturePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFF5F0E8).withValues(alpha: 0.05)
+      ..color = LingAfriqTokens.hexFFF5F0E8.withValues(alpha: 0.05)
       ..strokeWidth = 1;
     const gap = 16.0;
     for (double x = 0; x <= size.width; x += gap) {

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../providers/tab_scaffold_provider.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 class AILanguageSelectionScreen extends HookConsumerWidget {
   const AILanguageSelectionScreen({super.key});
@@ -26,15 +27,15 @@ class AILanguageSelectionScreen extends HookConsumerWidget {
   static const _proficiencyTierLabels = ['Seeker', 'Pathfinder', 'Griot'];
 
   static const _languages = [
-    _LangData('Yoruba', '🇳🇬', 12400, ['Tonal'], Color(0xFF009639)),
-    _LangData('Swahili', '🇰🇪', 18200, ['Popular'], Color(0xFF006600)),
-    _LangData('Hausa', '🇳🇬', 9800, ['Tonal'], Color(0xFF009639)),
-    _LangData('Zulu', '🇿🇦', 7600, ['Click'], Color(0xFF007749)),
-    _LangData('Amharic', '🇪🇹', 5300, ['Script'], Color(0xFF078930)),
-    _LangData('Twi', '🇬🇭', 4100, ['Tonal'], Color(0xFF006B3F)),
-    _LangData('Igbo', '🇳🇬', 6700, ['Tonal'], Color(0xFF009639)),
-    _LangData('Xhosa', '🇿🇦', 3200, ['Click'], Color(0xFF007749)),
-    _LangData('Wolof', '🇸🇳', 2800, ['Oral'], Color(0xFF00853F)),
+    _LangData('Yoruba', '🇳🇬', 12400, ['Tonal'], LingAfriqTokens.hexFF009639),
+    _LangData('Swahili', '🇰🇪', 18200, ['Popular'], LingAfriqTokens.hexFF006600),
+    _LangData('Hausa', '🇳🇬', 9800, ['Tonal'], LingAfriqTokens.hexFF009639),
+    _LangData('Zulu', '🇿🇦', 7600, ['Click'], LingAfriqTokens.hexFF007749),
+    _LangData('Amharic', '🇪🇹', 5300, ['Script'], LingAfriqTokens.hexFF078930),
+    _LangData('Twi', '🇬🇭', 4100, ['Tonal'], LingAfriqTokens.hexFF006B3F),
+    _LangData('Igbo', '🇳🇬', 6700, ['Tonal'], LingAfriqTokens.hexFF009639),
+    _LangData('Xhosa', '🇿🇦', 3200, ['Click'], LingAfriqTokens.hexFF007749),
+    _LangData('Wolof', '🇸🇳', 2800, ['Oral'], LingAfriqTokens.hexFF00853F),
   ];
 
   @override
