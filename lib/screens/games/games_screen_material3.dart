@@ -33,19 +33,19 @@ final gamesHubLanguageProvider = FutureProvider.autoDispose<String>(
       resolveGamesHubLanguageSync(await SharedPreferences.getInstance()),
 );
 
-const _ink = Color(0xFF1F2340);
-const _muted = Color(0xFF5B607A);
+const _ink = LingAfriqTokens.hexFF1F2340;
+const _muted = LingAfriqTokens.hexFF5B607A;
 const _navy = LingAfriqTokens.navy;
-const _line = Color(0xFFE3E5EF);
+const _line = LingAfriqTokens.hexFFE3E5EF;
 
 /// Tile colours (NYT Games hub pattern, recoloured to the LingAfriq
 /// palette). All carry dark ink at >= 4.5:1.
 const _tiles = [
-  Color(0xFF8FB4F2), // sky
-  Color(0xFFFFD34D), // gold
-  Color(0xFFF2A07B), // terracotta
-  Color(0xFF8ED1A5), // savanna green
-  Color(0xFFC7A6E8), // dusk purple
+  LingAfriqTokens.hexFF8FB4F2, // sky
+  LingAfriqTokens.hexFFFFD34D, // gold
+  LingAfriqTokens.hexFFF2A07B, // terracotta
+  LingAfriqTokens.hexFF8ED1A5, // savanna green
+  LingAfriqTokens.hexFFC7A6E8, // dusk purple
 ];
 
 const _cats = [
@@ -227,7 +227,7 @@ class _GamesScreenMaterial3State extends ConsumerState<GamesScreenMaterial3> {
       isLoading: _opening,
       message: l.gmOpening,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF7F7F2),
+        backgroundColor: LingAfriqTokens.hexFFF7F7F2,
         appBar: AppBar(
           backgroundColor: Colors.white,
           foregroundColor: _ink,

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 class NsibidiScriptTracerLoader extends StatefulWidget {
   const NsibidiScriptTracerLoader({super.key, this.size = 220, this.language});
@@ -44,7 +45,7 @@ class _NsibidiScriptTracerLoaderState extends State<NsibidiScriptTracerLoader>
             gradient: const RadialGradient(
               center: Alignment.topLeft,
               radius: 1.4,
-              colors: [Color(0xFF2A1F14), Color(0xFF1A1208)],
+              colors: [LingAfriqTokens.hexFF2A1F14, LingAfriqTokens.hexFF1A1208],
             ),
           ),
           child: Column(
@@ -61,7 +62,7 @@ class _NsibidiScriptTracerLoaderState extends State<NsibidiScriptTracerLoader>
               Text(
                 'Nsibidi · Ancient Voices',
                 style: GoogleFonts.imFellEnglish(
-                  color: const Color(0xFFF5E9D5),
+                  color: LingAfriqTokens.hexFFF5E9D5,
                   fontSize: 15,
                   letterSpacing: 0.8,
                 ),
@@ -70,7 +71,7 @@ class _NsibidiScriptTracerLoaderState extends State<NsibidiScriptTracerLoader>
               Text(
                 languageText,
                 style: GoogleFonts.imFellEnglish(
-                  color: const Color(0xFFF5E9D5).withValues(alpha: 0.85),
+                  color: LingAfriqTokens.hexFFF5E9D5.withValues(alpha: 0.85),
                   fontSize: 12,
                 ),
               ),
@@ -93,11 +94,11 @@ class _NsibidiPainter extends CustomPainter {
       ..shader = const RadialGradient(
         center: Alignment.topLeft,
         radius: 1.4,
-        colors: [Color(0xFF2A1F14), Color(0xFF1A1208)],
+        colors: [LingAfriqTokens.hexFF2A1F14, LingAfriqTokens.hexFF1A1208],
       ).createShader(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, bg);
 
-    final speck = Paint()..color = const Color(0x66F5E9D5);
+    final speck = Paint()..color = LingAfriqTokens.hex66F5E9D5;
     for (int i = 0; i < 80; i++) {
       final x = (math.sin(i * 11.3) * 0.5 + 0.5) * size.width;
       final y = (math.cos(i * 17.7) * 0.5 + 0.5) * size.height;
@@ -121,7 +122,7 @@ class _NsibidiPainter extends CustomPainter {
     for (final metric in path.computeMetrics()) {
       drawPath.addPath(metric.extractPath(0, metric.length * t), Offset.zero);
     }
-    final color = const Color(0xFFF0A500);
+    final color = LingAfriqTokens.hexFFF0A500;
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
