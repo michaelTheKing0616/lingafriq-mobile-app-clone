@@ -111,6 +111,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-189 Share Progress | partial | Stored streak, weekly stats, and achievements only. Missing data stays unavailable with Retry. Milestone branding, privacy checks, and the under-18 share block remain |
 | P-190 Social Gifting | partial | Stored balance and catalog costs only. Missing cost does not become 50 Cowries. Failed sends do not look successful. Friend profile receiver, server-validated currency, and the under-18 gate remain |
 | P-191 Community Corrections | partial | Village feed shows stored correction text only. Missing votes stay unlabeled. Failed loads show Retry. Social Hub CommunityCorrectionsScreen defaults and reputation controls remain |
+| P-196 Social Audio Rooms | partial | Radio discovery shows stored names and counts only. Missing counts stay unlabeled. Failed loads show Retry. Room detail fallbacks, scheduling, following, and minor moderation remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -186,6 +187,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-120 Share Progress: Partial (stored values only; milestone branding, privacy checks, and under-18 share block remain)
 - F-121 Social Gifting: Partial (stored balance and catalog costs; friend profile receiver, server-validated currency, and under-18 gate remain)
 - F-122 Community Corrections: Partial (Village feed stored rows only; Social Hub corrections screen defaults and reputation controls remain)
+- F-127 Social Audio Rooms: Partial (discovery stored names and counts; room detail fallbacks, scheduling, following, and minor moderation remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
