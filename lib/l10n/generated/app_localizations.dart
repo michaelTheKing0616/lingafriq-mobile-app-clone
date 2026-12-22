@@ -18979,6 +18979,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scenario {current} of {total}'**
   String villageQuest095Progress(int current, int total);
+
+  /// App bar title for Ayo Mancala
+  ///
+  /// In en, this message translates to:
+  /// **'Ayo (Mancala)'**
+  String get ayoMancala096Title;
+
+  /// Empty-state title when Ayo has no reviewed pack
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get ayoMancala096UnderReview;
+
+  /// Empty-state explanation of missing reviewed Ayo content
+  ///
+  /// In en, this message translates to:
+  /// **'Ayo has no expert-reviewed pack with a stored word and stored gloss for this language.'**
+  String get ayoMancala096EmptyWhat;
+
+  /// Empty-state reason that unreviewed and invented Ayo content is not used
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed Ayo packs already in the repo. It does not load bundled game_content.json mancala or vocabulary words, LanguageWords, invented glosses, invented distractors, invented scores, or invented accuracy percents.'**
+  String get ayoMancala096EmptyWhy;
+
+  /// Empty-state next step for Ayo
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed Ayo pack is available.'**
+  String get ayoMancala096EmptyNext;
+
+  /// Retry loading reviewed Ayo content
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get ayoMancala096Retry;
+
+  /// Error-state explanation when reviewed Ayo packs fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Ayo packs could not be loaded.'**
+  String get ayoMancala096UnavailableWhat;
+
+  /// Error-state reason for a failed Ayo pack load
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed Ayo pack did not open.'**
+  String get ayoMancala096UnavailableWhy;
+
+  /// Error-state next step for Ayo
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed Ayo packs.'**
+  String get ayoMancala096UnavailableNext;
+
+  /// Status when the player taps an empty Ayo pit
+  ///
+  /// In en, this message translates to:
+  /// **'That pit is empty. Choose another.'**
+  String get ayoMancala096EmptyPit;
+
+  /// Title of the stored-gloss capture check
+  ///
+  /// In en, this message translates to:
+  /// **'Capture challenge'**
+  String get ayoMancala096CaptureChallenge;
+
+  /// Prompt to choose the stored gloss for a captured Ayo pit word
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the stored gloss of \"{word}\" to keep your capture.'**
+  String ayoMancala096CapturePrompt(String word);
+
+  /// Status when the stored capture gloss was not selected
+  ///
+  /// In en, this message translates to:
+  /// **'Missed gloss. Capture forfeited to the opponent.'**
+  String get ayoMancala096MissedGloss;
+
+  /// Label for the player store count
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get ayoMancala096You;
+
+  /// Label for the local Ayo opponent store count
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get ayoMancala096Ai;
+
+  /// Label for seeds captured by the player
+  ///
+  /// In en, this message translates to:
+  /// **'Captures'**
+  String get ayoMancala096Captures;
+
+  /// Label for the player Ayo store
+  ///
+  /// In en, this message translates to:
+  /// **'Your store'**
+  String get ayoMancala096YourStore;
+
+  /// Label for the local opponent Ayo store
+  ///
+  /// In en, this message translates to:
+  /// **'AI store'**
+  String get ayoMancala096AiStore;
 }
 
 class _AppLocalizationsDelegate

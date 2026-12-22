@@ -11025,4 +11025,67 @@ class AppLocalizationsSw extends AppLocalizations {
   String villageQuest095Progress(int current, int total) {
     return 'Scenario $current of $total';
   }
+
+  @override
+  String get ayoMancala096Title => 'Ayo (Mancala)';
+
+  @override
+  String get ayoMancala096UnderReview => 'Content under review';
+
+  @override
+  String get ayoMancala096EmptyWhat =>
+      'Ayo has no expert-reviewed pack with a stored word and stored gloss for this language.';
+
+  @override
+  String get ayoMancala096EmptyWhy =>
+      'This game uses only expert-reviewed Ayo packs already in the repo. It does not load bundled game_content.json mancala or vocabulary words, LanguageWords, invented glosses, invented distractors, invented scores, or invented accuracy percents.';
+
+  @override
+  String get ayoMancala096EmptyNext =>
+      'Retry after a reviewed Ayo pack is available.';
+
+  @override
+  String get ayoMancala096Retry => 'Retry';
+
+  @override
+  String get ayoMancala096UnavailableWhat =>
+      'Reviewed Ayo packs could not be loaded.';
+
+  @override
+  String get ayoMancala096UnavailableWhy =>
+      'The reviewed Ayo pack did not open.';
+
+  @override
+  String get ayoMancala096UnavailableNext =>
+      'Retry to reload reviewed Ayo packs.';
+
+  @override
+  String get ayoMancala096EmptyPit => 'That pit is empty. Choose another.';
+
+  @override
+  String get ayoMancala096CaptureChallenge => 'Capture challenge';
+
+  @override
+  String ayoMancala096CapturePrompt(String word) {
+    return 'Tap the stored gloss of \"$word\" to keep your capture.';
+  }
+
+  @override
+  String get ayoMancala096MissedGloss =>
+      'Missed gloss. Capture forfeited to the opponent.';
+
+  @override
+  String get ayoMancala096You => 'You';
+
+  @override
+  String get ayoMancala096Ai => 'AI';
+
+  @override
+  String get ayoMancala096Captures => 'Captures';
+
+  @override
+  String get ayoMancala096YourStore => 'Your store';
+
+  @override
+  String get ayoMancala096AiStore => 'AI store';
 }

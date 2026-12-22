@@ -14291,5 +14291,82 @@
         "type": "int"
       }
     }
+  },
+  "ayoMancala096Title": "Ayo (Mancala)",
+  "@ayoMancala096Title": {
+    "description": "App bar title for Ayo Mancala"
+  },
+  "ayoMancala096UnderReview": "Content under review",
+  "@ayoMancala096UnderReview": {
+    "description": "Empty-state title when Ayo has no reviewed pack"
+  },
+  "ayoMancala096EmptyWhat": "Ayo has no expert-reviewed pack with a stored word and stored gloss for this language.",
+  "@ayoMancala096EmptyWhat": {
+    "description": "Empty-state explanation of missing reviewed Ayo content"
+  },
+  "ayoMancala096EmptyWhy": "This game uses only expert-reviewed Ayo packs already in the repo. It does not load bundled game_content.json mancala or vocabulary words, LanguageWords, invented glosses, invented distractors, invented scores, or invented accuracy percents.",
+  "@ayoMancala096EmptyWhy": {
+    "description": "Empty-state reason that unreviewed and invented Ayo content is not used"
+  },
+  "ayoMancala096EmptyNext": "Retry after a reviewed Ayo pack is available.",
+  "@ayoMancala096EmptyNext": {
+    "description": "Empty-state next step for Ayo"
+  },
+  "ayoMancala096Retry": "Retry",
+  "@ayoMancala096Retry": {
+    "description": "Retry loading reviewed Ayo content"
+  },
+  "ayoMancala096UnavailableWhat": "Reviewed Ayo packs could not be loaded.",
+  "@ayoMancala096UnavailableWhat": {
+    "description": "Error-state explanation when reviewed Ayo packs fail to load"
+  },
+  "ayoMancala096UnavailableWhy": "The reviewed Ayo pack did not open.",
+  "@ayoMancala096UnavailableWhy": {
+    "description": "Error-state reason for a failed Ayo pack load"
+  },
+  "ayoMancala096UnavailableNext": "Retry to reload reviewed Ayo packs.",
+  "@ayoMancala096UnavailableNext": {
+    "description": "Error-state next step for Ayo"
+  },
+  "ayoMancala096EmptyPit": "That pit is empty. Choose another.",
+  "@ayoMancala096EmptyPit": {
+    "description": "Status when the player taps an empty Ayo pit"
+  },
+  "ayoMancala096CaptureChallenge": "Capture challenge",
+  "@ayoMancala096CaptureChallenge": {
+    "description": "Title of the stored-gloss capture check"
+  },
+  "ayoMancala096CapturePrompt": "Tap the stored gloss of \"{word}\" to keep your capture.",
+  "@ayoMancala096CapturePrompt": {
+    "description": "Prompt to choose the stored gloss for a captured Ayo pit word",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "ayoMancala096MissedGloss": "Missed gloss. Capture forfeited to the opponent.",
+  "@ayoMancala096MissedGloss": {
+    "description": "Status when the stored capture gloss was not selected"
+  },
+  "ayoMancala096You": "You",
+  "@ayoMancala096You": {
+    "description": "Label for the player store count"
+  },
+  "ayoMancala096Ai": "AI",
+  "@ayoMancala096Ai": {
+    "description": "Label for the local Ayo opponent store count"
+  },
+  "ayoMancala096Captures": "Captures",
+  "@ayoMancala096Captures": {
+    "description": "Label for seeds captured by the player"
+  },
+  "ayoMancala096YourStore": "Your store",
+  "@ayoMancala096YourStore": {
+    "description": "Label for the player Ayo store"
+  },
+  "ayoMancala096AiStore": "AI store",
+  "@ayoMancala096AiStore": {
+    "description": "Label for the local opponent Ayo store"
   }
 }
