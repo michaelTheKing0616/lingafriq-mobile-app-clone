@@ -10,6 +10,33 @@ import 'package:lingafriq/widgets/responsive_safe_area.dart';
 const String dataSubjectExportApiPath = '/api/v2/data-subject/export';
 const String dataSubjectDeletionApiPath = '/api/v2/data-subject/deletion';
 
+String? storedDataSubjectStatus(dynamic data) {
+  if (data is! Map) return null;
+  final status = data['status'];
+  if (status is String && status.trim().isNotEmpty) return status.trim();
+  return null;
+}
+
+String? storedDataSubjectJobId(dynamic data) {
+  if (data is! Map) return null;
+  for (final key in <String>['job_id', 'jobId', 'export_id', 'request_id']) {
+    final value = data[key];
+    if (value is String && value.trim().isNotEmpty) return value.trim();
+    if (value is num) return value.toString();
+  }
+  return null;
+}
+
+bool hasStoredExportReceipt(dynamic data) {
+  return storedDataSubjectStatus(data) != null ||
+      storedDataSubjectJobId(data) != null;
+}
+
+bool hasStoredDeletionReceipt(dynamic data) {
+  final status = storedDataSubjectStatus(data);
+  return status == 'pending' || status == 'processing' || status == 'completed';
+}
+
 /// P10-925 — export archive + account deletion (Apple Settings / Google Takeout pattern).
 class DataExportScreen extends HookConsumerWidget {
   const DataExportScreen({super.key, this.loadStatusOnMount = true});
@@ -21,22 +48,42 @@ class DataExportScreen extends HookConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
 
-    final exportStatus = useState<String>('idle');
+    final exportStatus = useState<String>('');
     final exportError = useState<String?>(null);
     final exportLoading = useState(false);
+    final exportHasStoredReceipt = useState(false);
     final deletionStatus = useState<String>('idle');
     final deletionError = useState<String?>(null);
     final deletionLoading = useState(false);
     final passwordController = useTextEditingController();
 
+    void applyExportReceipt(dynamic data) {
+      final status = storedDataSubjectStatus(data);
+      final jobId = storedDataSubjectJobId(data);
+      if (status == null && jobId == null) return;
+      exportHasStoredReceipt.value = true;
+      if (status != null) {
+        exportStatus.value = status;
+      } else {
+        exportStatus.value = 'requested';
+      }
+      if (data is Map) {
+        exportError.value = data['error_code'] as String?;
+      }
+    }
+
     Future<void> refreshExportStatus() async {
       try {
         final res = await ApiService.get('$dataSubjectExportApiPath/status');
         final data = res.data;
-        if (data is Map) {
-          exportStatus.value = (data['status'] as String?) ?? 'idle';
-          exportError.value = data['error_code'] as String?;
+        if (!hasStoredExportReceipt(data)) {
+          if (!exportHasStoredReceipt.value) {
+            exportStatus.value = 'failed';
+            exportError.value = 'malformed_status';
+          }
+          return;
         }
+        applyExportReceipt(data);
       } catch (_) {
         exportStatus.value = 'failed';
         exportError.value = 'offline';
@@ -47,8 +94,12 @@ class DataExportScreen extends HookConsumerWidget {
       try {
         final res = await ApiService.get('$dataSubjectDeletionApiPath/status');
         final data = res.data;
+        final status = storedDataSubjectStatus(data);
+        if (status == null) {
+          return;
+        }
+        deletionStatus.value = status;
         if (data is Map) {
-          deletionStatus.value = (data['status'] as String?) ?? 'idle';
           deletionError.value = data['last_error'] as String?;
         }
       } catch (_) {
@@ -68,9 +119,15 @@ class DataExportScreen extends HookConsumerWidget {
       exportLoading.value = true;
       exportError.value = null;
       try {
-        await ApiService.post('$dataSubjectExportApiPath/request');
-        exportStatus.value = 'requested';
+        final posted = await ApiService.post('$dataSubjectExportApiPath/request');
+        if (hasStoredExportReceipt(posted.data)) {
+          applyExportReceipt(posted.data);
+        }
         await refreshExportStatus();
+        if (!exportHasStoredReceipt.value) {
+          exportStatus.value = 'failed';
+          exportError.value = 'request_failed';
+        }
       } catch (_) {
         exportStatus.value = 'failed';
         exportError.value = 'request_failed';
@@ -88,8 +145,12 @@ class DataExportScreen extends HookConsumerWidget {
           return 'We are preparing your file (up to 7 days)';
         case 'failed':
           return 'Something went wrong — try again';
-        default:
+        case 'idle':
           return 'Request a copy of your learning data';
+        default:
+          return loadStatusOnMount && !exportHasStoredReceipt.value
+              ? 'Something went wrong — try again'
+              : 'Request a copy of your learning data';
       }
     }
 
@@ -126,15 +187,28 @@ class DataExportScreen extends HookConsumerWidget {
       deletionLoading.value = true;
       deletionError.value = null;
       try {
-        await ApiService.post(
+        final posted = await ApiService.post(
           '$dataSubjectDeletionApiPath/request',
           data: {'current_password': password},
         );
-        deletionStatus.value = 'pending';
+        if (hasStoredDeletionReceipt(posted.data)) {
+          deletionStatus.value = storedDataSubjectStatus(posted.data)!;
+        }
         await refreshDeletionStatus();
         if (deletionStatus.value == 'completed' && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Your account has been deleted.')),
+          );
+        } else if (deletionStatus.value != 'pending' &&
+            deletionStatus.value != 'processing' &&
+            context.mounted) {
+          deletionError.value = 'deletion_failed';
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'We could not start deletion. Check your password and connection.',
+              ),
+            ),
           );
         }
       } catch (_) {

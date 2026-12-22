@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -21,11 +20,9 @@ class ChangePasswordScreen extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentPasswordController =
-        useTextEditingController(text: kDebugMode ? "Atif@1234" : null);
-    final passwordController = useTextEditingController(text: kDebugMode ? "atif@1234" : null);
-    final confirmPasswordController =
-        useTextEditingController(text: kDebugMode ? "atif@1234" : null);
+    final currentPasswordController = useTextEditingController();
+    final passwordController = useTextEditingController();
+    final confirmPasswordController = useTextEditingController();
     final formKey = GlobalObjectKey<FormState>(context);
     final isLoading = ref.watch(apiProvider).isLoading;
 
