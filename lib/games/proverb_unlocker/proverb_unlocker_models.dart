@@ -43,6 +43,34 @@ class ProverbUnlockerContent {
       seed: deal.seed,
     );
   }
+
+  /// Builds GameKit content from a stored reviewed item.
+  ///
+  /// Proverb, translation, meaning, and choices stay the stored values.
+  /// Blank tokens are not invented from harvested text.
+  factory ProverbUnlockerContent.fromReviewedItem(
+    ProverbUnlockerReviewedItem item, {
+    required int seed,
+    required int roundIndex,
+  }) {
+    final words = item.proverb
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .toList(growable: false);
+    return ProverbUnlockerContent(
+      proverb: item.proverb,
+      translation: item.translation,
+      meaning: item.meaning,
+      context: item.meaning,
+      options: item.choices,
+      correctAnswer: item.correctAnswer,
+      contentId: 'proverb_${item.id}_s${seed}_r$roundIndex',
+      words: words,
+      blankIndices: const [],
+      tokenOptions: const [],
+      seed: seed,
+    );
+  }
 }
 
 class ProverbUnlockerInput {
