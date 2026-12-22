@@ -124,6 +124,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-206 Profile | partial | Stored identity and stats only. Missing name, handle, level, and streak stay unlabeled. Failed loads show Retry. Save needs a stored profile id. Duplicate edit flows, passport stamps, omitted rank as 0, and ProfileTab golden copy remain |
 | P-203 Voice Contribution | partial | Stored prompts and stored language only. Missing language asks the learner to choose. Failed loads show Retry. Submit needs a stored created id. Consent still loads prompts first, and remaining F-134 ACs remain |
 | P-209 Achievements | partial | Stored XP, rank, and unlocked badges only. Invented honor, ranks, certificates, and totems stay out. Failed loads show Retry. Dead download and share stay gone. Named badges route, locked catalog, and remaining F-140 ACs remain |
+| P-204 Verify queue | partial | Live Village Verify loads stored lesson rows. Missing language does not default to Yoruba. Failed or malformed loads show Retry. Swipe, inline fix, audio, reject, and reputation remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -214,6 +215,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-137 Profile: Partial (stored identity and stats; duplicate edit flows, passport stamps, omitted rank as 0, and ProfileTab golden copy remain)
 - F-134 Voice Contribution: Partial (stored prompts and language; consent-before-load, Preview coverage, and remaining card ACs remain)
 - F-140 Achievements: Partial (stored XP and unlocked badges; named badges route, locked catalog, and remaining card ACs remain)
+- F-135 Verify queue: Partial (live stored lesson rows; swipe, inline fix, audio, reject, and reputation remain)
 - Village social places: client routes now open real screens
 - Android APK size: 40MB gate unchanged
 

@@ -127,11 +127,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Profile shows the stored name and stored stats. A missing name is not labeled User. A missing streak is not shown as 0. A failed load offers Retry. A save without a stored profile does not look successful.
 - Voice Contribution shows stored prompts and the stored learner language. A missing language asks the learner to choose. A failed load offers Retry. A submit without a stored created id does not look successful.
 - Achievements shows stored XP and stored unlocked badges. Invented honor, ranks, certificates, and totems are gone. A missing XP is not shown as 0. A failed load offers Retry. Download and share no longer look successful.
+- Village Verify loads the pending lesson queue for a verified speaker. Stored lesson text is shown. A failed or malformed load offers Retry. A missing language is not treated as Yoruba.
 
 ## Progress
-- Cards: 759 Done, 140 Partial, 144 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 140 Partial out of 151.
-- Problems: 44 Fixed, 155 Partial, 4 Blocked, 17 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 141 Partial, 143 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 141 Partial out of 151.
+- Problems: 44 Fixed, 156 Partial, 4 Blocked, 16 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -257,6 +258,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/profile/profile_honesty_test.dart test/screens/tabs_view/profile/profile_tab_ui_pass_test.dart test/screens/profile/handle_about_screen_test.dart test/screens/profile/privacy_minor_defaults_test.dart test/screens/profile/delete_account_dialog_test.dart test/screens/profile/profile_edit_screen_golden_test.dart test/screens/tabs_view/profile/profile_tab_golden_test.dart` passed (91 tests). Analyze of the Profile Dart files: one pre-existing info, no warnings or errors.
 - `flutter test test/screens/contribute/verify_contribute_test.dart test/screens/contribute/voice_contribution_honesty_test.dart test/navigation/hub_village_test.dart` passed (28 tests). Analyze of the Voice Contribution Dart files: no issues.
 - `flutter test test/screens/achievements/achievements_honesty_test.dart test/screens/profile/profile_honesty_test.dart` passed (20 tests). Analyze of the Achievements Dart files: no issues.
+- `flutter test test/screens/contribute/verify_contribute_test.dart test/screens/contribute/verify_queue_honesty_test.dart test/navigation/hub_village_test.dart` passed (32 tests). Analyze of the Verify queue Dart files: two infos, no warnings or errors.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
