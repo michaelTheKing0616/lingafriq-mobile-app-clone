@@ -19,6 +19,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-036 classroom join | partial | Mobile refuses classroom join without the class-code path. Server must still reject POST /api/tribes/:id/join for classrooms |
 | P-037 unknown-age DMs | partial | Mobile offers DMs only between proven adults. Server must return a coarse age band and treat unknown age as minor |
 | P-038 reply room check | partial | Mobile drops a quote from another visible room. Server must still room-check replyToId |
+| onboarding and auth | partial | Android Apple sign-in hidden; session survives a blip; splash retry and first-use tips landed. Lockout still needs the server |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)

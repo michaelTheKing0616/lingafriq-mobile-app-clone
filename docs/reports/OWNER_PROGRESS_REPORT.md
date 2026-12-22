@@ -21,6 +21,8 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Speak opens the Polie workspace. Hold to talk records audio for gateway transcription. Tapping a Polie line shows tone, gloss, and Save phrase. A gateway failure shows what failed.
 - Tribe join no longer joins a classroom from the ordinary join button. Under-13 sees guardian consent. Adult and teen learners join a classroom with a class code.
 - An adult is not offered a direct message to someone whose age is unknown or under 18. A reply cannot quote a message that shows a different room.
+- Android no longer offers Sign in with Apple, and the screen says why. A short network blip no longer signs the learner out.
+- Splash can retry a failed start. Play and Polie show a short first-use tip.
 - Batch translate calls the translation service and fails when no translation comes back.
 
 ## Still open
@@ -30,6 +32,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Yoruba and other African locale ARBs still leave most UI strings in English. Missing keys fall back to English.
 - Several UI_PASS FAIL screens already have later code fixes and still need a visual re-review.
 - Direct messages stay closed until the server returns a coarse age band for the other person.
+- Sign-in lockout still needs the server.
 
 ## Verification
 - `flutter test test/navigation/hub_village_test.dart test/screens/social_audio/social_audio_test.dart` passed.
@@ -42,6 +45,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/navigation/hub_speak_test.dart test/screens/ai_chat/polie_consolidation_test.dart` passed (22 tests). Analyze of the Polie Dart files: no warnings or errors.
 - `flutter test test/services/gamification/tribes_classroom_join_test.dart` passed (5 tests). Analyze of the tribe join Dart files: no issues.
 - `flutter test test/services/chat/dm_safety_policy_test.dart test/screens/social/revived_social_test.dart` passed (15 tests). Analyze of the DM Dart files: no warnings or errors.
+- Onboarding and auth focused tests passed (73 tests). Analyze of the touched Dart files: no warnings or errors.
 - Analyze of the High-fix Dart files: no warnings after the unused import and context-gap fixes.
 - Device, nginx, LiveKit token, hosted model URL, and measured APK size are unverified here.
 
@@ -50,6 +54,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Direct messages: messagingPolicy.service.ts isUserMinor must treat unknown or missing age as minor. Search, connections, and conversation participants must return a coarse age_band. Until that field is present, the app keeps inbox DMs closed.
 - Replies: socket.service.ts must room-check replyToId before loading the quoted message, and group media that includes minors must be screened.
 - Village voice messages: GET /api/villages/{lang}/voice-messages must require authentication.
+- Sign-in lockout: login must return the same 401 body for an unknown email and a wrong password, count failed attempts per account, delay repeats, and return 429 with Retry-After after the threshold without revealing whether the account exists.
 - Live Translate: nginx must allow the Socket.IO WebSocket upgrade, or polling, on admin.lingafriq.com/socket.io.
 - Live Classroom: the LiveKit token endpoint must return a room token for an allowed learner.
 - Point and Say: host point_say_mobilenetv4.tflite at the model URL the app downloads after install.
