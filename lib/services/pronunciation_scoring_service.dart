@@ -202,6 +202,10 @@ class PronunciationScoringService {
     required String language,
     String? userId,
   }) async {
+    if (audioUrl.trim().isEmpty || referenceText.trim().isEmpty) {
+      throw pronunciationUnavailable;
+    }
+
     // Try MFA service first if configured
     if (_mfaServiceUrl != null && _mfaServiceUrl!.isNotEmpty) {
       try {
@@ -253,9 +257,12 @@ class PronunciationScoringService {
 
     if (response.statusCode == 200 && response.data != null) {
       final data = response.data;
-      
+      final rawScore = data['score'];
+      if (rawScore is! num) throw pronunciationUnavailable;
+      final score = rawScore.toDouble();
+
       return PronunciationResult(
-        overallScore: (data['score'] ?? 0.5).toDouble(),
+        overallScore: score,
         phonemeErrors: (data['phoneme_errors'] ?? [])
             .map<PhonemeError>((e) => PhonemeError.fromJson(e))
             .toList(),
@@ -266,7 +273,7 @@ class PronunciationScoringService {
             ? PronunciationAlignment.fromJson(data['alignment'])
             : null,
         feedback: _generateFeedback(
-          (data['score'] ?? 0.5).toDouble(),
+          score,
           data['phoneme_errors'] ?? [],
           language,
         ),

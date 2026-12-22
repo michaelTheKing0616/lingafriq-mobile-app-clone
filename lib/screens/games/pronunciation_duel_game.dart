@@ -6,6 +6,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../models/game/phrase_card_model.dart';
 import '../../models/game/game_session_model.dart';
 import '../../providers/game_provider.dart';
+import '../../services/pronunciation_scoring_service.dart';
+import '../../services/voice/audio_recording_service.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../utils/pan_african_design_system.dart';
 import '../../widgets/content/vocab_audio_controls.dart';
@@ -33,10 +35,15 @@ class _PronunciationDuelGameState
     extends BaseGameScreenState<PronunciationDuelGame>
     with TickerProviderStateMixin {
   final List<PhraseCard> _cards = [];
+  final AudioRecordingService _recorder = AudioRecordingService();
   int _currentIndex = 0;
   bool _isRecording = false;
   bool _isPlayingNative = false;
   bool _practiceComplete = false;
+  bool _isScoring = false;
+  bool _scoringUnavailable = false;
+  String? _lastAudioPath;
+  PronunciationResult? _scoredAttempt;
   late final AnimationController _pulseController;
   late final Animation<double> _pulseAnim;
 
@@ -83,18 +90,32 @@ class _PronunciationDuelGameState
     });
   }
 
-  void _toggleRecording() {
+  Future<void> _toggleRecording() async {
     HapticFeedback.mediumImpact();
     if (_isRecording) {
-      _stopRecording();
+      await _stopRecording();
     } else {
-      _startRecording();
+      await _startRecording();
     }
   }
 
-  void _startRecording() {
+  Future<void> _startRecording() async {
+    final path = await _recorder.startRecording();
+    if (!mounted) return;
+    if (path == null || path.isEmpty) {
+      setState(() {
+        _isRecording = false;
+        _scoringUnavailable = true;
+        _scoredAttempt = null;
+        _lastAudioPath = null;
+      });
+      return;
+    }
     setState(() {
       _isRecording = true;
+      _lastAudioPath = path;
+      _scoredAttempt = null;
+      _scoringUnavailable = false;
       _userAmplitudes = List.generate(16, (_) => 0.05);
     });
     _pulseController.repeat(reverse: true);
@@ -112,10 +133,67 @@ class _PronunciationDuelGameState
     }
   }
 
-  void _stopRecording() {
+  Future<void> _stopRecording() async {
     _pulseController.stop();
     _pulseController.value = 0;
-    setState(() => _isRecording = false);
+    final path = await _recorder.stopRecording();
+    if (!mounted) return;
+    setState(() {
+      _isRecording = false;
+      if (path != null && path.isNotEmpty) {
+        _lastAudioPath = path;
+      }
+    });
+    await _scoreAttempt();
+  }
+
+  Future<void> _scoreAttempt() async {
+    final card = _currentCard;
+    final audioPath = _lastAudioPath;
+    final target = card?.text.trim() ?? '';
+    if (audioPath == null || audioPath.isEmpty || target.isEmpty) {
+      if (!mounted) return;
+      setState(() {
+        _isScoring = false;
+        _scoringUnavailable = true;
+        _scoredAttempt = null;
+      });
+      return;
+    }
+
+    setState(() {
+      _isScoring = true;
+      _scoringUnavailable = false;
+    });
+
+    try {
+      final result = await PronunciationScoringService().scorePronunciation(
+        audioUrl: audioPath,
+        referenceText: target,
+        language: widget.language,
+      );
+      if (!mounted) return;
+      setState(() {
+        _scoredAttempt = result;
+        _isScoring = false;
+        _scoringUnavailable = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _scoredAttempt = null;
+        _isScoring = false;
+        _scoringUnavailable = true;
+      });
+    }
+  }
+
+  Future<void> _retryScoring() async {
+    if (_lastAudioPath != null && _lastAudioPath!.isNotEmpty) {
+      await _scoreAttempt();
+      return;
+    }
+    await _startRecording();
   }
 
   void _nextCard() {
@@ -123,6 +201,10 @@ class _PronunciationDuelGameState
       setState(() {
         _currentIndex++;
         _userAmplitudes = [];
+        _scoredAttempt = null;
+        _scoringUnavailable = false;
+        _isScoring = false;
+        _lastAudioPath = null;
         _generateNativeAmplitudes();
       });
     } else {
@@ -170,7 +252,10 @@ class _PronunciationDuelGameState
             SizedBox(height: PanAfricanSpacing.sm),
             GriotProgressBar(value: progress, height: 6, showGlowTip: true),
             SizedBox(height: PanAfricanSpacing.sm),
-            const _PronPracticeBanner(),
+            _PronPracticeBanner(
+              scoringUnavailable: _scoringUnavailable,
+              hasResult: _scoredAttempt != null,
+            ),
             SizedBox(height: PanAfricanSpacing.lg),
             // Word display
             Text(card.text,
@@ -282,6 +367,18 @@ class _PronunciationDuelGameState
                 ],
               ),
             ),
+            if (_isScoring) ...[
+              SizedBox(height: PanAfricanSpacing.md),
+              const Center(child: CircularProgressIndicator()),
+            ],
+            if (_scoredAttempt != null) ...[
+              SizedBox(height: PanAfricanSpacing.md),
+              _DuelScoreResult(result: _scoredAttempt!),
+            ],
+            if (_scoringUnavailable) ...[
+              SizedBox(height: PanAfricanSpacing.md),
+              _DuelScoringUnavailable(onRetry: _retryScoring),
+            ],
             SizedBox(height: PanAfricanSpacing.lg),
             AnimatedBuilder(
               animation: _pulseAnim,
@@ -290,7 +387,7 @@ class _PronunciationDuelGameState
                 child: child,
               ),
               child: GestureDetector(
-                onTap: _toggleRecording,
+                onTap: _isScoring ? null : _toggleRecording,
                 child: Container(
                   width: 72.w,
                   height: 72.w,
@@ -316,7 +413,7 @@ class _PronunciationDuelGameState
                   ? 'Next Word'
                   : 'Finish Game',
               icon: Icons.arrow_forward_rounded,
-              onPressed: _isRecording ? null : _nextCard,
+              onPressed: (_isRecording || _isScoring) ? null : _nextCard,
             ),
             SizedBox(height: PanAfricanSpacing.lg),
             // Cultural note
@@ -335,22 +432,36 @@ class _PronunciationDuelGameState
 }
 
 class _PronPracticeBanner extends StatelessWidget {
-  const _PronPracticeBanner();
+  const _PronPracticeBanner({
+    this.scoringUnavailable = false,
+    this.hasResult = false,
+  });
+
+  final bool scoringUnavailable;
+  final bool hasResult;
 
   static const _copy = <String, String>{
     'pron.practice_mode': 'Practice mode',
-    'pron.scoring_soon': 'No score is shown for this practice.',
+    'pron.scoring_soon': 'No score is shown until scoring returns a result.',
+    'pron.unavailable':
+        'We could not score your speech. The scorer is temporarily unavailable. Try again in a moment; no score is shown.',
   };
 
   @override
   Widget build(BuildContext context) {
     final practiceMode = _copy['pron.practice_mode']!;
     final scoringSoon = _copy['pron.scoring_soon']!;
+    final unavailable = _copy['pron.unavailable']!;
+    final subtitle = scoringUnavailable
+        ? unavailable
+        : hasResult
+            ? 'Scoring returned a result for this attempt.'
+            : scoringSoon;
     final cs = Theme.of(context).colorScheme;
     return Semantics(
       liveRegion: true,
       excludeSemantics: true,
-      label: '$practiceMode. $scoringSoon',
+      label: '$practiceMode. $subtitle',
       child: Container(
         width: double.infinity,
         padding: EdgeInsets.all(PanAfricanSpacing.md),
@@ -370,7 +481,7 @@ class _PronPracticeBanner extends StatelessWidget {
             ),
             SizedBox(height: PanAfricanSpacing.xxs),
             Text(
-              scoringSoon,
+              subtitle,
               style: ModernGriotTypography.bodySmall(
                 context: context,
                 color: cs.onSecondaryContainer,
@@ -380,6 +491,68 @@ class _PronPracticeBanner extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _DuelScoreResult extends StatelessWidget {
+  const _DuelScoreResult({required this.result});
+
+  final PronunciationResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      label: result.feedback,
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(PanAfricanSpacing.md),
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerLow,
+          borderRadius: ModernGriotRadius.borderXl,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              result.overallScore.toString(),
+              style: ModernGriotTypography.headlineLarge(context: context),
+            ),
+            SizedBox(height: PanAfricanSpacing.xs),
+            Text(
+              result.feedback,
+              style: ModernGriotTypography.bodyMedium(context: context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DuelScoringUnavailable extends StatelessWidget {
+  const _DuelScoringUnavailable({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          _PronPracticeBanner._copy['pron.unavailable']!,
+          style: ModernGriotTypography.bodyMedium(context: context),
+          textAlign: TextAlign.center,
+        ),
+        SizedBox(height: PanAfricanSpacing.sm),
+        GriotGradientButton(
+          label: 'Retry',
+          icon: Icons.refresh_rounded,
+          onPressed: onRetry,
+        ),
+      ],
     );
   }
 }
