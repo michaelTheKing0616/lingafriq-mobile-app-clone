@@ -229,6 +229,9 @@ void main() {
       File('lib/screens/ai_chat/conversation_enhanced_screen.dart').existsSync(),
       isFalse,
     );
+    final String speak = File('lib/navigation/hub_speak.dart').readAsStringSync();
+    expect(speak, contains('LearnerPolieScreen'));
+    expect(speak, isNot(contains('SpeakPolieScreen')));
   });
 
   test('workspace wires the harvested controls', () {

@@ -8,7 +8,7 @@ import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/screens/ai_chat/conversation_analytics_screen.dart';
-import 'package:lingafriq/screens/ai_chat/polie_workspace_screen.dart';
+import 'package:lingafriq/screens/chat/lingchat_ai_conversation_screen.dart';
 import 'package:lingafriq/screens/ai_chat/roleplay_completion_summary_screen.dart';
 import 'package:lingafriq/screens/ai_chat/roleplay_progress_dashboard_screen.dart';
 import 'package:lingafriq/screens/tutor/shadowing_exercise_screen.dart';
@@ -234,7 +234,7 @@ Widget _pageFor(BuildContext context, String routePath) {
   final SpeakOpening opening = SpeakRoutes.openingFor(routePath);
   return switch (opening) {
     SpeakHubOpening() => const SpeakHubPage(),
-    SpeakPolieOpening() => SpeakPolieScreen(onBack: () => _speakBack(context)),
+    SpeakPolieOpening() => const LearnerPolieScreen(),
     SpeakShadowingOpening() => const ShadowingExerciseScreen(),
     SpeakCoachOpening() => const ConversationAnalyticsScreen(),
     SpeakRoleplaySummaryOpening() => const RoleplayCompletionSummaryScreen(),

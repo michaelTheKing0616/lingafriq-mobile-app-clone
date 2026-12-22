@@ -1,31 +1,43 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/navigation/hub_speak.dart';
 import 'package:lingafriq/screens/ai_chat/conversation_analytics_screen.dart';
 import 'package:lingafriq/screens/ai_chat/polie_workspace_screen.dart';
+import 'package:lingafriq/screens/chat/lingchat_ai_conversation_screen.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/screens/ai_chat/roleplay_completion_summary_screen.dart';
 import 'package:lingafriq/screens/ai_chat/roleplay_progress_dashboard_screen.dart';
 import 'package:lingafriq/screens/tutor/shadowing_exercise_screen.dart';
 
 Widget _host(Widget child, {double scale = 1, bool reduced = false}) {
-  return MaterialApp(
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    builder: (BuildContext context, Widget? child) {
-      final MediaQueryData data = MediaQuery.of(context);
-      return MediaQuery(
-        data: data.copyWith(
-          disableAnimations: reduced,
-          textScaler: TextScaler.linear(scale),
-        ),
-        child: child ?? const SizedBox.shrink(),
-      );
-    },
-    home: child,
+  return ProviderScope(
+    child: ScreenUtilInit(
+      designSize: const Size(428, 926),
+      minTextAdapt: true,
+      builder: (BuildContext context, Widget? _) {
+        return MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (BuildContext context, Widget? child) {
+            ScreenUtil.init(context, designSize: const Size(428, 926));
+            final MediaQueryData data = MediaQuery.of(context);
+            return MediaQuery(
+              data: data.copyWith(
+                disableAnimations: reduced,
+                textScaler: TextScaler.linear(scale),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: child,
+        );
+      },
+    ),
   );
 }
 
@@ -93,12 +105,13 @@ void main() {
   });
 
   testWidgets('every speak sitemap row opens in one tap', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
     await tester.pumpWidget(_host(const SpeakHub()));
     await tester.pumpAndSettle();
 
     expect(find.text('Speak'), findsOneWidget);
     const List<(String, String, Type)> rows = <(String, String, Type)>[
-      ('polie', 'Polie', SpeakPolieScreen),
+      ('polie', 'Polie', LearnerPolieScreen),
       ('scenarios', 'Scenarios', SpeakNotAvailablePage),
       ('personas', 'Personas and Missions', SpeakNotAvailablePage),
       ('shadowing', 'Shadowing', ShadowingExerciseScreen),
@@ -118,7 +131,12 @@ void main() {
       await tester.ensureVisible(place);
       expect(find.text(label), findsOneWidget);
       await tester.tap(place);
-      await tester.pumpAndSettle();
+      if (id == 'polie') {
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+      } else {
+        await tester.pumpAndSettle();
+      }
       expect(find.byType(page), findsOneWidget);
       final ModalRoute<dynamic> route = ModalRoute.of(
         tester.element(find.byType(page)),
@@ -128,86 +146,34 @@ void main() {
         SpeakRoutes.tapsFromRoot(route.settings.name!),
         lessThanOrEqualTo(2),
       );
-      final Finder back = find.text('Back to Speak');
-      await tester.ensureVisible(back);
-      await tester.tap(back);
-      await tester.pumpAndSettle();
+      if (id == 'polie') {
+        Navigator.of(
+          tester.element(find.byType(LearnerPolieScreen)),
+        ).pop();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byType(LearnerPolieScreen), findsNothing);
+      } else {
+        final Finder back = find.text('Back to Speak');
+        await tester.ensureVisible(back);
+        await tester.tap(back);
+        await tester.pumpAndSettle();
+      }
       expect(find.byType(SpeakHubPage), findsOneWidget);
     }
   });
 
-  testWidgets('polie keeps the six named modes on one screen', (tester) async {
-    final SemanticsHandle handle = tester.ensureSemantics();
+  testWidgets('polie opens the consolidated workspace', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
     await tester.pumpWidget(_host(const SpeakHub()));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(SpeakHub.placeKey('polie')));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.byType(SpeakPolieScreen), findsOneWidget);
-    expect(find.text('Chat'), findsOneWidget);
-    expect(find.text('Explain'), findsOneWidget);
-    expect(find.text('Correct me'), findsOneWidget);
-    expect(find.text('Roleplay'), findsOneWidget);
-    expect(find.text('Story'), findsOneWidget);
-    expect(find.text('Translate'), findsOneWidget);
-    expect(find.text('On'), findsOneWidget);
-    expect(find.text('Vocabulary'), findsNothing);
-    expect(find.text('Pronunciation'), findsNothing);
-    expect(find.text('Assessment'), findsNothing);
-    expect(find.text('Grammar'), findsNothing);
-    expect(find.text('Dialogue'), findsNothing);
-    expect(find.text('Tutor'), findsNothing);
-    expect(find.text('Review'), findsNothing);
-
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(SpeakPolieScreen.modeKey(SpeakTutorMode.chat)),
-          )
-          .label,
-      'Chat, on',
-    );
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(SpeakPolieScreen.modeKey(SpeakTutorMode.chat)),
-          )
-          .hasFlag(SemanticsFlag.isSelected),
-      isTrue,
-    );
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(SpeakPolieScreen.modeKey(SpeakTutorMode.explain)),
-          )
-          .label,
-      'Explain',
-    );
-
-    final String polieRoute = ModalRoute.of(
-      tester.element(find.byType(SpeakPolieScreen)),
-    )!.settings.name!;
-    await tester.tap(
-      find.byKey(SpeakPolieScreen.modeKey(SpeakTutorMode.story)),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(SpeakPolieScreen), findsOneWidget);
-    expect(
-      ModalRoute.of(tester.element(find.byType(SpeakPolieScreen)))!
-          .settings
-          .name,
-      polieRoute,
-    );
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(SpeakPolieScreen.modeKey(SpeakTutorMode.story)),
-          )
-          .label,
-      'Story, on',
-    );
-    expect(find.text('Ẹ kú àárọ̀'), findsNothing);
-    handle.dispose();
+    expect(find.byType(LearnerPolieScreen), findsOneWidget);
+    expect(find.byType(SpeakPolieScreen), findsNothing);
+    await tester.pump(const Duration(milliseconds: 100));
   });
 
   testWidgets('a place that is not built shows no sample rows', (tester) async {
@@ -247,10 +213,10 @@ void main() {
     expect(find.text('Open Polie and hold to talk.'), findsOneWidget);
     expect(find.byKey(SpeakHub.placeKey('scenarios')), findsNothing);
     await tester.tap(find.text('Open Polie'));
-    await tester.pumpAndSettle();
-    expect(find.byType(SpeakPolieScreen), findsOneWidget);
-    expect(find.text('Hold to talk'), findsOneWidget);
-    expect(find.text('Polie has not spoken.'), findsOneWidget);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(LearnerPolieScreen), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 100));
   });
 
   testWidgets('hold to talk does not invent a reply', (tester) async {

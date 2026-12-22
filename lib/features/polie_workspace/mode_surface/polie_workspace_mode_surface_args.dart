@@ -50,6 +50,8 @@ class PolieModeSurfaceArgs {
   final String conversationStreamingTarget;
   final bool conversationVoiceListening;
   final Future<void> Function() onToggleConversationVoiceInput;
+  final Future<void> Function() onStartConversationVoiceInput;
+  final Future<void> Function() onStopConversationVoiceInput;
   final VocabPayload? vocabCard;
   final ValueNotifier<bool> vocabReveal;
   final ValueNotifier<String> vocabSetName;
@@ -110,6 +112,8 @@ class PolieModeSurfaceArgs {
     required this.conversationStreamingTarget,
     required this.conversationVoiceListening,
     required this.onToggleConversationVoiceInput,
+    required this.onStartConversationVoiceInput,
+    required this.onStopConversationVoiceInput,
     required this.vocabCard,
     required this.vocabReveal,
     required this.vocabSetName,

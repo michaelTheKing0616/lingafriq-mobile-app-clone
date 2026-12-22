@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/design/components/ling_button.dart';
-import 'package:lingafriq/features/polie_workspace/polie_workspace_screen.dart';
-import 'package:lingafriq/providers/ai_chat_provider_groq.dart' show PolieMode;
+import 'package:lingafriq/screens/chat/lingchat_ai_conversation_screen.dart';
 import 'package:lingafriq/design/components/ling_state.dart';
 import 'package:lingafriq/design/icons/lingafriq_icons.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
@@ -16,11 +15,7 @@ export 'package:lingafriq/features/polie_workspace/polie_workspace_screen.dart'
 
 /// Old `ai_chat_select` route. The picker did not choose a language.
 Widget polieWorkspaceForLegacyChatRoute() {
-  return const PolieWorkspaceScreen(
-    sourceLanguage: 'English',
-    targetLanguage: '',
-    initialMode: PolieMode.tutor,
-  );
+  return const LearnerPolieScreen();
 }
 
 /// The six tutor modes the product already names, in sitemap order.
