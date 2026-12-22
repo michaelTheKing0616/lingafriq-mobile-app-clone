@@ -12081,5 +12081,41 @@
   "greetingDiplomacy067Retry": "Retry",
   "@greetingDiplomacy067Retry": {
     "description": "Greeting Diplomacy retry action on the unavailable state"
+  },
+  "marketBargaining068Title": "Market Bargaining",
+  "@marketBargaining068Title": {
+    "description": "Market Bargaining shelf title"
+  },
+  "marketBargaining068Back": "Back",
+  "@marketBargaining068Back": {
+    "description": "Market Bargaining back button tooltip"
+  },
+  "marketBargaining068EmptyTitle": "Market Bargaining unavailable",
+  "@marketBargaining068EmptyTitle": {
+    "description": "Market Bargaining empty title when reviewed register phrases cannot load"
+  },
+  "marketBargaining068EmptyWhat": "Reviewed market phrases cannot load for this language.",
+  "@marketBargaining068EmptyWhat": {
+    "description": "Market Bargaining empty what happened"
+  },
+  "marketBargaining068EmptyWhy": "Market Bargaining uses expert-reviewed register phrases. It does not load fallback market scenarios or unreviewed bundled MarketBargaining content.",
+  "@marketBargaining068EmptyWhy": {
+    "description": "Market Bargaining empty why"
+  },
+  "marketBargaining068EmptyNext": "Retry, or pick a language that has reviewed market phrases.",
+  "@marketBargaining068EmptyNext": {
+    "description": "Market Bargaining empty next step"
+  },
+  "marketBargaining068Retry": "Retry",
+  "@marketBargaining068Retry": {
+    "description": "Market Bargaining retry action on the unavailable state"
+  },
+  "marketBargaining068LoadError": "We could not load this market round. Check your connection and try again.",
+  "@marketBargaining068LoadError": {
+    "description": "Market Bargaining load error when register phrases fail to open"
+  },
+  "marketBargaining068PolitenessUnavailable": "Politeness is not scored while the scorer is unavailable.",
+  "@marketBargaining068PolitenessUnavailable": {
+    "description": "Shown instead of a fabricated politeness percent when the scorer is unavailable"
   }
 }

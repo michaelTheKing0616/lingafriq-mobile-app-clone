@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9251,4 +9252,36 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get greetingDiplomacy067Retry => 'Retry';
+
+  @override
+  String get marketBargaining068Title => 'Market Bargaining';
+
+  @override
+  String get marketBargaining068Back => 'Back';
+
+  @override
+  String get marketBargaining068EmptyTitle => 'Market Bargaining unavailable';
+
+  @override
+  String get marketBargaining068EmptyWhat =>
+      'Reviewed market phrases cannot load for this language.';
+
+  @override
+  String get marketBargaining068EmptyWhy =>
+      'Market Bargaining uses expert-reviewed register phrases. It does not load fallback market scenarios or unreviewed bundled MarketBargaining content.';
+
+  @override
+  String get marketBargaining068EmptyNext =>
+      'Retry, or pick a language that has reviewed market phrases.';
+
+  @override
+  String get marketBargaining068Retry => 'Retry';
+
+  @override
+  String get marketBargaining068LoadError =>
+      'We could not load this market round. Check your connection and try again.';
+
+  @override
+  String get marketBargaining068PolitenessUnavailable =>
+      'Politeness is not scored while the scorer is unavailable.';
 }

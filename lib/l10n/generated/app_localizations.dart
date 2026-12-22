@@ -16051,6 +16051,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get greetingDiplomacy067Retry;
+
+  /// Market Bargaining shelf title
+  ///
+  /// In en, this message translates to:
+  /// **'Market Bargaining'**
+  String get marketBargaining068Title;
+
+  /// Market Bargaining back button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get marketBargaining068Back;
+
+  /// Market Bargaining empty title when reviewed register phrases cannot load
+  ///
+  /// In en, this message translates to:
+  /// **'Market Bargaining unavailable'**
+  String get marketBargaining068EmptyTitle;
+
+  /// Market Bargaining empty what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed market phrases cannot load for this language.'**
+  String get marketBargaining068EmptyWhat;
+
+  /// Market Bargaining empty why
+  ///
+  /// In en, this message translates to:
+  /// **'Market Bargaining uses expert-reviewed register phrases. It does not load fallback market scenarios or unreviewed bundled MarketBargaining content.'**
+  String get marketBargaining068EmptyWhy;
+
+  /// Market Bargaining empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry, or pick a language that has reviewed market phrases.'**
+  String get marketBargaining068EmptyNext;
+
+  /// Market Bargaining retry action on the unavailable state
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get marketBargaining068Retry;
+
+  /// Market Bargaining load error when register phrases fail to open
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load this market round. Check your connection and try again.'**
+  String get marketBargaining068LoadError;
+
+  /// Shown instead of a fabricated politeness percent when the scorer is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Politeness is not scored while the scorer is unavailable.'**
+  String get marketBargaining068PolitenessUnavailable;
 }
 
 class _AppLocalizationsDelegate

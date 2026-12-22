@@ -8,6 +8,33 @@ import 'package:flutter/services.dart';
 
 import 'trader_personalities.dart';
 
+/// Play hub slugs and ISO codes that already have register pack files.
+const Map<String, String> kMarketHaggleRegisterFileCodes = {
+  'yoruba': 'yo',
+  'yo': 'yo',
+  'hausa': 'ha',
+  'ha': 'ha',
+  'igbo': 'ig',
+  'ig': 'ig',
+  'swahili': 'sw',
+  'sw': 'sw',
+  'zulu': 'zu',
+  'zu': 'zu',
+  'xhosa': 'xh',
+  'xh': 'xh',
+  'pidgin': 'pcm',
+  'pcm': 'pcm',
+};
+
+/// Maps a Play language slug or ISO code to an existing register filename stem.
+///
+/// Returns `null` when this build has no register pack for [language].
+String? marketHaggleRegisterFileCode(String language) {
+  final key = language.trim().toLowerCase();
+  if (key.isEmpty) return null;
+  return kMarketHaggleRegisterFileCodes[key];
+}
+
 /// One learner phrase option sourced from register packs (see [kBundledRegisterPhrases]).
 class HagglePhraseChoice {
   const HagglePhraseChoice({
@@ -191,22 +218,24 @@ const Map<String, List<HagglePhraseChoice>> kBundledRegisterPhrases = {
   ],
 };
 
+/// Loads expert-reviewed register phrases for [languageCode].
+///
+/// Play slugs such as `hausa` map to register stems such as `ha`. Missing
+/// packs return an empty list. This loader does not substitute Yoruba phrases
+/// or unreviewed bundled MarketBargaining scenarios.
 Future<List<HagglePhraseChoice>> loadHagglePhrasesForLanguage(
   String languageCode,
 ) async {
-  final lang = languageCode.trim().toLowerCase();
+  final mapped = marketHaggleRegisterFileCode(languageCode);
+  if (mapped == null) return const [];
   try {
     final raw = await rootBundle.loadString(
-      'assets/data/units/register/$lang.json',
+      'assets/data/units/register/$mapped.json',
     );
-    final parsed = parseRegisterPhrasesFromJson(raw);
-    if (parsed.isNotEmpty) return parsed;
+    return parseRegisterPhrasesFromJson(raw);
   } catch (_) {
-    // Fall through to bundled mirror.
+    return const [];
   }
-  return List<HagglePhraseChoice>.from(
-    kBundledRegisterPhrases[lang] ?? kBundledRegisterPhrases['yo']!,
-  );
 }
 
 /// Test hook: parse register JSON from disk in unit tests.
