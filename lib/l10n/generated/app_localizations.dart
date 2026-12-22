@@ -16129,6 +16129,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue practice'**
   String get marketBargaining068ContinuePractice;
+
+  /// Quiz Chef screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz Chef'**
+  String get quizChef069Title;
+
+  /// Quiz Chef empty title
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed recipes'**
+  String get quizChef069EmptyTitle;
+
+  /// Quiz Chef empty what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz Chef has no expert-reviewed recipe or listening items for this language.'**
+  String get quizChef069EmptyWhat;
+
+  /// Quiz Chef empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed recipe or listening items already in the repo. It does not load unreviewed bundled QuizChef scenarios, hardcoded recipe templates, padded options, or invented notes.'**
+  String get quizChef069EmptyWhy;
+
+  /// Quiz Chef empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after reviewed recipe or listening items are available.'**
+  String get quizChef069EmptyNext;
+
+  /// Retry loading reviewed Quiz Chef items
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get quizChef069Retry;
+
+  /// Quiz Chef unavailable what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed recipe or listening items could not be loaded.'**
+  String get quizChef069UnavailableWhat;
+
+  /// Quiz Chef unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed recipe pack did not open.'**
+  String get quizChef069UnavailableWhy;
+
+  /// Quiz Chef unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed recipe or listening items.'**
+  String get quizChef069UnavailableNext;
+
+  /// Shown when a reviewed Quiz Chef step has no real recording
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe-step audio is missing. This build has no real recording for this reviewed step.'**
+  String get quizChef069AudioMissing;
+
+  /// Play existing reviewed recipe-step audio
+  ///
+  /// In en, this message translates to:
+  /// **'Play audio'**
+  String get quizChef069PlayAudio;
+
+  /// Correct Quiz Chef feedback for a reviewed step
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the reviewed step.'**
+  String get quizChef069Correct;
+
+  /// Wrong Quiz Chef feedback that names the reviewed step
+  ///
+  /// In en, this message translates to:
+  /// **'That choice does not match the reviewed step: {step}'**
+  String quizChef069WrongFeedback(String step);
+
+  /// Advance to the next reviewed Quiz Chef step
+  ///
+  /// In en, this message translates to:
+  /// **'Next step'**
+  String get quizChef069Next;
+
+  /// Finish a completed Quiz Chef round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get quizChef069Finish;
+
+  /// Title for a cultural note stored on a reviewed Quiz Chef item
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed note'**
+  String get quizChef069ReviewedNote;
+
+  /// Quiz Chef step progress without XP or a made-up score
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String quizChef069Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate

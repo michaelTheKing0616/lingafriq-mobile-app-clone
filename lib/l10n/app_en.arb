@@ -12133,5 +12133,86 @@
   "marketBargaining068ContinuePractice": "Continue practice",
   "@marketBargaining068ContinuePractice": {
     "description": "Continue a Market Bargaining practice round without a fabricated score"
+  },
+  "quizChef069Title": "Quiz Chef",
+  "@quizChef069Title": {
+    "description": "Quiz Chef screen title"
+  },
+  "quizChef069EmptyTitle": "No reviewed recipes",
+  "@quizChef069EmptyTitle": {
+    "description": "Quiz Chef empty title"
+  },
+  "quizChef069EmptyWhat": "Quiz Chef has no expert-reviewed recipe or listening items for this language.",
+  "@quizChef069EmptyWhat": {
+    "description": "Quiz Chef empty what happened"
+  },
+  "quizChef069EmptyWhy": "This game uses only expert-reviewed recipe or listening items already in the repo. It does not load unreviewed bundled QuizChef scenarios, hardcoded recipe templates, padded options, or invented notes.",
+  "@quizChef069EmptyWhy": {
+    "description": "Quiz Chef empty why"
+  },
+  "quizChef069EmptyNext": "Retry after reviewed recipe or listening items are available.",
+  "@quizChef069EmptyNext": {
+    "description": "Quiz Chef empty next step"
+  },
+  "quizChef069Retry": "Retry",
+  "@quizChef069Retry": {
+    "description": "Retry loading reviewed Quiz Chef items"
+  },
+  "quizChef069UnavailableWhat": "Reviewed recipe or listening items could not be loaded.",
+  "@quizChef069UnavailableWhat": {
+    "description": "Quiz Chef unavailable what happened"
+  },
+  "quizChef069UnavailableWhy": "The reviewed recipe pack did not open.",
+  "@quizChef069UnavailableWhy": {
+    "description": "Quiz Chef unavailable why"
+  },
+  "quizChef069UnavailableNext": "Retry to reload reviewed recipe or listening items.",
+  "@quizChef069UnavailableNext": {
+    "description": "Quiz Chef unavailable next step"
+  },
+  "quizChef069AudioMissing": "Recipe-step audio is missing. This build has no real recording for this reviewed step.",
+  "@quizChef069AudioMissing": {
+    "description": "Shown when a reviewed Quiz Chef step has no real recording"
+  },
+  "quizChef069PlayAudio": "Play audio",
+  "@quizChef069PlayAudio": {
+    "description": "Play existing reviewed recipe-step audio"
+  },
+  "quizChef069Correct": "That matches the reviewed step.",
+  "@quizChef069Correct": {
+    "description": "Correct Quiz Chef feedback for a reviewed step"
+  },
+  "quizChef069WrongFeedback": "That choice does not match the reviewed step: {step}",
+  "@quizChef069WrongFeedback": {
+    "description": "Wrong Quiz Chef feedback that names the reviewed step",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "quizChef069Next": "Next step",
+  "@quizChef069Next": {
+    "description": "Advance to the next reviewed Quiz Chef step"
+  },
+  "quizChef069Finish": "Finish",
+  "@quizChef069Finish": {
+    "description": "Finish a completed Quiz Chef round"
+  },
+  "quizChef069ReviewedNote": "Reviewed note",
+  "@quizChef069ReviewedNote": {
+    "description": "Title for a cultural note stored on a reviewed Quiz Chef item"
+  },
+  "quizChef069Progress": "Step {current} of {total}",
+  "@quizChef069Progress": {
+    "description": "Quiz Chef step progress without XP or a made-up score",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

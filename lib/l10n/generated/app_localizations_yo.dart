@@ -9298,4 +9298,66 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get marketBargaining068ContinuePractice => 'Continue practice';
+
+  @override
+  String get quizChef069Title => 'Quiz Chef';
+
+  @override
+  String get quizChef069EmptyTitle => 'No reviewed recipes';
+
+  @override
+  String get quizChef069EmptyWhat =>
+      'Quiz Chef has no expert-reviewed recipe or listening items for this language.';
+
+  @override
+  String get quizChef069EmptyWhy =>
+      'This game uses only expert-reviewed recipe or listening items already in the repo. It does not load unreviewed bundled QuizChef scenarios, hardcoded recipe templates, padded options, or invented notes.';
+
+  @override
+  String get quizChef069EmptyNext =>
+      'Retry after reviewed recipe or listening items are available.';
+
+  @override
+  String get quizChef069Retry => 'Retry';
+
+  @override
+  String get quizChef069UnavailableWhat =>
+      'Reviewed recipe or listening items could not be loaded.';
+
+  @override
+  String get quizChef069UnavailableWhy =>
+      'The reviewed recipe pack did not open.';
+
+  @override
+  String get quizChef069UnavailableNext =>
+      'Retry to reload reviewed recipe or listening items.';
+
+  @override
+  String get quizChef069AudioMissing =>
+      'Recipe-step audio is missing. This build has no real recording for this reviewed step.';
+
+  @override
+  String get quizChef069PlayAudio => 'Play audio';
+
+  @override
+  String get quizChef069Correct => 'That matches the reviewed step.';
+
+  @override
+  String quizChef069WrongFeedback(String step) {
+    return 'That choice does not match the reviewed step: $step';
+  }
+
+  @override
+  String get quizChef069Next => 'Next step';
+
+  @override
+  String get quizChef069Finish => 'Finish';
+
+  @override
+  String get quizChef069ReviewedNote => 'Reviewed note';
+
+  @override
+  String quizChef069Progress(int current, int total) {
+    return 'Step $current of $total';
+  }
 }
