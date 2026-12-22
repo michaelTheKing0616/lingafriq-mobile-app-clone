@@ -29,6 +29,7 @@ class TutorPronunciationModeScreen extends HookConsumerWidget {
     final analyzeStatus = useState<int?>(null);
     final analyzeBody = useState<Map<String, dynamic>?>(null);
     final isScoring = useState(false);
+    final scoringUnavailable = useState(false);
     final coachSyllables = useState<List<SyllableToneOverlayRow>>([]);
     final coachPhase = useState<ToneOverlayStatus?>(null);
     final coachRetry = useState(false);
@@ -38,46 +39,24 @@ class TutorPronunciationModeScreen extends HookConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final availableLanguages = AppLanguage.values;
 
-    Future<void> recordPractice() async {
-      if (textController.text.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please enter text to practice')),
-        );
-        return;
-      }
+    void markScoringUnavailable({int? status, Map<String, dynamic>? body}) {
+      isScoring.value = false;
+      scoringUnavailable.value = true;
+      coachPhase.value = null;
+      coachSyllables.value = [];
+      coachRetry.value = false;
+      if (status != null) analyzeStatus.value = status;
+      if (body != null) analyzeBody.value = body;
+    }
+
+    Future<void> scoreRecording(String path) async {
+      isScoring.value = true;
+      scoringUnavailable.value = false;
+      coachPhase.value = ToneOverlayStatus.loading;
+      coachSyllables.value = [];
+      coachRetry.value = false;
 
       try {
-        if (!isRecording.value) {
-          final path = await recorder.startRecording(
-            sampleRate: 16000,
-            numChannels: 1,
-          );
-          if (path == null) {
-            throw Exception(
-              'Microphone permission denied or recorder unavailable.',
-            );
-          }
-          recordingPath.value = path;
-          isRecording.value = true;
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Recording... tap again to stop')),
-            );
-          }
-          return;
-        }
-
-        final path = await recorder.stopRecording();
-        isRecording.value = false;
-        if (path == null) {
-          throw Exception('Failed to stop recording.');
-        }
-        recordingPath.value = path;
-        isScoring.value = true;
-        coachPhase.value = ToneOverlayStatus.loading;
-        coachSyllables.value = [];
-        coachRetry.value = false;
-
         final response = await ref
             .read(client)
             .post(
@@ -103,34 +82,80 @@ class TutorPronunciationModeScreen extends HookConsumerWidget {
         isScoring.value = false;
         final unavailable =
             response.statusCode == 503 || body['retryable'] == true;
-        if (!unavailable && response.statusCode == 200) {
-          _applyShadowingCoachResult(
-            body,
-            coachSyllables,
-            coachPhase,
-            coachRetry,
-          );
+        if (unavailable || response.statusCode != 200) {
+          markScoringUnavailable(status: response.statusCode, body: body);
+          return;
         }
-        if (!unavailable && response.statusCode != 200) {
-          throw DioException(
-            requestOptions: response.requestOptions,
-            response: response,
-            type: DioExceptionType.badResponse,
-          );
+        _applyShadowingCoachResult(
+          body,
+          coachSyllables,
+          coachPhase,
+          coachRetry,
+        );
+        if (coachPhase.value == ToneOverlayStatus.error) {
+          markScoringUnavailable(status: response.statusCode, body: body);
         }
       } catch (e) {
-        isRecording.value = false;
-        isScoring.value = false;
         if (e is DioException) {
           final status = e.response?.statusCode;
           final raw = e.response?.data;
           final body = raw is Map ? Map<String, dynamic>.from(raw) : null;
-          if (status != null) analyzeStatus.value = status;
-          if (body != null) analyzeBody.value = body;
-          if (status == 503 || body?['retryable'] == true) {
-            return;
-          }
+          markScoringUnavailable(status: status, body: body);
+          return;
         }
+        markScoringUnavailable();
+      }
+    }
+
+    Future<void> retryScoring() async {
+      final path = recordingPath.value;
+      if (path != null && path.isNotEmpty) {
+        await scoreRecording(path);
+        return;
+      }
+      scoringUnavailable.value = false;
+    }
+
+    Future<void> recordPractice() async {
+      if (textController.text.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please enter text to practice')),
+        );
+        return;
+      }
+
+      try {
+        if (!isRecording.value) {
+          final path = await recorder.startRecording(
+            sampleRate: 16000,
+            numChannels: 1,
+          );
+          if (path == null) {
+            throw Exception(
+              'Microphone permission denied or recorder unavailable.',
+            );
+          }
+          recordingPath.value = path;
+          isRecording.value = true;
+          scoringUnavailable.value = false;
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Recording... tap again to stop')),
+            );
+          }
+          return;
+        }
+
+        final path = await recorder.stopRecording();
+        isRecording.value = false;
+        if (path == null) {
+          throw Exception('Failed to stop recording.');
+        }
+        recordingPath.value = path;
+        await scoreRecording(path);
+      } catch (e) {
+        isRecording.value = false;
+        isScoring.value = false;
         if (context.mounted) {
           ErrorHandler.showError(context, e);
         }
@@ -160,6 +185,10 @@ class TutorPronunciationModeScreen extends HookConsumerWidget {
                   _PronPracticeBanner(
                     analyzeStatus: analyzeStatus.value,
                     analyzeBody: analyzeBody.value,
+                    scoringUnavailable: scoringUnavailable.value,
+                    hasScorerResult:
+                        coachPhase.value == ToneOverlayStatus.scored ||
+                        coachPhase.value == ToneOverlayStatus.unsure,
                   ),
                   SizedBox(height: PolieSpacing.md),
                   PolieGlassCard(
@@ -321,6 +350,10 @@ class TutorPronunciationModeScreen extends HookConsumerWidget {
                       ).copyWith(color: PolieColors.textSecondary),
                     ),
                   ),
+                  if (scoringUnavailable.value) ...[
+                    SizedBox(height: PolieSpacing.md),
+                    _ScoringUnavailablePanel(onRetry: retryScoring),
+                  ],
                   if (isScoring.value || coachPhase.value != null) ...[
                     SizedBox(height: PolieSpacing.md),
                     _ShadowingCoachPanel(
@@ -360,7 +393,9 @@ class _ReplayButtons extends StatelessWidget {
       await player.setSpeed(speed);
       await player.play();
     } catch (e) {
-      ErrorHandler.showError(context, e);
+      if (context.mounted) {
+        ErrorHandler.showError(context, e);
+      }
     }
   }
 
@@ -505,11 +540,62 @@ class _ShadowingCoachPanel extends StatelessWidget {
   }
 }
 
+class _ScoringUnavailablePanel extends StatelessWidget {
+  const _ScoringUnavailablePanel({required this.onRetry});
+
+  static const retryLabel = 'Retry';
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    const unavailableCopy =
+        'The scoring service is unavailable. No score is shown.';
+    return PolieGlassCard(
+      padding: EdgeInsets.all(PolieSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            unavailableCopy,
+            key: const ValueKey('pron.unavailable'),
+            style: PolieTypography.bodySmall(
+              context,
+            ).copyWith(color: PolieColors.textSecondary),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: PolieSpacing.sm),
+          Semantics(
+            button: true,
+            label: retryLabel,
+            child: TextButton(
+              onPressed: onRetry,
+              child: Text(
+                retryLabel,
+                style: PolieTypography.label(
+                  context,
+                ).copyWith(color: PolieColors.electricTeal),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _PronPracticeBanner extends StatelessWidget {
-  const _PronPracticeBanner({this.analyzeStatus, this.analyzeBody});
+  const _PronPracticeBanner({
+    this.analyzeStatus,
+    this.analyzeBody,
+    this.scoringUnavailable = false,
+    this.hasScorerResult = false,
+  });
 
   final int? analyzeStatus;
   final Map<String, dynamic>? analyzeBody;
+  final bool scoringUnavailable;
+  final bool hasScorerResult;
 
   static const _copy = <String, String>{
     'pron.practice_mode': 'Practice mode',
@@ -521,6 +607,7 @@ class _PronPracticeBanner extends StatelessWidget {
   };
 
   bool get _isUnavailable {
+    if (scoringUnavailable) return true;
     if (analyzeStatus == 503) return true;
     if (analyzeBody != null && analyzeBody!['retryable'] == true) return true;
     return false;
@@ -532,7 +619,9 @@ class _PronPracticeBanner extends StatelessWidget {
     final scoringSoon = _copy['pron.scoring_soon']!;
     final subtitle = _isUnavailable
         ? _copy['pron.unavailable']!
-        : _copy['pron.shadowing_hint']!;
+        : hasScorerResult
+        ? _copy['pron.shadowing_hint']!
+        : scoringSoon;
     return Semantics(
       liveRegion: true,
       excludeSemantics: true,
@@ -550,7 +639,9 @@ class _PronPracticeBanner extends StatelessWidget {
             ),
             SizedBox(height: PolieSpacing.xs),
             Text(
-              scoringSoon,
+              hasScorerResult && !_isUnavailable
+                  ? _copy['pron.shadowing_hint']!
+                  : scoringSoon,
               style: PolieTypography.bodySmall(
                 context,
               ).copyWith(color: PolieColors.textPrimary),
