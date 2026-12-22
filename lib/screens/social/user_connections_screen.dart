@@ -145,6 +145,8 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
       final query = _searchQuery.toLowerCase();
       return label.toLowerCase().contains(query) || userId.contains(query);
     }).toList();
+    final storedOnlineCount =
+        filteredUsers.where((user) => _storedOnlineFlag(user) == true).length;
 
     return Scaffold(
       backgroundColor: isDark ? PanAfricanColors.backgroundDark : PanAfricanColors.backgroundLight,
@@ -234,9 +236,11 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
                 ),
                 SizedBox(width: PanAfricanSpacing.sm),
                 Text(
-                  isConnected
-                      ? '${filteredUsers.length} users online'
-                      : 'Connecting...',
+                  !isConnected
+                      ? 'Connecting...'
+                      : storedOnlineCount > 0
+                          ? '$storedOnlineCount users online'
+                          : 'Connected',
                   style: PanAfricanTypography.labelLarge(context).copyWith(
                     color: PanAfricanColors.textSecondary,
                   ),
@@ -284,7 +288,7 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
                                 SizedBox(height: PanAfricanSpacing.md),
                                 Text(
                                   _searchQuery.isEmpty
-                                      ? 'No users online'
+                                      ? 'No connections yet'
                                       : 'No users found',
                                   style: PanAfricanTypography.bodyMedium(context).copyWith(
                                     color: PanAfricanColors.textSecondary,
@@ -315,11 +319,7 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
     if (username == null) {
       return const SizedBox.shrink();
     }
-    final isOnline = userData['isOnline'] is bool
-        ? userData['isOnline'] as bool
-        : userData['is_online'] is bool
-            ? userData['is_online'] as bool
-            : null;
+    final isOnline = _storedOnlineFlag(userData);
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
@@ -434,6 +434,14 @@ String? _storedNonEmpty(Object? raw) {
   final value = raw?.toString().trim() ?? '';
   if (value.isEmpty || value == 'null') return null;
   return value;
+}
+
+bool? _storedOnlineFlag(Map<String, dynamic> data) {
+  final camel = data['isOnline'];
+  if (camel is bool) return camel;
+  final snake = data['is_online'];
+  if (snake is bool) return snake;
+  return null;
 }
 
 String? _storedPersonLabel(Map<String, dynamic> data) {

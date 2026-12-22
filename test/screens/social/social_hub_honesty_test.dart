@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/models/profile_model.dart';
+import 'package:lingafriq/providers/chat_socket_provider.dart';
 import 'package:lingafriq/providers/shared_preferences_provider.dart';
 import 'package:lingafriq/providers/social_feed_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
@@ -82,6 +83,23 @@ class _SocialAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+class _ConnectedSocketNotifier extends ChatSocketNotifier {
+  @override
+  ChatSocketState build() {
+    return ChatSocketState(
+      isConnected: true,
+      messages: const <Map<String, dynamic>>[],
+      onlineUsers: const <Map<String, dynamic>>[],
+    );
+  }
+
+  @override
+  bool get isConnected => true;
+
+  @override
+  void connect(String userId, String username, {String? globalId}) {}
+}
+
 class _FakeUserProvider extends UserProvider {
   @override
   ProfileModel? build() {
@@ -112,6 +130,7 @@ Widget hostSocialHonestyApp(Widget home) {
         SharedPreferencesProvider(_prefs),
       ),
       userProvider.overrideWith(_FakeUserProvider.new),
+      socketProvider.overrideWith(_ConnectedSocketNotifier.new),
     ],
     child: MaterialApp(
       locale: const Locale('en'),
@@ -341,6 +360,23 @@ void main() {
       expect(find.text('sade'), findsOneWidget);
       expect(find.text('Online'), findsNothing);
       expect(find.text('Anonymous'), findsNothing);
+      expect(find.textContaining('users online'), findsNothing);
+      expect(find.text('No users online'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'empty connections list does not claim that nobody is online',
+    (tester) async {
+      await _setSurface(tester);
+      _adapter.connectionsBody = '{"connections":[]}';
+      await tester.pumpWidget(hostSocialHonestyApp(const UserConnectionsScreen()));
+      await _pumpUntil(tester, find.text('No connections yet'));
+
+      expect(find.text('No connections yet'), findsOneWidget);
+      expect(find.textContaining('users online'), findsNothing);
+      expect(find.text('No users online'), findsNothing);
+      expect(find.text('Anonymous'), findsNothing);
     },
   );
 
@@ -371,7 +407,9 @@ void main() {
       await tester.pumpWidget(hostSocialHonestyApp(const UserConnectionsScreen()));
       await _pumpUntil(tester, find.text('Try Again'));
 
-      _expectRetryInsteadOfEmpty('No users online');
+      _expectRetryInsteadOfEmpty('No connections yet');
+      expect(find.text('No users online'), findsNothing);
+      expect(find.textContaining('users online'), findsNothing);
       expect(find.text('Anonymous'), findsNothing);
       expect(_requestedVoiceMessages(), isFalse);
     },
