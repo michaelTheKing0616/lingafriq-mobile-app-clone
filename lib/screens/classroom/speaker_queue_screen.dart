@@ -94,7 +94,7 @@ class _SpeakerQueueScreenState extends ConsumerState<SpeakerQueueScreen> {
       if (!mounted) return;
       setState(() {
         _data = d;
-        _roomName = d['tribe_name']?.toString() ?? _roomName;
+        _roomName = _storedClassroomRoomName(d['tribe_name']) ?? _roomName;
         _loading = false;
       });
     } catch (e) {
@@ -555,9 +555,14 @@ class _SpeakerQueueScreenState extends ConsumerState<SpeakerQueueScreen> {
 
 /// Stored classroom name for a speaker-queue picker row. Blank values stay unlabeled.
 String? _storedClassroomPickerName(Map<String, dynamic> tribe) {
-  final raw = tribe['name']?.toString().trim() ?? '';
-  if (raw.isEmpty) return null;
-  return raw;
+  return _storedClassroomRoomName(tribe['name']);
+}
+
+/// Stored classroom or room name. Missing or blank values stay null.
+String? _storedClassroomRoomName(dynamic raw) {
+  final trimmed = raw?.toString().trim() ?? '';
+  if (trimmed.isEmpty) return null;
+  return trimmed;
 }
 
 class _SpeakingCard extends StatelessWidget {

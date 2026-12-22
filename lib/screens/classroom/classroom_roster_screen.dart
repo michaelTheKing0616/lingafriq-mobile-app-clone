@@ -126,6 +126,7 @@ class _ClassroomRosterScreenState extends ConsumerState<ClassroomRosterScreen> {
       _data?['classroom'] ?? const {},
     );
     final classroomCode = classroom['classroom_code']?.toString();
+    final storedMemberCount = _storedRosterMemberCount(_data, classroom);
 
     return Scaffold(
       appBar: AppBar(
@@ -220,7 +221,7 @@ class _ClassroomRosterScreenState extends ConsumerState<ClassroomRosterScreen> {
                         _HeaderCard(
                           isDark: isDark,
                           classroomCode: classroomCode,
-                          count: roster.length,
+                          storedMemberCount: storedMemberCount,
                         ),
                         if (_importSummary != null) ...[
                           SizedBox(height: PanAfricanSpacing.sm),
@@ -252,16 +253,46 @@ class _ClassroomRosterScreenState extends ConsumerState<ClassroomRosterScreen> {
   }
 }
 
+/// Stored roster member count. A missing value stays null. A stored 0 is kept.
+/// Loaded roster length is not treated as a stored count.
+int? _storedRosterMemberCount(
+  Map<String, dynamic>? data,
+  Map<String, dynamic> classroom,
+) {
+  return _parseStoredCount(classroom['members_count']) ??
+      _parseStoredCount(classroom['member_count']) ??
+      _parseStoredCount(classroom['learner_count']) ??
+      _parseStoredCount(classroom['student_count']) ??
+      _parseStoredCount(data?['members_count']) ??
+      _parseStoredCount(data?['member_count']) ??
+      _parseStoredCount(data?['learner_count']) ??
+      _parseStoredCount(data?['student_count']);
+}
+
+int? _parseStoredCount(dynamic rawCount) {
+  if (rawCount == null) return null;
+  if (rawCount is int) return rawCount;
+  if (rawCount is num) return rawCount.toInt();
+  if (rawCount is String) return int.tryParse(rawCount.trim());
+  return null;
+}
+
+String? _storedRosterLabel(dynamic raw) {
+  final trimmed = raw?.toString().trim() ?? '';
+  if (trimmed.isEmpty) return null;
+  return trimmed;
+}
+
 class _HeaderCard extends StatelessWidget {
   const _HeaderCard({
     required this.isDark,
     required this.classroomCode,
-    required this.count,
+    required this.storedMemberCount,
   });
 
   final bool isDark;
   final String? classroomCode;
-  final int count;
+  final int? storedMemberCount;
 
   @override
   Widget build(BuildContext context) {
@@ -279,12 +310,14 @@ class _HeaderCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Learners: $count',
-            style: PanAfricanTypography.titleMedium(context),
-          ),
+          if (storedMemberCount != null)
+            Text(
+              'Learners: $storedMemberCount',
+              style: PanAfricanTypography.titleMedium(context),
+            ),
           if (classroomCode != null && classroomCode!.isNotEmpty) ...[
-            SizedBox(height: PanAfricanSpacing.xs),
+            if (storedMemberCount != null)
+              SizedBox(height: PanAfricanSpacing.xs),
             Text(
               'Join code: $classroomCode',
               style: PanAfricanTypography.bodySmall(context),
@@ -375,9 +408,9 @@ class _RosterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final username = member['username']?.toString().trim() ?? '';
+    final username = _storedRosterLabel(member['username']) ?? '';
     final globalId = member['globalId']?.toString();
-    final role = member['role']?.toString() ?? 'member';
+    final role = _storedRosterLabel(member['role']);
     final email = member['email']?.toString();
 
     return Container(
@@ -396,13 +429,15 @@ class _RosterCard extends StatelessWidget {
         children: [
           CircleAvatar(
             backgroundColor: PanAfricanColors.primary,
-            child: Text(
-              username.isNotEmpty ? username[0].toUpperCase() : '?',
-              style: PanAfricanTypography.titleMedium(
-                context,
-                color: Theme.of(context).colorScheme.onPrimary,
-              ),
-            ),
+            child: username.isNotEmpty
+                ? Text(
+                    username[0].toUpperCase(),
+                    style: PanAfricanTypography.titleMedium(
+                      context,
+                      color: Theme.of(context).colorScheme.onPrimary,
+                    ),
+                  )
+                : null,
           ),
           SizedBox(width: PanAfricanSpacing.sm),
           Expanded(
@@ -421,23 +456,24 @@ class _RosterCard extends StatelessWidget {
               ],
             ),
           ),
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: PanAfricanSpacing.sm,
-              vertical: PanAfricanSpacing.xxxs,
-            ),
-            decoration: BoxDecoration(
-              color: PanAfricanColors.primaryContainer,
-              borderRadius: PanAfricanRadius.roundBR,
-            ),
-            child: Text(
-              role,
-              style: PanAfricanTypography.labelSmall(
-                context,
-                color: PanAfricanColors.onPrimaryContainer,
+          if (role != null)
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: PanAfricanSpacing.sm,
+                vertical: PanAfricanSpacing.xxxs,
+              ),
+              decoration: BoxDecoration(
+                color: PanAfricanColors.primaryContainer,
+                borderRadius: PanAfricanRadius.roundBR,
+              ),
+              child: Text(
+                role,
+                style: PanAfricanTypography.labelSmall(
+                  context,
+                  color: PanAfricanColors.onPrimaryContainer,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
