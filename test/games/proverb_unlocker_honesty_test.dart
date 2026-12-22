@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -284,6 +286,24 @@ void main() {
       language: 'Yoruba',
     );
     expect(deal.proverb.original, 'Agbara eniyan ju ti eranko lo');
+  });
+
+  test('dealProverbUnlocker requires an explicit catalog', () {
+    final source = File(
+      'lib/games/proverb_unlocker/proverb_unlocker_catalog.dart',
+    ).readAsStringSync();
+    expect(
+      source.contains('catalog ?? kHarvestedProverbUnlockerCatalog'),
+      isFalse,
+    );
+    expect(source.contains('required List<HarvestedProverb> catalog'), isTrue);
+  });
+
+  test('dealProverbUnlocker empty catalog fails loud', () {
+    expect(
+      () => dealProverbUnlocker(seed: 3, catalog: const []),
+      throwsA(isA<ArgumentError>()),
+    );
   });
 
   testWidgets(
