@@ -97,6 +97,8 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-168 Language Ludo | partial | No expert-reviewed Language Ludo pack exists, so live play shows content under review with Retry. Bundled ludo and vocabulary words, invented distractors, and auto-counted language credit stay out. Reviewed packs, audio, and learner-model writeback remain |
 | P-171 Drum Rhythm | partial | No expert-reviewed Drum Rhythm pack exists, so live play shows content under review with Retry. Polie fallback rounds, invented options, and accuracy percents stay out. Reviewed packs, recordings, and learner-model writeback remain |
 | P-169 Suwe | partial | No expert-reviewed Suwe pack exists, so live play shows content under review with Retry. Bundled hopscotch and vocabulary words, invented distractors, and auto-counted language credit stay out. Reviewed packs, audio, and learner-model writeback remain |
+| P-182 Circle Clash | partial | Invented Warriors, Scholars, Night Owls, and XP totals stay out. Live ranking uses real competition or tribe rows. Missing ranking stays Unavailable with Retry. Verified scoring remains |
+| P-172 Tone Forge | partial | Live practice uses verified tone lexemes. Polie fallback and accuracy percents stay out. The Play route still opens with no loader and stays empty. Play routing and licensed audio remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -158,6 +160,8 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-098 Language Ludo: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-101 Drum Rhythm: Partial (honest empty state; reviewed packs, recordings, and learner-model writeback remain)
 - F-099 Suwe: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
+- F-112 Circle Clash: Partial (invented rankings hidden; real competition rows only; verified scoring remains)
+- F-102 Tone Forge: Partial (verified lexemes; Play route still empty without a loader)
 - F-118 Social Hub: Partial (social calls use ApiContract.url(); search age and privacy controls remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
