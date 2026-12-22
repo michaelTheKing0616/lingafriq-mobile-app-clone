@@ -120,6 +120,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-200 Community Feed | partial | Stored names and counts only. Nameless rows stay hidden or unlabeled. Failed loads show Retry. Engagement defaults, General language, and empty list description remain |
 | P-201 Explore, Search and Community Profile | partial | Stored tags, scores, and names only. Missing scores stay unlabeled. Nameless search people stay hidden. Failed loads show Retry. Duplicate discover routes, phrases, events, correctors, languages, badges, and under-18 gate remain |
 | P-202 Create Content | partial | Stored learner language or an explicit choice. Failed create or share does not look successful. Hub shows stored titles only. Failed loads show Retry. Editorial review and under-18 gate remain |
+| P-205 Native Content Review | partial | Stored checklist rows, statuses, and reviewer names only. Missing status stays unlabeled. Failed loads show Retry. Failed save does not look signed off. Dashboard counts, disagreements, linguist escalations, and reviewer-role gating remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -206,6 +207,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-131 Community Feed: Partial (stored names and counts; engagement defaults and list description remain)
 - F-132 Explore, Search and Community Profile: Partial (stored tags, scores, and names; duplicate discover routes, phrases, events, correctors, languages, badges, and under-18 gate remain)
 - F-133 Create Content: Partial (stored language and titles; editorial review and under-18 gate remain)
+- F-136 Native Content Review: Partial (stored checklist rows and statuses; dashboard counts, disagreements, linguist escalations, and reviewer-role gating remain)
 - Village social places: client routes now open real screens
 - Android APK size: 40MB gate unchanged
 
