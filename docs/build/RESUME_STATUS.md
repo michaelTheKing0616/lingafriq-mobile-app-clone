@@ -98,7 +98,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-171 Drum Rhythm | partial | No expert-reviewed Drum Rhythm pack exists, so live play shows content under review with Retry. Polie fallback rounds, invented options, and accuracy percents stay out. Reviewed packs, recordings, and learner-model writeback remain |
 | P-169 Suwe | partial | No expert-reviewed Suwe pack exists, so live play shows content under review with Retry. Bundled hopscotch and vocabulary words, invented distractors, and auto-counted language credit stay out. Reviewed packs, audio, and learner-model writeback remain |
 | P-182 Circle Clash | partial | Invented Warriors, Scholars, Night Owls, and XP totals stay out. Live ranking uses real competition or tribe rows. Missing ranking stays Unavailable with Retry. Verified scoring remains |
-| P-172 Tone Forge | partial | Live practice and Play use verified tone lexemes and the stored learner language. Missing language stays Unavailable with Retry. Missing verified items stay under review with Retry. Licensed audio, learner-model writeback, and scoring empty-language yo fallback remain |
+| P-172 Tone Forge | partial | Live practice and Play use verified tone lexemes and the stored learner language. Missing language stays Unavailable with Retry. Scoring with a missing language stays unavailable and does not send yo. Licensed audio and learner-model writeback remain |
 | P-170 Whot | partial | No expert-reviewed Whot pack exists, so live play shows content under review with Retry. Bundled suit and vocabulary words, invented distractors, and auto-counted language credit stay out. Reviewed packs, audio, and learner-model writeback remain |
 | P-184 Call History | partial | History uses stored API fields only. Missing duration and peer names stay omitted. Minutes and words learned are not invented. Labeled takeaway copy and transcript save remain |
 | P-183 Global Chat | partial | Messages without a stored sender name stay hidden. Failed report or block does not look successful. Age gate stays closed. Socket identity, steward moderation, and Language Squares remain |
@@ -202,7 +202,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-101 Drum Rhythm: Partial (honest empty state; reviewed packs, recordings, and learner-model writeback remain)
 - F-099 Suwe: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-112 Circle Clash: Partial (invented rankings hidden; real competition rows only; verified scoring remains)
-- F-102 Tone Forge: Partial (Play uses verified lexemes and stored language; licensed audio, writeback, and scoring yo fallback remain)
+- F-102 Tone Forge: Partial (Play uses verified lexemes and stored language; scoring no longer treats a missing language as yo; licensed audio and writeback remain)
 - F-100 Whot: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-115 Call History: Partial (stored history fields only; labeled takeaway and transcript save remain)
 - F-113 Global Chat: Partial (stored sender names; failed moderation stays failed; socket identity and Squares remain)
