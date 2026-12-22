@@ -1,21 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/providers/snap_provider.dart';
 import 'package:lingafriq/screens/snap/ui/snap_theme.dart';
 
-class SnapViewerScreen extends StatefulWidget {
+class SnapViewerScreen extends ConsumerStatefulWidget {
   const SnapViewerScreen({super.key, this.snapId, this.storyId});
 
   final String? snapId;
   final String? storyId;
 
   @override
-  State<SnapViewerScreen> createState() => _SnapViewerScreenState();
+  ConsumerState<SnapViewerScreen> createState() => _SnapViewerScreenState();
 }
 
-class _SnapViewerScreenState extends State<SnapViewerScreen>
+class _SnapViewerScreenState extends ConsumerState<SnapViewerScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _progress;
-  bool _liked = false;
   final TextEditingController _reply = TextEditingController();
+  bool _sendingReply = false;
+  String? _actionMessage;
+  String? _pendingReplyText;
+  bool _replyUnavailable = false;
+
+  bool get _isStory =>
+      widget.storyId != null && widget.storyId!.trim().isNotEmpty;
+
+  String? get _snapId {
+    final String? id = widget.snapId?.trim();
+    if (id == null || id.isEmpty) return null;
+    return id;
+  }
+
+  String? get _storyId {
+    final String? id = widget.storyId?.trim();
+    if (id == null || id.isEmpty) return null;
+    return id;
+  }
 
   @override
   void initState() {
@@ -24,6 +44,9 @@ class _SnapViewerScreenState extends State<SnapViewerScreen>
       vsync: this,
       duration: const Duration(seconds: 6),
     )..forward();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _recordOpen();
+    });
   }
 
   @override
@@ -31,6 +54,150 @@ class _SnapViewerScreenState extends State<SnapViewerScreen>
     _progress.dispose();
     _reply.dispose();
     super.dispose();
+  }
+
+  Future<void> _recordOpen() async {
+    final String? storyId = _storyId;
+    if (storyId != null) {
+      await ref.read(snapProvider.notifier).viewStory(storyId);
+      return;
+    }
+    final String? snapId = _snapId;
+    if (snapId != null) {
+      await ref.read(snapProvider.notifier).openMessage(snapId);
+    }
+  }
+
+  void _showLikeUnavailable() {
+    setState(() {
+      _actionMessage = 'Snap likes are unavailable.';
+      _replyUnavailable = false;
+    });
+  }
+
+  Future<void> _sendReply({String? retryText}) async {
+    final String text = (retryText ?? _reply.text).trim();
+    if (text.isEmpty || _sendingReply) return;
+
+    if (!_isStory) {
+      setState(() {
+        _pendingReplyText = text;
+        _replyUnavailable = true;
+        _actionMessage =
+            'Replies to snap messages are unavailable. Retry to check again.';
+      });
+      return;
+    }
+
+    setState(() {
+      _sendingReply = true;
+      _pendingReplyText = text;
+      _replyUnavailable = false;
+      _actionMessage = null;
+    });
+
+    final bool ok = await ref.read(snapProvider.notifier).replyToStory(
+          storyId: _storyId!,
+          text: text,
+        );
+    if (!mounted) return;
+    setState(() {
+      _sendingReply = false;
+      if (ok) {
+        _reply.clear();
+        _pendingReplyText = null;
+        _actionMessage = 'Reply sent.';
+        _replyUnavailable = false;
+      } else {
+        _replyUnavailable = true;
+        _actionMessage = 'Could not send story reply.';
+      }
+    });
+  }
+
+  Future<void> _retryReply() async {
+    final String? pending = _pendingReplyText;
+    if (pending == null || pending.isEmpty) {
+      setState(() {
+        _replyUnavailable = false;
+        _actionMessage = null;
+      });
+      return;
+    }
+    await _sendReply(retryText: pending);
+  }
+
+  Future<void> _runMoreAction(String action) async {
+    final SnapNotifier notifier = ref.read(snapProvider.notifier);
+    if (action == 'close') {
+      if (mounted) Navigator.pop(context);
+      return;
+    }
+    if (action == 'replay') {
+      final String? snapId = _snapId;
+      if (snapId == null) return;
+      final bool ok = await notifier.replayMessage(snapId);
+      if (!mounted) return;
+      setState(() {
+        _actionMessage = ok ? 'Snap replay requested.' : 'Could not replay this snap.';
+      });
+      return;
+    }
+    if (action == 'delete') {
+      bool ok = false;
+      if (_isStory) {
+        ok = await notifier.deleteStory(_storyId!);
+      } else if (_snapId != null) {
+        ok = await notifier.deleteMessage(_snapId!);
+      }
+      if (!mounted) return;
+      if (ok) {
+        Navigator.pop(context);
+        return;
+      }
+      setState(() {
+        _actionMessage = _isStory
+            ? 'Could not delete this story.'
+            : 'Could not delete this snap.';
+      });
+    }
+  }
+
+  void _openMoreSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (BuildContext sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!_isStory && _snapId != null)
+                ListTile(
+                  title: const Text('Replay snap'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _runMoreAction('replay');
+                  },
+                ),
+              ListTile(
+                title: Text(_isStory ? 'Delete story' : 'Delete snap'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _runMoreAction('delete');
+                },
+              ),
+              ListTile(
+                title: const Text('Close snap'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _runMoreAction('close');
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -93,27 +260,40 @@ class _SnapViewerScreenState extends State<SnapViewerScreen>
                   const Spacer(),
                   IconButton(
                     tooltip: 'More',
-                    onPressed: () {
-                      showModalBottomSheet<void>(
-                        context: context,
-                        builder: (BuildContext sheetContext) {
-                          return SafeArea(
-                            child: ListTile(
-                              title: const Text('Close snap'),
-                              onTap: () {
-                                Navigator.pop(sheetContext);
-                                Navigator.pop(context);
-                              },
-                            ),
-                          );
-                        },
-                      );
-                    },
+                    onPressed: _openMoreSheet,
                     icon: const Icon(Icons.more_horiz, color: Colors.white),
                   ),
                 ],
               ),
             ),
+            if (_actionMessage != null)
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 88,
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _actionMessage!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        if (_replyUnavailable)
+                          TextButton(
+                            onPressed: _sendingReply ? null : _retryReply,
+                            child: const Text('Retry'),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             Positioned(
               bottom: 0,
               left: 0,
@@ -147,22 +327,15 @@ class _SnapViewerScreenState extends State<SnapViewerScreen>
                     ),
                     IconButton(
                       tooltip: 'Like',
-                      onPressed: () => setState(() => _liked = !_liked),
-                      icon: Icon(
-                        _liked ? Icons.favorite : Icons.favorite_border,
+                      onPressed: _showLikeUnavailable,
+                      icon: const Icon(
+                        Icons.favorite_border,
                         color: Colors.white,
                       ),
                     ),
                     IconButton(
                       tooltip: 'Send reply',
-                      onPressed: () {
-                        final String text = _reply.text.trim();
-                        if (text.isEmpty) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Reply sent: $text')),
-                        );
-                        _reply.clear();
-                      },
+                      onPressed: _sendingReply ? null : () => _sendReply(),
                       icon: const Icon(Icons.send_rounded, color: Colors.white),
                     ),
                   ],
