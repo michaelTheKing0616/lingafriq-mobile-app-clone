@@ -43,6 +43,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-134 Story Builder | partial | Reviewed dialogue or story items only. Unreviewed bundled pool and invented notes stay out. Empty and unavailable offer Retry. Read-aloud plays real audio or says it is missing. Circle share and under-18 gates remain |
 | P-135 Grammar Detective | partial | Reviewed grammar cases only. No mangled errors, invented notes, or accuracy percent. Empty and unavailable offer Retry. Missing audio is named. Shared results via finishGame. Pattern Library unlocks and case audio remain |
 | P-136 Grammar Jam | partial | Expert-reviewed Word Forge for yo/sw/zu. Other languages unavailable with Retry. No legacy templates, score, or XP. Missing licensed beats are named. Syllable-aligned beats and skill writeback remain |
+| P-137 Greeting Diplomacy | partial | Play slugs map to register files. Expert-reviewed Gauntlet rounds only. Fallback greetings stay out. Missing recordings are named. Unavailable languages offer Retry. GameKit registry still uses the raw slug. Recordings and gesture elevation remain |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
@@ -59,6 +60,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-064 Story Builder: Partial (honest empty state; reviewed story audio and circle share remain)
 - F-065 Grammar Detective: Partial (honest empty state; reviewed case audio and Pattern Library unlocks remain)
 - F-066 Grammar Jam: Partial (Word Forge path; licensed beats and skill writeback remain)
+- F-067 Greeting Diplomacy: Partial (reviewed register rounds; recordings and GameKit registry slug remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
