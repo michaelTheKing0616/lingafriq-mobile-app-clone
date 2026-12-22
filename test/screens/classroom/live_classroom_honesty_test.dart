@@ -189,6 +189,82 @@ void main() {
       ),
       'Igbo Circle',
     );
+    expect(
+      liveClassroomRoomTitle(
+        roomName: null,
+        tribeName: null,
+        fallback: 'Live Classroom',
+      ),
+      isNot('Classroom'),
+    );
+  });
+
+  test('catalog keeps stored name, count, and instructor and drops invented labels', () {
+    final stored = ClassroomRoomSummary.fromTribe({
+      'id': 'tribe-1',
+      'name': 'Igbo Circle',
+      'language_tag': 'ig',
+      'members_count': 7,
+      'instructor': 'Ngozi A.',
+    });
+    expect(stored.title, 'Igbo Circle');
+    expect(stored.participants, 7);
+    expect(stored.instructor, 'Ngozi A.');
+    expect(stored.isTrending, isFalse);
+
+    final storedZero = ClassroomRoomSummary.fromTribe({
+      'id': 'tribe-0',
+      'name': 'Empty Circle',
+      'members_count': 0,
+    });
+    expect(storedZero.participants, 0);
+    expect(storedZero.isTrending, isFalse);
+
+    final missing = ClassroomRoomSummary.fromTribe({
+      'id': 'tribe-missing',
+      'language_tag': 'yo',
+    });
+    expect(missing.title, isNull);
+    expect(missing.title, isNot('Classroom'));
+    expect(missing.participants, isNull);
+    expect(missing.participants, isNot(0));
+    expect(missing.instructor, isNull);
+    expect(missing.instructor, isNot('Community classroom'));
+    expect(missing.isTrending, isFalse);
+
+    final blankName = ClassroomRoomSummary.fromTribe({
+      'id': 'tribe-blank',
+      'name': '  ',
+      'members_count': 21,
+      'host_name': 'Tunde B.',
+    });
+    expect(blankName.title, isNull);
+    expect(blankName.participants, 21);
+    expect(blankName.instructor, 'Tunde B.');
+    expect(blankName.isTrending, isTrue);
+
+    final unreadableCount = ClassroomRoomSummary.fromTribe({
+      'id': 'tribe-bad-count',
+      'name': 'Hausa Circle',
+      'members_count': 'many',
+    });
+    expect(unreadableCount.participants, isNull);
+    expect(unreadableCount.isTrending, isFalse);
+  });
+
+  test('route tribe name stays stored and does not default to Classroom', () {
+    final missingName = liveClassroomRouteConfig({
+      'tribeId': 'tribe-1',
+    });
+    expect(missingName.tribeId, 'tribe-1');
+    expect(missingName.tribeName, isNull);
+    expect(missingName.tribeName, isNot('Classroom'));
+
+    final storedName = liveClassroomRouteConfig({
+      'tribeId': 'tribe-1',
+      'tribeName': 'Igbo Circle',
+    });
+    expect(storedName.tribeName, 'Igbo Circle');
   });
 
   test('blank participant rows are dropped and unnamed counts stay empty', () {
@@ -234,10 +310,110 @@ void main() {
       expect(find.text('Practice Rooms'), findsOneWidget);
       expect(find.text('Igbo Circle'), findsOneWidget);
       expect(find.text('7'), findsOneWidget);
+      expect(find.text('Classroom'), findsNothing);
+      expect(find.text('Community classroom'), findsNothing);
       _expectNoFakeClassroomSurface();
       expect(_requestedVoiceMessages(adapter), isFalse);
     },
   );
+
+  testWidgets(
+    'catalog shows stored name, stored count, and stored instructor',
+    (tester) async {
+      await _pump(
+        tester,
+        LiveClassroomScreen(
+          loaders: LiveClassroomLoaders(
+            loadTribes: () async => [
+              {
+                'id': 'tribe-1',
+                'name': 'Igbo Circle',
+                'language_tag': 'ig',
+                'members_count': 7,
+                'instructor': 'Ngozi A.',
+                'is_classroom': true,
+              },
+            ],
+          ),
+        ),
+      );
+      await _flush(tester);
+
+      expect(find.text('Igbo Circle'), findsOneWidget);
+      expect(find.text('7'), findsOneWidget);
+      expect(find.text('Ngozi A.'), findsOneWidget);
+      expect(find.text('Classroom'), findsNothing);
+      expect(find.text('Community classroom'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('catalog-room-member-count')),
+        findsOneWidget,
+      );
+      _expectNoFakeClassroomSurface();
+    },
+  );
+
+  testWidgets(
+    'catalog leaves a missing name, count, and instructor unlabeled',
+    (tester) async {
+      await _pump(
+        tester,
+        LiveClassroomScreen(
+          loaders: LiveClassroomLoaders(
+            loadTribes: () async => [
+              {
+                'id': 'tribe-missing',
+                'language_tag': 'yo',
+                'is_classroom': true,
+              },
+            ],
+          ),
+        ),
+      );
+      await _flush(tester);
+
+      expect(find.text('yo'), findsOneWidget);
+      expect(find.text('Classroom'), findsNothing);
+      expect(find.text('0'), findsNothing);
+      expect(find.text('Community classroom'), findsNothing);
+      expect(find.byKey(const ValueKey('catalog-room-title')), findsNothing);
+      expect(find.byKey(const ValueKey('catalog-room-instructor')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('catalog-room-member-count')),
+        findsNothing,
+      );
+      expect(find.text('HOT'), findsNothing);
+      _expectNoFakeClassroomSurface();
+    },
+  );
+
+  testWidgets('catalog still shows a stored member count of 0', (tester) async {
+    await _pump(
+      tester,
+      LiveClassroomScreen(
+        loaders: LiveClassroomLoaders(
+          loadTribes: () async => [
+            {
+              'id': 'tribe-0',
+              'name': 'Empty Circle',
+              'language_tag': 'ig',
+              'members_count': 0,
+              'is_classroom': true,
+            },
+          ],
+        ),
+      ),
+    );
+    await _flush(tester);
+
+    expect(find.text('Empty Circle'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('catalog-room-member-count')),
+      findsOneWidget,
+    );
+    expect(find.text('HOT'), findsNothing);
+    _expectNoFakeClassroomSurface();
+  });
 
   testWidgets(
     'host room and missing title stay unlabeled as Yoruba Conversations',
@@ -255,6 +431,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.text('Yoruba Conversations'), findsNothing);
+      expect(find.text('Classroom'), findsNothing);
       expect(find.text('Live Classroom'), findsWidgets);
       _expectNoFakeClassroomSurface();
       expect(
@@ -279,6 +456,7 @@ void main() {
 
       _expectNoFakeClassroomSurface();
       expect(find.text('Live Classroom'), findsOneWidget);
+      expect(find.text('Classroom'), findsNothing);
       expect(find.text('Host · Speaking'), findsNothing);
       expect(find.text('Listeners'), findsOneWidget);
       expect(
