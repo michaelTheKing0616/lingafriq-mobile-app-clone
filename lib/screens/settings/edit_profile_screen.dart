@@ -11,6 +11,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:lingafriq/widgets/lingafriq_ui_helpers.dart';
+import 'package:lingafriq/widgets/error_state_widget.dart';
 import 'dart:convert';
 
 /// Edit Profile Screen - Pan-African Design System
@@ -104,8 +105,21 @@ class EditProfileScreen extends HookConsumerWidget {
         if (success && context.mounted) {
           await ref.read(userProvider.notifier).refreshUser();
           if (!context.mounted) return;
+          final stored = ref.read(userProvider);
+          if (stored == null || stored.id <= 0) {
+            showLingAfriqError(
+              context,
+              'We couldn\'t save. Your changes are still here, so try again.',
+            );
+            return;
+          }
           showLingAfriqSuccess(context, 'Profile updated successfully!');
           Navigator.pop(context);
+        } else if (context.mounted) {
+          showLingAfriqError(
+            context,
+            'We couldn\'t save. Your changes are still here, so try again.',
+          );
         }
       } catch (e) {
         if (context.mounted) {
@@ -190,6 +204,21 @@ class EditProfileScreen extends HookConsumerWidget {
       );
     }
 
+    if (user == null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Edit Profile'),
+          backgroundColor: PanAfricanColors.primary,
+        ),
+        body: AppErrorState(
+          message: 'Failed to load profile stats.',
+          onRetry: () {
+            ref.read(userProvider.notifier).refreshUser();
+          },
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         leading: Semantics(
@@ -248,12 +277,12 @@ class EditProfileScreen extends HookConsumerWidget {
                             backgroundColor: PanAfricanColors.primary,
                             backgroundImage: selectedImage.value != null
                                 ? FileImage(File(selectedImage.value!.path))
-                                : (user?.avatar != null
-                                        ? NetworkImage(user!.avatar!)
+                                : (user.avatar != null
+                                        ? NetworkImage(user.avatar!)
                                         : null)
                                     as ImageProvider?,
                             child: (selectedImage.value == null &&
-                                    user?.avatar == null)
+                                    user.avatar == null)
                                 ? Icon(
                                     Icons.person_rounded,
                                     size: 50.sp,

@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/models/achievement_model.dart';
 import 'package:lingafriq/models/language_response.dart';
 import 'package:lingafriq/providers/achievements_provider.dart';
@@ -13,6 +16,7 @@ import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/providers/gamification_provider.dart';
+import 'package:lingafriq/providers/gamification_state.dart';
 import 'package:lingafriq/services/connectivity_service.dart';
 import 'package:lingafriq/screens/tabs_view/home/home_parts.dart';
 import 'package:lingafriq/screens/tabs_view/home/home_tab_material3.dart';
@@ -23,7 +27,9 @@ import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/providers/api_provider.dart';
+import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/services/env_config.dart';
+import 'package:lingafriq/utils/api.dart';
 import 'package:lingafriq/providers/navigation_provider.dart';
 import 'package:lingafriq/models/profile_model.dart';
 import 'package:lingafriq/providers/user_provider.dart';
@@ -1780,4 +1786,157 @@ class MeProfileScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Test override for the raw stored profile payload. Null loads live data.
+final profileHonestyProfilePayloadProvider =
+    Provider<Map<String, dynamic>?>((ref) => null);
+
+/// Test override for the raw stored gamification payload. Null loads live data.
+final profileHonestyGamificationPayloadProvider =
+    Provider<Map<String, dynamic>?>((ref) => null);
+
+/// Trimmed stored text, or null when the value was never stored.
+String? storedProfileText(String? value) {
+  final String trimmed = (value ?? '').trim();
+  if (trimmed.isEmpty) return null;
+  return trimmed;
+}
+
+/// Stored display name from first/last, then username. Never a stand-in.
+String? storedProfileName(ProfileModel? user) {
+  if (user == null) return null;
+  final String joined = <String>[
+    user.first_name.trim(),
+    user.last_name.trim(),
+  ].where((String part) => part.isNotEmpty).join(' ');
+  if (joined.isNotEmpty) return joined;
+  return storedProfileText(user.username);
+}
+
+/// Stored handle from global_id, then username. Never a stand-in.
+String? storedProfileHandle(ProfileModel? user) {
+  if (user == null) return null;
+  final String? globalId = storedProfileText(user.global_id)?.replaceFirst('@', '');
+  if (globalId != null && globalId.isNotEmpty) return globalId;
+  return storedProfileText(user.username);
+}
+
+/// Integer stored under one of [keys], including a stored 0.
+int? storedIntFromPayload(Map<String, dynamic>? payload, List<String> keys) {
+  if (payload == null) return null;
+  for (final String key in keys) {
+    if (!payload.containsKey(key) || payload[key] == null) continue;
+    final dynamic raw = payload[key];
+    if (raw is num) return raw.toInt();
+    final int? parsed = int.tryParse(raw.toString());
+    if (parsed != null) return parsed;
+  }
+  return null;
+}
+
+bool payloadContainsAnyKey(Map<String, dynamic>? payload, List<String> keys) {
+  if (payload == null) return false;
+  for (final String key in keys) {
+    if (payload.containsKey(key) && payload[key] != null) return true;
+  }
+  return false;
+}
+
+/// Profile streak. A model default of 0 is not treated as stored unless the
+/// payload actually contains streak. A stored 0 still shows.
+int? honestProfileStreak(
+  ProfileModel? user,
+  Map<String, dynamic>? payload,
+) {
+  if (payloadContainsAnyKey(payload, const <String>[
+    'streak',
+    'dailyStreak',
+    'daily_streak',
+  ])) {
+    return storedIntFromPayload(payload, const <String>[
+      'streak',
+      'dailyStreak',
+      'daily_streak',
+    ]);
+  }
+  if (user == null) return null;
+  if (user.streak != 0) return user.streak;
+  return null;
+}
+
+/// Gamification stat. Missing payload keys stay unlabeled. Stored zeros show.
+/// Without a payload, only values that cannot be the model default may show.
+int? honestGamificationStat({
+  required Map<String, dynamic>? payload,
+  required List<String> keys,
+  required int modelValue,
+  required int missingDefault,
+}) {
+  if (payload != null) {
+    if (!payloadContainsAnyKey(payload, keys)) return null;
+    return storedIntFromPayload(payload, keys);
+  }
+  if (modelValue != missingDefault) return modelValue;
+  return null;
+}
+
+Map<String, dynamic>? decodeStoredJsonMap(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return null;
+  try {
+    final dynamic decoded = jsonDecode(raw);
+    if (decoded is Map<String, dynamic>) return decoded;
+    if (decoded is Map) return Map<String, dynamic>.from(decoded);
+  } catch (_) {
+    return null;
+  }
+  return null;
+}
+
+Map<String, dynamic>? mapFromResponseData(dynamic data) {
+  if (data is Map<String, dynamic>) return data;
+  if (data is Map) return Map<String, dynamic>.from(data);
+  if (data is List && data.isNotEmpty) {
+    return mapFromResponseData(data.first);
+  }
+  return null;
+}
+
+/// Loads the raw stored profile payload so omitted fields stay omitted.
+Future<Map<String, dynamic>?> loadStoredProfilePayload(
+  WidgetRef ref,
+  int userId,
+) async {
+  final Map<String, dynamic>? override = ref.read(
+    profileHonestyProfilePayloadProvider,
+  );
+  if (override != null) return override;
+  if (userId <= 0) return null;
+  try {
+    final response = await ref.read(client).get(Api.userProfile(userId));
+    if (response.statusCode != 200) return null;
+    return mapFromResponseData(response.data);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Loads gamification JSON already stored on this phone.
+Future<Map<String, dynamic>?> loadStoredGamificationPayload(WidgetRef ref) async {
+  final Map<String, dynamic>? override = ref.read(
+    profileHonestyGamificationPayloadProvider,
+  );
+  if (override != null) return override;
+  try {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return decodeStoredJsonMap(prefs.getString('user_gamification'));
+  } catch (_) {
+    return null;
+  }
+}
+
+bool gamificationLoadFailed(GamificationState state) {
+  return state.hasError ||
+      (state.serverBalanceError != null &&
+          state.serverBalanceError!.trim().isNotEmpty);
 }

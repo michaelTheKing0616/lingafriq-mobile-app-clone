@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
@@ -18,6 +19,7 @@ import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:lingafriq/widgets/skeleton_loader.dart';
 import 'package:lingafriq/widgets/error_state_widget.dart';
+import 'package:lingafriq/screens/tabs_view/profile/profile_tab.dart';
 
 /// Beautiful Material 3 Profile Screen with Pan-African Design
 class ProfileScreenMaterial3 extends HookConsumerWidget {
@@ -29,6 +31,53 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
     final user = ref.watch(userProvider);
     final gamificationState = ref.watch(gamificationProvider);
     final gamification = ref.read(gamificationProvider.notifier).gamification;
+    final fetching = useState<bool?>(null);
+    final gamificationPayload = useState<Map<String, dynamic>?>(null);
+
+    Future<void> load() async {
+      fetching.value = true;
+      try {
+        if (ref.read(userProvider) == null) {
+          await ref.read(userProvider.notifier).refreshUser();
+        }
+        gamificationPayload.value = await loadStoredGamificationPayload(ref);
+        await ref.read(gamificationProvider.notifier).refreshGamification();
+      } catch (_) {
+        // Fall through to Retry when nothing stored is available.
+      }
+      if (context.mounted) fetching.value = false;
+    }
+
+    useEffect(() {
+      Future.microtask(load);
+      return null;
+    }, const []);
+
+    final storedStreak = honestGamificationStat(
+      payload: gamificationPayload.value,
+      keys: const <String>['dailyStreak', 'daily_streak', 'streak'],
+      modelValue: gamification.dailyStreak,
+      missingDefault: 0,
+    );
+    final storedXp = honestGamificationStat(
+      payload: gamificationPayload.value,
+      keys: const <String>['xp', 'totalXP', 'total_xp'],
+      modelValue: gamification.xp,
+      missingDefault: 0,
+    );
+    final storedLevel = honestGamificationStat(
+      payload: gamificationPayload.value,
+      keys: const <String>['level'],
+      modelValue: gamification.level,
+      missingDefault: 1,
+    );
+    final statsFailed = gamificationLoadFailed(gamificationState) ||
+        (fetching.value == false &&
+            user == null &&
+            storedStreak == null &&
+            storedXp == null &&
+            storedLevel == null);
+    final profileFailed = user == null && fetching.value == false;
 
     return Scaffold(
       body: Container(
@@ -50,7 +99,12 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
                       top: Radius.circular(PanAfricanRadius.xl),
                     ),
                   ),
-                  child: SingleChildScrollView(
+                  child: profileFailed
+                      ? AppErrorState(
+                          message: 'Failed to load profile stats.',
+                          onRetry: load,
+                        )
+                      : SingleChildScrollView(
                     padding: EdgeInsets.all(PanAfricanSpacing.md),
                     child: Column(
                       children: [
@@ -61,15 +115,19 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
                         SizedBox(height: PanAfricanSpacing.lg),
 
                         // Stats
-                        gamificationState.hasError
+                        statsFailed &&
+                                storedStreak == null &&
+                                storedXp == null &&
+                                storedLevel == null
                             ? AppErrorState(
-                                message: gamificationState.errorMessage ?? 'Failed to load profile stats.',
-                                onRetry: () {
-                                  ref.read(userProvider.notifier).refreshUser();
-                                  ref.invalidate(gamificationProvider);
-                                },
+                                message: gamificationState.errorMessage ??
+                                    'Failed to load profile stats.',
+                                onRetry: load,
                               )
-                            : gamificationState.isLoading
+                            : gamificationState.isLoading &&
+                                    storedStreak == null &&
+                                    storedXp == null &&
+                                    storedLevel == null
                             ? Row(
                                 children: [
                                   const Expanded(child: SkeletonStatCard()),
@@ -82,9 +140,9 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
                             : _buildStats(
                           context,
                           isDark,
-                              streak: gamification.dailyStreak,
-                              totalXp: gamification.xp,
-                              level: gamification.level,
+                              streak: storedStreak,
+                              totalXp: storedXp,
+                              level: storedLevel,
                             ),
                         SizedBox(height: PanAfricanSpacing.lg),
 
@@ -143,10 +201,8 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
   Widget _buildProfileInfoCard(
       BuildContext context, bool isDark, ProfileModel? user, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
-    final displayName = user != null
-        ? '${user.first_name} ${user.last_name}'.trim()
-        : 'User';
-    final globalId = user?.global_id ?? user?.username ?? 'username';
+    final displayName = storedProfileName(user);
+    final globalId = storedProfileHandle(user);
     final avatar = user?.avatar;
 
     return Container(
@@ -205,10 +261,12 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
             ],
           ),
           SizedBox(height: PanAfricanSpacing.md),
-          Text(
-            displayName,
-            style: PanAfricanTypography.headlineSmall(context),
-          ),
+          if (displayName != null)
+            Text(
+              displayName,
+              style: PanAfricanTypography.headlineSmall(context),
+            ),
+          if (globalId != null) ...[
           SizedBox(height: PanAfricanSpacing.xxs),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -237,6 +295,7 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
               ),
             ],
           ),
+          ],
           SizedBox(height: PanAfricanSpacing.md),
           PanAfricanButton(
             label: 'Edit Profile',
@@ -259,12 +318,12 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
   Widget _buildStats(
     BuildContext context,
     bool isDark, {
-    required int streak,
-    required int totalXp,
-    required int level,
+    required int? streak,
+    required int? totalXp,
+    required int? level,
   }) {
-    return Row(
-      children: [
+    final children = <Widget>[
+      if (streak != null)
         Expanded(
           child: _StatItem(
             label: 'Streak',
@@ -277,7 +336,7 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
               .fadeIn(duration: 300.ms)
               .slideX(begin: -0.1),
         ),
-        SizedBox(width: PanAfricanSpacing.sm),
+      if (totalXp != null)
         Expanded(
           child: _StatItem(
             label: 'XP',
@@ -287,7 +346,7 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
             isDark: isDark,
           ).animate(delay: 200.ms).fadeIn(duration: 300.ms),
         ),
-        SizedBox(width: PanAfricanSpacing.sm),
+      if (level != null)
         Expanded(
           child: _StatItem(
             label: 'Level',
@@ -297,6 +356,14 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
             isDark: isDark,
           ).animate(delay: 300.ms).fadeIn(duration: 300.ms).slideX(begin: 0.1),
         ),
+    ];
+    if (children.isEmpty) return const SizedBox.shrink();
+    return Row(
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) SizedBox(width: PanAfricanSpacing.sm),
+          children[i],
+        ],
       ],
     );
   }

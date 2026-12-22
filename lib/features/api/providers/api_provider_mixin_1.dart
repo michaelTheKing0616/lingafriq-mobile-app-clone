@@ -296,13 +296,58 @@ mixin ApiProviderMixin1 on Notifier<BaseProviderState>, BaseProviderMixin {
       final res = await ref.read(client).put(Api.userInfo, data: data);
       logger.debug('Profile update status received', context: {'statusCode': res.statusCode});
       if (res.statusCode != 200) throw res.data;
+
+      final ProfileModel? stored = _storedProfileFromUpdateResponse(res.data);
+      if (stored != null && stored.id > 0) {
+        ref.read(userProvider.notifier).overrideUser(stored);
+        state = state.copyWith(isLoading: false);
+        return true;
+      }
+
+      // HTTP 200 without a stored profile body is not success. Confirm via refresh.
+      try {
+        final userInfo = await getUserInfo();
+        if (userInfo.id > 0) {
+          final ProfileModel refreshed = await getProfileUser(userInfo.id);
+          if (refreshed.id > 0) {
+            ref.read(userProvider.notifier).overrideUser(refreshed);
+            state = state.copyWith(isLoading: false);
+            return true;
+          }
+        }
+      } catch (_) {
+        // Refresh did not confirm a stored profile.
+      }
+
       state = state.copyWith(isLoading: false);
-      return true;
+      return false;
     } catch (e) {
       state = state.copyWith(isLoading: false);
       ref.read(dialogProvider(e)).showExceptionDialog();
       return false;
     }
+  }
+
+  ProfileModel? _storedProfileFromUpdateResponse(dynamic data) {
+    Map<String, dynamic>? map;
+    if (data is Map<String, dynamic>) {
+      map = data;
+    } else if (data is Map) {
+      map = Map<String, dynamic>.from(data);
+    } else if (data is List && data.isNotEmpty && data.first is Map) {
+      map = Map<String, dynamic>.from(data.first as Map);
+    }
+    if (map == null) return null;
+    final dynamic nested = map['user'] ?? map['profile'] ?? map['data'];
+    if (nested is Map) {
+      map = Map<String, dynamic>.from(nested);
+    }
+    final dynamic rawId = map['id'];
+    final int? parsedId = rawId is num
+        ? rawId.toInt()
+        : int.tryParse(rawId?.toString() ?? '');
+    if (parsedId == null || parsedId <= 0) return null;
+    return ProfileModel.fromMap(map);
   }
 
   Future<bool> accountUpdate() async {

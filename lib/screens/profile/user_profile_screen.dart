@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
@@ -16,9 +17,11 @@ import 'package:lingafriq/widgets/gamification/currency_display_widget.dart';
 import 'package:lingafriq/widgets/gamification/streak_display_widget.dart';
 import 'package:lingafriq/utils/performance_utils.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:lingafriq/screens/tabs_view/profile/profile_tab.dart';
+import 'package:lingafriq/widgets/error_state_widget.dart';
 
 /// User Profile Screen - Pan-African Design System
-class UserProfileScreen extends ConsumerWidget {
+class UserProfileScreen extends HookConsumerWidget {
   final VoidCallback? onBack;
   final VoidCallback? onLogout;
 
@@ -35,17 +38,109 @@ class UserProfileScreen extends ConsumerWidget {
 
   Widget _buildProfile(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userProvider);
+    final gamificationState = ref.watch(gamificationProvider);
     final gamificationNotifier = ref.read(gamificationProvider.notifier);
     final gamification = gamificationNotifier.gamification;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
+    final fetching = useState<bool?>(null);
+    final gamificationPayload = useState<Map<String, dynamic>?>(null);
 
-    // Get preferred language from user profile
-    final preferredLanguage = user?.nationality ?? 'yoruba';
+    Future<void> load() async {
+      fetching.value = true;
+      try {
+        if (ref.read(userProvider) == null) {
+          await ref.read(userProvider.notifier).refreshUser();
+        }
+        gamificationPayload.value = await loadStoredGamificationPayload(ref);
+        await gamificationNotifier.refreshGamification();
+      } catch (_) {
+        // Retry is shown below when the profile or stats never arrived.
+      }
+      if (context.mounted) fetching.value = false;
+    }
 
-    // Format member since date from gamification lastLogin
-    final memberSinceDate = gamification.lastLogin ?? DateTime.now();
-    final memberSinceFormatted = DateFormat('MMMM yyyy').format(memberSinceDate);
+    useEffect(() {
+      Future.microtask(load);
+      return null;
+    }, const []);
+
+    // Stored learning language only. Never invent Yoruba.
+    final preferredLanguage = storedProfileText(user?.learningLanguage);
+
+    // Member since only when a stored last-login exists.
+    final DateTime? memberSinceDate = payloadContainsAnyKey(
+          gamificationPayload.value,
+          const <String>['lastLogin', 'last_login'],
+        )
+        ? DateTime.tryParse(
+            (gamificationPayload.value!['lastLogin'] ??
+                    gamificationPayload.value!['last_login'])
+                .toString(),
+          )
+        : gamification.lastLogin;
+    final memberSinceFormatted = memberSinceDate == null
+        ? null
+        : DateFormat('MMMM yyyy').format(memberSinceDate);
+
+    final storedName = storedProfileText(user?.username) ?? storedProfileName(user);
+    final storedEmail = storedProfileText(user?.email);
+    final storedInitial = storedName == null || storedName.isEmpty
+        ? null
+        : storedName[0].toUpperCase();
+    final storedLevel = honestGamificationStat(
+      payload: gamificationPayload.value,
+      keys: const <String>['level'],
+      modelValue: gamification.level,
+      missingDefault: 1,
+    );
+    final storedXp = honestGamificationStat(
+      payload: gamificationPayload.value,
+      keys: const <String>['xp', 'totalXP', 'total_xp'],
+      modelValue: gamification.xp,
+      missingDefault: 0,
+    );
+    final storedStreak = honestGamificationStat(
+      payload: gamificationPayload.value,
+      keys: const <String>['dailyStreak', 'daily_streak', 'streak'],
+      modelValue: gamification.dailyStreak,
+      missingDefault: 0,
+    );
+    final storedLevelTitle = storedProfileText(
+      gamificationPayload.value?['levelTitle']?.toString(),
+    );
+    final storedCowries = honestGamificationStat(
+      payload: gamificationPayload.value,
+      keys: const <String>['cowries', 'ngwenya'],
+      modelValue: gamification.cowries,
+      missingDefault: 0,
+    );
+
+    if (user == null && fetching.value == false) {
+      return Scaffold(
+        backgroundColor:
+            isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
+        body: AppErrorState(
+          message: 'Unable to load profile. Please check your connection and try again.',
+          onRetry: load,
+        ),
+      );
+    }
+
+    if ((gamificationLoadFailed(gamificationState) || fetching.value == false) &&
+        user == null &&
+        storedLevel == null &&
+        storedXp == null &&
+        storedStreak == null) {
+      return Scaffold(
+        backgroundColor:
+            isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
+        body: AppErrorState(
+          message: 'Failed to load profile stats.',
+          onRetry: load,
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor:
@@ -114,61 +209,69 @@ class UserProfileScreen extends ConsumerWidget {
                                     width: 100.w,
                                     height: 100.w,
                                     placeholder: _AvatarPlaceholder(
-                                      initial: user.username[0]
-                                          .toUpperCase(),
+                                      initial: storedInitial,
                                     ),
                                   ),
                                 )
                               : _AvatarPlaceholder(
-                                  initial: (user?.username ?? 'U')[0]
-                                      .toUpperCase(),
+                                  initial: storedInitial,
                                 ),
                         ),
                         SizedBox(height: PanAfricanSpacing.md),
 
                         // Username
-                        Text(
-                          user?.username ?? 'User',
-                          style: PanAfricanTypography.headlineSmall(context)
-                              .copyWith(color: colorScheme.onPrimary),
-                        ),
+                        if (storedName != null)
+                          Text(
+                            storedName,
+                            style: PanAfricanTypography.headlineSmall(context)
+                                .copyWith(color: colorScheme.onPrimary),
+                          ),
                         SizedBox(height: PanAfricanSpacing.xxs),
 
                         // Email
-                        Text(
-                          user?.email ?? '',
-                          style: PanAfricanTypography.bodyMedium(context)
-                              .copyWith(
-                                  color: colorScheme.onPrimary.withValues(alpha: 0.9)),
-                        ),
+                        if (storedEmail != null)
+                          Text(
+                            storedEmail,
+                            style: PanAfricanTypography.bodyMedium(context)
+                                .copyWith(
+                                    color: colorScheme.onPrimary.withValues(alpha: 0.9)),
+                          ),
                         SizedBox(height: PanAfricanSpacing.lg),
 
                         // Stats Row
-                        Consumer(
-                          builder: (context, ref, _) {
-                            final gamification =
-                                ref.watch(gamificationProvider.notifier).gamification;
-                            return Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
+                        if (gamificationLoadFailed(gamificationState) &&
+                            storedLevel == null &&
+                            storedXp == null &&
+                            storedStreak == null)
+                          AppErrorState(
+                            message: 'Failed to load profile stats.',
+                            onRetry: load,
+                          )
+                        else
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (storedLevel != null) ...[
                                 _HeaderStatItem(
-                                  value: 'Lv. ${gamification.level}',
-                                  label: gamification.levelTitle,
+                                  value: 'Lv. $storedLevel',
+                                  label: storedLevelTitle ?? '',
                                 ),
                                 SizedBox(width: PanAfricanSpacing.lg),
+                              ],
+                              if (storedXp != null) ...[
                                 _HeaderStatItem(
-                                  value: '${gamification.xp}',
+                                  value: '$storedXp',
                                   label: 'XP',
                                 ),
                                 SizedBox(width: PanAfricanSpacing.lg),
+                              ],
+                              if (storedStreak != null)
                                 _HeaderStatItem(
-                                  value: '${gamification.dailyStreak}',
+                                  value: '$storedStreak',
                                   label: 'Day Streak',
                                 ),
-                              ],
-                            );
-                          },
-                        ),
+                            ],
+                          ),
                         SizedBox(height: PanAfricanSpacing.md),
                       ],
                     ),
@@ -198,31 +301,35 @@ class UserProfileScreen extends ConsumerWidget {
                     ),
                     child: Column(
                       children: [
-                        _InfoRow(
-                          icon: Icons.language_rounded,
-                          iconColor: PanAfricanColors.primary,
-                          label: 'Learning',
-                          value: preferredLanguage.toUpperCase(),
-                          isDark: isDark,
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            vertical: PanAfricanSpacing.md,
+                        if (preferredLanguage != null)
+                          _InfoRow(
+                            icon: Icons.language_rounded,
+                            iconColor: PanAfricanColors.primary,
+                            label: 'Learning',
+                            value: preferredLanguage.toUpperCase(),
+                            isDark: isDark,
                           ),
-                          child: Divider(
-                            height: 1,
-                            color: isDark
-                                ? PanAfricanColors.borderDark
-                                : PanAfricanColors.borderLight,
+                        if (preferredLanguage != null &&
+                            memberSinceFormatted != null)
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              vertical: PanAfricanSpacing.md,
+                            ),
+                            child: Divider(
+                              height: 1,
+                              color: isDark
+                                  ? PanAfricanColors.borderDark
+                                  : PanAfricanColors.borderLight,
+                            ),
                           ),
-                        ),
-                        _InfoRow(
-                          icon: Icons.calendar_today_rounded,
-                          iconColor: context.panSecondary,
-                          label: 'Member since',
-                          value: memberSinceFormatted,
-                          isDark: isDark,
-                        ),
+                        if (memberSinceFormatted != null)
+                          _InfoRow(
+                            icon: Icons.calendar_today_rounded,
+                            iconColor: context.panSecondary,
+                            label: 'Member since',
+                            value: memberSinceFormatted,
+                            isDark: isDark,
+                          ),
                       ],
                     ),
                   )
@@ -231,19 +338,20 @@ class UserProfileScreen extends ConsumerWidget {
                       .slideY(begin: 0.1, end: 0),
                   SizedBox(height: PanAfricanSpacing.lg),
 
-                  // Gamification Widgets
-                  Consumer(
-                    builder: (context, ref, _) {
-                      return Column(
-                        children: [
-                          const LevelDisplayWidget(showXP: true),
-                          SizedBox(height: PanAfricanSpacing.md),
-                          const CurrencyDisplayWidget(compact: false, showLabels: true),
-                          SizedBox(height: PanAfricanSpacing.md),
-                          const StreakDisplayWidget(showFreeze: true),
-                        ],
-                      );
-                    },
+                  // Gamification Widgets — only when those values were stored.
+                  Column(
+                    children: [
+                      if (storedLevel != null) ...[
+                        const LevelDisplayWidget(showXP: true),
+                        SizedBox(height: PanAfricanSpacing.md),
+                      ],
+                      if (storedCowries != null) ...[
+                        const CurrencyDisplayWidget(compact: false, showLabels: true),
+                        SizedBox(height: PanAfricanSpacing.md),
+                      ],
+                      if (storedStreak != null)
+                        const StreakDisplayWidget(showFreeze: true),
+                    ],
                   )
                       .animate()
                       .fadeIn(delay: 200.ms)
@@ -324,7 +432,7 @@ class _HeaderIconButton extends StatelessWidget {
 }
 
 class _AvatarPlaceholder extends StatelessWidget {
-  final String initial;
+  final String? initial;
 
   const _AvatarPlaceholder({required this.initial});
 
@@ -334,12 +442,17 @@ class _AvatarPlaceholder extends StatelessWidget {
     return CircleAvatar(
       radius: 50.w,
       backgroundColor: colorScheme.surface,
-      child: Text(
-        initial,
-        style: PanAfricanTypography.headlineLarge(context).copyWith(
-          color: context.panTertiary,
-        ),
-      ),
+      child: initial == null
+          ? Icon(
+              Icons.person_rounded,
+              color: context.panTertiary,
+            )
+          : Text(
+              initial!,
+              style: PanAfricanTypography.headlineLarge(context).copyWith(
+                color: context.panTertiary,
+              ),
+            ),
     );
   }
 }
