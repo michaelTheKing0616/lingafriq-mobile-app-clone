@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import '../../utils/pan_african_design_system.dart';
 import 'combo_tracker.dart';
 
@@ -212,13 +213,13 @@ class _ComboDisplayWidgetState extends State<ComboDisplayWidget> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: Color.lerp(
-                              const Color(0xFFFF6B35),
-                              const Color(0xFFFCD116),
+                              LingAfriqTokens.hexFFFF6B35,
+                              LingAfriqTokens.hexFFFCD116,
                               (i % 3) / 3,
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFFFF6B35).withValues(alpha: 0.6),
+                                color: LingAfriqTokens.hexFFFF6B35.withValues(alpha: 0.6),
                                 blurRadius: 4,
                               ),
                             ],

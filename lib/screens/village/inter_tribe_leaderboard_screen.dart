@@ -552,8 +552,8 @@ class _InterTribeLeaderboardScreenState
     final top3 = _rows.take(3).toList();
     final medals = [
       LingAfriqTokens.hexFFFFD700,
-      const Color(0xFFC0C0C0),
-      const Color(0xFFCD7F32),
+      LingAfriqTokens.hexFFC0C0C0,
+      LingAfriqTokens.hexFFCD7F32,
     ];
     final heights = [180.h, 130.h, 100.h];
 
@@ -728,8 +728,8 @@ class _InterTribeLeaderboardScreenState
       _ => null,
     };
     final trendColor = switch (trend) {
-      'up' => const Color(0xFF16A34A),
-      'down' => const Color(0xFFEF4444),
+      'up' => LingAfriqTokens.hexFF16A34A,
+      'down' => LingAfriqTokens.hexFFEF4444,
       _ => ModernGriotColors.onSurfaceVariant,
     };
     final emoji = tribe['emoji'] as String?;

@@ -6,6 +6,7 @@
   --color-hex22000000: #22000000;
   --color-hex281C1C18: #281C1C18;
   --color-hex2BFFFFFF: #2BFFFFFF;
+  --color-hex33000000: #33000000;
   --color-hex332A1C0A: #332A1C0A;
   --color-hex33FFC53D: #33FFC53D;
   --color-hex40000000: #40000000;
@@ -13,6 +14,7 @@
   --color-hex55FFFFFF: #55FFFFFF;
   --color-hex66000000: #66000000;
   --color-hex6639D0E0: #6639D0E0;
+  --color-hex66999999: #66999999;
   --color-hex66C1440E: #66C1440E;
   --color-hex66F5E9D5: #66F5E9D5;
   --color-hexCC252219: #CC252219;
@@ -27,6 +29,7 @@
   --color-hexFF006B3E: #FF006B3E;
   --color-hexFF006B3F: #FF006B3F;
   --color-hexFF007749: #FF007749;
+  --color-hexFF0077BB: #FF0077BB;
   --color-hexFF007A3D: #FF007A3D;
   --color-hexFF00853F: #FF00853F;
   --color-hexFF009639: #FF009639;
@@ -45,6 +48,7 @@
   --color-hexFF0D0D2B: #FF0D0D2B;
   --color-hexFF0D1810: #FF0D1810;
   --color-hexFF0D1B12: #FF0D1B12;
+  --color-hexFF0D2818: #FF0D2818;
   --color-hexFF0D4D29: #FF0D4D29;
   --color-hexFF0E0906: #FF0E0906;
   --color-hexFF0E7490: #FF0E7490;
@@ -60,9 +64,11 @@
   --color-hexFF14181D: #FF14181D;
   --color-hexFF14321F: #FF14321F;
   --color-hexFF15110D: #FF15110D;
+  --color-hexFF151C4F: #FF151C4F;
   --color-hexFF152419: #FF152419;
   --color-hexFF1558B0: #FF1558B0;
   --color-hexFF155A8A: #FF155A8A;
+  --color-hexFF1565C0: #FF1565C0;
   --color-hexFF16140F: #FF16140F;
   --color-hexFF16181C: #FF16181C;
   --color-hexFF16213E: #FF16213E;
@@ -87,6 +93,7 @@
   --color-hexFF1B1F3B: #FF1B1F3B;
   --color-hexFF1B2A33: #FF1B2A33;
   --color-hexFF1B7340: #FF1B7340;
+  --color-hexFF1B7F4A: #FF1B7F4A;
   --color-hexFF1B7F4B: #FF1B7F4B;
   --color-hexFF1B7F4E: #FF1B7F4E;
   --color-hexFF1B7F5A: #FF1B7F5A;
@@ -121,6 +128,7 @@
   --color-hexFF2A1F14: #FF2A1F14;
   --color-hexFF2A221C: #FF2A221C;
   --color-hexFF2A241C: #FF2A241C;
+  --color-hexFF2A3370: #FF2A3370;
   --color-hexFF2A3400: #FF2A3400;
   --color-hexFF2A4A35: #FF2A4A35;
   --color-hexFF2A7A4C: #FF2A7A4C;
@@ -190,6 +198,7 @@
   --color-hexFF5C3B00: #FF5C3B00;
   --color-hexFF5C4033: #FF5C4033;
   --color-hexFF5C4A00: #FF5C4A00;
+  --color-hexFF5C5C5C: #FF5C5C5C;
   --color-hexFF5C61D6: #FF5C61D6;
   --color-hexFF5C9070: #FF5C9070;
   --color-hexFF5FD0C4: #FF5FD0C4;
@@ -300,6 +309,7 @@
   --color-hexFFB8C4BD: #FFB8C4BD;
   --color-hexFFB91C1C: #FFB91C1C;
   --color-hexFFB9C0D1: #FFB9C0D1;
+  --color-hexFFB9C1F2: #FFB9C1F2;
   --color-hexFFBA1A1A: #FFBA1A1A;
   --color-hexFFBBD15F: #FFBBD15F;
   --color-hexFFC0392B: #FFC0392B;
@@ -313,6 +323,7 @@
   --color-hexFFC4AE7E: #FFC4AE7E;
   --color-hexFFC4B7A6: #FFC4B7A6;
   --color-hexFFC4E58A: #FFC4E58A;
+  --color-hexFFC62828: #FFC62828;
   --color-hexFFC68D5E: #FFC68D5E;
   --color-hexFFC6B2FF: #FFC6B2FF;
   --color-hexFFC7463A: #FFC7463A;
@@ -363,6 +374,7 @@
   --color-hexFFE2A72E: #FFE2A72E;
   --color-hexFFE2B93B: #FFE2B93B;
   --color-hexFFE2D0A8: #FFE2D0A8;
+  --color-hexFFE2E5F6: #FFE2E5F6;
   --color-hexFFE3E5EF: #FFE3E5EF;
   --color-hexFFE3E8E5: #FFE3E8E5;
   --color-hexFFE46B37: #FFE46B37;
@@ -379,6 +391,7 @@
   --color-hexFFE6F4EA: #FFE6F4EA;
   --color-hexFFE74C3C: #FFE74C3C;
   --color-hexFFE7E7E7: #FFE7E7E7;
+  --color-hexFFE85D04: #FFE85D04;
   --color-hexFFE85D26: #FFE85D26;
   --color-hexFFE8660A: #FFE8660A;
   --color-hexFFE88B5A: #FFE88B5A;
@@ -401,6 +414,7 @@
   --color-hexFFEBE8E1: #FFEBE8E1;
   --color-hexFFEDE0D0: #FFEDE0D0;
   --color-hexFFEDEFF8: #FFEDEFF8;
+  --color-hexFFEE7733: #FFEE7733;
   --color-hexFFEED9C6: #FFEED9C6;
   --color-hexFFEF4444: #FFEF4444;
   --color-hexFFEFF3F4: #FFEFF3F4;

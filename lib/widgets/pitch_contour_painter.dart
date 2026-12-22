@@ -1,13 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 /// Design tokens (P6-039): colour-blind-safe native vs learner pair.
 abstract final class PitchContourColors {
-  static const Color pitchNative = Color(0xFF0077BB);
-  static const Color pitchLearner = Color(0xFFEE7733);
-  static const Color axisGrid = Color(0x33000000);
-  static const Color unsureHatch = Color(0x66999999);
+  static const Color pitchNative = LingAfriqTokens.hexFF0077BB;
+  static const Color pitchLearner = LingAfriqTokens.hexFFEE7733;
+  static const Color axisGrid = LingAfriqTokens.hex33000000;
+  static const Color unsureHatch = LingAfriqTokens.hex66999999;
 }
 
 /// One syllable slice on the shared semitone axis.

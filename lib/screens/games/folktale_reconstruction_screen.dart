@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
 import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/utils/media_url_resolver.dart';
 
@@ -424,10 +425,10 @@ class _FolktaleGameState extends BaseGameScreenState<FolktaleGame> {
   DateTime? _roundStartedAt;
 
   static const _warmColors = [
-    Color(0xFFD4A574),
-    Color(0xFFC48B5C),
-    Color(0xFFB87A4B),
-    Color(0xFFAA6939),
+    LingAfriqTokens.hexFFD4A574,
+    LingAfriqTokens.hexFFC48B5C,
+    LingAfriqTokens.hexFFB87A4B,
+    LingAfriqTokens.hexFFAA6939,
   ];
 
   @override
