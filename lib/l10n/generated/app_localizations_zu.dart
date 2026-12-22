@@ -9423,4 +9423,48 @@ class AppLocalizationsZu extends AppLocalizations {
   String roleplayAdventure070Progress(int current, int total) {
     return 'Scene $current of $total';
   }
+
+  @override
+  String get taxiSurvival071Title => 'Taxi Survival';
+
+  @override
+  String get taxiSurvival071EmptyTitle => 'No reviewed conductor calls';
+
+  @override
+  String get taxiSurvival071EmptyWhat =>
+      'Taxi Survival has no expert-reviewed conductor calls with a real human recording for this language.';
+
+  @override
+  String get taxiSurvival071EmptyWhy =>
+      'This game uses only expert-reviewed conductor calls that already have a real human recording in the repo. It does not play unreviewed hardcoded stop names, invented phrases, or synthetic voice.';
+
+  @override
+  String get taxiSurvival071EmptyNext =>
+      'Retry after reviewed conductor recordings are available.';
+
+  @override
+  String get taxiSurvival071Retry => 'Retry';
+
+  @override
+  String get taxiSurvival071UnavailableWhat =>
+      'Reviewed conductor calls could not be loaded.';
+
+  @override
+  String get taxiSurvival071UnavailableWhy =>
+      'The conductor call list did not open.';
+
+  @override
+  String get taxiSurvival071UnavailableNext =>
+      'Retry to reload reviewed conductor calls.';
+
+  @override
+  String get taxiSurvival071AudioMissing =>
+      'This conductor call has no real human recording. Synthetic voice is not used.';
+
+  @override
+  String get taxiSurvival071Complete =>
+      'Round finished. Listening progress is not updated until GameKit writeback is available.';
+
+  @override
+  String get taxiSurvival071Back => 'Back to Arcade';
 }

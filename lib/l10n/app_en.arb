@@ -12295,5 +12295,53 @@
         "type": "int"
       }
     }
+  },
+  "taxiSurvival071Title": "Taxi Survival",
+  "@taxiSurvival071Title": {
+    "description": "Taxi Survival / Danfo Rush screen title"
+  },
+  "taxiSurvival071EmptyTitle": "No reviewed conductor calls",
+  "@taxiSurvival071EmptyTitle": {
+    "description": "Taxi Survival empty title when no reviewed recorded calls exist"
+  },
+  "taxiSurvival071EmptyWhat": "Taxi Survival has no expert-reviewed conductor calls with a real human recording for this language.",
+  "@taxiSurvival071EmptyWhat": {
+    "description": "Taxi Survival empty what happened"
+  },
+  "taxiSurvival071EmptyWhy": "This game uses only expert-reviewed conductor calls that already have a real human recording in the repo. It does not play unreviewed hardcoded stop names, invented phrases, or synthetic voice.",
+  "@taxiSurvival071EmptyWhy": {
+    "description": "Taxi Survival empty why"
+  },
+  "taxiSurvival071EmptyNext": "Retry after reviewed conductor recordings are available.",
+  "@taxiSurvival071EmptyNext": {
+    "description": "Taxi Survival empty next step"
+  },
+  "taxiSurvival071Retry": "Retry",
+  "@taxiSurvival071Retry": {
+    "description": "Retry loading reviewed Taxi Survival conductor calls"
+  },
+  "taxiSurvival071UnavailableWhat": "Reviewed conductor calls could not be loaded.",
+  "@taxiSurvival071UnavailableWhat": {
+    "description": "Taxi Survival unavailable what happened"
+  },
+  "taxiSurvival071UnavailableWhy": "The conductor call list did not open.",
+  "@taxiSurvival071UnavailableWhy": {
+    "description": "Taxi Survival unavailable why"
+  },
+  "taxiSurvival071UnavailableNext": "Retry to reload reviewed conductor calls.",
+  "@taxiSurvival071UnavailableNext": {
+    "description": "Taxi Survival unavailable next step"
+  },
+  "taxiSurvival071AudioMissing": "This conductor call has no real human recording. Synthetic voice is not used.",
+  "@taxiSurvival071AudioMissing": {
+    "description": "Shown when a Taxi Survival conductor recording is missing"
+  },
+  "taxiSurvival071Complete": "Round finished. Listening progress is not updated until GameKit writeback is available.",
+  "@taxiSurvival071Complete": {
+    "description": "Taxi Survival completion copy without an invented score"
+  },
+  "taxiSurvival071Back": "Back to Arcade",
+  "@taxiSurvival071Back": {
+    "description": "Leave Taxi Survival and return to the arcade"
   }
 }

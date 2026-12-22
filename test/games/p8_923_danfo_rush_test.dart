@@ -125,7 +125,9 @@ void main() {
       const DanfoRushScreen(language: 'sw'),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('still on the way'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Sokoni'), findsNothing);
+    expect(find.textContaining('still on the way'), findsNothing);
   });
 
   testWidgets('danfo_rush_playing golden', (tester) async {

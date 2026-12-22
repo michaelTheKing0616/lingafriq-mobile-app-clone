@@ -16333,6 +16333,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scene {current} of {total}'**
   String roleplayAdventure070Progress(int current, int total);
+
+  /// Taxi Survival / Danfo Rush screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Taxi Survival'**
+  String get taxiSurvival071Title;
+
+  /// Taxi Survival empty title when no reviewed recorded calls exist
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed conductor calls'**
+  String get taxiSurvival071EmptyTitle;
+
+  /// Taxi Survival empty what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Taxi Survival has no expert-reviewed conductor calls with a real human recording for this language.'**
+  String get taxiSurvival071EmptyWhat;
+
+  /// Taxi Survival empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed conductor calls that already have a real human recording in the repo. It does not play unreviewed hardcoded stop names, invented phrases, or synthetic voice.'**
+  String get taxiSurvival071EmptyWhy;
+
+  /// Taxi Survival empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after reviewed conductor recordings are available.'**
+  String get taxiSurvival071EmptyNext;
+
+  /// Retry loading reviewed Taxi Survival conductor calls
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get taxiSurvival071Retry;
+
+  /// Taxi Survival unavailable what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed conductor calls could not be loaded.'**
+  String get taxiSurvival071UnavailableWhat;
+
+  /// Taxi Survival unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The conductor call list did not open.'**
+  String get taxiSurvival071UnavailableWhy;
+
+  /// Taxi Survival unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed conductor calls.'**
+  String get taxiSurvival071UnavailableNext;
+
+  /// Shown when a Taxi Survival conductor recording is missing
+  ///
+  /// In en, this message translates to:
+  /// **'This conductor call has no real human recording. Synthetic voice is not used.'**
+  String get taxiSurvival071AudioMissing;
+
+  /// Taxi Survival completion copy without an invented score
+  ///
+  /// In en, this message translates to:
+  /// **'Round finished. Listening progress is not updated until GameKit writeback is available.'**
+  String get taxiSurvival071Complete;
+
+  /// Leave Taxi Survival and return to the arcade
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Arcade'**
+  String get taxiSurvival071Back;
 }
 
 class _AppLocalizationsDelegate
