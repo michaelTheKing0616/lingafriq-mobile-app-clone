@@ -51,16 +51,19 @@ class CommunityCorrectionsScreen extends HookConsumerWidget {
         }
         final payload = Map<String, dynamic>.from(response.data as Map);
         final raw = payload['corrections'];
-        final list = raw is List ? raw : const [];
+        if (raw is! List) {
+          throw Exception('feed unavailable');
+        }
+        final list = raw;
         items.value = list
             .whereType<Map>()
             .map((row) => NativeCorrectionFeedItem.fromJson(
                   Map<String, dynamic>.from(row),
                 ))
+            .where((item) => item.hasStoredCorrectionText)
             .toList();
       } catch (_) {
-        errorMessage.value =
-            'We could not load native corrections right now. Pull to try again.';
+        errorMessage.value = 'We could not load native corrections right now.';
       } finally {
         isLoading.value = false;
       }
@@ -84,16 +87,23 @@ class CommunityCorrectionsScreen extends HookConsumerWidget {
         markedHelpful.value = {...markedHelpful.value, item.id};
         items.value = items.value
             .map(
-              (current) => current.id == item.id
-                  ? current.copyWith(helpfulCount: current.helpfulCount + 1)
-                  : current,
+              (current) {
+                if (current.id != item.id) return current;
+                final storedCount = current.helpfulCount;
+                if (storedCount == null) return current;
+                return current.copyWith(helpfulCount: storedCount + 1);
+              },
             )
             .toList();
       } catch (_) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Could not save your feedback. Try again in a moment.'),
+            SnackBar(
+              content: const Text('Could not save your feedback.'),
+              action: SnackBarAction(
+                label: 'Retry',
+                onPressed: () => markHelpful(item),
+              ),
             ),
           );
         }
@@ -168,10 +178,10 @@ class NativeCorrectionFeedItem {
     required this.language,
     required this.originalText,
     required this.correctedText,
-    required this.status,
+    this.status,
     required this.nativeVerified,
     required this.reputationScore,
-    required this.helpfulCount,
+    this.helpfulCount,
     required this.contentQaRouted,
   });
 
@@ -179,11 +189,15 @@ class NativeCorrectionFeedItem {
   final String language;
   final String originalText;
   final String correctedText;
-  final String status;
+  final String? status;
   final bool nativeVerified;
   final double? reputationScore;
-  final int helpfulCount;
+  final int? helpfulCount;
   final bool contentQaRouted;
+
+  /// True when both stored original and corrected strings are present.
+  bool get hasStoredCorrectionText =>
+      originalText.trim().isNotEmpty && correctedText.trim().isNotEmpty;
 
   NativeCorrectionFeedItem copyWith({int? helpfulCount}) {
     return NativeCorrectionFeedItem(
@@ -204,17 +218,33 @@ class NativeCorrectionFeedItem {
     return NativeCorrectionFeedItem(
       id: (json['id'] ?? json['_id'] ?? '').toString(),
       language: (json['language'] ?? '').toString(),
-      originalText: (json['originalText'] ?? '').toString(),
-      correctedText: (json['correctedText'] ?? '').toString(),
-      status: (json['status'] ?? 'pending').toString(),
+      originalText: _storedCorrectionText(json['originalText']),
+      correctedText: _storedCorrectionText(json['correctedText']),
+      status: _storedCorrectionStatus(json['status']),
       nativeVerified: json['native_verified'] == true,
       reputationScore: rep is num ? rep.toDouble() : null,
-      helpfulCount: (json['helpful_count'] as num?)?.toInt() ??
-          (json['upvotes'] as num?)?.toInt() ??
-          0,
+      helpfulCount: _storedVoteCount(json['helpful_count']) ??
+          _storedVoteCount(json['upvotes']),
       contentQaRouted: json['content_qa_routed'] == true,
     );
   }
+}
+
+String _storedCorrectionText(dynamic value) {
+  if (value is! String) return '';
+  return value;
+}
+
+String? _storedCorrectionStatus(dynamic value) {
+  if (value is! String) return null;
+  if (value.trim().isEmpty) return null;
+  return value;
+}
+
+int? _storedVoteCount(dynamic value) {
+  if (value is int) return value;
+  if (value is num && value % 1 == 0) return value.toInt();
+  return null;
 }
 
 class _CorrectionCard extends StatelessWidget {
@@ -232,9 +262,12 @@ class _CorrectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final repLabel = item.reputationScore != null
-        ? '${(item.reputationScore! * 100).round()}% helpful'
-        : 'Building reputation';
+    final storedStatus = item.status;
+    final storedHelpfulCount = item.helpfulCount;
+    final storedReputation = item.reputationScore;
+    final repLabel = storedReputation != null
+        ? '${(storedReputation * 100).round()}% helpful'
+        : null;
 
     return Semantics(
       container: true,
@@ -261,41 +294,46 @@ class _CorrectionCard extends StatelessWidget {
                   if (item.nativeVerified)
                     _NativeBadge(reputationLabel: repLabel),
                   const Spacer(),
-                  Text(
-                    item.status,
-                    style: PanAfricanTypography.bodySmall(context).copyWith(
-                      color: PanAfricanColors.textSecondary,
+                  if (storedStatus != null)
+                    Text(
+                      storedStatus,
+                      style: PanAfricanTypography.bodySmall(context).copyWith(
+                        color: PanAfricanColors.textSecondary,
+                      ),
                     ),
-                  ),
                 ],
               ),
-              SizedBox(height: PanAfricanSpacing.md),
-              Text(
-                'You wrote',
-                style: PanAfricanTypography.labelSmall(context).copyWith(
-                  color: PanAfricanColors.textSecondary,
+              if (item.originalText.trim().isNotEmpty) ...[
+                SizedBox(height: PanAfricanSpacing.md),
+                Text(
+                  'You wrote',
+                  style: PanAfricanTypography.labelSmall(context).copyWith(
+                    color: PanAfricanColors.textSecondary,
+                  ),
                 ),
-              ),
-              SizedBox(height: PanAfricanSpacing.xs),
-              Text(
-                item.originalText,
-                style: PanAfricanTypography.bodyMedium(context),
-              ),
-              SizedBox(height: PanAfricanSpacing.md),
-              Text(
-                'Native correction',
-                style: PanAfricanTypography.labelSmall(context).copyWith(
-                  color: PanAfricanColors.primary,
-                  fontWeight: FontWeight.w600,
+                SizedBox(height: PanAfricanSpacing.xs),
+                Text(
+                  item.originalText,
+                  style: PanAfricanTypography.bodyMedium(context),
                 ),
-              ),
-              SizedBox(height: PanAfricanSpacing.xs),
-              Text(
-                item.correctedText,
-                style: PanAfricanTypography.bodyMedium(context).copyWith(
-                  fontWeight: FontWeight.w600,
+              ],
+              if (item.correctedText.trim().isNotEmpty) ...[
+                SizedBox(height: PanAfricanSpacing.md),
+                Text(
+                  'Native correction',
+                  style: PanAfricanTypography.labelSmall(context).copyWith(
+                    color: PanAfricanColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
+                SizedBox(height: PanAfricanSpacing.xs),
+                Text(
+                  item.correctedText,
+                  style: PanAfricanTypography.bodyMedium(context).copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
               if (item.contentQaRouted) ...[
                 SizedBox(height: PanAfricanSpacing.sm),
                 Text(
@@ -314,7 +352,9 @@ class _CorrectionCard extends StatelessWidget {
                   label: Text(
                     markedHelpful
                         ? 'Marked helpful'
-                        : 'Helpful (${item.helpfulCount})',
+                        : storedHelpfulCount != null
+                            ? 'Helpful ($storedHelpfulCount)'
+                            : 'Helpful',
                   ),
                 ),
               ),
@@ -354,12 +394,13 @@ class _LanguageChip extends StatelessWidget {
 }
 
 class _NativeBadge extends StatelessWidget {
-  const _NativeBadge({required this.reputationLabel});
+  const _NativeBadge({this.reputationLabel});
 
-  final String reputationLabel;
+  final String? reputationLabel;
 
   @override
   Widget build(BuildContext context) {
+    final storedReputationLabel = reputationLabel;
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: PanAfricanSpacing.sm,
@@ -373,14 +414,16 @@ class _NativeBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.verified, size: 14, color: PanAfricanColors.accent),
-          SizedBox(width: PanAfricanSpacing.xs),
-          Text(
-            reputationLabel,
-            style: PanAfricanTypography.labelSmall(context).copyWith(
-              color: PanAfricanColors.accent,
-              fontWeight: FontWeight.w600,
+          if (storedReputationLabel != null) ...[
+            SizedBox(width: PanAfricanSpacing.xs),
+            Text(
+              storedReputationLabel,
+              style: PanAfricanTypography.labelSmall(context).copyWith(
+                color: PanAfricanColors.accent,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -492,7 +535,7 @@ class _ErrorState extends StatelessWidget {
             SizedBox(height: PanAfricanSpacing.md),
             FilledButton(
               onPressed: onRetry,
-              child: const Text('Try again'),
+              child: const Text('Retry'),
             ),
           ],
         ),
