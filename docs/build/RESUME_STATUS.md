@@ -36,7 +36,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
 - F-052 Point & Say camera: Fixed on client; APK host/size Partial
-- F-055 Games shelf: Fixed
+- F-055 Games Arcade: Partial (legacy catalogue routes open PlayHub; mastery chips and lazy shelf loading remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
