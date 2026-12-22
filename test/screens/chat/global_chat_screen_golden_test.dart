@@ -5,12 +5,57 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/features/global_chat/global_chat_policy.dart';
 import 'package:lingafriq/features/global_chat/global_chat_repository.dart';
+import 'package:lingafriq/models/profile_model.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/chat/global_chat_screen_material3.dart';
+import 'package:lingafriq/services/social/revived_social.dart';
 import 'package:riverpod/misc.dart' show Override;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../compliance/contrast_kit.dart';
 import '../../compliance/golden_kit.dart';
 import '../../features/global_chat/fakes.dart';
+
+const _learnerId = '42';
+
+ProfileModel _learner() => ProfileModel(
+  id: 42,
+  email: 'ada@example.com',
+  username: 'ada',
+  first_name: 'Ada',
+  last_name: 'Okeke',
+  is_current_user: true,
+  rank: null,
+  nationality: 'NG',
+  agree_to_privacy_terms: true,
+  avatar: null,
+  completed_point: 0,
+);
+
+class _User extends UserProvider {
+  _User(this.profile);
+  final ProfileModel? profile;
+
+  @override
+  ProfileModel? build() => profile;
+}
+
+Future<void> _acceptPledge() async {
+  await ChatWelcomeStore.shared.load();
+  ChatWelcomeStore.shared.accept(_learnerId);
+  await ChatWelcomeStore.shared.flush();
+}
+
+Future<void> pumpChat(
+  WidgetTester tester,
+  GoldenVariant v,
+  Widget home, {
+  List<Override> overrides = const [],
+  bool settle = true,
+}) async {
+  await _acceptPledge();
+  await pumpVariant(tester, v, home, overrides: overrides, settle: settle);
+}
 
 List<ChatMessage> _thread() => [
   msg(
@@ -38,6 +83,7 @@ List<Override> _o({
   FakeLive? live,
   GlobalChatAccess access = GlobalChatAccess.allowed,
   ChatMe? who = me,
+  ProfileModel? user,
 }) => [
   globalChatAccessProvider.overrideWithValue(access),
   globalChatRepositoryProvider.overrideWithValue(
@@ -45,6 +91,7 @@ List<Override> _o({
   ),
   globalChatLiveProvider.overrideWithValue(live ?? FakeLive()),
   globalChatMeProvider.overrideWithValue(who),
+  userProvider.overrideWith(() => _User(user ?? _learner())),
 ];
 
 Future<void> _golden(WidgetTester t, String name) => expectLater(
@@ -61,6 +108,10 @@ void main() {
       'test/screens/chat/global_chat_screen_golden_test.dart',
     ),
   );
+  setUp(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await ChatWelcomeStore.shared.reset();
+  });
   final base = goldenVariants.first;
   final rtl = goldenVariants[1];
 
@@ -73,7 +124,9 @@ void main() {
         overrides: _o(),
       );
       expectNoLayoutErrors(t);
-      expect(find.byKey(const Key('gc-list')), findsOneWidget);
+      expect(find.byKey(const Key('gc-welcome')), findsOneWidget);
+      expect(find.byKey(const Key('gc-send')), findsNothing);
+      expect(find.byKey(const Key('gc-list')), findsNothing);
       await _golden(t, v.name);
     });
   }
@@ -93,7 +146,7 @@ void main() {
 
     Future<FakeLive> pumpLive(WidgetTester t, {required bool reduce}) async {
       final live = FakeLive();
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         Builder(
@@ -132,7 +185,7 @@ void main() {
     });
 
     testWidgets('channel hero shows identity, welcome and greeting', (t) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         goldenVariants.first,
         const GlobalChatScreenMaterial3(),
@@ -153,7 +206,7 @@ void main() {
     testWidgets('tablet: conversation and banners are capped and centred', (
       t,
     ) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         _tablet,
         const GlobalChatScreenMaterial3(),
@@ -172,7 +225,7 @@ void main() {
     });
 
     testWidgets('composer has no shadow bar (flat with a hairline)', (t) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -188,7 +241,7 @@ void main() {
     });
 
     testWidgets('large-text Arabic hint is short, not cut off', (t) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         goldenVariants[4],
         const GlobalChatScreenMaterial3(),
@@ -210,7 +263,7 @@ void main() {
         'and cached public messages are not shown', (t) async {
       final repo = FakeRepo(cache: {'general': _thread()})
         ..fetchError = const GlobalChatAgeRestricted();
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -227,7 +280,7 @@ void main() {
     ) async {
       final repo = FakeRepo(server: {'general': _thread()})
         ..postError = const GlobalChatAgeRestricted();
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -248,7 +301,7 @@ void main() {
     });
 
     testWidgets('empty state is the channel hero with Say hello', (t) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -263,7 +316,7 @@ void main() {
     });
 
     testWidgets('error differs from offline in icon and wording', (t) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -292,7 +345,7 @@ void main() {
       testWidgets(
         '${v.name}: hero sits right under the banners, fully visible',
         (t) async {
-          await pumpVariant(
+          await pumpChat(
             t,
             v,
             const GlobalChatScreenMaterial3(),
@@ -347,7 +400,7 @@ void main() {
   group('states', () {
     testWidgets('loading', (t) async {
       final repo = FakeRepo()..fetchGate = Completer();
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -363,7 +416,7 @@ void main() {
 
     testWidgets('error with retry that recovers', (t) async {
       final repo = FakeRepo(server: {'general': _thread()})..fetchFails = true;
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -393,7 +446,7 @@ void main() {
     testWidgets('320 + 200% text: find-user icon stays in the app bar', (
       t,
     ) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         goldenVariants[4],
         const GlobalChatScreenMaterial3(),
@@ -410,7 +463,7 @@ void main() {
 
     testWidgets('offline shows saved messages with a banner', (t) async {
       final repo = FakeRepo(cache: {'general': _thread()})..fetchFails = true;
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -422,7 +475,7 @@ void main() {
 
     testWidgets('empty; Say hello sends a greeting', (t) async {
       final repo = FakeRepo();
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -439,7 +492,7 @@ void main() {
     });
 
     testWidgets('empty rtl', (t) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         rtl,
         const GlobalChatScreenMaterial3(),
@@ -493,7 +546,7 @@ void main() {
     testWidgets('own message has no actions; others and Polie differ', (
       t,
     ) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -506,7 +559,7 @@ void main() {
     });
 
     testWidgets('flagged message is hidden until revealed', (t) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -521,7 +574,7 @@ void main() {
 
     testWidgets('send: input clears and message posts', (t) async {
       final repo = FakeRepo(server: {'general': _thread()});
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -538,7 +591,7 @@ void main() {
 
     testWidgets('send failure restores text and offers Retry', (t) async {
       final repo = FakeRepo(server: {'general': _thread()})..postFails = true;
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -561,7 +614,7 @@ void main() {
 
     testWidgets('signed out: nothing posted, explained', (t) async {
       final repo = FakeRepo(server: {'general': _thread()});
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -576,7 +629,7 @@ void main() {
 
     testWidgets('mute hides the sender and shows a manage banner', (t) async {
       final repo = FakeRepo(server: {'general': _thread()});
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -608,7 +661,7 @@ void main() {
       t,
     ) async {
       final repo = FakeRepo(server: {'general': _thread()});
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -627,7 +680,7 @@ void main() {
     testWidgets('block needs confirmation, then hides the sender', (t) async {
       final repo = FakeRepo(server: {'general': _thread()});
       final live = FakeLive();
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -652,7 +705,7 @@ void main() {
           'swahili': [msg('s', 'u9', 'Juma', 'Habari!')],
         },
       );
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -668,7 +721,7 @@ void main() {
     });
 
     testWidgets('Arabic copy, no hard-coded English chrome', (t) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         rtl,
         const GlobalChatScreenMaterial3(),
@@ -688,7 +741,7 @@ void main() {
     });
 
     testWidgets('French copy, no hard-coded English chrome', (t) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         _fr,
         const GlobalChatScreenMaterial3(),
@@ -706,7 +759,7 @@ void main() {
     });
 
     testWidgets('header is navy with a back arrow', (t) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -718,7 +771,7 @@ void main() {
     });
 
     testWidgets('text contrast is at least 4.5:1', (t) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
@@ -731,7 +784,7 @@ void main() {
     });
 
     testWidgets('no hearts and no paywall on chat', (t) async {
-      await pumpVariant(
+      await pumpChat(
         t,
         base,
         const GlobalChatScreenMaterial3(),
