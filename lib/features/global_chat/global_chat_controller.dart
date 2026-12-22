@@ -34,9 +34,13 @@ class GlobalChatState {
   final bool serverLocked;
 
   /// Messages the learner should see (blocked and muted senders removed).
+  /// Mute is a personal hide on this device, not steward moderation.
   List<ChatMessage> get visible => [
     for (final m in messages)
-      if (!blocked.contains(m.senderId) && !muted.contains(m.senderId)) m,
+      if (_isShowable(m) &&
+          !blocked.contains(m.senderId) &&
+          !muted.contains(m.senderId))
+        m,
   ];
 
   int get hiddenCount => messages.length - visible.length;
@@ -119,10 +123,13 @@ class GlobalChatController extends Notifier<GlobalChatState> {
     final channel = state.channel;
     state = state.copyWith(load: ChatLoad.loading);
     try {
-      final list = await _repo.fetch(channel);
+      final list = [
+        for (final m in await _repo.fetch(channel))
+          if (_isShowable(m)) m,
+      ];
       if (!ref.mounted || channel != state.channel) return;
       final pending = state.messages.where(
-        (m) => m.sendState != ChatSendState.sent,
+        (m) => m.sendState != ChatSendState.sent && _isShowable(m),
       );
       state = state.copyWith(
         messages: [...list, ...pending],
@@ -141,7 +148,10 @@ class GlobalChatController extends Notifier<GlobalChatState> {
       );
       unawaited(_repo.saveCache(channel, const []));
     } catch (_) {
-      final cached = await _repo.cached(channel);
+      final cached = [
+        for (final m in await _repo.cached(channel))
+          if (_isShowable(m)) m,
+      ];
       if (!ref.mounted || channel != state.channel) return;
       state = cached.isEmpty
           ? state.copyWith(load: ChatLoad.error)
@@ -154,7 +164,7 @@ class GlobalChatController extends Notifier<GlobalChatState> {
   }
 
   void _merge(ChatMessage m) {
-    if (!ref.mounted) return;
+    if (!ref.mounted || !_isShowable(m)) return;
     final i = state.messages.indexWhere(
       (e) =>
           e.id == m.id ||
@@ -228,6 +238,7 @@ class GlobalChatController extends Notifier<GlobalChatState> {
     return SendResult.sent;
   }
 
+  /// Personal hide on this device. Not a server timeout or slow-mode.
   Future<void> mute(String userId) async {
     final next = {...state.muted, userId};
     state = state.copyWith(muted: next);
@@ -261,6 +272,10 @@ class GlobalChatController extends Notifier<GlobalChatState> {
 
   Future<List<BlockedChatPerson>> loadBlocked() => _repo.blocked();
 }
+
+/// Show a stored message only when text and sender name are both present.
+bool _isShowable(ChatMessage m) =>
+    m.text.trim().isNotEmpty && m.senderName.trim().isNotEmpty;
 
 final globalChatControllerProvider =
     NotifierProvider.autoDispose<GlobalChatController, GlobalChatState>(

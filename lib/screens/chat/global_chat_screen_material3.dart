@@ -864,8 +864,22 @@ class _ManageSheetState extends ConsumerState<_ManageSheet> {
                         trailing: TextButton(
                           key: Key('gc-unblock-${p.id}'),
                           onPressed: () async {
-                            await c.unblock(p.id);
-                            setState(() => _blocked = c.loadBlocked());
+                            final messenger = ScaffoldMessenger.of(context);
+                            try {
+                              await c.unblock(p.id);
+                              if (mounted) {
+                                setState(() => _blocked = c.loadBlocked());
+                              }
+                            } catch (_) {
+                              if (!mounted) return;
+                              messenger
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(
+                                  SnackBar(
+                                    content: Text(l.commonStateUnavailable),
+                                  ),
+                                );
+                            }
                           },
                           child: Text(l.gcUnblock),
                         ),
@@ -1158,9 +1172,9 @@ class _Avatar extends StatelessWidget {
   final ChatMessage m;
   @override
   Widget build(BuildContext context) {
-    final initial = m.senderName.isEmpty
-        ? '?'
-        : m.senderName.characters.first.toUpperCase();
+    // Never invent an initial when the stored sender name is missing.
+    final name = m.senderName.trim();
+    final initial = name.isEmpty ? '' : name.characters.first.toUpperCase();
     return CircleAvatar(
       radius: 18,
       backgroundColor: m.isPolie ? const Color(0xFFE6E8F5) : _navy,
