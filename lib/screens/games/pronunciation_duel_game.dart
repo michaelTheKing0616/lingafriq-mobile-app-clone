@@ -1,18 +1,20 @@
 import 'dart:math';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../models/game/phrase_card_model.dart';
 import '../../models/game/game_session_model.dart';
+import '../../providers/dio_provider.dart';
 import '../../providers/game_provider.dart';
-import '../../services/pronunciation_scoring_service.dart';
 import '../../services/voice/audio_recording_service.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../utils/pan_african_design_system.dart';
 import '../../widgets/content/vocab_audio_controls.dart';
 import '../../widgets/griot/griot_widgets.dart';
 import '../../widgets/game/game_widgets.dart';
+import '../pronunciation/tone_overlay_view.dart';
 import 'base_game_screen.dart';
 
 class PronunciationDuelGame extends BaseGameScreen {
@@ -43,7 +45,9 @@ class _PronunciationDuelGameState
   bool _isScoring = false;
   bool _scoringUnavailable = false;
   String? _lastAudioPath;
-  PronunciationResult? _scoredAttempt;
+  String? _scorerFeedback;
+  List<SyllableToneOverlayRow> _toneRows = [];
+  ToneOverlayStatus? _toneStatus;
   late final AnimationController _pulseController;
   late final Animation<double> _pulseAnim;
 
@@ -106,7 +110,7 @@ class _PronunciationDuelGameState
       setState(() {
         _isRecording = false;
         _scoringUnavailable = true;
-        _scoredAttempt = null;
+        _clearScoreResult();
         _lastAudioPath = null;
       });
       return;
@@ -114,7 +118,7 @@ class _PronunciationDuelGameState
     setState(() {
       _isRecording = true;
       _lastAudioPath = path;
-      _scoredAttempt = null;
+      _clearScoreResult();
       _scoringUnavailable = false;
       _userAmplitudes = List.generate(16, (_) => 0.05);
     });
@@ -156,7 +160,7 @@ class _PronunciationDuelGameState
       setState(() {
         _isScoring = false;
         _scoringUnavailable = true;
-        _scoredAttempt = null;
+        _clearScoreResult();
       });
       return;
     }
@@ -164,28 +168,123 @@ class _PronunciationDuelGameState
     setState(() {
       _isScoring = true;
       _scoringUnavailable = false;
+      _clearScoreResult();
     });
 
     try {
-      final result = await PronunciationScoringService().scorePronunciation(
-        audioUrl: audioPath,
-        referenceText: target,
-        language: widget.language,
-      );
+      final response = await ref.read(client).post(
+            '/api/ai/score/utterance',
+            data: FormData.fromMap({
+              'audio': await MultipartFile.fromFile(
+                audioPath,
+                filename: 'pronunciation_audio.wav',
+              ),
+              'expected_text': target,
+              'language': widget.language,
+            }),
+            options: Options(
+              validateStatus: (status) => status != null && status < 600,
+            ),
+          );
       if (!mounted) return;
+      final raw = response.data;
+      final body = raw is Map
+          ? Map<String, dynamic>.from(raw)
+          : <String, dynamic>{};
+      final unavailable =
+          response.statusCode == 503 || body['retryable'] == true;
+      if (unavailable) {
+        setState(() {
+          _isScoring = false;
+          _scoringUnavailable = true;
+          _clearScoreResult();
+        });
+        return;
+      }
+      if (response.statusCode != 200) {
+        setState(() {
+          _isScoring = false;
+          _scoringUnavailable = true;
+          _clearScoreResult();
+        });
+        return;
+      }
+      _applyUtteranceResult(body);
+    } on DioException catch (error) {
+      if (!mounted) return;
+      final status = error.response?.statusCode;
+      final raw = error.response?.data;
+      final body = raw is Map ? Map<String, dynamic>.from(raw) : null;
+      final unavailable = status == 503 || body?['retryable'] == true;
       setState(() {
-        _scoredAttempt = result;
         _isScoring = false;
-        _scoringUnavailable = false;
+        _scoringUnavailable = true;
+        _clearScoreResult();
       });
+      if (unavailable) return;
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _scoredAttempt = null;
+        _isScoring = false;
+        _scoringUnavailable = true;
+        _clearScoreResult();
+      });
+    }
+  }
+
+  void _clearScoreResult() {
+    _scorerFeedback = null;
+    _toneRows = [];
+    _toneStatus = null;
+  }
+
+  void _applyUtteranceResult(Map<String, dynamic> body) {
+    final rows = <SyllableToneOverlayRow>[];
+    final rawList = body['syllables'];
+    if (rawList is List) {
+      for (final item in rawList) {
+        if (item is Map) {
+          rows.add(
+            SyllableToneOverlayRow.fromJson(Map<String, dynamic>.from(item)),
+          );
+        }
+      }
+    }
+    final feedback = body['feedback'];
+    final feedbackText = feedback is String ? feedback.trim() : '';
+    final status = (body['status'] as String?)?.toLowerCase() ?? '';
+    final retryRequested =
+        body['retry_requested'] == true || status == 'unsure';
+    final allUnsure = rows.isNotEmpty && rows.every((row) => row.isUnsure);
+
+    if (retryRequested || allUnsure) {
+      setState(() {
+        _toneRows = rows;
+        _toneStatus = ToneOverlayStatus.unsure;
+        _scorerFeedback = feedbackText.isEmpty ? null : feedbackText;
         _isScoring = false;
         _scoringUnavailable = true;
       });
+      return;
     }
+
+    if (rows.isEmpty && feedbackText.isEmpty) {
+      setState(() {
+        _isScoring = false;
+        _scoringUnavailable = true;
+        _clearScoreResult();
+      });
+      return;
+    }
+
+    setState(() {
+      _toneRows = rows;
+      _toneStatus =
+          rows.isEmpty ? null : ToneOverlayStatus.scored;
+      _scorerFeedback = feedbackText.isEmpty ? null : feedbackText;
+      _isScoring = false;
+      _scoringUnavailable = false;
+    });
   }
 
   Future<void> _retryScoring() async {
@@ -201,7 +300,7 @@ class _PronunciationDuelGameState
       setState(() {
         _currentIndex++;
         _userAmplitudes = [];
-        _scoredAttempt = null;
+        _clearScoreResult();
         _scoringUnavailable = false;
         _isScoring = false;
         _lastAudioPath = null;
@@ -211,6 +310,10 @@ class _PronunciationDuelGameState
       setState(() => _practiceComplete = true);
     }
   }
+
+  bool get _hasHonestResult =>
+      (_scorerFeedback != null && _scorerFeedback!.isNotEmpty) ||
+      _toneRows.isNotEmpty;
 
   @override
   void dispose() {
@@ -254,7 +357,7 @@ class _PronunciationDuelGameState
             SizedBox(height: PanAfricanSpacing.sm),
             _PronPracticeBanner(
               scoringUnavailable: _scoringUnavailable,
-              hasResult: _scoredAttempt != null,
+              hasResult: _hasHonestResult,
             ),
             SizedBox(height: PanAfricanSpacing.lg),
             // Word display
@@ -371,9 +474,13 @@ class _PronunciationDuelGameState
               SizedBox(height: PanAfricanSpacing.md),
               const Center(child: CircularProgressIndicator()),
             ],
-            if (_scoredAttempt != null) ...[
+            if (_hasHonestResult) ...[
               SizedBox(height: PanAfricanSpacing.md),
-              _DuelScoreResult(result: _scoredAttempt!),
+              _DuelScoreResult(
+                feedback: _scorerFeedback,
+                toneRows: _toneRows,
+                toneStatus: _toneStatus,
+              ),
             ],
             if (_scoringUnavailable) ...[
               SizedBox(height: PanAfricanSpacing.md),
@@ -496,16 +603,26 @@ class _PronPracticeBanner extends StatelessWidget {
 }
 
 class _DuelScoreResult extends StatelessWidget {
-  const _DuelScoreResult({required this.result});
+  const _DuelScoreResult({
+    required this.feedback,
+    required this.toneRows,
+    required this.toneStatus,
+  });
 
-  final PronunciationResult result;
+  final String? feedback;
+  final List<SyllableToneOverlayRow> toneRows;
+  final ToneOverlayStatus? toneStatus;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final spoken = feedback ??
+        (toneRows.isEmpty
+            ? 'Scoring returned a result for this attempt.'
+            : buildToneOverlayAccessibilitySummary(toneRows));
     return Semantics(
       liveRegion: true,
-      label: result.feedback,
+      label: spoken,
       child: Container(
         width: double.infinity,
         padding: EdgeInsets.all(PanAfricanSpacing.md),
@@ -516,15 +633,18 @@ class _DuelScoreResult extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              result.overallScore.toString(),
-              style: ModernGriotTypography.headlineLarge(context: context),
-            ),
-            SizedBox(height: PanAfricanSpacing.xs),
-            Text(
-              result.feedback,
-              style: ModernGriotTypography.bodyMedium(context: context),
-            ),
+            if (toneRows.isNotEmpty && toneStatus != null)
+              ToneOverlayView(
+                status: toneStatus!,
+                syllables: toneRows,
+              ),
+            if (feedback != null && feedback!.isNotEmpty) ...[
+              if (toneRows.isNotEmpty) SizedBox(height: PanAfricanSpacing.xs),
+              Text(
+                feedback!,
+                style: ModernGriotTypography.bodyMedium(context: context),
+              ),
+            ],
           ],
         ),
       ),
