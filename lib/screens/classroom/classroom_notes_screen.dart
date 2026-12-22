@@ -100,7 +100,7 @@ class _ClassroomNotesScreenState extends ConsumerState<ClassroomNotesScreen> {
         _notes = result.notes;
         final meta = result.meta;
         if (meta != null) {
-          _roomName = meta['tribe_name']?.toString() ?? _roomName;
+          _roomName = _storedClassroomRoomName(meta['tribe_name']) ?? _roomName;
         }
         _loading = false;
       });
@@ -566,9 +566,14 @@ class _ClassroomNotesScreenState extends ConsumerState<ClassroomNotesScreen> {
 
 /// Stored classroom name for a notes picker row. Blank values stay unlabeled.
 String? _storedClassroomPickerName(Map<String, dynamic> tribe) {
-  final raw = tribe['name']?.toString().trim() ?? '';
-  if (raw.isEmpty) return null;
-  return raw;
+  return _storedClassroomRoomName(tribe['name']);
+}
+
+/// Stored classroom or room name. Missing or blank values stay null.
+String? _storedClassroomRoomName(dynamic raw) {
+  final trimmed = raw?.toString().trim() ?? '';
+  if (trimmed.isEmpty) return null;
+  return trimmed;
 }
 
 class _DotGridPainter extends CustomPainter {
