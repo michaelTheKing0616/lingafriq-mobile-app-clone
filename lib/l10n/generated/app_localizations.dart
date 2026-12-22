@@ -18637,6 +18637,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phrase {current} of {total}'**
   String phraseSniper091Progress(int current, int total);
+
+  /// Empty state title when the events API returns no live or upcoming events
+  ///
+  /// In en, this message translates to:
+  /// **'No events right now.'**
+  String get seasonalEventsEmptyTitle;
+
+  /// Empty state body when the events API returns no usable events
+  ///
+  /// In en, this message translates to:
+  /// **'When a live event is published, it will appear here.'**
+  String get seasonalEventsEmptyBody;
+
+  /// Error state when the events API fails or returns an unusable body
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load events right now.'**
+  String get seasonalEventsLoadError;
+
+  /// Retry button on the seasonal events empty or error state
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get seasonalEventsRetry;
 }
 
 class _AppLocalizationsDelegate

@@ -14034,5 +14034,21 @@
         "type": "int"
       }
     }
+  },
+  "seasonalEventsEmptyTitle": "No events right now.",
+  "@seasonalEventsEmptyTitle": {
+    "description": "Empty state title when the events API returns no live or upcoming events"
+  },
+  "seasonalEventsEmptyBody": "When a live event is published, it will appear here.",
+  "@seasonalEventsEmptyBody": {
+    "description": "Empty state body when the events API returns no usable events"
+  },
+  "seasonalEventsLoadError": "Could not load events right now.",
+  "@seasonalEventsLoadError": {
+    "description": "Error state when the events API fails or returns an unusable body"
+  },
+  "seasonalEventsRetry": "Retry",
+  "@seasonalEventsRetry": {
+    "description": "Retry button on the seasonal events empty or error state"
   }
 }

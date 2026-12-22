@@ -10823,4 +10823,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String phraseSniper091Progress(int current, int total) {
     return 'Phrase $current of $total';
   }
+
+  @override
+  String get seasonalEventsEmptyTitle => 'No events right now.';
+
+  @override
+  String get seasonalEventsEmptyBody =>
+      'When a live event is published, it will appear here.';
+
+  @override
+  String get seasonalEventsLoadError => 'Could not load events right now.';
+
+  @override
+  String get seasonalEventsRetry => 'Retry';
 }
