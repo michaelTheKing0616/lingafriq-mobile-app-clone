@@ -18439,6 +18439,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sentence {current} of {total}'**
   String liarLiar089Progress(int current, int total);
+
+  /// Multilingual Relay game title
+  ///
+  /// In en, this message translates to:
+  /// **'Multilingual Relay'**
+  String get multilingualRelay090Title;
+
+  /// Empty-state title when no expert-reviewed Multilingual Relay pack is available
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get multilingualRelay090UnderReview;
+
+  /// Empty-state explanation of missing reviewed Multilingual Relay content
+  ///
+  /// In en, this message translates to:
+  /// **'Multilingual Relay has no expert-reviewed pack with a stored source phrase, stored intermediate phrase, stored target options, and stored correct target for this language.'**
+  String get multilingualRelay090EmptyWhat;
+
+  /// Empty-state reason that unreviewed and invented Multilingual Relay content is not used
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed Multilingual Relay packs already in the repo. It does not load GreetingDiplomacy scenarios, unreviewed bundled rows, Polie-generated content, fallback phrases, padded options, invented scores, or invented accuracy percents.'**
+  String get multilingualRelay090EmptyWhy;
+
+  /// Empty-state next step for Multilingual Relay
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed Multilingual Relay pack is available.'**
+  String get multilingualRelay090EmptyNext;
+
+  /// Retry loading reviewed Multilingual Relay content
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get multilingualRelay090Retry;
+
+  /// Unavailable-state explanation when reviewed Multilingual Relay packs fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Multilingual Relay packs could not be loaded.'**
+  String get multilingualRelay090UnavailableWhat;
+
+  /// Unavailable-state reason for Multilingual Relay
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed Multilingual Relay pack did not open.'**
+  String get multilingualRelay090UnavailableWhy;
+
+  /// Unavailable-state next step for Multilingual Relay
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed Multilingual Relay packs.'**
+  String get multilingualRelay090UnavailableNext;
+
+  /// Label for the stored Multilingual Relay source phrase
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get multilingualRelay090SourceLabel;
+
+  /// Label for the stored Multilingual Relay intermediate phrase
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get multilingualRelay090IntermediateLabel;
+
+  /// Prompt to pick a stored Multilingual Relay target option
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the stored target for this relay.'**
+  String get multilingualRelay090Prompt;
+
+  /// Feedback when the selected option matches the stored correct target
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the stored correct target.'**
+  String get multilingualRelay090MatchesStored;
+
+  /// Feedback when the selected option does not match the stored correct target
+  ///
+  /// In en, this message translates to:
+  /// **'That choice does not match the stored correct target.'**
+  String get multilingualRelay090DoesNotMatchStored;
+
+  /// Advance to the next reviewed Multilingual Relay round
+  ///
+  /// In en, this message translates to:
+  /// **'Next relay'**
+  String get multilingualRelay090Next;
+
+  /// Finish a reviewed Multilingual Relay round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get multilingualRelay090Finish;
+
+  /// Multilingual Relay round position without an accuracy percent
+  ///
+  /// In en, this message translates to:
+  /// **'Relay {current} of {total}'**
+  String multilingualRelay090Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate

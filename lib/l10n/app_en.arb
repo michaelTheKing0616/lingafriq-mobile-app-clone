@@ -13886,5 +13886,81 @@
         "type": "int"
       }
     }
+  },
+  "multilingualRelay090Title": "Multilingual Relay",
+  "@multilingualRelay090Title": {
+    "description": "Multilingual Relay game title"
+  },
+  "multilingualRelay090UnderReview": "Content under review",
+  "@multilingualRelay090UnderReview": {
+    "description": "Empty-state title when no expert-reviewed Multilingual Relay pack is available"
+  },
+  "multilingualRelay090EmptyWhat": "Multilingual Relay has no expert-reviewed pack with a stored source phrase, stored intermediate phrase, stored target options, and stored correct target for this language.",
+  "@multilingualRelay090EmptyWhat": {
+    "description": "Empty-state explanation of missing reviewed Multilingual Relay content"
+  },
+  "multilingualRelay090EmptyWhy": "This game uses only expert-reviewed Multilingual Relay packs already in the repo. It does not load GreetingDiplomacy scenarios, unreviewed bundled rows, Polie-generated content, fallback phrases, padded options, invented scores, or invented accuracy percents.",
+  "@multilingualRelay090EmptyWhy": {
+    "description": "Empty-state reason that unreviewed and invented Multilingual Relay content is not used"
+  },
+  "multilingualRelay090EmptyNext": "Retry after a reviewed Multilingual Relay pack is available.",
+  "@multilingualRelay090EmptyNext": {
+    "description": "Empty-state next step for Multilingual Relay"
+  },
+  "multilingualRelay090Retry": "Retry",
+  "@multilingualRelay090Retry": {
+    "description": "Retry loading reviewed Multilingual Relay content"
+  },
+  "multilingualRelay090UnavailableWhat": "Reviewed Multilingual Relay packs could not be loaded.",
+  "@multilingualRelay090UnavailableWhat": {
+    "description": "Unavailable-state explanation when reviewed Multilingual Relay packs fail to load"
+  },
+  "multilingualRelay090UnavailableWhy": "The reviewed Multilingual Relay pack did not open.",
+  "@multilingualRelay090UnavailableWhy": {
+    "description": "Unavailable-state reason for Multilingual Relay"
+  },
+  "multilingualRelay090UnavailableNext": "Retry to reload reviewed Multilingual Relay packs.",
+  "@multilingualRelay090UnavailableNext": {
+    "description": "Unavailable-state next step for Multilingual Relay"
+  },
+  "multilingualRelay090SourceLabel": "Source",
+  "@multilingualRelay090SourceLabel": {
+    "description": "Label for the stored Multilingual Relay source phrase"
+  },
+  "multilingualRelay090IntermediateLabel": "Intermediate",
+  "@multilingualRelay090IntermediateLabel": {
+    "description": "Label for the stored Multilingual Relay intermediate phrase"
+  },
+  "multilingualRelay090Prompt": "Choose the stored target for this relay.",
+  "@multilingualRelay090Prompt": {
+    "description": "Prompt to pick a stored Multilingual Relay target option"
+  },
+  "multilingualRelay090MatchesStored": "That matches the stored correct target.",
+  "@multilingualRelay090MatchesStored": {
+    "description": "Feedback when the selected option matches the stored correct target"
+  },
+  "multilingualRelay090DoesNotMatchStored": "That choice does not match the stored correct target.",
+  "@multilingualRelay090DoesNotMatchStored": {
+    "description": "Feedback when the selected option does not match the stored correct target"
+  },
+  "multilingualRelay090Next": "Next relay",
+  "@multilingualRelay090Next": {
+    "description": "Advance to the next reviewed Multilingual Relay round"
+  },
+  "multilingualRelay090Finish": "Finish",
+  "@multilingualRelay090Finish": {
+    "description": "Finish a reviewed Multilingual Relay round"
+  },
+  "multilingualRelay090Progress": "Relay {current} of {total}",
+  "@multilingualRelay090Progress": {
+    "description": "Multilingual Relay round position without an accuracy percent",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }
