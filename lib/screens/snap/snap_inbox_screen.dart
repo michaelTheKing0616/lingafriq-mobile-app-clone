@@ -63,21 +63,16 @@ class _SnapInboxScreenState extends ConsumerState<SnapInboxScreen> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                if (state.errorMessage != null)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.red.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(state.errorMessage!),
-                  ),
                 if (state.loading)
                   const Center(child: Padding(
                     padding: EdgeInsets.all(16),
                     child: CircularProgressIndicator(),
                   ))
+                else if (state.errorMessage != null)
+                  _SnapLoadError(
+                    message: state.errorMessage!,
+                    onRetry: () => ref.read(snapProvider.notifier).loadInbox(),
+                  )
                 else if (state.inbox.isEmpty)
                   const AppEmptyState(
                     icon: Icons.snapchat_outlined,
@@ -104,12 +99,14 @@ class _SnapInboxScreenState extends ConsumerState<SnapInboxScreen> {
                             color: Colors.black87,
                           ),
                         ),
-                        title: Text(snap.caption.isEmpty ? 'Snap message' : snap.caption),
-                        subtitle: Text(snap.mediaType.toUpperCase()),
+                        title: snap.caption.trim().isEmpty ? null : Text(snap.caption),
+                        subtitle: snap.mediaType.trim().isEmpty
+                            ? null
+                            : Text(snap.mediaType.toUpperCase()),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () async {
                           await ref.read(snapProvider.notifier).openMessage(snap.id);
-                          if (!mounted) return;
+                          if (!context.mounted) return;
                           Navigator.pushNamed(
                             context,
                             '/snap-viewer',
@@ -123,6 +120,39 @@ class _SnapInboxScreenState extends ConsumerState<SnapInboxScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SnapLoadError extends StatelessWidget {
+  const _SnapLoadError({
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.red.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(message),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: onRetry,
+            child: const Text('Retry'),
+          ),
+        ],
       ),
     );
   }

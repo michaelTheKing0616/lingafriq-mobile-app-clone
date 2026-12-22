@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/models/snap_models.dart';
+import 'package:lingafriq/utils/api_identity.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/structured_logger.dart';
 
@@ -47,7 +49,7 @@ class SnapNotifier extends Notifier<SnapState> {
     state = state.copyWith(loading: true, errorMessage: null);
     try {
       final res = await ApiService.get(ApiContract.url(ApiContract.snap.messages));
-      final list = _extractList(res.data);
+      final list = _requireList(res);
       state = state.copyWith(
         loading: false,
         inbox: list.map((e) => SnapMessageModel.fromJson(e)).toList(),
@@ -63,7 +65,7 @@ class SnapNotifier extends Notifier<SnapState> {
     state = state.copyWith(loading: true, errorMessage: null);
     try {
       final res = await ApiService.get(ApiContract.url(ApiContract.snap.stories));
-      final list = _extractList(res.data);
+      final list = _requireList(res);
       state = state.copyWith(
         loading: false,
         stories: list.map((e) => SnapStoryModel.fromJson(e)).toList(),
@@ -81,16 +83,6 @@ class SnapNotifier extends Notifier<SnapState> {
     String mediaType = 'image',
     String? caption,
   }) async {
-    final temp = SnapMessageModel(
-      id: 'tmp_${DateTime.now().millisecondsSinceEpoch}',
-      senderId: 'me',
-      recipientId: recipientId,
-      mediaUrl: mediaUrl,
-      mediaType: mediaType,
-      caption: caption ?? '',
-      opened: false,
-    );
-    state = state.copyWith(inbox: [temp, ...state.inbox], errorMessage: null);
     try {
       final res = await ApiService.post(
         ApiContract.url(ApiContract.snap.messages),
@@ -101,17 +93,26 @@ class SnapNotifier extends Notifier<SnapState> {
           'caption': caption,
         },
       );
-      final body = _extractMap(res.data);
-      final created = _extractMap(body['data']);
-      final createdMsg = created.isNotEmpty ? SnapMessageModel.fromJson(created) : temp;
+      if (!_isSuccessStatus(res.statusCode)) {
+        throw Exception('Snap send was not accepted.');
+      }
+      final Map<String, dynamic>? created = _createdSnapMap(res.data);
+      if (created == null) {
+        throw Exception('Snap send did not return a stored snap.');
+      }
+      final SnapMessageModel createdMsg = SnapMessageModel.fromJson(created);
+      if (createdMsg.id.isEmpty || createdMsg.id.startsWith('tmp_')) {
+        throw Exception('Snap send did not return a stored snap.');
+      }
       state = state.copyWith(
-        inbox: [createdMsg, ...state.inbox.where((item) => item.id != temp.id)],
+        inbox: [createdMsg, ...state.inbox.where((item) => item.id != createdMsg.id)],
+        errorMessage: null,
       );
       return true;
     } catch (error) {
       logger.error('Failed sending snap', tag: 'snap', error: error);
       state = state.copyWith(
-        inbox: state.inbox.where((item) => item.id != temp.id).toList(),
+        inbox: state.inbox.where((item) => !item.id.startsWith('tmp_')).toList(),
         errorMessage: 'Could not send snap.',
       );
       return false;
@@ -121,7 +122,7 @@ class SnapNotifier extends Notifier<SnapState> {
   Future<void> loadStreaks() async {
     try {
       final res = await ApiService.get(ApiContract.url(ApiContract.snap.streaks));
-      state = state.copyWith(streaks: _extractList(res.data), errorMessage: null);
+      state = state.copyWith(streaks: _requireList(res), errorMessage: null);
     } catch (error) {
       logger.error('Failed loading streaks', tag: 'snap', error: error);
       state = state.copyWith(errorMessage: 'Could not load streaks.');
@@ -234,22 +235,57 @@ class SnapNotifier extends Notifier<SnapState> {
     }
   }
 
-  List<Map<String, dynamic>> _extractList(dynamic raw) {
+  bool _isSuccessStatus(int? statusCode) {
+    return statusCode != null && statusCode >= 200 && statusCode < 300;
+  }
+
+  List<Map<String, dynamic>> _requireList(Response<dynamic> res) {
+    if (!_isSuccessStatus(res.statusCode)) {
+      throw Exception('Snap load was not successful.');
+    }
+    final List<Map<String, dynamic>>? list = _extractListOrNull(res.data);
+    if (list == null) {
+      throw Exception('Snap load returned a malformed body.');
+    }
+    return list;
+  }
+
+  List<Map<String, dynamic>>? _extractListOrNull(dynamic raw) {
     if (raw is List) {
-      return raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      final List<Map<String, dynamic>> maps =
+          raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      if (raw.isNotEmpty && maps.isEmpty) return null;
+      return maps;
     }
     if (raw is Map && raw['data'] is List) {
-      return (raw['data'] as List)
-          .whereType<Map>()
-          .map((e) => Map<String, dynamic>.from(e))
-          .toList();
+      final List<dynamic> data = raw['data'] as List<dynamic>;
+      final List<Map<String, dynamic>> maps =
+          data.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      if (data.isNotEmpty && maps.isEmpty) return null;
+      return maps;
     }
-    return const [];
+    return null;
   }
 
   Map<String, dynamic> _extractMap(dynamic raw) {
     if (raw is Map) return Map<String, dynamic>.from(raw);
     return const {};
+  }
+
+  Map<String, dynamic>? _createdSnapMap(dynamic raw) {
+    final Map<String, dynamic> body = _extractMap(raw);
+    if (body.isEmpty) return null;
+    final dynamic data = body['data'];
+    if (data is Map) {
+      final Map<String, dynamic> created = Map<String, dynamic>.from(data);
+      if (firstNonEmptyId(created, const ['_id', 'id']).isNotEmpty) {
+        return created;
+      }
+    }
+    if (firstNonEmptyId(body, const ['_id', 'id']).isNotEmpty) {
+      return body;
+    }
+    return null;
   }
 }
 
