@@ -1,10 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
-import '../../utils/error_handler.dart';
-import '../../models/magic_item_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../services/gamification/items_service.dart';
 import '../../providers/gamification_provider.dart';
 import '../../providers/gamification_services_provider.dart';
 import '../../providers/user_provider.dart';
@@ -20,9 +22,9 @@ class MagicItemsScreen extends ConsumerStatefulWidget {
 
 class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
   bool _isLoading = false;
-  // ignore: unused_field
-  List<dynamic> _userInventory = [];
-  List<dynamic> _availableItems = [];
+  bool _loadFailed = false;
+  List<_StoredMagicItem> _availableItems = [];
+  Map<String, dynamic>? _gamificationPayload;
 
   @override
   void initState() {
@@ -31,64 +33,61 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
   }
 
   Future<void> _loadItems() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _loadFailed = false;
+    });
     try {
       final itemsService = ref.read(itemsServiceProvider);
       final user = ref.read(userProvider);
-      
+      _gamificationPayload = await _loadStoredGamificationPayload();
+
+      final List<dynamic> allItems = await itemsService.getAllItems();
+      final List<_StoredMagicItem> storedItems = allItems
+          .map(_storedMagicItemFromRow)
+          .whereType<_StoredMagicItem>()
+          .toList();
+
       if (user != null) {
-        final allItems = await itemsService.getAllItems();
-        final inventory = await itemsService.getUserInventory(user.id.toString());
-        
-        setState(() {
-          _availableItems = allItems;
-          _userInventory = inventory;
-        });
-      } else {
-        // Fallback to local items
-        setState(() {
-          _availableItems = MagicItemDefinitions.allItems.map((item) => {
-            'code': item.id,
-            'name': item.name,
-            'description': item.description,
-            'effect': item.effect.toString(),
-            'duration_seconds': item.durationHours * 3600,
-            'cost_cowries': item.costCowries,
-            'cost_beads': item.costBeads,
-          }).toList();
-        });
+        try {
+          await itemsService.getUserInventory(user.id.toString());
+        } catch (_) {
+          // Catalog can still render from stored shop rows.
+        }
       }
-    } catch (e) {
-      if (mounted) {
-        ErrorHandler.showError(context, e);
-      }
-      // Fallback to local items
+
+      if (!mounted) return;
       setState(() {
-        _availableItems = MagicItemDefinitions.allItems.map((item) => {
-          'code': item.id,
-          'name': item.name,
-          'description': item.description,
-        }).toList();
+        _availableItems = storedItems;
+        _loadFailed = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loadFailed = _availableItems.isEmpty;
       });
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final items = _availableItems.isNotEmpty 
-        ? _availableItems 
-        : MagicItemDefinitions.allItems.map((item) => {
-            'code': item.id,
-            'name': item.name,
-            'description': item.description,
-          }).toList();
-    final gamification = ref.watch(gamificationProvider.notifier).gamification;
+    ref.watch(gamificationProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
-    
-    if (_isLoading && _availableItems.isEmpty) {
+    final int? storedCowries = _honestBalance(
+      payload: _gamificationPayload,
+      keys: const <String>['cowries', 'ngwenya'],
+    );
+    final int? storedBeads = _honestBalance(
+      payload: _gamificationPayload,
+      keys: const <String>['ancestralBeads', 'ancestral_beads'],
+    );
+
+    if (_isLoading && _availableItems.isEmpty && !_loadFailed) {
       return const Scaffold(
         body: DynamicLoadingScreen(),
       );
@@ -112,73 +111,94 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(PanAfricanSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Currency display
-            Container(
-              decoration: BoxDecoration(
-                gradient: PanAfricanGradients.celebration,
-                borderRadius: PanAfricanRadius.lgBR,
-                boxShadow: PanAfricanShadows.md,
+      body: _loadFailed && _availableItems.isEmpty
+          ? Center(
+              child: Padding(
+                padding: EdgeInsets.all(PanAfricanSpacing.lg),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Could not load magic items.',
+                      style: PanAfricanTypography.bodyLarge(context),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: PanAfricanSpacing.md),
+                    FilledButton(
+                      onPressed: _loadItems,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
               ),
-              padding: EdgeInsets.all(PanAfricanSpacing.lg),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+            )
+          : SingleChildScrollView(
+              padding: EdgeInsets.all(PanAfricanSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildCurrencyDisplay(
-                    context,
-                    emoji: '🐚',
-                    value: gamification.cowries,
-                    label: 'Cowries',
-                  ),
                   Container(
-                    width: 1,
-                    height: 48.h,
-                    color: colorScheme.onPrimary.withValues(alpha: 0.3),
+                    decoration: BoxDecoration(
+                      gradient: PanAfricanGradients.celebration,
+                      borderRadius: PanAfricanRadius.lgBR,
+                      boxShadow: PanAfricanShadows.md,
+                    ),
+                    padding: EdgeInsets.all(PanAfricanSpacing.lg),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        _buildCurrencyDisplay(
+                          context,
+                          emoji: '🐚',
+                          value: storedCowries,
+                          label: 'Cowries',
+                        ),
+                        Container(
+                          width: 1,
+                          height: 48.h,
+                          color: colorScheme.onPrimary.withValues(alpha: 0.3),
+                        ),
+                        _buildCurrencyDisplay(
+                          context,
+                          emoji: '💎',
+                          value: storedBeads,
+                          label: 'Beads',
+                        ),
+                      ],
+                    ),
                   ),
-                  _buildCurrencyDisplay(
-                    context,
-                    emoji: '💎',
-                    value: gamification.ancestralBeads,
-                    label: 'Beads',
+                  SizedBox(height: PanAfricanSpacing.lg),
+                  Text(
+                    'Available Items',
+                    style: PanAfricanTypography.titleMedium(context),
                   ),
+                  SizedBox(height: PanAfricanSpacing.sm),
+                  if (_availableItems.isEmpty)
+                    Text(
+                      'No stored magic items.',
+                      style: PanAfricanTypography.bodyMedium(context),
+                    )
+                  else
+                    ..._availableItems.map((item) {
+                      return _MagicItemCard(
+                        item: item,
+                        isDark: isDark,
+                        onPurchase: () {
+                          HapticFeedback.lightImpact();
+                          _purchaseItem(context, item);
+                        },
+                      );
+                    }),
                 ],
               ),
             ),
-            SizedBox(height: PanAfricanSpacing.lg),
-            Text(
-              'Available Items',
-              style: PanAfricanTypography.titleMedium(context),
-            ),
-            SizedBox(height: PanAfricanSpacing.sm),
-            // Items list
-            ...items.map((itemData) {
-              final item = MagicItemDefinitions.allItems.firstWhere(
-                (i) => i.id == itemData['code'],
-                orElse: () => MagicItemDefinitions.allItems.first,
-              );
-              return _MagicItemCard(
-                item: item,
-                isDark: isDark,
-                onPurchase: () {
-                  HapticFeedback.lightImpact();
-                  _purchaseItem(context, ref, item);
-                },
-              );
-            }),
-          ],
-        ),
-      ),
     );
   }
 
   Widget _buildCurrencyDisplay(
     BuildContext context, {
     required String emoji,
-    required int value,
+    required int? value,
     required String label,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -187,32 +207,50 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
       children: [
         Text(emoji, style: TextStyle(fontSize: 28.sp)),
         SizedBox(height: PanAfricanSpacing.xxs),
-        Text(
-          '$value',
-          style: PanAfricanTypography.displaySmall(context, color: colorScheme.onPrimary),
-        ),
+        if (value != null)
+          Text(
+            '$value',
+            style: PanAfricanTypography.displaySmall(
+              context,
+              color: colorScheme.onPrimary,
+            ),
+          ),
         Text(
           label,
-          style: PanAfricanTypography.labelMedium(context, color: colorScheme.onPrimary.withValues(alpha: 0.9)),
+          style: PanAfricanTypography.labelMedium(
+            context,
+            color: colorScheme.onPrimary.withValues(alpha: 0.9),
+          ),
         ),
       ],
     );
   }
 
-  void _purchaseItem(BuildContext context, WidgetRef ref, MagicItem item) {
-    final gamification = ref.read(gamificationProvider.notifier);
-    final currentGamification = gamification.gamification;
+  void _purchaseItem(BuildContext context, _StoredMagicItem item) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
+    final int? storedCowries = _honestBalance(
+      payload: _gamificationPayload,
+      keys: const <String>['cowries', 'ngwenya'],
+    );
+    final int? storedBeads = _honestBalance(
+      payload: _gamificationPayload,
+      keys: const <String>['ancestralBeads', 'ancestral_beads'],
+    );
 
-    // Check if user has enough currency
-    if (item.costBeads > 0 && currentGamification.ancestralBeads < item.costBeads) {
+    if (item.costBeads != null &&
+        item.costBeads! > 0 &&
+        storedBeads != null &&
+        storedBeads < item.costBeads!) {
       HapticFeedback.heavyImpact();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             'Not enough Ancestral Beads',
-            style: PanAfricanTypography.bodyMedium(context, color: colorScheme.onPrimary),
+            style: PanAfricanTypography.bodyMedium(
+              context,
+              color: colorScheme.onPrimary,
+            ),
           ),
           backgroundColor: context.panError,
           behavior: SnackBarBehavior.floating,
@@ -222,13 +260,19 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
       return;
     }
 
-    if (item.costCowries > 0 && currentGamification.cowries < item.costCowries) {
+    if (item.costCowries != null &&
+        item.costCowries! > 0 &&
+        storedCowries != null &&
+        storedCowries < item.costCowries!) {
       HapticFeedback.heavyImpact();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             'Not enough Cowries',
-            style: PanAfricanTypography.bodyMedium(context, color: colorScheme.onPrimary),
+            style: PanAfricanTypography.bodyMedium(
+              context,
+              color: colorScheme.onPrimary,
+            ),
           ),
           backgroundColor: context.panError,
           behavior: SnackBarBehavior.floating,
@@ -240,7 +284,7 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: PanAfricanRadius.lgBR),
         title: Text(
           'Purchase ${item.name}?',
@@ -250,52 +294,57 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 64.w,
-              height: 64.w,
-              decoration: BoxDecoration(
-                color: context.panSecondary.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
+            if (item.icon != null)
+              Container(
+                width: 64.w,
+                height: 64.w,
+                decoration: BoxDecoration(
+                  color: context.panSecondary.withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Text(item.icon!, style: TextStyle(fontSize: 32.sp)),
+                ),
               ),
-              child: Center(
-                child: Text(item.icon, style: TextStyle(fontSize: 32.sp)),
+            if (item.icon != null) SizedBox(height: PanAfricanSpacing.md),
+            if (item.description != null)
+              Text(
+                item.description!,
+                style: PanAfricanTypography.bodyMedium(context),
               ),
-            ),
-            SizedBox(height: PanAfricanSpacing.md),
-            Text(
-              item.description,
-              style: PanAfricanTypography.bodyMedium(context),
-            ),
-            SizedBox(height: PanAfricanSpacing.md),
-            Container(
-              padding: EdgeInsets.all(PanAfricanSpacing.sm),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? PanAfricanColors.surfaceContainerDark
-                    : PanAfricanColors.surfaceContainerLight,
-                borderRadius: PanAfricanRadius.mdBR,
+            if (item.description != null)
+              SizedBox(height: PanAfricanSpacing.md),
+            if (item.durationHours != null)
+              Container(
+                padding: EdgeInsets.all(PanAfricanSpacing.sm),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? PanAfricanColors.surfaceContainerDark
+                      : PanAfricanColors.surfaceContainerLight,
+                  borderRadius: PanAfricanRadius.mdBR,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.timer_rounded,
+                      size: 18.sp,
+                      color: PanAfricanColors.neutralMedium,
+                    ),
+                    SizedBox(width: PanAfricanSpacing.xs),
+                    Text(
+                      item.durationHours! > 0
+                          ? 'Duration: ${item.durationHours} hours'
+                          : 'One-time use',
+                      style: PanAfricanTypography.bodySmall(context),
+                    ),
+                  ],
+                ),
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.timer_rounded,
-                    size: 18.sp,
-                    color: PanAfricanColors.neutralMedium,
-                  ),
-                  SizedBox(width: PanAfricanSpacing.xs),
-                  Text(
-                    item.durationHours > 0
-                        ? 'Duration: ${item.durationHours} hours'
-                        : 'One-time use',
-                    style: PanAfricanTypography.bodySmall(context),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: PanAfricanSpacing.sm),
+            if (item.durationHours != null)
+              SizedBox(height: PanAfricanSpacing.sm),
             Row(
               children: [
-                if (item.costCowries > 0) ...[
+                if (item.costCowries != null && item.costCowries! > 0) ...[
                   Text('🐚', style: TextStyle(fontSize: 18.sp)),
                   SizedBox(width: PanAfricanSpacing.xxs),
                   Text(
@@ -303,12 +352,19 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
                     style: PanAfricanTypography.titleSmall(context),
                   ),
                 ],
-                if (item.costCowries > 0 && item.costBeads > 0)
+                if (item.costCowries != null &&
+                    item.costCowries! > 0 &&
+                    item.costBeads != null &&
+                    item.costBeads! > 0)
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: PanAfricanSpacing.xs),
-                    child: Text(' + ', style: PanAfricanTypography.bodyMedium(context)),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: PanAfricanSpacing.xs),
+                    child: Text(
+                      ' + ',
+                      style: PanAfricanTypography.bodyMedium(context),
+                    ),
                   ),
-                if (item.costBeads > 0) ...[
+                if (item.costBeads != null && item.costBeads! > 0) ...[
                   Text('💎', style: TextStyle(fontSize: 18.sp)),
                   SizedBox(width: PanAfricanSpacing.xxs),
                   Text(
@@ -324,7 +380,7 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
           TextButton(
             onPressed: () {
               HapticFeedback.lightImpact();
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
             },
             child: Text(
               'Cancel',
@@ -338,35 +394,102 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
             ),
             onPressed: () async {
               HapticFeedback.mediumImpact();
-              // Deduct currency
-              if (item.costCowries > 0) {
-                await gamification.awardCurrency(cowries: -item.costCowries);
-              }
-              if (item.costBeads > 0) {
-                await gamification.awardCurrency(ancestralBeads: -item.costBeads);
-              }
-
-              // Activate item
-              await gamification.activateBooster(item.id, item.durationHours);
-
-              if (context.mounted) {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      '${item.name} activated!',
-                      style: PanAfricanTypography.bodyMedium(context, color: colorScheme.onPrimary),
+              final user = ref.read(userProvider);
+              if (user == null) {
+                if (dialogContext.mounted) {
+                  Navigator.pop(dialogContext);
+                }
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Purchase was not recorded.',
+                        style: PanAfricanTypography.bodyMedium(
+                          context,
+                          color: colorScheme.onPrimary,
+                        ),
+                      ),
+                      backgroundColor: context.panError,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: PanAfricanRadius.mdBR,
+                      ),
                     ),
-                    backgroundColor: context.panSuccess,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(borderRadius: PanAfricanRadius.mdBR),
-                  ),
-                );
+                  );
+                }
+                return;
+              }
+
+              try {
+                final receipt = await ref.read(itemsServiceProvider).claimItem(
+                      user.id.toString(),
+                      item.code,
+                    );
+                if (storedItemClaimReceipt(
+                      statusCode: 200,
+                      data: receipt,
+                      itemCode: item.code,
+                    ) ==
+                    null) {
+                  throw StateError('Claim response has no stored receipt');
+                }
+                await ref
+                    .read(gamificationProvider.notifier)
+                    .refreshGamification();
+                _gamificationPayload = await _loadStoredGamificationPayload();
+                if (!mounted) return;
+                setState(() {});
+                if (dialogContext.mounted) {
+                  Navigator.pop(dialogContext);
+                }
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        '${item.name} purchased.',
+                        style: PanAfricanTypography.bodyMedium(
+                          context,
+                          color: colorScheme.onPrimary,
+                        ),
+                      ),
+                      backgroundColor: context.panSuccess,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: PanAfricanRadius.mdBR,
+                      ),
+                    ),
+                  );
+                }
+              } catch (_) {
+                if (dialogContext.mounted) {
+                  Navigator.pop(dialogContext);
+                }
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Purchase was not recorded.',
+                        style: PanAfricanTypography.bodyMedium(
+                          context,
+                          color: colorScheme.onPrimary,
+                        ),
+                      ),
+                      backgroundColor: context.panError,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: PanAfricanRadius.mdBR,
+                      ),
+                    ),
+                  );
+                }
               }
             },
             child: Text(
               'Purchase',
-              style: PanAfricanTypography.labelLarge(context, color: PanAfricanColors.neutralDarkest),
+              style: PanAfricanTypography.labelLarge(
+                context,
+                color: PanAfricanColors.neutralDarkest,
+              ),
             ),
           ),
         ],
@@ -375,8 +498,114 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
   }
 }
 
+class _StoredMagicItem {
+  const _StoredMagicItem({
+    required this.code,
+    required this.name,
+    this.description,
+    this.icon,
+    this.durationHours,
+    this.costCowries,
+    this.costBeads,
+  });
+
+  final String code;
+  final String name;
+  final String? description;
+  final String? icon;
+  final int? durationHours;
+  final int? costCowries;
+  final int? costBeads;
+}
+
+_StoredMagicItem? _storedMagicItemFromRow(dynamic row) {
+  final Map<String, dynamic>? json = _asStringKeyedMap(row);
+  if (json == null) return null;
+  final String? code = _storedText(
+    json['code'] ?? json['item_code'] ?? json['itemCode'] ?? json['id'],
+  );
+  final String? name = _storedText(json['name'] ?? json['title']);
+  if (code == null || name == null) return null;
+
+  final int? durationHours = _storedInt(
+        json['durationHours'] ?? json['duration_hours'],
+      ) ??
+      _hoursFromSeconds(json['duration_seconds'] ?? json['durationSeconds']);
+
+  return _StoredMagicItem(
+    code: code,
+    name: name,
+    description: _storedText(json['description']),
+    icon: _storedText(json['icon']),
+    durationHours: durationHours,
+    costCowries: _storedInt(
+      json['cost_cowries'] ?? json['costCowries'] ?? json['cowries'],
+    ),
+    costBeads: _storedInt(
+      json['cost_beads'] ?? json['costBeads'] ?? json['beads'],
+    ),
+  );
+}
+
+int? _hoursFromSeconds(dynamic value) {
+  final int? seconds = _storedInt(value);
+  if (seconds == null) return null;
+  if (seconds <= 0) return 0;
+  return (seconds / 3600).round();
+}
+
+int? _honestBalance({
+  required Map<String, dynamic>? payload,
+  required List<String> keys,
+}) {
+  if (payload == null) return null;
+  for (final String key in keys) {
+    if (!payload.containsKey(key) || payload[key] == null) continue;
+    return _storedInt(payload[key]);
+  }
+  return null;
+}
+
+Future<Map<String, dynamic>?> _loadStoredGamificationPayload() async {
+  try {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return _decodeStoredJsonMap(prefs.getString('user_gamification'));
+  } catch (_) {
+    return null;
+  }
+}
+
+Map<String, dynamic>? _decodeStoredJsonMap(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return null;
+  try {
+    final dynamic decoded = jsonDecode(raw);
+    return _asStringKeyedMap(decoded);
+  } catch (_) {
+    return null;
+  }
+}
+
+Map<String, dynamic>? _asStringKeyedMap(dynamic data) {
+  if (data is Map<String, dynamic>) return data;
+  if (data is Map) return Map<String, dynamic>.from(data);
+  return null;
+}
+
+String? _storedText(dynamic value) {
+  if (value == null) return null;
+  final String text = value.toString().trim();
+  if (text.isEmpty) return null;
+  return text;
+}
+
+int? _storedInt(dynamic value) {
+  if (value is num) return value.toInt();
+  if (value is String) return int.tryParse(value.trim());
+  return null;
+}
+
 class _MagicItemCard extends StatelessWidget {
-  final MagicItem item;
+  final _StoredMagicItem item;
   final bool isDark;
   final VoidCallback onPurchase;
 
@@ -410,7 +639,10 @@ class _MagicItemCard extends StatelessWidget {
                 borderRadius: PanAfricanRadius.mdBR,
               ),
               child: Center(
-                child: Text(item.icon, style: TextStyle(fontSize: 28.sp)),
+                child: Text(
+                  item.icon ?? '',
+                  style: TextStyle(fontSize: 28.sp),
+                ),
               ),
             ),
             SizedBox(width: PanAfricanSpacing.sm),
@@ -422,28 +654,36 @@ class _MagicItemCard extends StatelessWidget {
                     item.name,
                     style: PanAfricanTypography.titleSmall(context),
                   ),
-                  SizedBox(height: PanAfricanSpacing.xxxs),
-                  Text(
-                    item.description,
-                    style: PanAfricanTypography.bodySmall(context),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  if (item.description != null) ...[
+                    SizedBox(height: PanAfricanSpacing.xxxs),
+                    Text(
+                      item.description!,
+                      style: PanAfricanTypography.bodySmall(context),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                   SizedBox(height: PanAfricanSpacing.xs),
                   Row(
                     children: [
-                      Icon(
-                        item.durationHours > 0 ? Icons.timer_rounded : Icons.bolt_rounded,
-                        size: 14.sp,
-                        color: PanAfricanColors.neutralMedium,
-                      ),
-                      SizedBox(width: PanAfricanSpacing.xxxs),
-                      Text(
-                        item.durationHours > 0 ? '${item.durationHours}h' : 'Instant',
-                        style: PanAfricanTypography.labelSmall(context),
-                      ),
-                      SizedBox(width: PanAfricanSpacing.md),
-                      if (item.costCowries > 0) ...[
+                      if (item.durationHours != null) ...[
+                        Icon(
+                          item.durationHours! > 0
+                              ? Icons.timer_rounded
+                              : Icons.bolt_rounded,
+                          size: 14.sp,
+                          color: PanAfricanColors.neutralMedium,
+                        ),
+                        SizedBox(width: PanAfricanSpacing.xxxs),
+                        Text(
+                          item.durationHours! > 0
+                              ? '${item.durationHours}h'
+                              : 'Instant',
+                          style: PanAfricanTypography.labelSmall(context),
+                        ),
+                        SizedBox(width: PanAfricanSpacing.md),
+                      ],
+                      if (item.costCowries != null && item.costCowries! > 0) ...[
                         Text('🐚', style: TextStyle(fontSize: 12.sp)),
                         SizedBox(width: PanAfricanSpacing.xxxs),
                         Text(
@@ -451,9 +691,12 @@ class _MagicItemCard extends StatelessWidget {
                           style: PanAfricanTypography.labelSmall(context),
                         ),
                       ],
-                      if (item.costCowries > 0 && item.costBeads > 0)
+                      if (item.costCowries != null &&
+                          item.costCowries! > 0 &&
+                          item.costBeads != null &&
+                          item.costBeads! > 0)
                         Text(' + ', style: PanAfricanTypography.labelSmall(context)),
-                      if (item.costBeads > 0) ...[
+                      if (item.costBeads != null && item.costBeads! > 0) ...[
                         Text('💎', style: TextStyle(fontSize: 12.sp)),
                         SizedBox(width: PanAfricanSpacing.xxxs),
                         Text(
@@ -479,7 +722,10 @@ class _MagicItemCard extends StatelessWidget {
               onPressed: onPurchase,
               child: Text(
                 'Buy',
-                style: PanAfricanTypography.labelLarge(context, color: PanAfricanColors.neutralDarkest),
+                style: PanAfricanTypography.labelLarge(
+                  context,
+                  color: PanAfricanColors.neutralDarkest,
+                ),
               ),
             ),
           ],
@@ -488,4 +734,3 @@ class _MagicItemCard extends StatelessWidget {
     );
   }
 }
-
