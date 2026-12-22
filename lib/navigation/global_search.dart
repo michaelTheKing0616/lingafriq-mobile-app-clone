@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/design/components/ling_state.dart';
 import 'package:lingafriq/design/components/ling_text_field.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/services/search_index_service.dart';
 import 'package:lingafriq/widgets/word_card_sheet.dart';
 
@@ -15,7 +17,7 @@ import 'package:lingafriq/widgets/word_card_sheet.dart';
 /// A query lists Words, then Features, then Content. A word opens its Word
 /// Card. A feature opens its route, or an unlock preview when that route is
 /// not built. Feature names come from the route map.
-class GlobalSearchPage extends StatefulWidget {
+class GlobalSearchPage extends ConsumerStatefulWidget {
   const GlobalSearchPage({
     super.key,
     this.service,
@@ -73,26 +75,16 @@ class GlobalSearchPage extends StatefulWidget {
   final VoidCallback? onOpenDirectory;
 
   @override
-  State<GlobalSearchPage> createState() => GlobalSearchPageState();
+  ConsumerState<GlobalSearchPage> createState() => GlobalSearchPageState();
 }
 
-class GlobalSearchPageState extends State<GlobalSearchPage> {
+class GlobalSearchPageState extends ConsumerState<GlobalSearchPage> {
   final TextEditingController _controller = TextEditingController();
-  late SearchIndexService _service;
 
   @override
   void initState() {
     super.initState();
-    _service = widget.service ?? SearchIndexService.routeMapCatalog();
     _controller.addListener(_onQuery);
-  }
-
-  @override
-  void didUpdateWidget(GlobalSearchPage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.service != null && !identical(widget.service, _service)) {
-      _service = widget.service!;
-    }
   }
 
   @override
@@ -106,6 +98,16 @@ class GlobalSearchPageState extends State<GlobalSearchPage> {
     setState(() {});
   }
 
+  bool get _staffOrAdmin =>
+      ref.watch(userProvider)?.isStaffOrAdmin == true;
+
+  SearchIndexService get _service {
+    final SearchIndexService base =
+        widget.service ??
+        SearchIndexService.routeMapCatalog(staffOrAdmin: _staffOrAdmin);
+    return base.visibleTo(staffOrAdmin: _staffOrAdmin);
+  }
+
   SearchResults get _results => _service.search(_controller.text);
 
   void _openWord(SearchWord word) {
@@ -113,6 +115,9 @@ class GlobalSearchPageState extends State<GlobalSearchPage> {
   }
 
   void _openFeature(SearchFeature feature) {
+    if (isStaffReportsSearchFeature(feature) && !_staffOrAdmin) {
+      return;
+    }
     if (feature.routeBuilt) {
       unawaited(Navigator.of(context).pushNamed('/${feature.key}'));
       return;

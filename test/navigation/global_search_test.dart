@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/design/a11y/text_scale.dart';
 import 'package:lingafriq/design/typography.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
@@ -43,29 +44,31 @@ SearchFeature _feature(SearchIndexService service, String label) {
 }
 
 Widget _host(Widget child, {bool reduced = false}) {
-  return MaterialApp(
-    debugShowCheckedModeBanner: false,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    onGenerateRoute: (RouteSettings settings) {
-      final String name = settings.name ?? '';
-      final String key = name.startsWith('/') ? name.substring(1) : name;
-      return MaterialPageRoute<void>(
-        settings: settings,
-        builder: (BuildContext context) {
-          return Scaffold(body: SafeArea(child: Text(key)));
-        },
-      );
-    },
-    builder: (BuildContext context, Widget? child) {
-      final MediaQueryData data = MediaQuery.of(context);
-      return MediaQuery(
-        data: data.copyWith(disableAnimations: reduced),
-        child: child ?? const SizedBox.shrink(),
-      );
-    },
-    home: child,
+  return ProviderScope(
+    child: MaterialApp(
+      debugShowCheckedModeBanner: false,
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      onGenerateRoute: (RouteSettings settings) {
+        final String name = settings.name ?? '';
+        final String key = name.startsWith('/') ? name.substring(1) : name;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (BuildContext context) {
+            return Scaffold(body: SafeArea(child: Text(key)));
+          },
+        );
+      },
+      builder: (BuildContext context, Widget? child) {
+        final MediaQueryData data = MediaQuery.of(context);
+        return MediaQuery(
+          data: data.copyWith(disableAnimations: reduced),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+      home: child,
+    ),
   );
 }
 
@@ -92,7 +95,9 @@ void main() {
         File('lib/navigation/global_search.dart').readAsStringSync();
     expect(sources.contains('Tone Forge'), isFalse);
 
-    final SearchIndexService service = SearchIndexService.routeMapCatalog();
+    final SearchIndexService service = SearchIndexService.routeMapCatalog(
+      staffOrAdmin: true,
+    );
     final Set<String> labels = service.features
         .map((SearchFeature feature) => feature.label)
         .toSet();
@@ -427,7 +432,9 @@ void main() {
     );
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const LingTextScale(child: GlobalSearchPage()));
+    await tester.pumpWidget(
+      const ProviderScope(child: LingTextScale(child: GlobalSearchPage())),
+    );
     await tester.pumpAndSettle();
     final LingTextScaleReport idle = LingTextScale.report(
       tester.renderObject(find.byType(LingTextScale)),

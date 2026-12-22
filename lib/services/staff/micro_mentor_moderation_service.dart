@@ -24,9 +24,16 @@ class MicroMentorModerationService {
     }
     final m = res.data as Map;
     final raw = m['data'];
-    final rows = raw is List
-        ? raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
-        : <Map<String, dynamic>>[];
+    if (raw is! List) {
+      throw Exception('Failed to load reports (${res.statusCode})');
+    }
+    final rows = <Map<String, dynamic>>[];
+    for (final item in raw) {
+      if (item is! Map) {
+        throw Exception('Failed to load reports (${res.statusCode})');
+      }
+      rows.add(Map<String, dynamic>.from(item));
+    }
     final total = m['total'] is num ? (m['total'] as num).toInt() : rows.length;
     return MicroMentorModerationListResult(
       rows: rows,
