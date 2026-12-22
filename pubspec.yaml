@@ -211,6 +211,7 @@ flutter:
     - assets/data/cms_manifests/pack_catalog.json
     - assets/data/cms_manifests/1/
     - assets/data/game_content.json
+    - assets/data/units/register/
     - assets/data/lingafriq_authentic_curriculum_a1.json
     - assets/data/lingafriq_authentic_curriculum_a1_c2.json
     - assets/data/magazine_articles_seed.json

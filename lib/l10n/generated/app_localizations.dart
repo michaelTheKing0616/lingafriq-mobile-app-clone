@@ -16009,6 +16009,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get grammarJam066Retry;
+
+  /// Greeting Diplomacy back button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get greetingDiplomacy067Back;
+
+  /// Greeting Diplomacy notice when greeting lines have no real recordings
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is missing. This build has no recordings for these greeting lines.'**
+  String get greetingDiplomacy067AudioMissing;
+
+  /// Greeting Diplomacy empty title when reviewed register rounds cannot load
+  ///
+  /// In en, this message translates to:
+  /// **'Greeting Diplomacy unavailable'**
+  String get greetingDiplomacy067EmptyTitle;
+
+  /// Greeting Diplomacy empty what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed greeting rounds cannot load for this language.'**
+  String get greetingDiplomacy067EmptyWhat;
+
+  /// Greeting Diplomacy empty why
+  ///
+  /// In en, this message translates to:
+  /// **'Greeting Diplomacy uses expert-reviewed register greetings. It does not load sample greetings or unreviewed bundled scenarios.'**
+  String get greetingDiplomacy067EmptyWhy;
+
+  /// Greeting Diplomacy empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry, or pick a language that has reviewed greeting rounds.'**
+  String get greetingDiplomacy067EmptyNext;
+
+  /// Greeting Diplomacy retry action on the unavailable state
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get greetingDiplomacy067Retry;
 }
 
 class _AppLocalizationsDelegate
