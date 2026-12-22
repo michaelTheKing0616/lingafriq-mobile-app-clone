@@ -157,6 +157,16 @@ void main() {
     expect(toneForgeHasRealRecording(null), isFalse);
   });
 
+  test('stored learner language is read and missing language stays null', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    expect(await resolveToneForgeStoredLanguage(), isNull);
+
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'learning_language': 'swahili',
+    });
+    expect(await resolveToneForgeStoredLanguage(), 'swahili');
+  });
+
   test('loadContent uses verified lexemes and never Polie fallback', () async {
     final catalog = _catalog();
     final game = _game(
@@ -434,6 +444,229 @@ void main() {
       expect(find.byKey(ToneForgeScreen.errorKey), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
       _expectNoPolieFallbackContent();
+      _expectNoAccuracyPercents();
+      await _unmount(tester);
+    },
+  );
+
+  testWidgets(
+    'Play route loads verified items instead of an empty no-loader page',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'learning_language': 'yoruba',
+      });
+
+      String? requestedLanguage;
+      await tester.pumpWidget(
+        _host(
+          ToneForgeScreen.play(
+            catalogLoader: () async => _catalog(),
+            poolLoader: ({
+              required catalog,
+              required languageCode,
+              required fetchLimit,
+            }) async {
+              requestedLanguage = languageCode;
+              return _yorubaPool(catalog);
+            },
+          ),
+        ),
+      );
+      await _pumpUntil(tester, find.text('káàrọ̀'));
+
+      expect(find.text('káàrọ̀'), findsOneWidget);
+      expect(find.byKey(ToneForgeScreen.emptyKey), findsNothing);
+      expect(find.text('No word is ready.'), findsNothing);
+      expect(find.text('Back to Play'), findsOneWidget);
+      expect(requestedLanguage, 'yo');
+      expect(find.byKey(ToneForgeScreen.audioMissingKey), findsOneWidget);
+      _expectNoPolieFallbackContent();
+      _expectNoAccuracyPercents();
+      await _unmount(tester);
+    },
+  );
+
+  testWidgets(
+    'Play missing verified items show content under review with Retry',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'learning_language': 'yoruba',
+      });
+
+      var loads = 0;
+      await tester.pumpWidget(
+        _host(
+          ToneForgeScreen.play(
+            catalogLoader: () async => _catalog(),
+            poolLoader: ({
+              required catalog,
+              required languageCode,
+              required fetchLimit,
+            }) async {
+              loads += 1;
+              return _emptyPool();
+            },
+          ),
+        ),
+      );
+      await _pumpUntil(tester, find.byKey(ToneForgeScreen.emptyKey));
+
+      expect(find.byKey(ToneForgeScreen.emptyKey), findsOneWidget);
+      expect(find.text('Content under review'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      _expectNoPolieFallbackContent();
+      _expectNoAccuracyPercents();
+
+      tester
+          .widget<LingEmptyState>(find.byKey(ToneForgeScreen.emptyKey))
+          .onAction();
+      await tester.pump();
+      await _pumpUntil(tester, find.byKey(ToneForgeScreen.emptyKey));
+      expect(loads, greaterThan(1));
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      await _unmount(tester);
+    },
+  );
+
+  testWidgets(
+    'Play does not default a missing language to yo',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      var poolRequested = false;
+      await tester.pumpWidget(
+        _host(
+          ToneForgeScreen.play(
+            catalogLoader: () async => _catalog(),
+            poolLoader: ({
+              required catalog,
+              required languageCode,
+              required fetchLimit,
+            }) async {
+              poolRequested = true;
+              fail('Play must not load a tone pool without a stored language');
+            },
+          ),
+        ),
+      );
+      await _pumpUntil(
+        tester,
+        find.byKey(ToneForgeScreen.languageMissingKey),
+      );
+
+      final ToneForgeScreen screen = tester.widget<ToneForgeScreen>(
+        find.byType(ToneForgeScreen),
+      );
+      expect(screen.language, isEmpty);
+      expect(screen.language, isNot('yo'));
+      expect(find.byKey(ToneForgeScreen.languageMissingKey), findsOneWidget);
+      expect(find.text('Unavailable'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      expect(find.text('káàrọ̀'), findsNothing);
+      expect(poolRequested, isFalse);
+      _expectNoHighMidLowUi();
+      _expectNoAccuracyPercents();
+      await _unmount(tester);
+    },
+  );
+
+  testWidgets(
+    'Play uses stored Swahili and does not show High-Mid-Low tone choices',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'learning_language': 'swahili',
+      });
+
+      await tester.pumpWidget(
+        _host(
+          ToneForgeScreen.play(
+            catalogLoader: () async => _catalog(),
+            poolLoader: ({
+              required catalog,
+              required languageCode,
+              required fetchLimit,
+            }) async {
+              fail('Swahili must not load a lexical tone pool');
+            },
+          ),
+        ),
+      );
+      await _pumpUntil(tester, find.byKey(ToneForgeScreen.errorKey));
+
+      expect(find.byKey(ToneForgeScreen.errorKey), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      _expectNoHighMidLowUi();
+      _expectNoAccuracyPercents();
+      await _unmount(tester);
+    },
+  );
+
+  testWidgets(
+    'Play failed load clears the previous word',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'learning_language': 'yoruba',
+      });
+
+      await tester.pumpWidget(
+        _host(
+          ToneForgeScreen.play(
+            catalogLoader: () async => _catalog(),
+            poolLoader: ({
+              required catalog,
+              required languageCode,
+              required fetchLimit,
+            }) async =>
+                _yorubaPool(catalog),
+          ),
+        ),
+      );
+      await _pumpUntil(tester, find.text('káàrọ̀'));
+      expect(find.text('káàrọ̀'), findsOneWidget);
+
+      await tester.pumpWidget(
+        _host(
+          ToneForgeScreen.play(
+            catalogLoader: () async {
+              throw StateError('catalog closed');
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('káàrọ̀'), findsNothing);
+      await _pumpUntil(tester, find.byKey(ToneForgeScreen.errorKey));
+      expect(find.byKey(ToneForgeScreen.errorKey), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      expect(find.text('káàrọ̀'), findsNothing);
       _expectNoAccuracyPercents();
       await _unmount(tester);
     },

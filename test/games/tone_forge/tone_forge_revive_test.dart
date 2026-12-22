@@ -178,14 +178,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ToneForgeScreen), findsOneWidget);
     expect(
-      ModalRoute.of(
-        tester.element(find.byType(ToneForgeScreen)),
-      )!.settings.name,
+      ModalRoute.of(tester.element(find.byType(ToneForgeScreen)))!
+          .settings
+          .name,
       '/play/tone-forge',
     );
-    expect(find.byKey(ToneForgeScreen.emptyKey), findsOneWidget);
+    expect(find.byKey(ToneForgeScreen.languageMissingKey), findsOneWidget);
     expect(find.byType(LingEmptyState), findsOneWidget);
     expect(find.byKey(ToneForgeScreen.scoreKey), findsNothing);
+    expect(find.text('No word is ready.'), findsNothing);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.text('Back to Play'), findsOneWidget);
 
     await tester.tap(find.text('Back to Play'));
     await tester.pumpAndSettle();
@@ -196,9 +199,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(GameMasteryResultsScreen), findsOneWidget);
     expect(
-      ModalRoute.of(
-        tester.element(find.byType(GameMasteryResultsScreen)),
-      )!.settings.name,
+      ModalRoute.of(tester.element(find.byType(GameMasteryResultsScreen)))!
+          .settings
+          .name,
       '/play/mastery-results',
     );
     expect(find.byKey(GameMasteryResultsScreen.emptyKey), findsOneWidget);
@@ -216,9 +219,17 @@ void main() {
     await tester.pumpWidget(_host(const ToneForgeScreen.play()));
     await tester.pumpAndSettle();
     expect(find.byType(LingEmptyState), findsOneWidget);
-    expect(find.text('No word is ready.'), findsOneWidget);
+    expect(find.byKey(ToneForgeScreen.languageMissingKey), findsOneWidget);
+    expect(find.text('Unavailable'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.text('No word is ready.'), findsNothing);
     expect(find.byKey(ToneForgeScreen.scoreKey), findsNothing);
     expect(find.text('E kaaro'), findsNothing);
+    expect(
+      tester.widget<ToneForgeScreen>(find.byType(ToneForgeScreen)).language,
+      isEmpty,
+    );
 
     await tester.pumpWidget(_host(_scoredForge()));
     await tester.pumpAndSettle();
@@ -245,6 +256,8 @@ void main() {
     expect(find.text('50%'), findsNothing);
     expect(find.text('E kaaro'), findsNothing);
     expect(find.text('The word did not come back.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
   });
 
   testWidgets('a real Tone Forge score shows and unsure shows no number', (
