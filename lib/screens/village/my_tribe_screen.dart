@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/providers/gamification_services_provider.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/village/tribe_hub_screen.dart';
+import 'package:lingafriq/services/gamification/tribes_service.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
 
@@ -64,8 +67,8 @@ Map<String, dynamic>? myTribePayloadFromMap(Map<String, dynamic> raw) {
   };
 }
 
-/// Default loader: my-tribe data from route args only. No village feed or
-/// voice-message list calls.
+/// Route-arg parser used by tests. The live screen default path calls the
+/// authenticated tribes API when route args are missing.
 Future<Map<String, dynamic>?> defaultMyTribeLoader({
   Map<String, dynamic>? routeArgs,
 }) async {
@@ -73,13 +76,75 @@ Future<Map<String, dynamic>?> defaultMyTribeLoader({
   return myTribePayloadFromMap(routeArgs);
 }
 
+String? _membershipTribeId(Map<String, dynamic> membership) {
+  final nested = membership['tribe'];
+  if (nested is Map) {
+    final nestedId = tribeCirclesNonEmpty(
+      nested['id'] ?? nested['tribe_id'] ?? nested['tribeId'],
+    );
+    if (nestedId != null) return nestedId;
+  }
+  return tribeCirclesNonEmpty(
+    membership['tribe_id'] ?? membership['tribeId'] ?? membership['id'],
+  );
+}
+
+Map<String, dynamic> _membershipTribeMap(Map<String, dynamic> membership) {
+  final nested = membership['tribe'];
+  if (nested is Map) return Map<String, dynamic>.from(nested);
+  return Map<String, dynamic>.from(membership);
+}
+
+/// Loads the signed-in learner's tribe from GET /api/tribes/me, then details
+/// and activity for that tribe id. Does not call village feed or voice-message
+/// routes. Returns null when the learner has no tribe or the API fails.
+Future<Map<String, dynamic>?> loadMyTribeFromAuthenticatedApi({
+  required TribesService tribesService,
+  String userId = '',
+}) async {
+  final memberships = await tribesService.getUserTribes(userId);
+  if (memberships.isEmpty) return null;
+
+  final membership = memberships.first;
+  final tribeId = _membershipTribeId(membership);
+  var details = _membershipTribeMap(membership);
+
+  if (tribeId != null) {
+    try {
+      final raw = tribePayload(await tribesService.getTribe(tribeId));
+      if (raw.isNotEmpty) {
+        details = <String, dynamic>{...details, ...raw};
+      }
+    } catch (_) {
+      // Keep membership fields when details fail; name is still required below.
+    }
+  }
+
+  List<dynamic> activities = const [];
+  if (tribeId != null) {
+    try {
+      activities = await tribesService.getTribeActivity(tribeId);
+    } catch (_) {
+      activities = const [];
+    }
+  }
+
+  final merged = <String, dynamic>{
+    ...details,
+    if (tribeId != null) 'id': tribeId,
+    'activity': activities,
+  };
+  return myTribePayloadFromMap(merged);
+}
+
 class MyTribeScreen extends ConsumerStatefulWidget {
   const MyTribeScreen({
     super.key,
-    this.tribeLoader = defaultMyTribeLoader,
+    this.tribeLoader,
   });
 
-  final MyTribeLoader tribeLoader;
+  /// When null, route args are tried first, then the authenticated tribes API.
+  final MyTribeLoader? tribeLoader;
 
   @override
   ConsumerState<MyTribeScreen> createState() => _MyTribeScreenState();
@@ -110,7 +175,15 @@ class _MyTribeScreenState extends ConsumerState<MyTribeScreen> {
 
     Map<String, dynamic>? payload;
     try {
-      payload = await widget.tribeLoader(routeArgs: routeArgs);
+      if (widget.tribeLoader != null) {
+        payload = await widget.tribeLoader!(routeArgs: routeArgs);
+      } else {
+        payload = await defaultMyTribeLoader(routeArgs: routeArgs);
+        payload ??= await loadMyTribeFromAuthenticatedApi(
+          tribesService: ref.read(tribesServiceProvider),
+          userId: ref.read(userProvider)?.id.toString() ?? '',
+        );
+      }
     } catch (_) {
       payload = null;
     }
@@ -148,6 +221,11 @@ class _MyTribeScreenState extends ConsumerState<MyTribeScreen> {
                             _payload!['xpGoal'] != null) ...[
                           SizedBox(height: 20.h),
                           _buildXpProgress(context, _payload!),
+                        ],
+                        if (((_payload!['members'] as List?) ?? const [])
+                            .isNotEmpty) ...[
+                          SizedBox(height: 24.h),
+                          _buildMembers(_payload!),
                         ],
                         SizedBox(height: 24.h),
                         _buildFeedAndLeaderboard(context, _payload!),
@@ -241,6 +319,30 @@ class _MyTribeScreenState extends ConsumerState<MyTribeScreen> {
               style: ModernGriotTypography.bodySmall()),
         ],
       ),
+    );
+  }
+
+  Widget _buildMembers(Map<String, dynamic> payload) {
+    final members = (payload['members'] as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .where((item) => (item['name']?.toString().trim().isNotEmpty ?? false))
+        .toList(growable: false);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Members', style: ModernGriotTypography.titleSmall()),
+        SizedBox(height: 10.h),
+        ...members.map(
+          (member) => Padding(
+            padding: EdgeInsets.only(bottom: 8.h),
+            child: Text(
+              member['name']?.toString() ?? '',
+              style: ModernGriotTypography.bodySmall(),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

@@ -97,13 +97,18 @@ List<Map<String, dynamic>> tribeCirclesFeedRows(Map<String, dynamic> source) {
     if (item is! Map) continue;
     final map = Map<String, dynamic>.from(item);
     final text = tribeCirclesNonEmpty(
-      map['text'] ?? map['body'] ?? map['message'] ?? map['content'],
+      map['text'] ??
+          map['body'] ??
+          map['message'] ??
+          map['content'] ??
+          map['action'] ??
+          map['description'],
     );
-    if (text == null) continue;
     final name = tribeCirclesPersonName(map);
+    if (text == null || name == null) continue;
     out.add(<String, dynamic>{
       'text': text,
-      if (name != null) 'name': name,
+      'name': name,
       if (tribeCirclesNonEmpty(map['time'] ?? map['created_at'] ?? map['when']) !=
           null)
         'time': tribeCirclesNonEmpty(

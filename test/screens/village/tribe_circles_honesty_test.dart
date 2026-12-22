@@ -8,7 +8,9 @@ import 'package:lingafriq/screens/gamification/tribe_selection_screen.dart';
 import 'package:lingafriq/screens/village/my_tribe_screen.dart';
 import 'package:lingafriq/screens/village/tribe_discovery_screen.dart';
 import 'package:lingafriq/providers/shared_preferences_provider.dart';
+import 'package:lingafriq/providers/gamification_services_provider.dart';
 import 'package:lingafriq/screens/village/tribe_hub_screen.dart';
+import 'package:lingafriq/services/gamification/tribes_service.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -38,12 +40,41 @@ class _RecordingAdapter implements HttpClientAdapter {
 
 late SharedPreferences _prefs;
 
-Widget _host(Widget home) {
+class _FakeTribesService extends TribesService {
+  _FakeTribesService({
+    this.memberships = const <Map<String, dynamic>>[],
+    this.details = const <String, dynamic>{},
+    this.activities = const <dynamic>[],
+  }) : super(Dio());
+
+  final List<Map<String, dynamic>> memberships;
+  final Map<String, dynamic> details;
+  final List<dynamic> activities;
+
+  @override
+  Future<List<Map<String, dynamic>>> getUserTribes(String userId) async {
+    return memberships;
+  }
+
+  @override
+  Future<Map<String, dynamic>> getTribe(String tribeId) async {
+    return details;
+  }
+
+  @override
+  Future<List<dynamic>> getTribeActivity(String tribeId) async {
+    return activities;
+  }
+}
+
+Widget _host(Widget home, {TribesService? tribesService}) {
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(
         SharedPreferencesProvider(_prefs),
       ),
+      if (tribesService != null)
+        tribesServiceProvider.overrideWithValue(tribesService),
     ],
     child: MaterialApp(
       locale: const Locale('en'),
@@ -417,6 +448,97 @@ void main() {
       expect(find.text('Nia B.'), findsOneWidget);
       _expectNoInventedTribeActivity();
       expect(find.text('Village feed post'), findsNothing);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    },
+  );
+
+  testWidgets(
+    'no-argument my tribe renders the authenticated tribe and hides invented rows',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      await ScreenUtil.ensureScreenSize();
+
+      await tester.pumpWidget(
+        _host(
+          const MyTribeScreen(),
+          tribesService: _FakeTribesService(
+            memberships: <Map<String, dynamic>>[
+              <String, dynamic>{
+                'tribe_id': 'circle-1',
+                'tribe': <String, dynamic>{
+                  'id': 'circle-1',
+                  'name': 'Study Circle A',
+                },
+              },
+            ],
+            details: <String, dynamic>{
+              'success': true,
+              'data': <String, dynamic>{
+                'id': 'circle-1',
+                'name': 'Study Circle A',
+                'members': [
+                  <String, dynamic>{'name': 'Nia B.'},
+                ],
+              },
+            },
+            activities: <dynamic>[
+              <String, dynamic>{
+                'name': 'Nia B.',
+                'text': 'Nia finished a review set',
+              },
+            ],
+          ),
+        ),
+      );
+      await _pumpLoaded(tester);
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('Study Circle A'), findsOneWidget);
+      expect(find.text('Nia B.'), findsWidgets);
+      expect(find.text('Nia finished a review set'), findsOneWidget);
+      expect(find.text('Village feed post'), findsNothing);
+      _expectNoInventedTribeActivity();
+      expect(adapter.requests, isEmpty);
+      expect(
+        adapter.requests.where(
+          (request) =>
+              request.path.contains('/feed') ||
+              request.uri.path.contains('voice-messages'),
+        ),
+        isEmpty,
+      );
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    },
+  );
+
+  testWidgets(
+    'no-argument my tribe stays unavailable when the learner has no tribe',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      await ScreenUtil.ensureScreenSize();
+
+      await tester.pumpWidget(
+        _host(
+          const MyTribeScreen(),
+          tribesService: _FakeTribesService(),
+        ),
+      );
+      await _pumpLoaded(tester);
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('Unavailable'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      _expectNoInventedTribeActivity();
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
