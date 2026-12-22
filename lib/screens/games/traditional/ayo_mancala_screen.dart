@@ -1,36 +1,352 @@
 // Ayo Mancala — language-learning variant.
 //
-// The board renders 12 small pits with seed counts. Each pit displays a
-// vocabulary word drawn from the bundled `game_content.json`. On capture, the
-// player must select the correct gloss to confirm the capture (otherwise the
-// captured seeds flow to the opponent). When a pit is sown into, the word's
-// audio plays via [AfricanTtsService] so the user hears authentic
-// African-accented pronunciation during normal play.
-//
-// AI difficulty scales with [BaseGameScreen.level] so beginners get an
-// approachable opponent while advanced learners face a strong adversary.
+// Authentic Ayo seed rules stay on [AyoBoard]. Live language content comes
+// only from expert-reviewed Ayo packs already in the repo, each with a stored
+// word and stored gloss. Unreviewed bundled game_content.json words,
+// LanguageWords, vocabulary fallbacks, invented glosses, invented
+// distractors, and invented accuracy percents are not used.
 
 import 'dart:async';
-import 'dart:math';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/states/empty_state.dart';
+import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 
 import 'package:lingafriq/games/traditional/ayo_engine.dart';
 import 'package:lingafriq/models/game/game_session_model.dart';
 import 'package:lingafriq/screens/games/base_game_screen.dart';
-import 'package:lingafriq/screens/games/game_scenario_loader.dart';
 import 'package:lingafriq/services/audio/african_tts_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 
+/// Review markers that count as expert-reviewed learner content.
+const Set<String> kAyoMancalaReviewedMarkers = {
+  'reviewed',
+  'native_reviewed',
+  'expert_reviewed',
+  'human_reviewed',
+};
+
+/// Item kinds Ayo may play. Other reviewed packs are ignored.
+const Set<String> kAyoMancalaItemKinds = {
+  'ayo',
+  'ayo_mancala',
+  'ayo-mancala',
+  'ayomancala',
+  'mancala',
+  'ayoayo',
+  'ayo_item',
+  'ayo-item',
+  'mancala_item',
+  'mancala-item',
+};
+
+/// Asset folders that may hold reviewed Ayo packs.
+const List<String> kAyoMancalaReviewedAssetFolders = [
+  'assets/data/ayo',
+  'assets/data/ayo_mancala',
+  'assets/data/ayo-mancala',
+  'assets/data/mancala',
+];
+
+/// One reviewed Ayo pit word. Word and gloss come from stored data.
+/// Capture options are used only when the pack stored them.
+class AyoMancalaReviewedItem {
+  const AyoMancalaReviewedItem({
+    required this.id,
+    required this.word,
+    required this.gloss,
+    this.glossOptions = const [],
+  });
+
+  final String id;
+  final String word;
+  final String gloss;
+  final List<String> glossOptions;
+
+  bool get hasStoredCaptureOptions =>
+      glossOptions.length >= 2 && glossOptions.contains(gloss);
+}
+
+/// Maps a Play language slug or name to pack file codes.
+List<String> ayoMancalaAssetCodes(String language) {
+  final normalized = language.trim().toLowerCase();
+  const aliases = <String, List<String>>{
+    'yoruba': ['yo', 'yoruba'],
+    'yo': ['yo', 'yoruba'],
+    'hausa': ['ha', 'hausa'],
+    'ha': ['ha', 'hausa'],
+    'igbo': ['ig', 'igbo'],
+    'ig': ['ig', 'igbo'],
+    'swahili': ['sw', 'swahili'],
+    'sw': ['sw', 'swahili'],
+    'zulu': ['zu', 'zulu', 'isizulu'],
+    'isizulu': ['zu', 'zulu', 'isizulu'],
+    'zu': ['zu', 'zulu', 'isizulu'],
+    'xhosa': ['xh', 'xhosa', 'isixhosa'],
+    'isixhosa': ['xh', 'xhosa', 'isixhosa'],
+    'xh': ['xh', 'xhosa', 'isixhosa'],
+    'pidgin': ['pcm', 'pidgin'],
+    'pcm': ['pcm', 'pidgin'],
+    'amharic': ['am', 'amharic'],
+    'am': ['am', 'amharic'],
+    'twi': ['tw', 'twi', 'akan'],
+    'akan': ['tw', 'twi', 'akan'],
+    'tw': ['tw', 'twi', 'akan'],
+    'wolof': ['wo', 'wolof'],
+    'wo': ['wo', 'wolof'],
+    'afrikaans': ['af', 'afrikaans'],
+    'af': ['af', 'afrikaans'],
+  };
+  return aliases[normalized] ?? [normalized];
+}
+
+/// Parses reviewed Ayo items. Unreviewed rows are skipped.
+///
+/// Does not invent words, glosses, distractors, scores, or accuracy percents.
+List<AyoMancalaReviewedItem> parseAyoMancalaReviewedItemsFromJson(
+  String raw, {
+  required String language,
+}) {
+  final decoded = jsonDecode(raw);
+  if (decoded is! Map<String, dynamic>) return const [];
+
+  final wanted = language.trim().toLowerCase();
+  final codes = ayoMancalaAssetCodes(wanted).toSet();
+  if (!_packLanguageMatches(decoded, wanted: wanted, codes: codes)) {
+    return const [];
+  }
+
+  final items = <AyoMancalaReviewedItem>[];
+  for (final row in _collectRows(decoded)) {
+    final item = _itemFromReviewedRow(
+      row,
+      wanted: wanted,
+      codes: codes,
+    );
+    if (item != null) items.add(item);
+  }
+  return items;
+}
+
+bool _packLanguageMatches(
+  Map<String, dynamic> decoded, {
+  required String wanted,
+  required Set<String> codes,
+}) {
+  final packLanguage = (decoded['language'] as String?)?.trim().toLowerCase();
+  if (packLanguage == null || packLanguage.isEmpty) return true;
+  return packLanguage == wanted || codes.contains(packLanguage);
+}
+
+List<Map<String, dynamic>> _collectRows(Map<String, dynamic> decoded) {
+  final rows = <Map<String, dynamic>>[];
+  void collect(Object? value) {
+    if (value is List) {
+      for (final entry in value) {
+        if (entry is Map<String, dynamic>) rows.add(entry);
+      }
+    }
+  }
+
+  collect(decoded['items']);
+  collect(decoded['words']);
+  collect(decoded['pits']);
+  collect(decoded['rounds']);
+  collect(decoded['ayo']);
+  collect(decoded['mancala']);
+  return rows;
+}
+
+AyoMancalaReviewedItem? _itemFromReviewedRow(
+  Map<String, dynamic> row, {
+  required String wanted,
+  required Set<String> codes,
+}) {
+  if (!_hasReviewedMarker(row)) return null;
+  final kind = (row['kind'] as String? ??
+          row['type'] as String? ??
+          row['game'] as String? ??
+          '')
+      .trim()
+      .toLowerCase()
+      .replaceAll(' ', '_');
+  if (kind.isNotEmpty && !kAyoMancalaItemKinds.contains(kind)) {
+    return null;
+  }
+
+  final rowLanguage = (row['language'] as String?)?.trim().toLowerCase();
+  if (rowLanguage != null &&
+      rowLanguage.isNotEmpty &&
+      rowLanguage != wanted &&
+      !codes.contains(rowLanguage)) {
+    return null;
+  }
+
+  return _itemFromFields(
+    row,
+    fallbackId: '${row['id'] ?? 'ayo_mancala'}',
+  );
+}
+
+AyoMancalaReviewedItem? _itemFromFields(
+  Map<String, dynamic> row, {
+  required String fallbackId,
+}) {
+  final word = _firstNonEmpty([
+    row['word'],
+    row['term'],
+    row['lemma'],
+    row['text'],
+  ]);
+  if (word == null) return null;
+
+  final gloss = _firstNonEmpty([
+    row['gloss'],
+    row['english_meaning'],
+    row['englishMeaning'],
+    row['translation'],
+    row['meaning'],
+  ]);
+  if (gloss == null) return null;
+
+  final options = _stringList(
+    row['gloss_options'] ??
+        row['glossOptions'] ??
+        row['translation_options'] ??
+        row['translationOptions'] ??
+        row['options'] ??
+        row['choices'],
+  );
+  if (options.isNotEmpty && !options.contains(gloss)) {
+    return null;
+  }
+
+  final rawId = row['id'];
+  final id = rawId is String && rawId.trim().isNotEmpty
+      ? rawId.trim()
+      : (rawId != null ? '$rawId' : fallbackId);
+
+  return AyoMancalaReviewedItem(
+    id: id,
+    word: word,
+    gloss: gloss,
+    glossOptions: List<String>.unmodifiable(options),
+  );
+}
+
+bool _hasReviewedMarker(Map<String, dynamic> row) {
+  final candidates = [
+    row['label'],
+    row['review'],
+    row['review_status'],
+    row['verification_status'],
+    row['status'],
+  ];
+  for (final candidate in candidates) {
+    if (candidate is String &&
+        kAyoMancalaReviewedMarkers.contains(candidate.trim().toLowerCase())) {
+      return true;
+    }
+    if (candidate is Map<String, dynamic>) {
+      final nested = candidate['label'] ?? candidate['status'];
+      if (nested is String &&
+          kAyoMancalaReviewedMarkers.contains(nested.trim().toLowerCase())) {
+        return true;
+      }
+    }
+  }
+  return row['native_reviewed'] == true ||
+      row['expert_reviewed'] == true ||
+      row['human_reviewed'] == true;
+}
+
+List<String> _stringList(Object? value) {
+  if (value is! List) return const [];
+  final out = <String>[];
+  for (final entry in value) {
+    if (entry is String && entry.trim().isNotEmpty) {
+      out.add(entry.trim());
+    } else if (entry is Map<String, dynamic>) {
+      final text = _firstNonEmpty([
+        entry['text'],
+        entry['label'],
+        entry['gloss'],
+        entry['translation'],
+        entry['option'],
+      ]);
+      if (text != null) out.add(text);
+    }
+  }
+  return out;
+}
+
+String? _firstNonEmpty(List<Object?> values) {
+  for (final value in values) {
+    if (value is String && value.trim().isNotEmpty) return value.trim();
+  }
+  return null;
+}
+
+/// Loads reviewed Ayo packs already in the asset bundle.
+///
+/// Missing packs return an empty list. Unreviewed game_content.json mancala
+/// or vocabulary rows, LanguageWords, and fallback glosses are not read.
+Future<List<AyoMancalaReviewedItem>> loadAyoMancalaReviewedItems(
+  String language,
+) async {
+  final items = <AyoMancalaReviewedItem>[];
+  final codes = ayoMancalaAssetCodes(language);
+  for (final folder in kAyoMancalaReviewedAssetFolders) {
+    for (final code in codes) {
+      final path = '$folder/$code.json';
+      try {
+        final raw = await rootBundle.loadString(path);
+        items.addAll(
+          parseAyoMancalaReviewedItemsFromJson(
+            raw,
+            language: language,
+          ),
+        );
+      } catch (_) {
+        // A missing or unreadable pack is not learner content.
+      }
+    }
+  }
+  return items;
+}
+
+/// Ayo Mancala (F-096 / P-166).
+///
+/// Live play uses expert-reviewed Ayo packs only, each with a stored word
+/// and stored gloss. Unreviewed bundled mancala or vocabulary words,
+/// LanguageWords, invented capture glosses, invented distractors, invented
+/// scores, and invented accuracy percents are not shown.
 class AyoMancalaGame extends BaseGameScreen {
   const AyoMancalaGame({
     super.key,
     required super.language,
     super.level,
     super.onBack,
+    this.reviewedItemsResolver,
   });
+
+  final Future<List<AyoMancalaReviewedItem>> Function(String language)?
+      reviewedItemsResolver;
+
+  static const Key emptyKey = ValueKey<String>('ayo-mancala-empty');
+  static const Key unavailableKey =
+      ValueKey<String>('ayo-mancala-unavailable');
+  static const Key captureChallengeKey =
+      ValueKey<String>('ayo-mancala-capture-challenge');
+
+  static Key pitKey(int pit) => ValueKey<String>('ayo-mancala-pit-$pit');
+
+  static Key glossOptionKey(String gloss) =>
+      ValueKey<String>('ayo-mancala-gloss-$gloss');
 
   @override
   GameType getGameType() => GameType.ayoMancala;
@@ -39,24 +355,30 @@ class AyoMancalaGame extends BaseGameScreen {
   ConsumerState<AyoMancalaGame> createState() => _AyoMancalaGameState();
 }
 
+enum _AyoMancalaStatus { loading, empty, unavailable, ready }
+
 class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
   AyoBoard _board = AyoBoard.initial();
   late AyoAi _ai;
   bool _animating = false;
   String? _statusMessage;
-  List<GameWord> _vocabulary = const [];
-  // Per-pit vocab assignment (stable for the duration of the game).
-  final List<GameWord?> _pitVocab = List<GameWord?>.filled(14, null);
+  List<AyoMancalaReviewedItem> _items = const [];
+  final List<AyoMancalaReviewedItem?> _pitItems =
+      List<AyoMancalaReviewedItem?>.filled(14, null);
   int _userCaptures = 0;
   int _aiCaptures = 0;
   int _correctCaptureConfirmations = 0;
   int _missedCaptureConfirmations = 0;
+  _AyoMancalaStatus _status = _AyoMancalaStatus.loading;
 
   @override
   bool get requiresPhraseCards => false;
 
   @override
-  String? get shellScoreLabel => '${_board.storeFor(AyoPlayer.south)}–'
+  String? get appBarTitle => l10nOf(context).ayoMancala096Title;
+
+  @override
+  String? get shellScoreLabel => '${_board.storeFor(AyoPlayer.south)}-'
       '${_board.storeFor(AyoPlayer.north)}';
 
   @override
@@ -84,34 +406,63 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
 
   @override
   Future<void> onGameInitialized() async {
-    final words = await loadBundledGameWordsAsync(
-      ref,
-      language: widget.language,
-      gameTag: 'mancala',
-      max: 24,
-    );
-    final pool = words.isEmpty
-        ? await loadBundledGameWordsAsync(
-            ref,
-            language: widget.language,
-            gameTag: 'vocabulary',
-            max: 24,
-          )
-        : words;
-    setState(() {
-      _vocabulary = pool;
-      _assignVocabularyToPits();
-    });
+    await _loadRound();
   }
 
-  void _assignVocabularyToPits() {
-    if (_vocabulary.isEmpty) return;
-    final rng = Random(widget.language.hashCode);
-    final pool = List<GameWord>.from(_vocabulary)..shuffle(rng);
+  Future<void> _loadRound() async {
+    _board = AyoBoard.initial();
+    _animating = false;
+    _statusMessage = null;
+    _userCaptures = 0;
+    _aiCaptures = 0;
+    _correctCaptureConfirmations = 0;
+    _missedCaptureConfirmations = 0;
+    _lastCaptureSize = 0;
+    _status = _AyoMancalaStatus.loading;
+    _items = const [];
+    for (var i = 0; i < _pitItems.length; i++) {
+      _pitItems[i] = null;
+    }
+
+    try {
+      final resolver = widget.reviewedItemsResolver;
+      final reviewed = resolver != null
+          ? await resolver(widget.language)
+          : await loadAyoMancalaReviewedItems(widget.language);
+      if (!mounted) return;
+      final playable = reviewed
+          .where(
+            (item) =>
+                item.word.trim().isNotEmpty && item.gloss.trim().isNotEmpty,
+          )
+          .toList();
+      if (playable.isEmpty) {
+        setState(() {
+          _status = _AyoMancalaStatus.empty;
+          _items = const [];
+        });
+        return;
+      }
+      setState(() {
+        _items = playable;
+        _assignReviewedItemsToPits();
+        _status = _AyoMancalaStatus.ready;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _status = _AyoMancalaStatus.unavailable;
+        _items = const [];
+      });
+    }
+  }
+
+  void _assignReviewedItemsToPits() {
+    if (_items.isEmpty) return;
     var k = 0;
     for (var pit = 0; pit < 14; pit++) {
-      if (pit == 6 || pit == 13) continue; // stores
-      _pitVocab[pit] = pool[k % pool.length];
+      if (pit == 6 || pit == 13) continue;
+      _pitItems[pit] = _items[k % _items.length];
       k++;
     }
   }
@@ -121,7 +472,9 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
     if (_board.turn != AyoPlayer.south) return;
     if (!_board.legalMoves().contains(pit)) {
       HapticFeedback.lightImpact();
-      setState(() => _statusMessage = 'That pit is empty. Choose another.');
+      setState(
+        () => _statusMessage = l10nOf(context).ayoMancala096EmptyPit,
+      );
       return;
     }
     setState(() {
@@ -149,21 +502,20 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
   Future<void> _applyMove(int pit, {required bool isUser}) async {
     final (next, move) = _board.play(pit);
 
-    // Animate sowing one pit at a time. We mutate a local working board so
-    // the UI can render intermediate states without temporarily showing the
-    // post-capture board state.
     final workingPits = List<int>.from(_board.pits);
     workingPits[pit] = 0;
-    setState(() => _board = AyoBoard.fromState(pits: workingPits, turn: _board.turn));
+    setState(
+      () => _board = AyoBoard.fromState(pits: workingPits, turn: _board.turn),
+    );
     for (final landed in move.sowingPath) {
       workingPits[landed] += 1;
       if (isUser) {
-        final word = _pitVocab[landed];
-        if (word != null) {
+        final item = _pitItems[landed];
+        if (item != null) {
           unawaited(
             AfricanTtsService().speak(
               language: widget.language,
-              text: word.word,
+              text: item.word,
               speed: 1.0,
             ),
           );
@@ -171,7 +523,12 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
       }
       await Future<void>.delayed(const Duration(milliseconds: 110));
       if (!mounted) return;
-      setState(() => _board = AyoBoard.fromState(pits: List<int>.from(workingPits), turn: _board.turn));
+      setState(
+        () => _board = AyoBoard.fromState(
+          pits: List<int>.from(workingPits),
+          turn: _board.turn,
+        ),
+      );
     }
 
     _board = next;
@@ -183,8 +540,8 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
         _aiCaptures += move.capturedSeeds;
       }
       if (isUser && move.capturedFromPit != null) {
-        final captured = _pitVocab[move.capturedFromPit!];
-        if (captured != null) {
+        final captured = _pitItems[move.capturedFromPit!];
+        if (captured != null && captured.hasStoredCaptureOptions) {
           await _runCaptureChallenge(captured);
         }
       }
@@ -192,25 +549,20 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
     setState(() {});
   }
 
-  /// Pop a quick MCQ challenge: select the correct gloss for the captured
-  /// pit's word. Correct answer keeps the captured seeds; wrong answer
-  /// forfeits them to the opponent.
-  Future<void> _runCaptureChallenge(GameWord captured) async {
-    if (_vocabulary.isEmpty || _vocabulary.length < 4) {
-      _correctCaptureConfirmations++;
-      return;
-    }
-    final pool = List<GameWord>.from(_vocabulary)
-      ..shuffle(Random())
-      ..removeWhere((w) => w.englishMeaning == captured.englishMeaning);
-    final distractors = pool.take(3).toList();
-    final options = [captured, ...distractors]..shuffle(Random());
+  /// Capture MCQ uses only stored gloss options from the reviewed item.
+  /// Missing stored options skip the language check. Distractors are never
+  /// invented, and a short pool is never auto-counted correct.
+  Future<void> _runCaptureChallenge(AyoMancalaReviewedItem captured) async {
+    if (!captured.hasStoredCaptureOptions) return;
+    final options = List<String>.from(captured.glossOptions);
+    final l10n = l10nOf(context);
     final result = await showModalBottomSheet<bool>(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surface,
       isDismissible: false,
       enableDrag: false,
       builder: (ctx) => Padding(
+        key: AyoMancalaGame.captureChallengeKey,
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 28).copyWith(
           bottom: 28 + MediaQuery.of(ctx).viewInsets.bottom,
         ),
@@ -219,12 +571,12 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Capture challenge',
+              l10n.ayoMancala096CaptureChallenge,
               style: PanAfricanTypography.labelLarge(ctx),
             ),
             const SizedBox(height: 4),
             Text(
-              'Tap the meaning of "${captured.word}" to keep your capture.',
+              l10n.ayoMancala096CapturePrompt(captured.word),
               style: PanAfricanTypography.bodyMedium(ctx),
             ),
             const SizedBox(height: 14),
@@ -232,13 +584,14 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
               (opt) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: OutlinedButton(
-                  onPressed: () => Navigator.of(ctx)
-                      .pop(opt.englishMeaning == captured.englishMeaning),
+                  key: AyoMancalaGame.glossOptionKey(opt),
+                  onPressed: () =>
+                      Navigator.of(ctx).pop(opt == captured.gloss),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                     alignment: Alignment.centerLeft,
                   ),
-                  child: Text(opt.englishMeaning),
+                  child: Text(opt),
                 ),
               ),
             ),
@@ -260,8 +613,7 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
     } else {
       _missedCaptureConfirmations++;
       _forfeitLastCaptureToOpponent();
-      setState(() => _statusMessage =
-          'Missed gloss — capture forfeited to the opponent.');
+      setState(() => _statusMessage = l10n.ayoMancala096MissedGloss);
       await completeTurn(
         cardId: cardId,
         result: GameResult.incorrect,
@@ -287,9 +639,6 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
   }
 
   Future<void> _finishMatch() async {
-    // Record a final synthetic turn reflecting overall match outcome so the
-    // session accuracy + telemetry properly capture match wins. Then defer
-    // to the shared `finishGame()` completion flow (handles XP, sound, dialog).
     final winner = _board.winner();
     final youWin = winner == AyoPlayer.south;
     await completeTurn(
@@ -311,8 +660,50 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
     await finishGame();
   }
 
+  Widget _statusScaffold({required Widget child}) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: child,
+      ),
+    );
+  }
+
   @override
   Widget buildGameContent(BuildContext context) {
+    final l10n = l10nOf(context);
+    switch (_status) {
+      case _AyoMancalaStatus.loading:
+        return const Center(child: CircularProgressIndicator());
+      case _AyoMancalaStatus.empty:
+        return _statusScaffold(
+          child: LingEmptyState(
+            key: AyoMancalaGame.emptyKey,
+            title: l10n.ayoMancala096UnderReview,
+            whatHappened: l10n.ayoMancala096EmptyWhat,
+            why: l10n.ayoMancala096EmptyWhy,
+            whatToDo: l10n.ayoMancala096EmptyNext,
+            actionLabel: l10n.ayoMancala096Retry,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _AyoMancalaStatus.unavailable:
+        return _statusScaffold(
+          child: LingErrorState(
+            key: AyoMancalaGame.unavailableKey,
+            whatHappened: l10n.ayoMancala096UnavailableWhat,
+            why: l10n.ayoMancala096UnavailableWhy,
+            whatToDo: l10n.ayoMancala096UnavailableNext,
+            actionLabel: l10n.ayoMancala096Retry,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _AyoMancalaStatus.ready:
+        break;
+    }
+
     return SafeArea(
       child: Column(
         children: [
@@ -332,7 +723,7 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
               padding: const EdgeInsets.all(12),
               child: AyoBoardView(
                 board: _board,
-                vocab: _pitVocab,
+                items: _pitItems,
                 interactivePlayer: _animating || _board.isGameOver()
                     ? null
                     : AyoPlayer.south,
@@ -345,9 +736,18 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _ScorePanel(label: 'You', value: _board.storeFor(AyoPlayer.south)),
-                _ScorePanel(label: 'AI', value: _board.storeFor(AyoPlayer.north)),
-                _ScorePanel(label: 'Captures', value: _userCaptures),
+                _ScorePanel(
+                  label: l10n.ayoMancala096You,
+                  value: _board.storeFor(AyoPlayer.south),
+                ),
+                _ScorePanel(
+                  label: l10n.ayoMancala096Ai,
+                  value: _board.storeFor(AyoPlayer.north),
+                ),
+                _ScorePanel(
+                  label: l10n.ayoMancala096Captures,
+                  value: _userCaptures,
+                ),
               ],
             ),
           ),
@@ -380,20 +780,21 @@ class _ScorePanel extends StatelessWidget {
 
 class AyoBoardView extends StatelessWidget {
   final AyoBoard board;
-  final List<GameWord?> vocab;
+  final List<AyoMancalaReviewedItem?> items;
   final AyoPlayer? interactivePlayer;
   final ValueChanged<int> onPitTap;
 
   const AyoBoardView({
     super.key,
     required this.board,
-    required this.vocab,
+    required this.items,
     required this.interactivePlayer,
     required this.onPitTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
     return LayoutBuilder(
       builder: (ctx, c) {
         final pitSize = (c.maxWidth - 32) / 6;
@@ -409,15 +810,14 @@ class AyoBoardView extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Column(
             children: [
-              // North row (player 1's pits — visually reversed since seeds flow
-              // counter-clockwise).
               Row(
                 children: [
                   for (var i = 12; i >= 7; i--)
                     Expanded(
                       child: _PitTile(
+                        pit: i,
                         seeds: board.pits[i],
-                        word: vocab[i],
+                        item: items[i],
                         interactive: false,
                         pitSize: pitSize,
                         onTap: () => onPitTap(i),
@@ -426,23 +826,28 @@ class AyoBoardView extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              // Stores
               Row(
                 children: [
-                  _StoreTile(label: 'AI store', seeds: board.pits[13]),
+                  _StoreTile(
+                    label: l10n.ayoMancala096AiStore,
+                    seeds: board.pits[13],
+                  ),
                   const Spacer(),
-                  _StoreTile(label: 'Your store', seeds: board.pits[6]),
+                  _StoreTile(
+                    label: l10n.ayoMancala096YourStore,
+                    seeds: board.pits[6],
+                  ),
                 ],
               ),
               const SizedBox(height: 14),
-              // South row (player 0's pits).
               Row(
                 children: [
                   for (var i = 0; i <= 5; i++)
                     Expanded(
                       child: _PitTile(
+                        pit: i,
                         seeds: board.pits[i],
-                        word: vocab[i],
+                        item: items[i],
                         interactive: interactivePlayer == AyoPlayer.south &&
                             board.pits[i] > 0,
                         pitSize: pitSize,
@@ -460,14 +865,16 @@ class AyoBoardView extends StatelessWidget {
 }
 
 class _PitTile extends StatelessWidget {
+  final int pit;
   final int seeds;
-  final GameWord? word;
+  final AyoMancalaReviewedItem? item;
   final bool interactive;
   final double pitSize;
   final VoidCallback onTap;
   const _PitTile({
+    required this.pit,
     required this.seeds,
-    required this.word,
+    required this.item,
     required this.interactive,
     required this.pitSize,
     required this.onTap,
@@ -478,6 +885,7 @@ class _PitTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(4),
       child: GestureDetector(
+        key: AyoMancalaGame.pitKey(pit),
         onTap: interactive ? onTap : null,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
@@ -502,11 +910,11 @@ class _PitTile extends StatelessWidget {
                 '$seeds',
                 style: PanAfricanTypography.titleMedium(context),
               ),
-              if (word != null)
+              if (item != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
-                    word!.word,
+                    item!.word,
                     style: PanAfricanTypography.labelSmall(context),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -547,4 +955,3 @@ class _StoreTile extends StatelessWidget {
     );
   }
 }
-
