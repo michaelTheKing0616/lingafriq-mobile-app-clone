@@ -221,6 +221,10 @@ void main() {
     expect(missing.storedReplyCount, isNull);
     expect(missing.storedRepostCount, isNull);
     expect(missing.storedViewCount, isNull);
+    expect(missing.likeCount, isNull);
+    expect(missing.replyCount, isNull);
+    expect(missing.repostCount, isNull);
+    expect(missing.viewCount, isNull);
     expect(storedZero.storedLikeCount, 0);
     expect(storedZero.storedReplyCount, 0);
     expect(storedZero.storedRepostCount, 0);

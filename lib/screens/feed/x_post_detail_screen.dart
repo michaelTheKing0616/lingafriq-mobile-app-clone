@@ -155,7 +155,7 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        post.content.isEmpty ? '(empty post)' : post.content,
+                        post.content,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       ..._storedEngagement(post, isDark),

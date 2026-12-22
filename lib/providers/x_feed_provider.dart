@@ -263,10 +263,6 @@ class XFeedNotifier extends Notifier<XFeedState> {
       authorId: 'me',
       content: content,
       type: type,
-      likeCount: 0,
-      replyCount: 0,
-      repostCount: 0,
-      viewCount: 0,
       createdAt: DateTime.now(),
       languageCode: languageCode,
     );
@@ -305,20 +301,27 @@ class XFeedNotifier extends Notifier<XFeedState> {
   Future<void> toggleLike(String postId) async {
     final before = _findPost(postId);
     if (before == null) return;
-    _commitPost(before.copyWith(likeCount: before.likeCount + 1));
+    final previous = before.storedLikeCount;
+    if (previous != null) {
+      _commitPost(before.copyWith(likeCount: previous + 1));
+    }
 
     try {
       final response = await ApiService.post(ApiContract.url(ApiContract.feed.postLike(postId)));
       final payload = _extractMap(response.data);
       final data = _extractMap(payload['data']);
       final liked = data['liked'] == true;
-      final finalCount = _readInt(data['like_count'] ?? data['likeCount']);
-      final settled = before.copyWith(
-        likeCount: finalCount > 0
-            ? finalCount
-            : (liked ? before.likeCount + 1 : (before.likeCount > 0 ? before.likeCount - 1 : 0)),
+      final apiCount = _readOptionalCount(data['like_count'] ?? data['likeCount']);
+      _commitPost(
+        _withLikeCount(
+          before,
+          _settledToggleCount(
+            apiCount: apiCount,
+            previous: previous,
+            activated: liked,
+          ),
+        ),
       );
-      _commitPost(settled);
     } catch (error) {
       logger.error('Failed toggling like', tag: 'x-feed', error: error);
       _commitPost(before, timelineError: 'Could not update like.');
@@ -328,20 +331,27 @@ class XFeedNotifier extends Notifier<XFeedState> {
   Future<void> toggleRepost(String postId) async {
     final before = _findPost(postId);
     if (before == null) return;
-    _commitPost(before.copyWith(repostCount: before.repostCount + 1));
+    final previous = before.storedRepostCount;
+    if (previous != null) {
+      _commitPost(before.copyWith(repostCount: previous + 1));
+    }
 
     try {
       final response = await ApiService.post(ApiContract.url(ApiContract.feed.postRepost(postId)));
       final payload = _extractMap(response.data);
       final data = _extractMap(payload['data']);
       final reposted = data['reposted'] == true;
-      final finalCount = _readInt(data['repostCount'] ?? data['repost_count']);
-      final settled = before.copyWith(
-        repostCount: finalCount > 0
-            ? finalCount
-            : (reposted ? before.repostCount + 1 : (before.repostCount > 0 ? before.repostCount - 1 : 0)),
+      final apiCount = _readOptionalCount(data['repostCount'] ?? data['repost_count']);
+      _commitPost(
+        _withRepostCount(
+          before,
+          _settledToggleCount(
+            apiCount: apiCount,
+            previous: previous,
+            activated: reposted,
+          ),
+        ),
       );
-      _commitPost(settled);
     } catch (error) {
       logger.error('Failed toggling repost', tag: 'x-feed', error: error);
       _commitPost(before, timelineError: 'Could not update repost.');
@@ -603,11 +613,40 @@ class XFeedNotifier extends Notifier<XFeedState> {
     return const {};
   }
 
-  int _readInt(dynamic value) {
+  /// Missing or unreadable counts stay null. Stored 0 is kept.
+  int? _readOptionalCount(dynamic value) {
+    if (value == null) return null;
     if (value is int) return value;
     if (value is num) return value.toInt();
-    if (value is String) return int.tryParse(value) ?? 0;
-    return 0;
+    if (value is String) {
+      final trimmed = value.trim();
+      if (trimmed.isEmpty) return null;
+      return int.tryParse(trimmed);
+    }
+    return null;
+  }
+
+  /// Prefer the API count, including a stored 0. If the API omitted the count,
+  /// keep a missing previous count missing instead of writing 0.
+  int? _settledToggleCount({
+    required int? apiCount,
+    required int? previous,
+    required bool activated,
+  }) {
+    if (apiCount != null) return apiCount;
+    if (previous == null) return null;
+    if (activated) return previous + 1;
+    return previous > 0 ? previous - 1 : 0;
+  }
+
+  FeedPostModel _withLikeCount(FeedPostModel post, int? count) {
+    if (count == null) return post;
+    return post.copyWith(likeCount: count);
+  }
+
+  FeedPostModel _withRepostCount(FeedPostModel post, int? count) {
+    if (count == null) return post;
+    return post.copyWith(repostCount: count);
   }
 }
 
