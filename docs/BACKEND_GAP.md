@@ -12,7 +12,7 @@ Living checklist for **contract drift** and **intentional deferrals**. Authorita
 
 ## Watch list (review each release)
 
-1. **Feed post by id** — `XPostDetailScreen` resolves a post from the in-memory timeline; deep links work only after the post appears in a loaded page. Add `GET` single-post (or extend explore) when product prioritizes cold-start detail URLs.
+1. **Feed post by id** — Client `XPostDetailScreen` now calls `GET /api/feed/posts/:id` (`ApiContract.feed.post`). If a deployment lacks that route, the screen shows an error with retry.
 2. **Social connections** — `ApiContract.social.*` uses path prefixes; confirm every screen uses `ApiContract.url()` consistently (some legacy `/connections` vs `/api/...`).
 3. **Classroom / live session** — REST + realtime contracts for lobby/notes/speaker queue are implemented in app + Node; keep WebSocket/session IDs aligned per deployment.
 4. **Speed-round games** — Each `GameType` should have content + scoring persistence; gaps are **per-game** (see `GAME_UI_MIGRATION_MATRIX.md`, `GAMES_RELEASE_GATES.md`).

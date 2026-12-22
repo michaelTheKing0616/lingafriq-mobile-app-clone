@@ -18,8 +18,11 @@ class XFeedState {
   final bool profileLoading;
   final bool trendingLoading;
   final bool searchLoading;
+  final bool detailLoading;
 
   final List<FeedPostModel> posts;
+  final FeedPostModel? detailPost;
+  final String? detailPostId;
   final List<Map<String, dynamic>> notifications;
   final List<Map<String, dynamic>> lists;
   final List<Map<String, dynamic>> trending;
@@ -38,6 +41,7 @@ class XFeedState {
   final String? profileError;
   final String? searchError;
   final String? trendingError;
+  final String? detailError;
 
   const XFeedState({
     required this.timelineLoading,
@@ -46,6 +50,7 @@ class XFeedState {
     required this.profileLoading,
     required this.trendingLoading,
     required this.searchLoading,
+    required this.detailLoading,
     required this.posts,
     required this.notifications,
     required this.lists,
@@ -55,6 +60,8 @@ class XFeedState {
     required this.searchPosts,
     required this.searchUsers,
     required this.searchHashtags,
+    this.detailPost,
+    this.detailPostId,
     this.profile,
     this.timelineError,
     this.notificationsError,
@@ -62,6 +69,7 @@ class XFeedState {
     this.profileError,
     this.searchError,
     this.trendingError,
+    this.detailError,
   });
 
   factory XFeedState.initial() => const XFeedState(
@@ -71,6 +79,7 @@ class XFeedState {
         profileLoading: false,
         trendingLoading: false,
         searchLoading: false,
+        detailLoading: false,
         posts: [],
         notifications: [],
         lists: [],
@@ -80,6 +89,8 @@ class XFeedState {
         searchPosts: [],
         searchUsers: [],
         searchHashtags: [],
+        detailPost: null,
+        detailPostId: null,
         profile: null,
         timelineError: null,
         notificationsError: null,
@@ -87,6 +98,7 @@ class XFeedState {
         profileError: null,
         searchError: null,
         trendingError: null,
+        detailError: null,
       );
 
   XFeedState copyWith({
@@ -96,6 +108,7 @@ class XFeedState {
     bool? profileLoading,
     bool? trendingLoading,
     bool? searchLoading,
+    bool? detailLoading,
     List<FeedPostModel>? posts,
     List<Map<String, dynamic>>? notifications,
     List<Map<String, dynamic>>? lists,
@@ -105,6 +118,8 @@ class XFeedState {
     List<FeedPostModel>? searchPosts,
     List<Map<String, dynamic>>? searchUsers,
     List<Map<String, dynamic>>? searchHashtags,
+    Object? detailPost = _kUnset,
+    Object? detailPostId = _kUnset,
     FeedProfileModel? profile,
     Object? timelineError = _kUnset,
     Object? notificationsError = _kUnset,
@@ -112,6 +127,7 @@ class XFeedState {
     Object? profileError = _kUnset,
     Object? searchError = _kUnset,
     Object? trendingError = _kUnset,
+    Object? detailError = _kUnset,
   }) {
     String? pickStr(Object? v, String? current) {
       if (identical(v, _kUnset)) return current;
@@ -125,6 +141,7 @@ class XFeedState {
       profileLoading: profileLoading ?? this.profileLoading,
       trendingLoading: trendingLoading ?? this.trendingLoading,
       searchLoading: searchLoading ?? this.searchLoading,
+      detailLoading: detailLoading ?? this.detailLoading,
       posts: posts ?? this.posts,
       notifications: notifications ?? this.notifications,
       lists: lists ?? this.lists,
@@ -134,6 +151,10 @@ class XFeedState {
       searchPosts: searchPosts ?? this.searchPosts,
       searchUsers: searchUsers ?? this.searchUsers,
       searchHashtags: searchHashtags ?? this.searchHashtags,
+      detailPost: identical(detailPost, _kUnset)
+          ? this.detailPost
+          : detailPost as FeedPostModel?,
+      detailPostId: pickStr(detailPostId, this.detailPostId),
       profile: profile ?? this.profile,
       timelineError: pickStr(timelineError, this.timelineError),
       notificationsError: pickStr(notificationsError, this.notificationsError),
@@ -141,6 +162,7 @@ class XFeedState {
       profileError: pickStr(profileError, this.profileError),
       searchError: pickStr(searchError, this.searchError),
       trendingError: pickStr(trendingError, this.trendingError),
+      detailError: pickStr(detailError, this.detailError),
     );
   }
 }
@@ -175,6 +197,49 @@ class XFeedNotifier extends Notifier<XFeedState> {
       state = state.copyWith(
         timelineLoading: false,
         timelineError: 'Could not load your timeline.',
+      );
+    }
+  }
+
+  /// GET `/api/feed/posts/:id` so cold-start detail does not depend on the timeline page.
+  Future<void> loadPostById(String postId) async {
+    final id = postId.trim();
+    if (id.isEmpty) {
+      state = state.copyWith(
+        detailLoading: false,
+        detailPostId: id,
+        detailPost: null,
+        detailError: 'Could not load this post.',
+      );
+      return;
+    }
+
+    state = state.copyWith(
+      detailLoading: true,
+      detailPostId: id,
+      detailError: null,
+    );
+    try {
+      final response = await ApiService.get(ApiContract.url(ApiContract.feed.post(id)));
+      final payload = _extractMap(response.data);
+      final nested = _extractMap(payload['data']);
+      final postMap = nested.isNotEmpty ? nested : payload;
+      final post = FeedPostModel.fromJson(postMap);
+      if (post.id.isEmpty) {
+        throw StateError('Feed post payload missing id');
+      }
+      state = state.copyWith(
+        detailLoading: false,
+        detailPost: post,
+        detailPostId: id,
+        detailError: null,
+        posts: _upsertPost(state.posts, post),
+      );
+    } catch (error) {
+      logger.error('Failed loading feed post by id', tag: 'x-feed', error: error);
+      state = state.copyWith(
+        detailLoading: false,
+        detailError: 'Could not load this post.',
       );
     }
   }
@@ -230,13 +295,9 @@ class XFeedNotifier extends Notifier<XFeedState> {
   }
 
   Future<void> toggleLike(String postId) async {
-    final index = state.posts.indexWhere((p) => p.id == postId);
-    if (index == -1) return;
-    final before = state.posts[index];
-    final optimistic = before.copyWith(likeCount: before.likeCount + 1);
-    final updatedList = [...state.posts];
-    updatedList[index] = optimistic;
-    state = state.copyWith(posts: updatedList);
+    final before = _findPost(postId);
+    if (before == null) return;
+    _commitPost(before.copyWith(likeCount: before.likeCount + 1));
 
     try {
       final response = await ApiService.post(ApiContract.url(ApiContract.feed.postLike(postId)));
@@ -249,34 +310,17 @@ class XFeedNotifier extends Notifier<XFeedState> {
             ? finalCount
             : (liked ? before.likeCount + 1 : (before.likeCount > 0 ? before.likeCount - 1 : 0)),
       );
-      final settledList = [...state.posts];
-      final settledIndex = settledList.indexWhere((p) => p.id == postId);
-      if (settledIndex != -1) {
-        settledList[settledIndex] = settled;
-        state = state.copyWith(posts: settledList);
-      }
+      _commitPost(settled);
     } catch (error) {
       logger.error('Failed toggling like', tag: 'x-feed', error: error);
-      final rollback = [...state.posts];
-      final rollbackIndex = rollback.indexWhere((p) => p.id == postId);
-      if (rollbackIndex != -1) {
-        rollback[rollbackIndex] = before;
-        state = state.copyWith(
-          posts: rollback,
-          timelineError: 'Could not update like.',
-        );
-      }
+      _commitPost(before, timelineError: 'Could not update like.');
     }
   }
 
   Future<void> toggleRepost(String postId) async {
-    final index = state.posts.indexWhere((p) => p.id == postId);
-    if (index == -1) return;
-    final before = state.posts[index];
-    final optimistic = before.copyWith(repostCount: before.repostCount + 1);
-    final updatedList = [...state.posts];
-    updatedList[index] = optimistic;
-    state = state.copyWith(posts: updatedList);
+    final before = _findPost(postId);
+    if (before == null) return;
+    _commitPost(before.copyWith(repostCount: before.repostCount + 1));
 
     try {
       final response = await ApiService.post(ApiContract.url(ApiContract.feed.postRepost(postId)));
@@ -289,23 +333,36 @@ class XFeedNotifier extends Notifier<XFeedState> {
             ? finalCount
             : (reposted ? before.repostCount + 1 : (before.repostCount > 0 ? before.repostCount - 1 : 0)),
       );
-      final settledList = [...state.posts];
-      final settledIndex = settledList.indexWhere((p) => p.id == postId);
-      if (settledIndex != -1) {
-        settledList[settledIndex] = settled;
-        state = state.copyWith(posts: settledList);
-      }
+      _commitPost(settled);
     } catch (error) {
       logger.error('Failed toggling repost', tag: 'x-feed', error: error);
-      final rollback = [...state.posts];
-      final rollbackIndex = rollback.indexWhere((p) => p.id == postId);
-      if (rollbackIndex != -1) {
-        rollback[rollbackIndex] = before;
-        state = state.copyWith(
-          posts: rollback,
-          timelineError: 'Could not update repost.',
-        );
-      }
+      _commitPost(before, timelineError: 'Could not update repost.');
+    }
+  }
+
+  /// POST `/api/feed/posts/:id/bookmark` — toggles the current user's bookmark.
+  Future<void> toggleBookmark(String postId) async {
+    final before = _findPost(postId);
+    if (before == null) return;
+    _commitPost(before.copyWith(isBookmarked: !before.isBookmarked));
+
+    try {
+      final response =
+          await ApiService.post(ApiContract.url(ApiContract.feed.postBookmark(postId)));
+      final payload = _extractMap(response.data);
+      final data = _extractMap(payload['data']);
+      final hasFlag = data.containsKey('bookmarked') ||
+          data.containsKey('isBookmarked') ||
+          data.containsKey('is_bookmarked');
+      final bookmarked = hasFlag
+          ? (data['bookmarked'] == true ||
+              data['isBookmarked'] == true ||
+              data['is_bookmarked'] == true)
+          : !before.isBookmarked;
+      _commitPost(before.copyWith(isBookmarked: bookmarked));
+    } catch (error) {
+      logger.error('Failed toggling bookmark', tag: 'x-feed', error: error);
+      _commitPost(before, timelineError: 'Could not update bookmark.');
     }
   }
 
@@ -471,6 +528,32 @@ class XFeedNotifier extends Notifier<XFeedState> {
         notificationsError: 'Could not update notification.',
       );
     }
+  }
+
+  FeedPostModel? _findPost(String postId) {
+    if (state.detailPost?.id == postId) return state.detailPost;
+    final index = state.posts.indexWhere((p) => p.id == postId);
+    if (index == -1) return null;
+    return state.posts[index];
+  }
+
+  List<FeedPostModel> _upsertPost(List<FeedPostModel> posts, FeedPostModel post) {
+    final index = posts.indexWhere((p) => p.id == post.id);
+    if (index == -1) return [post, ...posts];
+    final next = [...posts];
+    next[index] = post;
+    return next;
+  }
+
+  void _commitPost(FeedPostModel post, {String? timelineError}) {
+    final inTimeline = state.posts.any((p) => p.id == post.id);
+    state = state.copyWith(
+      posts: inTimeline ? _upsertPost(state.posts, post) : state.posts,
+      detailPost: state.detailPostId == post.id || state.detailPost?.id == post.id
+          ? post
+          : state.detailPost,
+      timelineError: timelineError ?? state.timelineError,
+    );
   }
 
   List<Map<String, dynamic>> _extractList(dynamic raw) {
