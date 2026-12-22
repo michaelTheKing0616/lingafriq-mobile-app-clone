@@ -155,4 +155,4 @@ X-ADMIN	Admin panel (55 UI_PASS todo screens)	no	admin repo not visible; listed 
 X-BACKEND	Node backend API	no	backend repo not visible; mobile contract docs grepped	1
 X-ROUTES	Named routes in my_app.dart (135)	yes	extracted route keys; each mapped to an F card or extra row	0
 X-ANALYZE	flutter analyze whole repo	yes	290 infos, 0 warnings, 0 errors	0
-X-TESTS	Full test suite	yes	flutter test: exit 1, 3138 passed, 2 failed, 1 skipped; failing file test/screens/contribute/verify_contribute_test.dart	0
+X-TESTS	Full test suite	yes	flutter test on bca03129: exit 1, 3138 passed, 2 failed, 1 skipped; failing file test/screens/contribute/verify_contribute_test.dart. Re-run of that file confirmed both failures.	0
