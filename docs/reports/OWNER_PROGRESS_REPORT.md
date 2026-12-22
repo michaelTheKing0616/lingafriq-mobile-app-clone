@@ -75,11 +75,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Progress shows the real local streak, keeps back and Retry on error, and loads with a skeleton that matches the dashboard. Bars keep their labels.
 - Liar Liar no longer uses unreviewed bundled sentences, generated content, fallback sentences, random error flags, or an accuracy percent. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 - Child messages keeps the headline, empty title, and Messages stopped labels readable at a small width and large text. The empty state names the gap and offers the messaging guide. A failed load offers Retry.
+- Multilingual Relay no longer uses Greeting Diplomacy scenarios, generated content, fallback phrases, padded options, or an accuracy percent. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 
 ## Progress
-- Cards: 759 Done, 96 Partial, 188 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 96 Partial out of 151.
-- Problems: 43 Fixed, 104 Partial, 4 Blocked, 69 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 97 Partial, 187 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 97 Partial out of 151.
+- Problems: 43 Fixed, 105 Partial, 4 Blocked, 68 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -153,6 +154,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/progress/progress_dashboard_widget_test.dart` passed (6 tests). Analyze of the progress UI_PASS test: no issues. Goldens were not regenerated.
 - `flutter test test/screens/games/liar_liar_game_test.dart` passed (6 tests). Analyze of the Liar Liar Dart files: no issues.
 - `flutter test test/guarded/child_messages_ui_pass_test.dart` passed (8 tests). Existing child-messages tests and goldens in `test/guarded/guarded_screens_test.dart` passed (20 tests). Analyze of the child messages Dart files: no issues. Goldens were not regenerated.
+- `flutter test test/screens/games/multilingual_relay_game_test.dart` passed (6 tests). Analyze of the Multilingual Relay Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.

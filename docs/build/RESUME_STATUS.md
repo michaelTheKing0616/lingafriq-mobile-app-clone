@@ -72,6 +72,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-048 Progress UI_PASS | done | Streak hero, error back with Retry, matched skeleton, and labeled bars are on the live dashboard. Focused widget tests cover those FAIL items |
 | P-159 Liar Liar | partial | No expert-reviewed Liar Liar pack exists, so live play shows content under review with Retry. Unreviewed bundled rounds, Polie content, fallback sentences, random error flags, scores, and accuracy percents stay out. Reviewed packs, audio, under-18 gating, and learner-model writeback remain |
 | P-050 Child messages UI_PASS | done | At 320dp and 200% the headline wraps, the empty title stays on screen, Messages stopped stays unclipped, and error offers Retry. Focused widget tests cover those FAIL items |
+| P-160 Multilingual Relay | partial | No expert-reviewed Multilingual Relay pack exists, so live play shows content under review with Retry. GreetingDiplomacy scenarios, Polie content, fallback phrases, padded options, scores, and accuracy percents stay out. Reviewed packs, audio, and learner-model writeback remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -112,6 +113,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-087 Flashcard Safari: Partial (honest empty state; reviewed packs, recordings, and camera hunt remain)
 - F-088 Food Quest: Partial (honest empty state; reviewed packs, recipe quests, audio, and learner-model writeback remain)
 - F-089 Liar Liar: Partial (honest empty state; reviewed packs, audio, under-18 gating, and learner-model writeback remain)
+- F-090 Multilingual Relay: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-118 Social Hub: Partial (social calls use ApiContract.url(); search age and privacy controls remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
