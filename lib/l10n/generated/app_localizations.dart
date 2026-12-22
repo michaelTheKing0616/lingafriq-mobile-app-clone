@@ -15115,6 +15115,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I said it'**
   String get learnF012SpeakingDone;
+
+  /// Word Match app bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Word Match - {language}'**
+  String wordMatch057Title(String language);
+
+  /// Word Match loading copy while learner words load
+  ///
+  /// In en, this message translates to:
+  /// **'Loading due and reviewed words.'**
+  String get wordMatch057Loading;
+
+  /// Word Match empty title when no learner words exist
+  ///
+  /// In en, this message translates to:
+  /// **'No due or reviewed words'**
+  String get wordMatch057EmptyTitle;
+
+  /// Word Match empty what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'Word Match has no due or reviewed words for this language.'**
+  String get wordMatch057EmptyWhat;
+
+  /// Word Match empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only words already saved for review. It does not invent a sample word list.'**
+  String get wordMatch057EmptyWhy;
+
+  /// Word Match empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Review some words, then try again.'**
+  String get wordMatch057EmptyNext;
+
+  /// Word Match unavailable what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'Due and reviewed words could not be loaded.'**
+  String get wordMatch057UnavailableWhat;
+
+  /// Word Match unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The local vocabulary store did not open.'**
+  String get wordMatch057UnavailableWhy;
+
+  /// Word Match unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Try again to reload your words.'**
+  String get wordMatch057UnavailableNext;
+
+  /// Word Match notice when a tapped word has no audio file
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is unavailable for this word.'**
+  String get wordMatch057AudioMissing;
+
+  /// Word Match progress label for matched pairs
+  ///
+  /// In en, this message translates to:
+  /// **'Matches'**
+  String get wordMatch057Matches;
+
+  /// Word Match matched-card icon label
+  ///
+  /// In en, this message translates to:
+  /// **'Matched'**
+  String get wordMatch057Matched;
+
+  /// Word Match semantics for a matched card
+  ///
+  /// In en, this message translates to:
+  /// **'Matched word: {word}'**
+  String wordMatch057MatchedWord(String word);
+
+  /// Word Match semantics for an unmatched card
+  ///
+  /// In en, this message translates to:
+  /// **'Word option: {word}'**
+  String wordMatch057WordOption(String word);
 }
 
 class _AppLocalizationsDelegate
