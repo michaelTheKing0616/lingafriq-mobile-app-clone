@@ -18241,6 +18241,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Card {current} of {total}'**
   String flashcardSafari087Progress(int current, int total);
+
+  /// Food Quest game title
+  ///
+  /// In en, this message translates to:
+  /// **'Food Quest'**
+  String get foodQuest088Title;
+
+  /// Empty-state title when no expert-reviewed Food Quest pack is available
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get foodQuest088UnderReview;
+
+  /// Empty-state explanation of missing reviewed Food Quest content
+  ///
+  /// In en, this message translates to:
+  /// **'Food Quest has no expert-reviewed pack with a stored food name, stored description, stored options, and stored correct answer for this language.'**
+  String get foodQuest088EmptyWhat;
+
+  /// Empty-state reason that unreviewed and invented Food Quest content is not used
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed Food Quest packs already in the repo. It does not load unreviewed bundled FoodQuest rows, Polie-generated content, fallback foods, padded options, invented scores, invented accuracy percents, or TTS as a recording.'**
+  String get foodQuest088EmptyWhy;
+
+  /// Empty-state next step for Food Quest
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed Food Quest pack is available.'**
+  String get foodQuest088EmptyNext;
+
+  /// Retry loading reviewed Food Quest content
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get foodQuest088Retry;
+
+  /// Unavailable-state explanation when reviewed Food Quest packs fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Food Quest packs could not be loaded.'**
+  String get foodQuest088UnavailableWhat;
+
+  /// Unavailable-state reason for Food Quest
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed Food Quest pack did not open.'**
+  String get foodQuest088UnavailableWhy;
+
+  /// Unavailable-state next step for Food Quest
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed Food Quest packs.'**
+  String get foodQuest088UnavailableNext;
+
+  /// Instruction to read the stored Food Quest description
+  ///
+  /// In en, this message translates to:
+  /// **'Read the stored description and choose the stored food.'**
+  String get foodQuest088ReadPrompt;
+
+  /// Prompt to choose among stored food options
+  ///
+  /// In en, this message translates to:
+  /// **'Select the stored food:'**
+  String get foodQuest088SelectFood;
+
+  /// Feedback when the selected option matches the stored correct answer
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the stored food.'**
+  String get foodQuest088MatchesStored;
+
+  /// Feedback when the selected option does not match the stored correct answer
+  ///
+  /// In en, this message translates to:
+  /// **'That choice does not match the stored food: {food}'**
+  String foodQuest088DoesNotMatchStored(String food);
+
+  /// Advance to the next reviewed Food Quest item
+  ///
+  /// In en, this message translates to:
+  /// **'Next food'**
+  String get foodQuest088Next;
+
+  /// Finish a reviewed Food Quest round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get foodQuest088Finish;
+
+  /// Food Quest round position without an accuracy percent
+  ///
+  /// In en, this message translates to:
+  /// **'Food {current} of {total}'**
+  String foodQuest088Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate
