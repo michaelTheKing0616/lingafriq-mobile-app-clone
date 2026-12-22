@@ -1,15 +1,174 @@
-import 'dart:math';
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/config/api_contract.dart';
+import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/navigation/village_navigation.dart';
+import 'package:lingafriq/utils/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
 
+/// Loads a live practice-session payload from route args, stored prefs, or API.
+typedef PracticeSessionLoader = Future<Map<String, dynamic>?> Function({
+  Map<String, dynamic>? routeArgs,
+});
+
+const _kPracticeSessionPayloadKey = 'practice_session_payload';
+
+/// Reads participants and optional focus phrase from a stored or server payload.
+/// Returns null when the payload has no named participants.
+Map<String, dynamic>? practiceSessionPayloadFromMap(Map<String, dynamic> raw) {
+  final nested = raw['session'] ?? raw['data'] ?? raw['payload'];
+  final source = nested is Map
+      ? Map<String, dynamic>.from(nested)
+      : Map<String, dynamic>.from(raw);
+  final participants = _namedParticipants(
+    source['participants'] ?? raw['participants'],
+  );
+  if (participants.isEmpty) return null;
+  return <String, dynamic>{
+    ...source,
+    'participants': participants,
+    if (_focusPhraseFrom(source) != null) 'focusPhrase': _focusPhraseFrom(source),
+  };
+}
+
+List<Map<String, dynamic>> _namedParticipants(dynamic raw) {
+  if (raw is! List) return const [];
+  final out = <Map<String, dynamic>>[];
+  for (final item in raw) {
+    if (item is String) {
+      final name = item.trim();
+      if (name.isEmpty) continue;
+      out.add(<String, dynamic>{'name': name, 'isSpeaking': false});
+      continue;
+    }
+    if (item is! Map) continue;
+    final map = Map<String, dynamic>.from(item);
+    final name = (map['name'] ??
+            map['user_name'] ??
+            map['userName'] ??
+            map['display_name'] ??
+            map['displayName'])
+        ?.toString()
+        .trim();
+    if (name == null || name.isEmpty) continue;
+    out.add(<String, dynamic>{
+      'name': name,
+      'id': (map['id'] ?? map['user_id'] ?? map['userId'])?.toString(),
+      'isSpeaking': map['isSpeaking'] == true ||
+          map['is_speaking'] == true ||
+          map['speaking'] == true,
+    });
+  }
+  return out;
+}
+
+Map<String, String>? _focusPhraseFrom(Map<String, dynamic> source) {
+  final nested = source['focusPhrase'] ?? source['focus_phrase'] ?? source['focus'];
+  final map = nested is Map
+      ? Map<String, dynamic>.from(nested)
+      : source;
+  final target = (map['target'] ?? map['phrase'] ?? map['focusPhrase'])
+      ?.toString()
+      .trim();
+  final translation =
+      (map['translation'] ?? map['focusTranslation'])?.toString().trim();
+  final tip = (map['tip'] ?? map['focusTip'])?.toString().trim();
+  if (target == null ||
+      target.isEmpty ||
+      translation == null ||
+      translation.isEmpty ||
+      tip == null ||
+      tip.isEmpty) {
+    return null;
+  }
+  return <String, String>{
+    'target': target,
+    'translation': translation,
+    'tip': tip,
+  };
+}
+
+String? _roomIdFrom(Map<String, dynamic>? args) {
+  if (args == null) return null;
+  final id = (args['roomId'] ?? args['room_id'] ?? args['sessionId'])
+      ?.toString()
+      .trim();
+  if (id == null || id.isEmpty) return null;
+  return id;
+}
+
+Future<Map<String, dynamic>?> _loadParticipantsFromRoomApi(String roomId) async {
+  await ApiService.initialize();
+  final response = await ApiService.get(
+    ApiContract.url(ApiContract.socialAudio.roomParticipants(roomId)),
+  );
+  final data = response.data;
+  if (data is! Map) return null;
+  final payload = Map<String, dynamic>.from(data);
+  final list = payload['data'] ?? payload['participants'] ?? payload;
+  return practiceSessionPayloadFromMap(<String, dynamic>{
+    'participants': list is List ? list : const [],
+    if (payload['focusPhrase'] != null) 'focusPhrase': payload['focusPhrase'],
+    if (payload['focus_phrase'] != null) 'focus_phrase': payload['focus_phrase'],
+  });
+}
+
+/// Default loader: route payload, stored session payload, then room participants API.
+Future<Map<String, dynamic>?> defaultPracticeSessionLoader({
+  Map<String, dynamic>? routeArgs,
+}) async {
+  if (routeArgs != null) {
+    final fromRoute = practiceSessionPayloadFromMap(routeArgs);
+    if (fromRoute != null) return fromRoute;
+    final roomId = _roomIdFrom(routeArgs);
+    if (roomId != null) {
+      try {
+        return await _loadParticipantsFromRoomApi(roomId);
+      } catch (_) {
+        return null;
+      }
+    }
+  }
+
+  final prefs = await SharedPreferences.getInstance();
+  final stored = prefs.getString(_kPracticeSessionPayloadKey);
+  if (stored != null && stored.trim().isNotEmpty) {
+    try {
+      final decoded = jsonDecode(stored);
+      if (decoded is Map) {
+        final payload = Map<String, dynamic>.from(decoded);
+        final fromStored = practiceSessionPayloadFromMap(payload);
+        if (fromStored != null) return fromStored;
+        final roomId = _roomIdFrom(payload);
+        if (roomId != null) {
+          try {
+            return await _loadParticipantsFromRoomApi(roomId);
+          } catch (_) {
+            return null;
+          }
+        }
+      }
+    } catch (_) {
+      return null;
+    }
+  }
+  return null;
+}
+
 class PracticeSessionScreen extends ConsumerStatefulWidget {
-  const PracticeSessionScreen({super.key});
+  const PracticeSessionScreen({
+    super.key,
+    this.sessionLoader = defaultPracticeSessionLoader,
+  });
+
+  final PracticeSessionLoader sessionLoader;
 
   @override
   ConsumerState<PracticeSessionScreen> createState() =>
@@ -21,35 +180,25 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
   bool _micOn = true;
   bool _cameraOn = true;
   bool _focusToolOpen = false;
-  int _activeSpeaker = 0;
   int _secondsElapsed = 0;
   String _sessionLanguage = 'Yoruba';
   String _sessionGoalTitle = 'Practice';
+  bool _loading = true;
+  bool _sessionAvailable = false;
+  List<_SessionParticipant> _participants = const [];
+  _PronunciationFocus? _focusPhrase;
   late final AnimationController _pulseController;
   late final AnimationController _slideController;
   late final Animation<Offset> _slideAnimation;
-
-  static const _participants = [
-    _SessionParticipant('Amina K.', true),
-    _SessionParticipant('Kwame O.', false),
-    _SessionParticipant('Zuri M.', false),
-    _SessionParticipant('You', false),
-  ];
-
-  static const _focusPhrase = _PronunciationFocus(
-    target: 'Bá mi sọ̀rọ̀',
-    translation: 'Talk to me',
-    tip: 'Rising tone on sọ̀rọ̀',
-  );
+  Timer? _sessionTimer;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadSessionContext());
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
-    )..repeat(reverse: true);
+    );
     _slideController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 350),
@@ -61,54 +210,119 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
       parent: _slideController,
       curve: Curves.easeOutCubic,
     ));
-    _startTimer();
-    _rotateActiveSpeaker();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadSession());
   }
 
-  Future<void> _loadSessionContext() async {
-    final route = ModalRoute.of(context)?.settings.arguments;
-    if (route is Map) {
-      final lang = route['language']?.toString();
-      final goal = route['goalTitle']?.toString();
-      if (!mounted) return;
-      setState(() {
-        if (lang != null && lang.isNotEmpty) _sessionLanguage = lang;
-        if (goal != null && goal.isNotEmpty) _sessionGoalTitle = goal;
-      });
-      return;
-    }
-    final prefs = await SharedPreferences.getInstance();
-    final lang = prefs.getString('practice_room_language');
-    final goalIdx = prefs.getInt('practice_room_goal_index');
-    const goalTitles = [
-      'Pronunciation Lab',
-      'Vocab Drill',
-      'Casual Conversation',
-    ];
+  Future<void> _loadSession() async {
     if (!mounted) return;
     setState(() {
+      _loading = true;
+      _sessionAvailable = false;
+    });
+
+    final route = ModalRoute.of(context)?.settings.arguments;
+    Map<String, dynamic>? routeArgs;
+    if (route is Map) {
+      routeArgs = Map<String, dynamic>.from(route);
+      final lang = routeArgs['language']?.toString();
+      final goal = routeArgs['goalTitle']?.toString();
+      if (lang != null && lang.isNotEmpty) _sessionLanguage = lang;
+      if (goal != null && goal.isNotEmpty) _sessionGoalTitle = goal;
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      final lang = prefs.getString('practice_room_language');
+      final goalIdx = prefs.getInt('practice_room_goal_index');
+      const goalTitles = [
+        'Pronunciation Lab',
+        'Vocab Drill',
+        'Casual Conversation',
+      ];
       if (lang != null && lang.isNotEmpty) _sessionLanguage = lang;
       if (goalIdx != null && goalIdx >= 0 && goalIdx < goalTitles.length) {
         _sessionGoalTitle = goalTitles[goalIdx];
       }
+    }
+
+    Map<String, dynamic>? payload;
+    try {
+      payload = await widget.sessionLoader(routeArgs: routeArgs);
+    } catch (_) {
+      payload = null;
+    }
+
+    if (!mounted) return;
+    final parsed = payload == null
+        ? null
+        : practiceSessionPayloadFromMap(payload);
+    if (parsed == null) {
+      _pulseController.stop();
+      _sessionTimer?.cancel();
+      setState(() {
+        _loading = false;
+        _sessionAvailable = false;
+        _participants = const [];
+        _focusPhrase = null;
+      });
+      return;
+    }
+
+    final participants = (parsed['participants'] as List)
+        .whereType<Map>()
+        .map((item) {
+          final map = Map<String, dynamic>.from(item);
+          return _SessionParticipant(
+            name: map['name']?.toString() ?? '',
+            isSpeaking: map['isSpeaking'] == true,
+          );
+        })
+        .where((p) => p.name.isNotEmpty)
+        .toList(growable: false);
+
+    if (participants.isEmpty) {
+      _pulseController.stop();
+      _sessionTimer?.cancel();
+      setState(() {
+        _loading = false;
+        _sessionAvailable = false;
+        _participants = const [];
+        _focusPhrase = null;
+      });
+      return;
+    }
+
+    final focusMap = parsed['focusPhrase'];
+    _PronunciationFocus? focus;
+    if (focusMap is Map) {
+      final target = focusMap['target']?.toString() ?? '';
+      final translation = focusMap['translation']?.toString() ?? '';
+      final tip = focusMap['tip']?.toString() ?? '';
+      if (target.isNotEmpty && translation.isNotEmpty && tip.isNotEmpty) {
+        focus = _PronunciationFocus(
+          target: target,
+          translation: translation,
+          tip: tip,
+        );
+      }
+    }
+
+    if (!_pulseController.isAnimating) {
+      _pulseController.repeat(reverse: true);
+    }
+    _startTimer();
+
+    setState(() {
+      _loading = false;
+      _sessionAvailable = true;
+      _participants = participants;
+      _focusPhrase = focus;
     });
   }
 
   void _startTimer() {
-    Future.doWhile(() async {
-      await Future.delayed(const Duration(seconds: 1));
-      if (!mounted) return false;
+    _sessionTimer?.cancel();
+    _sessionTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || !_sessionAvailable) return;
       setState(() => _secondsElapsed++);
-      return true;
-    });
-  }
-
-  void _rotateActiveSpeaker() {
-    Future.doWhile(() async {
-      await Future.delayed(const Duration(seconds: 4));
-      if (!mounted) return false;
-      setState(() => _activeSpeaker = Random().nextInt(_participants.length));
-      return true;
     });
   }
 
@@ -119,6 +333,7 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
   }
 
   void _toggleFocusTool() {
+    if (_focusPhrase == null) return;
     HapticFeedback.lightImpact();
     setState(() => _focusToolOpen = !_focusToolOpen);
     if (_focusToolOpen) {
@@ -130,6 +345,7 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
 
   @override
   void dispose() {
+    _sessionTimer?.cancel();
     _pulseController.dispose();
     _slideController.dispose();
     super.dispose();
@@ -138,20 +354,68 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     return GriotScaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            SizedBox(height: 8.h),
-            _buildTopBar(cs),
-            SizedBox(height: 12.h),
-            Expanded(child: _buildVideoGridWithOverlay(cs)),
-            SizedBox(height: 12.h),
-            _buildBottomBar(cs),
-            SizedBox(height: 16.h),
-          ],
-        ),
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : !_sessionAvailable
+                ? _buildUnavailable(cs, l10n)
+                : Column(
+                    children: [
+                      SizedBox(height: 8.h),
+                      _buildTopBar(cs),
+                      SizedBox(height: 12.h),
+                      Expanded(child: _buildVideoGridWithOverlay(cs)),
+                      SizedBox(height: 12.h),
+                      _buildBottomBar(cs),
+                      SizedBox(height: 16.h),
+                    ],
+                  ),
+      ),
+    );
+  }
+
+  Widget _buildUnavailable(ColorScheme cs, AppLocalizations? l10n) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 24.w),
+      child: Column(
+        children: [
+          SizedBox(height: 8.h),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).pop(),
+              child: Icon(Icons.arrow_back_rounded,
+                  size: 24.sp, color: cs.onSurface),
+            ),
+          ),
+          const Spacer(),
+          Icon(Icons.groups_outlined, size: 48.sp, color: cs.onSurfaceVariant),
+          SizedBox(height: 16.h),
+          Text(
+            l10n?.commonStateUnavailable ?? '',
+            style: ModernGriotTypography.titleMedium(context: context),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            l10n?.content_not_available_yet ?? '',
+            style: ModernGriotTypography.bodySmall(
+              context: context,
+              color: cs.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 20.h),
+          FilledButton.icon(
+            onPressed: _loadSession,
+            icon: const Icon(Icons.refresh),
+            label: Text(l10n?.lessonRetry ?? ''),
+          ),
+          const Spacer(),
+        ],
       ),
     );
   }
@@ -195,9 +459,14 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
               ],
             ),
           ),
-          GriotBadgePill(
-            label: _timerText,
-            icon: Icons.timer_outlined,
+          Flexible(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: GriotBadgePill(
+                label: _timerText,
+                icon: Icons.timer_outlined,
+              ),
+            ),
           ),
         ],
       ),
@@ -245,7 +514,7 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
       child: Stack(
         children: [
           _buildVideoGrid(cs),
-          if (_focusToolOpen)
+          if (_focusToolOpen && _focusPhrase != null)
             Positioned(
               right: 0,
               bottom: 16.h,
@@ -260,34 +529,35 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
   }
 
   Widget _buildVideoGrid(ColorScheme cs) {
-    return Column(
-      children: [
+    if (_participants.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final rows = <Widget>[];
+    for (var i = 0; i < _participants.length; i += 2) {
+      if (rows.isNotEmpty) {
+        rows.add(SizedBox(height: 8.h));
+      }
+      final second = i + 1 < _participants.length;
+      rows.add(
         Expanded(
           child: Row(
             children: [
-              Expanded(child: _videoTile(0, cs)),
-              SizedBox(width: 8.w),
-              Expanded(child: _videoTile(1, cs)),
+              Expanded(child: _videoTile(i, cs)),
+              if (second) ...[
+                SizedBox(width: 8.w),
+                Expanded(child: _videoTile(i + 1, cs)),
+              ],
             ],
           ),
         ),
-        SizedBox(height: 8.h),
-        Expanded(
-          child: Row(
-            children: [
-              Expanded(child: _videoTile(2, cs)),
-              SizedBox(width: 8.w),
-              Expanded(child: _videoTile(3, cs)),
-            ],
-          ),
-        ),
-      ],
-    );
+      );
+    }
+    return Column(children: rows);
   }
 
   Widget _videoTile(int index, ColorScheme cs) {
     final p = _participants[index];
-    final isActive = index == _activeSpeaker;
+    final isActive = p.isSpeaking;
     final glowColor = const Color(0xFFD4A017);
 
     return AnimatedContainer(
@@ -353,6 +623,8 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
   }
 
   Widget _buildFocusTool(ColorScheme cs) {
+    final phrase = _focusPhrase;
+    if (phrase == null) return const SizedBox.shrink();
     return GriotGlassPanel(
       padding: EdgeInsets.all(14.r),
       borderRadius: ModernGriotRadius.borderXl,
@@ -373,13 +645,13 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
               ],
             ),
             SizedBox(height: 10.h),
-            Text(_focusPhrase.target,
+            Text(phrase.target,
                 style: ModernGriotTypography.titleLarge(context: context)),
             SizedBox(height: 4.h),
-            Text(_focusPhrase.translation,
+            Text(phrase.translation,
                 style: ModernGriotTypography.bodySmall(context: context)),
             SizedBox(height: 6.h),
-            Text(_focusPhrase.tip,
+            Text(phrase.tip,
                 style: ModernGriotTypography.labelSmall(
                     context: context, color: cs.secondary)),
             SizedBox(height: 10.h),
@@ -449,13 +721,14 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
             },
             cs: cs,
           ),
-          _controlButton(
-            icon: Icons.center_focus_strong_rounded,
-            label: 'Focus',
-            active: _focusToolOpen,
-            onTap: _toggleFocusTool,
-            cs: cs,
-          ),
+          if (_focusPhrase != null)
+            _controlButton(
+              icon: Icons.center_focus_strong_rounded,
+              label: 'Focus',
+              active: _focusToolOpen,
+              onTap: _toggleFocusTool,
+              cs: cs,
+            ),
           _endButton(cs),
         ],
       ),
@@ -528,7 +801,7 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
 }
 
 class _SessionParticipant {
-  const _SessionParticipant(this.name, this.isSpeaking);
+  const _SessionParticipant({required this.name, required this.isSpeaking});
   final String name;
   final bool isSpeaking;
 }
