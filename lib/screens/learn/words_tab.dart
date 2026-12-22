@@ -25,6 +25,7 @@ const String kLearnWordsLanguageMissing =
     'Choose a learning language to open Words review.';
 const String kLearnWordsLanguageLoadFailed =
     'The learning language could not be loaded.';
+const String kLearnWordsLanguageRetry = 'Retry';
 
 const double kLearnWordsMinTouch = 48;
 
@@ -289,7 +290,7 @@ class _WordsTabState extends ConsumerState<WordsTab> {
       return _WordsLanguageStatus(
         key: const Key('learn_words_language_error'),
         message: kLearnWordsLanguageLoadFailed,
-        actionLabel: l10n.commonActionTryAgain,
+        actionLabel: kLearnWordsLanguageRetry,
         onAction: _resolveLanguage,
       );
     }

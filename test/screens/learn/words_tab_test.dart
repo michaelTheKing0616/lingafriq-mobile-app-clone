@@ -202,6 +202,8 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(kLearnWordsLanguageLoadFailed), findsOneWidget);
+      expect(find.text(kLearnWordsLanguageRetry), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
       expect(find.byKey(const Key('learn_words_review')), findsNothing);
       await tester.tap(find.byKey(const Key('learn_words_language_retry')));
       await tester.pump();
