@@ -138,26 +138,66 @@ class ToneForgeScoringEngine implements GameScoringEngine {
     final GameSpeakingTurnInput? direct = GameSpeakingTurnInput.fromContext(
       context,
     );
-    if (direct != null) return direct;
+    final String language = _contentSpeakingLanguage(context);
+    if (direct != null) {
+      return GameSpeakingTurnInput(
+        audioPath: direct.audioPath,
+        expectedText: direct.expectedText,
+        language: language,
+      );
+    }
     final Map<String, dynamic> meta = context.metadata ?? const {};
     final String? audio =
         meta['audioPath'] as String? ?? meta['audio_path'] as String?;
     if (audio == null || audio.trim().isEmpty) return null;
     final Object? content = context.content;
     String? expected;
-    String? language;
     if (content is ToneForgeContent) {
       expected = content.text;
-      language = content.languageCode;
     }
     expected ??=
         meta['expectedText'] as String? ?? meta['expected_text'] as String?;
-    language ??= context.session.language;
     if (expected == null || expected.trim().isEmpty) return null;
     return GameSpeakingTurnInput(
       audioPath: audio.trim(),
       expectedText: expected.trim(),
-      language: language.trim().isEmpty ? context.session.language : language,
+      language: language,
     );
+  }
+
+  /// Content or speaking language only. A missing or blank value stays empty.
+  /// Session language is not a fallback, and this path does not invent `yo`.
+  String _contentSpeakingLanguage(GameTurnContext context) {
+    final Object? input = context.input;
+    if (input is GameSpeakingTurnInput) {
+      final String fromInput = input.language.trim();
+      if (fromInput.isNotEmpty) return fromInput;
+    }
+    if (input is Map) {
+      final String fromMap = _trimmedLanguage(input['language']);
+      if (fromMap.isNotEmpty) return fromMap;
+    }
+    final Object? content = context.content;
+    if (content is ToneForgeContent) {
+      final String fromContent = content.languageCode?.trim() ?? '';
+      if (fromContent.isNotEmpty) return fromContent;
+    }
+    if (content is Map) {
+      final String fromContent = _trimmedLanguage(
+        content['language'] ??
+            content['languageCode'] ??
+            content['language_code'],
+      );
+      if (fromContent.isNotEmpty) return fromContent;
+    }
+    final Map<String, dynamic> meta = context.metadata ?? const {};
+    return _trimmedLanguage(
+      meta['language'] ?? meta['languageCode'] ?? meta['language_code'],
+    );
+  }
+
+  String _trimmedLanguage(Object? raw) {
+    if (raw is! String) return '';
+    return raw.trim();
   }
 }
