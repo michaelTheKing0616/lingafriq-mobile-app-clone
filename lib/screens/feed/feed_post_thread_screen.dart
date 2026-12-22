@@ -150,6 +150,14 @@ class _FeedPostThreadScreenState extends ConsumerState<FeedPostThreadScreen> {
     }
   }
 
+  /// Use the stored reply count when present, including a stored 0.
+  /// A missing stored count stays unlabeled even if replies were loaded.
+  String _repliesHeader(FeedPostModel? root) {
+    final storedReplyCount = root?.storedReplyCount;
+    if (storedReplyCount == null) return 'Replies';
+    return 'Replies ($storedReplyCount)';
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -185,7 +193,7 @@ class _FeedPostThreadScreenState extends ConsumerState<FeedPostThreadScreen> {
                       if (root != null) _RootPostCard(post: root),
                       SizedBox(height: 16.h),
                       Text(
-                        'Replies (${_replies.length})',
+                        _repliesHeader(root),
                         style: ModernGriotTypography.titleSmall(context: context),
                       ),
                       SizedBox(height: 8.h),

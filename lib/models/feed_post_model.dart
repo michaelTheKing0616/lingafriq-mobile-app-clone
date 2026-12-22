@@ -40,19 +40,19 @@ class FeedPostModel {
     this.isBookmarked = false,
   });
 
-  /// Stored like count, or 0 when the payload omitted the field.
+  /// Stored like count. Null when the payload omitted the field.
   ///
   /// UI must use [storedLikeCount] so a missing count stays unlabeled.
-  int get likeCount => _likeCount ?? 0;
+  int? get likeCount => _likeCount;
 
-  /// Stored reply count, or 0 when the payload omitted the field.
-  int get replyCount => _replyCount ?? 0;
+  /// Stored reply count. Null when the payload omitted the field.
+  int? get replyCount => _replyCount;
 
-  /// Stored repost count, or 0 when the payload omitted the field.
-  int get repostCount => _repostCount ?? 0;
+  /// Stored repost count. Null when the payload omitted the field.
+  int? get repostCount => _repostCount;
 
-  /// Stored view count, or 0 when the payload omitted the field.
-  int get viewCount => _viewCount ?? 0;
+  /// Stored view count. Null when the payload omitted the field.
+  int? get viewCount => _viewCount;
 
   int? get storedLikeCount => _likeCount;
   int? get storedReplyCount => _replyCount;

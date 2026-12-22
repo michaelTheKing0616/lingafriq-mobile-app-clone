@@ -186,6 +186,64 @@ void main() {
     expect(find.text('Post unavailable'), findsNothing);
   });
 
+  testWidgets('empty post content stays unlabeled', (tester) async {
+    final post = _post(content: '');
+    final notifier = _FakeXFeedNotifier(
+      _state(posts: [post], detailPost: post, detailPostId: post.id),
+    );
+
+    await _pumpDetail(tester, notifier: notifier);
+
+    expect(find.text('(empty post)'), findsNothing);
+    expect(find.text('Hello from the feed'), findsNothing);
+  });
+
+  testWidgets('missing engagement counts stay unlabeled on detail', (tester) async {
+    const post = FeedPostModel(
+      id: 'post-missing',
+      authorId: 'author-1',
+      content: 'Stored body without counts',
+      type: 'text',
+      authorDisplayName: 'Amina',
+      authorUsername: 'amina',
+    );
+    final notifier = _FakeXFeedNotifier(
+      _state(posts: [post], detailPost: post, detailPostId: post.id),
+    );
+
+    await _pumpDetail(tester, notifier: notifier, postId: post.id);
+
+    expect(find.text('Stored body without counts'), findsOneWidget);
+    expect(find.textContaining('likes'), findsNothing);
+    expect(find.textContaining('replies'), findsNothing);
+    expect(find.textContaining('views'), findsNothing);
+    expect(find.text('0'), findsNothing);
+    expect(find.text('(empty post)'), findsNothing);
+  });
+
+  testWidgets('stored zero engagement still shows on detail', (tester) async {
+    const post = FeedPostModel(
+      id: 'post-zero',
+      authorId: 'author-1',
+      content: 'Stored body with zero counts',
+      type: 'text',
+      likeCount: 0,
+      replyCount: 0,
+      repostCount: 0,
+      viewCount: 0,
+      authorDisplayName: 'Amina',
+      authorUsername: 'amina',
+    );
+    final notifier = _FakeXFeedNotifier(
+      _state(posts: [post], detailPost: post, detailPostId: post.id),
+    );
+
+    await _pumpDetail(tester, notifier: notifier, postId: post.id);
+
+    expect(find.text('Stored body with zero counts'), findsOneWidget);
+    expect(find.text('0 likes · 0 replies · 0 views'), findsOneWidget);
+  });
+
   testWidgets('failed cold-start detail shows error and retry', (tester) async {
     final notifier = _FakeXFeedNotifier(
       _state(
