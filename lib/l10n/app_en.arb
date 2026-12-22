@@ -12852,5 +12852,90 @@
         "type": "int"
       }
     }
+  },
+  "folktale078Title": "Folktale Reconstruction",
+  "@folktale078Title": {
+    "description": "Folktale Reconstruction game title"
+  },
+  "folktale078UnderReview": "Content under review",
+  "@folktale078UnderReview": {
+    "description": "Folktale Reconstruction title when reviewed folktale scenes are missing"
+  },
+  "folktale078EmptyWhat": "Folktale Reconstruction has no expert-reviewed folktale scenes with a stored order for this language.",
+  "@folktale078EmptyWhat": {
+    "description": "What happened when reviewed folktale scenes are missing"
+  },
+  "folktale078EmptyWhy": "This game uses only expert-reviewed folktale scenes already in the repo. It does not load fallback cards, unreviewed available cards, invented captions, invented scene order, invented illustrations, or TTS as a recording.",
+  "@folktale078EmptyWhy": {
+    "description": "Why Folktale Reconstruction stays empty without reviewed tales"
+  },
+  "folktale078EmptyNext": "Retry after reviewed folktale scenes are available.",
+  "@folktale078EmptyNext": {
+    "description": "What to do when reviewed folktale scenes are missing"
+  },
+  "folktale078Retry": "Retry",
+  "@folktale078Retry": {
+    "description": "Retry loading reviewed folktale scenes"
+  },
+  "folktale078UnavailableWhat": "Reviewed folktale scenes could not be loaded.",
+  "@folktale078UnavailableWhat": {
+    "description": "What happened when the reviewed folktale pack failed to load"
+  },
+  "folktale078UnavailableWhy": "The reviewed folktale pack did not open.",
+  "@folktale078UnavailableWhy": {
+    "description": "Why Folktale Reconstruction is unavailable"
+  },
+  "folktale078UnavailableNext": "Retry to reload reviewed folktale scenes.",
+  "@folktale078UnavailableNext": {
+    "description": "What to do when reviewed folktale scenes fail to load"
+  },
+  "folktale078AudioMissing": "Audio is missing. This build has no real recording for these folktale scenes. Synthetic voice is not used.",
+  "@folktale078AudioMissing": {
+    "description": "Named notice when reviewed folktale scenes have no real recording"
+  },
+  "folktale078IllustrationMissing": "Illustration is missing. This build has no stored illustration for these folktale scenes.",
+  "@folktale078IllustrationMissing": {
+    "description": "Named notice when reviewed folktale scenes have no stored illustration"
+  },
+  "folktale078PlayAudio": "Play audio",
+  "@folktale078PlayAudio": {
+    "description": "Play a real recording for the current reviewed folktale"
+  },
+  "folktale078CheckOrder": "Check order",
+  "@folktale078CheckOrder": {
+    "description": "Check the reconstructed folktale scene order"
+  },
+  "folktale078TryAgain": "Try again",
+  "@folktale078TryAgain": {
+    "description": "Retry the same reviewed folktale after an incorrect order"
+  },
+  "folktale078Next": "Next tale",
+  "@folktale078Next": {
+    "description": "Advance to the next reviewed folktale"
+  },
+  "folktale078Finish": "Finish",
+  "@folktale078Finish": {
+    "description": "Finish a completed reviewed folktale round"
+  },
+  "folktale078ThreadOfTime": "Thread of time",
+  "@folktale078ThreadOfTime": {
+    "description": "Heading for the folktale reconstruction timeline"
+  },
+  "folktale078DropScene": "Drop scene {index} here",
+  "@folktale078DropScene": {
+    "description": "Empty timeline slot prompt",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "folktale078Restored": "The reviewed folktale order is restored.",
+  "@folktale078Restored": {
+    "description": "Result copy when the stored folktale order is correct"
+  },
+  "folktale078NotQuite": "The timeline does not match the stored folktale order. Try rearranging the scenes.",
+  "@folktale078NotQuite": {
+    "description": "Result copy when the reconstructed order is incorrect"
   }
 }

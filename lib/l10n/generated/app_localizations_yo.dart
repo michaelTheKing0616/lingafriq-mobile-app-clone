@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9860,4 +9861,75 @@ class AppLocalizationsYo extends AppLocalizations {
   String eldersBlessings077Progress(int current, int total) {
     return 'Scenario $current of $total';
   }
+
+  @override
+  String get folktale078Title => 'Folktale Reconstruction';
+
+  @override
+  String get folktale078UnderReview => 'Content under review';
+
+  @override
+  String get folktale078EmptyWhat =>
+      'Folktale Reconstruction has no expert-reviewed folktale scenes with a stored order for this language.';
+
+  @override
+  String get folktale078EmptyWhy =>
+      'This game uses only expert-reviewed folktale scenes already in the repo. It does not load fallback cards, unreviewed available cards, invented captions, invented scene order, invented illustrations, or TTS as a recording.';
+
+  @override
+  String get folktale078EmptyNext =>
+      'Retry after reviewed folktale scenes are available.';
+
+  @override
+  String get folktale078Retry => 'Retry';
+
+  @override
+  String get folktale078UnavailableWhat =>
+      'Reviewed folktale scenes could not be loaded.';
+
+  @override
+  String get folktale078UnavailableWhy =>
+      'The reviewed folktale pack did not open.';
+
+  @override
+  String get folktale078UnavailableNext =>
+      'Retry to reload reviewed folktale scenes.';
+
+  @override
+  String get folktale078AudioMissing =>
+      'Audio is missing. This build has no real recording for these folktale scenes. Synthetic voice is not used.';
+
+  @override
+  String get folktale078IllustrationMissing =>
+      'Illustration is missing. This build has no stored illustration for these folktale scenes.';
+
+  @override
+  String get folktale078PlayAudio => 'Play audio';
+
+  @override
+  String get folktale078CheckOrder => 'Check order';
+
+  @override
+  String get folktale078TryAgain => 'Try again';
+
+  @override
+  String get folktale078Next => 'Next tale';
+
+  @override
+  String get folktale078Finish => 'Finish';
+
+  @override
+  String get folktale078ThreadOfTime => 'Thread of time';
+
+  @override
+  String folktale078DropScene(int index) {
+    return 'Drop scene $index here';
+  }
+
+  @override
+  String get folktale078Restored => 'The reviewed folktale order is restored.';
+
+  @override
+  String get folktale078NotQuite =>
+      'The timeline does not match the stored folktale order. Try rearranging the scenes.';
 }
