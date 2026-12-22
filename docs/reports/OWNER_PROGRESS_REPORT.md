@@ -135,11 +135,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Settings privacy shows stored choices. A missing choice is not shown as on or public. Export and delete need a stored receipt. Password change succeeds only after the server accepts it. Debug passwords are gone.
 - About stays empty until a reviewed story is stored. App Policy no longer shows the pre-launch marketing paragraph. A failed load offers Retry.
 - Plus shows store prices only when the store returns them. A failed price load offers Retry and does not show invented prices. Plus turns on only after the server confirms it.
+- Me → Family loads the live guardian hub. A missing child name or minute count is not filled in. A failed load offers Retry.
 
 ## Progress
-- Cards: 759 Done, 148 Partial, 136 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 148 Partial out of 151.
-- Problems: 44 Fixed, 163 Partial, 4 Blocked, 9 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 149 Partial, 135 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 149 Partial out of 151.
+- Problems: 44 Fixed, 164 Partial, 4 Blocked, 8 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -273,6 +274,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/settings/settings_privacy_honesty_test.dart test/screens/profile/privacy_minor_defaults_test.dart test/screens/profile/delete_account_dialog_test.dart` passed (17 tests). Analyze of the Settings privacy Dart files: two infos, no warnings or errors.
 - `flutter test test/screens/profile/handle_about_screen_test.dart test/screens/profile/about_policy_honesty_test.dart` passed (27 tests). Analyze of the About and Policy Dart files: no issues.
 - `flutter test test/screens/subscription/subscription_honesty_test.dart test/screens/subscription/subscription_screen_golden_test.dart test/compliance/paywall_disclosure_test.dart` passed (56 tests). Tope approved `subscription_state_error.png`. Analyze of the Subscription Dart files: no issues.
+- `flutter test test/screens/guardian/family_guardian_honesty_test.dart test/guardian/guardian_consent_screen_test.dart test/guardian/guardian_link_screen_test.dart test/guardian/limits_progress_screen_test.dart test/guarded/family_screens_golden_test.dart test/navigation/hub_me_test.dart test/screens/social/revived_social_test.dart` passed (131 tests). Tope approved `guardian_consent_needs_consent.png` and `guardian_consent_active.png`. Analyze of the Family Dart files: one pre-existing info, no warnings or errors.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.

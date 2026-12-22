@@ -132,6 +132,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-212 Settings Privacy | partial | Stored privacy flags, export receipts, and password success only. Omitted flags stay unlabeled. Debug password prefills are gone. Grouped search, NDPA, theme, and notification defaults remain |
 | P-215 About and Policy | partial | Live About stays empty without a stored story. Live Policy no longer paints pre-launch marketing. Our Story, consented photos, and AI transparency remain |
 | P-213 Subscription | partial | Stored store prices only. Failed price load shows Retry. Plus is active only after server verification. Mobile-money, family sharing, and Me → Plus placement remain |
+| P-214 Family and Guardian | partial | Live Me Family uses the live client. Missing names, minutes, and counts stay unlabeled. Weekly report, kids mode, and circles-only DM policy remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -230,6 +231,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-143 Settings, Privacy & Appearance: Partial (stored privacy, export, and password success; grouped search, NDPA, theme, and notification defaults remain)
 - F-146 About & Policy: Partial (empty About and unavailable Policy without reviewed copy; Our Story, consented photos, and AI transparency remain)
 - F-144 Subscription & Plans: Partial (stored prices and server-verified Plus; mobile-money, family sharing, and Me → Plus placement remain)
+- F-145 Family / Guardian Dashboard: Partial (live Me Family client; stored names and minutes; weekly report, kids mode, and circles-only policy remain)
 - Village social places: client routes now open real screens
 - Android APK size: 40MB gate unchanged
 
