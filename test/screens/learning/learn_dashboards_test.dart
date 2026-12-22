@@ -126,10 +126,15 @@ void main() {
       await tester.ensureVisible(row);
       await tester.tap(row);
       await tester.pumpAndSettle();
-      final ModalRoute<dynamic> route = ModalRoute.of(
-        tester.element(find.byType(LearnNotAvailablePage)),
-      )!;
-      expect(route.settings.name, learnRouteFor(place));
+      if (place == LearnPlace.reviewRush) {
+        expect(find.byType(LearnOpenExistingPage), findsOneWidget);
+        expect(find.byType(LearnNotAvailablePage), findsNothing);
+      } else {
+        final ModalRoute<dynamic> route = ModalRoute.of(
+          tester.element(find.byType(LearnNotAvailablePage)),
+        )!;
+        expect(route.settings.name, learnRouteFor(place));
+      }
       await tester.tap(find.text('Back to Learn'));
       await tester.pumpAndSettle();
       expect(find.byKey(LearnHubKeys.route(LearnRoutes.hub)), findsOneWidget);

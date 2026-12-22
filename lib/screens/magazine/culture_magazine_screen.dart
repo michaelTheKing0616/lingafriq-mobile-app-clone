@@ -1,12 +1,8 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/models/culture_content_model.dart';
-import 'package:lingafriq/providers/onboarding_provider.dart';
 import 'package:lingafriq/services/culture_magazine_service.dart';
-import 'package:lingafriq/services/polie_content_generator.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/structured_logger.dart';
 import 'package:lingafriq/utils/utils.dart';
@@ -39,17 +35,20 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
     _loadArticles();
   }
 
-  /// Loads published articles from the API; if none (or API error), generates cards via
-  /// [PolieContentGenerator.generateCulturalArticle] (Groq). Static cards are last-resort only.
+  /// Loads published articles from the API. Missing content stays empty.
   Future<void> _loadArticles() async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
-    List<CultureContent> merged = [];
     try {
-      merged = await _fetchPublishedPagesFromApi();
+      final merged = await _fetchPublishedPagesFromApi();
+      if (!mounted) return;
+      setState(() {
+        _allArticles = merged;
+        _isLoading = false;
+      });
     } catch (e, st) {
       logError(
         'Culture magazine API load failed',
@@ -57,35 +56,12 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
         error: e,
         stackTrace: st,
       );
-    }
-
-    if (merged.isNotEmpty) {
       if (!mounted) return;
       setState(() {
-        _allArticles = merged;
+        _allArticles = [];
         _isLoading = false;
-      });
-      return;
-    }
-
-    try {
-      final ai = await _polieAiMagazineItems();
-      if (!mounted) return;
-      setState(() {
-        _allArticles = ai;
-        _isLoading = false;
-      });
-    } catch (e, st) {
-      logError(
-        'Polie AI magazine generation failed; using static emergency cards',
-        tag: 'culture_magazine',
-        error: e,
-        stackTrace: st,
-      );
-      if (!mounted) return;
-      setState(() {
-        _allArticles = _staticEmergencyMagazineItems();
-        _isLoading = false;
+        _errorMessage =
+            'Unable to load cultural magazine. Please check your connection and try again.';
       });
     }
   }
@@ -107,146 +83,6 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
       page++;
     }
     return merged;
-  }
-
-  static const List<(ContentType, String)> _polieMagazineAiTypes = [
-    (ContentType.article, 'article'),
-    (ContentType.story, 'story'),
-    (ContentType.music, 'music'),
-    (ContentType.festival, 'festival'),
-  ];
-
-  String _languageForPolieMagazine() {
-    final raw = ref.read(onboardingProvider).selectedLanguage;
-    if (raw == null || raw.trim().isEmpty) return 'English';
-    return raw.trim();
-  }
-
-  /// Real Polie/Groq-generated magazine cards ([PolieContentGenerator.generateCulturalArticle]).
-  Future<List<CultureContent>> _polieAiMagazineItems() async {
-    final gen = ref.read(polieContentGeneratorProvider);
-    final language = _languageForPolieMagazine();
-    final out = <CultureContent>[];
-
-    for (final entry in _polieMagazineAiTypes) {
-      try {
-        final map = await gen.generateCulturalArticle(
-          language: language,
-          type: entry.$2,
-        );
-        out.add(_cultureContentFromPolieMap(map, entry.$1));
-      } catch (e, st) {
-        logError(
-          'Polie magazine item failed (${entry.$2})',
-          tag: 'culture_magazine',
-          error: e,
-          stackTrace: st,
-        );
-      }
-    }
-
-    if (out.isEmpty) {
-      throw StateError('No Polie magazine items generated');
-    }
-    return out;
-  }
-
-  CultureContent _cultureContentFromPolieMap(Map<String, dynamic> map, ContentType type) {
-    final title = (map['title']?.toString() ?? 'Cultural highlight').trim();
-    final body = (map['content']?.toString() ?? '').trim();
-    var desc = (map['description']?.toString() ?? '').trim();
-    if (desc.isEmpty && body.isNotEmpty) {
-      desc = body.substring(0, math.min(180, body.length));
-    }
-    final lang = (map['language']?.toString() ?? _languageForPolieMagazine()).trim();
-    final id = 'polie_ai_${type.name}_${title.hashCode}';
-    return CultureContent(
-      id: id,
-      title: title,
-      description: desc.isEmpty ? 'Polie-generated cultural read' : desc,
-      type: type,
-      content: body.isEmpty ? desc : body,
-      language: lang.isEmpty ? 'English' : lang,
-      country: '🇿🇦',
-      publishDate: DateTime.now(),
-      isFeatured: false,
-    );
-  }
-
-  /// Offline / last-resort copy when API and Groq are unavailable.
-  List<CultureContent> _staticEmergencyMagazineItems() {
-    const types = [
-      ContentType.article,
-      ContentType.story,
-      ContentType.music,
-      ContentType.festival,
-    ];
-    return types
-        .map(
-          (type) => CultureContent(
-            id: 'polie_static_${type.name}',
-            title: _staticTitle(type),
-            description: _staticDescription(type),
-            type: type,
-            content: _staticBody(type),
-            language: 'English',
-            country: '🇿🇦',
-            publishDate: DateTime.now(),
-            isFeatured: false,
-          ),
-        )
-        .toList();
-  }
-
-  String _staticTitle(ContentType type) {
-    switch (type) {
-      case ContentType.story:
-        return 'Traditional African Story';
-      case ContentType.music:
-        return 'African Music Traditions';
-      case ContentType.festival:
-        return 'Cultural Festival';
-      case ContentType.lore:
-        return 'Ancient Wisdom';
-      case ContentType.article:
-        return 'Cultural Article';
-      case ContentType.recipe:
-        return 'Traditional Recipe';
-    }
-  }
-
-  String _staticDescription(ContentType type) {
-    switch (type) {
-      case ContentType.story:
-        return 'Discover timeless African folktales';
-      case ContentType.music:
-        return 'Explore the rhythms of Africa';
-      case ContentType.festival:
-        return 'Celebrate African traditions';
-      case ContentType.lore:
-        return 'Learn from ancestral wisdom';
-      case ContentType.article:
-        return 'Insights into African culture';
-      case ContentType.recipe:
-        return 'Taste of Africa';
-    }
-  }
-
-  String _staticBody(ContentType type) {
-    switch (type) {
-      case ContentType.story:
-        return 'Once upon a time, in the heart of Africa, stories were passed down through generations...';
-      case ContentType.music:
-        return 'African music is a rich tapestry of rhythms, melodies, and cultural expressions...';
-      case ContentType.festival:
-        return 'Festivals across Africa celebrate the diversity and unity of the continent...';
-      case ContentType.lore:
-        return 'The wisdom of African ancestors continues to guide and inspire...';
-      case ContentType.article:
-        return 'African culture is a vibrant mosaic of traditions, languages, and customs...';
-      case ContentType.recipe:
-        return 'Traditional African cuisine reflects the continent\'s rich agricultural heritage...';
-    }
   }
 
   @override
@@ -271,6 +107,25 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
       return const DynamicLoadingScreen();
     }
     
+    if (!_isLoading && _errorMessage == null && _allArticles.isEmpty) {
+      return Scaffold(
+        backgroundColor: isDark ? const Color(0xFF102216) : const Color(0xFFF6F8F6),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text('No reviewed culture articles are available yet.'),
+              SizedBox(height: 16.h),
+              FilledButton(
+                onPressed: _loadArticles,
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     // Show error message
     if (_errorMessage != null) {
       return Scaffold(

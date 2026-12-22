@@ -9,9 +9,17 @@ import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/lesson_item_model.dart';
 import 'package:lingafriq/navigation/hub_learn.dart';
 import 'package:lingafriq/screens/onboarding/placement_quiz_screen.dart';
+import 'package:lingafriq/screens/content/cultural_hub_screen.dart';
+import 'package:lingafriq/screens/content/listening_practice_screen.dart';
+import 'package:lingafriq/screens/content/writing_practice_screen.dart';
+import 'package:lingafriq/screens/grammar/grammar_hub_screen.dart';
+import 'package:lingafriq/screens/heritage/flb_heritage_archive_screen.dart';
+import 'package:lingafriq/screens/learn/words_tab.dart';
+import 'package:lingafriq/screens/magazine/culture_magazine_screen_enhanced.dart';
 import 'package:lingafriq/screens/practice/practice_lesson.dart';
 import 'package:lingafriq/screens/practice/pronunciation_practice_screen.dart';
 import 'package:lingafriq/screens/practice/tone_drill_screen.dart';
+import 'package:lingafriq/screens/review/gamified_review_screen.dart';
 
 /// Builds the page for a registered or unknown Learn route.
 Widget buildLearnPage({
@@ -36,11 +44,72 @@ Widget buildLearnPage({
     LearnScreenKind.grammar => const LearnGrammarPage(),
     LearnScreenKind.culture => const LearnCulturePage(),
     LearnScreenKind.toneDrill => const LearnToneDrillPage(),
+    LearnScreenKind.words => LearnOpenExistingPage(route: route, place: place),
+    LearnScreenKind.reviewRush =>
+      LearnOpenExistingPage(route: route, place: place),
+    LearnScreenKind.listening =>
+      LearnOpenExistingPage(route: route, place: place),
+    LearnScreenKind.writing => LearnOpenExistingPage(route: route, place: place),
+    LearnScreenKind.magazine =>
+      LearnOpenExistingPage(route: route, place: place),
+    LearnScreenKind.heritage =>
+      LearnOpenExistingPage(route: route, place: place),
+    LearnScreenKind.history => LearnOpenExistingPage(route: route, place: place),
+    LearnScreenKind.mannerisms =>
+      LearnOpenExistingPage(route: route, place: place),
+    LearnScreenKind.culturalHub =>
+      LearnOpenExistingPage(route: route, place: place),
     LearnScreenKind.notAvailable => LearnNotAvailablePage(
       route: route,
       place: place,
     ),
   };
+}
+
+void openExistingLearnScreen(BuildContext context, LearnPlace place) {
+  final Widget screen = switch (place) {
+    LearnPlace.words => const WordsTab(),
+    LearnPlace.reviewRush => const GamifiedReviewScreen(),
+    LearnPlace.listening => const ListeningPracticeScreen(),
+    LearnPlace.writing => const WritingPracticeScreen(),
+    LearnPlace.magazine => const CultureMagazineScreenEnhanced(),
+    LearnPlace.heritage => const FlbHeritageArchiveScreen(),
+    LearnPlace.history => const CulturalHubScreen(),
+    LearnPlace.mannerisms => const CulturalHubScreen(),
+    LearnPlace.culturalHub => const CulturalHubScreen(),
+    LearnPlace.grammar => const GrammarHubScreen(),
+    _ => const SizedBox.shrink(),
+  };
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => screen),
+  );
+}
+
+class LearnOpenExistingPage extends StatelessWidget {
+  const LearnOpenExistingPage({
+    required this.route,
+    required this.place,
+    super.key,
+  });
+
+  final String route;
+  final LearnPlace place;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = l10nOf(context);
+    return LearnPageBody(
+      route: route,
+      children: <Widget>[
+        const LearnBackButton(),
+        LearnDestinationButton(
+          key: LearnHubKeys.row(place),
+          label: learnPlaceLabel(l10n, place),
+          onPressed: () => openExistingLearnScreen(context, place),
+        ),
+      ],
+    );
+  }
 }
 
 String learnPlaceLabel(AppLocalizations l10n, LearnPlace place) {
@@ -279,6 +348,16 @@ class LearnGrammarPage extends StatelessWidget {
       route: LearnRoutes.grammar,
       children: <Widget>[
         const LearnBackButton(),
+        LearnDestinationButton(
+          label: l10n.hubLearnGrammar,
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const GrammarHubScreen(),
+              ),
+            );
+          },
+        ),
         LingEmptyState(
           key: LearnHubKeys.empty,
           title: l10n.hubLearnGrammarEmptyTitle,

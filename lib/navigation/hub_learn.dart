@@ -287,7 +287,23 @@ abstract final class LearnHubKeys {
 }
 
 /// Screens that render real structure. Every other place is not available.
-enum LearnScreenKind { hub, path, grammar, culture, toneDrill, notAvailable }
+enum LearnScreenKind {
+  hub,
+  path,
+  grammar,
+  culture,
+  toneDrill,
+  words,
+  reviewRush,
+  listening,
+  writing,
+  magazine,
+  heritage,
+  history,
+  mannerisms,
+  culturalHub,
+  notAvailable,
+}
 
 LearnScreenKind learnScreenKind(LearnPlace place) {
   return switch (place) {
@@ -296,6 +312,15 @@ LearnScreenKind learnScreenKind(LearnPlace place) {
     LearnPlace.grammar => LearnScreenKind.grammar,
     LearnPlace.culture => LearnScreenKind.culture,
     LearnPlace.toneGym => LearnScreenKind.toneDrill,
+    LearnPlace.words => LearnScreenKind.words,
+    LearnPlace.reviewRush => LearnScreenKind.reviewRush,
+    LearnPlace.listening => LearnScreenKind.listening,
+    LearnPlace.writing => LearnScreenKind.writing,
+    LearnPlace.magazine => LearnScreenKind.magazine,
+    LearnPlace.heritage => LearnScreenKind.heritage,
+    LearnPlace.history => LearnScreenKind.history,
+    LearnPlace.mannerisms => LearnScreenKind.mannerisms,
+    LearnPlace.culturalHub => LearnScreenKind.culturalHub,
     _ => LearnScreenKind.notAvailable,
   };
 }

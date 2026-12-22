@@ -193,7 +193,8 @@ void main() {
       await _tapRow(tester, LearnPlace.culture);
       await _tapRow(tester, destination.place);
       expect(find.byKey(LearnHubKeys.route(destination.route)), findsOneWidget);
-      expect(find.byType(LearnNotAvailablePage), findsOneWidget);
+      expect(find.byType(LearnNotAvailablePage), findsNothing);
+      expect(find.byType(LearnOpenExistingPage), findsOneWidget);
       await _backToRoot(tester, l10n);
     }
   });

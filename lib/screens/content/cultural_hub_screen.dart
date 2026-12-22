@@ -7,6 +7,12 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/api.dart';
+import 'package:lingafriq/screens/content/practice_status_panel.dart';
+import 'package:lingafriq/screens/magazine/culture_magazine_screen_enhanced.dart';
+import 'package:lingafriq/screens/heritage/flb_heritage_archive_screen.dart';
+import 'package:lingafriq/history/screens/history_list_screen.dart';
+import 'package:lingafriq/mannerisms/screens/mannerism_list_screen.dart';
+import 'package:lingafriq/models/language_response.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 /// Cultural Content Hub Screen
@@ -30,6 +36,7 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
   final Map<String, bool> _completedItems = {};
   bool _isLoading = true;
   bool _hasError = false;
+  PracticeLoadKind _loadKind = PracticeLoadKind.loading;
   final AudioPlayer _audioPlayer = AudioPlayer();
 
   @override
@@ -51,17 +58,40 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
     setState(() {
       _isLoading = true;
       _hasError = false;
+      _loadKind = PracticeLoadKind.loading;
     });
-    
+
     try {
+      final online = await practiceIsOnline();
+      if (!online) {
+        if (!mounted) return;
+        setState(() {
+          _allContent = [];
+          _isLoading = false;
+          _hasError = false;
+          _loadKind = PracticeLoadKind.offline;
+        });
+        return;
+      }
       _allContent = await _fetchCulturalContent();
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _hasError = false;
+        _loadKind = _allContent.isEmpty
+            ? PracticeLoadKind.empty
+            : PracticeLoadKind.ready;
+      });
     } catch (e) {
       debugPrint('Error loading cultural content: $e');
-      _allContent = [];
-      _hasError = true;
+      if (!mounted) return;
+      setState(() {
+        _allContent = [];
+        _hasError = true;
+        _isLoading = false;
+        _loadKind = PracticeLoadKind.error;
+      });
     }
-    
-    setState(() => _isLoading = false);
   }
 
   Future<List<CulturalContent>> _fetchCulturalContent() async {
@@ -164,10 +194,22 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
           child: Column(
             children: [
               _buildHeader(context),
+              _buildCultureShelf(context),
               _buildTabBar(context),
               Expanded(
-                child: _isLoading
-                    ? const Center(child: CircularProgressIndicator(color: PolieColors.electricTeal))
+                child: _isLoading ||
+                        (_loadKind != PracticeLoadKind.ready &&
+                            _allContent.isEmpty)
+                    ? PracticeStatusPanel(
+                        kind: _isLoading ? PracticeLoadKind.loading : _loadKind,
+                        onRetry: _loadContent,
+                        emptyTitle: 'No cultural articles yet',
+                        emptyWhat: 'No reviewed culture items came back.',
+                        emptyWhy:
+                            'This hub does not invent culture articles.',
+                        emptyNext:
+                            'Open Magazine, Heritage, History, or Mannerisms, or try again.',
+                      )
                     : _buildTabContent(context),
               ),
             ],
@@ -216,6 +258,113 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
         ],
       ),
     ).animate().fadeIn(duration: 300.ms).slideY(begin: -0.1);
+  }
+
+  Future<void> _openLanguageCultureScreen({required bool history}) async {
+    try {
+      final response = await ApiService.get(Api.language);
+      final raw = response.data;
+      final list = raw is Map
+          ? (raw['results'] ?? raw['data'] ?? raw['languages'])
+          : raw;
+      if (list is! List || list.isEmpty) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              history
+                  ? 'History needs a selected language. No language list came back.'
+                  : 'Mannerisms need a selected language. No language list came back.',
+            ),
+          ),
+        );
+        _tabController.animateTo(history ? 5 : 3);
+        return;
+      }
+      final maps = list
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      if (maps.isEmpty) {
+        _tabController.animateTo(history ? 5 : 3);
+        return;
+      }
+      final wanted = (widget.language ?? '').trim().toLowerCase();
+      Map<String, dynamic> chosen = maps.first;
+      if (wanted.isNotEmpty) {
+        for (final item in maps) {
+          final name = item['name']?.toString().toLowerCase() ?? '';
+          if (name == wanted || name.contains(wanted)) {
+            chosen = item;
+            break;
+          }
+        }
+      }
+      final language = Language.fromMap(chosen);
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => history
+              ? HistoryListScreen(language: language)
+              : MannerismsListScreen(language: language),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Error opening culture language screen: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            history
+                ? 'History could not open. Try again.'
+                : 'Mannerisms could not open. Try again.',
+          ),
+        ),
+      );
+    }
+  }
+
+  Widget _buildCultureShelf(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.symmetric(horizontal: PolieSpacing.md),
+      child: Row(
+        children: [
+          _CultureShelfChip(
+            key: const Key('culture-shelf-magazine'),
+            label: 'Magazine',
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CultureMagazineScreenEnhanced(),
+                ),
+              );
+            },
+          ),
+          _CultureShelfChip(
+            key: const Key('culture-shelf-heritage'),
+            label: 'Heritage',
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const FlbHeritageArchiveScreen(),
+                ),
+              );
+            },
+          ),
+          _CultureShelfChip(
+            key: const Key('culture-shelf-history'),
+            label: 'History',
+            onTap: () => _openLanguageCultureScreen(history: true),
+          ),
+          _CultureShelfChip(
+            key: const Key('culture-shelf-mannerisms'),
+            label: 'Mannerisms',
+            onTap: () => _openLanguageCultureScreen(history: false),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildTabBar(BuildContext context) {
@@ -894,5 +1043,31 @@ class _ContentDetailSheet extends StatelessWidget {
       case CulturalContentType.history:
         return PolieColors.textSecondary;
     }
+  }
+}
+
+class _CultureShelfChip extends StatelessWidget {
+  const _CultureShelfChip({
+    required this.label,
+    required this.onTap,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(right: PolieSpacing.sm, bottom: PolieSpacing.sm),
+      child: Semantics(
+        button: true,
+        label: label,
+        child: ActionChip(
+          label: Text(label),
+          onPressed: onTap,
+        ),
+      ),
+    );
   }
 }

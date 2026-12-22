@@ -56,6 +56,20 @@ void main() {
       expect(openedMyWords, isTrue);
     });
 
+    testWidgets('Review Rush entry invokes navigation hook', (tester) async {
+      var openedRush = false;
+      await tester.pumpWidget(
+        await _app(
+          WordsTab(
+            dueWordsCount: (_) => 0,
+            onRushTap: () => openedRush = true,
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('learn_words_review_rush')));
+      expect(openedRush, isTrue);
+    });
+
     testWidgets('Review shows snackbar when nothing due', (tester) async {
       await tester.pumpWidget(
         await _app(
