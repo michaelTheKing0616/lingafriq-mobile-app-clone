@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _tutorPath = 'lib/screens/tutor/tutor_pronunciation_mode_screen.dart';
 const _karaokePath = 'lib/screens/games/pronunciation_karaoke_screen.dart';
+const _echoKaraokePath = 'lib/games/echo_karaoke/echo_karaoke_screen.dart';
 
 String _code(String path) {
   final file = File(path);
@@ -53,6 +54,23 @@ void main() {
             code.contains('"pron.scoring_soon"'),
         isTrue,
       );
+    },
+  );
+
+  test(
+    'P-023 Echo Karaoke offline scoring offers Retry and no fabricated score',
+    () {
+      final code = _code(_echoKaraokePath);
+      expect(code.contains('EchoKaraokePhase.offline'), isTrue);
+      expect(
+        code.contains("'Retry'") ||
+            code.contains('"Retry"') ||
+            code.contains('retryLabel'),
+        isTrue,
+      );
+      expect(code.contains('_retryScoring'), isTrue);
+      expect(code.toLowerCase().contains('coming soon'), isFalse);
+      expect(code.contains("actionLabel: 'Continue'"), isFalse);
     },
   );
 }

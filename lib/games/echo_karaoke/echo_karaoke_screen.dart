@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -57,6 +58,9 @@ class EchoKaraokeScreen extends ConsumerStatefulWidget {
       'We could not load songs for this language yet. Check your connection and try again.';
   static const songsPendingCopy =
       'Licensed songs are on the way. You can still practice with cleared study phrases when they appear here.';
+  static const offlineCopy =
+      'Pronunciation scoring is offline. Practice only — no ranked score.';
+  static const retryLabel = 'Retry';
 
   final String language;
   final VoidCallback? onBack;
@@ -85,6 +89,7 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
   bool _practiceNotScored = true;
   bool _scorerUnsure = false;
   String? _loadError;
+  String? _lastTakePath;
   late gamekit_session.GameSession _kitSession;
   int _turnCounter = 0;
 
@@ -119,10 +124,9 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
   }
 
   void _resolvePracticeMode() {
-    final flagOn = FeatureFlagService(safeDefault: false).isOn(
-      gameKitRealSpeakingScorerFlagKey,
-      DateTime.now(),
-    );
+    final flagOn = FeatureFlagService(
+      safeDefault: false,
+    ).isOn(gameKitRealSpeakingScorerFlagKey, DateTime.now());
     final live = gameKitRealScorerLiveForGame(
       featureFlagOn: flagOn,
       gameId: AllGamesRegistry.echoKaraokeGameId,
@@ -178,7 +182,8 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
       _scorerUnsure = false;
     });
     _scrollTimer?.cancel();
-    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     if (!reduceMotion) {
       _scrollTimer = Timer.periodic(const Duration(milliseconds: 80), (t) {
         if (!mounted) return;
@@ -228,76 +233,122 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
   Future<void> _releaseMic() async {
     _ampSub?.cancel();
     final path = await _recorder.stopRecording();
+    _lastTakePath = path;
+    await _scoreTake(path);
+  }
+
+  bool _takeStillAvailable(String? path) {
+    if (path == null || path.isEmpty) return false;
+    try {
+      return File(path).existsSync();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _retryScoring() async {
+    final path = _lastTakePath;
+    if (_takeStillAvailable(path)) {
+      await _scoreTake(path);
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _lastTakePath = null;
+      _scores = null;
+      _scorerUnsure = false;
+      _learnerContour = null;
+      _phase = EchoKaraokePhase.playing;
+    });
+  }
+
+  Future<void> _scoreTake(String? path) async {
     final piece = _piece;
     final model = _toneModel;
-    if (path == null || piece == null || model == null) {
+    if (!_takeStillAvailable(path) || piece == null || model == null) {
       setState(() {
-        _scorerUnsure = true;
-        _phase = EchoKaraokePhase.scorerUnsure;
+        _scores = null;
+        _scorerUnsure = false;
+        _phase = EchoKaraokePhase.offline;
       });
       return;
     }
 
-    final scorer = const LensScoringClient();
-    final dio = ref.read(client);
-    final outcome = await scorer.scoreUtterance(
-      post: (p, data) => dio.post(p, data: data),
-      audioPath: path,
-      expectedText: piece.lyrics,
-      language: piece.languageCode,
-    );
+    try {
+      final scorer = const LensScoringClient();
+      final dio = ref.read(client);
+      final outcome = await scorer.scoreUtterance(
+        post: (p, data) => dio.post(p, data: data),
+        audioPath: path!,
+        expectedText: piece.lyrics,
+        language: piece.languageCode,
+      );
 
-    if (outcome.phase == ToneOverlayStatus.error) {
-      setState(() => _phase = EchoKaraokePhase.offline);
-      return;
-    }
+      if (!mounted) return;
 
-    if (outcome.phase == ToneOverlayStatus.unsure) {
-      setState(() {
-        _scorerUnsure = true;
-        _scores = scoresFromScorerAccuracy(
-          accuracy: 0,
-          practiceOnly: true,
-        );
-        _phase = EchoKaraokePhase.scorerUnsure;
-      });
-      return;
-    }
-
-    final heights = <double>[];
-    for (final s in outcome.syllables) {
-      if (s.learnerContour.isEmpty) {
-        heights.add(0.5);
-      } else {
-        final sum = s.learnerContour.fold<double>(0, (a, b) => a + b);
-        heights.add(sum / s.learnerContour.length);
+      if (outcome.phase == ToneOverlayStatus.error) {
+        setState(() {
+          _scores = null;
+          _phase = EchoKaraokePhase.offline;
+        });
+        return;
       }
-    }
-    final learner = learnerContourFromSyllableHeights(heights);
-    final aligned = resampleContour(learner, _targetContour.length);
-    final alignment = pitchAlignmentScore(target: _targetContour, learner: aligned);
 
-    final gameScore = gameScoreFromScorerResponse(
-      body: const {},
-      outcome: outcome,
-    );
-    final practice = _practiceNotScored || gameScore.source != GameScoreSource.realScorer;
-    _scores = scoresFromScorerAccuracy(
-      accuracy: gameScore.accuracy,
-      practiceOnly: practice,
-    );
+      if (outcome.phase == ToneOverlayStatus.unsure) {
+        setState(() {
+          _scorerUnsure = true;
+          _scores = scoresFromScorerAccuracy(accuracy: 0, practiceOnly: true);
+          _phase = EchoKaraokePhase.scorerUnsure;
+        });
+        return;
+      }
 
-    setState(() {
-      _learnerContour = aligned;
-      _scorerUnsure = gameScore.isUnsure;
-    });
+      final heights = <double>[];
+      for (final s in outcome.syllables) {
+        if (s.learnerContour.isEmpty) {
+          heights.add(0.5);
+        } else {
+          final sum = s.learnerContour.fold<double>(0, (a, b) => a + b);
+          heights.add(sum / s.learnerContour.length);
+        }
+      }
+      final learner = learnerContourFromSyllableHeights(heights);
+      final aligned = resampleContour(learner, _targetContour.length);
+      final alignment = pitchAlignmentScore(
+        target: _targetContour,
+        learner: aligned,
+      );
 
-    await _recordGraphTurn(gameScore, alignment);
+      final gameScore = gameScoreFromScorerResponse(
+        body: const {},
+        outcome: outcome,
+      );
+      final practice =
+          _practiceNotScored || gameScore.source != GameScoreSource.realScorer;
+      _scores = scoresFromScorerAccuracy(
+        accuracy: gameScore.accuracy,
+        practiceOnly: practice,
+      );
 
-    if (!gameScore.isUnsure && gameScore.accuracy < 0.55) {
-      setState(() => _phase = EchoKaraokePhase.whyWrong);
-    } else {
-      setState(() => _phase = EchoKaraokePhase.results);
+      setState(() {
+        _learnerContour = aligned;
+        _scorerUnsure = gameScore.isUnsure;
+      });
+
+      await _recordGraphTurn(gameScore, alignment);
+      if (!mounted) return;
+
+      if (!gameScore.isUnsure && gameScore.accuracy < 0.55) {
+        setState(() => _phase = EchoKaraokePhase.whyWrong);
+      } else {
+        setState(() => _phase = EchoKaraokePhase.results);
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _scores = null;
+        _phase = EchoKaraokePhase.offline;
+      });
     }
   }
 
@@ -318,9 +369,7 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
     );
     final result = GameTurnResult(
       score: _practiceNotScored
-          ? GameScore.honestPractice(
-              message: EchoKaraokeScreen.practiceLabel,
-            )
+          ? GameScore.honestPractice(message: EchoKaraokeScreen.practiceLabel)
           : gameScore,
       feedback: GameFeedback.neutral(
         message: 'Nice effort on the pitch line.',
@@ -352,26 +401,27 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
       ),
       body: SafeArea(
         child: switch (_phase) {
-          EchoKaraokePhase.loading => const Center(child: CircularProgressIndicator()),
+          EchoKaraokePhase.loading => const Center(
+            child: CircularProgressIndicator(),
+          ),
           EchoKaraokePhase.songsPending => _StateMessage(
-              message: EchoKaraokeScreen.songsPendingCopy,
-              actionLabel: 'Go back',
-              onAction: widget.onBack ?? () => Navigator.of(context).maybePop(),
-            ),
+            message: EchoKaraokeScreen.songsPendingCopy,
+            actionLabel: 'Go back',
+            onAction: widget.onBack ?? () => Navigator.of(context).maybePop(),
+          ),
           EchoKaraokePhase.error => _StateMessage(
-              message: _loadError ?? EchoKaraokeScreen.errorCopy,
-              actionLabel: 'Try again',
-              onAction: () {
-                setState(() => _phase = EchoKaraokePhase.loading);
-                unawaited(_bootstrap());
-              },
-            ),
+            message: _loadError ?? EchoKaraokeScreen.errorCopy,
+            actionLabel: 'Try again',
+            onAction: () {
+              setState(() => _phase = EchoKaraokePhase.loading);
+              unawaited(_bootstrap());
+            },
+          ),
           EchoKaraokePhase.offline => _StateMessage(
-              message:
-                  'Pronunciation scoring is offline. Practice only — no ranked score.',
-              actionLabel: 'Continue',
-              onAction: () => setState(() => _phase = EchoKaraokePhase.results),
-            ),
+            message: EchoKaraokeScreen.offlineCopy,
+            actionLabel: EchoKaraokeScreen.retryLabel,
+            onAction: () => unawaited(_retryScoring()),
+          ),
           EchoKaraokePhase.results => _buildResults(context),
           EchoKaraokePhase.whyWrong => _buildWhyWrong(context, reduceMotion),
           _ => _buildPlaying(context, reduceMotion),
@@ -390,34 +440,42 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_practiceNotScored)
-            Padding(
-              padding: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
-              child: Text(
-                EchoKaraokeScreen.practiceLabel,
-                style: Theme.of(context).textTheme.bodySmall,
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_practiceNotScored)
+                    Padding(
+                      padding: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
+                      child: Text(
+                        EchoKaraokeScreen.practiceLabel,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  Text(
+                    EchoKaraokeScreen.instructions,
+                    style: PanAfricanTypography.bodyMedium(context),
+                  ),
+                  SizedBox(height: PanAfricanSpacing.md),
+                  Text(
+                    piece.translationEn,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  SizedBox(height: PanAfricanSpacing.sm),
+                  PitchLineView(
+                    lyrics: piece.lyrics,
+                    targetContour: _targetContour,
+                    learnerContour: _learnerContour,
+                    liveSamples: _liveSamples,
+                    progress: _scrollProgress,
+                    unsure: _scorerUnsure,
+                    reduceMotion: reduceMotion,
+                  ),
+                ],
               ),
             ),
-          Text(
-            EchoKaraokeScreen.instructions,
-            style: PanAfricanTypography.bodyMedium(context),
           ),
-          SizedBox(height: PanAfricanSpacing.md),
-          Text(
-            piece.translationEn,
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          SizedBox(height: PanAfricanSpacing.sm),
-          PitchLineView(
-            lyrics: piece.lyrics,
-            targetContour: _targetContour,
-            learnerContour: _learnerContour,
-            liveSamples: _liveSamples,
-            progress: _scrollProgress,
-            unsure: _scorerUnsure,
-            reduceMotion: reduceMotion,
-          ),
-          const Spacer(),
           if (_phase == EchoKaraokePhase.ready ||
               _phase == EchoKaraokePhase.practiceMode)
             FilledButton(
