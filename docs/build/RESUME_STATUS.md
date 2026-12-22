@@ -107,7 +107,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-185 Chat Welcome | partial | Adult Global Chat shows the guidelines pledge before send. Acceptance is stored for the signed-in learner. Placeholder ids and a missing user id do not unlock send. Illustrated cards, Me → Safety revisit, and reviewed locale pledge copy remain |
 | P-188 Friend Quests | partial | Stored reward and progress only. Nameless friends stay hidden. Failed loads show Retry. Failed create or send does not look successful. Challenge scoring can still be faked |
 | P-186 Moderation Tools | partial | Stewards see stored queue rows. Non-stewards see denial and no queue content. Failed loads show Retry. Mute, timeout, slow mode, escalation, training, and the under-18 gate remain |
-| P-187 Social Hub | partial | Stored names, languages, XP, and online flags only. Nameless rows stay hidden. Failed loads show Retry. Feed provider defaults and remaining search privacy controls remain |
+| P-187 Social Hub | partial | Stored names, languages, XP, and online flags only. Nameless rows stay hidden. Feed rows keep stored names, types, timestamps, and details only. Failed loads show Retry. Remaining search privacy controls remain |
 | P-189 Share Progress | partial | Stored streak, weekly stats, and achievements only. Missing data stays unavailable with Retry. Milestone branding, privacy checks, and the under-18 share block remain |
 | P-190 Social Gifting | partial | Stored balance and catalog costs only. Missing cost does not become 50 Cowries. Failed sends do not look successful. Friend profile receiver, server-validated currency, and the under-18 gate remain |
 | P-191 Community Corrections | partial | Village and Social Hub feeds show stored correction text only. Missing status, votes, reputation, and language stay unlabeled. Failed loads show Retry. Reputation percent and content-review routing remain |
@@ -211,7 +211,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-116 Chat Welcome: Partial (pledge before first send; illustrated cards, Me → Safety revisit, and reviewed locale copy remain)
 - F-119 Friend Quests: Partial (stored rewards and named friends only; challenge scoring can still be faked)
 - F-117 Moderation Tools: Partial (stored queue rows; non-steward denial; mute, timeout, slow mode, and under-18 gate remain)
-- F-118 Social Hub: Partial (stored names and stats only; feed provider defaults and remaining search privacy controls remain)
+- F-118 Social Hub: Partial (stored names, stats, and feed fields only; remaining search privacy controls remain)
 - F-120 Share Progress: Partial (stored values only; milestone branding, privacy checks, and under-18 share block remain)
 - F-121 Social Gifting: Partial (stored balance and catalog costs; friend profile receiver, server-validated currency, and under-18 gate remain)
 - F-122 Community Corrections: Partial (Village and Social Hub stored rows only; reputation percent and content-review routing remain)
