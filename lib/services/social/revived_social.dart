@@ -12,6 +12,28 @@ typedef SocialPost = Future<Map<String, dynamic>> Function(
 /// Age band the server reports. Unknown and minor stay locked.
 enum SocialAgeBand { adult, minor, unknown }
 
+/// P-037: unknown age is a minor. Adult chat tools may offer a DM only to a
+/// proven adult peer.
+bool revivedAdultMayOfferDirectMessage({
+  required SocialAgeBand viewer,
+  required SocialAgeBand peer,
+}) {
+  return viewer == SocialAgeBand.adult && peer == SocialAgeBand.adult;
+}
+
+SocialAgeBand socialAgeBandFromPeer(Map<String, dynamic>? peer) {
+  final String band =
+      peer?['age_band']?.toString().trim().toLowerCase() ??
+      peer?['ageBand']?.toString().trim().toLowerCase() ??
+      peer?['band']?.toString().trim().toLowerCase() ??
+      '';
+  return switch (band) {
+    'adult' => SocialAgeBand.adult,
+    'minor' || 'child' || 'teen' => SocialAgeBand.minor,
+    _ => SocialAgeBand.unknown,
+  };
+}
+
 class SocialAgeGate {
   const SocialAgeGate({required this.band, this.message});
 

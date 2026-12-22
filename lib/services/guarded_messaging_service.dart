@@ -1,5 +1,13 @@
 import 'package:dio/dio.dart';
+import 'package:lingafriq/services/chat/dm_safety_policy.dart';
 import 'package:lingafriq/utils/api_service.dart';
+
+export 'package:lingafriq/services/chat/dm_safety_policy.dart'
+    show
+        DmAgeBand,
+        dmAgeBandFromMap,
+        dmAgeIsMinorOrUnknown,
+        mayOfferDirectMessage;
 
 /// Guarded adult <-> learner messaging: guardian thread view, teacher student requests,
 /// and joining a class by code. Backend: node-backend `guardedMessaging.service.ts`.
@@ -140,6 +148,17 @@ class GuardedLoadException implements Exception {
 class GuardedMessagingService {
   GuardedMessagingService({GuardedRequest? request})
     : _request = request ?? _defaultRequest;
+
+  /// P-037: unknown peer age is a minor. Open DMs need two proven adults.
+  static bool adultMayOfferDirectMessage({
+    required String? viewerAgeBand,
+    required Map<dynamic, dynamic>? peer,
+  }) {
+    return mayOfferDirectMessage(
+      viewer: dmAgeBandFromRaw(viewerAgeBand),
+      peer: dmAgeBandFromMap(peer),
+    );
+  }
 
   final GuardedRequest _request;
 

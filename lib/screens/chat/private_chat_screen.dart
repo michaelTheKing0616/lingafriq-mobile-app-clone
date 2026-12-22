@@ -9,9 +9,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../../models/profile_model.dart';
+import '../../models/private_chat_contact.dart';
+import '../../providers/age_policy_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../providers/onboarding_provider.dart';
 import '../../services/chat/chat_room_learning_service.dart';
+import '../../services/chat/dm_safety_policy.dart';
 import '../../services/chat/mls_session_service.dart';
 import '../../services/chat/wa_private_chat_service.dart';
 import '../../services/socket/socket_event_schemas.dart';
@@ -131,6 +134,34 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
     return null;
   }
 
+  DmAgeBand get _peerAgeBand {
+    final c = widget.contact;
+    if (c is PrivateChatContact) return c.ageBand;
+    if (c is Map) return dmAgeBandFromMap(c);
+    return DmAgeBand.unknown;
+  }
+
+  DmAgeBand get _viewerAgeBand {
+    final String? band =
+        ref.read(agePolicyProvider).value?.ageBand ??
+        ref.read(onboardingProvider.notifier).registrationAgeBand ??
+        ref.read(onboardingProvider).ageCategory;
+    return dmAgeBandFromRaw(band);
+  }
+
+  bool get _directMessageOffered => mayOfferDirectMessage(
+        viewer: _viewerAgeBand,
+        peer: _peerAgeBand,
+      );
+
+  String? get _currentRoomId {
+    if (_dmRoomId != null && _dmRoomId!.trim().isNotEmpty) return _dmRoomId;
+    final me = ref.read(userProvider);
+    final peer = _peerNumericId;
+    if (me == null || peer == null) return null;
+    return WaPrivateChatService.privateRoomIdForNumericUsers(me.id, peer);
+  }
+
   String get _contactName {
     if (widget.otherDisplayName != null &&
         widget.otherDisplayName!.trim().isNotEmpty) {
@@ -190,9 +221,25 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
         _ensureTypingPresence();
       });
     });
+    ref.listen(agePolicyProvider, (prev, next) {
+      if (!_directMessageOffered) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(_loadMessages());
+      });
+    });
   }
 
   Future<void> _loadMessages() async {
+    if (!_directMessageOffered) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadError = null;
+        _messages.clear();
+      });
+      return;
+    }
     final peer = _peerNumericId;
     if (peer == null) {
       setState(() {
@@ -294,8 +341,16 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
         reactions[emoji] = (reactions[emoji] ?? 0) + 1;
       }
     }
-    final replySnippet = m['reply_to'] is Map
-        ? (m['reply_to'] as Map)['message']?.toString()
+    final String? roomId = roomIdFromMessageMap(m);
+    final Map<dynamic, dynamic>? replyTo =
+        m['reply_to'] is Map ? m['reply_to'] as Map : null;
+    final String? replyRoomId = roomIdFromMessageMap(replyTo);
+    final bool replyVisible = replyAllowedInRoom(
+      currentRoomId: roomId ?? _currentRoomId,
+      quotedRoomId: replyRoomId,
+    );
+    final replySnippet = replyVisible && replyTo != null
+        ? replyTo['message']?.toString()
         : null;
     return _ChatMessage(
       id: id,
@@ -308,6 +363,7 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
       audioUrl: audioUrl,
       reactions: reactions,
       replySnippet: replySnippet,
+      roomId: roomId,
     );
   }
 
@@ -334,6 +390,7 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
     required String message,
     String? replyToId,
     bool firstDmIntro = false,
+    String? quotedRoomId,
   }) async {
     var snapshot = _mlsSnapshot;
     if (snapshot == null) {
@@ -347,6 +404,8 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
         message: message,
         replyToId: replyToId,
         firstDmIntro: firstDmIntro,
+        currentRoomId: _currentRoomId,
+        quotedRoomId: quotedRoomId,
       );
       return;
     }
@@ -355,6 +414,8 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
       message: message,
       firstDmIntro: firstDmIntro,
       replyToId: replyToId,
+      currentRoomId: _currentRoomId,
+      quotedRoomId: quotedRoomId,
     );
   }
 
@@ -965,6 +1026,7 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
     final text = _messageController.text.trim();
     final peer = _peerNumericId;
     if (text.isEmpty || _sending || peer == null) return;
+    if (!_directMessageOffered) return;
 
     if (_firstDmKind == 'none') {
       setState(() => _sending = true);
@@ -997,7 +1059,12 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
       await _sendDmText(
         peer: peer,
         message: text,
-        replyToId: _replyTarget?.id,
+        replyToId: sanitizedReplyToId(
+          replyToId: _replyTarget?.id,
+          currentRoomId: _currentRoomId,
+          quotedRoomId: _replyTarget?.roomId,
+        ),
+        quotedRoomId: _replyTarget?.roomId,
       );
       if (_replyTarget != null) setState(() => _replyTarget = null);
       await _loadMessages();
@@ -1112,8 +1179,30 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(agePolicyProvider);
     final cs = Theme.of(context).colorScheme;
     final peer = _peerNumericId;
+    if (peer != null && !_directMessageOffered) {
+      return Scaffold(
+        backgroundColor: ModernGriotColors.surface,
+        appBar: AppBar(
+          title: const Text('Messages'),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Direct messages are only available with people confirmed as adults.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: ModernGriotColors.surface,
@@ -1352,13 +1441,20 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
   Future<void> _sendVoiceNote(String path, int durationMs) async {
     final peer = _peerNumericId;
     if (peer == null || _sending) return;
+    if (!_directMessageOffered) return;
     setState(() => _sending = true);
     try {
       await WaPrivateChatService.sendVoiceNote(
         recipientId: peer.toString(),
         localFilePath: path,
         durationMs: durationMs,
-        replyToId: _replyTarget?.id,
+        replyToId: sanitizedReplyToId(
+          replyToId: _replyTarget?.id,
+          currentRoomId: _currentRoomId,
+          quotedRoomId: _replyTarget?.roomId,
+        ),
+        currentRoomId: _currentRoomId,
+        quotedRoomId: _replyTarget?.roomId,
       );
       if (_replyTarget != null) setState(() => _replyTarget = null);
       await _loadMessages();
@@ -1521,6 +1617,12 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
                   onLongPress: () => _showMessageActions(msg),
                   onHorizontalDragEnd: (d) {
                     if (d.primaryVelocity != null && d.primaryVelocity! > 200) {
+                      if (!replyAllowedInRoom(
+                        currentRoomId: _currentRoomId,
+                        quotedRoomId: msg.roomId,
+                      )) {
+                        return;
+                      }
                       setState(() => _replyTarget = msg);
                     }
                   },
@@ -2011,6 +2113,7 @@ class _ChatMessage {
   final String? audioUrl;
   final Map<String, int> reactions;
   final String? replySnippet;
+  final String? roomId;
 
   /// Milliseconds since epoch for ordering with server messages.
   final int sortMs;
@@ -2033,6 +2136,7 @@ class _ChatMessage {
     this.audioUrl,
     this.reactions = const {},
     this.replySnippet,
+    this.roomId,
     this.translation,
     this.vocabWord,
     this.vocabPronunciation,
@@ -2055,6 +2159,7 @@ class _ChatMessage {
       audioUrl: audioUrl,
       reactions: reactions ?? this.reactions,
       replySnippet: replySnippet,
+      roomId: roomId,
       translation: translation,
       vocabWord: vocabWord,
       vocabPronunciation: vocabPronunciation,

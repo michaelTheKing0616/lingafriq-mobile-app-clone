@@ -32,6 +32,7 @@ RevivedSocialClient liveRevivedSocialClient() {
 }
 
 /// Adult chat tools. A minor or unknown age never reaches the tools.
+/// Open DMs are offered only when [revivedAdultMayOfferDirectMessage] is true.
 class VillageChatToolsScreen extends StatefulWidget {
   const VillageChatToolsScreen({
     required this.client,

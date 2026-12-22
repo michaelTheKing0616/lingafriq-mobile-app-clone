@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:lingafriq/services/chat/dm_safety_policy.dart';
 import 'package:lingafriq/services/chat/outbox_message_queue.dart';
 import 'package:lingafriq/services/push/data_push_handler.dart';
 import 'package:lingafriq/utils/api.dart';
@@ -43,6 +44,7 @@ class WaPrivateConversationRow {
     required this.otherUserId,
     required this.displayName,
     this.otherGlobalId,
+    this.peerAgeBand = DmAgeBand.unknown,
     required this.lastPreview,
     required this.lastAt,
     required this.unreadCount,
@@ -55,6 +57,7 @@ class WaPrivateConversationRow {
   final String displayName;
   /// Public handle from WA API (`global_id` on the other participant), when present.
   final String? otherGlobalId;
+  final DmAgeBand peerAgeBand;
   final String lastPreview;
   final DateTime? lastAt;
   final int unreadCount;
@@ -103,7 +106,14 @@ class WaPrivateChatService {
     required String clientMessageId,
     bool firstDmIntro = false,
     String? replyToId,
+    String? currentRoomId,
+    String? quotedRoomId,
   }) async {
+    final String? safeReplyToId = sanitizedReplyToId(
+      replyToId: replyToId,
+      currentRoomId: currentRoomId,
+      quotedRoomId: quotedRoomId,
+    );
     final res = await ApiService.post(
       Api.waMessages,
       data: {
@@ -112,7 +122,7 @@ class WaPrivateChatService {
         'message_type': 'text',
         if (firstDmIntro) 'first_dm_intro': true,
         'client_message_id': clientMessageId,
-        if (replyToId != null && replyToId.isNotEmpty) 'reply_to_id': replyToId,
+        if (safeReplyToId != null) 'reply_to_id': safeReplyToId,
       },
     );
     final raw = res.data;
@@ -191,6 +201,7 @@ class WaPrivateChatService {
     int? otherId;
     String displayName = 'Learner';
     String? otherGlobalId;
+    DmAgeBand peerAgeBand = DmAgeBand.unknown;
 
     for (final p in plist) {
       final pid = _readUserId(p);
@@ -206,6 +217,7 @@ class WaPrivateChatService {
         if (gid != null && gid.toString().trim().isNotEmpty) {
           otherGlobalId = gid.toString().trim();
         }
+        peerAgeBand = dmAgeBandFromMap(p);
         break;
       }
     }
@@ -245,6 +257,7 @@ class WaPrivateChatService {
       otherUserId: otherId,
       displayName: displayName,
       otherGlobalId: otherGlobalId,
+      peerAgeBand: peerAgeBand,
       lastPreview: preview,
       lastAt: lastAt,
       unreadCount: unreadCount,
@@ -293,6 +306,8 @@ class WaPrivateChatService {
     String? clientMessageId,
     bool firstDmIntro = false,
     String? replyToId,
+    String? currentRoomId,
+    String? quotedRoomId,
   }) async {
     final cid = clientMessageId?.trim().isNotEmpty == true
         ? clientMessageId!.trim()
@@ -304,6 +319,8 @@ class WaPrivateChatService {
         clientMessageId: cid,
         firstDmIntro: firstDmIntro,
         replyToId: replyToId,
+        currentRoomId: currentRoomId,
+        quotedRoomId: quotedRoomId,
       );
     } catch (e) {
       if (!_isOfflineTransportError(e)) rethrow;
@@ -352,6 +369,8 @@ class WaPrivateChatService {
     int? durationMs,
     String? replyToId,
     String? clientMessageId,
+    String? currentRoomId,
+    String? quotedRoomId,
   }) async {
     final url = await uploadChatMediaFile(localFilePath, type: 'audio');
     if (url == null || url.isEmpty) {
@@ -360,6 +379,11 @@ class WaPrivateChatService {
     final label = durationMs != null && durationMs > 0
         ? 'Voice message (${(durationMs / 1000).ceil()}s)'
         : 'Voice message';
+    final String? safeReplyToId = sanitizedReplyToId(
+      replyToId: replyToId,
+      currentRoomId: currentRoomId,
+      quotedRoomId: quotedRoomId,
+    );
     final res = await ApiService.post(
       Api.waMessages,
       data: {
@@ -367,7 +391,7 @@ class WaPrivateChatService {
         'message': label,
         'message_type': 'audio',
         'file_url': url,
-        if (replyToId != null && replyToId.isNotEmpty) 'reply_to_id': replyToId,
+        if (safeReplyToId != null) 'reply_to_id': safeReplyToId,
         if (clientMessageId != null && clientMessageId.isNotEmpty)
           'client_message_id': clientMessageId,
       },
@@ -386,14 +410,21 @@ class WaPrivateChatService {
     String messageType = 'text',
     String? fileUrl,
     String? replyToId,
+    String? currentRoomId,
+    String? quotedRoomId,
   }) async {
+    final String? safeReplyToId = sanitizedReplyToId(
+      replyToId: replyToId,
+      currentRoomId: currentRoomId,
+      quotedRoomId: quotedRoomId,
+    );
     final res = await ApiService.post(
       'chat/tribe/$tribeId',
       data: {
         'message': message,
         'message_type': messageType,
         if (fileUrl != null && fileUrl.isNotEmpty) 'file_url': fileUrl,
-        if (replyToId != null && replyToId.isNotEmpty) 'reply_to_id': replyToId,
+        if (safeReplyToId != null) 'reply_to_id': safeReplyToId,
       },
     );
     final raw = res.data;

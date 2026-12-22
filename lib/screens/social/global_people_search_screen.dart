@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/models/private_chat_contact.dart';
+import 'package:lingafriq/providers/age_policy_provider.dart';
 import 'package:lingafriq/providers/api_provider.dart';
+import 'package:lingafriq/providers/onboarding_provider.dart';
 import 'package:lingafriq/screens/chat/private_chat_screen.dart';
+import 'package:lingafriq/services/chat/dm_safety_policy.dart';
 import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/widgets/empty_state_widget.dart';
 import 'package:lingafriq/widgets/error_state_widget.dart';
@@ -66,6 +69,7 @@ class _GlobalPeopleSearchScreenState
                   email: m['email']?.toString(),
                   avatarUrl: (m['avatar'] ?? m['avater'])?.toString(),
                   language: m['nationality']?.toString(),
+                  ageBand: dmAgeBandFromMap(m),
                 ))
             .toList();
         _isLoading = false;
@@ -229,6 +233,23 @@ class _GlobalPeopleSearchScreenState
         ),
         onTap: () {
           HapticFeedback.lightImpact();
+          final String? viewerBand =
+              ref.read(agePolicyProvider).value?.ageBand ??
+              ref.read(onboardingProvider.notifier).registrationAgeBand ??
+              ref.read(onboardingProvider).ageCategory;
+          if (!mayOfferDirectMessage(
+            viewer: dmAgeBandFromRaw(viewerBand),
+            peer: contact.ageBand,
+          )) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Direct messages are only available with people confirmed as adults.',
+                ),
+              ),
+            );
+            return;
+          }
           Navigator.push(
             context,
             SmoothPageRoute(
