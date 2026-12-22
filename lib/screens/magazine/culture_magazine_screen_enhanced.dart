@@ -18,6 +18,12 @@ import 'package:lingafriq/services/curriculum_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'culture_magazine_enhanced_features.dart';
 
+/// Returns a stored magazine field, or an empty string when it is missing or blank.
+String storedMagazineLabel(dynamic value) {
+  if (value == null) return '';
+  return value.toString().trim();
+}
+
 /// Enhanced Cultural Magazine Screen with Polie Translation, Cultural Context, Vocabulary
 class CultureMagazineScreenEnhanced extends HookConsumerWidget {
   const CultureMagazineScreenEnhanced({super.key, this.initialFilterLanguage});
@@ -34,6 +40,7 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
     final isLoading = useState(false);
     final isLoadingMore = useState(false);
     final isTranslating = useState(false);
+    final loadFailed = useState(false);
     final selectedCategory = useState<String?>(null);
     final showTranslation = useState(false);
     final favoriteArticles = useState<Set<String>>({});
@@ -42,8 +49,8 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
     final totalDocs = useState<int?>(null);
     final scrollController = useScrollController();
     final onboarding = ref.watch(onboardingProvider);
-    final userLanguage = (onboarding.selectedLanguage ?? 'english')
-        .toLowerCase();
+    final storedUserLanguage = storedMagazineLabel(onboarding.selectedLanguage);
+    final userLanguage = storedUserLanguage.toLowerCase();
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
@@ -90,6 +97,7 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
       if (reset) {
         if (isLoading.value) return;
         isLoading.value = true;
+        loadFailed.value = false;
         currentPage.value = 1;
         hasMore.value = true;
         totalDocs.value = null;
@@ -153,9 +161,11 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
           hasMore.value = nextHasMore;
           totalDocs.value = total;
           currentPage.value = pageToFetch + 1;
+          loadFailed.value = false;
         } else if (reset) {
           articles.value = [];
           hasMore.value = false;
+          loadFailed.value = true;
         }
       } catch (e) {
         if (reset) {
@@ -164,6 +174,7 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
           }
           articles.value = [];
           hasMore.value = false;
+          loadFailed.value = true;
         } else if (context.mounted) {
           ErrorHandler.showError(context, e);
         }
@@ -252,13 +263,13 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
     }
 
     Future<void> shareArticle(Map<String, dynamic> article) async {
-      final title = article['title']?.toString().trim() ?? 'Cultural article';
-      final slug = article['slug']?.toString().trim();
+      final title = storedMagazineLabel(article['title']);
+      final slug = storedMagazineLabel(article['slug']);
       final base = Api.baseurl.replaceAll(RegExp(r'/$'), '');
-      final articleUrl = (slug != null && slug.isNotEmpty)
+      final articleUrl = slug.isNotEmpty
           ? '$base/culture-magazine/$slug'
           : '$base/culture-magazine';
-      await Share.share('$title\n\n$articleUrl');
+      await Share.share(title.isEmpty ? articleUrl : '$title\n\n$articleUrl');
     }
 
     useEffect(() {
@@ -328,7 +339,9 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
               },
               tooltip: showTranslation.value
                   ? 'Show Original'
-                  : 'Translate to $userLanguage',
+                  : (userLanguage.isEmpty
+                      ? 'Translate'
+                      : 'Translate to $userLanguage'),
             ),
         ],
       ),
@@ -376,6 +389,37 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
                                 ),
                           ),
                         ],
+                      ),
+                    )
+                  : loadFailed.value
+                  ? Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(PanAfricanSpacing.xl),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              l10nOf(context).magazineLoadFailed,
+                              textAlign: TextAlign.center,
+                              style: PanAfricanTypography.titleMedium(context),
+                            ),
+                            SizedBox(height: PanAfricanSpacing.lg),
+                            TextButton.icon(
+                              onPressed: () => loadArticles(reset: true),
+                              icon: const Icon(
+                                Icons.refresh_rounded,
+                                size: 20,
+                                color: PanAfricanColors.primary,
+                              ),
+                              label: Text(
+                                l10nOf(context).shellRetry,
+                                style: PanAfricanTypography.labelLarge(
+                                  context,
+                                ).copyWith(color: PanAfricanColors.primary),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     )
                   : articles.value.isEmpty
@@ -705,7 +749,7 @@ class _ArticleCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      article['title'] ?? 'Untitled',
+                      storedMagazineLabel(article['title']),
                       style: PanAfricanTypography.titleSmall(context),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -720,15 +764,16 @@ class _ArticleCard extends StatelessWidget {
                     const Spacer(),
                     Row(
                       children: [
-                        Chip(
-                          label: Text(
-                            article['category'] ?? 'General',
-                            style: PanAfricanTypography.labelSmall(context),
+                        if (storedMagazineLabel(article['category']).isNotEmpty)
+                          Chip(
+                            label: Text(
+                              storedMagazineLabel(article['category']),
+                              style: PanAfricanTypography.labelSmall(context),
+                            ),
+                            padding: EdgeInsets.zero,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
                           ),
-                          padding: EdgeInsets.zero,
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                        ),
                         const Spacer(),
                         if (showTranslation)
                           Icon(
