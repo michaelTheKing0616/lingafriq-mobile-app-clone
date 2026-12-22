@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/services/learning/phrase_dna_service.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
@@ -27,6 +28,7 @@ class _PhraseDnaTemplatesScreenState extends State<PhraseDnaTemplatesScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = l10nOf(context);
     return Scaffold(
       backgroundColor: isDark
           ? PanAfricanColors.surfaceDark
@@ -41,13 +43,29 @@ class _PhraseDnaTemplatesScreenState extends State<PhraseDnaTemplatesScreen> {
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return Center(child: Text(l10n.loading));
           }
           if (snap.hasError) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text('Failed to load templates.\n${snap.error}'),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l10n.errorOccurred, textAlign: TextAlign.center),
+                    const SizedBox(height: 8),
+                    Text(l10n.homeOfflineTitle, textAlign: TextAlign.center),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: () {
+                        setState(() {
+                          _future = _service.listTemplates(language: widget.language);
+                        });
+                      },
+                      child: Text(l10n.tryAgain),
+                    ),
+                  ],
+                ),
               ),
             );
           }
@@ -57,8 +75,7 @@ class _PhraseDnaTemplatesScreenState extends State<PhraseDnaTemplatesScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Text(
-                  'No Phrase DNA templates yet for this language.\n\n'
-                  'If you are staff/admin, create templates via the API and they will appear here.',
+                  l10n.shellNativeContentReview,
                   style: PanAfricanTypography.bodyMedium(context),
                   textAlign: TextAlign.center,
                 ),

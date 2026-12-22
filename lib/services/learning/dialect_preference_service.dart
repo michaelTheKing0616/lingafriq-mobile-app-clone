@@ -73,24 +73,29 @@ class DialectPreferenceService {
     double confidence = 0.6,
     double exposureScore = 0,
   }) async {
-    await ApiService.initialize();
-    final res = await ApiService.put(
-      ApiContract.learningV2.dialectPreference,
-      data: {
-        'umbrellaLanguage': umbrellaLanguage,
-        'preferredDialectTag': preferredDialectTag,
-        'confidence': confidence,
-        'exposureScore': exposureScore,
-      },
-    );
-    if (res.statusCode != 200 || res.data is! Map) {
-      throw Exception('Failed to update dialect preference');
-    }
-    final data = (res.data as Map).cast<String, dynamic>();
-    if (data['success'] != true) {
-      throw Exception(data['error']?.toString() ?? 'Failed to update dialect preference');
-    }
+    // Persist first so a later read returns the learner's choice offline.
     await _writeCachedTag(umbrellaLanguage, preferredDialectTag);
+    try {
+      await ApiService.initialize();
+      final res = await ApiService.put(
+        ApiContract.learningV2.dialectPreference,
+        data: {
+          'umbrellaLanguage': umbrellaLanguage,
+          'preferredDialectTag': preferredDialectTag,
+          'confidence': confidence,
+          'exposureScore': exposureScore,
+        },
+      );
+      if (res.statusCode != 200 || res.data is! Map) {
+        return;
+      }
+      final data = (res.data as Map).cast<String, dynamic>();
+      if (data['success'] != true) {
+        return;
+      }
+    } catch (_) {
+      // Local cache already holds the choice.
+    }
   }
 }
 

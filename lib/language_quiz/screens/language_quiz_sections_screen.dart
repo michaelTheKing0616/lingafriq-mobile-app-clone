@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/language_response.dart';
 import 'package:lingafriq/utils/utils.dart';
 import 'package:loading_overlay_pro/loading_overlay_pro.dart';
@@ -80,9 +81,9 @@ class LanguageQuizSectionsList extends HookConsumerWidget {
         final languageQuizSections =
             sections.results.where((e) => e.language == language.id).toList();
         if (languageQuizSections.isEmpty) {
-          return const InfoWidget(
-            text: "No Language Quiz Found :(",
-            subText: "We're working to add some Language Quizes for you.",
+          return InfoWidget(
+            text: l10nOf(context).shellNativeContentReview,
+            subText: l10nOf(context).commonStateUnavailable,
           );
         }
 
@@ -145,12 +146,19 @@ class LanguageQuizSectionsList extends HookConsumerWidget {
         );
       },
       error: (e, s) {
-        // throw e;
-        return StreamErrorWidget(
-          error: e,
-          onTryAgain: () {
-            ref.invalidate(languageQuizSectionsProvider(language.id));
-          },
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(l10nOf(context).homeOfflineTitle),
+            ),
+            StreamErrorWidget(
+              error: e,
+              onTryAgain: () {
+                ref.invalidate(languageQuizSectionsProvider(language.id));
+              },
+            ).expand(),
+          ],
         );
       },
       loading: () => const AdaptiveProgressIndicator(),
@@ -187,6 +195,7 @@ class LanguageQuizSectionsList extends HookConsumerWidget {
       final quiz = questions.map((e) {
         final question = e['question']["question"] as String;
         final choices = e["choices"] as List;
+        if (QuizModel.isPlaceholder(question)) return null;
         return QuizModel.fromChoice(
           system: 'language_quiz',
           id: '${e['question']['id'] ?? question.hashCode}',
@@ -197,7 +206,10 @@ class LanguageQuizSectionsList extends HookConsumerWidget {
           funFact: e['question'] is Map ? e['question']['fun_fact'] as String? : null,
         );
       }).whereType<QuizModel>().toList();
-      if (quiz.isEmpty) return false;
+      if (quiz.isEmpty) {
+        ref.read(dialogProvider(l10nEn().shellNativeContentReview)).showSuccessSnackBar();
+        return false;
+      }
       final result = await ref.read(navigationProvider).navigateTo(QuizScreen(
             title: languageQuiz.title,
             quiz: quiz,

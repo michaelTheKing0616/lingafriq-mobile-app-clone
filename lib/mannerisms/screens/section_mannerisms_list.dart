@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/mannerisms/models/mannerism_response.dart';
 import 'package:lingafriq/providers/api_provider.dart';
 import 'package:lingafriq/utils/utils.dart';
@@ -54,9 +55,9 @@ class MannerismSectionsListScreen extends ConsumerWidget {
                 ),
               ),
               if (mannerismTutorials.isEmpty)
-                const InfoWidget(
-                  text: "No Mannerism Found :(",
-                  subText: "We're working to add some mannerisms for you.",
+                InfoWidget(
+                  text: l10nOf(context).shellNativeContentReview,
+                  subText: l10nOf(context).commonStateUnavailable,
                 ).expand(),
               if (mannerismTutorials.isNotEmpty)
                 _MannerismTutorials(
