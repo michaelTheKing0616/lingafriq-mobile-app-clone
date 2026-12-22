@@ -302,8 +302,9 @@ LiveClassroomEntry resolveLiveClassroomEntry({
   return LiveClassroomEntry.catalog;
 }
 
-/// Uses [ClassroomV2RouteArgs.parse] for tribe id and tribe name.
-/// A missing tribe id stays on the catalog. This screen does not require one.
+/// Uses [ClassroomV2RouteArgs.parse] for tribe id. A stored tribe name is kept
+/// only when the route arguments include one. A missing tribe id stays on the
+/// catalog. This screen does not require one.
 LiveClassroomRouteConfig liveClassroomRouteConfig(Object? arguments) {
   if (arguments is! Map) {
     return const LiveClassroomRouteConfig(
@@ -321,7 +322,10 @@ LiveClassroomRouteConfig liveClassroomRouteConfig(Object? arguments) {
   final roomName = _blankToNull(args['roomName']?.toString());
   final languageTag = _blankToNull(args['languageTag']?.toString());
   final tribeId = parsed.tribeId;
-  final tribeName = tribeId == null ? null : parsed.tribeName;
+  // ClassroomV2RouteArgs.parse defaults a missing name to Classroom.
+  // Live classroom keeps a stored tribe name only.
+  final tribeName =
+      tribeId == null ? null : _blankToNull(args['tribeName']?.toString());
   return LiveClassroomRouteConfig(
     tribeId: tribeId,
     tribeName: tribeName,
@@ -336,7 +340,38 @@ LiveClassroomRouteConfig liveClassroomRouteConfig(Object? arguments) {
   );
 }
 
+/// Stored catalog member count. A missing or unreadable value stays null.
+/// A stored 0 is kept.
+int? classroomStoredMemberCount(dynamic rawCount) {
+  if (rawCount == null) return null;
+  if (rawCount is int) return rawCount;
+  if (rawCount is num) return rawCount.toInt();
+  if (rawCount is String) return int.tryParse(rawCount.trim());
+  return null;
+}
+
+/// Stored instructor or host name from a tribe payload. Blank values stay null.
+String? classroomStoredInstructor(Map<String, dynamic> tribe) {
+  return _storedPersonLabel(tribe['instructor']) ??
+      _storedPersonLabel(tribe['instructor_name']) ??
+      _storedPersonLabel(tribe['instructorName']) ??
+      _storedPersonLabel(tribe['host_name']) ??
+      _storedPersonLabel(tribe['hostName']) ??
+      _storedPersonLabel(tribe['host']) ??
+      _storedPersonLabel(tribe['teacher_name']) ??
+      _storedPersonLabel(tribe['teacherName']) ??
+      _storedPersonLabel(tribe['teacher']);
+}
+
+String? _storedPersonLabel(dynamic value) {
+  if (value is Map) {
+    return _personName(Map<String, dynamic>.from(value));
+  }
+  return _blankToNull(value?.toString());
+}
+
 /// One classroom tribe row from the lobby catalog.
+/// Missing title, instructor, or member count stay unlabeled.
 class ClassroomRoomSummary {
   const ClassroomRoomSummary({
     required this.title,
@@ -348,29 +383,26 @@ class ClassroomRoomSummary {
     this.tribeId,
   });
 
-  final String title;
-  final String instructor;
+  final String? title;
+  final String? instructor;
   final String language;
-  final int participants;
+  final int? participants;
   final bool isLive;
   final bool isTrending;
   final String? tribeId;
 
   factory ClassroomRoomSummary.fromTribe(Map<String, dynamic> tribe) {
-    final name = (tribe['name'] ?? 'Classroom').toString();
+    final name = _blankToNull(tribe['name']?.toString());
     final lang = (tribe['language_tag'] ?? '').toString();
-    final rawCount = tribe['members_count'];
-    final count = rawCount is int
-        ? rawCount
-        : (rawCount is num ? rawCount.toInt() : int.tryParse('$rawCount') ?? 0);
+    final count = classroomStoredMemberCount(tribe['members_count']);
     final id = tribe['id']?.toString() ?? tribe['_id']?.toString();
     return ClassroomRoomSummary(
       title: name,
-      instructor: 'Community classroom',
+      instructor: classroomStoredInstructor(tribe),
       language: lang,
       participants: count,
       isLive: false,
-      isTrending: count > 20,
+      isTrending: count != null && count > 20,
       tribeId: id,
     );
   }
@@ -1160,7 +1192,7 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
       '/classroom-notes',
       arguments: <String, dynamic>{
         'tribeId': room.tribeId,
-        'roomName': room.title,
+        if (room.title != null) 'roomName': room.title,
       },
     );
   }
@@ -1170,7 +1202,7 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
       '/speaker-queue',
       arguments: <String, dynamic>{
         'tribeId': room.tribeId,
-        'roomName': room.title,
+        if (room.title != null) 'roomName': room.title,
       },
     );
   }
@@ -1335,7 +1367,11 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
   Widget _buildSession(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final active = activeClassSession(_sessions);
-    final tribeName = widget.tribeName ?? 'Classroom';
+    final storedTribeName = _blankToNull(widget.tribeName);
+    final tribeName = liveClassroomRoomTitle(
+      tribeName: storedTribeName,
+      fallback: l10nOf(context).shellLiveClassroom,
+    );
 
     if (_livePhase != ClassSessionLivePhase.idle && active != null) {
       return ClassSessionLiveView(
@@ -1356,7 +1392,7 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Session: $tribeName',
+          storedTribeName == null ? 'Session' : 'Session: $storedTribeName',
           style: PanAfricanTypography.titleLarge(context),
         ),
         actions: [
@@ -2171,32 +2207,39 @@ class _RoomCard extends StatelessWidget {
               ),
             ),
           SizedBox(height: 8.h),
-          Text(
-            room.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: ModernGriotTypography.titleSmall(context: context),
-          ),
-          SizedBox(height: 4.h),
-          Text(
-            room.instructor,
-            style: ModernGriotTypography.bodySmall(context: context),
-          ),
+          if (room.title != null)
+            Text(
+              room.title!,
+              key: const ValueKey('catalog-room-title'),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: ModernGriotTypography.titleSmall(context: context),
+            ),
+          if (room.instructor != null) ...[
+            SizedBox(height: 4.h),
+            Text(
+              room.instructor!,
+              key: const ValueKey('catalog-room-instructor'),
+              style: ModernGriotTypography.bodySmall(context: context),
+            ),
+          ],
           const Spacer(),
-          Row(
-            children: [
-              _OverlappingAvatars(count: min(room.participants, 4)),
-              SizedBox(width: 6.w),
-              Text(
-                '${room.participants}',
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w600,
-                  color: cs.onSurfaceVariant,
+          if (room.participants != null)
+            Row(
+              children: [
+                _OverlappingAvatars(count: min(room.participants!, 4)),
+                SizedBox(width: 6.w),
+                Text(
+                  '${room.participants}',
+                  key: const ValueKey('catalog-room-member-count'),
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurfaceVariant,
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           if (room.tribeId != null) ...[
             SizedBox(height: 10.h),
             Row(

@@ -155,7 +155,7 @@ void main() {
       expect(rooms, hasLength(1));
       expect(rooms.single.title, 'Yoruba Circle');
       expect(rooms.single.language, 'yo');
-      expect(rooms.single.instructor, 'Community classroom');
+      expect(rooms.single.instructor, isNull);
       expect(rooms.single.isTrending, isTrue);
       expect(rooms.single.isLive, isFalse);
       expect(rooms.single.tribeId, 'c1');
@@ -286,7 +286,7 @@ void main() {
     expect(find.text('Yoruba Circle'), findsOneWidget);
     expect(find.text('Hidden tribe'), findsNothing);
     expect(find.text('yo'), findsOneWidget);
-    expect(find.text('Community classroom'), findsOneWidget);
+    expect(find.text('Community classroom'), findsNothing);
     expect(find.text('HOT'), findsOneWidget);
     expect(find.text('LIVE'), findsNothing);
     expect(find.text('25'), findsOneWidget);
