@@ -9745,4 +9745,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get echoKaraoke075Fluency => 'Fluency';
+
+  @override
+  String get emojiTranslator076EmptyTitle => 'No reviewed emoji items';
+
+  @override
+  String get emojiTranslator076EmptyWhat =>
+      'Emoji Translator has no reviewed emoji-to-sentence items for this language.';
+
+  @override
+  String get emojiTranslator076EmptyWhy =>
+      'This game uses only reviewed emoji mappings already in the repo, or learner cards that already carry a reviewed emoji mapping. It does not invent emoji sets, English fallback riddles, scores, or audio.';
+
+  @override
+  String get emojiTranslator076EmptyNext =>
+      'Retry after reviewed emoji items are available.';
+
+  @override
+  String get emojiTranslator076Retry => 'Retry';
+
+  @override
+  String get emojiTranslator076UnavailableWhat =>
+      'Reviewed emoji items could not be loaded.';
+
+  @override
+  String get emojiTranslator076UnavailableWhy =>
+      'The reviewed emoji source or loaded cards did not open.';
+
+  @override
+  String get emojiTranslator076UnavailableNext =>
+      'Retry to reload reviewed emoji items.';
+
+  @override
+  String get emojiTranslator076AudioMissing =>
+      'This item has no real recording. Synthetic voice is not used.';
+
+  @override
+  String get emojiTranslator076PlayRecording => 'Play recording';
+
+  @override
+  String get emojiTranslator076DecodePrompt => 'Translate this emoji sequence';
+
+  @override
+  String get emojiTranslator076AnswerHint => 'Type the sentence';
+
+  @override
+  String get emojiTranslator076Correct => 'That matches the reviewed sentence.';
+
+  @override
+  String emojiTranslator076Incorrect(String sentence) {
+    return 'The reviewed sentence is: $sentence';
+  }
+
+  @override
+  String emojiTranslator076Progress(int current, int total) {
+    return 'Item $current of $total';
+  }
 }

@@ -16867,6 +16867,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fluency'**
   String get echoKaraoke075Fluency;
+
+  /// Emoji Translator empty title when no reviewed emoji mapping is available
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed emoji items'**
+  String get emojiTranslator076EmptyTitle;
+
+  /// Emoji Translator empty what-happened copy
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji Translator has no reviewed emoji-to-sentence items for this language.'**
+  String get emojiTranslator076EmptyWhat;
+
+  /// Emoji Translator empty why copy
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only reviewed emoji mappings already in the repo, or learner cards that already carry a reviewed emoji mapping. It does not invent emoji sets, English fallback riddles, scores, or audio.'**
+  String get emojiTranslator076EmptyWhy;
+
+  /// Emoji Translator empty next-step copy
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after reviewed emoji items are available.'**
+  String get emojiTranslator076EmptyNext;
+
+  /// Retry loading Emoji Translator items
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get emojiTranslator076Retry;
+
+  /// Emoji Translator unavailable what-happened copy
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed emoji items could not be loaded.'**
+  String get emojiTranslator076UnavailableWhat;
+
+  /// Emoji Translator unavailable why copy
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed emoji source or loaded cards did not open.'**
+  String get emojiTranslator076UnavailableWhy;
+
+  /// Emoji Translator unavailable next-step copy
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed emoji items.'**
+  String get emojiTranslator076UnavailableNext;
+
+  /// Shown when an Emoji Translator item has no real recording
+  ///
+  /// In en, this message translates to:
+  /// **'This item has no real recording. Synthetic voice is not used.'**
+  String get emojiTranslator076AudioMissing;
+
+  /// Play the real recording for the current Emoji Translator item
+  ///
+  /// In en, this message translates to:
+  /// **'Play recording'**
+  String get emojiTranslator076PlayRecording;
+
+  /// Prompt above the current Emoji Translator sequence
+  ///
+  /// In en, this message translates to:
+  /// **'Translate this emoji sequence'**
+  String get emojiTranslator076DecodePrompt;
+
+  /// Hint for the Emoji Translator answer field
+  ///
+  /// In en, this message translates to:
+  /// **'Type the sentence'**
+  String get emojiTranslator076AnswerHint;
+
+  /// Emoji Translator correct-answer feedback without a score
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the reviewed sentence.'**
+  String get emojiTranslator076Correct;
+
+  /// Emoji Translator incorrect-answer feedback showing the reviewed sentence
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed sentence is: {sentence}'**
+  String emojiTranslator076Incorrect(String sentence);
+
+  /// Emoji Translator round position without a percent or score
+  ///
+  /// In en, this message translates to:
+  /// **'Item {current} of {total}'**
+  String emojiTranslator076Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate
