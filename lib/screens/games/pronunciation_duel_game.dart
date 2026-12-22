@@ -339,7 +339,7 @@ class _PronPracticeBanner extends StatelessWidget {
 
   static const _copy = <String, String>{
     'pron.practice_mode': 'Practice mode',
-    'pron.scoring_soon': 'Scoring coming soon',
+    'pron.scoring_soon': 'No score is shown for this practice.',
   };
 
   @override

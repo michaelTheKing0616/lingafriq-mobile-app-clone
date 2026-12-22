@@ -478,7 +478,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pron_practice_mode => 'Practice mode';
 
   @override
-  String get pron_scoring_soon => 'Scoring coming soon';
+  String get pron_scoring_soon =>
+      'No score is shown until scoring returns a result.';
 
   @override
   String get pron_unavailable =>

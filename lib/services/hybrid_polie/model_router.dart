@@ -46,38 +46,9 @@ class ModelRouter {
       return ModelType.asrMfa;
     }
     
-    const geminiPreferredLanguages = <String>{
-      'yoruba', 'yo',
-      'hausa', 'ha',
-      'igbo', 'ig',
-      'swahili', 'sw',
-      'amharic', 'am',
-      'zulu', 'zu',
-      'xhosa', 'xh',
-      'kinyarwanda', 'rw',
-      'somali', 'so',
-    };
-    final normalizedLanguage = language.trim().toLowerCase();
-
-    // Dialogue, roleplay, tutoring, conversation -> Gemini for high-context
-    // African-language coaching, then fallback to LLaMA in orchestrator.
-    if (taskType == TaskType.roleplay ||
-        taskType == TaskType.tutor ||
-        taskType == TaskType.conversation) {
-      if (geminiPreferredLanguages.contains(normalizedLanguage)) {
-        return ModelType.gemini;
-      }
-      return ModelType.llama70b;
-    }
-
-    if (taskType == TaskType.vocab ||
-        taskType == TaskType.review ||
-        taskType == TaskType.generalChat) {
-      return ModelType.llama70b;
-    }
-    
-    // Default to LLaMA for general tasks
-    return ModelType.llama70b;
+    // Dialogue stays on the backend Gemini gateway for every language.
+    // The orchestrator may fall back to the same gateway; it does not name Groq.
+    return ModelType.gemini;
   }
   
   /// Determine if canonical phrase injection is needed

@@ -114,11 +114,12 @@ class HybridPolieOrchestrator {
         );
 
         // Dialogue via the backend AI gateway (bypasses the provider to prevent recursion)
-        rawOutput = await _callDialogueGateway(
+        final Map<String, String> dialogue = await _callDialogueGateway(
           prompt: enhancedPrompt,
           systemPrompt: groqProvider.currentSystemPrompt,
         );
-        modelUsed = 'llama-3.3-70b-versatile';
+        rawOutput = dialogue['content'] ?? '';
+        modelUsed = dialogue['model'] ?? 'backend-dialogue';
         metadata['canonical_phrase'] = canonicalPhrase;
         break;
 
@@ -236,7 +237,7 @@ Respond in $langName, incorporating the canonical phrase above where appropriate
 
   /// Dialogue completion via the backend AI gateway (no client key)
   /// This bypasses the provider's hybrid mode check
-  Future<String> _callDialogueGateway({
+  Future<Map<String, String>> _callDialogueGateway({
     required String prompt,
     String? systemPrompt,
   }) async {
@@ -261,7 +262,13 @@ Respond in $langName, incorporating the canonical phrase above where appropriate
       final data = response.data;
       if (response.statusCode == 200 && data is Map) {
         final content = data['content']?.toString().trim() ?? '';
-        if (content.isNotEmpty) return content;
+        if (content.isNotEmpty) {
+          final String named = data['model']?.toString().trim() ?? '';
+          return <String, String>{
+            'content': content,
+            'model': named.isEmpty ? 'backend-dialogue' : named,
+          };
+        }
       }
 
       throw personaUnavailable;
@@ -315,12 +322,16 @@ Respond in $langName, incorporating the canonical phrase above where appropriate
       debugPrint('Gemini backend routing failed: $e');
     }
 
-    final fallback = await _callDialogueGateway(
+    final Map<String, String> fallback = await _callDialogueGateway(
       prompt: userMessage,
       systemPrompt: systemPrompt,
     );
-    if (fallback.trim().isEmpty) throw personaUnavailable;
-    return {'content': fallback, 'model': 'llama-3.3-70b-versatile'};
+    final String fallbackText = fallback['content']?.trim() ?? '';
+    if (fallbackText.isEmpty) throw personaUnavailable;
+    return <String, dynamic>{
+      'content': fallbackText,
+      'model': fallback['model'] ?? 'backend-dialogue',
+    };
   }
 
   bool _validateOrthography(String text, String language) {

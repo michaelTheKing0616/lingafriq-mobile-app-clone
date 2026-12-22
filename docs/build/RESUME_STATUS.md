@@ -1,6 +1,6 @@
 # Resume status
 
-Wave: fix-high-village-polie. Branch: `grokbuild/fix-critical-games`. Base: `cloud-handoff` @ 55bbe856.
+Wave: fix-high-ai-scoring. Branch: `grokbuild/fix-high-ai-scoring-8823`. Base: `grokbuild/fix-critical-games`.
 
 ## Ledger
 | task | kind | notes |
@@ -13,7 +13,7 @@ Wave: fix-high-village-polie. Branch: `grokbuild/fix-critical-games`. Base: `clo
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
 - F-052 Point & Say camera: Fixed on client; APK host/size Partial
 - F-055 Games shelf: Fixed
-- F-035 / F-050 Polie English: client default now true; llama-3.3 labels still open
+- F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
 - Android APK size: 40MB gate unchanged

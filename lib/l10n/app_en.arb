@@ -603,9 +603,9 @@
   "@pron_practice_mode": {
     "description": "Label for pronunciation practice when no numeric score is shown"
   },
-  "pron_scoring_soon": "Scoring coming soon",
+  "pron_scoring_soon": "No score is shown until scoring returns a result.",
   "@pron_scoring_soon": {
-    "description": "States that pronunciation scoring is not available yet"
+    "description": "States that this practice attempt shows no numeric score yet"
   },
   "pron_unavailable": "We could not score your speech. The scorer is temporarily unavailable. Try again in a moment; no score is shown.",
   "@pron_unavailable": {

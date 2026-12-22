@@ -35,7 +35,7 @@ class AiTutorController {
     required Dio dio,
     required String apiKey,
     required String apiUrl,
-    String model = 'llama-3.3-70b-versatile',
+    String model = 'gemini-via-backend',
     LearnerModelService? learnerModel,
   })  : _dio = dio,
         _apiKey = apiKey,

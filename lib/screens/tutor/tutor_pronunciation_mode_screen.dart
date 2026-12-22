@@ -513,7 +513,7 @@ class _PronPracticeBanner extends StatelessWidget {
 
   static const _copy = <String, String>{
     'pron.practice_mode': 'Practice mode',
-    'pron.scoring_soon': 'Scoring coming soon',
+    'pron.scoring_soon': 'No score is shown until scoring returns a result.',
     'pron.shadowing_hint':
         'Listen, record, and compare your pitch to the model line.',
     'pron.unavailable':
