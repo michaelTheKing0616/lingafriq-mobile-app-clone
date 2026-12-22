@@ -1,20 +1,17 @@
 // Social Learning Service
 // Manages study groups and friend challenges
-// 
+//
 // Production-ready implementation
 
 import 'package:dio/dio.dart';
+import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/models/social_group.dart';
 import 'package:lingafriq/utils/structured_logger.dart';
-import 'package:lingafriq/services/env_config.dart';
 
 class SocialLearningService {
   final Dio _dio;
-  final String _baseUrl;
 
-  SocialLearningService({Dio? dio})
-      : _dio = dio ?? Dio(),
-        _baseUrl = EnvConfig.backendBaseUrl;
+  SocialLearningService({Dio? dio}) : _dio = dio ?? Dio();
 
   // ===== Study Groups =====
 
@@ -25,7 +22,7 @@ class SocialLearningService {
   }) async {
     try {
       final response = await _dio.get(
-        '$_baseUrl/api/study-groups/discover',
+        ApiContract.url('/api/study-groups/discover'),
         queryParameters: {
           if (language != null) 'language': language,
           if (level != null) 'level': level,
@@ -45,7 +42,7 @@ class SocialLearningService {
   Future<StudyGroup?> createGroup(Map<String, dynamic> groupData) async {
     try {
       final response = await _dio.post(
-        '$_baseUrl/api/study-groups',
+        ApiContract.url('/api/study-groups'),
         data: groupData,
       );
 
@@ -58,7 +55,7 @@ class SocialLearningService {
 
   Future<bool> joinGroup(String groupId) async {
     try {
-      await _dio.post('$_baseUrl/api/study-groups/$groupId/join');
+      await _dio.post(ApiContract.url('/api/study-groups/$groupId/join'));
       return true;
     } catch (e) {
       logger.error('Failed to join group', error: e);
@@ -68,7 +65,9 @@ class SocialLearningService {
 
   Future<List<StudyGroup>> getMyGroups() async {
     try {
-      final response = await _dio.get('$_baseUrl/api/study-groups/my-groups');
+      final response = await _dio.get(
+        ApiContract.url('/api/study-groups/my-groups'),
+      );
       return (response.data['groups'] as List)
           .map((e) => StudyGroup.fromJson(e))
           .toList();
@@ -86,7 +85,7 @@ class SocialLearningService {
   ) async {
     try {
       final response = await _dio.post(
-        '$_baseUrl/api/study-groups/$groupId/challenges',
+        ApiContract.url('/api/study-groups/$groupId/challenges'),
         data: challengeData,
       );
 
@@ -100,7 +99,7 @@ class SocialLearningService {
   Future<List<GroupChallenge>> getActiveChallenges(String groupId) async {
     try {
       final response = await _dio.get(
-        '$_baseUrl/api/study-groups/$groupId/challenges/active',
+        ApiContract.url('/api/study-groups/$groupId/challenges/active'),
       );
 
       return (response.data['challenges'] as List)
@@ -117,7 +116,7 @@ class SocialLearningService {
   ) async {
     try {
       final response = await _dio.get(
-        '$_baseUrl/api/challenges/$challengeId/leaderboard',
+        ApiContract.url('/api/challenges/$challengeId/leaderboard'),
       );
 
       return (response.data['participants'] as List)
@@ -133,9 +132,12 @@ class SocialLearningService {
 
   Future<bool> sendFriendRequest(String userId) async {
     try {
-      await _dio.post('$_baseUrl/api/friends/request', data: {
-        'target_user_id': userId,
-      });
+      await _dio.post(
+        ApiContract.url('/api/friends/request'),
+        data: {
+          'target_user_id': userId,
+        },
+      );
       return true;
     } catch (e) {
       logger.error('Failed to send friend request', error: e);
@@ -145,7 +147,7 @@ class SocialLearningService {
 
   Future<List<FriendConnection>> getFriends() async {
     try {
-      final response = await _dio.get('$_baseUrl/api/friends');
+      final response = await _dio.get(ApiContract.url('/api/friends'));
       return (response.data['friends'] as List)
           .map((e) => FriendConnection.fromJson(e))
           .toList();
@@ -157,7 +159,9 @@ class SocialLearningService {
 
   Future<Map<String, dynamic>> getFriendStats(String friendId) async {
     try {
-      final response = await _dio.get('$_baseUrl/api/friends/$friendId/stats');
+      final response = await _dio.get(
+        ApiContract.url('/api/friends/$friendId/stats'),
+      );
       return response.data as Map<String, dynamic>;
     } catch (e) {
       logger.error('Failed to get friend stats', error: e);
@@ -167,4 +171,3 @@ class SocialLearningService {
 }
 
 final socialLearningService = SocialLearningService();
-
