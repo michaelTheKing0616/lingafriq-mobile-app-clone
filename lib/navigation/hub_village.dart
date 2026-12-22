@@ -7,6 +7,8 @@ import 'package:lingafriq/design/states/offline_state.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/screens/classroom/live_classroom_screen.dart';
 import 'package:lingafriq/screens/contribute/lesson_item_verification_screen.dart';
 import 'package:lingafriq/screens/contribute/native_speaker_contribution_screen.dart';
 import 'package:lingafriq/screens/gamification/classroom_dashboard_screen.dart';
@@ -224,7 +226,7 @@ abstract final class VillageRoutes {
       id: 'school',
       path: school,
       taps: 1,
-      kind: VillagePlaceKind.notAvailable,
+      kind: VillagePlaceKind.ready,
     ),
     VillagePlace(
       id: 'elder hut',
@@ -424,6 +426,9 @@ Widget _pageFor(BuildContext context, String path, {required bool anyway}) {
   }
   if (path == VillageRoutes.teacher) {
     return ClassroomDashboardScreen(isTeacher: data.teacher);
+  }
+  if (path == VillageRoutes.school) {
+    return VillageSchoolPage(audience: data.audience);
   }
   final VillagePlace? place = VillageRoutes.find(path);
   if (place == null) return VillageUnknownPage(path: path);
@@ -848,6 +853,61 @@ class _OpenRow extends StatelessWidget {
   }
 }
 
+/// Village → School. Adults and teens open the live classroom. Under-13 sees
+/// the guardian path. The teacher dashboard stays one tap away.
+class VillageSchoolPage extends StatelessWidget {
+  const VillageSchoolPage({required this.audience, super.key});
+
+  static const Key pageKey = ValueKey<String>('village-school');
+
+  final VillageAudience audience;
+
+  @override
+  Widget build(BuildContext context) {
+    if (audience == VillageAudience.minor) {
+      return const ClassroomGuardianConsentPage();
+    }
+    final AppLocalizations l10n = l10nOf(context);
+    return Scaffold(
+      key: pageKey,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                LingAfriqTokens.spacing16,
+                LingAfriqTokens.spacing8,
+                LingAfriqTokens.spacing16,
+                LingAfriqTokens.spacing8,
+              ),
+              child: LingButton(
+                key: VillageHub.teacherKey,
+                label: l10n.revRvContribTeacherTitle,
+                unavailableLabel: l10n.commonStateUnavailable,
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(VillageRoutes.teacher),
+                role: LingButtonRole.quiet,
+              ),
+            ),
+          ),
+          const Expanded(
+            child: ScreenUtilInit(
+              designSize: Size(390, 844),
+              builder: _villageSchoolClassroom,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Widget _villageSchoolClassroom(BuildContext context, Widget? child) {
+  return const LiveClassroomScreen();
+}
+
 /// Typed gap for a Village place that is not built. No sample rows are painted.
 class VillageNotAvailablePage extends StatelessWidget {
   const VillageNotAvailablePage({required this.gap, super.key});
@@ -947,9 +1007,8 @@ class VillageNotAvailablePage extends StatelessWidget {
                   key: VillageHub.contributeKey,
                   label: l10n.revRvContribTitle,
                   unavailableLabel: l10n.commonStateUnavailable,
-                  onPressed: () => Navigator.of(
-                    context,
-                  ).pushNamed(VillageRoutes.contribute),
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed(VillageRoutes.contribute),
                   role: LingButtonRole.quiet,
                 ),
               ],
@@ -959,9 +1018,8 @@ class VillageNotAvailablePage extends StatelessWidget {
                   key: VillageHub.teacherKey,
                   label: l10n.revRvContribTeacherTitle,
                   unavailableLabel: l10n.commonStateUnavailable,
-                  onPressed: () => Navigator.of(
-                    context,
-                  ).pushNamed(VillageRoutes.teacher),
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed(VillageRoutes.teacher),
                   role: LingButtonRole.quiet,
                 ),
               ],
