@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/providers/x_feed_provider.dart';
 import 'package:lingafriq/screens/feed/ui/x_theme.dart';
+import 'package:share_plus/share_plus.dart';
 
 class XPostDetailScreen extends ConsumerStatefulWidget {
   const XPostDetailScreen({super.key, required this.postId});
@@ -54,18 +56,26 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
             ),
             child: post == null
                 ? state.timelineLoading
-                    ? const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 24),
-                        child: Center(child: CircularProgressIndicator()),
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Post unavailable', style: TextStyle(fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 8),
-                          Text('ID: ${widget.postId}', style: TextStyle(color: XUi.secondaryText(isDark))),
-                        ],
-                      )
+                      ? const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Post unavailable',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'ID: ${widget.postId}',
+                              style: TextStyle(
+                                color: XUi.secondaryText(isDark),
+                              ),
+                            ),
+                          ],
+                        )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -76,7 +86,9 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
                           Expanded(
                             child: Text(
                               post.displayName,
-                              style: const TextStyle(fontWeight: FontWeight.w700),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -88,7 +100,10 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Text(post.content.isEmpty ? '(empty post)' : post.content, style: Theme.of(context).textTheme.titleMedium),
+                      Text(
+                        post.content.isEmpty ? '(empty post)' : post.content,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                       const SizedBox(height: 12),
                       Text(
                         '${post.likeCount} likes · ${post.replyCount} replies · ${post.viewCount} views',
@@ -97,10 +112,39 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          IconButton(onPressed: () => ref.read(xFeedProvider.notifier).toggleLike(post.id), icon: const Icon(Icons.favorite_border_rounded)),
-                          IconButton(onPressed: () {}, icon: const Icon(Icons.repeat_rounded)),
-                          IconButton(onPressed: () {}, icon: const Icon(Icons.bookmark_border_rounded)),
-                          IconButton(onPressed: () {}, icon: const Icon(Icons.share_outlined)),
+                          IconButton(
+                            onPressed: () => ref
+                                .read(xFeedProvider.notifier)
+                                .toggleLike(post.id),
+                            icon: const Icon(Icons.favorite_border_rounded),
+                          ),
+                          IconButton(
+                            tooltip: 'Repost',
+                            onPressed: () => ref
+                                .read(xFeedProvider.notifier)
+                                .toggleRepost(post.id),
+                            icon: const Icon(Icons.repeat_rounded),
+                          ),
+                          IconButton(
+                            tooltip: 'Copy post',
+                            onPressed: () {
+                              Clipboard.setData(
+                                ClipboardData(text: post.content),
+                              );
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Post copied')),
+                              );
+                            },
+                            icon: const Icon(Icons.bookmark_border_rounded),
+                          ),
+                          IconButton(
+                            tooltip: 'Share',
+                            onPressed: () => Share.share(
+                              '${post.content}\n\n— LingAfriq',
+                              subject: 'LingAfriq feed post',
+                            ),
+                            icon: const Icon(Icons.share_outlined),
+                          ),
                         ],
                       ),
                     ],
@@ -116,7 +160,10 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
             ),
             child: Row(
               children: [
-                const CircleAvatar(radius: 16, child: Icon(Icons.person, size: 16)),
+                const CircleAvatar(
+                  radius: 16,
+                  child: Icon(Icons.person, size: 16),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: TextField(
@@ -130,7 +177,9 @@ class _XPostDetailScreenState extends ConsumerState<XPostDetailScreen> {
                 FilledButton(
                   onPressed: () {
                     _replyController.clear();
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Reply queued')));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Reply queued')),
+                    );
                   },
                   style: FilledButton.styleFrom(backgroundColor: XUi.accent()),
                   child: const Text('Reply'),

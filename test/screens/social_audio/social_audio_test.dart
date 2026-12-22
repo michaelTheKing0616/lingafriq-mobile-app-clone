@@ -122,10 +122,10 @@ void main() {
     await tester.ensureVisible(find.byKey(VillageHub.placeKey('radio')));
     await tester.tap(find.byKey(VillageHub.placeKey('radio')));
     await tester.pumpAndSettle();
-    expect(find.byType(VillageNotAvailablePage), findsOneWidget);
+    expect(find.byType(VillageRadioPage), findsOneWidget);
     expect(
       ModalRoute.of(
-        tester.element(find.byType(VillageNotAvailablePage)),
+        tester.element(find.byType(VillageRadioPage)),
       )!.settings.name,
       VillageRoutes.radio,
     );
@@ -148,7 +148,7 @@ void main() {
 
     await tester.tap(find.text('Back to Radio'));
     await tester.pumpAndSettle();
-    expect(find.byType(VillageNotAvailablePage), findsOneWidget);
+    expect(find.byType(VillageRadioPage), findsOneWidget);
 
     await tester.tap(find.byKey(VillageHub.radioScheduledKey));
     await tester.pumpAndSettle();

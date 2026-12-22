@@ -39,7 +39,7 @@ Speak boldly before speaking perfectly. Never shame the learner.
     required String userMessage,
     required String personaPrefix,
     String responseStyle = 'natural',
-    bool wantsEnglish = false,
+    bool wantsEnglish = true,
     int nonce = 0,
     List<PolieConversationTurnContext> history = const [],
   }) {

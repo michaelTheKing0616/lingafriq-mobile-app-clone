@@ -60,7 +60,12 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                       ),
                     ),
                     FilledButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        final List<String> scenes = sceneSubtitle.keys.toList();
+                        final int index = scenes.indexOf(a.roleplayScene.value);
+                        a.roleplayScene.value =
+                            scenes[(index + 1) % scenes.length];
+                      },
                       style: FilledButton.styleFrom(
                         backgroundColor: Colors.white.withValues(alpha: 0.2),
                         foregroundColor: Colors.white,
@@ -287,7 +292,26 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
         Row(
           children: [
             IconButton(
-              onPressed: () {},
+              onPressed: () {
+                showDialog<void>(
+                  context: a.context,
+                  builder: (BuildContext dialogContext) {
+                    return AlertDialog(
+                      title: Text(a.roleplayScene.value),
+                      content: Text(
+                        sceneSubtitle[a.roleplayScene.value] ??
+                            'Speak your line in the target language.',
+                      ),
+                      actions: <Widget>[
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: const Text('OK'),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
               style: IconButton.styleFrom(backgroundColor: Colors.white10),
               icon: const Icon(
                 Icons.help_outline_rounded,
@@ -307,7 +331,7 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
             ),
             const SizedBox(width: 8),
             IconButton(
-              onPressed: () {},
+              onPressed: a.isBusy ? null : a.onSendRoleplay,
               style: IconButton.styleFrom(backgroundColor: Colors.white10),
               icon: const Icon(Icons.mic_none_rounded, color: Colors.white),
             ),

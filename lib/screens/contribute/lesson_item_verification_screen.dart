@@ -189,10 +189,15 @@ class _LessonItemVerificationScreenState
 
   void _back() {
     final NavigatorState nav = Navigator.of(context);
+    var atRoot = false;
     nav.popUntil((Route<dynamic> route) {
       final String? name = route.settings.name;
-      return name == '/village' || name == '/village/map' || route.isFirst;
+      atRoot = name == '/village' || name == '/village/map';
+      return atRoot || route.isFirst;
     });
+    if (!atRoot) {
+      nav.pushReplacementNamed('/village');
+    }
   }
 
   @override

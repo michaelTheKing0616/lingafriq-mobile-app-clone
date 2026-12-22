@@ -17,12 +17,27 @@ class VillageMarketScreen extends ConsumerWidget {
   ];
 
   static const _items = [
-    _MarketItem('Greetings Pack', 'Essential daily greetings in Swahili',
-        4.8, 150, Icons.waving_hand_rounded),
-    _MarketItem('Proverbs Collection', 'Wisdom of the elders — 50 proverbs',
-        4.6, 200, Icons.auto_stories_rounded),
-    _MarketItem('Market Vocab', 'Bargain like a local trader',
-        4.5, 120, Icons.storefront_rounded),
+    _MarketItem(
+      'Greetings Pack',
+      'Essential daily greetings in Swahili',
+      4.8,
+      150,
+      Icons.waving_hand_rounded,
+    ),
+    _MarketItem(
+      'Proverbs Collection',
+      'Wisdom of the elders — 50 proverbs',
+      4.6,
+      200,
+      Icons.auto_stories_rounded,
+    ),
+    _MarketItem(
+      'Market Vocab',
+      'Bargain like a local trader',
+      4.5,
+      120,
+      Icons.storefront_rounded,
+    ),
   ];
 
   @override
@@ -96,15 +111,19 @@ class VillageMarketScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Village Market',
-                    style: ModernGriotTypography.titleLarge()),
-                Text('SOKO LA KIJIJI',
-                    style: TextStyle(
-                      fontSize: 10.sp,
-                      fontWeight: FontWeight.w800,
-                      color: ModernGriotColors.primary,
-                      letterSpacing: 1.5,
-                    )),
+                Text(
+                  'Village Market',
+                  style: ModernGriotTypography.titleLarge(),
+                ),
+                Text(
+                  'SOKO LA KIJIJI',
+                  style: TextStyle(
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w800,
+                    color: ModernGriotColors.primary,
+                    letterSpacing: 1.5,
+                  ),
+                ),
               ],
             ),
           ),
@@ -117,12 +136,18 @@ class VillageMarketScreen extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.toll_rounded,
-                    size: 16.sp, color: ModernGriotColors.primaryContainer),
+                Icon(
+                  Icons.toll_rounded,
+                  size: 16.sp,
+                  color: ModernGriotColors.primaryContainer,
+                ),
                 SizedBox(width: 4.w),
-                Text('1,250',
-                    style: ModernGriotTypography.labelMedium(
-                        color: ModernGriotColors.primaryContainer)),
+                Text(
+                  '1,250',
+                  style: ModernGriotTypography.labelMedium(
+                    color: ModernGriotColors.primaryContainer,
+                  ),
+                ),
               ],
             ),
           ),
@@ -141,18 +166,25 @@ class VillageMarketScreen extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.search_rounded,
-              size: 20.sp, color: ModernGriotColors.onSurfaceVariant),
+          Icon(
+            Icons.search_rounded,
+            size: 20.sp,
+            color: ModernGriotColors.onSurfaceVariant,
+          ),
           SizedBox(width: 10.w),
           Expanded(
             child: Text(
               'Search packs, words, phrases...',
               style: ModernGriotTypography.bodySmall(
-                  color: ModernGriotColors.onSurfaceVariant.withAlpha(150)),
+                color: ModernGriotColors.onSurfaceVariant.withAlpha(150),
+              ),
             ),
           ),
-          Icon(Icons.tune_rounded,
-              size: 18.sp, color: ModernGriotColors.onSurfaceVariant),
+          Icon(
+            Icons.tune_rounded,
+            size: 18.sp,
+            color: ModernGriotColors.onSurfaceVariant,
+          ),
         ],
       ),
     );
@@ -180,23 +212,31 @@ class VillageMarketScreen extends ConsumerWidget {
                     color: Colors.white.withAlpha(30),
                     borderRadius: ModernGriotRadius.borderLg,
                   ),
-                  child: Icon(Icons.auto_awesome_rounded,
-                      size: 24.sp, color: Colors.white),
+                  child: Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 24.sp,
+                    color: Colors.white,
+                  ),
                 ),
                 SizedBox(width: 14.w),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Proverbs of the Sahel',
-                          style: ModernGriotTypography.titleMedium(
-                              color: Colors.white)),
+                      Text(
+                        'Proverbs of the Sahel',
+                        style: ModernGriotTypography.titleMedium(
+                          color: Colors.white,
+                        ),
+                      ),
                       SizedBox(height: 2.h),
-                      Text('50 proverbs · Cultural wisdom pack',
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: Colors.white.withAlpha(180),
-                          )),
+                      Text(
+                        '50 proverbs · Cultural wisdom pack',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: Colors.white.withAlpha(180),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -208,8 +248,7 @@ class VillageMarketScreen extends ConsumerWidget {
                 _buildStarRating(4.9),
                 SizedBox(width: 12.w),
                 Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                   decoration: BoxDecoration(
                     color: Colors.white.withAlpha(30),
                     borderRadius: ModernGriotRadius.borderPill,
@@ -217,32 +256,41 @@ class VillageMarketScreen extends ConsumerWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.toll_rounded,
-                          size: 14.sp, color: Colors.white),
+                      Icon(
+                        Icons.toll_rounded,
+                        size: 14.sp,
+                        color: Colors.white,
+                      ),
                       SizedBox(width: 4.w),
-                      Text('300',
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          )),
+                      Text(
+                        '300',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 const Spacer(),
                 Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 18.w, vertical: 10.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 18.w,
+                    vertical: 10.h,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: ModernGriotRadius.borderPill,
                   ),
-                  child: Text('Trade Now',
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w700,
-                        color: ModernGriotColors.primary,
-                      )),
+                  child: Text(
+                    'Trade Now',
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w700,
+                      color: ModernGriotColors.primary,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -262,8 +310,8 @@ class VillageMarketScreen extends ConsumerWidget {
           isFull
               ? Icons.star_rounded
               : isHalf
-                  ? Icons.star_half_rounded
-                  : Icons.star_outline_rounded,
+              ? Icons.star_half_rounded
+              : Icons.star_outline_rounded,
           size: 16.sp,
           color: const Color(0xFFFFC107),
         );
@@ -278,7 +326,30 @@ class VillageMarketScreen extends ConsumerWidget {
           padding: EdgeInsets.only(bottom: 12.h),
           child: GriotCard(
             surfaceLevel: 1,
-            onTap: () {},
+            onTap: () {
+              showModalBottomSheet<void>(
+                context: context,
+                builder: (BuildContext sheetContext) {
+                  return Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.name,
+                          style: ModernGriotTypography.titleSmall(),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(item.description),
+                        const SizedBox(height: 8),
+                        Text('${item.tokens} cowries'),
+                      ],
+                    ),
+                  );
+                },
+              );
+            },
             child: Row(
               children: [
                 Container(
@@ -288,21 +359,28 @@ class VillageMarketScreen extends ConsumerWidget {
                     color: ModernGriotColors.primary.withAlpha(15),
                     borderRadius: ModernGriotRadius.borderLg,
                   ),
-                  child: Icon(item.icon,
-                      size: 22.sp, color: ModernGriotColors.primary),
+                  child: Icon(
+                    item.icon,
+                    size: 22.sp,
+                    color: ModernGriotColors.primary,
+                  ),
                 ),
                 SizedBox(width: 12.w),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item.name,
-                          style: ModernGriotTypography.titleSmall()),
+                      Text(
+                        item.name,
+                        style: ModernGriotTypography.titleSmall(),
+                      ),
                       SizedBox(height: 2.h),
-                      Text(item.description,
-                          style: ModernGriotTypography.bodySmall(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis),
+                      Text(
+                        item.description,
+                        style: ModernGriotTypography.bodySmall(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
                 ),
@@ -313,24 +391,34 @@ class VillageMarketScreen extends ConsumerWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.star_rounded,
-                            size: 14.sp, color: const Color(0xFFFFC107)),
+                        Icon(
+                          Icons.star_rounded,
+                          size: 14.sp,
+                          color: const Color(0xFFFFC107),
+                        ),
                         SizedBox(width: 2.w),
-                        Text('${item.rating}',
-                            style: ModernGriotTypography.labelSmall()),
+                        Text(
+                          '${item.rating}',
+                          style: ModernGriotTypography.labelSmall(),
+                        ),
                       ],
                     ),
                     SizedBox(height: 4.h),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.toll_rounded,
-                            size: 12.sp,
-                            color: ModernGriotColors.primaryContainer),
+                        Icon(
+                          Icons.toll_rounded,
+                          size: 12.sp,
+                          color: ModernGriotColors.primaryContainer,
+                        ),
                         SizedBox(width: 2.w),
-                        Text('${item.tokens}',
-                            style: ModernGriotTypography.labelSmall(
-                                color: ModernGriotColors.primaryContainer)),
+                        Text(
+                          '${item.tokens}',
+                          style: ModernGriotTypography.labelSmall(
+                            color: ModernGriotColors.primaryContainer,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -347,8 +435,7 @@ class VillageMarketScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Browse by Category',
-            style: ModernGriotTypography.titleMedium()),
+        Text('Browse by Category', style: ModernGriotTypography.titleMedium()),
         SizedBox(height: 14.h),
         GridView.count(
           crossAxisCount: 4,
@@ -377,20 +464,27 @@ class VillageMarketScreen extends ConsumerWidget {
                         color: ModernGriotColors.primary.withAlpha(15),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(cat.icon,
-                          size: 18.sp, color: ModernGriotColors.primary),
+                      child: Icon(
+                        cat.icon,
+                        size: 18.sp,
+                        color: ModernGriotColors.primary,
+                      ),
                     ),
                     SizedBox(height: 6.h),
-                    Text(cat.name,
-                        style: ModernGriotTypography.labelSmall(),
-                        textAlign: TextAlign.center),
+                    Text(
+                      cat.name,
+                      style: ModernGriotTypography.labelSmall(),
+                      textAlign: TextAlign.center,
+                    ),
                     SizedBox(height: 2.h),
-                    Text('${cat.packs}p · ${cat.words}w',
-                        style: TextStyle(
-                          fontSize: 9.sp,
-                          color: ModernGriotColors.onSurfaceVariant,
-                        ),
-                        textAlign: TextAlign.center),
+                    Text(
+                      '${cat.packs}p · ${cat.words}w',
+                      style: TextStyle(
+                        fontSize: 9.sp,
+                        color: ModernGriotColors.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ],
                 ),
               ),
@@ -432,29 +526,35 @@ class VillageMarketScreen extends ConsumerWidget {
                   textColor: LingAfriqTokens.hexFF3A1500,
                 ),
                 SizedBox(height: 12.h),
-                Text('Weekend Culture Bundle',
-                    style: ModernGriotTypography.titleMedium(
-                        color: Colors.white)),
+                Text(
+                  'Weekend Culture Bundle',
+                  style: ModernGriotTypography.titleMedium(color: Colors.white),
+                ),
                 SizedBox(height: 4.h),
                 Text(
                   'Get 3 packs for the price of 2. Explore family, greetings & proverbs.',
                   style: ModernGriotTypography.bodySmall(
-                      color: Colors.white.withAlpha(200)),
+                    color: Colors.white.withAlpha(200),
+                  ),
                 ),
                 SizedBox(height: 12.h),
                 Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 8.h,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: ModernGriotRadius.borderPill,
                   ),
-                  child: Text('Claim Bundle',
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w700,
-                        color: LingAfriqTokens.hexFF526124,
-                      )),
+                  child: Text(
+                    'Claim Bundle',
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w700,
+                      color: LingAfriqTokens.hexFF526124,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -475,7 +575,11 @@ class _BlobPainter extends CustomPainter {
     final path = Path()
       ..moveTo(size.width * 0.6, 0)
       ..quadraticBezierTo(
-          size.width * 1.1, size.height * 0.3, size.width * 0.8, size.height)
+        size.width * 1.1,
+        size.height * 0.3,
+        size.width * 0.8,
+        size.height,
+      )
       ..lineTo(size.width, size.height)
       ..lineTo(size.width, 0)
       ..close();
@@ -497,7 +601,12 @@ class _Category {
 
 class _MarketItem {
   const _MarketItem(
-      this.name, this.description, this.rating, this.tokens, this.icon);
+    this.name,
+    this.description,
+    this.rating,
+    this.tokens,
+    this.icon,
+  );
   final String name;
   final String description;
   final double rating;

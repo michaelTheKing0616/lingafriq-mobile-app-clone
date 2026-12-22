@@ -26,10 +26,13 @@ class GlobalSearchScreen extends StatefulWidget {
 
 class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   final TextEditingController _controller = TextEditingController();
-  final Debouncer _debouncer = Debouncer(delay: const Duration(milliseconds: 280));
+  final Debouncer _debouncer = Debouncer(
+    delay: const Duration(milliseconds: 280),
+  );
 
   LexiconSearchResult? _result;
   bool _loading = false;
+  bool _offlineBannerDismissed = false;
 
   LexiconSearchService get _search =>
       widget.searchService ??
@@ -103,7 +106,9 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Thanks — validators will review your suggestion.')),
+          const SnackBar(
+            content: Text('Thanks — validators will review your suggestion.'),
+          ),
         );
       }
     } catch (_) {
@@ -126,12 +131,10 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     final result = _result;
 
     return Scaffold(
-      backgroundColor:
-          isDark ? PanAfricanColors.backgroundDark : PanAfricanColors.backgroundLight,
-      appBar: AppBar(
-        title: const Text('Search'),
-        elevation: 0,
-      ),
+      backgroundColor: isDark
+          ? PanAfricanColors.backgroundDark
+          : PanAfricanColors.backgroundLight,
+      appBar: AppBar(title: const Text('Search'), elevation: 0),
       body: Column(
         children: [
           Padding(
@@ -145,7 +148,9 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                 decoration: InputDecoration(
                   hintText: 'Search',
                   prefixIcon: const Icon(Icons.search),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 onChanged: (value) {
                   _debouncer.run(() => _runSearch(value));
@@ -154,13 +159,16 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               ),
             ),
           ),
-          if (result != null && (result.usedOfflinePack || result.offlineOnly))
+          if (!_offlineBannerDismissed &&
+              result != null &&
+              (result.usedOfflinePack || result.offlineOnly))
             MaterialBanner(
               content: const Text(kSearchOfflineBanner),
               leading: const Icon(Icons.cloud_off_outlined),
               actions: [
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () =>
+                      setState(() => _offlineBannerDismissed = true),
                   child: const Text('OK'),
                 ),
               ],
@@ -211,7 +219,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
 
     final lexiconHeader = lexicon.isNotEmpty ? 1 : 0;
     final lessonHeader = lessons.isNotEmpty ? 1 : 0;
-    final itemCount = lexiconHeader + lexicon.length + lessonHeader + lessons.length;
+    final itemCount =
+        lexiconHeader + lexicon.length + lessonHeader + lessons.length;
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -264,6 +273,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             title: Text(hit.title),
             subtitle: hit.subtitle != null ? Text(hit.subtitle!) : null,
             leading: const Icon(Icons.menu_book_outlined),
+            onTap: () => Navigator.of(context).pushNamed('curriculum'),
           );
         }
         return const SizedBox.shrink();

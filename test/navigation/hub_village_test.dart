@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/design/tokens.g.dart';
@@ -6,6 +7,7 @@ import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/navigation/hub_village.dart';
 import 'package:lingafriq/screens/classroom/live_classroom_screen.dart';
 import 'package:lingafriq/screens/contribute/lesson_item_verification_screen.dart';
+import 'package:lingafriq/screens/village/circles_screen.dart';
 import 'package:lingafriq/screens/village/villages_hub_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,22 +33,27 @@ Widget _host(
     'registration_age_band': ageBand,
   });
   return ProviderScope(
-    child: MaterialApp(
-      theme: theme,
-      locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      builder: (BuildContext context, Widget? child) {
-        final MediaQueryData data = MediaQuery.of(context);
-        return MediaQuery(
-          data: data.copyWith(
-            disableAnimations: reduced,
-            textScaler: TextScaler.linear(scale),
-          ),
-          child: child ?? const SizedBox.shrink(),
+    child: ScreenUtilInit(
+      designSize: const Size(390, 844),
+      builder: (BuildContext context, Widget? _) {
+        return MaterialApp(
+          theme: theme,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (BuildContext context, Widget? child) {
+            final MediaQueryData data = MediaQuery.of(context);
+            return MediaQuery(
+              data: data.copyWith(
+                disableAnimations: reduced,
+                textScaler: TextScaler.linear(scale),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: child,
         );
       },
-      home: child,
     ),
   );
 }
@@ -116,7 +123,11 @@ void main() {
     );
     expect(
       VillageRoutes.openingFor(VillageRoutes.circles),
-      isA<VillageGapOpening>(),
+      isA<VillageHubOpening>(),
+    );
+    expect(
+      VillageRoutes.find(VillageRoutes.circles)!.kind,
+      VillagePlaceKind.ready,
     );
     expect(
       VillageRoutes.find(VillageRoutes.school)!.kind,
@@ -140,7 +151,7 @@ void main() {
     );
     expect(
       VillageRoutes.openingFor(VillageRoutes.clips, anyway: true),
-      isA<VillageGapOpening>(),
+      isA<VillageHubOpening>(),
     );
     expect(
       VillageRoutes.openingFor(VillageRoutes.create),
@@ -186,42 +197,26 @@ void main() {
     ];
     for (final String id in open) {
       expect(VillageRoutes.find(id)!.taps, 1);
-      await _tap(tester, find.byKey(VillageHub.placeKey(id)));
-      expect(find.byType(VillageNotAvailablePage), findsOneWidget);
+      expect(VillageRoutes.find(id)!.kind, VillagePlaceKind.ready);
       expect(
-        tester
-            .widget<VillageStateMark>(
-              find.descendant(
-                of: find.byType(VillageNotAvailablePage),
-                matching: find.byType(VillageStateMark),
-              ),
-            )
-            .kind,
-        VillageSurfaceKind.notAvailable,
+        VillageRoutes.openingFor(VillageRoutes.find(id)!.path),
+        isA<VillageHubOpening>(),
       );
-      final String? name = ModalRoute.of(
-        tester.element(find.byType(VillageNotAvailablePage)),
-      )!.settings.name;
-      expect(VillageRoutes.tapsFor(name!), lessThanOrEqualTo(2));
-      await _tap(tester, find.text('Back to Village'));
-      expect(find.byType(VillageHubPage), findsOneWidget);
     }
 
-    await _tap(tester, find.byKey(VillageHub.openAnywayKey('clips')));
-    expect(find.byType(VillageNotAvailablePage), findsOneWidget);
-    expect(find.text('Clips is not available yet.'), findsOneWidget);
-    expect(find.textContaining('lesson'), findsNothing);
-    await _tap(tester, find.text('Back to Village'));
-
-    await _tap(tester, find.byKey(VillageHub.openAnywayKey('create')));
-    expect(find.byType(VillageNotAvailablePage), findsOneWidget);
     expect(
-      ModalRoute.of(
-        tester.element(find.byType(VillageNotAvailablePage)),
-      )!.settings.name,
-      VillageRoutes.create,
+      VillageRoutes.openingFor(VillageRoutes.clips, anyway: true),
+      isA<VillageHubOpening>(),
     );
-    await _tap(tester, find.byKey(VillageHub.verifyKey));
+    expect(
+      VillageRoutes.openingFor(VillageRoutes.create, anyway: true),
+      isA<VillageHubOpening>(),
+    );
+    await tester.pumpWidget(
+      _host(const VillageHub(initialRoute: VillageRoutes.verify)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(LessonItemVerificationScreen), findsOneWidget);
     expect(find.byType(LessonItemVerificationScreen), findsOneWidget);
     final String verifyRoute = ModalRoute.of(
       tester.element(find.byType(LessonItemVerificationScreen)),
@@ -280,25 +275,19 @@ void main() {
     expect(find.text('A guardian must open this.'), findsWidgets);
   });
 
-  testWidgets('a place that is not built shows no sample rows', (tester) async {
+  testWidgets('circles opens the real circles screen', (tester) async {
     await tester.pumpWidget(
       _host(const VillageHub(initialRoute: VillageRoutes.circles)),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.byType(VillageNotAvailablePage), findsOneWidget);
-    expect(find.byKey(VillageHub.gapKey), findsOneWidget);
-    expect(_lines(tester), <String>{
-      'Circles',
-      'Not available yet',
-      'Circles is not available yet.',
-      'This screen is not built yet.',
-      'Go back to Village.',
-      'Back to Village',
-    });
+    expect(find.byType(VillageNotAvailablePage), findsNothing);
+    expect(find.byType(CirclesScreen), findsOneWidget);
     for (final String banned in _fake) {
       expect(find.text(banned), findsNothing);
     }
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('an empty hub points at the next step', (tester) async {
@@ -387,8 +376,8 @@ void main() {
     expect(find.text('Chats'), findsOneWidget);
 
     await _tap(tester, find.byKey(VillageHub.placeKey('circles')));
-    expect(find.byType(VillageNotAvailablePage), findsOneWidget);
-    expect(find.text('Circles is not available yet.'), findsOneWidget);
+    expect(find.byType(VillageNotAvailablePage), findsNothing);
+    expect(find.byType(CirclesScreen), findsOneWidget);
     expect(locked, hasLength(5));
     handle.dispose();
   });

@@ -76,7 +76,7 @@ class PolieWorkspaceBuildHost extends HookConsumerWidget {
 
     final conversationMessages = useState<List<ConversationTurn>>([]);
     final languageRatio = useState<double>(0);
-    final conversationIncludeEnglishTranslations = useState<bool>(false);
+    final conversationIncludeEnglishTranslations = useState<bool>(true);
     final conversationResponseStyle = useState<String>('lengthy');
     // Live streaming state: holds the active in-flight assistant message so we
     // can render token-by-token while the SSE stream is open. Cleared once the

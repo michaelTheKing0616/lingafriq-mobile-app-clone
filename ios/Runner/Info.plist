@@ -37,15 +37,15 @@
 	<key>NSCameraUsageDescription</key>
 	<string>LingAfriq uses the camera for Point &amp; Say Lens to show what you are pointing at and name objects while you learn.</string>
 	<key>NSLocationUsageDescription</key>
-	<string>Need location access for updating nearby friends</string>
+	<string>LingAfriq uses your location only if a nearby-practice feature asks for it.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app will use your location to show cool stuffs near you.</string>
+	<string>LingAfriq uses your location only if a nearby-practice feature asks for it.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Need microphone access for uploading videos</string>
+	<string>LingAfriq uses the microphone for speaking practice, Live Translate, and classroom voice.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>LingAfriq uses speech recognition to turn your voice into text for language practice and lessons.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Need photo library access for uploading images</string>
+	<string>LingAfriq uses your photo library when you import a picture for Point and Say or a lesson.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to securely sign in to your LingAfriq account</string>
 	<key>UIBackgroundModes</key>

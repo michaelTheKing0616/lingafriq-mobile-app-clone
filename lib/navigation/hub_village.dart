@@ -14,8 +14,16 @@ import 'package:lingafriq/screens/contribute/native_speaker_contribution_screen.
 import 'package:lingafriq/screens/gamification/classroom_dashboard_screen.dart';
 import 'package:lingafriq/screens/social/revived_social_screens.dart';
 import 'package:lingafriq/services/social/revived_social.dart';
+import 'package:lingafriq/screens/chat/global_chat_screen_material3.dart';
+import 'package:lingafriq/screens/snap/snap_story_feed_screen.dart';
 import 'package:lingafriq/screens/social_audio/following_screen.dart';
+import 'package:lingafriq/screens/social_audio/room_discovery_screen.dart';
 import 'package:lingafriq/screens/social_audio/scheduled_sessions_screen.dart';
+import 'package:lingafriq/screens/ugc/ugc_hub_screen.dart';
+import 'package:lingafriq/screens/village/circles_screen.dart';
+import 'package:lingafriq/screens/village/elder_hut_screen.dart';
+import 'package:lingafriq/screens/wa/wa_status_list_screen.dart';
+import 'package:lingafriq/navigation/village_corrections_page.dart';
 
 /// How far a Village place is built.
 ///
@@ -185,13 +193,13 @@ abstract final class VillageRoutes {
       id: 'circles',
       path: circles,
       taps: 1,
-      kind: VillagePlaceKind.notAvailable,
+      kind: VillagePlaceKind.ready,
     ),
     VillagePlace(
       id: 'square',
       path: square,
       taps: 1,
-      kind: VillagePlaceKind.notAvailable,
+      kind: VillagePlaceKind.ready,
       guardianGated: true,
     ),
     VillagePlace(
@@ -205,13 +213,13 @@ abstract final class VillageRoutes {
       id: 'status',
       path: status,
       taps: 1,
-      kind: VillagePlaceKind.notAvailable,
+      kind: VillagePlaceKind.ready,
     ),
     VillagePlace(
       id: 'clips',
       path: clips,
       taps: 1,
-      kind: VillagePlaceKind.notAvailable,
+      kind: VillagePlaceKind.ready,
       guardianGated: true,
       levelLock: VillageLevelLock.a2,
     ),
@@ -219,7 +227,7 @@ abstract final class VillageRoutes {
       id: 'radio',
       path: radio,
       taps: 1,
-      kind: VillagePlaceKind.notAvailable,
+      kind: VillagePlaceKind.ready,
       guardianGated: true,
     ),
     VillagePlace(
@@ -232,19 +240,19 @@ abstract final class VillageRoutes {
       id: 'elder hut',
       path: elderHut,
       taps: 1,
-      kind: VillagePlaceKind.notAvailable,
+      kind: VillagePlaceKind.ready,
     ),
     VillagePlace(
       id: 'corrections',
       path: corrections,
       taps: 1,
-      kind: VillagePlaceKind.notAvailable,
+      kind: VillagePlaceKind.ready,
     ),
     VillagePlace(
       id: 'create',
       path: create,
       taps: 1,
-      kind: VillagePlaceKind.notAvailable,
+      kind: VillagePlaceKind.ready,
       guardianGated: true,
       levelLock: VillageLevelLock.b1,
       childId: 'verify',
@@ -440,6 +448,30 @@ Widget _pageFor(BuildContext context, String path, {required bool anyway}) {
   }
   if (place.kind == VillagePlaceKind.notAvailable) {
     return VillageNotAvailablePage(gap: VillageNotAvailable(place.id));
+  }
+  if (path == VillageRoutes.circles) {
+    return const CirclesScreen();
+  }
+  if (path == VillageRoutes.square) {
+    return const GlobalChatScreenMaterial3();
+  }
+  if (path == VillageRoutes.status) {
+    return const WaStatusListScreen();
+  }
+  if (path == VillageRoutes.clips) {
+    return const SnapStoryFeedScreen();
+  }
+  if (path == VillageRoutes.radio) {
+    return const VillageRadioPage();
+  }
+  if (path == VillageRoutes.elderHut) {
+    return const ElderHutScreen();
+  }
+  if (path == VillageRoutes.corrections) {
+    return const VillageCorrectionsPage();
+  }
+  if (path == VillageRoutes.create) {
+    return const UGCHubScreen();
   }
   return const VillageHubPage();
 }
@@ -1124,6 +1156,57 @@ class VillageUnknownPage extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Radio hub: live rooms, following, and scheduled sessions.
+class VillageRadioPage extends StatelessWidget {
+  const VillageRadioPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = l10nOf(context);
+    final LingPalette palette = LingPalette.of(Theme.of(context).brightness);
+    return Scaffold(
+      backgroundColor: palette.surface,
+      appBar: AppBar(title: Text(l10n.hubHVillageRadio)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(LingAfriqTokens.spacing16),
+          children: <Widget>[
+            LingButton(
+              label: l10n.hubHVillageRadio,
+              unavailableLabel: l10n.commonStateUnavailable,
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const RoomDiscoveryScreen(),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: LingAfriqTokens.spacing8),
+            LingButton(
+              key: VillageHub.radioFollowingKey,
+              label: l10n.revRvAudioFollowing,
+              unavailableLabel: l10n.commonStateUnavailable,
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(VillageRoutes.radioFollowing),
+              role: LingButtonRole.quiet,
+            ),
+            const SizedBox(height: LingAfriqTokens.spacing8),
+            LingButton(
+              key: VillageHub.radioScheduledKey,
+              label: l10n.revRvAudioScheduled,
+              unavailableLabel: l10n.commonStateUnavailable,
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(VillageRoutes.radioScheduled),
+              role: LingButtonRole.quiet,
+            ),
+          ],
         ),
       ),
     );

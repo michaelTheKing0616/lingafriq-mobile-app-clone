@@ -10,16 +10,14 @@ import 'package:lingafriq/widgets/polie/polie_components.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
+
 // TODO: add image_gallery_saver to pubspec.yaml to enable save to gallery
 // import 'package:image_gallery_saver/image_gallery_saver.dart';
 
 class ShareProgressScreen extends HookConsumerWidget {
   final String cardType; // 'daily_streak', 'weekly_stats', 'achievement'
 
-  const ShareProgressScreen({
-    super.key,
-    this.cardType = 'daily_streak',
-  });
+  const ShareProgressScreen({super.key, this.cardType = 'daily_streak'});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,49 +27,52 @@ class ShareProgressScreen extends HookConsumerWidget {
     Future<void> shareCard() async {
       try {
         final RenderRepaintBoundary boundary =
-            globalKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+            globalKey.currentContext!.findRenderObject()
+                as RenderRepaintBoundary;
         final image = await boundary.toImage(pixelRatio: 3.0);
         final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
         final pngBytes = byteData!.buffer.asUint8List();
 
         final tempDir = await getTemporaryDirectory();
-        final file = File('${tempDir.path}/share_progress_${DateTime.now().millisecondsSinceEpoch}.png');
+        final file = File(
+          '${tempDir.path}/share_progress_${DateTime.now().millisecondsSinceEpoch}.png',
+        );
         await file.writeAsBytes(pngBytes);
 
-        await Share.shareXFiles(
-          [XFile(file.path)],
-          text: 'Check out my progress on LingAfriq!',
-        );
+        await Share.shareXFiles([
+          XFile(file.path),
+        ], text: 'Check out my progress on LingAfriq!');
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error sharing: $e')),
-        );
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error sharing: $e')));
       }
     }
 
     Future<void> saveToGallery() async {
-      // TODO: add image_gallery_saver package and uncomment to enable save to gallery
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Save to gallery not available — add image_gallery_saver package')),
-      );
-      return;
-      // try {
-      //   final RenderRepaintBoundary boundary =
-      //       globalKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
-      //   final image = await boundary.toImage(pixelRatio: 3.0);
-      //   final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-      //   final pngBytes = byteData!.buffer.asUint8List();
-      //   final result = await ImageGallerySaver.saveImage(pngBytes);
-      //   if (result['isSuccess'] == true) {
-      //     ScaffoldMessenger.of(context).showSnackBar(
-      //       SnackBar(content: Text('Saved to gallery!')),
-      //     );
-      //   }
-      // } catch (e) {
-      //   ScaffoldMessenger.of(context).showSnackBar(
-      //     SnackBar(content: Text('Error saving: $e')),
-      //   );
-      // }
+      try {
+        final RenderRepaintBoundary boundary =
+            globalKey.currentContext!.findRenderObject()
+                as RenderRepaintBoundary;
+        final image = await boundary.toImage(pixelRatio: 3.0);
+        final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+        final pngBytes = byteData!.buffer.asUint8List();
+        final dir = await getApplicationDocumentsDirectory();
+        final file = File(
+          '${dir.path}/share_progress_${DateTime.now().millisecondsSinceEpoch}.png',
+        );
+        await file.writeAsBytes(pngBytes);
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Saved to ${file.path}')));
+      } catch (e) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Could not save: $e')));
+      }
     }
 
     return Scaffold(
@@ -108,14 +109,19 @@ class ShareProgressScreen extends HookConsumerWidget {
                         label: 'Save progress image to device',
                         button: true,
                         child: OutlinedButton.icon(
-                        onPressed: saveToGallery,
-                        icon: const Icon(Icons.download_rounded, semanticLabel: 'Save'),
-                        label: const Text('Save'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: PolieColors.textPrimary,
-                          side: const BorderSide(color: PolieColors.textPrimary),
+                          onPressed: saveToGallery,
+                          icon: const Icon(
+                            Icons.download_rounded,
+                            semanticLabel: 'Save',
+                          ),
+                          label: const Text('Save'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: PolieColors.textPrimary,
+                            side: const BorderSide(
+                              color: PolieColors.textPrimary,
+                            ),
+                          ),
                         ),
-                      ),
                       ),
                     ),
                     SizedBox(width: PolieSpacing.md),
@@ -124,10 +130,10 @@ class ShareProgressScreen extends HookConsumerWidget {
                         label: 'Share progress on social media',
                         button: true,
                         child: PoliePrimaryButton(
-                        label: 'Share',
-                        icon: Icons.share_rounded,
-                        onPressed: shareCard,
-                      ),
+                          label: 'Share',
+                          icon: Icons.share_rounded,
+                          onPressed: shareCard,
+                        ),
                       ),
                     ),
                   ],
@@ -188,10 +194,7 @@ class ShareProgressScreen extends HookConsumerWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            PolieColors.primary,
-            PolieColors.royalAmethyst,
-          ],
+          colors: [PolieColors.primary, PolieColors.royalAmethyst],
         ),
         borderRadius: BorderRadius.circular(PolieRadius.xl),
         boxShadow: [
@@ -224,7 +227,9 @@ class ShareProgressScreen extends HookConsumerWidget {
           Text(
             'I\'ve been learning every day!',
             style: PolieTypography.body(context).copyWith(
-              color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.9),
+              color: Theme.of(
+                context,
+              ).colorScheme.onPrimary.withValues(alpha: 0.9),
               fontSize: 18.sp,
             ),
             textAlign: TextAlign.center,
@@ -238,10 +243,9 @@ class ShareProgressScreen extends HookConsumerWidget {
             ),
             child: Text(
               'LingAfriq',
-              style: PolieTypography.body(context).copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
+              style: PolieTypography.body(
+                context,
+              ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -258,10 +262,7 @@ class ShareProgressScreen extends HookConsumerWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            PolieColors.electricTeal,
-            PolieColors.royalAmethyst,
-          ],
+          colors: [PolieColors.electricTeal, PolieColors.royalAmethyst],
         ),
         borderRadius: BorderRadius.circular(PolieRadius.xl),
         boxShadow: [
@@ -277,10 +278,9 @@ class ShareProgressScreen extends HookConsumerWidget {
         children: [
           Text(
             'This Week',
-            style: PolieTypography.h2(context).copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
+            style: PolieTypography.h2(
+              context,
+            ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: PolieSpacing.xl),
           _buildStatRow(context, 'Lessons', '15', Icons.school_rounded),
@@ -292,7 +292,9 @@ class ShareProgressScreen extends HookConsumerWidget {
           Container(
             padding: EdgeInsets.all(PolieSpacing.md),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.2),
+              color: Theme.of(
+                context,
+              ).colorScheme.onPrimary.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(PolieRadius.md),
             ),
             child: Text(
@@ -308,7 +310,12 @@ class ShareProgressScreen extends HookConsumerWidget {
     );
   }
 
-  Widget _buildStatRow(BuildContext context, String label, String value, IconData icon) {
+  Widget _buildStatRow(
+    BuildContext context,
+    String label,
+    String value,
+    IconData icon,
+  ) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -320,7 +327,9 @@ class ShareProgressScreen extends HookConsumerWidget {
             Text(
               label,
               style: PolieTypography.body(context).copyWith(
-                color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.8),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onPrimary.withValues(alpha: 0.8),
               ),
             ),
             Text(
@@ -345,10 +354,7 @@ class ShareProgressScreen extends HookConsumerWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            PolieColors.goldEmber,
-            PolieColors.error,
-          ],
+          colors: [PolieColors.goldEmber, PolieColors.error],
         ),
         borderRadius: BorderRadius.circular(PolieRadius.xl),
         boxShadow: [
@@ -390,7 +396,9 @@ class ShareProgressScreen extends HookConsumerWidget {
           Text(
             'Learned 5 languages!',
             style: PolieTypography.body(context).copyWith(
-              color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.9),
+              color: Theme.of(
+                context,
+              ).colorScheme.onPrimary.withValues(alpha: 0.9),
               fontSize: 18.sp,
             ),
             textAlign: TextAlign.center,
@@ -399,7 +407,9 @@ class ShareProgressScreen extends HookConsumerWidget {
           Container(
             padding: EdgeInsets.all(PolieSpacing.md),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.2),
+              color: Theme.of(
+                context,
+              ).colorScheme.onPrimary.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(PolieRadius.md),
             ),
             child: Text(

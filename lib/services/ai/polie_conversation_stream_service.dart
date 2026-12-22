@@ -190,7 +190,7 @@ class PolieConversationStreamService {
     required String userMessage,
     String? conversationId,
     String responseStyle = 'witty',
-    bool wantsEnglish = false,
+    bool wantsEnglish = true,
     String persona = 'encouraging_mentor',
     List<PolieConversationTurnInput> history = const [],
   }) async* {

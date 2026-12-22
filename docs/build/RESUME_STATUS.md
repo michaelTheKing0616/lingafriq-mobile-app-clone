@@ -1,23 +1,25 @@
 # Resume status
 
-Wave: 1 (device fixes). Branch: `grokbuild/wave-1-device-fixes`. Base: `cloud-handoff` @ 55bbe856.
+Wave: fix-high-village-polie. Branch: `grokbuild/fix-critical-games`. Base: `cloud-handoff` @ 55bbe856.
 
 ## Ledger
 | task | kind | notes |
 |---|---|---|
-| wave1-plan | build | card YAML + touched files only |
+| audit | done | docs/audit/FEATURE_PROBLEMS.tsv and FEATURE_COVERAGE.tsv |
+| critical games | done | P-003 Play shelves open real games |
+| high village + Polie English + dead buttons | in progress | Village places open real screens; Polie English defaults on; dead buttons wired |
 
 ## Cards
-- F-053 Live Translate: in progress (websocket→polling fallback)
-- F-052 Point & Say camera: in progress (rationale + Info.plist)
-- F-055 Games shelf: queued (GameKit, runs alone)
-- F-035 / F-050 / P1-011 Polie: queued (AI gateway, runs alone)
-- F-125 Live Classroom: in progress (Village School is `notAvailable`)
-- Polie workspace redesign: queued
-- Android APK size: queued (do not loosen 40MB gate)
+- F-053 Live Translate: Partial (client polling fallback; nginx unverified)
+- F-052 Point & Say camera: Fixed on client; APK host/size Partial
+- F-055 Games shelf: Fixed
+- F-035 / F-050 Polie English: client default now true; llama-3.3 labels still open
+- F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
+- Village social places: client routes now open real screens
+- Android APK size: 40MB gate unchanged
 
 ## Deferred (do not start unless Tope asks)
 P0-VER-*, P3-001, P3-064, P3-072, P3-099, P5-086, P5-089, P5-090, P6-058–P6-064, P11-024–P11-027, P11-044, P12-021, P10-926, P10-928, P1-039, EXT-*, audits, evidence docs, coverage, RTM, card re-validation, benchmarks, verify/measure/inspect/scan cards.
 
 ## Blocked-External
-54 EXT-* / blocked P-cards: waiting on owner / outside party. List in owner report at wave end.
+Backend and admin repos are not visible. P-036, P-037, P-038, P-039, P-059, P-066, P-067 stay Blocked.

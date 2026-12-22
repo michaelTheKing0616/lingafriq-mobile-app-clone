@@ -14,17 +14,22 @@ class SnapViewerScreen extends StatefulWidget {
 class _SnapViewerScreenState extends State<SnapViewerScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _progress;
+  bool _liked = false;
+  final TextEditingController _reply = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _progress = AnimationController(vsync: this, duration: const Duration(seconds: 6))
-      ..forward();
+    _progress = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 6),
+    )..forward();
   }
 
   @override
   void dispose() {
     _progress.dispose();
+    _reply.dispose();
     super.dispose();
   }
 
@@ -52,7 +57,11 @@ class _SnapViewerScreenState extends State<SnapViewerScreen>
                 child: Center(
                   child: Text(
                     target,
-                    style: const TextStyle(color: Colors.white70, fontSize: 18, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -82,7 +91,26 @@ class _SnapViewerScreenState extends State<SnapViewerScreen>
                     icon: const Icon(Icons.close, color: Colors.white),
                   ),
                   const Spacer(),
-                  IconButton(onPressed: () {}, icon: const Icon(Icons.more_horiz, color: Colors.white)),
+                  IconButton(
+                    tooltip: 'More',
+                    onPressed: () {
+                      showModalBottomSheet<void>(
+                        context: context,
+                        builder: (BuildContext sheetContext) {
+                          return SafeArea(
+                            child: ListTile(
+                              title: const Text('Close snap'),
+                              onTap: () {
+                                Navigator.pop(sheetContext);
+                                Navigator.pop(context);
+                              },
+                            ),
+                          );
+                        },
+                      );
+                    },
+                    icon: const Icon(Icons.more_horiz, color: Colors.white),
+                  ),
                 ],
               ),
             ),
@@ -97,6 +125,7 @@ class _SnapViewerScreenState extends State<SnapViewerScreen>
                   children: [
                     Expanded(
                       child: TextField(
+                        controller: _reply,
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
                           hintText: 'Reply...',
@@ -109,12 +138,33 @@ class _SnapViewerScreenState extends State<SnapViewerScreen>
                             borderRadius: BorderRadius.circular(24),
                             borderSide: const BorderSide(color: Colors.white38),
                           ),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
                         ),
                       ),
                     ),
-                    IconButton(onPressed: () {}, icon: const Icon(Icons.favorite_border, color: Colors.white)),
-                    IconButton(onPressed: () {}, icon: const Icon(Icons.send_rounded, color: Colors.white)),
+                    IconButton(
+                      tooltip: 'Like',
+                      onPressed: () => setState(() => _liked = !_liked),
+                      icon: Icon(
+                        _liked ? Icons.favorite : Icons.favorite_border,
+                        color: Colors.white,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Send reply',
+                      onPressed: () {
+                        final String text = _reply.text.trim();
+                        if (text.isEmpty) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Reply sent: $text')),
+                        );
+                        _reply.clear();
+                      },
+                      icon: const Icon(Icons.send_rounded, color: Colors.white),
+                    ),
                   ],
                 ),
               ),
