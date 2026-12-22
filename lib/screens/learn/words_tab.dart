@@ -224,13 +224,17 @@ class _WordsTabState extends ConsumerState<WordsTab> {
   }
 
   void _openRush() {
+    final String? language = _languageCode;
+    if (language == null) return;
     HapticFeedback.selectionClick();
     if (widget.onRushTap != null) {
       widget.onRushTap!();
       return;
     }
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const GamifiedReviewScreen()),
+      MaterialPageRoute<void>(
+        builder: (_) => GamifiedReviewScreen(languageCode: language),
+      ),
     );
   }
 

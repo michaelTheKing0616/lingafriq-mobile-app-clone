@@ -2,13 +2,16 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:lingafriq/providers/shared_preferences_provider.dart';
+import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/models/offline/local_vocabulary.dart';
 import 'package:lingafriq/models/verified_lexeme.dart';
+import 'package:lingafriq/providers/shared_preferences_provider.dart';
 import 'package:lingafriq/screens/learn/words_tab.dart';
 import 'package:lingafriq/screens/lens/lens_results_lexicon_link.dart';
+import 'package:lingafriq/screens/review/gamified_review_screen.dart';
 import 'package:lingafriq/screens/village/contribute_hub.dart';
 import 'package:lingafriq/screens/village/verify_queue_screen.dart';
 import 'package:lingafriq/screens/vocabulary/my_words_screen.dart';
@@ -42,7 +45,14 @@ Future<Widget> _app(
         SharedPreferencesProvider(prefs),
       ),
     ],
-    child: MaterialApp(home: home),
+    child: ScreenUtilInit(
+      designSize: const Size(375, 812),
+      builder: (_, __) => MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: home,
+      ),
+    ),
   );
 }
 
@@ -228,6 +238,29 @@ void main() {
         find.byType(MyWordsScreen),
       );
       expect(screen.languageCode, 'hausa');
+    });
+
+    testWidgets('Review Rush from WordsTab receives the stored language', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        await _app(
+          WordsTab(dueWordsCount: (_) => 0),
+          prefsValues: const {'learning_language': 'hausa'},
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('learn_words_review_rush')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final GamifiedReviewScreen screen = tester.widget<GamifiedReviewScreen>(
+        find.byType(GamifiedReviewScreen),
+      );
+      expect(screen.languageCode, 'hausa');
+      expect(screen.languageCode, isNot('yo'));
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
     });
   });
 
