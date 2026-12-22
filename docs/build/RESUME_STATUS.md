@@ -133,6 +133,9 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-215 About and Policy | partial | Live About stays empty without a stored story. Live Policy no longer paints pre-launch marketing. Our Story, consented photos, and AI transparency remain |
 | P-213 Subscription | partial | Stored store prices only. Failed price load shows Retry. Plus is active only after server verification. Mobile-money, family sharing, and Me → Plus placement remain |
 | P-214 Family and Guardian | partial | Live Me Family uses the live client. Missing names, minutes, and counts stay unlabeled. Weekly report, kids mode, and circles-only DM policy remain |
+| P-054 Guardian approvals | partial | Approve stays one line at 320/200%/RTL. Primary is navy. Not now is present. UI_PASS re-review remains |
+| P-055 Messaging guide | partial | Headline wraps at 320/200%/Arabic. Topics are cards. UI_PASS re-review remains |
+| P-044 Home language tiles | partial | Native name shows. Four languages use bundled art. Other tiles still use a coloured monogram motif |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards

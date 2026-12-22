@@ -140,7 +140,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 ## Progress
 - Cards: 759 Done, 149 Partial, 135 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
 - Feature cards: 1 Done and 149 Partial out of 151.
-- Problems: 44 Fixed, 164 Partial, 4 Blocked, 8 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Problems: 44 Fixed, 167 Partial, 4 Blocked, 5 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -275,6 +275,8 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/profile/handle_about_screen_test.dart test/screens/profile/about_policy_honesty_test.dart` passed (27 tests). Analyze of the About and Policy Dart files: no issues.
 - `flutter test test/screens/subscription/subscription_honesty_test.dart test/screens/subscription/subscription_screen_golden_test.dart test/compliance/paywall_disclosure_test.dart` passed (56 tests). Tope approved `subscription_state_error.png`. Analyze of the Subscription Dart files: no issues.
 - `flutter test test/screens/guardian/family_guardian_honesty_test.dart test/guardian/guardian_consent_screen_test.dart test/guardian/guardian_link_screen_test.dart test/guardian/limits_progress_screen_test.dart test/guarded/family_screens_golden_test.dart test/navigation/hub_me_test.dart test/screens/social/revived_social_test.dart` passed (131 tests). Tope approved `guardian_consent_needs_consent.png` and `guardian_consent_active.png`. Analyze of the Family Dart files: one pre-existing info, no warnings or errors.
+- `flutter test test/guarded/family_screens_golden_test.dart --name approvals` passed (15 tests). Approve stays one line, navy, with Not now.
+- `flutter test test/guarded/family_screens_golden_test.dart --name "messaging guide"` passed (14 tests). The headline wraps at 320dp, 200% text, and Arabic.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
