@@ -1,319 +1,392 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:lingafriq/utils/pan_african_design_system.dart';
-import 'package:lingafriq/utils/api_service.dart';
-import 'package:lingafriq/widgets/loading/loading_overlay.dart';
-import 'package:lingafriq/services/placement_test_service.dart';
-import 'package:lingafriq/utils/error_handler.dart';
-import 'package:lingafriq/utils/structured_logger.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:lingafriq/config/api_contract.dart';
+import 'package:lingafriq/content/under_review.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/providers/dio_provider.dart' show client;
-import 'package:lingafriq/models/placement_question.dart';
+import 'package:lingafriq/services/connectivity_service.dart';
+import 'package:lingafriq/services/placement/cat_engine.dart';
+import 'package:lingafriq/services/placement_test_service.dart';
+import 'package:lingafriq/utils/api_service.dart';
+import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/structured_logger.dart';
 import 'package:lingafriq/utils/text_sanitizer.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
-import 'package:lingafriq/config/api_contract.dart';
-import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-/// Polie-Powered Placement Test Screen
+/// Keys used by placement widget tests.
+abstract final class PlacementTestKeys {
+  static const skipBeginner = Key('learn.f_012.skip_beginner');
+  static const retry = Key('learn.f_012.retry');
+  static const empty = Key('learn.f_012.empty');
+  static const loadFailed = Key('learn.f_012.load_failed');
+  static const offline = Key('learn.f_012.offline');
+  static const beginnerStart = Key('learn.f_012.beginner_start');
+  static const noLevel = Key('learn.f_012.no_level');
+  static const pathNotUpdated = Key('learn.f_012.path_not_updated');
+  static const pathUpdated = Key('learn.f_012.path_updated');
+  static const speakingUnavailable = Key('learn.f_012.speaking_unavailable');
+}
+
+enum PlacementLoadKind { loading, ready, empty, loadFailed, offline }
+
+/// One reviewed placement item. Uncalibrated or unreviewed rows are dropped.
+class ReviewedPlacementItem {
+  const ReviewedPlacementItem({
+    required this.id,
+    required this.skill,
+    required this.prompt,
+    required this.options,
+    required this.correctIndex,
+    required this.a,
+    required this.b,
+    this.audioUrl,
+  });
+
+  final String id;
+  final String skill;
+  final String prompt;
+  final List<String> options;
+  final int correctIndex;
+  final double a;
+  final double b;
+  final String? audioUrl;
+
+  bool get isSpeaking => skill == 'speaking';
+  bool get isListening => skill == 'listening';
+
+  CatItem get catItem => CatItem(id: id, a: a, b: b, calibrated: true);
+}
+
+/// Outcome shown after skip or a finished attempt. Never invents a score.
+class PlacementScreenOutcome {
+  const PlacementScreenOutcome({
+    required this.beginnerSkip,
+    required this.startLevel,
+    required this.serverValidated,
+    this.level,
+  });
+
+  final bool beginnerSkip;
+  final String startLevel;
+  final bool serverValidated;
+  final String? level;
+
+  Map<String, dynamic> toMap() => {
+        'beginner_skip': beginnerSkip,
+        'start_level': startLevel,
+        'server_validated': serverValidated,
+        if (level != null) 'level': level,
+      };
+}
+
+typedef PlacementItemLoader = Future<List<ReviewedPlacementItem>> Function(
+  String language,
+);
+typedef PlacementConnectivityCheck = Future<bool> Function();
+typedef PlacementResultSubmit = Future<Map<String, dynamic>?> Function(
+  Map<String, dynamic> payload,
+);
+
+/// Honest placement: reviewed calibrated items only, beginner skip, no fake score.
 class PlacementTestScreen extends HookConsumerWidget {
-  final String language;
+  const PlacementTestScreen({
+    super.key,
+    required this.language,
+    this.isRetake = false,
+    this.loadItems,
+    this.hasInternet,
+    this.submitResults,
+    this.onFinished,
+  });
 
-  const PlacementTestScreen({super.key, required this.language});
+  final String language;
+  final bool isRetake;
+  final PlacementItemLoader? loadItems;
+  final PlacementConnectivityCheck? hasInternet;
+  final PlacementResultSubmit? submitResults;
+  final ValueChanged<PlacementScreenOutcome>? onFinished;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final test = useState<Map<String, dynamic>?>(null);
-    final currentQuestionIndex = useState(0);
-    final answers = useState<Map<int, String>>({});
-    final isLoading = useState(false);
-    final isGenerating = useState(true);
-    final result = useState<Map<String, dynamic>?>(null);
+    final loadKind = useState(PlacementLoadKind.loading);
+    final items = useState<List<ReviewedPlacementItem>>(const []);
+    final answers = useState<Map<String, bool>>({});
+    final speakingAcknowledged = useState(false);
+    final outcome = useState<PlacementScreenOutcome?>(null);
+    final submitting = useState(false);
+    final reloadToken = useState(0);
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    // Helpers for placement result (used in submitTest). The previously removed
-    // _getStrengths / _getWeaknesses / _getRecommendations duplicates are not needed:
-    // they were defined after submitTest and caused "referenced before declared".
-    // These declarations above submitTest fix that.
-    List<String> getStrengths(PlacementResult r) {
-      if (r.provisional || r.level == 'unsure') {
-        return [l10nOf(context).onboardingAPreciseLevelNeedsMoreCalibrated];
-      }
-      if (r.score >= 70) {
-        return [
-          l10nOf(context).onboardingStrongVocabularyFoundation,
-          l10nOf(context).onboardingGoodUnderstandingOfBasicGrammar,
-        ];
-      }
-      if (r.score >= 50) return [l10nOf(context).onboardingBasicVocabularyKnowledge];
-      return [l10nOf(context).onboardingWillingnessToLearn];
-    }
-
-    List<String> getWeaknesses(PlacementResult r) {
-      if (r.provisional || r.level == 'unsure') return [];
-      if (r.score < 50) {
-        return [l10nOf(context).onboardingNeedToBuildVocabulary, l10nOf(context).onboardingGrammarFundamentalsNeeded];
-      }
-      if (r.score < 70) return [l10nOf(context).onboardingSomeGrammarConceptsNeedReview];
-      return [];
-    }
-
-    List<String> getRecommendations(PlacementResult r) {
-      final level = r.level;
-      if (r.provisional || level == 'unsure') {
-        return [
-          l10nOf(context).onboardingStartWithTheFirstLessonsA,
-        ];
-      }
-      if (level == 'A1' || level == 'A2') {
-        return [
-          l10nOf(context).onboardingStartWithBeginnerLessons,
-          l10nOf(context).onboardingFocusOnVocabularyBuilding,
-          l10nOf(context).onboardingPracticePronunciationDaily,
-        ];
-      }
-      if (level == 'B1' || level == 'B2') {
-        return [
-          l10nOf(context).onboardingContinueWithIntermediateContent,
-          l10nOf(context).onboardingPracticeConversationSkills,
-          l10nOf(context).onboardingExpandVocabularyInSpecificTopics,
-        ];
-      }
-      return [
-        l10nOf(context).onboardingAdvancedLessonsRecommended,
-        l10nOf(context).onboardingFocusOnFluencyAndNuance,
-        l10nOf(context).onboardingEngageWithNativeContent,
-      ];
-    }
-
-    Future<void> generateTest() async {
-      isGenerating.value = true;
+    Future<void> persistBeginnerStart() async {
       try {
-        // Try to fetch from backend first, fallback to local if it fails
-        List<PlacementQuestion> questions;
-        try {
-          final dio = ref.read(client);
-          final response = await dio.get(
-            ApiContract.url(ApiContract.onboarding.placementTestGenerate),
-            queryParameters: {'language': language},
-          );
-
-          if (response.statusCode == 200 && response.data != null) {
-            final root = response.data;
-            final payload = root is Map ? (root['data'] ?? root) : root;
-            final questionsList = payload is Map
-                ? ((payload['questions'] as List?) ?? [])
-                : const [];
-
-            // Convert backend format to PlacementQuestion objects
-            final parsed = <PlacementQuestion>[];
-            for (final q in questionsList) {
-              if (q is! Map) continue;
-              final qMap = q.cast<String, dynamic>();
-              final optsRaw = qMap['options'];
-              final options = (optsRaw is List)
-                  ? optsRaw.map((e) => e.toString()).toList()
-                  : const <String>[];
-              final prompt = TextSanitizer.sanitize(
-                (qMap['prompt'] ?? '').toString(),
-              );
-              final correct = qMap['correctIndex'];
-              final correctIndex = (correct is int)
-                  ? correct
-                  : int.tryParse(correct?.toString() ?? '') ?? 0;
-              if (prompt.trim().isEmpty) continue;
-              final sanitizedOptions = options
-                  .map((o) => TextSanitizer.sanitize(o))
-                  .toList();
-              if (sanitizedOptions.length < 2) continue;
-              if (correctIndex < 0 || correctIndex >= options.length) continue;
-              parsed.add(
-                PlacementQuestion(
-                  id: (qMap['id'] ?? '').toString(),
-                  languageCode: (qMap['languageCode'] ?? language).toString(),
-                  level: (qMap['level'] ?? 'A1').toString(),
-                  skill: (qMap['skill'] ?? 'vocab').toString(),
-                  prompt: prompt,
-                  options: sanitizedOptions,
-                  correctIndex: correctIndex,
-                ),
-              );
-            }
-
-            // Accept whatever the backend can provide, as long as it's non-empty.
-            // We'll pad to a minimum question count below to avoid tiny “tests”.
-            if (parsed.isEmpty) {
-              throw Exception('Backend returned no valid placement questions');
-            }
-
-            questions = parsed;
-
-            logger.info(
-              'Placement test generated from backend',
-              context: {
-                'language': language,
-                'questionCount': questions.length,
-              },
-            );
-          } else {
-            throw Exception('Invalid response from backend');
-          }
-        } catch (backendError) {
-          // Fallback to local service if backend fails
-          logger.warn(
-            'Backend placement test generation failed, using local service',
-            error: backendError,
-          );
-          questions = await PlacementTestService.loadQuestionsForLanguage(
-            ref,
-            language,
-          );
-        }
-
-        if (questions.isEmpty) {
-          throw Exception('No questions available for $language');
-        }
-
-        // Hard guarantee: never show a 1-question “test”.
-        // If we somehow have too few questions, pad from the static bank for this language.
-        const minQuestions = 8;
-        if (questions.length < minQuestions) {
-          final fallback = PlacementTestService.questionsForLanguage(language);
-          final existingIds = questions.map((q) => q.id).toSet();
-          for (final q in fallback) {
-            if (questions.length >= minQuestions) break;
-            if (existingIds.contains(q.id)) continue;
-            questions.add(q);
-          }
-        }
-
-        // Convert to the format expected by the UI
-        test.value = {
-          'test_id': '${DateTime.now().millisecondsSinceEpoch}',
-          'language': language,
-          'questions': questions
-              .map(
-                (q) => {
-                  'id': q.id,
-                  'question': TextSanitizer.sanitize(q.prompt),
-                  'type': 'multiple_choice',
-                  'options': q.options
-                      .map((o) => TextSanitizer.sanitize(o))
-                      .toList(),
-                  'correct_index': q.correctIndex,
-                },
-              )
-              .toList(),
-        };
-        isGenerating.value = false;
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('placement_beginner_skip', true);
+        await prefs.setString('placement_start_level', 'A1');
+        await prefs.remove('placement_score');
       } catch (e) {
-        isGenerating.value = false;
-        // Don't show error dialog - let the UI handle it by showing the failure screen
-        logger.error('Failed to generate placement test', error: e);
-        // test.value remains null, which will trigger the failure screen
+        logger.warn('Could not persist beginner placement skip', error: e);
       }
     }
 
-    Future<void> submitTest() async {
-      final questionsLength = (test.value?['questions'] as List?)?.length ?? 0;
-      if (answers.value.length < questionsLength) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10nOf(context).onboardingPleaseAnswerAllQuestions)),
-        );
-        return;
+    Future<void> skipAsBeginner() async {
+      await persistBeginnerStart();
+      final skipped = const PlacementScreenOutcome(
+        beginnerSkip: true,
+        startLevel: 'A1',
+        serverValidated: false,
+      );
+      outcome.value = skipped;
+      onFinished?.call(skipped);
+    }
+
+    Future<List<ReviewedPlacementItem>> defaultLoad(String lang) async {
+      final dio = ref.read(client);
+      final response = await dio.get(
+        ApiContract.url(ApiContract.onboarding.placementTestGenerate),
+        queryParameters: {'language': lang},
+      );
+      if (response.statusCode != 200 || response.data == null) {
+        throw StateError('Placement generate returned no body');
       }
+      return parseReviewedPlacementItems(response.data, language: lang);
+    }
 
-      isLoading.value = true;
+    Future<void> load() async {
+      loadKind.value = PlacementLoadKind.loading;
+      outcome.value = null;
+      answers.value = {};
+      speakingAcknowledged.value = false;
       try {
-        // Convert questions to PlacementQuestion objects for evaluation
-        final questions = (test.value?['questions'] as List).map((q) {
-          final qMap = q as Map<String, dynamic>;
-          return PlacementQuestion(
-            id: qMap['id'] ?? '',
-            languageCode: language,
-            level: 'A1', // Default level
-            skill: 'vocab', // Default skill
-            prompt: TextSanitizer.sanitize((qMap['question'] ?? '').toString()),
-            options: (qMap['options'] as List)
-                .map((e) => TextSanitizer.sanitize(e.toString()))
-                .toList(),
-            correctIndex: qMap['correct_index'] ?? 0,
-          );
-        }).toList();
-
-        // Get selected indices from answers
-        final selectedIndices = <int?>[];
-        for (var i = 0; i < questions.length; i++) {
-          final answer = answers.value[i];
-          if (answer != null) {
-            final index = questions[i].options.indexWhere(
-              (opt) => opt == answer,
-            );
-            selectedIndices.add(index >= 0 ? index : null);
-          } else {
-            selectedIndices.add(null);
-          }
+        final online = await (hasInternet ?? ConnectivityService.hasInternet)();
+        if (!online) {
+          loadKind.value = PlacementLoadKind.offline;
+          return;
         }
-
-        // Evaluate locally
-        final placementResult = PlacementTestService.evaluate(
-          languageCode: language,
-          questions: questions,
-          selectedIndices: selectedIndices,
-        );
-
-        // Persist a structured score only. Raw option strings are dropped
-        // after scoring so placement answers are not kept as free text.
-        result.value = {
-          'cefr_level': placementResult.level,
-          'score': placementResult.score,
-          'total_questions': placementResult.totalQuestions,
-          'correct': placementResult.correct,
-          'provisional': placementResult.provisional,
-          if (placementResult.ability != null)
-            'ability': placementResult.ability,
-          if (placementResult.intervalLow != null)
-            'interval_low': placementResult.intervalLow,
-          if (placementResult.intervalHigh != null)
-            'interval_high': placementResult.intervalHigh,
-          'strengths': getStrengths(placementResult),
-          'weaknesses': getWeaknesses(placementResult),
-          'recommendations': getRecommendations(placementResult),
-        };
-        answers.value = {};
-
-        // Try to sync results to backend (non-blocking)
-        try {
-          await ApiService.post(
-            '/onboarding/placement-test',
-            data: {'placement_test_results': result.value},
-          ).timeout(
-            const Duration(seconds: 5),
-            onTimeout: () => throw TimeoutException('Backend sync timeout'),
-          );
-        } catch (e) {
-          // Log but continue - results are saved locally
-          logger.warn(
-            'Failed to sync placement test results to backend',
-            error: e,
-          );
-        }
+        final loaded = await (loadItems ?? defaultLoad)(language);
+        items.value = loaded;
+        final scoredCount = loaded.where((item) => !item.isSpeaking).length;
+        loadKind.value = scoredCount < CatEngine.minimumBank
+            ? PlacementLoadKind.empty
+            : PlacementLoadKind.ready;
+      } on DioException catch (e) {
+        logger.warn('Placement load failed', error: e);
+        final offline = e.type == DioExceptionType.connectionError ||
+            e.type == DioExceptionType.connectionTimeout;
+        loadKind.value =
+            offline ? PlacementLoadKind.offline : PlacementLoadKind.loadFailed;
       } catch (e) {
-        if (context.mounted) ErrorHandler.showError(context, e);
-      } finally {
-        isLoading.value = false;
+        logger.error('Placement load failed', error: e);
+        loadKind.value = PlacementLoadKind.loadFailed;
       }
     }
 
     useEffect(() {
-      generateTest();
+      load();
       return null;
-    }, []);
+    }, [reloadToken.value, language]);
 
-    if (isGenerating.value) {
+    Future<void> finishAttempt() async {
+      if (submitting.value || outcome.value != null) return;
+      submitting.value = true;
+      final scoredItems = [
+        for (final item in items.value)
+          if (!item.isSpeaking) item,
+      ];
+      final catBank = [for (final item in scoredItems) item.catItem];
+      CatPlacement placement = const CatPlacement.unsure();
+      if (catBank.length >= CatEngine.minimumBank) {
+        placement = PlacementTestService.place(
+          items: catBank,
+          respond: (item) => answers.value[item.id] ?? false,
+        );
+      }
+      final precise = !placement.provisional && placement.label != 'unsure';
+      Map<String, dynamic>? server;
+      try {
+        server = await (submitResults ??
+            (payload) async {
+              final response = await ApiService.post(
+                '/onboarding/placement-test',
+                data: payload,
+              ).timeout(const Duration(seconds: 8));
+              final data = response.data;
+              if (data is Map<String, dynamic>) return data;
+              if (data is Map) return data.cast<String, dynamic>();
+              return null;
+            })({
+          'language': language,
+          'item_ids': [for (final item in scoredItems) item.id],
+          'answers': answers.value,
+          'beginner_skip': false,
+          'speaking_attempted': speakingAcknowledged.value,
+          'retake': isRetake,
+        });
+      } catch (e) {
+        logger.warn('Placement server submit failed', error: e);
+        server = null;
+      }
+      final validated = serverValidatedPlacement(server);
+      final result = PlacementScreenOutcome(
+        beginnerSkip: false,
+        startLevel: validated
+            ? (serverLevel(server) ?? (precise ? placement.label : 'A1'))
+            : (precise ? placement.label : 'A1'),
+        serverValidated: validated,
+        level: validated
+            ? serverLevel(server)
+            : (precise ? placement.label : null),
+      );
+      outcome.value = result;
+      onFinished?.call(result);
+      submitting.value = false;
+    }
+
+    final scoredItemsNow = [
+      for (final item in items.value)
+        if (!item.isSpeaking) item,
+    ];
+    final speakingItemsNow = [
+      for (final item in items.value)
+        if (item.isSpeaking) item,
+    ];
+    final catBankNow = [for (final item in scoredItemsNow) item.catItem];
+    final pendingNow = loadKind.value == PlacementLoadKind.ready
+        ? nextUnansweredCatItem(catBankNow, answers.value)
+        : null;
+    final catDoneNow =
+        loadKind.value == PlacementLoadKind.ready && pendingNow == null;
+    final needsSpeakingNow = catDoneNow &&
+        speakingItemsNow.isNotEmpty &&
+        !speakingAcknowledged.value;
+
+    useEffect(() {
+      if (loadKind.value == PlacementLoadKind.ready &&
+          catDoneNow &&
+          !needsSpeakingNow &&
+          outcome.value == null &&
+          outcome.value?.beginnerSkip != true &&
+          !submitting.value) {
+        finishAttempt();
+      }
+      return null;
+    }, [
+      loadKind.value,
+      catDoneNow,
+      needsSpeakingNow,
+      speakingAcknowledged.value,
+      answers.value.length,
+    ]);
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = l10nOf(context);
+
+    Widget skipButton({Key? key}) {
+      return TextButton(
+        key: key,
+        onPressed: skipAsBeginner,
+        child: Text(l10n.learnF012SkipBeginner),
+      );
+    }
+
+    Widget retryButton() {
+      return ElevatedButton(
+        key: PlacementTestKeys.retry,
+        onPressed: () => reloadToken.value++,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: PanAfricanColors.primary,
+          foregroundColor: Theme.of(context).colorScheme.onPrimary,
+          minimumSize: Size(double.infinity, 48.h),
+        ),
+        child: Text(l10n.learnF012Retry),
+      );
+    }
+
+    Widget statusScaffold({
+      required Key key,
+      required String title,
+      required String what,
+      required String why,
+      required String next,
+    }) {
       return Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.onboardingPlacementTest),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          actions: [skipButton()],
+        ),
+        body: ResponsiveSafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(PanAfricanSpacing.xl),
+            child: Column(
+              key: key,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(title, style: PanAfricanTypography.headlineSmall(context)),
+                SizedBox(height: PanAfricanSpacing.md),
+                Text(what, style: PanAfricanTypography.bodyMedium(context)),
+                SizedBox(height: PanAfricanSpacing.sm),
+                Text(why, style: PanAfricanTypography.bodyMedium(context)),
+                SizedBox(height: PanAfricanSpacing.sm),
+                Text(next, style: PanAfricanTypography.bodyMedium(context)),
+                const Spacer(),
+                retryButton(),
+                SizedBox(height: PanAfricanSpacing.md),
+                skipButton(key: PlacementTestKeys.skipBeginner),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (outcome.value?.beginnerSkip == true) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.onboardingPlacementTest),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+        ),
+        body: ResponsiveSafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(PanAfricanSpacing.xl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.learnF012BeginnerStart,
+                  key: PlacementTestKeys.beginnerStart,
+                  style: PanAfricanTypography.headlineSmall(context),
+                ),
+                const Spacer(),
+                ElevatedButton(
+                  onPressed: () => Navigator.of(context).maybePop(
+                    outcome.value!.toMap(),
+                  ),
+                  child: Text(l10n.learnF012Continue),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (loadKind.value == PlacementLoadKind.loading) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.onboardingPlacementTest),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          actions: [skipButton()],
+        ),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -321,450 +394,431 @@ class PlacementTestScreen extends HookConsumerWidget {
               const CircularProgressIndicator(),
               SizedBox(height: PanAfricanSpacing.lg),
               Text(
-                l10nOf(context).onboardingGeneratingYourPlacementTest,
+                l10n.onboardingLoadingPlacementTest,
                 style: PanAfricanTypography.bodyLarge(context),
               ),
+              SizedBox(height: PanAfricanSpacing.lg),
+              skipButton(),
             ],
           ),
         ),
       );
     }
 
-    if (result.value != null) {
-      return _buildResultsScreen(context, result.value!, isDark);
+    if (loadKind.value == PlacementLoadKind.offline) {
+      return statusScaffold(
+        key: PlacementTestKeys.offline,
+        title: l10n.learnF012OfflineTitle,
+        what: l10n.learnF012OfflineWhat,
+        why: l10n.learnF012OfflineWhy,
+        next: l10n.learnF012OfflineNext,
+      );
     }
 
-    if (test.value == null) {
+    if (loadKind.value == PlacementLoadKind.loadFailed) {
+      return statusScaffold(
+        key: PlacementTestKeys.loadFailed,
+        title: l10n.learnF012LoadFailedTitle,
+        what: l10n.learnF012LoadFailedWhat,
+        why: l10n.learnF012LoadFailedWhy,
+        next: l10n.learnF012LoadFailedNext,
+      );
+    }
+
+    if (loadKind.value == PlacementLoadKind.empty) {
+      return statusScaffold(
+        key: PlacementTestKeys.empty,
+        title: l10n.learnF012EmptyTitle,
+        what: l10n.learnF012EmptyWhat,
+        why: l10n.learnF012EmptyWhy,
+        next: l10n.learnF012EmptyNext,
+      );
+    }
+
+    final scoredItems = [
+      for (final item in items.value)
+        if (!item.isSpeaking) item,
+    ];
+    final speakingItems = [
+      for (final item in items.value)
+        if (item.isSpeaking) item,
+    ];
+    final catBank = [for (final item in scoredItems) item.catItem];
+
+    if (outcome.value != null) {
+      return _PlacementOutcomeView(
+        outcome: outcome.value!,
+        isRetake: isRetake,
+        isDark: isDark,
+      );
+    }
+
+    final pending = pendingNow;
+    final catDone = catDoneNow;
+    final needsSpeaking = needsSpeakingNow;
+    final speakingMissing = catDone && speakingItems.isEmpty;
+
+    if (catDone && !needsSpeaking) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const CircularProgressIndicator(),
+              if (speakingMissing) ...[
+                SizedBox(height: PanAfricanSpacing.lg),
+                Padding(
+                  padding: EdgeInsets.all(PanAfricanSpacing.lg),
+                  child: Text(
+                    l10n.learnF012SpeakingUnavailable,
+                    key: PlacementTestKeys.speakingUnavailable,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (needsSpeaking) {
+      final prompt = speakingItems.first;
       return Scaffold(
         appBar: AppBar(
-          title: Text(l10nOf(context).onboardingPlacementTest),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
+          title: Text(l10n.onboardingPlacementTest),
+          actions: [skipButton()],
         ),
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: isDark
-                ? PanAfricanGradients.darkSurface
-                : const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      PanAfricanColors.surfaceLight,
-                      PanAfricanColors.surfaceContainerLight,
-                    ],
-                  ),
-          ),
-          child: ResponsiveSafeArea(
-            child: Center(
-              child: Padding(
-                padding: EdgeInsets.all(PanAfricanSpacing.xl),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.wifi_off,
-                      size: 64.sp,
-                      color: context.panWarning,
-                    ),
-                    SizedBox(height: PanAfricanSpacing.xl),
-                    Text(
-                      l10nOf(context).onboardingUnableToGeneratePlacementTest,
-                      style: PanAfricanTypography.headlineSmall(context),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: PanAfricanSpacing.md),
-                    Text(
-                      l10nOf(context).onboardingWeCouldnTConnectToThe,
-                      style: PanAfricanTypography.bodyMedium(context),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: PanAfricanSpacing.xl),
-                    ElevatedButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: PanAfricanColors.primary,
-                        foregroundColor: Theme.of(
-                          context,
-                        ).colorScheme.onPrimary,
-                        minimumSize: Size(double.infinity, 50.h),
-                      ),
-                      child: Text(l10nOf(context).onboardingContinueWithoutTest),
-                    ),
-                    SizedBox(height: PanAfricanSpacing.md),
-                    OutlinedButton(
-                      onPressed: () {
-                        isGenerating.value = true;
-                        generateTest();
-                      },
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: Size(double.infinity, 50.h),
-                      ),
-                      child: Text(l10nOf(context).onboardingTryAgain),
-                    ),
-                  ],
+        body: ResponsiveSafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(PanAfricanSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.learnF012SpeakingPrompt,
+                  style: PanAfricanTypography.labelMedium(context),
                 ),
-              ),
+                SizedBox(height: PanAfricanSpacing.md),
+                Text(
+                  prompt.prompt,
+                  style: PanAfricanTypography.headlineSmall(context),
+                ),
+                const Spacer(),
+                ElevatedButton(
+                  onPressed: () => speakingAcknowledged.value = true,
+                  child: Text(l10n.learnF012SpeakingDone),
+                ),
+              ],
             ),
           ),
         ),
       );
     }
 
-    final questions = test.value!['questions'] as List;
-    final currentQuestion =
-        questions[currentQuestionIndex.value] as Map<String, dynamic>;
-    final isLoadingOverlay = useState(false);
-
-    return LoadingOverlay(
-      isLoading: isLoadingOverlay.value,
-      message: l10nOf(context).onboardingLoadingTest,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10nOf(context).onboardingPlacementTest),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-        ),
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: isDark
-                ? PanAfricanGradients.darkSurface
-                : const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      PanAfricanColors.surfaceLight,
-                      PanAfricanColors.surfaceContainerLight,
-                    ],
-                  ),
-          ),
-          child: ResponsiveSafeArea(
-            child: Column(
-              children: [
-                // Progress
-                Semantics(
-                  label:
-                      l10nOf(context).onboardingQuestionValueOfValue2('${currentQuestionIndex.value + 1}', '${questions.length}'),
-                  value:
-                      l10nOf(context).onboardingValueOfValue2('${currentQuestionIndex.value + 1}', '${questions.length}'),
-                  child: Container(
-                    padding: EdgeInsets.all(PanAfricanSpacing.md),
-                    child: Semantics(
-                      label:
-                          l10nOf(context).onboardingProgressQuestionValueOfValue2('${currentQuestionIndex.value + 1}', '${questions.length}'),
-                      value:
-                          l10nOf(context).onboardingValueOfValue2('${currentQuestionIndex.value + 1}', '${questions.length}'),
-                      child: LinearProgressIndicator(
-                        value:
-                            (currentQuestionIndex.value + 1) / questions.length,
-                        backgroundColor: PanAfricanColors.neutralLight,
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          PanAfricanColors.primary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: PanAfricanSpacing.sm),
-                Text(
-                  l10nOf(context).onboardingQuestionValueOfValue2('${currentQuestionIndex.value + 1}', '${questions.length}'),
-                  style: PanAfricanTypography.labelMedium(context),
-                ),
-
-                // Question
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.all(PanAfricanSpacing.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          currentQuestion['question'] ?? '',
-                          style: PanAfricanTypography.headlineSmall(context),
-                        ),
-                        SizedBox(height: PanAfricanSpacing.lg),
-
-                        // Answer Options
-                        if (currentQuestion['type'] == 'multiple_choice' &&
-                            currentQuestion['options'] != null)
-                          ...(currentQuestion['options'] as List)
-                              .asMap()
-                              .entries
-                              .map((entry) {
-                                final option = entry.value;
-                                final isSelected =
-                                    answers.value[currentQuestionIndex.value] ==
-                                    option;
-
-                                return Semantics(
-                                  label:
-                                      l10nOf(context).onboardingAnswerOptionOptionValue(option.toString(), isSelected ? l10nOf(context).onboardingSelectedd7a1 : ""),
-                                  button: true,
-                                  selected: isSelected,
-                                  child: Card(
-                                    margin: EdgeInsets.only(
-                                      bottom: PanAfricanSpacing.sm,
-                                    ),
-                                    color: isSelected
-                                        ? PanAfricanColors.primary
-                                        : (isDark
-                                              ? PanAfricanColors.cardDark
-                                              : PanAfricanColors.cardLight),
-                                    child: ListTile(
-                                      title: Text(
-                                        option,
-                                        style:
-                                            PanAfricanTypography.bodyMedium(
-                                              context,
-                                            ).copyWith(
-                                              color: isSelected
-                                                  ? Theme.of(
-                                                      context,
-                                                    ).colorScheme.onPrimary
-                                                  : null,
-                                            ),
-                                      ),
-                                      trailing: isSelected
-                                          ? Icon(
-                                              Icons.check_circle,
-                                              color: Theme.of(
-                                                context,
-                                              ).colorScheme.onPrimary,
-                                              semanticLabel: l10nOf(context).onboardingSelected,
-                                            )
-                                          : null,
-                                      onTap: () {
-                                        answers.value = {
-                                          ...answers.value,
-                                          currentQuestionIndex.value: option,
-                                        };
-                                        HapticFeedback.mediumImpact();
-                                      },
-                                    ),
-                                  ),
-                                );
-                              }),
-
-                        // Text Input for other question types
-                        if (currentQuestion['type'] != 'multiple_choice')
-                          TextField(
-                            decoration: InputDecoration(
-                              labelText: l10nOf(context).onboardingYourAnswer,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(
-                                  PanAfricanRadius.md,
-                                ),
-                              ),
-                              filled: true,
-                              fillColor: isDark
-                                  ? PanAfricanColors.surfaceContainerDark
-                                  : PanAfricanColors.surfaceContainerLight,
-                            ),
-                            onChanged: (value) {
-                              answers.value = {
-                                ...answers.value,
-                                currentQuestionIndex.value: value,
-                              };
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                // Navigation Buttons
-                Container(
-                  padding: EdgeInsets.all(PanAfricanSpacing.lg),
-                  child: Row(
-                    children: [
-                      if (currentQuestionIndex.value > 0)
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () {
-                              currentQuestionIndex.value--;
-                              HapticFeedback.lightImpact();
-                            },
-                            child: Text(l10nOf(context).onboardingPrevious),
-                          ),
-                        ),
-                      if (currentQuestionIndex.value > 0)
-                        SizedBox(width: PanAfricanSpacing.md),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed:
-                              currentQuestionIndex.value < questions.length - 1
-                              ? () {
-                                  currentQuestionIndex.value++;
-                                  HapticFeedback.mediumImpact();
-                                }
-                              : (isLoading.value ? null : submitTest),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: PanAfricanColors.primary,
-                            foregroundColor: Theme.of(
-                              context,
-                            ).colorScheme.onPrimary,
-                            padding: EdgeInsets.symmetric(
-                              vertical: PanAfricanSpacing.md,
-                            ),
-                          ),
-                          child: isLoading.value
-                              ? SizedBox(
-                                  width: 20.w,
-                                  height: 20.h,
-                                  child: const CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Text(
-                                  currentQuestionIndex.value <
-                                          questions.length - 1
-                                      ? 'Next'
-                                      : 'Submit',
-                                ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ), // closes Column
-          ), // closes SafeArea
-        ), // closes Container body
-      ), // closes Scaffold
-    ); // closes LoadingOverlay
-  }
-
-  Widget _buildResultsScreen(
-    BuildContext context,
-    Map<String, dynamic> result,
-    bool isDark,
-  ) {
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: PanAfricanGradients.celebration,
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(PanAfricanSpacing.xl),
-            child: Column(
-              children: [
-                Text(
-                  l10nOf(context).onboardingPlacementTestComplete,
-                  style: PanAfricanTypography.displayMedium(
-                    context,
-                  ).copyWith(color: Theme.of(context).colorScheme.onPrimary),
-                ),
-                SizedBox(height: PanAfricanSpacing.xl),
-                Container(
-                  padding: EdgeInsets.all(PanAfricanSpacing.xl),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    (result['cefr_level'] ?? 'unsure').toString(),
-                    style: PanAfricanTypography.displayLarge(
-                      context,
-                    ).copyWith(color: PanAfricanColors.primary),
-                  ),
-                ),
-                SizedBox(height: PanAfricanSpacing.xl),
-                Text(
-                  (result['cefr_level'] ?? 'unsure').toString() == 'unsure'
-                      ? l10nOf(context).onboardingLevelNotPreciseYet
-                      : l10nOf(context).onboardingYourProficiencyLevel,
-                  style: PanAfricanTypography.titleLarge(
-                    context,
-                  ).copyWith(color: Theme.of(context).colorScheme.onPrimary),
-                ),
-                SizedBox(height: PanAfricanSpacing.xl),
-
-                // Strengths
-                if (result['strengths'] != null)
-                  _buildSection(
-                    context,
-                    'Strengths',
-                    result['strengths'] as List,
-                    context.panSuccess,
-                    isDark,
-                  ),
-
-                // Weaknesses
-                if (result['weaknesses'] != null)
-                  _buildSection(
-                    context,
-                    l10nOf(context).onboardingAreasForImprovement,
-                    result['weaknesses'] as List,
-                    context.panWarning,
-                    isDark,
-                  ),
-
-                // Recommendations
-                if (result['recommendations'] != null)
-                  _buildSection(
-                    context,
-                    'Recommendations',
-                    result['recommendations'] as List,
-                    PanAfricanColors.primary,
-                    isDark,
-                  ),
-
-                SizedBox(height: PanAfricanSpacing.xl),
-                ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.surface,
-                    foregroundColor: PanAfricanColors.primary,
-                    minimumSize: Size(double.infinity, 50.h),
-                  ),
-                  child: Text(l10nOf(context).onboardingContinue),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final current = scoredItems.firstWhere((item) => item.id == pending!.id);
+    return _PlacementItemView(
+      item: current,
+      answeredCount: answers.value.length,
+      totalHint: catBank.length,
+      isDark: isDark,
+      skipButton: skipButton(),
+      onAnswer: (correct) {
+        answers.value = {...answers.value, current.id: correct};
+        HapticFeedback.mediumImpact();
+      },
     );
   }
+}
 
-  Widget _buildSection(
-    BuildContext context,
-    String title,
-    List items,
-    Color color,
-    bool isDark,
-  ) {
-    return Container(
-      margin: EdgeInsets.only(bottom: PanAfricanSpacing.lg),
-      padding: EdgeInsets.all(PanAfricanSpacing.lg),
-      decoration: BoxDecoration(
-        color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
-        borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
+class _PlacementItemView extends HookWidget {
+  const _PlacementItemView({
+    required this.item,
+    required this.answeredCount,
+    required this.totalHint,
+    required this.isDark,
+    required this.skipButton,
+    required this.onAnswer,
+  });
+
+  final ReviewedPlacementItem item;
+  final int answeredCount;
+  final int totalHint;
+  final bool isDark;
+  final Widget skipButton;
+  final ValueChanged<bool> onAnswer;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = useState<int?>(null);
+    final player = useMemoized(AudioPlayer.new);
+    useEffect(() => player.dispose, [player]);
+    final l10n = l10nOf(context);
+
+    Future<void> playAudio() async {
+      final url = item.audioUrl;
+      if (url == null || url.isEmpty) return;
+      try {
+        await player.setUrl(url);
+        await player.play();
+      } catch (e) {
+        logger.warn('Placement listening audio failed', error: e);
+      }
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.onboardingPlacementTest),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        actions: [skipButton],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: PanAfricanTypography.titleLarge(context)),
-          SizedBox(height: PanAfricanSpacing.md),
-          ...items.map((item) {
-            return Padding(
-              padding: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
-              child: Row(
+      body: ResponsiveSafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.all(PanAfricanSpacing.md),
+              child: LinearProgressIndicator(
+                value: totalHint == 0
+                    ? 0
+                    : ((answeredCount + 1) / totalHint).clamp(0.0, 1.0),
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.all(PanAfricanSpacing.lg),
                 children: [
-                  Icon(Icons.check_circle, color: color, size: 20.sp),
-                  SizedBox(width: PanAfricanSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      item,
-                      style: PanAfricanTypography.bodyMedium(context),
-                    ),
+                  if (item.isListening) ...[
+                    if (item.audioUrl == null || item.audioUrl!.isEmpty)
+                      Text(l10n.learnF012ListeningUnavailable)
+                    else
+                      OutlinedButton(
+                        onPressed: playAudio,
+                        child: Text(l10n.learnF012PlayAudio),
+                      ),
+                    SizedBox(height: PanAfricanSpacing.md),
+                  ],
+                  Text(
+                    item.prompt,
+                    style: PanAfricanTypography.headlineSmall(context),
                   ),
+                  SizedBox(height: PanAfricanSpacing.lg),
+                  for (var i = 0; i < item.options.length; i++)
+                    Card(
+                      color: selected.value == i
+                          ? PanAfricanColors.primary
+                          : (isDark
+                              ? PanAfricanColors.cardDark
+                              : PanAfricanColors.cardLight),
+                      child: ListTile(
+                        title: Text(item.options[i]),
+                        onTap: () => selected.value = i,
+                      ),
+                    ),
                 ],
               ),
-            );
-          }),
-        ],
+            ),
+            Padding(
+              padding: EdgeInsets.all(PanAfricanSpacing.lg),
+              child: ElevatedButton(
+                onPressed: selected.value == null
+                    ? null
+                    : () => onAnswer(selected.value == item.correctIndex),
+                style: ElevatedButton.styleFrom(
+                  minimumSize: Size(double.infinity, 48.h),
+                  backgroundColor: PanAfricanColors.primary,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                ),
+                child: Text(l10n.learnF012Continue),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+class _PlacementOutcomeView extends StatelessWidget {
+  const _PlacementOutcomeView({
+    required this.outcome,
+    required this.isRetake,
+    required this.isDark,
+  });
+
+  final PlacementScreenOutcome outcome;
+  final bool isRetake;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
+    final showLevel = outcome.serverValidated &&
+        outcome.level != null &&
+        outcome.level != 'unsure';
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.onboardingPlacementTest),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+      ),
+      body: ResponsiveSafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(PanAfricanSpacing.xl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (showLevel)
+                Text(
+                  outcome.level!,
+                  style: PanAfricanTypography.displayLarge(context),
+                  textAlign: TextAlign.center,
+                )
+              else
+                Text(
+                  l10n.learnF012NoLevelYet,
+                  key: PlacementTestKeys.noLevel,
+                  style: PanAfricanTypography.headlineSmall(context),
+                ),
+              SizedBox(height: PanAfricanSpacing.lg),
+              if (isRetake)
+                Text(
+                  outcome.serverValidated
+                      ? l10n.learnF012PathUpdated
+                      : l10n.learnF012PathNotUpdated,
+                  key: outcome.serverValidated
+                      ? PlacementTestKeys.pathUpdated
+                      : PlacementTestKeys.pathNotUpdated,
+                ),
+              const Spacer(),
+              ElevatedButton(
+                onPressed: () =>
+                    Navigator.of(context).maybePop(outcome.toMap()),
+                child: Text(l10n.learnF012Continue),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Parse only reviewed, calibrated items. Listening rows need a real audio URL.
+List<ReviewedPlacementItem> parseReviewedPlacementItems(
+  dynamic root, {
+  required String language,
+}) {
+  final payload = root is Map ? (root['data'] ?? root) : root;
+  final raw = payload is Map ? (payload['questions'] as List?) ?? const [] : const [];
+  final parsed = <ReviewedPlacementItem>[];
+  for (final row in raw) {
+    if (row is! Map) continue;
+    final map = row.cast<String, dynamic>();
+    if (isItemMarkedUnderReview(map)) continue;
+    final calibrated = map['calibrated'] == true;
+    final reviewed = map['reviewed'] == true ||
+        map['review_status']?.toString() == 'reviewed' ||
+        calibrated;
+    if (!reviewed || !calibrated) continue;
+    final a = _asDouble(map['a']);
+    final b = _asDouble(map['b']);
+    if (a == null || b == null || a <= 0 || !b.isFinite) continue;
+    final skill = (map['skill'] ?? 'reading').toString().toLowerCase();
+    final prompt = TextSanitizer.sanitize((map['prompt'] ?? '').toString());
+    if (prompt.trim().isEmpty) continue;
+    final audioUrl = (map['audioUrl'] ?? map['audio_url'] ?? map['audio'])
+        ?.toString()
+        .trim();
+    if (skill == 'listening' && (audioUrl == null || audioUrl.isEmpty)) {
+      continue;
+    }
+    if (skill == 'speaking') {
+      parsed.add(
+        ReviewedPlacementItem(
+          id: (map['id'] ?? '').toString(),
+          skill: skill,
+          prompt: prompt,
+          options: const [],
+          correctIndex: 0,
+          a: a,
+          b: b,
+          audioUrl: audioUrl,
+        ),
+      );
+      continue;
+    }
+    final optsRaw = map['options'];
+    final options = (optsRaw is List)
+        ? [for (final o in optsRaw) TextSanitizer.sanitize(o.toString())]
+        : const <String>[];
+    if (options.length < 2) continue;
+    final correct = map['correctIndex'] ?? map['correct_index'];
+    final correctIndex =
+        correct is int ? correct : int.tryParse(correct?.toString() ?? '');
+    if (correctIndex == null ||
+        correctIndex < 0 ||
+        correctIndex >= options.length) {
+      continue;
+    }
+    final id = (map['id'] ?? '').toString();
+    if (id.isEmpty) continue;
+    parsed.add(
+      ReviewedPlacementItem(
+        id: id,
+        skill: skill,
+        prompt: prompt,
+        options: options,
+        correctIndex: correctIndex,
+        a: a,
+        b: b,
+        audioUrl: audioUrl,
+      ),
+    );
+  }
+  return parsed;
+}
+
+CatItem? nextUnansweredCatItem(List<CatItem> bank, Map<String, bool> answers) {
+  CatItem? pending;
+  try {
+    const CatEngine().run(
+      bank: bank,
+      respond: (item) {
+        final known = answers[item.id];
+        if (known == null) {
+          pending = item;
+          throw StateError('placement item pending');
+        }
+        return known;
+      },
+    );
+  } catch (_) {}
+  return pending;
+}
+
+bool serverValidatedPlacement(Map<String, dynamic>? server) {
+  if (server == null) return false;
+  final payload = server['data'] is Map
+      ? (server['data'] as Map).cast<String, dynamic>()
+      : server;
+  if (payload['validated'] == true || payload['server_validated'] == true) {
+    return serverLevel(payload) != null;
+  }
+  return false;
+}
+
+String? serverLevel(Map<String, dynamic>? server) {
+  if (server == null) return null;
+  final payload = server['data'] is Map
+      ? (server['data'] as Map).cast<String, dynamic>()
+      : server;
+  final level = (payload['cefr_level'] ?? payload['level'])?.toString();
+  if (level == null || level.isEmpty || level == 'unsure') return null;
+  return level;
+}
+
+double? _asDouble(dynamic value) {
+  if (value is num) return value.toDouble();
+  return double.tryParse(value?.toString() ?? '');
 }

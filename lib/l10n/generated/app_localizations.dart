@@ -14953,6 +14953,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check back soon for cultural content.'**
   String get magazineCheckBackSoon;
+
+  /// Placement skip that starts the learner at A1 with no score
+  ///
+  /// In en, this message translates to:
+  /// **'Skip, I\'m a beginner'**
+  String get learnF012SkipBeginner;
+
+  /// Placement empty title when reviewed items are missing
+  ///
+  /// In en, this message translates to:
+  /// **'Placement is not ready'**
+  String get learnF012EmptyTitle;
+
+  /// Placement empty what-happened line
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed placement items came back.'**
+  String get learnF012EmptyWhat;
+
+  /// Placement empty why line
+  ///
+  /// In en, this message translates to:
+  /// **'This screen does not invent questions, audio, or a level.'**
+  String get learnF012EmptyWhy;
+
+  /// Placement empty next-step line
+  ///
+  /// In en, this message translates to:
+  /// **'Skip to start at A1, or try again after items are published.'**
+  String get learnF012EmptyNext;
+
+  /// Placement load-failure title
+  ///
+  /// In en, this message translates to:
+  /// **'Placement could not load'**
+  String get learnF012LoadFailedTitle;
+
+  /// Placement load-failure what-happened line
+  ///
+  /// In en, this message translates to:
+  /// **'The placement items did not come back.'**
+  String get learnF012LoadFailedWhat;
+
+  /// Placement load-failure why line
+  ///
+  /// In en, this message translates to:
+  /// **'The request failed before a reviewed item list arrived.'**
+  String get learnF012LoadFailedWhy;
+
+  /// Placement load-failure next-step line
+  ///
+  /// In en, this message translates to:
+  /// **'Try again, or skip to start at A1.'**
+  String get learnF012LoadFailedNext;
+
+  /// Placement offline title
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline'**
+  String get learnF012OfflineTitle;
+
+  /// Placement offline what-happened line
+  ///
+  /// In en, this message translates to:
+  /// **'Placement items are not saved on this phone.'**
+  String get learnF012OfflineWhat;
+
+  /// Placement offline why line
+  ///
+  /// In en, this message translates to:
+  /// **'A reviewed item list needs a connection.'**
+  String get learnF012OfflineWhy;
+
+  /// Placement offline next-step line
+  ///
+  /// In en, this message translates to:
+  /// **'Connect, then try again. You can also skip to start at A1.'**
+  String get learnF012OfflineNext;
+
+  /// Placement retry button
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get learnF012Retry;
+
+  /// Placement beginner skip confirmation with no score
+  ///
+  /// In en, this message translates to:
+  /// **'You will start at A1. No score was recorded.'**
+  String get learnF012BeginnerStart;
+
+  /// Placement result when a precise level cannot be given
+  ///
+  /// In en, this message translates to:
+  /// **'No level or score is shown. Reviewed calibrated items are not available.'**
+  String get learnF012NoLevelYet;
+
+  /// Placement speaking unavailable line
+  ///
+  /// In en, this message translates to:
+  /// **'A reviewed speaking prompt is not available. No speaking score was recorded.'**
+  String get learnF012SpeakingUnavailable;
+
+  /// Placement listening item skipped when audio is missing
+  ///
+  /// In en, this message translates to:
+  /// **'This listening item has no reviewed audio, so it is not used.'**
+  String get learnF012ListeningUnavailable;
+
+  /// Placement retake when Path must not claim a server update
+  ///
+  /// In en, this message translates to:
+  /// **'Path was not updated. A server result did not come back.'**
+  String get learnF012PathNotUpdated;
+
+  /// Placement retake when the server returned a validated result
+  ///
+  /// In en, this message translates to:
+  /// **'Path was updated from the server result.'**
+  String get learnF012PathUpdated;
+
+  /// Placement continue button
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get learnF012Continue;
+
+  /// Placement listening play button
+  ///
+  /// In en, this message translates to:
+  /// **'Play audio'**
+  String get learnF012PlayAudio;
+
+  /// Placement speaking prompt with no fabricated score
+  ///
+  /// In en, this message translates to:
+  /// **'Say this out loud. This prompt is not scored.'**
+  String get learnF012SpeakingPrompt;
+
+  /// Placement speaking acknowledge button with no score
+  ///
+  /// In en, this message translates to:
+  /// **'I said it'**
+  String get learnF012SpeakingDone;
 }
 
 class _AppLocalizationsDelegate
