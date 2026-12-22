@@ -59,6 +59,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-150 Conversation Relay | partial | No expert-reviewed relay pack exists, so live play shows content under review with Retry. Invented greeting chains, Groq partner replies, and fake partial scores stay out. A failed check says the check is unavailable. Classroom voice relay, audio playback, learner-model writeback, and under-18 gating remain |
 | P-151 Board Word Games | partial | Market Monopoly and Scrabble Sprint load only reviewed packs. No such pack exists, so both games show content under review with Retry. Invented events, cowrie banks, hardcoded word banks, and the Swahili fallback stay out. Diacritic Wordle, audio, and learner-model writeback remain |
 | P-152 Cultural Games collection | partial | The collection launcher uses ARB copy and does not show scores, accuracy, reviewed-pack claims, or recording claims. Empty collections show content under review with Retry. Individual cultural games remain on later cards |
+| P-153 Accent Puzzle | partial | No expert-reviewed accent pack with recordings exists, so live play shows content under review with Retry and names missing audio. WordMatch words, Polie puzzles, fallback words, invented regions, and accuracy percents stay out. Multi-accent listening and learner-model writeback remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -92,6 +93,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-080 Conversation Relay: Partial (honest empty state; reviewed relay packs, gateway checks, audio, and under-18 gating remain)
 - F-081 Board Word Games: Partial (honest empty state; reviewed market and board-word packs, audio, and diacritic Wordle remain)
 - F-082 Cultural Games collection: Partial (honest launcher; individual cultural games, audio, and learner-model writeback remain)
+- F-083 Accent Puzzle: Partial (honest empty state; reviewed accent packs with recordings and learner-model writeback remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
