@@ -15853,6 +15853,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Audio is unavailable for this story line.'**
   String get storyBuilder064AudioMissing;
+
+  /// Grammar Detective screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Grammar Detective'**
+  String get grammarDetective065Title;
+
+  /// Grammar Detective prompt to mark error words
+  ///
+  /// In en, this message translates to:
+  /// **'Find the errors'**
+  String get grammarDetective065FindErrors;
+
+  /// Grammar Detective submit marked words
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Corrections'**
+  String get grammarDetective065Submit;
+
+  /// Grammar Detective advance to the next reviewed case
+  ///
+  /// In en, this message translates to:
+  /// **'Next Sentence'**
+  String get grammarDetective065Next;
+
+  /// Grammar Detective end the round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get grammarDetective065Finish;
+
+  /// Grammar Detective correction guide title
+  ///
+  /// In en, this message translates to:
+  /// **'Griot\'s Guide'**
+  String get grammarDetective065Guide;
+
+  /// Grammar Detective error column label
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get grammarDetective065Error;
+
+  /// Grammar Detective correction column label
+  ///
+  /// In en, this message translates to:
+  /// **'Correction'**
+  String get grammarDetective065Correction;
+
+  /// Grammar Detective cultural note title when a reviewed note exists
+  ///
+  /// In en, this message translates to:
+  /// **'Heritage Insight'**
+  String get grammarDetective065Insight;
+
+  /// Grammar Detective play existing case audio
+  ///
+  /// In en, this message translates to:
+  /// **'Play audio'**
+  String get grammarDetective065PlayAudio;
+
+  /// Grammar Detective empty title
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed grammar cases'**
+  String get grammarDetective065EmptyTitle;
+
+  /// Grammar Detective empty what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Grammar Detective has no reviewed grammar cases for this language.'**
+  String get grammarDetective065EmptyWhat;
+
+  /// Grammar Detective empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only reviewed grammar cases already in the learner store. It does not invent sample, fallback, or unreviewed bundled sentences, and it does not mangle words to create errors.'**
+  String get grammarDetective065EmptyWhy;
+
+  /// Grammar Detective empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Try again after reviewed grammar cases are available.'**
+  String get grammarDetective065EmptyNext;
+
+  /// Grammar Detective unavailable what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed grammar cases could not be loaded.'**
+  String get grammarDetective065UnavailableWhat;
+
+  /// Grammar Detective unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The learner store did not open.'**
+  String get grammarDetective065UnavailableWhy;
+
+  /// Grammar Detective unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Try again to reload reviewed grammar cases.'**
+  String get grammarDetective065UnavailableNext;
+
+  /// Grammar Detective notice when a case has no real audio path
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is unavailable for this grammar case.'**
+  String get grammarDetective065AudioMissing;
+
+  /// Grammar Detective notice when a wrong accusation has no real mistake recording
+  ///
+  /// In en, this message translates to:
+  /// **'Mistake audio is unavailable because no recording exists for this case.'**
+  String get grammarDetective065MistakeAudioMissing;
 }
 
 class _AppLocalizationsDelegate
