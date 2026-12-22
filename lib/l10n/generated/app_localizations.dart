@@ -15271,6 +15271,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Perfect streak'**
   String get wordMatch058PerfectStreak;
+
+  /// Fill in the Blank app bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the Blank - {language}'**
+  String fillBlank059Title(String language);
+
+  /// Fill in the Blank loading copy while reviewed items load
+  ///
+  /// In en, this message translates to:
+  /// **'Loading reviewed cloze items.'**
+  String get fillBlank059Loading;
+
+  /// Fill in the Blank empty title when no reviewed items exist
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed cloze items'**
+  String get fillBlank059EmptyTitle;
+
+  /// Fill in the Blank empty what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the Blank has no reviewed dialogue or cloze items for this language.'**
+  String get fillBlank059EmptyWhat;
+
+  /// Fill in the Blank empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only reviewed cloze or dialogue items. It does not invent a sample word list.'**
+  String get fillBlank059EmptyWhy;
+
+  /// Fill in the Blank empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Try again after reviewed cloze items are available.'**
+  String get fillBlank059EmptyNext;
+
+  /// Fill in the Blank unavailable what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed cloze items could not be loaded.'**
+  String get fillBlank059UnavailableWhat;
+
+  /// Fill in the Blank unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The cloze item source did not open.'**
+  String get fillBlank059UnavailableWhy;
+
+  /// Fill in the Blank unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Try again to reload reviewed cloze items.'**
+  String get fillBlank059UnavailableNext;
+
+  /// Fill in the Blank prompt above the cloze sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the sentence:'**
+  String get fillBlank059Prompt;
+
+  /// Fill in the Blank typed-answer field label
+  ///
+  /// In en, this message translates to:
+  /// **'Type the missing word'**
+  String get fillBlank059AnswerLabel;
+
+  /// Fill in the Blank button that checks the typed answer
+  ///
+  /// In en, this message translates to:
+  /// **'Check answer'**
+  String get fillBlank059Check;
+
+  /// Fill in the Blank hint that replays line audio without revealing the answer
+  ///
+  /// In en, this message translates to:
+  /// **'Play hint audio'**
+  String get fillBlank059Hint;
+
+  /// Fill in the Blank notice when hint audio is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Hint audio is unavailable for this line.'**
+  String get fillBlank059AudioMissing;
+
+  /// Fill in the Blank feedback when the typed answer matches, including diacritics
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the expected answer.'**
+  String get fillBlank059Correct;
+
+  /// Fill in the Blank feedback showing typed versus expected, keeping diacritics
+  ///
+  /// In en, this message translates to:
+  /// **'You typed \"{typed}\". The expected answer is \"{expected}\".'**
+  String fillBlank059Incorrect(String typed, String expected);
+
+  /// Fill in the Blank button that advances after feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get fillBlank059Next;
+
+  /// Fill in the Blank progress label
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String fillBlank059QuestionProgress(int current, int total);
 }
 
 class _AppLocalizationsDelegate

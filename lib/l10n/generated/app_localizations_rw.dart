@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8784,4 +8783,71 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get wordMatch058PerfectStreak => 'Perfect streak';
+
+  @override
+  String fillBlank059Title(String language) {
+    return 'Fill in the Blank - $language';
+  }
+
+  @override
+  String get fillBlank059Loading => 'Loading reviewed cloze items.';
+
+  @override
+  String get fillBlank059EmptyTitle => 'No reviewed cloze items';
+
+  @override
+  String get fillBlank059EmptyWhat =>
+      'Fill in the Blank has no reviewed dialogue or cloze items for this language.';
+
+  @override
+  String get fillBlank059EmptyWhy =>
+      'This game uses only reviewed cloze or dialogue items. It does not invent a sample word list.';
+
+  @override
+  String get fillBlank059EmptyNext =>
+      'Try again after reviewed cloze items are available.';
+
+  @override
+  String get fillBlank059UnavailableWhat =>
+      'Reviewed cloze items could not be loaded.';
+
+  @override
+  String get fillBlank059UnavailableWhy =>
+      'The cloze item source did not open.';
+
+  @override
+  String get fillBlank059UnavailableNext =>
+      'Try again to reload reviewed cloze items.';
+
+  @override
+  String get fillBlank059Prompt => 'Complete the sentence:';
+
+  @override
+  String get fillBlank059AnswerLabel => 'Type the missing word';
+
+  @override
+  String get fillBlank059Check => 'Check answer';
+
+  @override
+  String get fillBlank059Hint => 'Play hint audio';
+
+  @override
+  String get fillBlank059AudioMissing =>
+      'Hint audio is unavailable for this line.';
+
+  @override
+  String get fillBlank059Correct => 'That matches the expected answer.';
+
+  @override
+  String fillBlank059Incorrect(String typed, String expected) {
+    return 'You typed \"$typed\". The expected answer is \"$expected\".';
+  }
+
+  @override
+  String get fillBlank059Next => 'Next';
+
+  @override
+  String fillBlank059QuestionProgress(int current, int total) {
+    return 'Question $current of $total';
+  }
 }
