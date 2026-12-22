@@ -130,7 +130,9 @@ class _ClassroomRosterScreenState extends ConsumerState<ClassroomRosterScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Roster: ${widget.tribeName}',
+          widget.tribeName.trim().isEmpty
+              ? 'Roster'
+              : 'Roster: ${widget.tribeName.trim()}',
           style: PanAfricanTypography.titleLarge(context),
         ),
         actions: [
@@ -142,7 +144,9 @@ class _ClassroomRosterScreenState extends ConsumerState<ClassroomRosterScreen> {
               MaterialPageRoute<void>(
                 builder: (_) => ClassroomStudentRequestsScreen(
                   tribeId: widget.tribeId,
-                  tribeName: widget.tribeName,
+                  tribeName: widget.tribeName.trim().isEmpty
+                      ? null
+                      : widget.tribeName.trim(),
                 ),
               ),
             ),
@@ -371,7 +375,7 @@ class _RosterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final username = member['username']?.toString() ?? 'Learner';
+    final username = member['username']?.toString().trim() ?? '';
     final globalId = member['globalId']?.toString();
     final role = member['role']?.toString() ?? 'member';
     final email = member['email']?.toString();
@@ -405,7 +409,8 @@ class _RosterCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(username, style: PanAfricanTypography.titleSmall(context)),
+                if (username.isNotEmpty)
+                  Text(username, style: PanAfricanTypography.titleSmall(context)),
                 if (globalId != null && globalId.isNotEmpty)
                   Text(
                     '@$globalId',

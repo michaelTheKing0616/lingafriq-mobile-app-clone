@@ -339,9 +339,10 @@ class _ClassroomStudentRequestsScreenState
                       ),
                     ),
                   ),
-                  if (widget.tribeName != null)
+                  if (widget.tribeName != null &&
+                      widget.tribeName!.trim().isNotEmpty)
                     Text(
-                      widget.tribeName!,
+                      widget.tribeName!.trim(),
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
