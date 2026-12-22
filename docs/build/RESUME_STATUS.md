@@ -10,6 +10,8 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | high village + Polie English + dead buttons | done | Village places open real screens; Polie English defaults on; dead buttons wired |
 | P-011 share gallery | done | Save writes the progress card into the OS gallery |
 | P-013 snap actions | partial | Story reply posts; like and snap-message reply have no client API |
+| P-019 feed bookmark | done | Bookmark posts the feed bookmark API; copy is separate |
+| P-040 cold-start post | done | Detail loads GET /api/feed/posts/:id with error and Retry |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)

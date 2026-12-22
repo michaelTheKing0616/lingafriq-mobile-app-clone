@@ -7,9 +7,10 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Village School opens Live Classroom for allowed ages. Under-13 sees the guardian consent path.
 - Village circles, square, status, clips, radio, elder hut, corrections, and create open the real screens after the existing age and level gates.
 - Polie conversation shows the English line by default.
-- Dead buttons on Polie, snaps, feed, search, market, and share now do a real action or an honest save.
+- Dead buttons on Polie, snaps, search, market, and share now do a real action or an honest save. Feed bookmark, copy, share, and repost are wired.
 - Share Progress Save writes the card into the OS photo gallery.
 - Snap story replies post to the snap API. Snap likes and snap-message replies show unavailable because those routes are not in the client contract.
+- Feed bookmark posts the bookmark API. Cold-start post detail loads the post by id and offers Retry on failure.
 - Point and Say asks for camera permission with a rationale. The 15MB model is downloaded after install. The 40MB APK gate is unchanged.
 - Live Translate tries websocket, then polling.
 - Client AI defaults name `gemini-via-backend`. Dialogue routes to Gemini via the backend.
@@ -28,6 +29,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/services/hybrid_polie/model_router_test.dart test/services/hybrid_polie/batch_processor_test.dart test/games/p1_031_practice_mode_test.dart test/tutor/p1_032_pronunciation_fallback_test.dart` passed.
 - `flutter test test/screens/snap/snap_viewer_actions_test.dart` passed (4 tests). Analyze of the snap Dart files: no issues.
 - `flutter test test/services/share_progress_gallery_save_test.dart test/screens/social/share_progress_screen_test.dart` passed (7 tests). Analyze of the share Dart files: no issues.
+- `flutter test test/screens/feed/x_post_detail_screen_test.dart` passed (4 tests). Analyze of the feed Dart files: no issues.
 - Analyze of the High-fix Dart files: no warnings after the unused import and context-gap fixes.
 - Device, nginx, LiveKit token, hosted model URL, and measured APK size are unverified here.
 
