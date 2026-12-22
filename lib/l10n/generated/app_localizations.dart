@@ -15577,6 +15577,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get memoryMap061Close;
+
+  /// Speed Challenge app bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Speed Challenge - {language}'**
+  String speedChallenge062Title(String language);
+
+  /// Speed Challenge intro headline
+  ///
+  /// In en, this message translates to:
+  /// **'Speed Challenge'**
+  String get speedChallenge062Headline;
+
+  /// Speed Challenge loading copy while learner words load
+  ///
+  /// In en, this message translates to:
+  /// **'Loading due and reviewed words.'**
+  String get speedChallenge062Loading;
+
+  /// Speed Challenge empty title when no learner words exist
+  ///
+  /// In en, this message translates to:
+  /// **'No due or reviewed words'**
+  String get speedChallenge062EmptyTitle;
+
+  /// Speed Challenge empty what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'Speed Challenge has no due or reviewed words for this language.'**
+  String get speedChallenge062EmptyWhat;
+
+  /// Speed Challenge empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only words already saved for review. It does not invent a sample word list.'**
+  String get speedChallenge062EmptyWhy;
+
+  /// Speed Challenge empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Review some words, then try again.'**
+  String get speedChallenge062EmptyNext;
+
+  /// Speed Challenge unavailable what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'Due and reviewed words could not be loaded.'**
+  String get speedChallenge062UnavailableWhat;
+
+  /// Speed Challenge unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The local vocabulary store did not open.'**
+  String get speedChallenge062UnavailableWhy;
+
+  /// Speed Challenge unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Try again to reload your words.'**
+  String get speedChallenge062UnavailableNext;
+
+  /// Speed Challenge intro copy with no sample pool and no score
+  ///
+  /// In en, this message translates to:
+  /// **'Answer as many reviewed words as you can before the countdown ends.'**
+  String get speedChallenge062Intro;
+
+  /// Speed Challenge start button
+  ///
+  /// In en, this message translates to:
+  /// **'Start Game'**
+  String get speedChallenge062Start;
+
+  /// Speed Challenge question prompt for a reviewed word
+  ///
+  /// In en, this message translates to:
+  /// **'What is \"{word}\"?'**
+  String speedChallenge062Prompt(String word);
+
+  /// Speed Challenge countdown icon label
+  ///
+  /// In en, this message translates to:
+  /// **'Timer'**
+  String get speedChallenge062Timer;
+
+  /// Speed Challenge countdown semantics
+  ///
+  /// In en, this message translates to:
+  /// **'Time remaining: {seconds} seconds'**
+  String speedChallenge062TimeRemaining(int seconds);
+
+  /// Speed Challenge semantics for an answer option
+  ///
+  /// In en, this message translates to:
+  /// **'Answer option: {word}'**
+  String speedChallenge062AnswerOption(String word);
+
+  /// Speed Challenge back button label
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get speedChallenge062Back;
+
+  /// Speed Challenge close button label during a round
+  ///
+  /// In en, this message translates to:
+  /// **'Close and exit game'**
+  String get speedChallenge062Close;
+
+  /// Speed Challenge exit confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Exit Game?'**
+  String get speedChallenge062ExitTitle;
+
+  /// Speed Challenge exit confirmation body
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to exit? Your progress will not be saved.'**
+  String get speedChallenge062ExitBody;
+
+  /// Speed Challenge exit confirmation action
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get speedChallenge062Exit;
 }
 
 class _AppLocalizationsDelegate

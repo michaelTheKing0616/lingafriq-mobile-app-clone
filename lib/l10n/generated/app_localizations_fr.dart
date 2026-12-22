@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9019,4 +9018,82 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memoryMap061Close => 'Close';
+
+  @override
+  String speedChallenge062Title(String language) {
+    return 'Speed Challenge - $language';
+  }
+
+  @override
+  String get speedChallenge062Headline => 'Speed Challenge';
+
+  @override
+  String get speedChallenge062Loading => 'Loading due and reviewed words.';
+
+  @override
+  String get speedChallenge062EmptyTitle => 'No due or reviewed words';
+
+  @override
+  String get speedChallenge062EmptyWhat =>
+      'Speed Challenge has no due or reviewed words for this language.';
+
+  @override
+  String get speedChallenge062EmptyWhy =>
+      'This game uses only words already saved for review. It does not invent a sample word list.';
+
+  @override
+  String get speedChallenge062EmptyNext => 'Review some words, then try again.';
+
+  @override
+  String get speedChallenge062UnavailableWhat =>
+      'Due and reviewed words could not be loaded.';
+
+  @override
+  String get speedChallenge062UnavailableWhy =>
+      'The local vocabulary store did not open.';
+
+  @override
+  String get speedChallenge062UnavailableNext =>
+      'Try again to reload your words.';
+
+  @override
+  String get speedChallenge062Intro =>
+      'Answer as many reviewed words as you can before the countdown ends.';
+
+  @override
+  String get speedChallenge062Start => 'Start Game';
+
+  @override
+  String speedChallenge062Prompt(String word) {
+    return 'What is \"$word\"?';
+  }
+
+  @override
+  String get speedChallenge062Timer => 'Timer';
+
+  @override
+  String speedChallenge062TimeRemaining(int seconds) {
+    return 'Time remaining: $seconds seconds';
+  }
+
+  @override
+  String speedChallenge062AnswerOption(String word) {
+    return 'Answer option: $word';
+  }
+
+  @override
+  String get speedChallenge062Back => 'Back';
+
+  @override
+  String get speedChallenge062Close => 'Close and exit game';
+
+  @override
+  String get speedChallenge062ExitTitle => 'Exit Game?';
+
+  @override
+  String get speedChallenge062ExitBody =>
+      'Are you sure you want to exit? Your progress will not be saved.';
+
+  @override
+  String get speedChallenge062Exit => 'Exit';
 }
