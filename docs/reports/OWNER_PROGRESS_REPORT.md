@@ -138,11 +138,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Me → Family loads the live guardian hub. A missing child name or minute count is not filled in. A failed load offers Retry.
 - Staff reports stay closed for a learner who is not staff. Search does not offer that queue to them. A missing report field is not filled in.
 - Opening the main tabs no longer asks for notification permission. Reminder settings asks when the learner turns reminders on. A denied prompt leaves reminders off.
+- Private chat offers Report or block. The phone does not offer a direct message to someone whose age is unknown or under 18.
 
 ## Progress
 - Cards: 759 Done, 150 Partial, 134 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
 - Feature cards: 1 Done and 150 Partial out of 151.
-- Problems: 44 Fixed, 169 Partial, 4 Blocked, 3 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Problems: 44 Fixed, 170 Partial, 4 Blocked, 2 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -281,6 +282,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/guarded/family_screens_golden_test.dart --name "messaging guide"` passed (14 tests). The headline wraps at 320dp, 200% text, and Arabic.
 - `flutter test test/screens/staff/staff_reports_honesty_test.dart test/navigation/global_search_test.dart test/features/global_chat/global_chat_entry_test.dart` passed (32 tests). Analyze of the Staff reports Dart files: no issues.
 - `flutter test test/screens/streaks/streak_notification_timing_test.dart test/reminders/reminder_settings_screen_test.dart` passed (8 tests). Analyze of the streak notification Dart files: no issues.
+- `flutter test test/services/chat/dm_safety_policy_test.dart test/screens/chat/f114_contact_safety_test.dart test/screens/chat/report_block_sheet_test.dart` passed (11 tests). Device reconfirm of adult-to-teen chat is still unverified here.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
