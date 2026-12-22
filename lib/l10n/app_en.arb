@@ -12343,5 +12343,98 @@
   "taxiSurvival071Back": "Back to Arcade",
   "@taxiSurvival071Back": {
     "description": "Leave Taxi Survival and return to the arcade"
+  },
+  "toneTrainer072Title": "Tone Trainer",
+  "@toneTrainer072Title": {
+    "description": "Tone Trainer screen title"
+  },
+  "toneTrainer072Progress": "Tone Trainer ({current}/{total})",
+  "@toneTrainer072Progress": {
+    "description": "Tone Trainer title with round progress",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "toneTrainer072EmptyTitle": "No verified tonal words",
+  "@toneTrainer072EmptyTitle": {
+    "description": "Tone Trainer empty title when the verified tone pool is empty"
+  },
+  "toneTrainer072EmptyWhat": "Tone Trainer has no verified tonal words ready for this language.",
+  "@toneTrainer072EmptyWhat": {
+    "description": "Tone Trainer empty what happened"
+  },
+  "toneTrainer072EmptyWhy": "This game uses only verified tonal lexemes from the existing tone game pool. It does not invent words, tones, minimal pairs, cultural notes, audio, or scores.",
+  "@toneTrainer072EmptyWhy": {
+    "description": "Tone Trainer empty why"
+  },
+  "toneTrainer072EmptyNext": "Retry after verified tonal words are available.",
+  "@toneTrainer072EmptyNext": {
+    "description": "Tone Trainer empty next step"
+  },
+  "toneTrainer072Retry": "Retry",
+  "@toneTrainer072Retry": {
+    "description": "Retry loading Tone Trainer verified words"
+  },
+  "toneTrainer072UnavailableWhat": "Tone Trainer could not load a verified tone inventory for this language.",
+  "@toneTrainer072UnavailableWhat": {
+    "description": "Tone Trainer unavailable what happened"
+  },
+  "toneTrainer072UnavailableWhy": "The language is not a Stage 1 tonal trainer language, or the tone catalog or verified lexicon request failed.",
+  "@toneTrainer072UnavailableWhy": {
+    "description": "Tone Trainer unavailable why"
+  },
+  "toneTrainer072UnavailableNext": "Retry to reload the tone inventory and verified words.",
+  "@toneTrainer072UnavailableNext": {
+    "description": "Tone Trainer unavailable next step"
+  },
+  "toneTrainer072AudioMissing": "This word has no real recording. Synthetic voice is not used.",
+  "@toneTrainer072AudioMissing": {
+    "description": "Shown when a verified Tone Trainer lexeme has no real recording"
+  },
+  "toneTrainer072PlayAudio": "Play audio",
+  "@toneTrainer072PlayAudio": {
+    "description": "Play the real recording for the current Tone Trainer word"
+  },
+  "toneTrainer072SelectTone": "Select the correct tone pattern:",
+  "@toneTrainer072SelectTone": {
+    "description": "Prompt to choose a tone from the language inventory"
+  },
+  "toneTrainer072CheckSelection": "Check Selection",
+  "@toneTrainer072CheckSelection": {
+    "description": "Submit the selected tone for the current word"
+  },
+  "toneTrainer072NextWord": "Next Word",
+  "@toneTrainer072NextWord": {
+    "description": "Advance to the next verified Tone Trainer word"
+  },
+  "toneTrainer072Finish": "Finish Game",
+  "@toneTrainer072Finish": {
+    "description": "Finish a completed Tone Trainer round"
+  },
+  "toneTrainer072Syllable": "Syllable {index}",
+  "@toneTrainer072Syllable": {
+    "description": "Syllable index label when the syllable text is missing",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "toneTrainer072SyllableNamed": "Syllable {index}: {syllable}",
+  "@toneTrainer072SyllableNamed": {
+    "description": "Syllable index label with the verified syllable text",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "syllable": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9467,4 +9466,71 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get taxiSurvival071Back => 'Back to Arcade';
+
+  @override
+  String get toneTrainer072Title => 'Tone Trainer';
+
+  @override
+  String toneTrainer072Progress(int current, int total) {
+    return 'Tone Trainer ($current/$total)';
+  }
+
+  @override
+  String get toneTrainer072EmptyTitle => 'No verified tonal words';
+
+  @override
+  String get toneTrainer072EmptyWhat =>
+      'Tone Trainer has no verified tonal words ready for this language.';
+
+  @override
+  String get toneTrainer072EmptyWhy =>
+      'This game uses only verified tonal lexemes from the existing tone game pool. It does not invent words, tones, minimal pairs, cultural notes, audio, or scores.';
+
+  @override
+  String get toneTrainer072EmptyNext =>
+      'Retry after verified tonal words are available.';
+
+  @override
+  String get toneTrainer072Retry => 'Retry';
+
+  @override
+  String get toneTrainer072UnavailableWhat =>
+      'Tone Trainer could not load a verified tone inventory for this language.';
+
+  @override
+  String get toneTrainer072UnavailableWhy =>
+      'The language is not a Stage 1 tonal trainer language, or the tone catalog or verified lexicon request failed.';
+
+  @override
+  String get toneTrainer072UnavailableNext =>
+      'Retry to reload the tone inventory and verified words.';
+
+  @override
+  String get toneTrainer072AudioMissing =>
+      'This word has no real recording. Synthetic voice is not used.';
+
+  @override
+  String get toneTrainer072PlayAudio => 'Play audio';
+
+  @override
+  String get toneTrainer072SelectTone => 'Select the correct tone pattern:';
+
+  @override
+  String get toneTrainer072CheckSelection => 'Check Selection';
+
+  @override
+  String get toneTrainer072NextWord => 'Next Word';
+
+  @override
+  String get toneTrainer072Finish => 'Finish Game';
+
+  @override
+  String toneTrainer072Syllable(int index) {
+    return 'Syllable $index';
+  }
+
+  @override
+  String toneTrainer072SyllableNamed(int index, String syllable) {
+    return 'Syllable $index: $syllable';
+  }
 }

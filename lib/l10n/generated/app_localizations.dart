@@ -16405,6 +16405,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to Arcade'**
   String get taxiSurvival071Back;
+
+  /// Tone Trainer screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Tone Trainer'**
+  String get toneTrainer072Title;
+
+  /// Tone Trainer title with round progress
+  ///
+  /// In en, this message translates to:
+  /// **'Tone Trainer ({current}/{total})'**
+  String toneTrainer072Progress(int current, int total);
+
+  /// Tone Trainer empty title when the verified tone pool is empty
+  ///
+  /// In en, this message translates to:
+  /// **'No verified tonal words'**
+  String get toneTrainer072EmptyTitle;
+
+  /// Tone Trainer empty what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Tone Trainer has no verified tonal words ready for this language.'**
+  String get toneTrainer072EmptyWhat;
+
+  /// Tone Trainer empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only verified tonal lexemes from the existing tone game pool. It does not invent words, tones, minimal pairs, cultural notes, audio, or scores.'**
+  String get toneTrainer072EmptyWhy;
+
+  /// Tone Trainer empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after verified tonal words are available.'**
+  String get toneTrainer072EmptyNext;
+
+  /// Retry loading Tone Trainer verified words
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get toneTrainer072Retry;
+
+  /// Tone Trainer unavailable what happened
+  ///
+  /// In en, this message translates to:
+  /// **'Tone Trainer could not load a verified tone inventory for this language.'**
+  String get toneTrainer072UnavailableWhat;
+
+  /// Tone Trainer unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The language is not a Stage 1 tonal trainer language, or the tone catalog or verified lexicon request failed.'**
+  String get toneTrainer072UnavailableWhy;
+
+  /// Tone Trainer unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload the tone inventory and verified words.'**
+  String get toneTrainer072UnavailableNext;
+
+  /// Shown when a verified Tone Trainer lexeme has no real recording
+  ///
+  /// In en, this message translates to:
+  /// **'This word has no real recording. Synthetic voice is not used.'**
+  String get toneTrainer072AudioMissing;
+
+  /// Play the real recording for the current Tone Trainer word
+  ///
+  /// In en, this message translates to:
+  /// **'Play audio'**
+  String get toneTrainer072PlayAudio;
+
+  /// Prompt to choose a tone from the language inventory
+  ///
+  /// In en, this message translates to:
+  /// **'Select the correct tone pattern:'**
+  String get toneTrainer072SelectTone;
+
+  /// Submit the selected tone for the current word
+  ///
+  /// In en, this message translates to:
+  /// **'Check Selection'**
+  String get toneTrainer072CheckSelection;
+
+  /// Advance to the next verified Tone Trainer word
+  ///
+  /// In en, this message translates to:
+  /// **'Next Word'**
+  String get toneTrainer072NextWord;
+
+  /// Finish a completed Tone Trainer round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish Game'**
+  String get toneTrainer072Finish;
+
+  /// Syllable index label when the syllable text is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Syllable {index}'**
+  String toneTrainer072Syllable(int index);
+
+  /// Syllable index label with the verified syllable text
+  ///
+  /// In en, this message translates to:
+  /// **'Syllable {index}: {syllable}'**
+  String toneTrainer072SyllableNamed(int index, String syllable);
 }
 
 class _AppLocalizationsDelegate
