@@ -129,7 +129,8 @@ class _SearchCommunityScreenState extends ConsumerState<SearchCommunityScreen> {
     }
 
     if (_type == 'users') {
-      if (state.searchUsers.isEmpty) {
+      final visibleUsers = _visibleSearchUsers(state.searchUsers);
+      if (visibleUsers.isEmpty) {
         return ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
@@ -146,15 +147,13 @@ class _SearchCommunityScreenState extends ConsumerState<SearchCommunityScreen> {
       return ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
-        itemCount: state.searchUsers.length,
+        itemCount: visibleUsers.length,
         separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (context, i) {
-          final u = state.searchUsers[i];
-          final name = [
-            u['first_name']?.toString() ?? '',
-            u['last_name']?.toString() ?? '',
-          ].where((e) => e.isNotEmpty).join(' ');
-          final handle = u['username']?.toString() ?? '';
+          final u = visibleUsers[i];
+          final name = _storedPersonName(u);
+          final handle = _storedUsername(u);
+          final label = name.isNotEmpty ? name : handle;
           return Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -167,7 +166,7 @@ class _SearchCommunityScreenState extends ConsumerState<SearchCommunityScreen> {
                 CircleAvatar(
                   backgroundColor: XUi.accent().withValues(alpha: 0.12),
                   child: Text(
-                    handle.isNotEmpty ? handle[0].toUpperCase() : '?',
+                    label.isNotEmpty ? label[0].toUpperCase() : '',
                     style: TextStyle(color: XUi.accent(), fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -176,10 +175,11 @@ class _SearchCommunityScreenState extends ConsumerState<SearchCommunityScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        name.isNotEmpty ? name : handle,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                      ),
+                      if (label.isNotEmpty)
+                        Text(
+                          label,
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        ),
                       if (handle.isNotEmpty)
                         Text('@$handle', style: TextStyle(color: XUi.secondaryText(isDark))),
                     ],
@@ -193,7 +193,8 @@ class _SearchCommunityScreenState extends ConsumerState<SearchCommunityScreen> {
     }
 
     if (_type == 'hashtags') {
-      if (state.searchHashtags.isEmpty) {
+      final visibleHashtags = _visibleSearchHashtags(state.searchHashtags);
+      if (visibleHashtags.isEmpty) {
         return ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
@@ -210,12 +211,12 @@ class _SearchCommunityScreenState extends ConsumerState<SearchCommunityScreen> {
       return ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
-        itemCount: state.searchHashtags.length,
+        itemCount: visibleHashtags.length,
         separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (context, i) {
-          final h = state.searchHashtags[i];
-          final tag = (h['tag'] ?? '').toString();
-          final score = (h['score'] ?? 0).toString();
+          final h = visibleHashtags[i];
+          final tag = _storedTag(h);
+          final score = _storedScoreLabel(h['score']);
           return Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -230,7 +231,8 @@ class _SearchCommunityScreenState extends ConsumerState<SearchCommunityScreen> {
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const Spacer(),
-                Text(score, style: TextStyle(color: XUi.secondaryText(isDark))),
+                if (score != null)
+                  Text(score, style: TextStyle(color: XUi.secondaryText(isDark))),
               ],
             ),
           );
@@ -270,11 +272,13 @@ class _SearchCommunityScreenState extends ConsumerState<SearchCommunityScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                p.displayName,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              Text(p.handle, style: TextStyle(color: XUi.secondaryText(isDark), fontSize: 13)),
+              if (p.displayName.isNotEmpty)
+                Text(
+                  p.displayName,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              if (p.handle.isNotEmpty)
+                Text(p.handle, style: TextStyle(color: XUi.secondaryText(isDark), fontSize: 13)),
               const SizedBox(height: 8),
               Text(p.content, style: Theme.of(context).textTheme.bodyMedium),
             ],
@@ -283,4 +287,48 @@ class _SearchCommunityScreenState extends ConsumerState<SearchCommunityScreen> {
       },
     );
   }
+}
+
+String _storedText(dynamic value) {
+  if (value == null) return '';
+  return value.toString().trim();
+}
+
+String _storedUsername(Map<String, dynamic> user) {
+  return _storedText(user['username']);
+}
+
+String _storedPersonName(Map<String, dynamic> user) {
+  final first = _storedText(user['first_name']);
+  final last = _storedText(user['last_name']);
+  final combined = [first, last].where((part) => part.isNotEmpty).join(' ');
+  if (combined.isNotEmpty) return combined;
+  final display = _storedText(user['display_name'] ?? user['displayName']);
+  if (display.isNotEmpty) return display;
+  return '';
+}
+
+String _storedPersonLabel(Map<String, dynamic> user) {
+  final name = _storedPersonName(user);
+  if (name.isNotEmpty) return name;
+  return _storedUsername(user);
+}
+
+List<Map<String, dynamic>> _visibleSearchUsers(List<Map<String, dynamic>> rows) {
+  return rows.where((user) => _storedPersonLabel(user).isNotEmpty).toList();
+}
+
+String _storedTag(Map<String, dynamic> item) {
+  return _storedText(item['tag']);
+}
+
+String? _storedScoreLabel(dynamic value) {
+  if (value == null) return null;
+  if (value is num) return value.toString();
+  final text = value.toString().trim();
+  return text.isEmpty ? null : text;
+}
+
+List<Map<String, dynamic>> _visibleSearchHashtags(List<Map<String, dynamic>> rows) {
+  return rows.where((item) => _storedTag(item).isNotEmpty).toList();
 }
