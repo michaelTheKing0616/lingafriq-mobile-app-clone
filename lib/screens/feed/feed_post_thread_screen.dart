@@ -58,6 +58,13 @@ class _FeedPostThreadScreenState extends ConsumerState<FeedPostThreadScreen> {
     }
   }
 
+  void _ensureSuccess(dynamic statusCode) {
+    final code = statusCode is int ? statusCode : 0;
+    if (code < 200 || code >= 300) {
+      throw StateError('Feed request failed with status $code');
+    }
+  }
+
   List<Map<String, dynamic>> _extractList(dynamic raw) {
     if (raw is List) {
       return raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
@@ -68,7 +75,7 @@ class _FeedPostThreadScreenState extends ConsumerState<FeedPostThreadScreen> {
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
     }
-    return const [];
+    throw const FormatException('Feed payload is not a list');
   }
 
   Map<String, dynamic> _extractMap(dynamic raw) {
@@ -83,13 +90,22 @@ class _FeedPostThreadScreenState extends ConsumerState<FeedPostThreadScreen> {
     });
     try {
       final postRes = await ApiService.get(ApiContract.url(ApiContract.feed.post(widget.postId)));
+      _ensureSuccess(postRes.statusCode);
       final postPayload = _extractMap(postRes.data);
-      final postData = _extractMap(postPayload['data']);
-      if (postData.isNotEmpty) {
-        _root = FeedPostModel.fromJson(postData);
+      if (postPayload.isEmpty) {
+        throw const FormatException('Feed post payload is malformed');
       }
+      final nested = postPayload['data'];
+      final postData = nested is Map
+          ? Map<String, dynamic>.from(nested)
+          : postPayload;
+      if (postData.isEmpty) {
+        throw const FormatException('Feed post payload is malformed');
+      }
+      _root = FeedPostModel.fromJson(postData);
 
       final repRes = await ApiService.get(ApiContract.url(ApiContract.feed.postReplies(widget.postId)));
+      _ensureSuccess(repRes.statusCode);
       final rows = _extractList(repRes.data);
       _replies = rows.map(FeedPostModel.fromJson).toList();
 
@@ -173,7 +189,7 @@ class _FeedPostThreadScreenState extends ConsumerState<FeedPostThreadScreen> {
                         style: ModernGriotTypography.titleSmall(context: context),
                       ),
                       SizedBox(height: 8.h),
-                      if (_replies.isEmpty && !_loading)
+                      if (_replies.isEmpty && !_loading && _error == null)
                         Text(
                           'No replies yet. Be the first to respond.',
                           style: ModernGriotTypography.bodySmall(
@@ -258,11 +274,13 @@ class _RootPostCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(post.displayName,
-                        style: ModernGriotTypography.titleSmall(context: context)),
-                    Text(post.handle,
-                        style: ModernGriotTypography.bodySmall(
-                            context: context, color: cs.onSurfaceVariant)),
+                    if (post.displayName.isNotEmpty)
+                      Text(post.displayName,
+                          style: ModernGriotTypography.titleSmall(context: context)),
+                    if (post.handle.isNotEmpty)
+                      Text(post.handle,
+                          style: ModernGriotTypography.bodySmall(
+                              context: context, color: cs.onSurfaceVariant)),
                   ],
                 ),
               ),
@@ -318,8 +336,9 @@ class _ReplyTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(post.displayName,
-                      style: ModernGriotTypography.titleSmall(context: context)),
+                  if (post.displayName.isNotEmpty)
+                    Text(post.displayName,
+                        style: ModernGriotTypography.titleSmall(context: context)),
                   Text(post.content,
                       style: ModernGriotTypography.bodyMedium(context: context)),
                 ],

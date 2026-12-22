@@ -142,6 +142,13 @@ class _XFeedHomeScreenState extends ConsumerState<XFeedHomeScreen> {
                 hasScrollBody: false,
                 child: Center(child: CircularProgressIndicator()),
               )
+            else if (!feed.timelineLoading &&
+                posts.isEmpty &&
+                feed.timelineError != null)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: SizedBox.shrink(),
+              )
             else if (!feed.timelineLoading && posts.isEmpty)
               SliverFillRemaining(
                 hasScrollBody: false,
@@ -259,21 +266,24 @@ class _PostCard extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Flexible(
-                            child: Text(
-                              post.displayName,
-                              style: ModernGriotTypography.titleSmall(context: context),
-                              overflow: TextOverflow.ellipsis,
+                          if (post.displayName.isNotEmpty)
+                            Flexible(
+                              child: Text(
+                                post.displayName,
+                                style: ModernGriotTypography.titleSmall(context: context),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                          ),
-                          SizedBox(width: 6.w),
-                          Text(
-                            post.handle,
-                            style: ModernGriotTypography.bodySmall(
-                              context: context,
-                              color: cs.onSurfaceVariant,
+                          if (post.handle.isNotEmpty) ...[
+                            SizedBox(width: 6.w),
+                            Text(
+                              post.handle,
+                              style: ModernGriotTypography.bodySmall(
+                                context: context,
+                                color: cs.onSurfaceVariant,
+                              ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                       Text(
@@ -624,14 +634,22 @@ String _xNotifPostId(Map<String, dynamic> n) {
 
 String _xNotifActorName(Map<String, dynamic> n) {
   final a = _xNotifActorMap(n['actor_id'] ?? n['actorId']);
-  if (a == null) return 'Someone';
+  if (a == null) {
+    final stored = (n['actor_name'] ?? n['actorName'] ?? n['username'] ?? '')
+        .toString()
+        .trim();
+    return stored;
+  }
+  final storedDisplay =
+      (a['display_name'] ?? a['displayName'] ?? a['name'] ?? '').toString().trim();
+  if (storedDisplay.isNotEmpty) return storedDisplay;
   final u = (a['username'] ?? '').toString().trim();
   final fn = (a['first_name'] ?? a['firstName'] ?? '').toString().trim();
   final ln = (a['last_name'] ?? a['lastName'] ?? '').toString().trim();
   final name = ('$fn $ln').trim();
   if (name.isNotEmpty) return name;
   if (u.isNotEmpty) return u;
-  return 'Someone';
+  return '';
 }
 
 String _xNotifActorHandle(Map<String, dynamic> n) {
@@ -703,6 +721,7 @@ class _XNotifCard extends StatelessWidget {
     final created = DateTime.tryParse((raw['created_at'] ?? raw['createdAt'] ?? '').toString());
     final postId = _xNotifPostId(raw);
     final name = _xNotifActorName(raw);
+    if (name.isEmpty) return const SizedBox.shrink();
     final handle = _xNotifActorHandle(raw);
     final body = _xNotifBodyForType(typeStr);
 
@@ -864,6 +883,10 @@ class _XNotifGrowTribeCardState extends State<_XNotifGrowTribeCard> {
         ApiContract.url(ApiContract.social.connectionsSearch),
         queryParameters: {'query': 'a', 'limit': '6'},
       );
+      final status = res.statusCode ?? 0;
+      if (status < 200 || status >= 300) {
+        throw StateError('Suggestions request failed with status $status');
+      }
       final raw = res.data;
       List<Map<String, dynamic>> rows;
       if (raw is Map && raw['data'] is List) {
@@ -874,10 +897,10 @@ class _XNotifGrowTribeCardState extends State<_XNotifGrowTribeCard> {
       } else if (raw is List) {
         rows = raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
       } else {
-        rows = [];
+        throw const FormatException('Suggestions payload is not a list');
       }
       setState(() {
-        _users = rows;
+        _users = rows.where((u) => _userLabel(u).isNotEmpty).toList();
         _loading = false;
       });
     } catch (_) {
@@ -913,13 +936,16 @@ class _XNotifGrowTribeCardState extends State<_XNotifGrowTribeCard> {
   }
 
   String _userLabel(Map<String, dynamic> u) {
+    final storedDisplay =
+        (u['display_name'] ?? u['displayName'] ?? u['name'] ?? '').toString().trim();
+    if (storedDisplay.isNotEmpty) return storedDisplay;
     final fn = (u['first_name'] ?? u['firstName'] ?? '').toString().trim();
     final ln = (u['last_name'] ?? u['lastName'] ?? '').toString().trim();
     final name = ('$fn $ln').trim();
     final un = (u['username'] ?? '').toString().trim();
     if (name.isNotEmpty) return name;
     if (un.isNotEmpty) return un;
-    return 'Learner';
+    return '';
   }
 
   String _subtitle(Map<String, dynamic> u) {
