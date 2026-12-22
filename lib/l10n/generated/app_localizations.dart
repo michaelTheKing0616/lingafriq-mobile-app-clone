@@ -17179,6 +17179,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The timeline does not match the stored folktale order. Try rearranging the scenes.'**
   String get folktale078NotQuite;
+
+  /// Clan Lineage Story Builder game title
+  ///
+  /// In en, this message translates to:
+  /// **'Clan Lineage Story Builder'**
+  String get clanLineage079Title;
+
+  /// Empty-state title when no reviewed clan lineage pack is available
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get clanLineage079UnderReview;
+
+  /// Empty-state explanation when reviewed clan lineage content is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Clan Lineage has no expert-reviewed clan, kinship, or lineage pack for this language.'**
+  String get clanLineage079EmptyWhat;
+
+  /// Empty-state reason Clan Lineage will not invent content
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed clan, kinship, or lineage packs already in the repo. It does not load VillageQuest scenarios, fallback cards, unreviewed available cards, invented ancestors, invented roles, invented narrative choices, invented journal lines, or TTS as a recording.'**
+  String get clanLineage079EmptyWhy;
+
+  /// Empty-state next step for Clan Lineage
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed clan lineage pack is available.'**
+  String get clanLineage079EmptyNext;
+
+  /// Retry loading reviewed clan lineage content
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get clanLineage079Retry;
+
+  /// Unavailable-state explanation when the reviewed clan lineage pack fails to open
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed clan lineage content could not be loaded.'**
+  String get clanLineage079UnavailableWhat;
+
+  /// Unavailable-state reason for Clan Lineage
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed clan lineage pack did not open.'**
+  String get clanLineage079UnavailableWhy;
+
+  /// Unavailable-state next step for Clan Lineage
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed clan lineage content.'**
+  String get clanLineage079UnavailableNext;
+
+  /// Notice when a reviewed clan lineage item has no real recording
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is missing. This build has no real recording for this clan lineage item. Synthetic voice is not used.'**
+  String get clanLineage079AudioMissing;
+
+  /// Button that plays a stored clan lineage recording
+  ///
+  /// In en, this message translates to:
+  /// **'Play audio'**
+  String get clanLineage079PlayAudio;
+
+  /// Prompt above stored clan lineage choices
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the stored lineage line'**
+  String get clanLineage079Choose;
+
+  /// Result copy when the learner picks the stored correct clan lineage choice
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the stored lineage line.'**
+  String get clanLineage079Correct;
+
+  /// Result copy when the learner picks a stored incorrect clan lineage choice
+  ///
+  /// In en, this message translates to:
+  /// **'That does not match the stored lineage line.'**
+  String get clanLineage079Incorrect;
+
+  /// Advance to the next reviewed clan lineage item
+  ///
+  /// In en, this message translates to:
+  /// **'Next item'**
+  String get clanLineage079Next;
+
+  /// Finish a reviewed clan lineage round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get clanLineage079Finish;
+
+  /// Clan Lineage round position without a family-tree score
+  ///
+  /// In en, this message translates to:
+  /// **'Item {current} of {total}'**
+  String clanLineage079Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate

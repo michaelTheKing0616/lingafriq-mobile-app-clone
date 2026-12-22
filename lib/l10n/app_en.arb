@@ -12937,5 +12937,81 @@
   "folktale078NotQuite": "The timeline does not match the stored folktale order. Try rearranging the scenes.",
   "@folktale078NotQuite": {
     "description": "Result copy when the reconstructed order is incorrect"
+  },
+  "clanLineage079Title": "Clan Lineage Story Builder",
+  "@clanLineage079Title": {
+    "description": "Clan Lineage Story Builder game title"
+  },
+  "clanLineage079UnderReview": "Content under review",
+  "@clanLineage079UnderReview": {
+    "description": "Empty-state title when no reviewed clan lineage pack is available"
+  },
+  "clanLineage079EmptyWhat": "Clan Lineage has no expert-reviewed clan, kinship, or lineage pack for this language.",
+  "@clanLineage079EmptyWhat": {
+    "description": "Empty-state explanation when reviewed clan lineage content is missing"
+  },
+  "clanLineage079EmptyWhy": "This game uses only expert-reviewed clan, kinship, or lineage packs already in the repo. It does not load VillageQuest scenarios, fallback cards, unreviewed available cards, invented ancestors, invented roles, invented narrative choices, invented journal lines, or TTS as a recording.",
+  "@clanLineage079EmptyWhy": {
+    "description": "Empty-state reason Clan Lineage will not invent content"
+  },
+  "clanLineage079EmptyNext": "Retry after a reviewed clan lineage pack is available.",
+  "@clanLineage079EmptyNext": {
+    "description": "Empty-state next step for Clan Lineage"
+  },
+  "clanLineage079Retry": "Retry",
+  "@clanLineage079Retry": {
+    "description": "Retry loading reviewed clan lineage content"
+  },
+  "clanLineage079UnavailableWhat": "Reviewed clan lineage content could not be loaded.",
+  "@clanLineage079UnavailableWhat": {
+    "description": "Unavailable-state explanation when the reviewed clan lineage pack fails to open"
+  },
+  "clanLineage079UnavailableWhy": "The reviewed clan lineage pack did not open.",
+  "@clanLineage079UnavailableWhy": {
+    "description": "Unavailable-state reason for Clan Lineage"
+  },
+  "clanLineage079UnavailableNext": "Retry to reload reviewed clan lineage content.",
+  "@clanLineage079UnavailableNext": {
+    "description": "Unavailable-state next step for Clan Lineage"
+  },
+  "clanLineage079AudioMissing": "Audio is missing. This build has no real recording for this clan lineage item. Synthetic voice is not used.",
+  "@clanLineage079AudioMissing": {
+    "description": "Notice when a reviewed clan lineage item has no real recording"
+  },
+  "clanLineage079PlayAudio": "Play audio",
+  "@clanLineage079PlayAudio": {
+    "description": "Button that plays a stored clan lineage recording"
+  },
+  "clanLineage079Choose": "Choose the stored lineage line",
+  "@clanLineage079Choose": {
+    "description": "Prompt above stored clan lineage choices"
+  },
+  "clanLineage079Correct": "That matches the stored lineage line.",
+  "@clanLineage079Correct": {
+    "description": "Result copy when the learner picks the stored correct clan lineage choice"
+  },
+  "clanLineage079Incorrect": "That does not match the stored lineage line.",
+  "@clanLineage079Incorrect": {
+    "description": "Result copy when the learner picks a stored incorrect clan lineage choice"
+  },
+  "clanLineage079Next": "Next item",
+  "@clanLineage079Next": {
+    "description": "Advance to the next reviewed clan lineage item"
+  },
+  "clanLineage079Finish": "Finish",
+  "@clanLineage079Finish": {
+    "description": "Finish a reviewed clan lineage round"
+  },
+  "clanLineage079Progress": "Item {current} of {total}",
+  "@clanLineage079Progress": {
+    "description": "Clan Lineage round position without a family-tree score",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }
