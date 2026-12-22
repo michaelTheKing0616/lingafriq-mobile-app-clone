@@ -429,7 +429,7 @@ Widget _pageFor(BuildContext context, String path, {required bool anyway}) {
     );
   }
   if (path == VillageRoutes.contribute) {
-    return const NativeSpeakerContributionScreen();
+    return const NativeSpeakerContributionScreen.live();
   }
   if (path == VillageRoutes.teacher) {
     return ClassroomDashboardScreen(isTeacher: data.teacher);

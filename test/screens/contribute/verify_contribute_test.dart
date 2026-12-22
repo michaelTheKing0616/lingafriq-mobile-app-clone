@@ -15,9 +15,14 @@ import 'package:lingafriq/screens/contribute/native_speaker_contribution_screen.
 import 'package:lingafriq/screens/gamification/classroom_dashboard_screen.dart';
 import 'package:lingafriq/screens/village/villages_hub_screen.dart';
 import 'package:lingafriq/services/lesson_item_verification_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
 
   test(
     'import walk from lib/main.dart reaches verify, contribute, and teacher',
@@ -233,8 +238,16 @@ void main() {
       )!.settings.name,
       '/village/contribute',
     );
-    expect(find.byType(LingEmptyState), findsOneWidget);
-    expect(find.byKey(NativeSpeakerContributionScreen.emptyKey), findsOneWidget);
+    expect(
+      tester
+          .widget<NativeSpeakerContributionScreen>(
+            find.byType(NativeSpeakerContributionScreen),
+          )
+          .live,
+      isTrue,
+    );
+    expect(find.byKey(NativeSpeakerContributionScreen.emptyKey), findsNothing);
+    expect(find.text('Choose a language to load prompts'), findsOneWidget);
 
     await tester.tap(find.text('Back to Village'));
     await tester.pumpAndSettle();
