@@ -451,6 +451,60 @@ void main() {
     },
   );
 
+  testWidgets(
+    'missing stored queue_total stays unlabeled and does not use waiting length',
+    (tester) async {
+      await _pump(
+        tester,
+        const SpeakerQueueScreen(
+          initialTribeId: 'tribe-1',
+          initialRoomName: 'Igbo Circle',
+        ),
+        classroom: _FakeClassroom(
+          queue: <String, dynamic>{
+            'is_host': false,
+            'waiting': <Map<String, dynamic>>[
+              <String, dynamic>{'id': 'w1', 'display_name': 'Tunde B.'},
+              <String, dynamic>{'id': 'w2', 'display_name': 'Ngozi A.'},
+            ],
+          },
+        ),
+      );
+      await _flush(tester);
+
+      expect(find.text('2 in queue'), findsNothing);
+      expect(find.text('0 in queue'), findsNothing);
+      expect(find.textContaining('in queue'), findsNothing);
+      expect(find.text('2 waiting'), findsOneWidget);
+      expect(find.text('Tunde B.'), findsOneWidget);
+      expect(find.text('Ngozi A.'), findsOneWidget);
+    },
+  );
+
+  testWidgets('stored queue_total still shows, including 0', (tester) async {
+    await _pump(
+      tester,
+      const SpeakerQueueScreen(
+        initialTribeId: 'tribe-1',
+        initialRoomName: 'Igbo Circle',
+      ),
+      classroom: _FakeClassroom(
+        queue: <String, dynamic>{
+          'is_host': false,
+          'waiting': <Map<String, dynamic>>[
+            <String, dynamic>{'id': 'w1', 'display_name': 'Tunde B.'},
+          ],
+          'queue_total': 0,
+        },
+      ),
+    );
+    await _flush(tester);
+
+    expect(find.text('0 in queue'), findsOneWidget);
+    expect(find.text('1 in queue'), findsNothing);
+    expect(find.text('1 waiting'), findsOneWidget);
+  });
+
   testWidgets('speaker-queue stored tribe_name still shows', (tester) async {
     await _pump(
       tester,
