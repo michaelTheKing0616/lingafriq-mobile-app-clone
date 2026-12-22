@@ -15703,6 +15703,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exit'**
   String get speedChallenge062Exit;
+
+  /// Speed Round app bar progress
+  ///
+  /// In en, this message translates to:
+  /// **'Speed Round ({current}/{total})'**
+  String speedRound063Progress(int current, int total);
+
+  /// Speed Round empty title when no learner words exist
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed words'**
+  String get speedRound063EmptyTitle;
+
+  /// Speed Round empty what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'Speed Round has no reviewed words, and no loaded cards, for this language.'**
+  String get speedRound063EmptyWhat;
+
+  /// Speed Round empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only words already saved for review or cards already loaded for the session. It does not invent a sample or fallback word list.'**
+  String get speedRound063EmptyWhy;
+
+  /// Speed Round empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Review some words, then try again.'**
+  String get speedRound063EmptyNext;
+
+  /// Speed Round unavailable what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed words could not be loaded.'**
+  String get speedRound063UnavailableWhat;
+
+  /// Speed Round unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The local vocabulary store did not open.'**
+  String get speedRound063UnavailableWhy;
+
+  /// Speed Round unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Try again to reload your words.'**
+  String get speedRound063UnavailableNext;
+
+  /// Speed Round notice when a word has no real audio path
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is unavailable for this word.'**
+  String get speedRound063AudioMissing;
+
+  /// Speed Round self-report correct action
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get speedRound063Correct;
+
+  /// Speed Round self-report incorrect action
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect'**
+  String get speedRound063Incorrect;
+
+  /// Speed Round close button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get speedRound063Close;
+
+  /// Speed Round phonetic hint when IPA is already on the item
+  ///
+  /// In en, this message translates to:
+  /// **'Phonetic: {ipa}'**
+  String speedRound063Phonetic(String ipa);
 }
 
 class _AppLocalizationsDelegate

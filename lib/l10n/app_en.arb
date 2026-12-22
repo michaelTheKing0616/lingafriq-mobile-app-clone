@@ -11836,5 +11836,70 @@
   "speedChallenge062Exit": "Exit",
   "@speedChallenge062Exit": {
     "description": "Speed Challenge exit confirmation action"
+  },
+  "speedRound063Progress": "Speed Round ({current}/{total})",
+  "@speedRound063Progress": {
+    "description": "Speed Round app bar progress",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "speedRound063EmptyTitle": "No reviewed words",
+  "@speedRound063EmptyTitle": {
+    "description": "Speed Round empty title when no learner words exist"
+  },
+  "speedRound063EmptyWhat": "Speed Round has no reviewed words, and no loaded cards, for this language.",
+  "@speedRound063EmptyWhat": {
+    "description": "Speed Round empty what-happened"
+  },
+  "speedRound063EmptyWhy": "This game uses only words already saved for review or cards already loaded for the session. It does not invent a sample or fallback word list.",
+  "@speedRound063EmptyWhy": {
+    "description": "Speed Round empty why"
+  },
+  "speedRound063EmptyNext": "Review some words, then try again.",
+  "@speedRound063EmptyNext": {
+    "description": "Speed Round empty next step"
+  },
+  "speedRound063UnavailableWhat": "Reviewed words could not be loaded.",
+  "@speedRound063UnavailableWhat": {
+    "description": "Speed Round unavailable what-happened"
+  },
+  "speedRound063UnavailableWhy": "The local vocabulary store did not open.",
+  "@speedRound063UnavailableWhy": {
+    "description": "Speed Round unavailable why"
+  },
+  "speedRound063UnavailableNext": "Try again to reload your words.",
+  "@speedRound063UnavailableNext": {
+    "description": "Speed Round unavailable next step"
+  },
+  "speedRound063AudioMissing": "Audio is unavailable for this word.",
+  "@speedRound063AudioMissing": {
+    "description": "Speed Round notice when a word has no real audio path"
+  },
+  "speedRound063Correct": "Correct",
+  "@speedRound063Correct": {
+    "description": "Speed Round self-report correct action"
+  },
+  "speedRound063Incorrect": "Incorrect",
+  "@speedRound063Incorrect": {
+    "description": "Speed Round self-report incorrect action"
+  },
+  "speedRound063Close": "Close",
+  "@speedRound063Close": {
+    "description": "Speed Round close button tooltip"
+  },
+  "speedRound063Phonetic": "Phonetic: {ipa}",
+  "@speedRound063Phonetic": {
+    "description": "Speed Round phonetic hint when IPA is already on the item",
+    "placeholders": {
+      "ipa": {
+        "type": "String"
+      }
+    }
   }
 }
