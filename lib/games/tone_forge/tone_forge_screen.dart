@@ -834,6 +834,28 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
     );
   }
 
+  Widget _playBackButton(AppLocalizations l10n) {
+    return LingButton(
+      label: l10n.hubHPlayBack,
+      unavailableLabel: l10n.commonStateUnavailable,
+      onPressed: _back,
+    );
+  }
+
+  Widget _withPlayBack(AppLocalizations l10n, Widget child) {
+    if (!widget.routeEntry) return child;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Expanded(child: child),
+        Padding(
+          padding: const EdgeInsets.all(LingAfriqTokens.spacing16),
+          child: _playBackButton(l10n),
+        ),
+      ],
+    );
+  }
+
   Widget _gameScaffold(BuildContext context) {
     final AppLocalizations l10n = l10nOf(context);
     final cs = Theme.of(context).colorScheme;
@@ -847,50 +869,55 @@ class _ToneForgeScreenState extends State<ToneForgeScreen> {
           onPressed: _back,
         ),
       ),
-      body: switch (_load) {
-        _ForgeLoad.loading => const Center(child: CircularProgressIndicator()),
-        _ForgeLoad.error => _gameError(l10n),
-        _ForgeLoad.empty => _gameEmpty(l10n),
-        _ForgeLoad.missingLanguage => _gameMissingLanguage(l10n),
-        _ForgeLoad.ready => Padding(
-          padding: EdgeInsets.all(PanAfricanSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_practiceNotScored) const _PracticeBanner(),
-              Text(
-                'Which tone is on the highlighted syllable?',
-                style: PanAfricanTypography.titleMedium(context),
-              ),
-              SizedBox(height: PanAfricanSpacing.sm),
-              Text(
-                '${_currentIndex + 1} / ${_questions.length}',
-                style: PanAfricanTypography.labelMedium(context),
-              ),
-              SizedBox(height: PanAfricanSpacing.md),
-              Expanded(child: _buildQuestion(context, cs)),
-              SizedBox(height: PanAfricanSpacing.md),
-              if (!_answered)
-                FilledButton(
-                  onPressed: _selectedTone == null ? null : _submit,
-                  child: const Text('Check tone'),
-                )
-              else
-                FilledButton(
-                  key: _currentIndex < _questions.length - 1
-                      ? ToneForgeScreen.nextKey
-                      : ToneForgeScreen.finishKey,
-                  onPressed: _next,
-                  child: Text(
-                    _currentIndex < _questions.length - 1
-                        ? 'Next word'
-                        : 'Finish',
-                  ),
-                ),
-            ],
+      body: _withPlayBack(
+        l10n,
+        switch (_load) {
+          _ForgeLoad.loading => const Center(
+            child: CircularProgressIndicator(),
           ),
-        ),
-      },
+          _ForgeLoad.error => _gameError(l10n),
+          _ForgeLoad.empty => _gameEmpty(l10n),
+          _ForgeLoad.missingLanguage => _gameMissingLanguage(l10n),
+          _ForgeLoad.ready => Padding(
+            padding: EdgeInsets.all(PanAfricanSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_practiceNotScored) const _PracticeBanner(),
+                Text(
+                  'Which tone is on the highlighted syllable?',
+                  style: PanAfricanTypography.titleMedium(context),
+                ),
+                SizedBox(height: PanAfricanSpacing.sm),
+                Text(
+                  '${_currentIndex + 1} / ${_questions.length}',
+                  style: PanAfricanTypography.labelMedium(context),
+                ),
+                SizedBox(height: PanAfricanSpacing.md),
+                Expanded(child: _buildQuestion(context, cs)),
+                SizedBox(height: PanAfricanSpacing.md),
+                if (!_answered)
+                  FilledButton(
+                    onPressed: _selectedTone == null ? null : _submit,
+                    child: const Text('Check tone'),
+                  )
+                else
+                  FilledButton(
+                    key: _currentIndex < _questions.length - 1
+                        ? ToneForgeScreen.nextKey
+                        : ToneForgeScreen.finishKey,
+                    onPressed: _next,
+                    child: Text(
+                      _currentIndex < _questions.length - 1
+                          ? 'Next word'
+                          : 'Finish',
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        },
+      ),
     );
   }
 

@@ -482,6 +482,7 @@ void main() {
       expect(find.text('káàrọ̀'), findsOneWidget);
       expect(find.byKey(ToneForgeScreen.emptyKey), findsNothing);
       expect(find.text('No word is ready.'), findsNothing);
+      expect(find.text('Back to Play'), findsOneWidget);
       expect(requestedLanguage, 'yo');
       expect(find.byKey(ToneForgeScreen.audioMissingKey), findsOneWidget);
       _expectNoPolieFallbackContent();

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:lingafriq/design/states/empty_state.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/games/gamekit/play_shelves.dart';
 import 'package:lingafriq/games/tone_forge/tone_forge_screen.dart';
@@ -197,7 +196,8 @@ void main() {
     }
 
     await tester.tap(find.byKey(PlayHub.toneForgeKey));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(ToneForgeScreen), findsOneWidget);
     expect(find.byType(PlayNotAvailablePage), findsNothing);
     expect(
@@ -207,6 +207,7 @@ void main() {
       PlayRoutes.toneForge,
     );
     expect(PlayRoutes.tapsFromRoot(PlayRoutes.toneForge), lessThanOrEqualTo(2));
+    expect(find.text('Back to Play'), findsOneWidget);
     await tester.tap(find.text('Back to Play'));
     await tester.pumpAndSettle();
     expect(find.byType(PlayHubPage), findsOneWidget);
@@ -267,23 +268,34 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   });
 
-  testWidgets('tone forge opens with an empty state', (tester) async {
+  testWidgets('tone forge opens with stored language and returns to Play', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _host(const PlayHub(initialRoute: PlayRoutes.toneForge)),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(
       PlayRoutes.openingFor(PlayRoutes.toneForge),
       isA<PlayToneForgeOpening>(),
     );
     expect(find.byType(ToneForgeScreen), findsOneWidget);
-    expect(find.byType(LingEmptyState), findsOneWidget);
-    expect(find.byKey(ToneForgeScreen.emptyKey), findsOneWidget);
-    expect(find.text('No word is ready.'), findsOneWidget);
+    expect(find.byType(PlayNotAvailablePage), findsNothing);
+    expect(find.text('No word is ready.'), findsNothing);
     expect(find.text('Not available yet'), findsNothing);
     expect(find.text('0'), findsNothing);
     expect(find.text('80'), findsNothing);
     expect(find.text('100'), findsNothing);
+    expect(find.text('Back to Play'), findsOneWidget);
+    expect(
+      tester.widget<ToneForgeScreen>(find.byType(ToneForgeScreen)).language,
+      isNot('yo'),
+    );
+
+    await tester.tap(find.text('Back to Play'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlayHubPage), findsOneWidget);
   });
 
   testWidgets('the grammar shelf lists built grammar games', (tester) async {

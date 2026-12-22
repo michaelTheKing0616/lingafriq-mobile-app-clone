@@ -188,8 +188,9 @@ void main() {
     expect(find.byKey(ToneForgeScreen.scoreKey), findsNothing);
     expect(find.text('No word is ready.'), findsNothing);
     expect(find.text('Try again'), findsNothing);
+    expect(find.text('Back to Play'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.tap(find.text('Back to Play'));
     await tester.pumpAndSettle();
     expect(find.byType(PlayHubPage), findsOneWidget);
 
