@@ -8904,4 +8904,70 @@ class AppLocalizationsIg extends AppLocalizations {
   @override
   String get pictureWord060Incorrect =>
       'Not quite. The matching illustration is highlighted.';
+
+  @override
+  String memoryMap061Progress(int found, int total) {
+    return 'Memory Map ($found/$total)';
+  }
+
+  @override
+  String get memoryMap061EmptyTitle => 'No reviewed words';
+
+  @override
+  String get memoryMap061EmptyWhat =>
+      'Memory Map has no reviewed words, and no loaded cards, for this language.';
+
+  @override
+  String get memoryMap061EmptyWhy =>
+      'This game uses only words already saved for review or cards already loaded for the session. It does not invent a sample or fallback word list.';
+
+  @override
+  String get memoryMap061EmptyNext => 'Review some words, then try again.';
+
+  @override
+  String get memoryMap061UnavailableWhat =>
+      'Reviewed words could not be loaded.';
+
+  @override
+  String get memoryMap061UnavailableWhy =>
+      'The local vocabulary store did not open.';
+
+  @override
+  String get memoryMap061UnavailableNext => 'Try again to reload your words.';
+
+  @override
+  String get memoryMap061FamilyUnavailableTitle => 'Family deck unavailable';
+
+  @override
+  String get memoryMap061FamilyUnavailableWhat =>
+      'The family deck has no reviewed kinship words for this language.';
+
+  @override
+  String get memoryMap061FamilyUnavailableWhy =>
+      'Memory Map does not invent a family or kinship word list.';
+
+  @override
+  String get memoryMap061FamilyUnavailableNext =>
+      'Review family words, then try again.';
+
+  @override
+  String get memoryMap061AudioMissing => 'Audio is unavailable for this word.';
+
+  @override
+  String get memoryMap061Time => 'Time';
+
+  @override
+  String get memoryMap061Pairs => 'Pairs';
+
+  @override
+  String get memoryMap061Moves => 'Moves';
+
+  @override
+  String get memoryMap061Reset => 'Reset Map';
+
+  @override
+  String get memoryMap061Finish => 'See results';
+
+  @override
+  String get memoryMap061Close => 'Close';
 }
