@@ -2,53 +2,177 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/navigation/village_navigation.dart';
+import 'package:lingafriq/screens/village/tribe_hub_screen.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 
-class TribeDiscoveryScreen extends ConsumerWidget {
-  const TribeDiscoveryScreen({super.key});
+/// Loads live tribe discovery data from route args or an injected payload.
+typedef TribeDiscoveryLoader = Future<Map<String, dynamic>?> Function({
+  Map<String, dynamic>? routeArgs,
+});
 
-  static const _tribes = [
-    _DiscoverTribe('Warriors', '⚔️', 'Strength through mastery', 1284,
-        LingAfriqTokens.hexFFB91C1C),
-    _DiscoverTribe('Scholars', '📚', 'Knowledge is eternal', 968,
-        Color(0xFF1D4ED8)),
-    _DiscoverTribe('Traders', '🤝', 'Exchange builds bridges', 756,
-        LingAfriqTokens.hexFF526124),
-    _DiscoverTribe('Voices', '🎙️', 'Speak to be heard', 642,
-        LingAfriqTokens.hexFF7B5733),
-  ];
+/// Reads named tribes and an optional real leaderboard. Returns null when
+/// the payload has no real tribe rows.
+Map<String, dynamic>? tribeDiscoveryPayloadFromMap(Map<String, dynamic> raw) {
+  if (tribeCirclesLooksLikeVillageFeed(raw)) return null;
+  final nested = raw['discovery'] ?? raw['tribesPayload'] ?? raw['payload'];
+  final source = nested is Map
+      ? Map<String, dynamic>.from(nested)
+      : Map<String, dynamic>.from(raw);
+
+  final tribes = _namedDiscoverTribes(
+    source['tribes'] ?? raw['tribes'] ?? source['circles'] ?? raw['circles'],
+  );
+  final leaderboard = tribeCirclesLeaderboardRows(
+    source['leaderboard'] ??
+        source['rankings'] ??
+        raw['leaderboard'] ??
+        raw['rankings'],
+  );
+
+  if (tribes.isEmpty && leaderboard.isEmpty) return null;
+
+  return <String, dynamic>{
+    'tribes': tribes,
+    'leaderboard': leaderboard,
+  };
+}
+
+List<Map<String, dynamic>> _namedDiscoverTribes(dynamic raw) {
+  if (raw is! List) return const [];
+  final out = <Map<String, dynamic>>[];
+  for (final item in raw) {
+    if (item is! Map) continue;
+    final map = Map<String, dynamic>.from(item);
+    final name = tribeCirclesNonEmpty(
+      map['name'] ?? map['tribeName'] ?? map['tribe_name'] ?? map['title'],
+    );
+    if (name == null) continue;
+    out.add(<String, dynamic>{
+      'name': name,
+      if (tribeCirclesNonEmpty(map['motto'] ?? map['description']) != null)
+        'motto': tribeCirclesNonEmpty(map['motto'] ?? map['description']),
+      if (tribeCirclesNonEmpty(map['emoji']) != null)
+        'emoji': tribeCirclesNonEmpty(map['emoji']),
+      if (tribeCirclesOptionalCount(
+            map['members'] ?? map['members_count'] ?? map['membersCount'],
+          ) !=
+          null)
+        'members': tribeCirclesOptionalCount(
+          map['members'] ?? map['members_count'] ?? map['membersCount'],
+        ),
+      if (tribeCirclesOptionalCount(map['xp'] ?? map['points']) != null)
+        'xp': tribeCirclesOptionalCount(map['xp'] ?? map['points']),
+    });
+  }
+  return out;
+}
+
+/// Default loader: discovery data from route args only. No village feed or
+/// voice-message list calls.
+Future<Map<String, dynamic>?> defaultTribeDiscoveryLoader({
+  Map<String, dynamic>? routeArgs,
+}) async {
+  if (routeArgs == null) return null;
+  return tribeDiscoveryPayloadFromMap(routeArgs);
+}
+
+class TribeDiscoveryScreen extends ConsumerStatefulWidget {
+  const TribeDiscoveryScreen({
+    super.key,
+    this.discoveryLoader = defaultTribeDiscoveryLoader,
+  });
+
+  final TribeDiscoveryLoader discoveryLoader;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TribeDiscoveryScreen> createState() =>
+      _TribeDiscoveryScreenState();
+}
+
+class _TribeDiscoveryScreenState extends ConsumerState<TribeDiscoveryScreen> {
+  bool _loading = true;
+  Map<String, dynamic>? _payload;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadDiscovery());
+  }
+
+  Future<void> _loadDiscovery() async {
+    if (!mounted) return;
+    setState(() {
+      _loading = true;
+      _payload = null;
+    });
+
+    final route = ModalRoute.of(context)?.settings.arguments;
+    Map<String, dynamic>? routeArgs;
+    if (route is Map) {
+      routeArgs = Map<String, dynamic>.from(route);
+    }
+
+    Map<String, dynamic>? payload;
+    try {
+      payload = await widget.discoveryLoader(routeArgs: routeArgs);
+    } catch (_) {
+      payload = null;
+    }
+
+    if (!mounted) return;
+    final parsed =
+        payload == null ? null : tribeDiscoveryPayloadFromMap(payload);
+    setState(() {
+      _loading = false;
+      _payload = parsed;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GriotScaffold(
-      floatingActionButton: GriotFab(
-        icon: Icons.add_rounded,
-        onPressed: () {
-          HapticFeedback.mediumImpact();
-          VillageNavigation.pushTribeHub(context);
-        },
-        heroTag: 'create_tribe',
-      ),
+      floatingActionButton: _payload == null
+          ? null
+          : GriotFab(
+              icon: Icons.add_rounded,
+              onPressed: () {
+                HapticFeedback.mediumImpact();
+                VillageNavigation.pushTribeHub(context);
+              },
+              heroTag: 'create_tribe',
+            ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.symmetric(horizontal: 20.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: 16.h),
-              _buildHeader(context),
-              SizedBox(height: 28.h),
-              _buildLeaderboardPodium(context),
-              SizedBox(height: 32.h),
-              _buildFindTribeSection(context),
-              SizedBox(height: 80.h),
-            ],
-          ),
-        ),
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _payload == null
+                ? TribeCirclesUnavailable(
+                    l10n: l10n,
+                    onRetry: _loadDiscovery,
+                  )
+                : SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: EdgeInsets.symmetric(horizontal: 20.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: 16.h),
+                        _buildHeader(context),
+                        SizedBox(height: 28.h),
+                        if ((_payload!['leaderboard'] as List).isNotEmpty) ...[
+                          _buildLeaderboard(context, _payload!),
+                          SizedBox(height: 32.h),
+                        ],
+                        if ((_payload!['tribes'] as List).isNotEmpty)
+                          _buildFindTribeSection(context, _payload!),
+                        SizedBox(height: 80.h),
+                      ],
+                    ),
+                  ),
       ),
     );
   }
@@ -73,8 +197,10 @@ class TribeDiscoveryScreen extends ConsumerWidget {
               ),
             ),
             SizedBox(width: 12.w),
-            Text('Tribe Discovery',
-                style: ModernGriotTypography.titleLarge()),
+            Expanded(
+              child: Text('Tribe Discovery',
+                  style: ModernGriotTypography.titleLarge()),
+            ),
           ],
         ),
         SizedBox(height: 4.h),
@@ -87,152 +213,74 @@ class TribeDiscoveryScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildLeaderboardPodium(BuildContext context) {
+  Widget _buildLeaderboard(BuildContext context, Map<String, dynamic> payload) {
+    final rows = (payload['leaderboard'] as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList(growable: false);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Global Leaderboard',
             style: ModernGriotTypography.titleMedium()),
         SizedBox(height: 16.h),
-        SizedBox(
-          height: 220.h,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: _buildPodiumSlot(
-                  context,
-                  rank: 2,
-                  name: 'Scholars',
-                  emoji: '📚',
-                  xp: 48200,
-                  height: 140.h,
-                  color: const Color(0xFFC0C0C0),
-                ),
-              ),
-              SizedBox(width: 8.w),
-              Expanded(
-                child: _buildPodiumSlot(
-                  context,
-                  rank: 1,
-                  name: 'Warriors',
-                  emoji: '⚔️',
-                  xp: 56800,
-                  height: 200.h,
-                  color: LingAfriqTokens.hexFFFFD700,
-                ),
-              ),
-              SizedBox(width: 8.w),
-              Expanded(
-                child: _buildPodiumSlot(
-                  context,
-                  rank: 3,
-                  name: 'Voices',
-                  emoji: '🎙️',
-                  xp: 41600,
-                  height: 110.h,
-                  color: const Color(0xFFCD7F32),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPodiumSlot(
-    BuildContext context, {
-    required int rank,
-    required String name,
-    required String emoji,
-    required int xp,
-    required double height,
-    required Color color,
-  }) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Text(emoji, style: TextStyle(fontSize: 32.sp)),
-        SizedBox(height: 6.h),
-        Text(name, style: ModernGriotTypography.labelMedium()),
-        SizedBox(height: 2.h),
-        Text('${(xp / 1000).toStringAsFixed(1)}K XP',
-            style: ModernGriotTypography.bodySmall(
-                color: ModernGriotColors.primary)),
-        SizedBox(height: 8.h),
-        Container(
-          height: height,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                color.withAlpha(200),
-                color.withAlpha(80),
-              ],
-            ),
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(ModernGriotRadius.lg),
-            ),
-          ),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 32.r,
-                  height: 32.r,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withAlpha(60),
-                    shape: BoxShape.circle,
+        ...rows.asMap().entries.map((entry) {
+          final row = entry.value;
+          final xp = row['xp'] as int?;
+          return Padding(
+            padding: EdgeInsets.only(bottom: 8.h),
+            child: GriotCard(
+              surfaceLevel: 1,
+              padding: EdgeInsets.all(12.r),
+              child: Row(
+                children: [
+                  Text('${entry.key + 1}',
+                      style: ModernGriotTypography.labelMedium()),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Text(row['name']?.toString() ?? '',
+                        style: ModernGriotTypography.titleSmall()),
                   ),
-                  child: Center(
-                    child: Text(
-                      '$rank',
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w900,
-                        color: ModernGriotColors.onSurface,
-                      ),
-                    ),
-                  ),
-                ),
-                if (rank == 1) ...[
-                  SizedBox(height: 4.h),
-                  Icon(Icons.emoji_events_rounded,
-                      size: 20.sp, color: LingAfriqTokens.hexFFFFD700),
+                  if (xp != null)
+                    Text('$xp XP',
+                        style: ModernGriotTypography.bodySmall(
+                            color: ModernGriotColors.primary)),
                 ],
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        }),
       ],
     );
   }
 
-  Widget _buildFindTribeSection(BuildContext context) {
+  Widget _buildFindTribeSection(
+    BuildContext context,
+    Map<String, dynamic> payload,
+  ) {
+    final tribes = (payload['tribes'] as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList(growable: false);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Find your Tribe', style: ModernGriotTypography.titleMedium()),
         SizedBox(height: 14.h),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12.h,
-          crossAxisSpacing: 12.w,
-          childAspectRatio: 0.82,
-          children: _tribes.map((tribe) {
-            return _buildTribeCard(context, tribe);
-          }).toList(),
-        ),
+        ...tribes.map((tribe) {
+          return Padding(
+            padding: EdgeInsets.only(bottom: 12.h),
+            child: _buildTribeCard(context, tribe),
+          );
+        }),
       ],
     );
   }
 
-  Widget _buildTribeCard(BuildContext context, _DiscoverTribe tribe) {
+  Widget _buildTribeCard(BuildContext context, Map<String, dynamic> tribe) {
+    final members = tribe['members'] as int?;
+    final emoji = tribe['emoji'] as String? ?? '🏛️';
+    final motto = tribe['motto'] as String?;
     return GestureDetector(
       onTap: () {
         HapticFeedback.mediumImpact();
@@ -252,41 +300,44 @@ class TribeDiscoveryScreen extends ConsumerWidget {
               width: 44.r,
               height: 44.r,
               decoration: BoxDecoration(
-                color: tribe.accent.withAlpha(20),
+                color: LingAfriqTokens.hexFF7B5733.withAlpha(20),
                 borderRadius: ModernGriotRadius.borderLg,
               ),
               child: Center(
-                  child: Text(tribe.emoji,
-                      style: TextStyle(fontSize: 22.sp))),
+                  child: Text(emoji, style: TextStyle(fontSize: 22.sp))),
             ),
             SizedBox(height: 12.h),
-            Text(tribe.name, style: ModernGriotTypography.titleSmall()),
-            SizedBox(height: 2.h),
-            Text(tribe.motto,
-                style: ModernGriotTypography.bodySmall(),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis),
-            const Spacer(),
+            Text(tribe['name']?.toString() ?? '',
+                style: ModernGriotTypography.titleSmall()),
+            if (motto != null) ...[
+              SizedBox(height: 2.h),
+              Text(motto,
+                  style: ModernGriotTypography.bodySmall(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis),
+            ],
+            SizedBox(height: 12.h),
             Row(
               children: [
-                Icon(Icons.group_rounded,
-                    size: 14.sp, color: ModernGriotColors.onSurfaceVariant),
-                SizedBox(width: 4.w),
-                Text('${tribe.members}',
-                    style: ModernGriotTypography.labelSmall()),
+                if (members != null) ...[
+                  Icon(Icons.group_rounded,
+                      size: 14.sp, color: ModernGriotColors.onSurfaceVariant),
+                  SizedBox(width: 4.w),
+                  Text('$members', style: ModernGriotTypography.labelSmall()),
+                ],
                 const Spacer(),
                 Container(
                   padding:
                       EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
                   decoration: BoxDecoration(
-                    color: tribe.accent.withAlpha(20),
+                    color: LingAfriqTokens.hexFF7B5733.withAlpha(20),
                     borderRadius: ModernGriotRadius.borderPill,
                   ),
                   child: Text('Join',
                       style: TextStyle(
                         fontSize: 10.sp,
                         fontWeight: FontWeight.w700,
-                        color: tribe.accent,
+                        color: LingAfriqTokens.hexFF7B5733,
                       )),
                 ),
               ],
@@ -296,14 +347,4 @@ class TribeDiscoveryScreen extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _DiscoverTribe {
-  const _DiscoverTribe(
-      this.name, this.emoji, this.motto, this.members, this.accent);
-  final String name;
-  final String emoji;
-  final String motto;
-  final int members;
-  final Color accent;
 }
