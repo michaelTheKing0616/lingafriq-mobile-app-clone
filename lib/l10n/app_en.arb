@@ -12508,5 +12508,115 @@
   "pronunciationDuel073ScoringResult": "Scoring returned a result for this attempt.",
   "@pronunciationDuel073ScoringResult": {
     "description": "Honest scoring result copy with no numeric score"
+  },
+  "pronunciationGame074Title": "Pronunciation Practice - {language}",
+  "@pronunciationGame074Title": {
+    "description": "Pronunciation Practice screen title with the selected language",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "pronunciationGame074Loading": "Loading reviewed pronunciation words.",
+  "@pronunciationGame074Loading": {
+    "description": "Pronunciation Practice loading copy"
+  },
+  "pronunciationGame074EmptyTitle": "No reviewed pronunciation words",
+  "@pronunciationGame074EmptyTitle": {
+    "description": "Pronunciation Practice empty title when no real learner or verified items are available"
+  },
+  "pronunciationGame074EmptyWhat": "Pronunciation Practice has no real learner cards or reviewed words ready for this language.",
+  "@pronunciationGame074EmptyWhat": {
+    "description": "Pronunciation Practice empty what happened"
+  },
+  "pronunciationGame074EmptyWhy": "This game uses only real learner cards or reviewed words already available. It does not use the static word pool, universal-fallback, or language-words cards, and it does not invent audio, scores, or points.",
+  "@pronunciationGame074EmptyWhy": {
+    "description": "Pronunciation Practice empty why"
+  },
+  "pronunciationGame074EmptyNext": "Retry after real learner cards or reviewed words are available.",
+  "@pronunciationGame074EmptyNext": {
+    "description": "Pronunciation Practice empty next step"
+  },
+  "pronunciationGame074Retry": "Retry",
+  "@pronunciationGame074Retry": {
+    "description": "Retry loading Pronunciation Practice words"
+  },
+  "pronunciationGame074UnavailableWhat": "Reviewed pronunciation words could not be loaded.",
+  "@pronunciationGame074UnavailableWhat": {
+    "description": "Pronunciation Practice unavailable what happened"
+  },
+  "pronunciationGame074UnavailableWhy": "The local vocabulary store or loaded cards did not open.",
+  "@pronunciationGame074UnavailableWhy": {
+    "description": "Pronunciation Practice unavailable why"
+  },
+  "pronunciationGame074UnavailableNext": "Retry to reload reviewed words.",
+  "@pronunciationGame074UnavailableNext": {
+    "description": "Pronunciation Practice unavailable next step"
+  },
+  "pronunciationGame074AudioMissing": "This word has no real recording. Synthetic voice is not used.",
+  "@pronunciationGame074AudioMissing": {
+    "description": "Shown when a Pronunciation Practice item has no real recording"
+  },
+  "pronunciationGame074PlayRecording": "Play recording",
+  "@pronunciationGame074PlayRecording": {
+    "description": "Play the real recording for the current Pronunciation Practice word"
+  },
+  "pronunciationGame074HearPrompt": "Tap to hear the recording",
+  "@pronunciationGame074HearPrompt": {
+    "description": "Prompt to play the real recording"
+  },
+  "pronunciationGame074WhatWord": "What word is this?",
+  "@pronunciationGame074WhatWord": {
+    "description": "Prompt to choose the meaning of the current word"
+  },
+  "pronunciationGame074Progress": "Word {current} of {total}",
+  "@pronunciationGame074Progress": {
+    "description": "Pronunciation Practice round position without a percent or score",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pronunciationGame074Next": "Next",
+  "@pronunciationGame074Next": {
+    "description": "Advance to the next Pronunciation Practice word"
+  },
+  "pronunciationGame074Finish": "Finish",
+  "@pronunciationGame074Finish": {
+    "description": "Finish a completed Pronunciation Practice round"
+  },
+  "pronunciationGame074ExitTitle": "Exit game?",
+  "@pronunciationGame074ExitTitle": {
+    "description": "Pronunciation Practice exit dialog title"
+  },
+  "pronunciationGame074ExitBody": "Leave this practice round? No score will be saved.",
+  "@pronunciationGame074ExitBody": {
+    "description": "Pronunciation Practice exit dialog body"
+  },
+  "pronunciationGame074Cancel": "Cancel",
+  "@pronunciationGame074Cancel": {
+    "description": "Cancel leaving Pronunciation Practice"
+  },
+  "pronunciationGame074Exit": "Exit",
+  "@pronunciationGame074Exit": {
+    "description": "Confirm leaving Pronunciation Practice"
+  },
+  "pronunciationGame074Close": "Close",
+  "@pronunciationGame074Close": {
+    "description": "Close Pronunciation Practice"
+  },
+  "pronunciationGame074AnswerOption": "Answer option: {word}",
+  "@pronunciationGame074AnswerOption": {
+    "description": "Semantics label for a Pronunciation Practice answer option",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
   }
 }

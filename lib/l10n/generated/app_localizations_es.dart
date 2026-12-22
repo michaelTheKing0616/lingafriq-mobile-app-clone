@@ -9591,4 +9591,89 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get pronunciationDuel073ScoringResult =>
       'Scoring returned a result for this attempt.';
+
+  @override
+  String pronunciationGame074Title(String language) {
+    return 'Pronunciation Practice - $language';
+  }
+
+  @override
+  String get pronunciationGame074Loading =>
+      'Loading reviewed pronunciation words.';
+
+  @override
+  String get pronunciationGame074EmptyTitle =>
+      'No reviewed pronunciation words';
+
+  @override
+  String get pronunciationGame074EmptyWhat =>
+      'Pronunciation Practice has no real learner cards or reviewed words ready for this language.';
+
+  @override
+  String get pronunciationGame074EmptyWhy =>
+      'This game uses only real learner cards or reviewed words already available. It does not use the static word pool, universal-fallback, or language-words cards, and it does not invent audio, scores, or points.';
+
+  @override
+  String get pronunciationGame074EmptyNext =>
+      'Retry after real learner cards or reviewed words are available.';
+
+  @override
+  String get pronunciationGame074Retry => 'Retry';
+
+  @override
+  String get pronunciationGame074UnavailableWhat =>
+      'Reviewed pronunciation words could not be loaded.';
+
+  @override
+  String get pronunciationGame074UnavailableWhy =>
+      'The local vocabulary store or loaded cards did not open.';
+
+  @override
+  String get pronunciationGame074UnavailableNext =>
+      'Retry to reload reviewed words.';
+
+  @override
+  String get pronunciationGame074AudioMissing =>
+      'This word has no real recording. Synthetic voice is not used.';
+
+  @override
+  String get pronunciationGame074PlayRecording => 'Play recording';
+
+  @override
+  String get pronunciationGame074HearPrompt => 'Tap to hear the recording';
+
+  @override
+  String get pronunciationGame074WhatWord => 'What word is this?';
+
+  @override
+  String pronunciationGame074Progress(int current, int total) {
+    return 'Word $current of $total';
+  }
+
+  @override
+  String get pronunciationGame074Next => 'Next';
+
+  @override
+  String get pronunciationGame074Finish => 'Finish';
+
+  @override
+  String get pronunciationGame074ExitTitle => 'Exit game?';
+
+  @override
+  String get pronunciationGame074ExitBody =>
+      'Leave this practice round? No score will be saved.';
+
+  @override
+  String get pronunciationGame074Cancel => 'Cancel';
+
+  @override
+  String get pronunciationGame074Exit => 'Exit';
+
+  @override
+  String get pronunciationGame074Close => 'Close';
+
+  @override
+  String pronunciationGame074AnswerOption(String word) {
+    return 'Answer option: $word';
+  }
 }
