@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/services/sync/outbox_service.dart';
 
 /// Visible sync state. Offline is never labelled synced.
@@ -103,15 +104,15 @@ class SyncStatusChip extends StatelessWidget {
   Color _color(SyncVisibility visibility) {
     switch (visibility) {
       case SyncVisibility.synced:
-        return const Color(0xFF1B7F4E);
+        return LingAfriqTokens.hexFF1B7F4E;
       case SyncVisibility.pending:
-        return const Color(0xFF1D4E89);
+        return LingAfriqTokens.hexFF1D4E89;
       case SyncVisibility.syncing:
-        return const Color(0xFF1D4E89);
+        return LingAfriqTokens.hexFF1D4E89;
       case SyncVisibility.failed:
-        return const Color(0xFF9B2335);
+        return LingAfriqTokens.hexFF9B2335;
       case SyncVisibility.offline:
-        return const Color(0xFF8A5A00);
+        return LingAfriqTokens.hexFF8A5A00;
     }
   }
 }

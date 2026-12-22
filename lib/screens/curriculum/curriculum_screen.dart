@@ -74,7 +74,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
     final isDark = context.isDarkMode;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF102216) : const Color(0xFFF6F8F6),
+      backgroundColor: isDark ? LingAfriqTokens.hexFF102216 : LingAfriqTokens.hexFFF6F8F6,
       appBar: AppBar(
         title: const Text('Comprehensive Curriculum'),
         backgroundColor: isDark ? LingAfriqTokens.hexFF1F3527 : Theme.of(context).colorScheme.surface,
@@ -288,7 +288,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
         color: isDark ? LingAfriqTokens.hexFF1F3527 : Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? LingAfriqTokens.hexFF2A4A35 : const Color(0xFFE5E5E5),
+          color: isDark ? LingAfriqTokens.hexFF2A4A35 : LingAfriqTokens.hexFFE5E5E5,
         ),
       ),
       child: ExpansionTile(
@@ -368,7 +368,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
         color: isDark ? LingAfriqTokens.hexFF2A4A35 : Colors.grey[50],
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? const Color(0xFF3A5A45) : Colors.grey[200]!,
+          color: isDark ? LingAfriqTokens.hexFF3A5A45 : Colors.grey[200]!,
         ),
       ),
       child: Column(
@@ -406,7 +406,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
               child: LinearProgressIndicator(
                 value: unit.calculatedProgress,
                 minHeight: 6,
-                backgroundColor: isDark ? const Color(0xFF3A5A45) : Colors.grey[300],
+                backgroundColor: isDark ? LingAfriqTokens.hexFF3A5A45 : Colors.grey[300],
                 valueColor: const AlwaysStoppedAnimation<Color>(PanAfricanColors.primary),
               ),
             ),
@@ -438,7 +438,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
           decoration: BoxDecoration(
             color: lesson.isCompleted
                 ? PanAfricanColors.primary.withValues(alpha: 0.2)
-                : (isDark ? const Color(0xFF3A5A45) : Colors.grey[200]),
+                : (isDark ? LingAfriqTokens.hexFF3A5A45 : Colors.grey[200]),
             shape: BoxShape.circle,
           ),
           child: Center(

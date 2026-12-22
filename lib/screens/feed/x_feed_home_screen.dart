@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -377,7 +378,7 @@ class _PostCard extends StatelessWidget {
                 _EngageBtn(
                   icon: Icons.favorite_border_rounded,
                   count: post.likeCount,
-                  tint: const Color(0xFFE11D48),
+                  tint: LingAfriqTokens.hexFFE11D48,
                   onTap: onLike,
                 ),
                 const Spacer(),
@@ -846,10 +847,10 @@ class _XNotifAvatarWithIcon extends StatelessWidget {
       };
 
   Color get _color => switch (type) {
-        _XNotifType.like => const Color(0xFFE11D48),
-        _XNotifType.repost => const Color(0xFF16A34A),
-        _XNotifType.reply => const Color(0xFF7C3AED),
-        _XNotifType.follow => const Color(0xFF2563EB),
+        _XNotifType.like => LingAfriqTokens.hexFFE11D48,
+        _XNotifType.repost => LingAfriqTokens.hexFF16A34A,
+        _XNotifType.reply => LingAfriqTokens.hexFF7C3AED,
+        _XNotifType.follow => LingAfriqTokens.hexFF2563EB,
         _XNotifType.mention => ModernGriotColors.primary,
       };
 }

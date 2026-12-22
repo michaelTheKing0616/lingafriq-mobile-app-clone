@@ -25,9 +25,9 @@ class _PracticeRoomSetupScreenState
   int _selectedGoal = 0;
 
   static const _languages = [
-    _LangOption('Yoruba', Color(0xFF006B3E), LingAfriqTokens.hexFFFFFFFF),
-    _LangOption('Zulu', Color(0xFF002395), Color(0xFFE03C31)),
-    _LangOption('Swahili', Color(0xFF1EB53A), Color(0xFF006233)),
+    _LangOption('Yoruba', LingAfriqTokens.hexFF006B3E, LingAfriqTokens.hexFFFFFFFF),
+    _LangOption('Zulu', LingAfriqTokens.hexFF002395, LingAfriqTokens.hexFFE03C31),
+    _LangOption('Swahili', LingAfriqTokens.hexFF1EB53A, LingAfriqTokens.hexFF006233),
   ];
 
   static const _proficiencies = ['Beginner', 'Intermediate', 'Advanced'];
