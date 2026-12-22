@@ -17725,6 +17725,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Puzzle {current} of {total}'**
   String accentPuzzle083Progress(int current, int total);
+
+  /// Call and Response game title
+  ///
+  /// In en, this message translates to:
+  /// **'Call & Response'**
+  String get callResponse084Title;
+
+  /// Empty-state title when no expert-reviewed call-and-response pack is available
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get callResponse084UnderReview;
+
+  /// Empty-state explanation of missing reviewed call-and-response content
+  ///
+  /// In en, this message translates to:
+  /// **'Call & Response has no expert-reviewed pack with a stored call, stored response options, stored correct response, and a real recording for this language.'**
+  String get callResponse084EmptyWhat;
+
+  /// Empty-state reason that unreviewed and invented call-and-response content is not used
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed call-and-response packs already in the repo. It does not load unreviewed bundled CallAndResponse rows, Polie-generated content, fallback calls, fallback responses, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.'**
+  String get callResponse084EmptyWhy;
+
+  /// Empty-state next step for Call and Response
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed call-and-response pack is available.'**
+  String get callResponse084EmptyNext;
+
+  /// Retry loading reviewed call-and-response content
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get callResponse084Retry;
+
+  /// Unavailable-state explanation when reviewed call-and-response packs fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed call-and-response packs could not be loaded.'**
+  String get callResponse084UnavailableWhat;
+
+  /// Unavailable-state reason for Call and Response
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed call-and-response pack did not open.'**
+  String get callResponse084UnavailableWhy;
+
+  /// Unavailable-state next step for Call and Response
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed call-and-response packs.'**
+  String get callResponse084UnavailableNext;
+
+  /// Named missing-audio notice; TTS is not used as a recording
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is missing. This build has no real recording for these call-and-response items. Synthetic voice is not used.'**
+  String get callResponse084AudioMissing;
+
+  /// Play the stored call recording
+  ///
+  /// In en, this message translates to:
+  /// **'Play recording'**
+  String get callResponse084PlayAudio;
+
+  /// Instruction to listen to the stored call recording
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the stored recording and choose the stored response.'**
+  String get callResponse084ListenPrompt;
+
+  /// Prompt to choose among stored response options
+  ///
+  /// In en, this message translates to:
+  /// **'Select the stored response:'**
+  String get callResponse084SelectResponse;
+
+  /// Feedback when the selected option matches the stored correct response
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the stored response.'**
+  String get callResponse084MatchesStored;
+
+  /// Feedback when the selected option does not match the stored correct response
+  ///
+  /// In en, this message translates to:
+  /// **'That choice does not match the stored response: {response}'**
+  String callResponse084DoesNotMatchStored(String response);
+
+  /// Honest unavailable state when the speaking scorer cannot score a call-and-response round
+  ///
+  /// In en, this message translates to:
+  /// **'The scorer is unavailable. No rhythm or tone score is shown.'**
+  String get callResponse084ScorerUnavailable;
+
+  /// Advance to the next reviewed call-and-response item
+  ///
+  /// In en, this message translates to:
+  /// **'Next call'**
+  String get callResponse084Next;
+
+  /// Finish a reviewed call-and-response round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get callResponse084Finish;
+
+  /// Call and Response round position without an accuracy percent
+  ///
+  /// In en, this message translates to:
+  /// **'Call {current} of {total}'**
+  String callResponse084Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate

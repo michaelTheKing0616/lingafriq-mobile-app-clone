@@ -10262,4 +10262,75 @@ class AppLocalizationsTw extends AppLocalizations {
   String accentPuzzle083Progress(int current, int total) {
     return 'Puzzle $current of $total';
   }
+
+  @override
+  String get callResponse084Title => 'Call & Response';
+
+  @override
+  String get callResponse084UnderReview => 'Content under review';
+
+  @override
+  String get callResponse084EmptyWhat =>
+      'Call & Response has no expert-reviewed pack with a stored call, stored response options, stored correct response, and a real recording for this language.';
+
+  @override
+  String get callResponse084EmptyWhy =>
+      'This game uses only expert-reviewed call-and-response packs already in the repo. It does not load unreviewed bundled CallAndResponse rows, Polie-generated content, fallback calls, fallback responses, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.';
+
+  @override
+  String get callResponse084EmptyNext =>
+      'Retry after a reviewed call-and-response pack is available.';
+
+  @override
+  String get callResponse084Retry => 'Retry';
+
+  @override
+  String get callResponse084UnavailableWhat =>
+      'Reviewed call-and-response packs could not be loaded.';
+
+  @override
+  String get callResponse084UnavailableWhy =>
+      'The reviewed call-and-response pack did not open.';
+
+  @override
+  String get callResponse084UnavailableNext =>
+      'Retry to reload reviewed call-and-response packs.';
+
+  @override
+  String get callResponse084AudioMissing =>
+      'Audio is missing. This build has no real recording for these call-and-response items. Synthetic voice is not used.';
+
+  @override
+  String get callResponse084PlayAudio => 'Play recording';
+
+  @override
+  String get callResponse084ListenPrompt =>
+      'Listen to the stored recording and choose the stored response.';
+
+  @override
+  String get callResponse084SelectResponse => 'Select the stored response:';
+
+  @override
+  String get callResponse084MatchesStored =>
+      'That matches the stored response.';
+
+  @override
+  String callResponse084DoesNotMatchStored(String response) {
+    return 'That choice does not match the stored response: $response';
+  }
+
+  @override
+  String get callResponse084ScorerUnavailable =>
+      'The scorer is unavailable. No rhythm or tone score is shown.';
+
+  @override
+  String get callResponse084Next => 'Next call';
+
+  @override
+  String get callResponse084Finish => 'Finish';
+
+  @override
+  String callResponse084Progress(int current, int total) {
+    return 'Call $current of $total';
+  }
 }
