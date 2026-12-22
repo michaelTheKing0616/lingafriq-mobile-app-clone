@@ -61,11 +61,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Clan Lineage no longer opens Story Chain or an invented ancestor journal. No expert-reviewed clan pack is available yet, so the game says the content is under review and offers Retry.
 - Conversation Relay no longer uses unreviewed bundled prompts or invents a greeting chain. No expert-reviewed relay pack is available yet, so the game says the content is under review and offers Retry. A failed check does not invent a partner reply.
 - Market Monopoly and Scrabble Sprint no longer invent market events, cowrie banks, or word lists. No expert-reviewed pack is available yet, so both games say the content is under review and offer Retry.
+- The Cultural Games collection now uses translated shelf copy and does not show made-up scores or claim that a game has a reviewed pack or recording. Individual cultural games are still being fixed one by one.
 
 ## Progress
-- Cards: 759 Done, 87 Partial, 197 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 87 Partial out of 151.
-- Problems: 38 Fixed, 95 Partial, 4 Blocked, 83 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 88 Partial, 196 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 88 Partial out of 151.
+- Problems: 38 Fixed, 96 Partial, 4 Blocked, 82 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -125,6 +126,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/games/clan_lineage_story_builder_screen_test.dart` passed (4 tests). Analyze of the Clan Lineage Dart files: no issues.
 - `flutter test test/screens/games/conversation_relay_screen_test.dart` passed (4 tests). Analyze of the Conversation Relay Dart files: no issues.
 - `flutter test test/screens/games/board_word_games_test.dart` passed (5 tests). Analyze of the Board Word Games Dart files: no issues.
+- `flutter test test/screens/games/cultural_games_collection_test.dart` passed (4 tests). Analyze of the Cultural Games collection Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
