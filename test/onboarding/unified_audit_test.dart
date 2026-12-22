@@ -271,12 +271,6 @@ void main() {
       await tapVisible(tester, label('Talk to family'));
       await audit(tester, 'reason');
       await next(tester);
-      await tapVisible(tester, label("I'm new"));
-      await audit(tester, 'level');
-      await next(tester);
-      await tapVisible(tester, label('Steady'));
-      await audit(tester, 'daily goal');
-      await next(tester);
       await audit(tester, 'first win hear');
       await tapVisible(tester, label('Play greeting'));
       await tester.pump(const Duration(milliseconds: 50));
@@ -289,6 +283,12 @@ void main() {
       await next(tester, 'Finish lesson');
       await audit(tester, 'celebration');
       await next(tester, 'Keep going');
+      await tapVisible(tester, label("I'm new"));
+      await audit(tester, 'level');
+      await next(tester);
+      await tapVisible(tester, label('Steady'));
+      await audit(tester, 'daily goal');
+      await next(tester);
       await enterBirthYear(tester, 25);
       await audit(tester, 'birth year');
       await tapVisible(tester, label('Continue').first);

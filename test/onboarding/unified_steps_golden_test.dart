@@ -141,12 +141,6 @@ void main() {
     await tapVisible(tester, label('Talk to family'));
     await _shot(tester, '03_reason$suffix');
     await next(tester);
-    await tapVisible(tester, label("I'm new"));
-    await _shot(tester, '04_level$suffix');
-    await next(tester);
-    await tapVisible(tester, label('Steady'));
-    await _shot(tester, '05_daily_goal$suffix');
-    await next(tester);
     await _shot(tester, '06_first_win_hear$suffix');
     await tapVisible(tester, label('Play greeting'));
     await tester.pump(const Duration(milliseconds: 50));
@@ -159,6 +153,12 @@ void main() {
     await next(tester, 'Finish lesson');
     await _shot(tester, '09_celebration$suffix');
     await next(tester, 'Keep going');
+    await tapVisible(tester, label("I'm new"));
+    await _shot(tester, '04_level$suffix');
+    await next(tester);
+    await tapVisible(tester, label('Steady'));
+    await _shot(tester, '05_daily_goal$suffix');
+    await next(tester);
     await enterBirthYear(tester, 10);
     await _shot(tester, '10_birth_year_child$suffix');
     await enterBirthYear(tester, 25);
