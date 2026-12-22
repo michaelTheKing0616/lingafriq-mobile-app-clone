@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:lingafriq/design/states/empty_state.dart';
+import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 
 import '../../utils/pan_african_design_system.dart';
 import 'danfo_rush_game.dart';
@@ -12,6 +15,7 @@ import 'danfo_rush_game.dart';
 enum DanfoRushPhase {
   loading,
   recordingsPending,
+  audioMissing,
   ready,
   playing,
   correct,
@@ -35,6 +39,10 @@ class DanfoRushScreen extends StatefulWidget {
   final String language;
   final VoidCallback? onBack;
 
+  static const Key retryKey = ValueKey<String>('taxi-survival-retry');
+  static const Key unavailableKey = ValueKey<String>('taxi-survival-unavailable');
+  static const Key audioMissingKey = ValueKey<String>('taxi-survival-audio-missing');
+
   /// Test hook: inject calls that include licensed human recordings.
   final List<DanfoStopCall>? initialPlayableCalls;
 
@@ -43,7 +51,6 @@ class DanfoRushScreen extends StatefulWidget {
 }
 
 class _DanfoRushScreenState extends State<DanfoRushScreen> {
-  static const title = 'Danfo / Matatu Rush';
   static const instructions =
       'Listen for the conductor’s stop name, then tap the matching bus before it pulls away.';
   static const whyWrongCopy =
@@ -52,8 +59,6 @@ class _DanfoRushScreenState extends State<DanfoRushScreen> {
       'Practice — scores are for learning only until native recordings ship.';
   static const errorCopy =
       'We could not load this round. Check your connection and try again.';
-  static const recordingsPendingCopy =
-      'Conductor recordings are still on the way. We will not use synthetic voice here — check back after the native audio drop.';
 
   final AudioPlayer _player = AudioPlayer();
   DanfoRushPhase _phase = DanfoRushPhase.loading;
@@ -63,7 +68,6 @@ class _DanfoRushScreenState extends State<DanfoRushScreen> {
   int _level = 1;
   int _roundIndex = 0;
   static const _maxRounds = 5;
-  int _correctCount = 0;
   Timer? _departureTimer;
   double _timerProgress = 1;
   bool _answered = false;
@@ -85,9 +89,9 @@ class _DanfoRushScreenState extends State<DanfoRushScreen> {
     try {
       final injected = widget.initialPlayableCalls;
       if (injected != null) {
-        _playable = filterCallsWithHumanAudio(injected);
+        _playable = filterPlayableReviewedCalls(injected);
       } else {
-        _playable = filterCallsWithHumanAudio(lexiconForLanguage(widget.language));
+        _playable = lexiconForLanguage(widget.language);
       }
       if (_playable.isEmpty) {
         setState(() => _phase = DanfoRushPhase.recordingsPending);
@@ -123,15 +127,24 @@ class _DanfoRushScreenState extends State<DanfoRushScreen> {
   }
 
   Future<void> _playCall(DanfoStopCall call) async {
-    final path = call.humanRecordingPath!;
+    if (!call.hasLicensedHumanRecording) {
+      setState(() => _phase = DanfoRushPhase.audioMissing);
+      return;
+    }
+    final path = call.humanRecordingPath!.trim();
     try {
       await _player.setAsset(path);
       await _player.play();
     } catch (_) {
       setState(() {
-        _phase = DanfoRushPhase.offline;
+        _phase = DanfoRushPhase.audioMissing;
       });
     }
+  }
+
+  void _retryLoad() {
+    setState(() => _phase = DanfoRushPhase.loading);
+    unawaited(_bootstrap());
   }
 
   void _startDepartureClock(Duration window) {
@@ -168,7 +181,6 @@ class _DanfoRushScreenState extends State<DanfoRushScreen> {
     HapticFeedback.selectionClick();
     final correct = danfoTapIsCorrect(tapped: option, target: _round!.target);
     if (correct) {
-      _correctCount++;
       if (_level < 12) _level++;
       setState(() => _phase = DanfoRushPhase.correct);
     } else {
@@ -183,10 +195,18 @@ class _DanfoRushScreenState extends State<DanfoRushScreen> {
   @override
   Widget build(BuildContext context) {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final l10n = l10nOf(context);
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        title: Text('$title · $_roundIndex / $_maxRounds'),
+        title: Text(
+          _phase == DanfoRushPhase.playing ||
+                  _phase == DanfoRushPhase.correct ||
+                  _phase == DanfoRushPhase.wrong ||
+                  _phase == DanfoRushPhase.whyWrong
+              ? '${l10n.taxiSurvival071Title} · $_roundIndex / $_maxRounds'
+              : l10n.taxiSurvival071Title,
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: widget.onBack ?? () => Navigator.of(context).pop(),
@@ -195,24 +215,39 @@ class _DanfoRushScreenState extends State<DanfoRushScreen> {
       body: switch (_phase) {
         DanfoRushPhase.loading =>
           const Center(child: CircularProgressIndicator()),
-        DanfoRushPhase.recordingsPending => _StateMessage(
-            message: recordingsPendingCopy,
-            actionLabel: 'Back to Arcade',
-            onAction: widget.onBack ?? () => Navigator.of(context).pop(),
+        DanfoRushPhase.recordingsPending => _statusScaffold(
+            child: LingEmptyState(
+              key: DanfoRushScreen.retryKey,
+              title: l10n.taxiSurvival071EmptyTitle,
+              whatHappened: l10n.taxiSurvival071EmptyWhat,
+              why: l10n.taxiSurvival071EmptyWhy,
+              whatToDo: l10n.taxiSurvival071EmptyNext,
+              actionLabel: l10n.taxiSurvival071Retry,
+              unavailableLabel: l10n.commonStateUnavailable,
+              onAction: _retryLoad,
+            ),
           ),
-        DanfoRushPhase.error => _StateMessage(
-            message: _loadError ?? errorCopy,
-            actionLabel: 'Try again',
-            onAction: () {
-              setState(() => _phase = DanfoRushPhase.loading);
-              unawaited(_bootstrap());
-            },
+        DanfoRushPhase.error => _statusScaffold(
+            child: LingErrorState(
+              key: DanfoRushScreen.unavailableKey,
+              whatHappened: l10n.taxiSurvival071UnavailableWhat,
+              why: _loadError ?? l10n.taxiSurvival071UnavailableWhy,
+              whatToDo: l10n.taxiSurvival071UnavailableNext,
+              actionLabel: l10n.taxiSurvival071Retry,
+              unavailableLabel: l10n.commonStateUnavailable,
+              onAction: _retryLoad,
+            ),
           ),
-        DanfoRushPhase.offline => _StateMessage(
-            message:
-                'Audio could not play offline. Connect and try again when recordings are available.',
-            actionLabel: 'Back',
-            onAction: widget.onBack ?? () => Navigator.of(context).pop(),
+        DanfoRushPhase.audioMissing || DanfoRushPhase.offline => _statusScaffold(
+            child: LingErrorState(
+              key: DanfoRushScreen.audioMissingKey,
+              whatHappened: l10n.taxiSurvival071AudioMissing,
+              why: l10n.taxiSurvival071EmptyWhy,
+              whatToDo: l10n.taxiSurvival071EmptyNext,
+              actionLabel: l10n.taxiSurvival071Retry,
+              unavailableLabel: l10n.commonStateUnavailable,
+              onAction: _retryLoad,
+            ),
           ),
         DanfoRushPhase.results => _buildResults(context),
         _ => Padding(
@@ -338,27 +373,31 @@ class _DanfoRushScreenState extends State<DanfoRushScreen> {
     );
   }
 
+  Widget _statusScaffold({required Widget child}) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: child,
+      ),
+    );
+  }
+
   Widget _buildResults(BuildContext context) {
+    final l10n = l10nOf(context);
     return Padding(
       padding: EdgeInsets.all(PanAfricanSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Route complete',
+            l10n.taxiSurvival071Complete,
             style: PanAfricanTypography.headlineSmall(context),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: PanAfricanSpacing.md),
-          Text(
-            '$_correctCount of $_maxRounds stops matched',
-            style: PanAfricanTypography.titleMedium(context),
             textAlign: TextAlign.center,
           ),
           SizedBox(height: PanAfricanSpacing.lg),
           FilledButton(
             onPressed: widget.onBack ?? () => Navigator.of(context).pop(),
-            child: const Text('Back to Arcade'),
+            child: Text(l10n.taxiSurvival071Back),
           ),
         ],
       ),

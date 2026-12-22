@@ -5,6 +5,24 @@ import 'dart:math';
 
 import 'speed_curve.dart';
 
+/// Play hub slugs and ISO codes this game already uses for stop lexicons.
+const Map<String, String> kDanfoRushLanguageCodes = {
+  'swahili': 'sw',
+  'sw': 'sw',
+  'pidgin': 'pcm',
+  'pcm': 'pcm',
+};
+
+/// Maps a Play language slug or ISO code to this game's lexicon key.
+///
+/// Returns `null` when [language] is not a Danfo / Matatu Rush language.
+/// Never maps one language onto another language's stops.
+String? danfoRushLanguageCode(String language) {
+  final key = language.trim().toLowerCase();
+  if (key.isEmpty) return null;
+  return kDanfoRushLanguageCodes[key];
+}
+
 /// One conductor call tied to a bus stop (human recording required for play).
 class DanfoStopCall {
   const DanfoStopCall({
@@ -16,6 +34,7 @@ class DanfoStopCall {
     this.humanRecordingPath,
     this.speakerId,
     this.accentTag,
+    this.expertReviewed = false,
   });
 
   final String callId;
@@ -26,6 +45,7 @@ class DanfoStopCall {
   final String? humanRecordingPath;
   final String? speakerId;
   final String? accentTag;
+  final bool expertReviewed;
 
   bool get hasLicensedHumanRecording {
     final path = humanRecordingPath?.trim() ?? '';
@@ -40,9 +60,15 @@ class DanfoStopCall {
     final accent = accentTag?.trim() ?? '';
     return speaker.isNotEmpty && accent.isNotEmpty;
   }
+
+  /// Learner play requires an expert-reviewed row and a real human recording.
+  bool get isPlayableLearnerCall =>
+      expertReviewed && hasLicensedHumanRecording;
 }
 
-/// Stop-name rows awaiting native conductor recordings (EXT-13).
+/// Unreviewed stop-name rows. These are not learner content: the cited
+/// dialogue files do not contain these calls, and no licensed human
+/// conductor recordings exist in the repo (EXT-13).
 const Map<String, List<DanfoStopCall>> kDanfoRushStopLexicon = {
   'sw': [
     DanfoStopCall(
@@ -103,10 +129,19 @@ List<DanfoStopCall> filterCallsWithHumanAudio(List<DanfoStopCall> calls) {
   return calls.where((c) => c.hasLicensedHumanRecording).toList(growable: false);
 }
 
+List<DanfoStopCall> filterPlayableReviewedCalls(List<DanfoStopCall> calls) {
+  return calls.where((c) => c.isPlayableLearnerCall).toList(growable: false);
+}
+
+/// Reviewed conductor calls with a real human recording for [language].
+///
+/// Unreviewed hardcoded rows are omitted. Unknown languages return an empty
+/// list rather than another language's stops.
 List<DanfoStopCall> lexiconForLanguage(String languageCode) {
-  final key = languageCode.toLowerCase();
-  return List<DanfoStopCall>.from(
-    kDanfoRushStopLexicon[key] ?? const [],
+  final mapped = danfoRushLanguageCode(languageCode);
+  if (mapped == null) return const [];
+  return filterPlayableReviewedCalls(
+    kDanfoRushStopLexicon[mapped] ?? const [],
   );
 }
 
