@@ -28,7 +28,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | Point and Say, Live Translate, Import Media | partial | Language pickers use the existing list. Missing gloss, audio, verified OCR, and unsupported on-device speech are named. Socket auth still needs the server |
 | onboarding audit walks | done | Audit and golden walks tap I'm new after first-win. Five audit cases passed. Ten onboarding goldens still differ because Android hides Sign in with Apple. Images were not regenerated |
 | offline Hive lock rerun | done | vocabulary_store, offline_progress, offline_flow, and p12_019 passed when no other tester held /tmp locks |
-| P-085 My Words SRS | sent back | Chat save writes VocabularyStore, but the new tests lock /tmp/lessons.lock under default concurrency, and Words review still opens with language yo |
+| P-085 My Words SRS | partial | Chat saves write VocabularyStore. yo and yoruba match. Learn Words review still defaults to yo. Insights and other SRS screens remain |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
