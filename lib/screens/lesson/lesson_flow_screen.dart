@@ -27,6 +27,7 @@ import 'widgets/tutorial_section_widget.dart';
 import 'widgets/quiz_section_widget.dart';
 import 'widgets/word_quiz_section_widget.dart';
 import 'widgets/lesson_complete_widget.dart';
+import 'package:lingafriq/screens/learning/lesson_recap_screen.dart';
 
 /// Main lesson flow screen that orchestrates the entire lesson experience
 /// Lesson header gradient: deep kente red to deep ochre, so the white
@@ -246,6 +247,43 @@ class _LessonFlowBody extends HookConsumerWidget {
       ref.read(navigationProvider).pop();
     }
 
+    List<String> recapWordsFrom(List<LessonContent> sections) {
+      final List<String> words = <String>[];
+      for (final LessonContent section in sections) {
+        final String title = section.title.trim();
+        if (section.type.isTutorial && title.isNotEmpty) {
+          words.add(title);
+        }
+        for (final WordQuizQuestion question
+            in section.wordQuestions ?? const <WordQuizQuestion>[]) {
+          final String content = question.content.trim();
+          if (content.isNotEmpty) words.add(content);
+        }
+      }
+      return words;
+    }
+
+    void finishLessonWithRecap() {
+      final List<LessonContent> sections =
+          ref.read(lessonFlowProvider(lessonId)).sections;
+      LessonRecapSession.record(
+        LessonRecapData(
+          title: lessonTitle,
+          words: recapWordsFrom(sections),
+        ),
+      );
+      Navigator.of(context)
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  const LessonRecapScreen(useLastFinishedLesson: true),
+            ),
+          )
+          .then((_) {
+            if (context.mounted) exitLesson();
+          });
+    }
+
     Future<void> askToExit() async {
       final st = ref.read(lessonFlowProvider(lessonId));
       final ok = await confirmLessonQuit(
@@ -324,7 +362,7 @@ class _LessonFlowBody extends HookConsumerWidget {
             childMode:
                 ref.watch(agePolicyProvider).value?.socialSurfacesBlocked ??
                 false,
-            onContinue: exitLesson,
+            onContinue: finishLessonWithRecap,
             onShare: () {
               Share.share(
                 LingAfriqUxVoice.lessonShareText(lessonState.totalXPEarned),

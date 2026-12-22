@@ -557,7 +557,8 @@ Route<dynamic>? generateAppRoute(RouteSettings settings) {
     VocabularyDashboardScreen.routeKey: (_) =>
         const VocabularyDashboardScreen(),
     // /learn/recap
-    LessonRecapScreen.routeKey: (_) => const LessonRecapScreen(),
+    LessonRecapScreen.routeKey: (_) =>
+        const LessonRecapScreen(useLastFinishedLesson: true),
     // /learn/review-rush
     'learn/review-rush': (_) => const GamifiedReviewScreen(),
     // /learn/downloads

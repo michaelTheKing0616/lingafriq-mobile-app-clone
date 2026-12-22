@@ -15,6 +15,10 @@ import 'package:lingafriq/widgets/skeleton_loader.dart';
 import 'package:lingafriq/screens/curriculum/lesson_detail_screen.dart';
 import 'package:lingafriq/services/deep_link_service.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/l10n/generated/app_localizations.dart';
+
+/// Empty while bundled languages lack native-speaker sign-off.
+const Set<String> _verifiedCurriculumLanguages = <String>{};
 
 class CurriculumScreen extends ConsumerStatefulWidget {
   const CurriculumScreen({super.key});
@@ -166,7 +170,21 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
                       actionLabel: 'Load Curriculum',
                       onAction: _loadCurriculum,
                     )
-                  : _buildCurriculumContent(context, curriculum, selectedLanguage, isDark),
+                  : _verifiedCurriculumLanguages.isEmpty
+                      ? AppEmptyState(
+                          icon: Icons.upcoming_rounded,
+                          title: AppLocalizations.of(context)?.content_coming_soon ??
+                              'Coming Soon',
+                          subtitle: AppLocalizations.of(context)
+                                  ?.content_not_available_yet ??
+                              'This language is not available yet.',
+                        )
+                      : _buildCurriculumContent(
+                          context,
+                          curriculum,
+                          selectedLanguage,
+                          isDark,
+                        ),
     );
   }
 

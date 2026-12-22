@@ -147,7 +147,7 @@ class CurriculumScreenMaterial3 extends HookConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Authentic Path'),
+        title: const Text('Bundled path'),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
@@ -167,7 +167,7 @@ class CurriculumScreenMaterial3 extends HookConsumerWidget {
           ),
           if (levelComplete)
             IconButton(
-              tooltip: 'Level certificate',
+              tooltip: 'Level progress',
               icon: const Icon(Icons.workspace_premium_outlined),
               onPressed: () {
                 Navigator.push(

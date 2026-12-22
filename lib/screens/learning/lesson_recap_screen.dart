@@ -12,6 +12,33 @@ import 'package:lingafriq/navigation/hub_learn.dart';
 /// What a recap load returned. [ready] is the only status that carries a lesson.
 enum LessonRecapStatus { loading, ready, empty, error, offline }
 
+/// Last lesson the learner finished in this process. Recap reads this only
+/// when [LessonRecapScreen.useLastFinishedLesson] is true.
+class LessonRecapSession {
+  LessonRecapSession._();
+
+  static LessonRecapData? _last;
+
+  static LessonRecapData? get last => _last;
+
+  static void record(LessonRecapData data) {
+    final String title = data.title.trim();
+    final List<String> words = <String>[
+      for (final String word in data.words)
+        if (word.trim().isNotEmpty) word.trim(),
+    ];
+    if (title.isEmpty && words.isEmpty) {
+      _last = null;
+      return;
+    }
+    _last = LessonRecapData(title: title, words: words);
+  }
+
+  static void clear() {
+    _last = null;
+  }
+}
+
 /// A finished lesson. Fields are only the values the loader supplied.
 class LessonRecapData {
   const LessonRecapData({required this.title, this.words = const <String>[]});
@@ -39,7 +66,11 @@ class LessonRecapView {
 /// Lesson recap. With no loader, the page is empty.
 /// A failed load clears the lesson title and the word list.
 class LessonRecapScreen extends StatefulWidget {
-  const LessonRecapScreen({super.key, this.load});
+  const LessonRecapScreen({
+    super.key,
+    this.load,
+    this.useLastFinishedLesson = false,
+  });
 
   /// App route `/learn/recap`. The map key drops the leading slash.
   static const String routePath = '/learn/recap';
@@ -54,8 +85,13 @@ class LessonRecapScreen extends StatefulWidget {
 
   static const Key contentKey = ValueKey<String>('learn-recap-content');
 
+  static const Key retrievalKey = ValueKey<String>('learn-recap-retrieval');
+
   /// Loads the recap. Null means there is no lesson to recap.
   final Future<LessonRecapView> Function()? load;
+
+  /// When true and [load] is null, recap the lesson stored in [LessonRecapSession].
+  final bool useLastFinishedLesson;
 
   @override
   State<LessonRecapScreen> createState() => _LessonRecapScreenState();
@@ -65,26 +101,56 @@ class _LessonRecapScreenState extends State<LessonRecapScreen> {
   LessonRecapStatus _status = LessonRecapStatus.loading;
   LessonRecapData? _data;
   int _generation = 0;
+  final TextEditingController _retrieval = TextEditingController();
+  String? _retrievalResult;
+
+  LessonRecapData? _sessionLesson() {
+    if (!widget.useLastFinishedLesson) return null;
+    return LessonRecapSession.last;
+  }
 
   @override
   void initState() {
     super.initState();
     if (widget.load == null) {
-      _status = LessonRecapStatus.empty;
-      _data = null;
+      final LessonRecapData? session = _sessionLesson();
+      if (session == null) {
+        _status = LessonRecapStatus.empty;
+        _data = null;
+        return;
+      }
+      _status = LessonRecapStatus.ready;
+      _data = session;
       return;
     }
     _run(_generation);
   }
 
   @override
+  void dispose() {
+    _retrieval.dispose();
+    super.dispose();
+  }
+
+  @override
   void didUpdateWidget(LessonRecapScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (identical(oldWidget.load, widget.load)) return;
+    if (identical(oldWidget.load, widget.load) &&
+        oldWidget.useLastFinishedLesson == widget.useLastFinishedLesson) {
+      return;
+    }
     _data = null;
+    _retrieval.clear();
+    _retrievalResult = null;
     _generation += 1;
     if (widget.load == null) {
-      _status = LessonRecapStatus.empty;
+      final LessonRecapData? session = _sessionLesson();
+      if (session == null) {
+        _status = LessonRecapStatus.empty;
+        return;
+      }
+      _status = LessonRecapStatus.ready;
+      _data = session;
       return;
     }
     _status = LessonRecapStatus.loading;
@@ -95,9 +161,15 @@ class _LessonRecapScreenState extends State<LessonRecapScreen> {
     final Future<LessonRecapView> Function()? load = widget.load;
     if (load == null) {
       if (!mounted) return;
+      final LessonRecapData? session = _sessionLesson();
       setState(() {
-        _status = LessonRecapStatus.empty;
-        _data = null;
+        if (session == null) {
+          _status = LessonRecapStatus.empty;
+          _data = null;
+        } else {
+          _status = LessonRecapStatus.ready;
+          _data = session;
+        }
       });
       return;
     }
@@ -268,6 +340,66 @@ class _LessonRecapScreenState extends State<LessonRecapScreen> {
               overflow: TextOverflow.visible,
             ),
           ],
+          const SizedBox(height: LingAfriqTokens.spacing16),
+          _retrievalStep(palette, data.words),
+        ] else ...<Widget>[
+          const SizedBox(height: LingAfriqTokens.spacing16),
+          Text(
+            'This lesson recorded no words to recall.',
+            style: lingBody(palette.onSurfaceVariant),
+            softWrap: true,
+            overflow: TextOverflow.visible,
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Retrieval uses only words from the lesson that just finished.
+  Widget _retrievalStep(LingPalette palette, List<String> words) {
+    return Column(
+      key: LessonRecapScreen.retrievalKey,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          'Type one word from this lesson.',
+          style: lingBody(palette.onSurface),
+          softWrap: true,
+          overflow: TextOverflow.visible,
+        ),
+        const SizedBox(height: LingAfriqTokens.spacing16),
+        TextField(
+          controller: _retrieval,
+          decoration: const InputDecoration(
+            labelText: 'Word from this lesson',
+          ),
+        ),
+        const SizedBox(height: LingAfriqTokens.spacing16),
+        LingButton(
+          label: 'Check recall',
+          unavailableLabel: 'Check recall',
+          onPressed: () {
+            final String typed = _retrieval.text.trim().toLowerCase();
+            final bool matched = words.any(
+              (String word) => word.toLowerCase() == typed,
+            );
+            setState(() {
+              _retrievalResult = typed.isEmpty
+                  ? 'Type a word from this lesson.'
+                  : (matched
+                      ? 'That word is from this lesson.'
+                      : 'That word is not in this lesson.');
+            });
+          },
+        ),
+        if (_retrievalResult != null) ...<Widget>[
+          const SizedBox(height: LingAfriqTokens.spacing16),
+          Text(
+            _retrievalResult!,
+            style: lingBody(palette.onSurface),
+            softWrap: true,
+            overflow: TextOverflow.visible,
+          ),
         ],
       ],
     );
