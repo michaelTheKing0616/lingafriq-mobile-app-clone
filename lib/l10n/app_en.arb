@@ -12053,5 +12053,33 @@
   "grammarJam066Retry": "Retry",
   "@grammarJam066Retry": {
     "description": "Grammar Jam retry action on the unavailable state"
+  },
+  "greetingDiplomacy067Back": "Back",
+  "@greetingDiplomacy067Back": {
+    "description": "Greeting Diplomacy back button tooltip"
+  },
+  "greetingDiplomacy067AudioMissing": "Audio is missing. This build has no recordings for these greeting lines.",
+  "@greetingDiplomacy067AudioMissing": {
+    "description": "Greeting Diplomacy notice when greeting lines have no real recordings"
+  },
+  "greetingDiplomacy067EmptyTitle": "Greeting Diplomacy unavailable",
+  "@greetingDiplomacy067EmptyTitle": {
+    "description": "Greeting Diplomacy empty title when reviewed register rounds cannot load"
+  },
+  "greetingDiplomacy067EmptyWhat": "Reviewed greeting rounds cannot load for this language.",
+  "@greetingDiplomacy067EmptyWhat": {
+    "description": "Greeting Diplomacy empty what happened"
+  },
+  "greetingDiplomacy067EmptyWhy": "Greeting Diplomacy uses expert-reviewed register greetings. It does not load sample greetings or unreviewed bundled scenarios.",
+  "@greetingDiplomacy067EmptyWhy": {
+    "description": "Greeting Diplomacy empty why"
+  },
+  "greetingDiplomacy067EmptyNext": "Retry, or pick a language that has reviewed greeting rounds.",
+  "@greetingDiplomacy067EmptyNext": {
+    "description": "Greeting Diplomacy empty next step"
+  },
+  "greetingDiplomacy067Retry": "Retry",
+  "@greetingDiplomacy067Retry": {
+    "description": "Greeting Diplomacy retry action on the unavailable state"
   }
 }

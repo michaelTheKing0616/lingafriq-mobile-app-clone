@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9227,4 +9226,29 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get grammarJam066Retry => 'Retry';
+
+  @override
+  String get greetingDiplomacy067Back => 'Back';
+
+  @override
+  String get greetingDiplomacy067AudioMissing =>
+      'Audio is missing. This build has no recordings for these greeting lines.';
+
+  @override
+  String get greetingDiplomacy067EmptyTitle => 'Greeting Diplomacy unavailable';
+
+  @override
+  String get greetingDiplomacy067EmptyWhat =>
+      'Reviewed greeting rounds cannot load for this language.';
+
+  @override
+  String get greetingDiplomacy067EmptyWhy =>
+      'Greeting Diplomacy uses expert-reviewed register greetings. It does not load sample greetings or unreviewed bundled scenarios.';
+
+  @override
+  String get greetingDiplomacy067EmptyNext =>
+      'Retry, or pick a language that has reviewed greeting rounds.';
+
+  @override
+  String get greetingDiplomacy067Retry => 'Retry';
 }
