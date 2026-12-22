@@ -78,7 +78,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-052 Student requests UI_PASS | partial | Allow-until chips use only the server expiry. Locked rows keep full-contrast text. A verified badge waits for an API verified flag |
 | P-053 Family hub UI_PASS | partial | Human NDPA copy, named child header cards, and Arabic retry are on the live hub. Remaining empty, invite, offline, and load-error copy still needs reviewed Arabic |
 | P-075 Seasonal Events | partial | Live events come only from the events API. Failure or an empty list shows Retry and no hardcoded festivals. Reviewed calendar, Today banner, activity bundles, and review labels remain |
-| P-162 Proverb Unlocker | partial | No expert-reviewed Proverb Unlocker pack exists, so Play shows content under review with Retry and GameKit loadContent fails loud. Harvested proverbs stay out of Play and GameKit. Direct dealProverbUnlocker still defaults to the harvested catalog. Reviewed packs, learner-model writeback, and ARB play copy remain |
+| P-162 Proverb Unlocker | partial | No expert-reviewed Proverb Unlocker pack exists, so Play shows content under review with Retry and GameKit loadContent fails loud. Harvested proverbs stay out of Play and GameKit. dealProverbUnlocker requires an explicit catalog. Reviewed packs, learner-model writeback, and ARB play copy remain |
 | P-056 Circles UI_PASS | partial | Empty primary stays fully visible at 320dp, 200%, and RTL. Joined and Suggested wait for an API section field. Tope approved the one matching golden update |
 | P-163 Rhythm Typing | partial | No expert-reviewed Rhythm Typing pack exists, so live play shows content under review with Retry. SpeedRound words, Polie content, fallback phrases, default rhythms, scores, and accuracy percents stay out. Reviewed packs, audio, and learner-model writeback remain |
 | P-179 Flashcard Focus | partial | Co-learners come only from the roster API. Empty, missing, failed, and solo rosters show empty copy. Online avatar status, the mock deck, and remaining F-109 ACs remain |
@@ -183,7 +183,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-090 Multilingual Relay: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-091 Phrase Sniper: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-005 Seasonal Events: Partial (API-only events; reviewed calendar, Today banner, activity bundles, and review labels remain)
-- F-092 Proverb Unlocker: Partial (honest empty state; GameKit no longer deals harvested proverbs; reviewed packs, direct harvested deal helper, and learner-model writeback remain)
+- F-092 Proverb Unlocker: Partial (honest empty state; GameKit and dealProverbUnlocker no longer deal harvested proverbs by default; reviewed packs and learner-model writeback remain)
 - F-093 Rhythm Typing: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-108 Practice Rooms and Sessions: Partial (real participants only; safety controls, summary vocab, and collaborative flashcards remain)
 - F-109 Flashcard Focus: Partial (roster-only co-learners; online avatar status, mock deck, and remaining ACs remain)
