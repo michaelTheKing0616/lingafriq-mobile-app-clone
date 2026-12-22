@@ -26,7 +26,7 @@ class WaStatusModel {
       id: firstNonEmptyId(json, const ['_id', 'id']),
       userId: firstNonEmptyId(json, const ['user_id', 'userId']),
       mediaUrl: (json['media_url'] ?? json['mediaUrl'] ?? '').toString(),
-      mediaType: (json['media_type'] ?? json['mediaType'] ?? 'text').toString(),
+      mediaType: (json['media_type'] ?? json['mediaType'] ?? '').toString(),
       text: (json['text'] ?? '').toString(),
       caption: (json['caption'] ?? '').toString(),
       createdAt: DateTime.tryParse((json['created_at'] ?? json['createdAt'] ?? '').toString()),

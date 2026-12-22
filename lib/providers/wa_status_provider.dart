@@ -12,28 +12,46 @@ class WaStatusState {
   final List<WaStatusModel> feed;
   final List<WaStatusModel> mine;
   final String? errorMessage;
+  final String? mineError;
+  final String? feedError;
 
   const WaStatusState({
     required this.loading,
     required this.feed,
     required this.mine,
     this.errorMessage,
+    this.mineError,
+    this.feedError,
   });
 
-  factory WaStatusState.initial() =>
-      const WaStatusState(loading: false, feed: [], mine: [], errorMessage: null);
+  factory WaStatusState.initial() => const WaStatusState(
+        loading: false,
+        feed: [],
+        mine: [],
+        errorMessage: null,
+        mineError: null,
+        feedError: null,
+      );
 
   WaStatusState copyWith({
     bool? loading,
     List<WaStatusModel>? feed,
     List<WaStatusModel>? mine,
     String? errorMessage,
+    String? mineError,
+    String? feedError,
+    bool clearErrorMessage = false,
+    bool clearMineError = false,
+    bool clearFeedError = false,
   }) {
     return WaStatusState(
       loading: loading ?? this.loading,
       feed: feed ?? this.feed,
       mine: mine ?? this.mine,
-      errorMessage: errorMessage,
+      errorMessage:
+          clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
+      mineError: clearMineError ? null : (mineError ?? this.mineError),
+      feedError: clearFeedError ? null : (feedError ?? this.feedError),
     );
   }
 }
@@ -43,34 +61,50 @@ class WaStatusNotifier extends Notifier<WaStatusState> {
   WaStatusState build() => WaStatusState.initial();
 
   Future<void> loadFeed() async {
-    state = state.copyWith(loading: true, errorMessage: null);
+    state = state.copyWith(loading: true, clearFeedError: true);
     try {
-      final response = await ApiService.get(ApiContract.url(ApiContract.wa.statusFeed));
-      final list = _extractList(response.data);
+      final response =
+          await ApiService.get(ApiContract.url(ApiContract.wa.statusFeed));
+      _ensureSuccessStatus(response.statusCode);
+      final list = _requireStatusList(response.data);
       state = state.copyWith(
         loading: false,
         feed: list.map((item) => WaStatusModel.fromJson(item)).toList(),
-        errorMessage: null,
+        clearFeedError: true,
+        errorMessage: state.mineError,
+        clearErrorMessage: state.mineError == null,
       );
     } catch (error) {
       logger.error('Failed loading WA status feed', tag: 'wa-status', error: error);
-      state = state.copyWith(loading: false, errorMessage: 'Could not load status feed.');
+      state = state.copyWith(
+        loading: false,
+        feedError: 'Could not load status feed.',
+        errorMessage: 'Could not load status feed.',
+      );
     }
   }
 
   Future<void> loadMine() async {
-    state = state.copyWith(loading: true, errorMessage: null);
+    state = state.copyWith(loading: true, clearMineError: true);
     try {
-      final response = await ApiService.get(ApiContract.url(ApiContract.wa.statusMine));
-      final list = _extractList(response.data);
+      final response =
+          await ApiService.get(ApiContract.url(ApiContract.wa.statusMine));
+      _ensureSuccessStatus(response.statusCode);
+      final list = _requireStatusList(response.data);
       state = state.copyWith(
         loading: false,
         mine: list.map((item) => WaStatusModel.fromJson(item)).toList(),
-        errorMessage: null,
+        clearMineError: true,
+        errorMessage: state.feedError,
+        clearErrorMessage: state.feedError == null,
       );
     } catch (error) {
       logger.error('Failed loading my WA statuses', tag: 'wa-status', error: error);
-      state = state.copyWith(loading: false, errorMessage: 'Could not load your statuses.');
+      state = state.copyWith(
+        loading: false,
+        mineError: 'Could not load your statuses.',
+        errorMessage: 'Could not load your statuses.',
+      );
     }
   }
 
@@ -105,7 +139,9 @@ class WaStatusNotifier extends Notifier<WaStatusState> {
           );
       final url = mediaUrlFromUploadPayload(uploaded);
       if (url == null || url.isEmpty) {
-        state = state.copyWith(errorMessage: 'Upload succeeded but no URL was returned.');
+        state = state.copyWith(
+          errorMessage: 'Upload succeeded but no URL was returned.',
+        );
         return false;
       }
       return await createStatus(
@@ -127,17 +163,6 @@ class WaStatusNotifier extends Notifier<WaStatusState> {
     String? text,
     String? caption,
   }) async {
-    final temp = WaStatusModel(
-      id: 'tmp_${DateTime.now().millisecondsSinceEpoch}',
-      userId: 'me',
-      mediaUrl: mediaUrl ?? '',
-      mediaType: mediaType,
-      text: text ?? '',
-      caption: caption ?? '',
-      createdAt: DateTime.now(),
-      expiresAt: DateTime.now().add(const Duration(hours: 24)),
-    );
-    state = state.copyWith(mine: [temp, ...state.mine], errorMessage: null);
     try {
       final response = await ApiService.post(
         ApiContract.url('/api/wa/status'),
@@ -148,19 +173,20 @@ class WaStatusNotifier extends Notifier<WaStatusState> {
           'caption': caption,
         },
       );
-      final map = _extractMap(response.data);
-      final data = _extractMap(map['data']);
-      final created = data.isNotEmpty ? WaStatusModel.fromJson(data) : temp;
+      _ensureSuccessStatus(response.statusCode);
+      final created = _storedCreatedStatus(response.data);
+      if (created == null) {
+        state = state.copyWith(errorMessage: 'Could not create status.');
+        return false;
+      }
       state = state.copyWith(
-        mine: [created, ...state.mine.where((status) => status.id != temp.id)],
+        mine: [created, ...state.mine.where((status) => status.id != created.id)],
+        clearErrorMessage: true,
       );
       return true;
     } catch (error) {
       logger.error('Failed creating status', tag: 'wa-status', error: error);
-      state = state.copyWith(
-        mine: state.mine.where((status) => status.id != temp.id).toList(),
-        errorMessage: 'Could not create status.',
-      );
+      state = state.copyWith(errorMessage: 'Could not create status.');
       return false;
     }
   }
@@ -175,7 +201,8 @@ class WaStatusNotifier extends Notifier<WaStatusState> {
 
   Future<List<Map<String, dynamic>>> loadViewers(String statusId) async {
     try {
-      final response = await ApiService.get(ApiContract.url(ApiContract.wa.statusViewers(statusId)));
+      final response =
+          await ApiService.get(ApiContract.url(ApiContract.wa.statusViewers(statusId)));
       return _extractList(response.data);
     } catch (error) {
       logger.error('Failed loading status viewers', tag: 'wa-status', error: error);
@@ -194,6 +221,45 @@ class WaStatusNotifier extends Notifier<WaStatusState> {
       state = state.copyWith(mine: before, errorMessage: 'Could not delete status.');
       return false;
     }
+  }
+
+  void _ensureSuccessStatus(int? statusCode) {
+    final int code = statusCode ?? 0;
+    if (code < 200 || code >= 300) {
+      throw Exception('Status request failed with HTTP $code');
+    }
+  }
+
+  /// A stored created status must include a server id. Empty or wrapper-only
+  /// bodies are not treated as a posted status.
+  WaStatusModel? _storedCreatedStatus(dynamic raw) {
+    final Map<String, dynamic> map = _extractMap(raw);
+    if (map.isEmpty) return null;
+
+    Map<String, dynamic> candidate = map;
+    final dynamic nested = map['data'];
+    if (nested is Map) {
+      candidate = Map<String, dynamic>.from(nested);
+    } else if (nested != null) {
+      return null;
+    }
+
+    final WaStatusModel created = WaStatusModel.fromJson(candidate);
+    if (created.id.trim().isEmpty) return null;
+    return created;
+  }
+
+  List<Map<String, dynamic>> _requireStatusList(dynamic raw) {
+    if (raw is List) {
+      return raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    }
+    if (raw is Map && raw['data'] is List) {
+      return (raw['data'] as List)
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    }
+    throw Exception('Status list was malformed');
   }
 
   List<Map<String, dynamic>> _extractList(dynamic raw) {
