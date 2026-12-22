@@ -81,6 +81,8 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-162 Proverb Unlocker | partial | No expert-reviewed Proverb Unlocker pack exists, so the Play screen shows content under review with Retry. Harvested proverbs stay out of that screen. GameKit still deals the harvested catalog. Reviewed packs, learner-model writeback, and ARB play copy remain |
 | P-056 Circles UI_PASS | partial | Empty primary stays fully visible at 320dp, 200%, and RTL. Joined and Suggested wait for an API section field. Tope approved the one matching golden update |
 | P-163 Rhythm Typing | partial | No expert-reviewed Rhythm Typing pack exists, so live play shows content under review with Retry. SpeedRound words, Polie content, fallback phrases, default rhythms, scores, and accuracy percents stay out. Reviewed packs, audio, and learner-model writeback remain |
+| P-179 Flashcard Focus | partial | Co-learners come only from the roster API. Empty, missing, failed, and solo rosters show empty copy. Online avatar status, the mock deck, and remaining F-109 ACs remain |
+| P-178 Practice session | partial | Live session shows only real named participants and payload speakers. Missing data shows Unavailable with Retry. Matching claim, invented room ids, Guest, and You stay out. Safety controls, summary vocab, and collaborative flashcards remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -126,6 +128,8 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-005 Seasonal Events: Partial (API-only events; reviewed calendar, Today banner, activity bundles, and review labels remain)
 - F-092 Proverb Unlocker: Partial (honest empty state; reviewed packs, GameKit harvested deal, and learner-model writeback remain)
 - F-093 Rhythm Typing: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
+- F-108 Practice Rooms and Sessions: Partial (real participants only; safety controls, summary vocab, and collaborative flashcards remain)
+- F-109 Flashcard Focus: Partial (roster-only co-learners; online avatar status, mock deck, and remaining ACs remain)
 - F-118 Social Hub: Partial (social calls use ApiContract.url(); search age and privacy controls remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
