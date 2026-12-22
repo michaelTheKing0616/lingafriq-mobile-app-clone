@@ -11949,5 +11949,81 @@
   "storyBuilder064AudioMissing": "Audio is unavailable for this story line.",
   "@storyBuilder064AudioMissing": {
     "description": "Story Builder notice when a line has no real audio path"
+  },
+  "grammarDetective065Title": "Grammar Detective",
+  "@grammarDetective065Title": {
+    "description": "Grammar Detective screen title"
+  },
+  "grammarDetective065FindErrors": "Find the errors",
+  "@grammarDetective065FindErrors": {
+    "description": "Grammar Detective prompt to mark error words"
+  },
+  "grammarDetective065Submit": "Submit Corrections",
+  "@grammarDetective065Submit": {
+    "description": "Grammar Detective submit marked words"
+  },
+  "grammarDetective065Next": "Next Sentence",
+  "@grammarDetective065Next": {
+    "description": "Grammar Detective advance to the next reviewed case"
+  },
+  "grammarDetective065Finish": "Finish",
+  "@grammarDetective065Finish": {
+    "description": "Grammar Detective end the round"
+  },
+  "grammarDetective065Guide": "Griot's Guide",
+  "@grammarDetective065Guide": {
+    "description": "Grammar Detective correction guide title"
+  },
+  "grammarDetective065Error": "Error",
+  "@grammarDetective065Error": {
+    "description": "Grammar Detective error column label"
+  },
+  "grammarDetective065Correction": "Correction",
+  "@grammarDetective065Correction": {
+    "description": "Grammar Detective correction column label"
+  },
+  "grammarDetective065Insight": "Heritage Insight",
+  "@grammarDetective065Insight": {
+    "description": "Grammar Detective cultural note title when a reviewed note exists"
+  },
+  "grammarDetective065PlayAudio": "Play audio",
+  "@grammarDetective065PlayAudio": {
+    "description": "Grammar Detective play existing case audio"
+  },
+  "grammarDetective065EmptyTitle": "No reviewed grammar cases",
+  "@grammarDetective065EmptyTitle": {
+    "description": "Grammar Detective empty title"
+  },
+  "grammarDetective065EmptyWhat": "Grammar Detective has no reviewed grammar cases for this language.",
+  "@grammarDetective065EmptyWhat": {
+    "description": "Grammar Detective empty what happened"
+  },
+  "grammarDetective065EmptyWhy": "This game uses only reviewed grammar cases already in the learner store. It does not invent sample, fallback, or unreviewed bundled sentences, and it does not mangle words to create errors.",
+  "@grammarDetective065EmptyWhy": {
+    "description": "Grammar Detective empty why"
+  },
+  "grammarDetective065EmptyNext": "Try again after reviewed grammar cases are available.",
+  "@grammarDetective065EmptyNext": {
+    "description": "Grammar Detective empty next step"
+  },
+  "grammarDetective065UnavailableWhat": "Reviewed grammar cases could not be loaded.",
+  "@grammarDetective065UnavailableWhat": {
+    "description": "Grammar Detective unavailable what happened"
+  },
+  "grammarDetective065UnavailableWhy": "The learner store did not open.",
+  "@grammarDetective065UnavailableWhy": {
+    "description": "Grammar Detective unavailable why"
+  },
+  "grammarDetective065UnavailableNext": "Try again to reload reviewed grammar cases.",
+  "@grammarDetective065UnavailableNext": {
+    "description": "Grammar Detective unavailable next step"
+  },
+  "grammarDetective065AudioMissing": "Audio is unavailable for this grammar case.",
+  "@grammarDetective065AudioMissing": {
+    "description": "Grammar Detective notice when a case has no real audio path"
+  },
+  "grammarDetective065MistakeAudioMissing": "Mistake audio is unavailable because no recording exists for this case.",
+  "@grammarDetective065MistakeAudioMissing": {
+    "description": "Grammar Detective notice when a wrong accusation has no real mistake recording"
   }
 }

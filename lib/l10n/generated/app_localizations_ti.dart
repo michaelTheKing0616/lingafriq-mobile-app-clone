@@ -9137,4 +9137,69 @@ class AppLocalizationsTi extends AppLocalizations {
   @override
   String get storyBuilder064AudioMissing =>
       'Audio is unavailable for this story line.';
+
+  @override
+  String get grammarDetective065Title => 'Grammar Detective';
+
+  @override
+  String get grammarDetective065FindErrors => 'Find the errors';
+
+  @override
+  String get grammarDetective065Submit => 'Submit Corrections';
+
+  @override
+  String get grammarDetective065Next => 'Next Sentence';
+
+  @override
+  String get grammarDetective065Finish => 'Finish';
+
+  @override
+  String get grammarDetective065Guide => 'Griot\'s Guide';
+
+  @override
+  String get grammarDetective065Error => 'Error';
+
+  @override
+  String get grammarDetective065Correction => 'Correction';
+
+  @override
+  String get grammarDetective065Insight => 'Heritage Insight';
+
+  @override
+  String get grammarDetective065PlayAudio => 'Play audio';
+
+  @override
+  String get grammarDetective065EmptyTitle => 'No reviewed grammar cases';
+
+  @override
+  String get grammarDetective065EmptyWhat =>
+      'Grammar Detective has no reviewed grammar cases for this language.';
+
+  @override
+  String get grammarDetective065EmptyWhy =>
+      'This game uses only reviewed grammar cases already in the learner store. It does not invent sample, fallback, or unreviewed bundled sentences, and it does not mangle words to create errors.';
+
+  @override
+  String get grammarDetective065EmptyNext =>
+      'Try again after reviewed grammar cases are available.';
+
+  @override
+  String get grammarDetective065UnavailableWhat =>
+      'Reviewed grammar cases could not be loaded.';
+
+  @override
+  String get grammarDetective065UnavailableWhy =>
+      'The learner store did not open.';
+
+  @override
+  String get grammarDetective065UnavailableNext =>
+      'Try again to reload reviewed grammar cases.';
+
+  @override
+  String get grammarDetective065AudioMissing =>
+      'Audio is unavailable for this grammar case.';
+
+  @override
+  String get grammarDetective065MistakeAudioMissing =>
+      'Mistake audio is unavailable because no recording exists for this case.';
 }
