@@ -46,7 +46,7 @@ void main() {
     ).readAsStringSync();
     expect(source, isNot(contains('keep your streak alive')));
     expect(source, isNot(contains('Expiring soon')));
-    expect(source, contains('Try again'));
+    expect(source, contains('Retry'));
     expect(source, contains('You are offline'));
   });
 }
