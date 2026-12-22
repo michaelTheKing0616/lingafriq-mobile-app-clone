@@ -39,6 +39,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-130 Picture-Word | partial | Missing illustrations show content under review. No emoji placeholders or local numeric score. Reviewed art, item audio, and verified say-it scoring remain |
 | P-131 Memory Map | partial | Reviewed or non-fallback cards only. Flip plays real audio or says it is missing. Family deck stays unavailable without reviewed kinship items. Mastery summary of matched words remains |
 | P-132 Speed Challenge | partial | Due or reviewed words only. Empty and unavailable offer Retry. No numeric score or client points. Shared results. Adaptive pacing, calm mode, item audio, and skill writeback remain |
+| P-133 Speed Round | partial | Reviewed or non-fallback cards only. No numeric score or point popups. Missing audio is named. Shared results via finishGame. Sprint and Rounds merge into Speed Challenge remains |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
@@ -51,6 +52,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-060 Picture-Word: Partial (missing art stays under review; reviewed illustrations and say-it scoring remain)
 - F-061 Memory Map: Partial (reviewed cards and real flip audio; mastery summary of matched words remains)
 - F-062 Speed Challenge: Partial (due or reviewed words and shared results; calm mode and skill writeback remain)
+- F-063 Speed Round: Partial (reviewed cards and shared results; Sprint and Rounds merge remains)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
