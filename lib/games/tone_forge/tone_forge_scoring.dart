@@ -28,6 +28,9 @@ ToneForgeScoreView toneForgeScoreView(GameScore score) {
 }
 
 /// Posts one spoken tone attempt to [RealScorerSpeakingEngine].
+///
+/// A missing or blank [language] stays missing. This path does not invent
+/// Yoruba or send `yo` to the scorer.
 Future<GameScore> scoreToneForgeAttempt({
   required String word,
   required String audioPath,
@@ -35,7 +38,15 @@ Future<GameScore> scoreToneForgeAttempt({
   required LensScorePost post,
 }) {
   final String expected = word.trim();
-  final String lang = language.trim().isEmpty ? 'yo' : language.trim();
+  final String lang = language.trim();
+  if (lang.isEmpty) {
+    return Future<GameScore>.value(
+      GameScore.scorerError(
+        message: 'Tone Forge scoring needs a stored language.',
+        retryable: true,
+      ),
+    );
+  }
   return RealScorerSpeakingEngine(post: post).score(
     GameTurnContext(
       content: <String, String>{'expectedText': expected},
