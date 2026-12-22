@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/design/components/ling_button.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
 import 'package:lingafriq/design/states/error_state.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/providers/user_provider.dart';
+import 'package:lingafriq/screens/safety/community_guidelines_screen.dart';
 import 'package:lingafriq/services/revenuecat_service.dart';
 import 'package:lingafriq/services/social/revived_social.dart';
 import 'package:lingafriq/utils/api_service.dart';
@@ -15,9 +18,7 @@ RevivedSocialClient liveRevivedSocialClient() {
   Future<Map<String, dynamic>> asMap(Object? data) async {
     if (data is Map<String, dynamic>) return data;
     if (data is Map) return Map<String, dynamic>.from(data);
-    throw const SocialRequestException(
-      'The server did not return a result.',
-    );
+    throw const SocialRequestException('The server did not return a result.');
   }
 
   return RevivedSocialClient(
@@ -120,8 +121,7 @@ class _VillageChatToolsScreenState extends State<VillageChatToolsScreen> {
         LingButton(
           label: l10n.revChatModerationTitle,
           unavailableLabel: l10n.commonStateUnavailable,
-          onPressed: () =>
-              widget.onOpen(VillageChatToolsScreen.moderationPath),
+          onPressed: () => widget.onOpen(VillageChatToolsScreen.moderationPath),
         ),
         LingButton(
           label: l10n.revChatWelcomeTitle,
@@ -238,9 +238,7 @@ class _RevivedContactInfoScreenState extends State<RevivedContactInfoScreen> {
       setState(() => _result = result);
     } catch (error) {
       if (!mounted) return;
-      setState(
-        () => _result = SafetyActionResult.retry(error.toString()),
-      );
+      setState(() => _result = SafetyActionResult.retry(error.toString()));
     }
   }
 
@@ -347,50 +345,110 @@ class _RevivedModerationScreenState extends State<RevivedModerationScreen> {
     final ModerationAccess? access = _access;
     if (access == null) return const SizedBox.shrink();
     if (!access.isModerator) {
-      return Text(access.denial ?? l10n.revChatNotModerator, key: RevivedModerationScreen.deniedKey);
+      return Text(
+        access.denial ?? l10n.revChatNotModerator,
+        key: RevivedModerationScreen.deniedKey,
+      );
     }
     return Text(l10n.revChatModerationTitle);
   }
 }
 
-class RevivedChatWelcomeScreen extends StatefulWidget {
+class RevivedChatWelcomeScreen extends ConsumerStatefulWidget {
   const RevivedChatWelcomeScreen({
     required this.store,
-    required this.userId,
+    this.userId,
+    this.onAccepted,
     super.key,
   });
 
   final ChatWelcomeStore store;
-  final String userId;
+
+  /// Optional override. Placeholders and blanks fall back to [userProvider].
+  final String? userId;
+
+  /// Called after the signed-in learner accepts. Global Chat uses this to
+  /// reveal send.
+  final VoidCallback? onAccepted;
 
   static const Key acceptKey = ValueKey<String>('chat-welcome-accept');
   static const Key acceptedKey = ValueKey<String>('chat-welcome-accepted');
+  static const Key reopenKey = ValueKey<String>('chat-welcome-reopen');
+  static const Key pledgeKey = ValueKey<String>('chat-welcome-pledge');
 
   @override
-  State<RevivedChatWelcomeScreen> createState() =>
+  ConsumerState<RevivedChatWelcomeScreen> createState() =>
       _RevivedChatWelcomeScreenState();
 }
 
-class _RevivedChatWelcomeScreenState extends State<RevivedChatWelcomeScreen> {
+class _RevivedChatWelcomeScreenState
+    extends ConsumerState<RevivedChatWelcomeScreen> {
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _hydrate();
+  }
+
+  Future<void> _hydrate() async {
+    await widget.store.load();
+    if (!mounted) return;
+    setState(() => _ready = true);
+  }
+
+  String? _learnerId() {
+    final String? explicit = signedInChatWelcomeUserId(widget.userId);
+    if (explicit != null) return explicit;
+    return signedInChatWelcomeUserId(ref.watch(userProvider)?.id);
+  }
+
+  Future<void> _accept(String learnerId) async {
+    await widget.store.load();
+    widget.store.accept(learnerId);
+    await widget.store.flush();
+    if (!mounted) return;
+    setState(() {});
+    widget.onAccepted?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = l10nOf(context);
-    if (widget.store.hasAccepted(widget.userId)) {
-      return Text(l10n.revChatWelcomeAccepted, key: RevivedChatWelcomeScreen.acceptedKey);
-    }
-    return Column(
+    final String? learnerId = _learnerId();
+    final bool accepted =
+        _ready && learnerId != null && widget.store.hasAccepted(learnerId);
+    return ListView(
+      key: RevivedChatWelcomeScreen.pledgeKey,
+      padding: const EdgeInsets.all(24),
       children: <Widget>[
         Text(l10n.revChatWelcomeTitle),
+        const SizedBox(height: 12),
         Text(l10n.revChatWelcomeBody),
-        LingButton(
-          key: RevivedChatWelcomeScreen.acceptKey,
-          label: l10n.revChatWelcomeAccept,
-          unavailableLabel: l10n.commonStateUnavailable,
-          onPressed: () {
-            widget.store.accept(widget.userId);
-            setState(() {});
-          },
-        ),
+        const SizedBox(height: 24),
+        if (accepted) ...<Widget>[
+          Text(
+            l10n.revChatWelcomeAccepted,
+            key: RevivedChatWelcomeScreen.acceptedKey,
+          ),
+          const SizedBox(height: 16),
+          LingButton(
+            key: RevivedChatWelcomeScreen.reopenKey,
+            label: l10n.gcGuidelines,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onPressed: () => CommunityGuidelinesScreen.open(context),
+          ),
+        ] else
+          LingButton(
+            key: RevivedChatWelcomeScreen.acceptKey,
+            label: l10n.revChatWelcomeAccept,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onPressed: learnerId == null ? null : () => _accept(learnerId),
+          ),
+        if (learnerId == null) ...<Widget>[
+          const SizedBox(height: 12),
+          Text(l10n.commonStateUnavailable),
+        ],
       ],
     );
   }
@@ -456,7 +514,10 @@ class _RevivedFamilyDashboardScreenState
     final FamilyDashboardData? data = _data;
     if (data == null) return const SizedBox.shrink();
     if (!data.isGuardian) {
-      return Text(data.denial ?? l10n.revFamilyDenied, key: RevivedFamilyDashboardScreen.deniedKey);
+      return Text(
+        data.denial ?? l10n.revFamilyDenied,
+        key: RevivedFamilyDashboardScreen.deniedKey,
+      );
     }
     if (data.childLabels.isEmpty) {
       return LingEmptyState(
@@ -592,10 +653,13 @@ class _RevivedPlusScreenState extends State<RevivedPlusScreen> {
             unavailableLabel: l10n.commonStateUnavailable,
             onPressed: _buy,
           ),
-        if (result != null && result.serverConfirmed)
-          Text(l10n.revPlusEntitled, key: RevivedPlusScreen.entitledKey)
-        else if (result != null && result.storeConfigured)
-          Text(l10n.revPlusUnconfirmed, key: RevivedPlusScreen.unconfirmedKey),
+          if (result != null && result.serverConfirmed)
+            Text(l10n.revPlusEntitled, key: RevivedPlusScreen.entitledKey)
+          else if (result != null && result.storeConfigured)
+            Text(
+              l10n.revPlusUnconfirmed,
+              key: RevivedPlusScreen.unconfirmedKey,
+            ),
         ],
       ),
     );

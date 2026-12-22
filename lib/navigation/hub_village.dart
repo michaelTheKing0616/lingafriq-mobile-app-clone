@@ -413,8 +413,7 @@ Widget _pageFor(BuildContext context, String path, {required bool anyway}) {
       ),
       VillageRoutes.moderation => RevivedModerationScreen(client: client),
       VillageRoutes.chatWelcome => RevivedChatWelcomeScreen(
-        store: ChatWelcomeStore(),
-        userId: 'local',
+        store: ChatWelcomeStore.shared,
       ),
       _ => VillageChatToolsScreen(
         client: client,
