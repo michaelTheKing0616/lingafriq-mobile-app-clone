@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9359,5 +9360,67 @@ class AppLocalizationsTw extends AppLocalizations {
   @override
   String quizChef069Progress(int current, int total) {
     return 'Step $current of $total';
+  }
+
+  @override
+  String get roleplayAdventure070Title => 'Roleplay Adventure';
+
+  @override
+  String get roleplayAdventure070EmptyTitle => 'No reviewed adventure scenes';
+
+  @override
+  String get roleplayAdventure070EmptyWhat =>
+      'Roleplay Adventure has no expert-reviewed adventure or roleplay scenes for this language.';
+
+  @override
+  String get roleplayAdventure070EmptyWhy =>
+      'This game uses only expert-reviewed adventure or roleplay scenes already in the repo. It does not load unreviewed bundled RoleplayAdventure scenarios, hardcoded fallback scenes, invented options, invented cultural notes, respect points, or a respect percent.';
+
+  @override
+  String get roleplayAdventure070EmptyNext =>
+      'Retry after reviewed adventure or roleplay scenes are available.';
+
+  @override
+  String get roleplayAdventure070Retry => 'Retry';
+
+  @override
+  String get roleplayAdventure070UnavailableWhat =>
+      'Reviewed adventure or roleplay scenes could not be loaded.';
+
+  @override
+  String get roleplayAdventure070UnavailableWhy =>
+      'The reviewed scene pack did not open.';
+
+  @override
+  String get roleplayAdventure070UnavailableNext =>
+      'Retry to reload reviewed adventure or roleplay scenes.';
+
+  @override
+  String get roleplayAdventure070AudioMissing =>
+      'Scene audio is missing. This build has no real recording for this reviewed scene.';
+
+  @override
+  String get roleplayAdventure070PlayAudio => 'Play audio';
+
+  @override
+  String get roleplayAdventure070Correct => 'That matches the reviewed scene.';
+
+  @override
+  String roleplayAdventure070WrongFeedback(String choice) {
+    return 'That choice does not match the reviewed scene: $choice';
+  }
+
+  @override
+  String get roleplayAdventure070Next => 'Next scene';
+
+  @override
+  String get roleplayAdventure070Finish => 'Finish';
+
+  @override
+  String get roleplayAdventure070ReviewedNote => 'Reviewed note';
+
+  @override
+  String roleplayAdventure070Progress(int current, int total) {
+    return 'Scene $current of $total';
   }
 }
