@@ -2,12 +2,193 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
-import 'package:lingafriq/design/tokens.g.dart';
+
+/// Loads live Village Café room activity from route args or an injected payload.
+typedef VillageCafeLoader = Future<Map<String, dynamic>?> Function({
+  Map<String, dynamic>? routeArgs,
+});
+
+/// Reads named participants, messages, and optional counts from a payload.
+/// Returns null when the payload has no real room activity.
+Map<String, dynamic>? villageCafePayloadFromMap(Map<String, dynamic> raw) {
+  final nested = raw['cafe'] ?? raw['room'] ?? raw['payload'];
+  final source = nested is Map
+      ? Map<String, dynamic>.from(nested)
+      : Map<String, dynamic>.from(raw);
+
+  final messages = _namedMessages(source['messages'] ?? raw['messages']);
+  final voiceMessages = _namedVoiceMessages(
+    source['voiceMessages'] ??
+        source['voice_messages'] ??
+        raw['voiceMessages'] ??
+        raw['voice_messages'],
+  );
+  final participants = _namedParticipants(
+    source['participants'] ?? raw['participants'],
+  );
+
+  if (messages.isEmpty && voiceMessages.isEmpty && participants.isEmpty) {
+    return null;
+  }
+
+  final language = _nonEmpty(
+    source['language'] ??
+        source['languageName'] ??
+        source['lang'] ??
+        raw['language'] ??
+        raw['lang'],
+  );
+  final onlineCount = _optionalCount(
+    source['onlineCount'] ??
+        source['online_count'] ??
+        source['online'] ??
+        raw['onlineCount'] ??
+        raw['online_count'],
+  );
+  final learnerCount = _optionalCount(
+    source['learnerCount'] ??
+        source['learner_count'] ??
+        raw['learnerCount'] ??
+        raw['learner_count'],
+  );
+
+  return <String, dynamic>{
+    if (language != null) 'language': language,
+    if (onlineCount != null) 'onlineCount': onlineCount,
+    if (learnerCount != null) 'learnerCount': learnerCount,
+    'participants': participants,
+    'messages': messages,
+    'voiceMessages': voiceMessages,
+  };
+}
+
+List<Map<String, dynamic>> _namedParticipants(dynamic raw) {
+  if (raw is! List) return const [];
+  final out = <Map<String, dynamic>>[];
+  for (final item in raw) {
+    if (item is String) {
+      final name = item.trim();
+      if (name.isEmpty) continue;
+      out.add(<String, dynamic>{'name': name});
+      continue;
+    }
+    if (item is! Map) continue;
+    final map = Map<String, dynamic>.from(item);
+    final name = _personName(map);
+    if (name == null) continue;
+    out.add(<String, dynamic>{
+      'name': name,
+      if (_nonEmpty(map['id'] ?? map['user_id'] ?? map['userId']) != null)
+        'id': _nonEmpty(map['id'] ?? map['user_id'] ?? map['userId']),
+    });
+  }
+  return out;
+}
+
+List<Map<String, dynamic>> _namedMessages(dynamic raw) {
+  if (raw is! List) return const [];
+  final out = <Map<String, dynamic>>[];
+  for (final item in raw) {
+    if (item is! Map) continue;
+    final map = Map<String, dynamic>.from(item);
+    final name = _personName(map);
+    final text = _nonEmpty(
+      map['text'] ??
+          map['body'] ??
+          map['message'] ??
+          map['content'] ??
+          map['swahili'],
+    );
+    if (name == null || text == null) continue;
+    final translation = _nonEmpty(
+      map['translation'] ?? map['english'] ?? map['gloss'],
+    );
+    out.add(<String, dynamic>{
+      'name': name,
+      'text': text,
+      if (translation != null) 'translation': translation,
+      'isElder': map['isElder'] == true || map['is_elder'] == true,
+    });
+  }
+  return out;
+}
+
+List<Map<String, dynamic>> _namedVoiceMessages(dynamic raw) {
+  if (raw is! List) return const [];
+  final out = <Map<String, dynamic>>[];
+  for (final item in raw) {
+    if (item is! Map) continue;
+    final map = Map<String, dynamic>.from(item);
+    final name = _personName(map);
+    if (name == null) continue;
+    final amplitudes = _amplitudesFrom(map['amplitudes'] ?? map['waveform']);
+    final duration = _nonEmpty(map['duration'] ?? map['durationLabel']);
+    out.add(<String, dynamic>{
+      'name': name,
+      if (amplitudes != null) 'amplitudes': amplitudes,
+      if (duration != null) 'duration': duration,
+    });
+  }
+  return out;
+}
+
+List<double>? _amplitudesFrom(dynamic raw) {
+  if (raw is! List || raw.isEmpty) return null;
+  final out = <double>[];
+  for (final item in raw) {
+    if (item is num) {
+      out.add(item.toDouble());
+    } else {
+      return null;
+    }
+  }
+  return out.isEmpty ? null : out;
+}
+
+String? _personName(Map<String, dynamic> map) {
+  return _nonEmpty(
+    map['name'] ??
+        map['user_name'] ??
+        map['userName'] ??
+        map['display_name'] ??
+        map['displayName'] ??
+        map['username'] ??
+        map['sender'],
+  );
+}
+
+String? _nonEmpty(dynamic value) {
+  final text = value?.toString().trim();
+  if (text == null || text.isEmpty) return null;
+  return text;
+}
+
+int? _optionalCount(dynamic value) {
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  if (value is String) return int.tryParse(value.trim());
+  return null;
+}
+
+/// Default loader: Café room data from route args only. No village feed or
+/// voice-message list calls.
+Future<Map<String, dynamic>?> defaultVillageCafeLoader({
+  Map<String, dynamic>? routeArgs,
+}) async {
+  if (routeArgs == null) return null;
+  return villageCafePayloadFromMap(routeArgs);
+}
 
 class VillageCafeScreen extends ConsumerStatefulWidget {
-  const VillageCafeScreen({super.key});
+  const VillageCafeScreen({
+    super.key,
+    this.cafeLoader = defaultVillageCafeLoader,
+  });
+
+  final VillageCafeLoader cafeLoader;
 
   @override
   ConsumerState<VillageCafeScreen> createState() => _VillageCafeScreenState();
@@ -17,21 +198,115 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
   final _scrollController = ScrollController();
   final _chatController = TextEditingController();
 
-  static const _chatMessages = [
-    _ChatMsg('Amina K.', 'AM', 'Habari za asubuhi! Leo tunajifunza nini?',
-        'Good morning! What are we learning today?', false),
-    _ChatMsg('Juma M.', 'JM', 'Tunaendelea na vitenzi vya wakati uliopita.',
-        'We continue with past tense verbs.', false),
-    _ChatMsg('Lila S.', 'LS', 'Nimefurahi sana kusikia hilo!',
-        'I am very happy to hear that!', false),
-    _ChatMsg('Elder Mwangi', 'EM', 'Karibu watoto. Lugha ni daraja la tamaduni.',
-        'Welcome children. Language is a bridge of cultures.', true),
-  ];
+  bool _loading = true;
+  bool _roomAvailable = false;
+  String? _language;
+  int? _onlineCount;
+  int? _learnerCount;
+  List<_CafeParticipant> _participants = const [];
+  List<_CafeMessage> _messages = const [];
+  List<_CafeVoiceMessage> _voiceMessages = const [];
+  final List<String> _localMessages = <String>[];
 
-  static const _waveAmplitudes = [
-    0.3, 0.6, 0.9, 0.5, 0.8, 0.4, 0.7, 0.95, 0.6, 0.3,
-    0.5, 0.8, 0.4, 0.6, 0.2, 0.7, 0.5, 0.3, 0.6, 0.4,
-  ];
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadRoom());
+  }
+
+  Future<void> _loadRoom() async {
+    if (!mounted) return;
+    setState(() {
+      _loading = true;
+      _roomAvailable = false;
+    });
+
+    final route = ModalRoute.of(context)?.settings.arguments;
+    Map<String, dynamic>? routeArgs;
+    if (route is Map) {
+      routeArgs = Map<String, dynamic>.from(route);
+    }
+
+    Map<String, dynamic>? payload;
+    try {
+      payload = await widget.cafeLoader(routeArgs: routeArgs);
+    } catch (_) {
+      payload = null;
+    }
+
+    if (!mounted) return;
+    final parsed = payload == null ? null : villageCafePayloadFromMap(payload);
+    if (parsed == null) {
+      setState(() {
+        _loading = false;
+        _roomAvailable = false;
+        _language = null;
+        _onlineCount = null;
+        _learnerCount = null;
+        _participants = const [];
+        _messages = const [];
+        _voiceMessages = const [];
+        _localMessages.clear();
+      });
+      return;
+    }
+
+    final participants = (parsed['participants'] as List)
+        .whereType<Map>()
+        .map((item) => _CafeParticipant(name: item['name']?.toString() ?? ''))
+        .where((p) => p.name.isNotEmpty)
+        .toList(growable: false);
+    final messages = (parsed['messages'] as List)
+        .whereType<Map>()
+        .map((item) {
+          final map = Map<String, dynamic>.from(item);
+          return _CafeMessage(
+            name: map['name']?.toString() ?? '',
+            text: map['text']?.toString() ?? '',
+            translation: map['translation']?.toString(),
+            isElder: map['isElder'] == true,
+          );
+        })
+        .where((m) => m.name.isNotEmpty && m.text.isNotEmpty)
+        .toList(growable: false);
+    final voiceMessages = (parsed['voiceMessages'] as List)
+        .whereType<Map>()
+        .map((item) {
+          final map = Map<String, dynamic>.from(item);
+          final rawAmplitudes = map['amplitudes'];
+          return _CafeVoiceMessage(
+            name: map['name']?.toString() ?? '',
+            amplitudes: rawAmplitudes is List
+                ? rawAmplitudes.whereType<num>().map((n) => n.toDouble()).toList()
+                : null,
+            duration: map['duration']?.toString(),
+          );
+        })
+        .where((m) => m.name.isNotEmpty)
+        .toList(growable: false);
+
+    setState(() {
+      _loading = false;
+      _roomAvailable = true;
+      _language = parsed['language']?.toString();
+      _onlineCount = parsed['onlineCount'] is int ? parsed['onlineCount'] as int : null;
+      _learnerCount =
+          parsed['learnerCount'] is int ? parsed['learnerCount'] as int : null;
+      _participants = participants;
+      _messages = messages;
+      _voiceMessages = voiceMessages;
+    });
+  }
+
+  void _submitLocalMessage() {
+    final text = _chatController.text.trim();
+    if (text.isEmpty || !_roomAvailable) return;
+    HapticFeedback.lightImpact();
+    setState(() {
+      _localMessages.add(text);
+      _chatController.clear();
+    });
+  }
 
   @override
   void dispose() {
@@ -42,43 +317,94 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GriotScaffold(
       resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(context),
-            Expanded(
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 16.h),
-                    _buildDailySpecial(context),
-                    SizedBox(height: 20.h),
-                    _buildWhoBrewing(context),
-                    SizedBox(height: 20.h),
-                    _buildElderWelcome(context),
-                    SizedBox(height: 16.h),
-                    ..._chatMessages.map((m) => _buildChatBubble(context, m)),
-                    SizedBox(height: 12.h),
-                    _buildVoiceMessage(context),
-                    SizedBox(height: 80.h),
-                  ],
-                ),
-              ),
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : !_roomAvailable
+                ? _buildUnavailable(l10n)
+                : Column(
+                    children: [
+                      _buildHeader(context),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          controller: _scrollController,
+                          physics: const BouncingScrollPhysics(),
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(height: 16.h),
+                              if (_participants.isNotEmpty) ...[
+                                _buildWhoBrewing(context),
+                                SizedBox(height: 20.h),
+                              ],
+                              ..._messages.map((m) => _buildChatBubble(context, m)),
+                              ..._voiceMessages
+                                  .map((m) => _buildVoiceMessage(context, m)),
+                              ..._localMessages
+                                  .map((text) => _buildLocalBubble(context, text)),
+                              SizedBox(height: 80.h),
+                            ],
+                          ),
+                        ),
+                      ),
+                      _buildChatInput(context),
+                    ],
+                  ),
+      ),
+    );
+  }
+
+  Widget _buildUnavailable(AppLocalizations? l10n) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 24.w),
+      child: Column(
+        children: [
+          SizedBox(height: 8.h),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: GestureDetector(
+              onTap: () => Navigator.maybePop(context),
+              child: Icon(Icons.arrow_back_rounded, size: 24.sp),
             ),
-            _buildChatInput(context),
-          ],
-        ),
+          ),
+          const Spacer(),
+          Icon(Icons.coffee_outlined,
+              size: 48.sp, color: ModernGriotColors.onSurfaceVariant),
+          SizedBox(height: 16.h),
+          Text(
+            l10n?.commonStateUnavailable ?? '',
+            style: ModernGriotTypography.titleMedium(),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            l10n?.content_not_available_yet ?? '',
+            style: ModernGriotTypography.bodySmall(
+              color: ModernGriotColors.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 20.h),
+          FilledButton.icon(
+            onPressed: _loadRoom,
+            icon: const Icon(Icons.refresh),
+            label: Text(l10n?.lessonRetry ?? ''),
+          ),
+          const Spacer(),
+        ],
       ),
     );
   }
 
   Widget _buildHeader(BuildContext context) {
+    final subtitleParts = <String>[
+      if (_language != null && _language!.isNotEmpty) _language!,
+      if (_onlineCount != null) '$_onlineCount online',
+    ];
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       decoration: BoxDecoration(
@@ -109,128 +435,44 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
               children: [
                 Text('Village Café',
                     style: ModernGriotTypography.titleSmall()),
-                Text('Swahili · 18 online',
+                if (subtitleParts.isNotEmpty)
+                  Text(
+                    subtitleParts.join(' · '),
                     style: ModernGriotTypography.labelSmall(
-                        color: ModernGriotColors.secondary)),
-              ],
-            ),
-          ),
-          Icon(Icons.more_vert_rounded,
-              size: 22.sp, color: ModernGriotColors.onSurfaceVariant),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDailySpecial(BuildContext context) {
-    return GriotCard(
-      surfaceLevel: 0,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.local_cafe_rounded,
-                  size: 18.sp, color: ModernGriotColors.primaryContainer),
-              SizedBox(width: 8.w),
-              Text('Daily Special',
-                  style: ModernGriotTypography.titleSmall(
-                      color: ModernGriotColors.primaryContainer)),
-              const Spacer(),
-              const GriotBadgePill(
-                label: 'NEW',
-                color: ModernGriotColors.secondaryContainer,
-                textColor: ModernGriotColors.onSecondaryContainer,
-              ),
-            ],
-          ),
-          SizedBox(height: 12.h),
-          Text('Kupenda',
-              style: ModernGriotTypography.headlineSmall()),
-          Text('(verb) — to love',
-              style: ModernGriotTypography.bodySmall()),
-          SizedBox(height: 12.h),
-          Container(
-            decoration: BoxDecoration(
-              color: ModernGriotColors.surfaceContainerHighest,
-              borderRadius: ModernGriotRadius.borderLg,
-            ),
-            child: Table(
-              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-              columnWidths: const {
-                0: FlexColumnWidth(2),
-                1: FlexColumnWidth(3),
-              },
-              children: [
-                _conjugationRow('Mimi', 'Ninapenda', isHeader: true),
-                _conjugationRow('Wewe', 'Unapenda'),
-                _conjugationRow('Yeye', 'Anapenda'),
-                _conjugationRow('Sisi', 'Tunapenda'),
-                _conjugationRow('Wao', 'Wanapenda'),
+                        color: ModernGriotColors.secondary),
+                  ),
               ],
             ),
           ),
         ],
       ),
-    );
-  }
-
-  TableRow _conjugationRow(String pronoun, String verb,
-      {bool isHeader = false}) {
-    return TableRow(
-      decoration: isHeader
-          ? BoxDecoration(
-              color: ModernGriotColors.primary.withAlpha(12),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(12.r)),
-            )
-          : null,
-      children: [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-          child: Text(pronoun,
-              style: ModernGriotTypography.labelMedium(
-                  color: ModernGriotColors.onSurfaceVariant)),
-        ),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-          child: Text(verb,
-              style: ModernGriotTypography.bodyMedium(
-                  color: ModernGriotColors.primary)),
-        ),
-      ],
     );
   }
 
   Widget _buildWhoBrewing(BuildContext context) {
-    final avatars = [
-      ('AM', LingAfriqTokens.hexFF9E3D00),
-      ('JM', LingAfriqTokens.hexFF526124),
-      ('LS', LingAfriqTokens.hexFF7B5733),
-      ('NK', LingAfriqTokens.hexFFFF7A35),
-      ('BW', LingAfriqTokens.hexFF3A1500),
-    ];
-
+    final shown = _participants.take(5).toList(growable: false);
+    final countLabel = _learnerCount ?? _participants.length;
     return Row(
       children: [
         SizedBox(
-          width: (24.r * avatars.length) + 12.w,
+          width: (24.r * shown.length) + 12.w,
           height: 36.r,
           child: Stack(
-            children: List.generate(avatars.length, (i) {
+            children: List.generate(shown.length, (i) {
               return Positioned(
                 left: i * 20.0.w,
                 child: Container(
                   width: 36.r,
                   height: 36.r,
                   decoration: BoxDecoration(
-                    color: avatars[i].$2,
+                    color: ModernGriotColors.primary,
                     shape: BoxShape.circle,
                     border: Border.all(
                         color: ModernGriotColors.surface, width: 2.5),
                   ),
                   child: Center(
                     child: Text(
-                      avatars[i].$1,
+                      _initialsFor(shown[i].name),
                       style: TextStyle(
                         fontSize: 10.sp,
                         fontWeight: FontWeight.w700,
@@ -246,7 +488,7 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
         SizedBox(width: 8.w),
         Expanded(
           child: Text(
-            "Who's Brewing — 5 learners chatting",
+            '$countLabel learners',
             style: ModernGriotTypography.labelSmall(
                 color: ModernGriotColors.onSurfaceVariant),
           ),
@@ -255,55 +497,7 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
     );
   }
 
-  Widget _buildElderWelcome(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(14.r),
-      decoration: BoxDecoration(
-        color: ModernGriotColors.surfaceContainerLow,
-        borderRadius: ModernGriotRadius.borderXl,
-        border: Border(
-          left: BorderSide(
-            color: ModernGriotColors.secondary,
-            width: 4.w,
-          ),
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 32.r,
-            height: 32.r,
-            decoration: const BoxDecoration(
-              color: ModernGriotColors.secondaryContainer,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.auto_stories_rounded,
-                size: 16.sp, color: ModernGriotColors.secondary),
-          ),
-          SizedBox(width: 10.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Elder Mwangi',
-                    style: ModernGriotTypography.labelMedium(
-                        color: ModernGriotColors.secondary)),
-                SizedBox(height: 4.h),
-                Text(
-                  '"Mti mmoja hauundi msitu" — One tree does not make a forest. '
-                  'Welcome to the café. Learn together, grow together.',
-                  style: ModernGriotTypography.bodySmall(),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildChatBubble(BuildContext context, _ChatMsg msg) {
+  Widget _buildChatBubble(BuildContext context, _CafeMessage msg) {
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
       child: Row(
@@ -320,7 +514,7 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
             ),
             child: Center(
               child: Text(
-                msg.initials,
+                _initialsFor(msg.name),
                 style: TextStyle(
                   fontSize: 10.sp,
                   fontWeight: FontWeight.w700,
@@ -354,13 +548,16 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(msg.swahili,
+                      Text(msg.text,
                           style: ModernGriotTypography.bodyMedium(
                               color: ModernGriotColors.onSurface)),
-                      SizedBox(height: 4.h),
-                      Text(msg.english,
-                          style: ModernGriotTypography.bodySmall(
-                              color: ModernGriotColors.onSurfaceVariant)),
+                      if (msg.translation != null &&
+                          msg.translation!.isNotEmpty) ...[
+                        SizedBox(height: 4.h),
+                        Text(msg.translation!,
+                            style: ModernGriotTypography.bodySmall(
+                                color: ModernGriotColors.onSurfaceVariant)),
+                      ],
                     ],
                   ),
                 ),
@@ -372,7 +569,8 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
     );
   }
 
-  Widget _buildVoiceMessage(BuildContext context) {
+  Widget _buildVoiceMessage(BuildContext context, _CafeVoiceMessage msg) {
+    final amplitudes = msg.amplitudes;
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
       child: Row(
@@ -386,11 +584,13 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
               shape: BoxShape.circle,
             ),
             child: Center(
-              child: Text('JM',
-                  style: TextStyle(
-                      fontSize: 10.sp,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white)),
+              child: Text(
+                _initialsFor(msg.name),
+                style: TextStyle(
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white),
+              ),
             ),
           ),
           SizedBox(width: 10.w),
@@ -398,7 +598,7 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Juma M.',
+                Text(msg.name,
                     style: ModernGriotTypography.labelSmall(
                         color: ModernGriotColors.onSurface)),
                 SizedBox(height: 4.h),
@@ -418,19 +618,24 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
                       Icon(Icons.play_circle_filled_rounded,
                           size: 28.sp,
                           color: ModernGriotColors.primaryContainer),
-                      SizedBox(width: 10.w),
-                      const Expanded(
-                        child: GriotWaveformVisualizer(
-                          amplitudes: _waveAmplitudes,
-                          height: 32,
-                          barWidth: 3,
-                          gap: 2,
+                      if (amplitudes != null && amplitudes.isNotEmpty) ...[
+                        SizedBox(width: 10.w),
+                        Expanded(
+                          child: GriotWaveformVisualizer(
+                            amplitudes: amplitudes,
+                            height: 32,
+                            barWidth: 3,
+                            gap: 2,
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 8.w),
-                      Text('0:12',
-                          style: ModernGriotTypography.labelSmall(
-                              color: ModernGriotColors.onSurfaceVariant)),
+                      ] else
+                        const Spacer(),
+                      if (msg.duration != null && msg.duration!.isNotEmpty) ...[
+                        SizedBox(width: 8.w),
+                        Text(msg.duration!,
+                            style: ModernGriotTypography.labelSmall(
+                                color: ModernGriotColors.onSurfaceVariant)),
+                      ],
                     ],
                   ),
                 ),
@@ -438,6 +643,31 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildLocalBubble(BuildContext context, String text) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 12.h),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+          decoration: BoxDecoration(
+            color: ModernGriotColors.primary.withAlpha(24),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(ModernGriotRadius.xl),
+              bottomLeft: Radius.circular(ModernGriotRadius.xl),
+              bottomRight: Radius.circular(ModernGriotRadius.xl),
+            ),
+          ),
+          child: Text(
+            text,
+            style: ModernGriotTypography.bodyMedium(
+                color: ModernGriotColors.onSurface),
+          ),
+        ),
       ),
     );
   }
@@ -457,20 +687,6 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
       ),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: () => HapticFeedback.lightImpact(),
-            child: Container(
-              width: 36.r,
-              height: 36.r,
-              decoration: const BoxDecoration(
-                color: ModernGriotColors.surfaceContainerHighest,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.add_rounded,
-                  size: 20.sp, color: ModernGriotColors.onSurfaceVariant),
-            ),
-          ),
-          SizedBox(width: 8.w),
           Expanded(
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 14.w),
@@ -482,6 +698,8 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
               child: TextField(
                 controller: _chatController,
                 style: ModernGriotTypography.bodySmall(),
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => _submitLocalMessage(),
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   hintText: 'Andika ujumbe... (Type a message)',
@@ -493,7 +711,7 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
           ),
           SizedBox(width: 8.w),
           GestureDetector(
-            onTap: () => HapticFeedback.mediumImpact(),
+            onTap: _submitLocalMessage,
             child: Container(
               width: 36.r,
               height: 36.r,
@@ -501,7 +719,7 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
                 gradient: ModernGriotGradients.signatureGradient,
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.mic_rounded,
+              child: Icon(Icons.send_rounded,
                   size: 18.sp, color: ModernGriotColors.onPrimary),
             ),
           ),
@@ -511,12 +729,45 @@ class _VillageCafeScreenState extends ConsumerState<VillageCafeScreen> {
   }
 }
 
-class _ChatMsg {
-  const _ChatMsg(
-      this.name, this.initials, this.swahili, this.english, this.isElder);
+String _initialsFor(String name) {
+  final parts = name
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((part) => part.isNotEmpty)
+      .toList(growable: false);
+  if (parts.isEmpty) return '';
+  if (parts.length == 1) {
+    final value = parts.first;
+    return value.substring(0, value.length >= 2 ? 2 : 1).toUpperCase();
+  }
+  return ('${parts.first[0]}${parts.last[0]}').toUpperCase();
+}
+
+class _CafeParticipant {
+  const _CafeParticipant({required this.name});
   final String name;
-  final String initials;
-  final String swahili;
-  final String english;
+}
+
+class _CafeMessage {
+  const _CafeMessage({
+    required this.name,
+    required this.text,
+    this.translation,
+    this.isElder = false,
+  });
+  final String name;
+  final String text;
+  final String? translation;
   final bool isElder;
+}
+
+class _CafeVoiceMessage {
+  const _CafeVoiceMessage({
+    required this.name,
+    this.amplitudes,
+    this.duration,
+  });
+  final String name;
+  final List<double>? amplitudes;
+  final String? duration;
 }
