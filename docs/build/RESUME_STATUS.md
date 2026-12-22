@@ -26,7 +26,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | Practice and culture | partial | Review Rush opens from Words and Learn. Writing keeps tone marks. Culture shelf opens magazine, heritage, history, and mannerisms. Grammar, vocab, listening, and magazine stay empty without reviewed content. Phrase DNA, quiz, dialect, passport, and heritage screens no longer invent content. Offline Downloads opens from Settings. FSRS unification and licensed audio still missing |
 | Speak and AI tutor | partial | Tutor and Polie failures no longer invent a reply. Scenarios and the two coaches open from Speak. Coach insights show stored corrections. Missions and personas fail loud. LingChat opens Polie. Approved curriculum, live STT, and server scores are still missing |
 | Point and Say, Live Translate, Import Media | partial | Language pickers use the existing list. Missing gloss, audio, verified OCR, and unsupported on-device speech are named. Socket auth still needs the server |
-| onboarding audit walks | done | Audit and golden walks tap I'm new after first-win. Five audit cases passed. Ten onboarding goldens still differ because Android hides Sign in with Apple. Images were not regenerated |
+| onboarding audit walks | done | Audit and golden walks tap I'm new after first-win. Five audit cases passed. Tope approved all 10 onboarding goldens. Those images now match the Android UI without Sign in with Apple |
 | offline Hive lock rerun | done | vocabulary_store, offline_progress, offline_flow, and p12_019 passed when no other tester held /tmp locks |
 | P-085 My Words SRS | partial | Chat saves write VocabularyStore. yo and yoruba match. Learn Words review still defaults to yo. Insights and other SRS screens remain |
 | P-082 Placement | partial | Reviewed items only. Beginner skip starts at A1 with no score. Retake does not claim Path moved without a server result. Reviewed bank and Path retake entry still missing |
@@ -50,6 +50,8 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-141 Taxi Survival | partial | Play slugs map to sw and pcm. Unreviewed hardcoded stops stay out. No reviewed human recordings exist, so the game stays empty with Retry. Native-speed recordings and listening writeback remain |
 | P-142 Tone Trainer | partial | Play slugs map to tone-model codes. Bundled models.json loads. Swahili shows no HML UI. Verified lexemes only. Empty and unavailable offer Retry. No invented pairs, notes, scores, or TTS. Downstep scoring, Tone Gym writeback, and live scorer remain |
 | P-143 Pronunciation Duel | partial | Fallback-tagged cards stay out. Empty and unavailable offer Retry. Missing recordings are named. Fake waveforms are gone. Utterance scoring stays honest. Friend duels, under-18 invite gates, licensed recordings, and learner-model writeback remain |
+| P-144 Pronunciation Game | partial | Due or reviewed words and verified cards only. Static pool, TTS-as-recording, scores, and points stay out. Empty and unavailable offer Retry. Missing audio is named. Shared results say practice was not scored. Tone Gym ladder, verified scoring, and server tier progress remain |
+| onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
 - F-053 Live Translate: Partial (client polling fallback; nginx unverified)
@@ -73,6 +75,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-071 Taxi Survival: Partial (honest empty state; native-speed recordings and listening writeback remain)
 - F-072 Tone Trainer: Partial (mapped inventories and honest empty state; downstep scoring and Tone Gym writeback remain)
 - F-073 Pronunciation Duel: Partial (reviewed cards and honest audio; friend duels and licensed recordings remain)
+- F-074 Pronunciation Game: Partial (reviewed words and honest audio; Tone Gym ladder and verified scoring remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens

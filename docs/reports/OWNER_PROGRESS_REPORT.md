@@ -53,11 +53,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Taxi Survival no longer shows unreviewed hardcoded stop calls. Swahili and Pidgin map to their own stop lists. No reviewed conductor recordings are available yet, so the game says that and offers Retry. Synthetic voice is not used.
 - Tone Trainer maps Play language names to the tone inventories. Swahili does not show High-Mid-Low tone choices. If verified tonal words are missing, the game says so and offers Retry. It does not show a made-up score.
 - Pronunciation Duel uses real learner cards or verified cards already in the session. Fallback cards stay out. If none are ready, the game says so and offers Retry. A missing recording is named. Synthetic voice and made-up waveforms are not used.
+- Pronunciation Practice uses words already saved for review, or verified cards already loaded. The old static word list is gone. If none are ready, the game says so and offers Retry. A missing recording is named. The round does not show a made-up score.
 
 ## Progress
-- Cards: 759 Done, 80 Partial, 204 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 80 Partial out of 151.
-- Problems: 38 Fixed, 87 Partial, 4 Blocked, 91 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 81 Partial, 203 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 81 Partial out of 151.
+- Problems: 38 Fixed, 88 Partial, 4 Blocked, 90 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -65,7 +66,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Polie live speech-to-text, streaming replies, and verified gloss still need the backend and lexicon pack.
 - Yoruba and other African locale ARBs still leave most UI strings in English. Missing keys fall back to English.
 - Several UI_PASS FAIL screens already have later code fixes and still need a visual re-review.
-- Ten onboarding goldens still show the old Sign in with Apple button. Updating those images needs a per-image yes.
+- The ten approved onboarding goldens now match the Android screens without Sign in with Apple.
 - Learn Words review still asks for Yoruba even when the learner chose another language.
 - Direct messages stay closed until the server returns a coarse age band for the other person.
 - Sign-in lockout still needs the server.
@@ -108,6 +109,8 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/games/p8_f071_taxi_survival_honesty_test.dart test/games/p8_923_danfo_rush_test.dart` passed (13 tests). Analyze of the Taxi Survival Dart files: no issues.
 - `flutter test test/screens/games/tone_trainer_game_test.dart` passed (8 tests). Analyze of the Tone Trainer Dart files: no issues.
 - `flutter test test/screens/games/pronunciation_duel_game_test.dart` passed (4 tests). Analyze of the Pronunciation Duel Dart files: no issues.
+- `flutter test test/screens/games/pronunciation_game_test.dart` passed (5 tests). Analyze of the Pronunciation Game Dart files: no issues.
+- `flutter test test/onboarding/unified_steps_golden_test.dart` passed (7 tests) after the ten approved golden images were updated.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
