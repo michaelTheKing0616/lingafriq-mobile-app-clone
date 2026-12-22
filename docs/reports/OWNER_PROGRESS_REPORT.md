@@ -115,11 +115,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Social Gifting uses the stored Cowrie balance and the stored gift catalog. A missing cost is not shown as 50 Cowries. A failed send does not look successful.
 - Village corrections shows stored original and corrected text. A row missing that text stays hidden. Missing vote counts are not shown as 0. A failed load offers Retry.
 - Radio discovery shows stored room names and stored participant counts. A missing count is not shown as 0 of 50. Rooms without a stored name stay hidden. A failed load offers Retry.
+- The teacher dashboard shows stored student names and stored class numbers. A missing name is not shown as Learner. A missing count is not shown as 0. A failed load offers Retry. Someone who is not a teacher still cannot open the class data.
 
 ## Progress
-- Cards: 759 Done, 130 Partial, 154 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 130 Partial out of 151.
-- Problems: 44 Fixed, 143 Partial, 4 Blocked, 29 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 131 Partial, 153 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 131 Partial out of 151.
+- Problems: 44 Fixed, 144 Partial, 4 Blocked, 28 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -233,6 +234,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/social/social_gifting_honesty_test.dart` passed (9 tests). Analyze of the Social Gifting Dart files: no issues.
 - `flutter test test/screens/village/village_corrections_honesty_test.dart test/screens/social/p9_951_community_corrections_test.dart` passed (11 tests). Analyze of the Village corrections Dart files: no issues.
 - `flutter test test/screens/social_audio/social_audio_rooms_honesty_test.dart test/screens/social_audio/social_audio_test.dart test/screens/social_audio/p9_947_create_room_test.dart` passed (17 tests). Analyze of the Social Audio Dart files: no issues.
+- `flutter test test/screens/classroom/teacher_dashboard_honesty_test.dart test/screens/contribute/verify_contribute_test.dart` passed (17 tests). Analyze of the Teacher Dashboard Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
