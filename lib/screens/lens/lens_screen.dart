@@ -5,6 +5,8 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_object_detection/google_mlkit_object_detection.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/lens/lens_language_chip.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -13,6 +15,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Copy key: [lens.permission.denied]
 const String lensPermissionDeniedMessage =
     'Lens needs camera access to show what you are pointing at.';
+
+/// Copy key: [lens.permission.rationale.title]
+const String lensCameraRationaleTitle = 'Point at things to learn';
+
+/// Copy key: [lens.permission.rationale.body]
+const String lensCameraRationaleBody =
+    'Point & Say Lens uses your camera to see what you are pointing at. '
+    'You can tap detected objects to hear their names in your learning language.';
+
+/// Copy key: [lens.permission.rationale.continue]
+const String lensCameraRationaleContinueLabel = 'Continue';
+
+/// Copy key: [lens.permission.rationale.cancel]
+const String lensCameraRationaleCancelLabel = 'Cancel';
 
 const String _sessionLanguageKey = 'lens_session_language';
 
@@ -29,6 +45,7 @@ class LensDetection {
 
 enum LensCameraPhase {
   loading,
+  permissionRationale,
   live,
   permissionDenied,
   noCamera,
@@ -42,6 +59,8 @@ class LensScreen extends ConsumerStatefulWidget {
     this.debugDetections,
     this.skipCameraInit = false,
     this.onDetectionLabelTap,
+    this.cameraPermissionStatus,
+    this.cameraPermissionRequest,
   });
 
   final String fallbackLanguage;
@@ -49,6 +68,12 @@ class LensScreen extends ConsumerStatefulWidget {
   final List<LensDetection>? debugDetections;
   final bool skipCameraInit;
   final void Function(String mlKitLabel)? onDetectionLabelTap;
+
+  /// Test hook: replaces [Permission.camera.status].
+  final Future<PermissionStatus> Function()? cameraPermissionStatus;
+
+  /// Test hook: replaces [Permission.camera.request].
+  final Future<PermissionStatus> Function()? cameraPermissionRequest;
 
   @override
   ConsumerState<LensScreen> createState() => _LensScreenState();
@@ -64,6 +89,16 @@ class _LensScreenState extends ConsumerState<LensScreen>
   ObjectDetector? _detector;
   bool _processingFrame = false;
   DateTime _lastDetectAt = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _permissionPermanentlyDenied = false;
+
+  Future<PermissionStatus> _readCameraStatus() {
+    return widget.cameraPermissionStatus?.call() ?? Permission.camera.status;
+  }
+
+  Future<PermissionStatus> _requestCameraPermission() {
+    return widget.cameraPermissionRequest?.call() ?? Permission.camera.request();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -109,12 +144,70 @@ class _LensScreenState extends ConsumerState<LensScreen>
     if (!mounted) return;
     setState(() => _phase = LensCameraPhase.loading);
 
-    final status = await Permission.camera.request();
-    if (!status.isGranted) {
-      if (mounted) setState(() => _phase = LensCameraPhase.permissionDenied);
+    final status = await _readCameraStatus();
+    if (status.isGranted) {
+      await _startCamera();
       return;
     }
+    if (status.isPermanentlyDenied) {
+      if (mounted) {
+        setState(() {
+          _permissionPermanentlyDenied = true;
+          _phase = LensCameraPhase.permissionDenied;
+        });
+      }
+      return;
+    }
+    if (mounted) {
+      setState(() => _phase = LensCameraPhase.permissionRationale);
+    }
+  }
 
+  Future<void> _onRationaleContinue() async {
+    if (!mounted) return;
+    setState(() => _phase = LensCameraPhase.loading);
+    final status = await _requestCameraPermission();
+    if (!status.isGranted) {
+      if (mounted) {
+        setState(() {
+          _permissionPermanentlyDenied = status.isPermanentlyDenied;
+          _phase = LensCameraPhase.permissionDenied;
+        });
+      }
+      return;
+    }
+    await _startCamera();
+  }
+
+  void _onRationaleCancel() {
+    if (!mounted) return;
+    setState(() {
+      _permissionPermanentlyDenied = false;
+      _phase = LensCameraPhase.permissionDenied;
+    });
+  }
+
+  Future<void> _onRetryPermission() async {
+    if (!mounted) return;
+    setState(() => _phase = LensCameraPhase.loading);
+    var status = await _readCameraStatus();
+    if (!status.isGranted && !status.isPermanentlyDenied) {
+      status = await _requestCameraPermission();
+    }
+    if (status.isGranted) {
+      await _startCamera();
+      return;
+    }
+    if (mounted) {
+      setState(() {
+        _permissionPermanentlyDenied = status.isPermanentlyDenied;
+        _phase = LensCameraPhase.permissionDenied;
+      });
+    }
+  }
+
+  Future<void> _startCamera() async {
+    if (!mounted) return;
     try {
       final cameras = await availableCameras();
       if (cameras.isEmpty) {
@@ -212,6 +305,10 @@ class _LensScreenState extends ConsumerState<LensScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        _phase == LensCameraPhase.permissionDenied) {
+      unawaited(_retryPermissionAfterSettings());
+    }
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) return;
     if (state == AppLifecycleState.inactive) {
@@ -219,6 +316,12 @@ class _LensScreenState extends ConsumerState<LensScreen>
     } else if (state == AppLifecycleState.resumed && _phase == LensCameraPhase.live) {
       controller.startImageStream(_onCameraImage);
     }
+  }
+
+  Future<void> _retryPermissionAfterSettings() async {
+    final status = await _readCameraStatus();
+    if (!mounted || !status.isGranted) return;
+    await _startCamera();
   }
 
   @override
@@ -262,9 +365,16 @@ class _LensScreenState extends ConsumerState<LensScreen>
         return const Center(
           child: CircularProgressIndicator(color: Colors.white),
         );
+      case LensCameraPhase.permissionRationale:
+        return _CameraPermissionRationale(
+          onContinue: _onRationaleContinue,
+          onCancel: _onRationaleCancel,
+        );
       case LensCameraPhase.permissionDenied:
         return _PermissionDeniedState(
+          permanentlyDenied: _permissionPermanentlyDenied,
           onOpenSettings: () => openAppSettings(),
+          onRetry: _permissionPermanentlyDenied ? null : _onRetryPermission,
         );
       case LensCameraPhase.noCamera:
         return const Center(
@@ -299,31 +409,151 @@ class _LensScreenState extends ConsumerState<LensScreen>
   }
 }
 
-class _PermissionDeniedState extends StatelessWidget {
-  const _PermissionDeniedState({required this.onOpenSettings});
+class _CameraPermissionRationale extends StatelessWidget {
+  const _CameraPermissionRationale({
+    required this.onContinue,
+    required this.onCancel,
+  });
 
-  final VoidCallback onOpenSettings;
+  static const Key rationaleKey = ValueKey<String>('lens-camera-rationale');
+
+  final Future<void> Function() onContinue;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
+    final l10n = l10nOf(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        key: rationaleKey,
+        padding: EdgeInsets.all(LingAfriqTokens.spacing16 * textScaler.scale(1).clamp(1, 2)),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(Icons.videocam_off_outlined, size: 48, color: Colors.white70),
-            const SizedBox(height: 16),
-            const Text(
-              lensPermissionDeniedMessage,
-              style: TextStyle(color: Colors.white, fontSize: 16),
-              textAlign: TextAlign.center,
+            const SizedBox(height: LingAfriqTokens.spacing24),
+            const Icon(
+              Icons.photo_camera_outlined,
+              size: 48,
+              color: Colors.white70,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: LingAfriqTokens.spacing16),
+            Text(
+              lensCameraRationaleTitle,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 20 * textScaler.scale(1).clamp(1, 2),
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+              softWrap: true,
+            ),
+            const SizedBox(height: LingAfriqTokens.spacing12),
+            Text(
+              lensCameraRationaleBody,
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 16 * textScaler.scale(1).clamp(1, 2),
+                height: 1.4,
+              ),
+              textAlign: TextAlign.center,
+              softWrap: true,
+            ),
+            const SizedBox(height: LingAfriqTokens.spacing24),
+            FilledButton(
+              onPressed: () => unawaited(onContinue()),
+              child: Text(l10n.commonActionContinue),
+            ),
+            const SizedBox(height: LingAfriqTokens.spacing8),
+            TextButton(
+              onPressed: onCancel,
+              child: Text(
+                lensCameraRationaleCancelLabel,
+                style: const TextStyle(color: Colors.white70),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PermissionDeniedState extends StatelessWidget {
+  const _PermissionDeniedState({
+    required this.onOpenSettings,
+    required this.permanentlyDenied,
+    this.onRetry,
+  });
+
+  static const Key deniedKey = ValueKey<String>('lens-camera-permission-denied');
+
+  final VoidCallback onOpenSettings;
+  final bool permanentlyDenied;
+  final Future<void> Function()? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        key: deniedKey,
+        padding: EdgeInsets.all(LingAfriqTokens.spacing16 * textScaler.scale(1).clamp(1, 2)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: LingAfriqTokens.spacing24),
+            const Icon(Icons.videocam_off_outlined, size: 48, color: Colors.white70),
+            const SizedBox(height: LingAfriqTokens.spacing16),
+            Text(
+              l10n.lensPermissionWhat,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18 * textScaler.scale(1).clamp(1, 2),
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+              softWrap: true,
+            ),
+            const SizedBox(height: LingAfriqTokens.spacing12),
+            Text(
+              lensPermissionDeniedMessage,
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 16 * textScaler.scale(1).clamp(1, 2),
+                height: 1.4,
+              ),
+              textAlign: TextAlign.center,
+              softWrap: true,
+            ),
+            const SizedBox(height: LingAfriqTokens.spacing8),
+            Text(
+              l10n.lensPermissionNext,
+              style: TextStyle(
+                color: Colors.white60,
+                fontSize: 14 * textScaler.scale(1).clamp(1, 2),
+                height: 1.4,
+              ),
+              textAlign: TextAlign.center,
+              softWrap: true,
+            ),
+            const SizedBox(height: LingAfriqTokens.spacing24),
             FilledButton(
               onPressed: onOpenSettings,
-              child: const Text('Open Settings'),
+              child: Text(l10n.rmOpenSettings),
             ),
+            if (onRetry != null) ...[
+              const SizedBox(height: LingAfriqTokens.spacing8),
+              OutlinedButton(
+                onPressed: () => unawaited(onRetry!()),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white54),
+                ),
+                child: Text(l10n.commonActionTryAgain),
+              ),
+            ],
           ],
         ),
       ),
