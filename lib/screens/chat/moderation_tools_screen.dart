@@ -4,6 +4,9 @@ import 'package:lingafriq/utils/error_handler.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -20,25 +23,59 @@ class ModerationToolsScreen extends HookConsumerWidget {
     this.chatId,
   });
 
+  static const Key deniedKey = ValueKey<String>('moderation-tools-denied');
+  static const Key errorKey = ValueKey<String>('moderation-tools-error');
+  static const Key emptyKey = ValueKey<String>('moderation-tools-empty');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final flaggedMessages = useState<List<Map<String, dynamic>>>([]);
-    final isLoading = useState(false);
+    final isLoading = useState(true);
+    final loadFailed = useState(false);
+    final denied = useState(false);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final AppLocalizations l10n = l10nOf(context);
 
     Future<void> loadFlaggedMessages() async {
       isLoading.value = true;
+      loadFailed.value = false;
+      denied.value = false;
       try {
+        final access = await ApiService.get('/chat/moderation/access');
+        final int? accessStatus = access.statusCode;
+        if (accessStatus == null || accessStatus < 200 || accessStatus >= 300) {
+          throw StateError('moderation access failed');
+        }
+        final Object? accessData = access.data;
+        if (accessData is! Map) {
+          throw StateError('moderation access malformed');
+        }
+        final Map<dynamic, dynamic> accessMap = accessData;
+        final bool isModerator =
+            accessMap['ok'] == true && accessMap['moderator'] == true;
+        if (!isModerator) {
+          flaggedMessages.value = <Map<String, dynamic>>[];
+          denied.value = true;
+          return;
+        }
+
         final endpoint = chatType == 'global'
             ? '/chat/global/flagged'
             : '/chat/community/$chatId/flagged';
 
         final response = await ApiService.get(endpoint);
-
-        if (response.statusCode == 200 && response.data['data'] != null) {
-          flaggedMessages.value = List<Map<String, dynamic>>.from(response.data['data']);
+        final int? statusCode = response.statusCode;
+        if (statusCode == null || statusCode < 200 || statusCode >= 300) {
+          throw StateError('flagged load failed');
         }
+        final Object? body = response.data;
+        if (body is! Map || body['data'] is! List) {
+          throw StateError('flagged load malformed');
+        }
+        flaggedMessages.value = _storedFlaggedRows(body['data'] as List);
       } catch (e) {
+        flaggedMessages.value = <Map<String, dynamic>>[];
+        loadFailed.value = true;
         if (context.mounted) {
           ErrorHandler.showError(context, e);
         }
@@ -93,7 +130,6 @@ class ModerationToolsScreen extends HookConsumerWidget {
                   kind: SafetyTargetKind.profile,
                   targetId: chatId ?? 'global',
                   peerUserId: chatId,
-                  peerDisplayName: chatType == 'global' ? 'Village member' : 'Community member',
                 ),
               );
             },
@@ -115,64 +151,106 @@ class ModerationToolsScreen extends HookConsumerWidget {
         ),
         child: isLoading.value
             ? const Center(child: CircularProgressIndicator())
-            : flaggedMessages.value.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.check_circle_outline,
-                          size: 64.sp,
-                          color: context.panSuccess,
-                        ),
-                        SizedBox(height: PanAfricanSpacing.md),
-                        Text(
-                          'No flagged messages',
-                          style: PanAfricanTypography.bodyLarge(context),
-                        ),
-                        SizedBox(height: PanAfricanSpacing.xs),
-                        Text(
-                          'All messages are clean!',
-                          style: PanAfricanTypography.bodySmall(context),
-                        ),
-                      ],
-                    ),
+            : loadFailed.value
+                ? LingErrorState(
+                    key: ModerationToolsScreen.errorKey,
+                    whatHappened: l10n.revChatErrorWhat,
+                    why: l10n.revChatErrorWhy,
+                    whatToDo: l10n.revChatErrorDo,
+                    actionLabel: l10n.revChatErrorAction,
+                    onAction: loadFlaggedMessages,
                   )
-                : OptimizedListView.builder(
-                    padding: EdgeInsets.all(PanAfricanSpacing.lg),
-                    itemCount: flaggedMessages.value.length,
-                    itemBuilder: (context, index) {
-                      final message = flaggedMessages.value[index];
-                      return _FlaggedMessageCard(
-                        message: message,
-                        onModerate: moderateMessage,
-                        isDark: isDark,
-                        onSafety: () {
-                          final sender = message['sender_id'];
-                          final senderId = sender is Map
-                              ? sender['_id']?.toString()
-                              : sender?.toString();
-                          showSafetyActionsSheet(
-                            context,
-                            target: SafetyActionTarget(
-                              kind: SafetyTargetKind.message,
-                              targetId: message['_id']?.toString() ?? '',
-                              peerUserId: senderId,
-                              peerDisplayName:
-                                  message['sender']?['username']?.toString() ?? 'Member',
-                              previewText: message['message']?.toString(),
-                            ),
-                          );
-                        },
+                : denied.value
+                    ? Center(
+                        child: Text(
+                          l10n.revChatNotModerator,
+                          key: ModerationToolsScreen.deniedKey,
+                        ),
                       )
-                          .animate(delay: (index * 50).ms)
-                          .fadeIn(duration: 300.ms)
-                          .slideY(begin: 0.2);
-                    },
-                  ),
+                    : flaggedMessages.value.isEmpty
+                        ? Center(
+                            key: ModerationToolsScreen.emptyKey,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.check_circle_outline,
+                                  size: 64.sp,
+                                  color: context.panSuccess,
+                                ),
+                                SizedBox(height: PanAfricanSpacing.md),
+                                Text(
+                                  'No flagged messages',
+                                  style: PanAfricanTypography.bodyLarge(context),
+                                ),
+                              ],
+                            ),
+                          )
+                        : OptimizedListView.builder(
+                            padding: EdgeInsets.all(PanAfricanSpacing.lg),
+                            itemCount: flaggedMessages.value.length,
+                            itemBuilder: (context, index) {
+                              final message = flaggedMessages.value[index];
+                              return _FlaggedMessageCard(
+                                message: message,
+                                onModerate: moderateMessage,
+                                isDark: isDark,
+                                onSafety: () {
+                                  final sender = message['sender_id'];
+                                  final senderId = sender is Map
+                                      ? sender['_id']?.toString()
+                                      : sender?.toString();
+                                  final String? storedName =
+                                      _storedSenderLabel(message);
+                                  showSafetyActionsSheet(
+                                    context,
+                                    target: SafetyActionTarget(
+                                      kind: SafetyTargetKind.message,
+                                      targetId:
+                                          message['_id']?.toString() ?? '',
+                                      peerUserId: senderId,
+                                      peerDisplayName: storedName,
+                                      previewText:
+                                          message['message']?.toString(),
+                                    ),
+                                  );
+                                },
+                              )
+                                  .animate(delay: (index * 50).ms)
+                                  .fadeIn(duration: 300.ms)
+                                  .slideY(begin: 0.2);
+                            },
+                          ),
       ),
     );
   }
+}
+
+List<Map<String, dynamic>> _storedFlaggedRows(List<dynamic> raw) {
+  final List<Map<String, dynamic>> rows = <Map<String, dynamic>>[];
+  for (final Object? entry in raw) {
+    if (entry is! Map) continue;
+    final Map<String, dynamic> row = Map<String, dynamic>.from(entry);
+    final String id = (row['_id'] ?? row['id'] ?? '').toString().trim();
+    final String text =
+        (row['message'] ?? row['text'] ?? '').toString().trim();
+    if (id.isEmpty || text.isEmpty) continue;
+    rows.add(row);
+  }
+  return rows;
+}
+
+String? _storedSenderLabel(Map<String, dynamic> message) {
+  final Object? sender = message['sender'];
+  if (sender is Map) {
+    final String name =
+        (sender['username'] ?? sender['name'] ?? '').toString().trim();
+    if (name.isNotEmpty) return name;
+  }
+  final String direct =
+      (message['sender_name'] ?? message['username'] ?? '').toString().trim();
+  if (direct.isNotEmpty) return direct;
+  return null;
 }
 
 class _FlaggedMessageCard extends StatelessWidget {
@@ -190,9 +268,12 @@ class _FlaggedMessageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reason = message['flag_reason'] ?? 'Toxic content';
-    final severity = message['severity'] ?? 'medium';
+    final Object? storedReason = message['flag_reason'];
+    final String? reason = storedReason?.toString().trim();
+    final Object? storedSeverity = message['severity'];
+    final String? severity = storedSeverity?.toString().trim();
     final colorScheme = Theme.of(context).colorScheme;
+    final String? senderName = _storedSenderLabel(message);
 
     return Card(
       margin: EdgeInsets.only(bottom: PanAfricanSpacing.md),
@@ -200,16 +281,22 @@ class _FlaggedMessageCard extends StatelessWidget {
       child: ExpansionTile(
         leading: Icon(
           Icons.flag,
-          color: _getSeverityColor(context, severity),
+          color: severity == null || severity.isEmpty
+              ? PanAfricanColors.neutralMedium
+              : _getSeverityColor(context, severity),
         ),
-        title: Text(
-          message['sender']?['username'] ?? 'Unknown User',
-          style: PanAfricanTypography.titleMedium(context),
-        ),
-        subtitle: Text(
-          'Reason: $reason',
-          style: PanAfricanTypography.bodySmall(context),
-        ),
+        title: senderName == null
+            ? const SizedBox.shrink()
+            : Text(
+                senderName,
+                style: PanAfricanTypography.titleMedium(context),
+              ),
+        subtitle: reason == null || reason.isEmpty
+            ? null
+            : Text(
+                'Reason: $reason',
+                style: PanAfricanTypography.bodySmall(context),
+              ),
         children: [
           Padding(
             padding: EdgeInsets.all(PanAfricanSpacing.md),
@@ -230,7 +317,9 @@ class _FlaggedMessageCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(PanAfricanRadius.sm),
                   ),
                   child: Text(
-                    message['message'] ?? '',
+                    message['message']?.toString() ??
+                        message['text']?.toString() ??
+                        '',
                     style: PanAfricanTypography.bodyMedium(context),
                   ),
                 ),
@@ -244,16 +333,18 @@ class _FlaggedMessageCard extends StatelessWidget {
                       label: const Text('Safety'),
                     ),
                     ElevatedButton.icon(
-                      onPressed: () => onModerate(message['_id'], 'approve'),
+                      onPressed: () =>
+                          onModerate(message['_id']?.toString() ?? '', 'approve'),
                       icon: const Icon(Icons.check),
                       label: const Text('Approve'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: context.panSuccess,
-                    foregroundColor: colorScheme.onPrimary,
+                        foregroundColor: colorScheme.onPrimary,
                       ),
                     ),
                     ElevatedButton.icon(
-                      onPressed: () => onModerate(message['_id'], 'warn'),
+                      onPressed: () =>
+                          onModerate(message['_id']?.toString() ?? '', 'warn'),
                       icon: const Icon(Icons.warning),
                       label: const Text('Warn'),
                       style: ElevatedButton.styleFrom(
@@ -262,12 +353,13 @@ class _FlaggedMessageCard extends StatelessWidget {
                       ),
                     ),
                     ElevatedButton.icon(
-                      onPressed: () => onModerate(message['_id'], 'delete'),
+                      onPressed: () =>
+                          onModerate(message['_id']?.toString() ?? '', 'delete'),
                       icon: const Icon(Icons.delete),
                       label: const Text('Delete'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: context.panError,
-                    foregroundColor: colorScheme.onPrimary,
+                        foregroundColor: colorScheme.onPrimary,
                       ),
                     ),
                   ],
@@ -293,4 +385,3 @@ class _FlaggedMessageCard extends StatelessWidget {
     }
   }
 }
-

@@ -24,10 +24,22 @@ RevivedSocialClient liveRevivedSocialClient() {
   return RevivedSocialClient(
     get: (String path) async {
       final response = await ApiService.get(ApiContract.url(path));
+      final int? statusCode = response.statusCode;
+      if (statusCode == null || statusCode < 200 || statusCode >= 300) {
+        throw const SocialRequestException(
+          'The server did not return a result.',
+        );
+      }
       return asMap(response.data);
     },
     post: (String path, Map<String, dynamic> body) async {
       final response = await ApiService.post(ApiContract.url(path), data: body);
+      final int? statusCode = response.statusCode;
+      if (statusCode == null || statusCode < 200 || statusCode >= 300) {
+        throw const SocialRequestException(
+          'The server did not return a result.',
+        );
+      }
       return asMap(response.data);
     },
   );
@@ -294,6 +306,9 @@ class RevivedModerationScreen extends StatefulWidget {
   final RevivedSocialClient client;
 
   static const Key deniedKey = ValueKey<String>('moderation-denied');
+  static const Key errorKey = ValueKey<String>('moderation-error');
+  static const Key emptyKey = ValueKey<String>('moderation-empty');
+  static const Key queueKey = ValueKey<String>('moderation-queue');
 
   @override
   State<RevivedModerationScreen> createState() =>
@@ -335,6 +350,7 @@ class _RevivedModerationScreenState extends State<RevivedModerationScreen> {
     final AppLocalizations l10n = l10nOf(context);
     if (_error != null) {
       return LingErrorState(
+        key: RevivedModerationScreen.errorKey,
         whatHappened: l10n.revChatErrorWhat,
         why: l10n.revChatErrorWhy,
         whatToDo: l10n.revChatErrorDo,
@@ -350,7 +366,34 @@ class _RevivedModerationScreenState extends State<RevivedModerationScreen> {
         key: RevivedModerationScreen.deniedKey,
       );
     }
-    return Text(l10n.revChatModerationTitle);
+    final List<ModerationQueueItem>? queue = access.queue;
+    if (queue == null) {
+      return Text(l10n.revChatModerationTitle);
+    }
+    if (queue.isEmpty) {
+      return Text(
+        l10n.revChatSearchEmptyTitle,
+        key: RevivedModerationScreen.emptyKey,
+      );
+    }
+    return ListView(
+      key: RevivedModerationScreen.queueKey,
+      children: <Widget>[
+        Text(l10n.revChatModerationTitle),
+        for (final ModerationQueueItem item in queue)
+          Padding(
+            key: ValueKey<String>('moderation-row-${item.id}'),
+            padding: const EdgeInsets.only(top: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                if (item.senderName != null) Text(item.senderName!),
+                Text(item.text),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 }
 

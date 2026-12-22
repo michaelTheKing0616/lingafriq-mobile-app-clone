@@ -61,11 +61,33 @@ class SafetyActionResult {
   final String message;
 }
 
+/// One stored moderation-queue row. A row without a stored id and message
+/// text is omitted. A missing sender name stays unlabeled.
+class ModerationQueueItem {
+  const ModerationQueueItem({
+    required this.id,
+    required this.text,
+    this.senderName,
+  });
+
+  final String id;
+  final String text;
+  final String? senderName;
+}
+
 class ModerationAccess {
-  const ModerationAccess({required this.isModerator, this.denial});
+  const ModerationAccess({
+    required this.isModerator,
+    this.denial,
+    this.queue,
+  });
 
   final bool isModerator;
   final String? denial;
+
+  /// Null when the server did not store a queue list. An empty list is a
+  /// stored empty queue. Non-moderators never receive queue rows.
+  final List<ModerationQueueItem>? queue;
 }
 
 class FamilyDashboardData {
@@ -243,7 +265,80 @@ ModerationAccess moderationFromJson(
   if (!allowed) {
     return ModerationAccess(isModerator: false, denial: denial);
   }
-  return const ModerationAccess(isModerator: true);
+  return ModerationAccess(
+    isModerator: true,
+    queue: moderationQueueFromJson(json),
+  );
+}
+
+/// Reads a stored queue list from [json]. Returns null when no queue field
+/// was stored. Throws when a stored queue field is not a list.
+List<ModerationQueueItem>? moderationQueueFromJson(Map<String, dynamic> json) {
+  const List<String> keys = <String>[
+    'queue',
+    'items',
+    'reports',
+    'flagged',
+    'messages',
+  ];
+  Object? raw;
+  bool found = false;
+  for (final String key in keys) {
+    if (json.containsKey(key)) {
+      raw = json[key];
+      found = true;
+      break;
+    }
+  }
+  if (!found) return null;
+  if (raw is! List) {
+    throw const SocialRequestException('The server did not return a result.');
+  }
+  final List<ModerationQueueItem> rows = <ModerationQueueItem>[];
+  for (final Object? entry in raw) {
+    if (entry is! Map) continue;
+    final Map<dynamic, dynamic> row = entry;
+    final String? id = _storedModerationText(
+      row['id'] ?? row['_id'] ?? row['message_id'] ?? row['messageId'],
+    );
+    final String? text = _storedModerationText(
+      row['text'] ?? row['message'] ?? row['body'] ?? row['content'],
+    );
+    if (id == null || text == null) continue;
+    rows.add(
+      ModerationQueueItem(
+        id: id,
+        text: text,
+        senderName: _storedSenderName(row),
+      ),
+    );
+  }
+  return rows;
+}
+
+String? _storedModerationText(Object? raw) {
+  if (raw == null) return null;
+  final String text = raw.toString().trim();
+  if (text.isEmpty) return null;
+  return text;
+}
+
+String? _storedSenderName(Map<dynamic, dynamic> row) {
+  final String? direct = _storedModerationText(
+    row['sender_name'] ?? row['senderName'] ?? row['username'],
+  );
+  if (direct != null) return direct;
+  final Object? sender = row['sender'];
+  if (sender is Map) {
+    return _storedModerationText(
+      sender['username'] ??
+          sender['name'] ??
+          sender['display_name'] ??
+          sender['displayName'] ??
+          sender['sender_name'],
+    );
+  }
+  return null;
 }
 
 FamilyDashboardData familyFromJson(Map<String, dynamic> json) {
