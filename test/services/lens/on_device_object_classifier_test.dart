@@ -118,7 +118,7 @@ void main() {
   });
 
   group('PointAndSayScreen route', () {
-    test('bundled model asset path is stable', () {
+    test('delivered model file name stays stable', () {
       expect(
         PointSayModelLicence.bundledAsset,
         'assets/models/point_say_mobilenetv4.tflite',

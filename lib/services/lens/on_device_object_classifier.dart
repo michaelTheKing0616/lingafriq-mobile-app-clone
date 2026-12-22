@@ -1,14 +1,16 @@
 /// On-device ImageNet classification for Point and Say (P7-945).
 ///
-/// Uses bundled MobileNetV4 Conv-Small TFLite converted from the licence-register
+/// Uses MobileNetV4 Conv-Small TFLite converted from the licence-register
 /// row `mobilenetv4_conv_small` (Apache-2.0, timm revision
-/// 331fb803779522b685cf942e15f914fb6741c1eb). No frames or embeddings leave the device.
+/// 331fb803779522b685cf942e15f914fb6741c1eb). Weights download after install.
+/// No frames or embeddings leave the device.
 library;
 
 import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
+import 'package:lingafriq/services/lens/point_say_model_store.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
 
 /// Licence metadata mirrored from `curriculum/sources/licence_register.json`.
@@ -111,7 +113,7 @@ class OnDeviceObjectClassifier {
   })  : _engineFactory =
             engineFactory ?? ((bytes) => TflitePointSayEngine(bytes)),
         _latency = latencyRecorder ?? PointSayLatencyRecorder(),
-        _loadAsset = loadAsset ?? rootBundle.load;
+        _loadAsset = loadAsset ?? loadPointSayModelBytes;
 
   final PointSayEngineFactory _engineFactory;
   final PointSayLatencyRecorder _latency;

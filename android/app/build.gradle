@@ -74,6 +74,8 @@ android {
             ndk {
                 abiFilters.clear()
                 abiFilters.addAll(abis)
+                // Keep function names for Play crash reports; drop DWARF debug info.
+                debugSymbolLevel 'SYMBOL_TABLE'
             }
         }
     }
@@ -175,6 +177,10 @@ android {
             }
 
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+
+            ndk {
+                debugSymbolLevel 'SYMBOL_TABLE'
+            }
         }
     }
 
