@@ -4,8 +4,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/models/profile_model.dart';
 import 'package:lingafriq/models/social_audio/social_audio_room_model.dart';
 import 'package:lingafriq/providers/dio_provider.dart';
+import 'package:lingafriq/providers/user_provider.dart';
+import 'package:lingafriq/screens/social_audio/room_detail_screen.dart';
 import 'package:lingafriq/screens/social_audio/room_discovery_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +19,8 @@ class _RoomsAdapter implements HttpClientAdapter {
   String roomsBody = '{"data":[]}';
   int scheduledStatus = 200;
   String scheduledBody = '{"data":[]}';
+  int roomDetailStatus = 200;
+  String roomDetailBody = '{}';
   final List<RequestOptions> requests = <RequestOptions>[];
 
   @override
@@ -34,6 +39,14 @@ class _RoomsAdapter implements HttpClientAdapter {
     }
     if (path.contains('/api/social-audio/rooms/user')) {
       return _json('{"data":[]}', 200);
+    }
+    final Match? roomDetailMatch =
+        RegExp(r'/api/social-audio/rooms/([^/?\s]+)').firstMatch(path);
+    if (roomDetailMatch != null) {
+      final String roomId = roomDetailMatch.group(1)!;
+      if (roomId != 'scheduled' && roomId != 'user') {
+        return _json(roomDetailBody, roomDetailStatus);
+      }
     }
     if (path.contains('/api/social-audio/rooms')) {
       return _json(roomsBody, roomsStatus);
@@ -58,6 +71,25 @@ class _RoomsAdapter implements HttpClientAdapter {
 late Dio _dio;
 late _RoomsAdapter _adapter;
 
+class _FakeUserProvider extends UserProvider {
+  @override
+  ProfileModel? build() {
+    return ProfileModel(
+      id: 7,
+      email: 'listener@example.com',
+      username: 'listener',
+      first_name: 'Lis',
+      last_name: 'Tener',
+      is_current_user: true,
+      rank: null,
+      nationality: 'NG',
+      agree_to_privacy_terms: true,
+      avatar: null,
+      completed_point: 0,
+    );
+  }
+}
+
 Widget _host() {
   return ProviderScope(
     overrides: [
@@ -72,6 +104,27 @@ Widget _host() {
         child: ScreenUtilInit(
           designSize: const Size(390, 844),
           builder: (_, __) => const RoomDiscoveryScreen(),
+        ),
+      ),
+    ),
+  );
+}
+
+Widget _detailHost(String roomId, {bool signedIn = false}) {
+  return ProviderScope(
+    overrides: [
+      client.overrideWithValue(_dio),
+      if (signedIn) userProvider.overrideWith(_FakeUserProvider.new),
+    ],
+    child: MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: MediaQuery(
+        data: const MediaQueryData(size: Size(390, 844)),
+        child: ScreenUtilInit(
+          designSize: const Size(390, 844),
+          builder: (_, __) => RoomDetailScreen(roomId: roomId),
         ),
       ),
     ),
@@ -314,6 +367,274 @@ void main() {
 
     expect(find.text('Retry'), findsWidgets);
     expect(find.text('No rooms available'), findsNothing);
+    expect(_requestedVoiceMessages(), isFalse);
+  });
+
+  testWidgets('room detail shows stored name, counts, language, and live status',
+      (tester) async {
+    _adapter.roomDetailBody = '''
+{
+  "id": "room-live-1",
+  "name": "Yoruba evening",
+  "description": "Talk through greetings",
+  "language": "yo",
+  "type": "discussion",
+  "status": "live",
+  "current_participants": 3,
+  "max_participants": 12,
+  "created_at": "2026-01-01T00:00:00.000Z"
+}
+''';
+    await _setSurface(tester);
+    await tester.pumpWidget(_detailHost('room-live-1'));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Yoruba evening'));
+
+    expect(find.text('Yoruba evening'), findsWidgets);
+    expect(find.text('3/12'), findsOneWidget);
+    expect(find.text('yo'), findsOneWidget);
+    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('Unknown'), findsNothing);
+    _expectNoInventedCounts();
+    expect(_requestedVoiceMessages(), isFalse);
+  });
+
+  testWidgets('room detail stored zero and fifty still show as 0/50',
+      (tester) async {
+    _adapter.roomDetailBody = '''
+{
+  "id": "room-zero",
+  "name": "Quiet start",
+  "description": "Stored counts",
+  "language": "yo",
+  "type": "lesson",
+  "status": "live",
+  "current_participants": 0,
+  "max_participants": 50,
+  "created_at": "2026-01-01T00:00:00.000Z"
+}
+''';
+    await _setSurface(tester);
+    await tester.pumpWidget(_detailHost('room-zero'));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Quiet start'));
+
+    expect(find.text('0/50'), findsOneWidget);
+    expect(find.text('Unknown'), findsNothing);
+    expect(_requestedVoiceMessages(), isFalse);
+  });
+
+  testWidgets(
+      'room detail missing counts stay unlabeled and are not shown as 0/50',
+      (tester) async {
+    _adapter.roomDetailBody = '''
+{
+  "id": "room-missing-counts",
+  "name": "Open circle",
+  "description": "Counts were not stored",
+  "language": "yo",
+  "type": "cultural",
+  "status": "live",
+  "created_at": "2026-01-01T00:00:00.000Z"
+}
+''';
+    await _setSurface(tester);
+    await tester.pumpWidget(_detailHost('room-missing-counts'));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Open circle'));
+
+    expect(find.text('Open circle'), findsWidgets);
+    expect(find.text('0/50'), findsNothing);
+    expect(find.text('0'), findsNothing);
+    expect(find.text('50'), findsNothing);
+    expect(find.text('Unknown'), findsNothing);
+    expect(_requestedVoiceMessages(), isFalse);
+  });
+
+  testWidgets('room detail shows a stored current count without inventing max',
+      (tester) async {
+    _adapter.roomDetailBody = '''
+{
+  "id": "room-current-only",
+  "name": "Partial count",
+  "description": "Only current stored",
+  "language": "yo",
+  "type": "practice",
+  "status": "live",
+  "current_participants": 4,
+  "created_at": "2026-01-01T00:00:00.000Z"
+}
+''';
+    await _setSurface(tester);
+    await tester.pumpWidget(_detailHost('room-current-only'));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Partial count'));
+
+    expect(find.text('4'), findsOneWidget);
+    expect(find.text('4/50'), findsNothing);
+    expect(find.text('0/50'), findsNothing);
+    expect(_requestedVoiceMessages(), isFalse);
+  });
+
+  testWidgets('room detail missing language stays unlabeled', (tester) async {
+    _adapter.roomDetailBody = '''
+{
+  "id": "room-no-language",
+  "name": "Open circle",
+  "description": "Language was not stored",
+  "type": "cultural",
+  "status": "live",
+  "current_participants": 2,
+  "max_participants": 8,
+  "created_at": "2026-01-01T00:00:00.000Z"
+}
+''';
+    await _setSurface(tester);
+    await tester.pumpWidget(_detailHost('room-no-language'));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Open circle'));
+
+    expect(find.text('Open circle'), findsWidgets);
+    expect(find.text('Unknown'), findsNothing);
+    expect(find.text('yo'), findsNothing);
+    expect(_requestedVoiceMessages(), isFalse);
+  });
+
+  testWidgets('room detail missing status is not painted as LIVE SCHEDULED or ENDED',
+      (tester) async {
+    _adapter.roomDetailBody = '''
+{
+  "id": "room-no-status",
+  "name": "Open circle",
+  "description": "Status was not stored",
+  "language": "yo",
+  "type": "cultural",
+  "current_participants": 2,
+  "max_participants": 8,
+  "created_at": "2026-01-01T00:00:00.000Z"
+}
+''';
+    await _setSurface(tester);
+    await tester.pumpWidget(_detailHost('room-no-status'));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Open circle'));
+
+    expect(find.text('LIVE'), findsNothing);
+    expect(find.text('SCHEDULED'), findsNothing);
+    expect(find.text('ENDED'), findsNothing);
+    expect(find.text('Room Ended'), findsNothing);
+    expect(find.text('Unknown'), findsNothing);
+    expect(_requestedVoiceMessages(), isFalse);
+  });
+
+  testWidgets('room detail missing name stays unlabeled', (tester) async {
+    _adapter.roomDetailBody = '''
+{
+  "id": "room-blank-name",
+  "name": "   ",
+  "description": "Name was not stored",
+  "language": "yo",
+  "type": "practice",
+  "status": "live",
+  "current_participants": 1,
+  "max_participants": 6,
+  "created_at": "2026-01-01T00:00:00.000Z"
+}
+''';
+    await _setSurface(tester);
+    await tester.pumpWidget(_detailHost('room-blank-name'));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Name was not stored'));
+
+    expect(find.text('Unknown'), findsNothing);
+    expect(find.text('Room'), findsNothing);
+    expect(find.text('Name was not stored'), findsOneWidget);
+    expect(_requestedVoiceMessages(), isFalse);
+  });
+
+  testWidgets('a failed room detail load shows Retry and does not look like a room',
+      (tester) async {
+    _adapter.roomDetailStatus = 500;
+    _adapter.roomDetailBody = '{"error":"unavailable"}';
+    await _setSurface(tester);
+    await tester.pumpWidget(_detailHost('room-live-1'));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Retry'));
+
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.text('Join Room'), findsNothing);
+    expect(find.text('Room not found'), findsNothing);
+    expect(find.text('Yoruba evening'), findsNothing);
+    expect(_requestedVoiceMessages(), isFalse);
+  });
+
+  testWidgets('a missing room detail load shows Retry and does not look like a room',
+      (tester) async {
+    _adapter.roomDetailStatus = 404;
+    _adapter.roomDetailBody = '{"error":"missing"}';
+    await _setSurface(tester);
+    await tester.pumpWidget(_detailHost('room-missing'));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Retry'));
+
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.text('Join Room'), findsNothing);
+    expect(_requestedVoiceMessages(), isFalse);
+  });
+
+  testWidgets(
+      'missing counts do not claim the room is full from invented capacity',
+      (tester) async {
+    _adapter.roomDetailBody = '''
+{
+  "id": "room-missing-counts",
+  "name": "Open circle",
+  "description": "Counts were not stored",
+  "language": "yo",
+  "type": "cultural",
+  "status": "live",
+  "created_at": "2026-01-01T00:00:00.000Z"
+}
+''';
+    await _setSurface(tester);
+    await tester.pumpWidget(_detailHost('room-missing-counts', signedIn: true));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Join Room'));
+
+    await tester.tap(find.text('Join Room'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('Room is full'), findsNothing);
+    expect(_requestedVoiceMessages(), isFalse);
+  });
+
+  testWidgets('stored full counts can still claim the room is full',
+      (tester) async {
+    _adapter.roomDetailBody = '''
+{
+  "id": "room-full",
+  "name": "Packed circle",
+  "description": "Stored full counts",
+  "language": "yo",
+  "type": "discussion",
+  "status": "live",
+  "current_participants": 12,
+  "max_participants": 12,
+  "created_at": "2026-01-01T00:00:00.000Z"
+}
+''';
+    await _setSurface(tester);
+    await tester.pumpWidget(_detailHost('room-full', signedIn: true));
+    await tester.pump();
+    await _pumpUntil(tester, find.text('Join Room'));
+
+    await tester.tap(find.text('Join Room'));
+    await tester.pump();
+
+    expect(find.text('Room is full'), findsOneWidget);
     expect(_requestedVoiceMessages(), isFalse);
   });
 }

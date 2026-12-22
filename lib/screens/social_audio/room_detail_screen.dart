@@ -27,6 +27,7 @@ class RoomDetailScreen extends ConsumerStatefulWidget {
 class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
   SocialAudioRoom? _room;
   bool _isLoading = true;
+  bool _loadFailed = false;
 
   @override
   void initState() {
@@ -35,21 +36,55 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
   }
 
   Future<void> _loadRoom() async {
+    if (!_isLoading) {
+      setState(() {
+        _isLoading = true;
+        _loadFailed = false;
+      });
+    }
     try {
       final service = ref.read(socialAudioServiceProvider);
       final room = await service.getRoom(widget.roomId);
+      if (!mounted) return;
       setState(() {
         _room = room;
         _isLoading = false;
+        _loadFailed = room == null;
       });
-    } catch (e) {
-      setState(() => _isLoading = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading room: $e')),
-        );
-      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _room = null;
+        _isLoading = false;
+        _loadFailed = true;
+      });
     }
+  }
+
+  String? _participantCountLabel(SocialAudioRoom room) {
+    final bool hasCurrent = room.hasStoredCurrentParticipants;
+    final bool hasMax = room.hasStoredMaxParticipants;
+    if (hasCurrent && hasMax) {
+      return '${room.currentParticipants}/${room.maxParticipants}';
+    }
+    if (hasCurrent) return '${room.currentParticipants}';
+    if (hasMax) return '${room.maxParticipants}';
+    return null;
+  }
+
+  bool _storedCountsShowFull(SocialAudioRoom room) {
+    if (!room.hasStoredCurrentParticipants || !room.hasStoredMaxParticipants) {
+      return false;
+    }
+    return room.currentParticipants >= room.maxParticipants;
+  }
+
+  String _storedRoomName(SocialAudioRoom room) {
+    return room.name.trim();
+  }
+
+  String _storedLanguage(SocialAudioRoom room) {
+    return room.language.trim();
   }
 
   Future<void> _joinRoom() async {
@@ -61,7 +96,11 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
       return;
     }
 
-    if (_room == null || !_room!.hasSpace) {
+    if (_room == null) {
+      return;
+    }
+
+    if (_storedCountsShowFull(_room!)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Room is full')),
       );
@@ -143,20 +182,18 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
       );
     }
 
-    if (_room == null) {
+    if (_loadFailed || _room == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Room Details')),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.error_outline, size: 64.sp, color: Colors.red),
-              SizedBox(height: 2.h),
-              const Text('Room not found'),
+              const Text('Room did not load.'),
               SizedBox(height: 4.h),
-              FilledButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Go Back'),
+              TextButton(
+                onPressed: _loadRoom,
+                child: const Text('Retry'),
               ),
             ],
           ),
@@ -164,9 +201,14 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
       );
     }
 
+    final SocialAudioRoom room = _room!;
+    final String storedName = _storedRoomName(room);
+    final String storedLanguage = _storedLanguage(room);
+    final String? countLabel = _participantCountLabel(room);
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(_room!.name),
+        title: storedName.isEmpty ? const SizedBox.shrink() : Text(storedName),
         actions: [
           // Moderation button (if user is host/moderator)
           if (_room?.hostId == ref.read(userProvider)?.id.toString())
@@ -235,48 +277,55 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                   // Room status and info
                   Row(
                     children: [
-                      Container(
-                        padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
-                        decoration: BoxDecoration(
-                          color: _room!.isLive
-                              ? Colors.green
-                              : (_room!.isScheduled ? Colors.blue : Colors.grey),
-                          borderRadius: BorderRadius.circular(PanAfricanRadius.sm),
-                        ),
-                        child: Text(
-                          _room!.isLive
-                              ? 'LIVE'
-                              : (_room!.isScheduled ? 'SCHEDULED' : 'ENDED'),
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onPrimary,
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.bold,
+                      if (room.hasStoredStatus) ...[
+                        Container(
+                          padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+                          decoration: BoxDecoration(
+                            color: room.isLive
+                                ? Colors.green
+                                : (room.isScheduled ? Colors.blue : Colors.grey),
+                            borderRadius: BorderRadius.circular(PanAfricanRadius.sm),
+                          ),
+                          child: Text(
+                            room.isLive
+                                ? 'LIVE'
+                                : (room.isScheduled
+                                    ? 'SCHEDULED'
+                                    : (room.isEnded ? 'ENDED' : room.status.name.toUpperCase())),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onPrimary,
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                      ),
-                      SizedBox(width: 2.w),
-                      Chip(
-                        label: Text('${_room!.currentParticipants}/${_room!.maxParticipants}'),
-                        avatar: const Icon(Icons.people, size: 16),
-                      ),
+                        SizedBox(width: 2.w),
+                      ],
+                      if (countLabel != null)
+                        Chip(
+                          label: Text(countLabel),
+                          avatar: const Icon(Icons.people, size: 16),
+                        ),
                       const Spacer(),
-                      Chip(
-                        label: Text(_room!.language),
-                        backgroundColor: PanAfricanColors.primary.withValues(alpha: 0.1),
-                      ),
+                      if (storedLanguage.isNotEmpty)
+                        Chip(
+                          label: Text(storedLanguage),
+                          backgroundColor: PanAfricanColors.primary.withValues(alpha: 0.1),
+                        ),
                     ],
                   ),
                   SizedBox(height: 2.h),
 
                   // Room name
-                  Text(
-                    _room!.name,
-                    style: TextStyle(
-                      fontSize: 24.sp,
-                      fontWeight: FontWeight.bold,
+                  if (storedName.isNotEmpty)
+                    Text(
+                      storedName,
+                      style: TextStyle(
+                        fontSize: 24.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 1.h),
+                  if (storedName.isNotEmpty) SizedBox(height: 1.h),
 
                   // Host info
                   if (_room!.hostName != null)
@@ -404,35 +453,37 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                   ],
 
                   // Room type
-                  Chip(
-                    label: Text(_getRoomTypeLabel(_room!.type)),
-                    backgroundColor: PanAfricanColors.kenteRed.withValues(alpha: 0.1),
-                  ),
-                  SizedBox(height: 4.h),
+                  if (room.hasStoredType)
+                    Chip(
+                      label: Text(_getRoomTypeLabel(room.type)),
+                      backgroundColor: PanAfricanColors.kenteRed.withValues(alpha: 0.1),
+                    ),
+                  if (room.hasStoredType) SizedBox(height: 4.h),
 
                   // Join button
-                  Semantics(
-                    label: _room!.isLive ? 'Join room' : (_room!.isScheduled ? 'Set reminder' : 'Room ended'),
-                    button: true,
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: _room!.isLive || _room!.isScheduled ? _joinRoom : null,
-                        icon: Icon(_room!.isLive ? Icons.radio : Icons.schedule, semanticLabel: _room!.isLive ? 'Join' : 'Schedule'),
-                        label: Text(
-                          _room!.isLive
-                              ? 'Join Room'
-                              : (_room!.isScheduled ? 'Set Reminder' : 'Room Ended'),
+                  if (room.hasStoredStatus)
+                    Semantics(
+                      label: room.isLive ? 'Join room' : (room.isScheduled ? 'Set reminder' : 'Room ended'),
+                      button: true,
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: room.isLive || room.isScheduled ? _joinRoom : null,
+                          icon: Icon(room.isLive ? Icons.radio : Icons.schedule, semanticLabel: room.isLive ? 'Join' : 'Schedule'),
+                          label: Text(
+                            room.isLive
+                                ? 'Join Room'
+                                : (room.isScheduled ? 'Set Reminder' : 'Room Ended'),
+                          ),
+                        style: FilledButton.styleFrom(
+                          padding: EdgeInsets.symmetric(vertical: 3.h),
+                          backgroundColor: room.isLive
+                              ? Colors.green
+                              : (room.isScheduled ? Colors.blue : Colors.grey),
                         ),
-                      style: FilledButton.styleFrom(
-                        padding: EdgeInsets.symmetric(vertical: 3.h),
-                        backgroundColor: _room!.isLive
-                            ? Colors.green
-                            : (_room!.isScheduled ? Colors.blue : Colors.grey),
+                      ),
                       ),
                     ),
-                    ),
-                  ),
                 ],
               ),
             ),
