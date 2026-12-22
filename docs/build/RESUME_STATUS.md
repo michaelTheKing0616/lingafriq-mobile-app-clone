@@ -64,6 +64,8 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-155 Cultural Etiquette | partial | No expert-reviewed cultural etiquette pack with recordings exists, so live play shows content under review with Retry and names missing audio. Unreviewed CulturalEtiquette rows, Polie content, fallback scenarios, fallback options, and accuracy percents stay out. Reviewed packs, bundled recordings, and learner-model writeback remain |
 | P-156 Drum Word | partial | Drum Word opens Talking Drum. Play slugs map to tone-model codes. Verified tone-marked lexemes only. Empty and unavailable offer Retry. Invented WordMatch prompts, fallback words, DUM rhythms, and accuracy percents stay out. Missing contour points are omitted. Bundled audio, why-wrong tone replay, and extra learner-model writeback remain |
 | P-157 Flashcard Safari | partial | No expert-reviewed Flashcard Safari pack with recordings exists, so live play shows content under review with Retry and names missing audio. Unreviewed FlashcardSafari words, Polie content, fallback words, fallback translations, padded options, TTS, and accuracy percents stay out. Point and Say camera hunt and learner-model writeback remain |
+| P-041 Social API contract | partial | SocialLearningService and revived social GET/POST wrap existing paths with ApiContract.url(). /connections stays because it is the live contract path. Empty-list fallbacks on failed SocialLearningService calls and F-118 search controls remain |
+| P-060 Offline outbox | done | OfflineHandler stays gone. Live flush still runs from app start, first frame, and resume. A permanent 4xx stays dead-lettered with lastError and is not retried as success |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -102,6 +104,8 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-085 Cultural Etiquette: Partial (honest empty state; reviewed etiquette packs, recordings, and learner-model writeback remain)
 - F-086 Drum Word: Partial (Talking Drum with verified tone phrases; bundled audio and why-wrong replay remain)
 - F-087 Flashcard Safari: Partial (honest empty state; reviewed packs, recordings, and camera hunt remain)
+- F-118 Social Hub: Partial (social calls use ApiContract.url(); search age and privacy controls remain)
+- F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
