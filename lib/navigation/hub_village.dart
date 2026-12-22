@@ -471,7 +471,7 @@ Widget _pageFor(BuildContext context, String path, {required bool anyway}) {
     return const VillageCorrectionsPage();
   }
   if (path == VillageRoutes.create) {
-    return const UGCHubScreen();
+    return const VillageCreatePage();
   }
   return const VillageHubPage();
 }
@@ -883,6 +883,71 @@ class _OpenRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Village → Create. Adults who open anyway reach the UGC hub.
+/// Verify and Contribute stay one tap from Create.
+class VillageCreatePage extends StatelessWidget {
+  const VillageCreatePage({super.key});
+
+  static const Key pageKey = ValueKey<String>('village-create');
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = l10nOf(context);
+    return Scaffold(
+      key: pageKey,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                LingAfriqTokens.spacing16,
+                LingAfriqTokens.spacing8,
+                LingAfriqTokens.spacing16,
+                LingAfriqTokens.spacing8,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  LingButton(
+                    key: VillageHub.verifyKey,
+                    label: villagePlaceLabel(l10n, 'verify'),
+                    unavailableLabel: l10n.commonStateUnavailable,
+                    onPressed: () =>
+                        Navigator.of(context).pushNamed(VillageRoutes.verify),
+                    role: LingButtonRole.quiet,
+                  ),
+                  const SizedBox(height: LingAfriqTokens.spacing8),
+                  LingButton(
+                    key: VillageHub.contributeKey,
+                    label: l10n.revRvContribTitle,
+                    unavailableLabel: l10n.commonStateUnavailable,
+                    onPressed: () => Navigator.of(
+                      context,
+                    ).pushNamed(VillageRoutes.contribute),
+                    role: LingButtonRole.quiet,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const Expanded(
+            child: ScreenUtilInit(
+              designSize: Size(390, 844),
+              builder: _villageCreateHub,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Widget _villageCreateHub(BuildContext context, Widget? child) {
+  return const UGCHubScreen();
 }
 
 /// Village → School. Adults and teens open the live classroom. Under-13 sees
