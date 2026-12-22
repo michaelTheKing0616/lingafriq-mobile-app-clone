@@ -105,6 +105,7 @@ class PlacementTestScreen extends HookConsumerWidget {
     this.hasInternet,
     this.submitResults,
     this.onFinished,
+    this.onContinue,
   });
 
   final String language;
@@ -113,6 +114,7 @@ class PlacementTestScreen extends HookConsumerWidget {
   final PlacementConnectivityCheck? hasInternet;
   final PlacementResultSubmit? submitResults;
   final ValueChanged<PlacementScreenOutcome>? onFinished;
+  final VoidCallback? onContinue;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -367,9 +369,13 @@ class PlacementTestScreen extends HookConsumerWidget {
                 ),
                 const Spacer(),
                 ElevatedButton(
-                  onPressed: () => Navigator.of(context).maybePop(
-                    outcome.value!.toMap(),
-                  ),
+                  onPressed: () {
+                    if (onContinue != null) {
+                      onContinue!();
+                      return;
+                    }
+                    Navigator.of(context).maybePop(outcome.value!.toMap());
+                  },
                   child: Text(l10n.learnF012Continue),
                 ),
               ],
@@ -450,6 +456,7 @@ class PlacementTestScreen extends HookConsumerWidget {
         outcome: outcome.value!,
         isRetake: isRetake,
         isDark: isDark,
+        onContinue: onContinue,
       );
     }
 
@@ -644,11 +651,13 @@ class _PlacementOutcomeView extends StatelessWidget {
     required this.outcome,
     required this.isRetake,
     required this.isDark,
+    this.onContinue,
   });
 
   final PlacementScreenOutcome outcome;
   final bool isRetake;
   final bool isDark;
+  final VoidCallback? onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -692,8 +701,13 @@ class _PlacementOutcomeView extends StatelessWidget {
                 ),
               const Spacer(),
               ElevatedButton(
-                onPressed: () =>
-                    Navigator.of(context).maybePop(outcome.toMap()),
+                onPressed: () {
+                  if (onContinue != null) {
+                    onContinue!();
+                    return;
+                  }
+                  Navigator.of(context).maybePop(outcome.toMap());
+                },
                 child: Text(l10n.learnF012Continue),
               ),
             ],
@@ -717,9 +731,9 @@ List<ReviewedPlacementItem> parseReviewedPlacementItems(
     final map = row.cast<String, dynamic>();
     if (isItemMarkedUnderReview(map)) continue;
     final calibrated = map['calibrated'] == true;
+    if (map['reviewed'] == false) continue;
     final reviewed = map['reviewed'] == true ||
-        map['review_status']?.toString() == 'reviewed' ||
-        calibrated;
+        map['review_status']?.toString() == 'reviewed';
     if (!reviewed || !calibrated) continue;
     final a = _asDouble(map['a']);
     final b = _asDouble(map['b']);

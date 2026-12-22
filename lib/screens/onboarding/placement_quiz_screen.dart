@@ -31,11 +31,9 @@ class PlacementQuizScreen extends HookConsumerWidget {
       loadItems: loadItems,
       hasInternet: hasInternet,
       submitResults: submitResults,
+      onContinue: onComplete,
       onFinished: (outcome) {
-        if (outcome.beginnerSkip) {
-          onComplete();
-          return;
-        }
+        if (outcome.beginnerSkip) return;
         if (outcome.serverValidated &&
             outcome.level != null &&
             outcome.level != 'unsure') {
@@ -47,7 +45,6 @@ class PlacementQuizScreen extends HookConsumerWidget {
             'beginner_skip': false,
           });
         }
-        onComplete();
       },
     );
   }

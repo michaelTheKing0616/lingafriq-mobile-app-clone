@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/providers/shared_preferences_provider.dart';
+import 'package:lingafriq/screens/onboarding/placement_quiz_screen.dart';
 import 'package:lingafriq/screens/onboarding/placement_test_screen.dart';
 import 'package:lingafriq/services/placement/cat_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -73,6 +75,17 @@ void main() {
           'prompt': 'Read this',
           'options': ['A', 'B'],
           'correctIndex': 1,
+        },
+        {
+          'id': 'calibrated-unreviewed',
+          'skill': 'reading',
+          'calibrated': true,
+          'reviewed': false,
+          'a': 1.1,
+          'b': 0.1,
+          'prompt': 'Calibrated but not reviewed',
+          'options': ['A', 'B'],
+          'correctIndex': 0,
         },
       ],
     }, language: 'yoruba');
@@ -214,5 +227,76 @@ void main() {
     expect(find.byKey(PlacementTestKeys.pathNotUpdated), findsOneWidget);
     expect(find.text('Path was updated from the server result.'), findsNothing);
     expect(find.byKey(PlacementTestKeys.pathUpdated), findsNothing);
+  });
+
+  testWidgets(
+      'Learn retake keeps Path-not-updated visible until Continue pops',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final prefs = await SharedPreferences.getInstance();
+    var completed = 0;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(
+            SharedPreferencesProvider(prefs),
+          ),
+        ],
+        child: ScreenUtilInit(
+          designSize: const Size(390, 844),
+          builder: (_, __) => MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) {
+                return Scaffold(
+                  body: TextButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (routeContext) => PlacementQuizScreen(
+                            onComplete: () {
+                              completed += 1;
+                              Navigator.of(routeContext).maybePop();
+                            },
+                            hasInternet: () async => true,
+                            loadItems: (_) async => _calibratedBank(),
+                            submitResults: (_) async => null,
+                          ),
+                        ),
+                      );
+                    },
+                    child: const Text('Open retake'),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open retake'));
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < CatEngine.maximumLength; i++) {
+      if (find.text('Yes').evaluate().isEmpty) break;
+      await tester.tap(find.text('Yes').first);
+      await tester.pump();
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.byKey(PlacementTestKeys.pathNotUpdated), findsOneWidget);
+    expect(find.text('Path was not updated. A server result did not come back.'),
+        findsOneWidget);
+    expect(completed, 0);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(completed, 1);
+    expect(find.byKey(PlacementTestKeys.pathNotUpdated), findsNothing);
   });
 }
