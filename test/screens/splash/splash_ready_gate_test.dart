@@ -87,7 +87,6 @@ void main() {
   });
 
   testWidgets('a failed start shows retry instead of leaving splash', (tester) async {
-    final ready = Completer<void>();
     await tester.pumpWidget(
       ProviderScope(
         child: ScreenUtilInit(
