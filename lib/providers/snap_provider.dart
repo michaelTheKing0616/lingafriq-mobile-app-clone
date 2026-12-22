@@ -151,6 +151,89 @@ class SnapNotifier extends Notifier<SnapState> {
     }
   }
 
+  /// Posts a reply to a story via `POST /api/snap/stories/{id}/reply`.
+  /// The server applies guardian DM rules. Returns false on failure.
+  Future<bool> replyToStory({
+    required String storyId,
+    required String text,
+  }) async {
+    final String trimmed = text.trim();
+    if (storyId.isEmpty || trimmed.isEmpty) return false;
+    try {
+      await ApiService.post(
+        ApiContract.url(ApiContract.snap.replyStory(storyId)),
+        data: <String, String>{
+          'text': trimmed,
+          'message': trimmed,
+        },
+      );
+      state = state.copyWith(errorMessage: null);
+      return true;
+    } catch (error) {
+      logger.error('Failed sending snap story reply', tag: 'snap', error: error);
+      state = state.copyWith(errorMessage: 'Could not send story reply.');
+      return false;
+    }
+  }
+
+  Future<bool> replayMessage(String messageId) async {
+    if (messageId.isEmpty) return false;
+    try {
+      await ApiService.post(ApiContract.url(ApiContract.snap.replayMessage(messageId)));
+      state = state.copyWith(errorMessage: null);
+      return true;
+    } catch (error) {
+      logger.error('Failed replaying snap message', tag: 'snap', error: error);
+      state = state.copyWith(errorMessage: 'Could not replay this snap.');
+      return false;
+    }
+  }
+
+  Future<bool> deleteMessage(String messageId) async {
+    if (messageId.isEmpty) return false;
+    try {
+      await ApiService.delete(ApiContract.url(ApiContract.snap.deleteMessage(messageId)));
+      state = state.copyWith(
+        inbox: state.inbox.where((SnapMessageModel msg) => msg.id != messageId).toList(),
+        errorMessage: null,
+      );
+      return true;
+    } catch (error) {
+      logger.error('Failed deleting snap message', tag: 'snap', error: error);
+      state = state.copyWith(errorMessage: 'Could not delete this snap.');
+      return false;
+    }
+  }
+
+  Future<bool> viewStory(String storyId) async {
+    if (storyId.isEmpty) return false;
+    try {
+      await ApiService.post(ApiContract.url(ApiContract.snap.viewStory(storyId)));
+      state = state.copyWith(errorMessage: null);
+      return true;
+    } catch (error) {
+      logger.error('Failed recording snap story view', tag: 'snap', error: error);
+      state = state.copyWith(errorMessage: 'Could not record this story view.');
+      return false;
+    }
+  }
+
+  Future<bool> deleteStory(String storyId) async {
+    if (storyId.isEmpty) return false;
+    try {
+      await ApiService.delete(ApiContract.url(ApiContract.snap.deleteStory(storyId)));
+      state = state.copyWith(
+        stories: state.stories.where((SnapStoryModel story) => story.id != storyId).toList(),
+        errorMessage: null,
+      );
+      return true;
+    } catch (error) {
+      logger.error('Failed deleting snap story', tag: 'snap', error: error);
+      state = state.copyWith(errorMessage: 'Could not delete this story.');
+      return false;
+    }
+  }
+
   List<Map<String, dynamic>> _extractList(dynamic raw) {
     if (raw is List) {
       return raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
