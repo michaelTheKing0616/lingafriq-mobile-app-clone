@@ -53,16 +53,23 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
     });
     try {
       final competitionsService = ref.read(competitionsServiceProvider);
-      final competitions = await competitionsService.getCompetitions(
-        status: 'active',
-        type: 'tribe_vs_tribe',
+      final competitions = _competitionList(
+        await competitionsService.getCompetitions(
+          status: 'active',
+          type: 'tribe_vs_tribe',
+        ),
       );
-      
+
       if (competitions.isNotEmpty) {
         setState(() {
-          _currentCompetition = competitions.first as Map<String, dynamic>;
+          _currentCompetition = competitions.first;
         });
         await _loadCompetitionResults();
+      } else if (mounted) {
+        setState(() {
+          _currentCompetition = null;
+          _competitionResults = [];
+        });
       }
     } catch (e) {
       if (mounted) {
@@ -81,12 +88,18 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
     
     try {
       final competitionsService = ref.read(competitionsServiceProvider);
+      final competitionId =
+          (_currentCompetition!['_id'] ?? _currentCompetition!['id'])
+              ?.toString();
+      if (competitionId == null || competitionId.isEmpty) return;
       final results = await competitionsService.getCompetitionResults(
-        _currentCompetition!['_id'].toString(),
+        competitionId,
       );
       
       setState(() {
-        _competitionResults = results['results'] ?? [];
+        _competitionResults = _competitionList(
+          results['results'] ?? results['data'] ?? results['leaderboard'],
+        );
       });
     } catch (e) {
       if (mounted) {
@@ -264,7 +277,7 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
                             SizedBox(width: PanAfricanSpacing.sm),
                             Expanded(
                               child: Text(
-                                displayEvent['name'] ?? 'Competition',
+                                displayEvent['name']?.toString() ?? '',
                                 style: PanAfricanTypography.titleLarge(context).copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: colorScheme.onPrimary,
@@ -280,38 +293,43 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
                             color: colorScheme.onPrimary.withValues(alpha: 0.9),
                           ),
                         ),
-                        SizedBox(height: PanAfricanSpacing.md),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: PanAfricanSpacing.sm,
-                            vertical: PanAfricanSpacing.xs,
-                          ),
-                          decoration: BoxDecoration(
-                            color: displayEvent['isActive'] == true
-                                ? context.panSuccess.withValues(alpha: 0.2)
-                                : colorScheme.onPrimary.withValues(alpha: 0.2),
-                            borderRadius: PanAfricanRadius.roundBR,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                displayEvent['isActive'] == true ? Icons.bolt : Icons.timer,
-                                size: 14.sp,
-                                color: colorScheme.onPrimary,
-                              ),
-                              SizedBox(width: PanAfricanSpacing.xs),
-                              Text(
-                                displayEvent['isActive'] == true
-                                    ? 'Active Competition'
-                                    : 'Upcoming Competition',
-                                style: PanAfricanTypography.labelLarge(context).copyWith(
+                        if (_competitionStatusKnown(displayEvent)) ...[
+                          SizedBox(height: PanAfricanSpacing.md),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: PanAfricanSpacing.sm,
+                              vertical: PanAfricanSpacing.xs,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _competitionIsActive(displayEvent)
+                                  ? context.panSuccess.withValues(alpha: 0.2)
+                                  : colorScheme.onPrimary.withValues(alpha: 0.2),
+                              borderRadius: PanAfricanRadius.roundBR,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _competitionIsActive(displayEvent)
+                                      ? Icons.bolt
+                                      : Icons.timer,
+                                  size: 14.sp,
                                   color: colorScheme.onPrimary,
                                 ),
-                              ),
-                            ],
+                                SizedBox(width: PanAfricanSpacing.xs),
+                                Text(
+                                  _competitionIsActive(displayEvent)
+                                      ? 'Active Competition'
+                                      : 'Upcoming Competition',
+                                  style: PanAfricanTypography.labelLarge(context)
+                                      .copyWith(
+                                    color: colorScheme.onPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -415,19 +433,39 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
     String? userTribe,
   ) {
     if (_competitionResults.isNotEmpty) {
-      return (
-        rows: [
-          for (var i = 0; i < _competitionResults.length; i++)
-            _TribeLeaderboardRow(
-              index: i,
-              tribeId: _competitionResults[i]['subject_id']?.toString() ?? '',
-              points: _apiResultPoints(_competitionResults[i]['points']),
-              isUserTribe:
-                  (_competitionResults[i]['subject_id']?.toString() ?? '') == userTribe,
+      final rows = <_TribeLeaderboardRow>[];
+      for (var i = 0; i < _competitionResults.length; i++) {
+        final item = _competitionResults[i];
+        if (item is! Map) continue;
+        final map = Map<String, dynamic>.from(item);
+        final tribeId = (map['subject_id'] ??
+                map['tribe_id'] ??
+                map['tribeId'] ??
+                map['id'])
+            ?.toString()
+            .trim();
+        final tribeName = (map['name'] ??
+                map['tribe_name'] ??
+                map['tribeName'] ??
+                map['subject_name'] ??
+                tribeId)
+            ?.toString()
+            .trim();
+        if (tribeName == null || tribeName.isEmpty) continue;
+        rows.add(
+          _TribeLeaderboardRow(
+            index: rows.length,
+            tribeId: tribeId ?? tribeName,
+            tribeName: tribeName,
+            points: _apiResultPoints(
+              map['points'] ?? map['xp'] ?? map['score'],
             ),
-        ],
-        showPlaceholder: false,
-      );
+            isUserTribe: (tribeId ?? tribeName) == userTribe ||
+                tribeName == userTribe,
+          ),
+        );
+      }
+      return (rows: rows, showPlaceholder: rows.isEmpty);
     }
     if (canUseLocalFallback) {
       return (
@@ -436,6 +474,7 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
             _TribeLeaderboardRow(
               index: i,
               tribeId: leaderboardEntries[i].key,
+              tribeName: leaderboardEntries[i].key,
               points: leaderboardEntries[i].value,
               isUserTribe: leaderboardEntries[i].key == userTribe,
             ),
@@ -446,10 +485,38 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
     return (rows: const [], showPlaceholder: true);
   }
 
-  int _apiResultPoints(dynamic value) {
-    if (value == null) return 0;
+  int? _apiResultPoints(dynamic value) {
+    if (value == null) return null;
     if (value is num) return value.toInt();
-    return int.tryParse(value.toString()) ?? 0;
+    return int.tryParse(value.toString());
+  }
+
+  List<Map<String, dynamic>> _competitionList(dynamic raw) {
+    if (raw is List) {
+      return raw
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+    }
+    if (raw is Map) {
+      final nested = raw['data'] ??
+          raw['results'] ??
+          raw['competitions'] ??
+          raw['items'];
+      if (nested is List) return _competitionList(nested);
+    }
+    return const [];
+  }
+
+  bool _competitionStatusKnown(Map<String, dynamic> event) {
+    if (event['isActive'] is bool) return true;
+    final status = event['status']?.toString().trim().toLowerCase();
+    return status == 'active' || status == 'upcoming' || status == 'pending';
+  }
+
+  bool _competitionIsActive(Map<String, dynamic> event) {
+    if (event['isActive'] == true) return true;
+    return event['status']?.toString().trim().toLowerCase() == 'active';
   }
 
   List<Widget> _leaderboardSlivers(
@@ -505,7 +572,7 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
               return _buildTribeCard(
                 context,
                 index: row.index,
-                tribeId: row.tribeId,
+                tribeName: row.tribeName,
                 points: row.points,
                 isUserTribe: row.isUserTribe,
               );
@@ -525,23 +592,11 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
     return Colors.blue;
   }
 
-  String _getTribeName(String tribeId) {
-    // Map tribe IDs to names
-    final tribeNames = {
-      'yoruba': 'Yoruba',
-      'igbo': 'Igbo',
-      'hausa': 'Hausa',
-      'swahili': 'Swahili',
-      'zulu': 'Zulu',
-    };
-    return tribeNames[tribeId] ?? tribeId;
-  }
-
   Widget _buildTribeCard(
     BuildContext context, {
     required int index,
-    required String tribeId,
-    required int points,
+    required String tribeName,
+    required int? points,
     required bool isUserTribe,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -590,7 +645,7 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
           ),
         ),
         title: Text(
-          _getTribeName(tribeId),
+          tribeName,
           style: PanAfricanTypography.titleMedium(context).copyWith(
             fontWeight: isUserTribe ? FontWeight.bold : FontWeight.w500,
           ),
@@ -603,30 +658,32 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
                 ),
               )
             : null,
-        trailing: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: PanAfricanSpacing.sm,
-            vertical: PanAfricanSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            color: PanAfricanColors.gold.withValues(alpha: 0.15),
-            borderRadius: PanAfricanRadius.roundBR,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.star, size: 16.sp, color: PanAfricanColors.gold),
-              SizedBox(width: PanAfricanSpacing.xs),
-              Text(
-                '$points',
-                style: PanAfricanTypography.titleMedium(context).copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: PanAfricanColors.gold,
+        trailing: points == null
+            ? null
+            : Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: PanAfricanSpacing.sm,
+                  vertical: PanAfricanSpacing.xs,
+                ),
+                decoration: BoxDecoration(
+                  color: PanAfricanColors.gold.withValues(alpha: 0.15),
+                  borderRadius: PanAfricanRadius.roundBR,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.star, size: 16.sp, color: PanAfricanColors.gold),
+                    SizedBox(width: PanAfricanSpacing.xs),
+                    Text(
+                      '$points',
+                      style: PanAfricanTypography.titleMedium(context).copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: PanAfricanColors.gold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -636,12 +693,14 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
 class _TribeLeaderboardRow {
   final int index;
   final String tribeId;
-  final int points;
+  final String tribeName;
+  final int? points;
   final bool isUserTribe;
 
   const _TribeLeaderboardRow({
     required this.index,
     required this.tribeId,
+    required this.tribeName,
     required this.points,
     required this.isUserTribe,
   });
