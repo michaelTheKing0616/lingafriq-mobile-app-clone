@@ -16,10 +16,10 @@ import 'package:lingafriq/services/social/revived_social.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 
 const _navy = LingAfriqTokens.navy;
-const _bg = Color(0xFFF4F5FA);
-const _ink = Color(0xFF1B1F3B);
-const _muted = Color(0xFF555B78);
-const _line = Color(0xFFDADDEB);
+const _bg = LingAfriqTokens.hexFFF4F5FA;
+const _ink = LingAfriqTokens.hexFF1B1F3B;
+const _muted = LingAfriqTokens.hexFF555B78;
+const _line = LingAfriqTokens.hexFFDADDEB;
 
 bool _compact(BuildContext c) => MediaQuery.textScalerOf(c).scale(10) > 15;
 
@@ -33,12 +33,12 @@ String channelLabel(AppLocalizations l, String id) => id == 'general'
 /// Channel identity: accent colour and a native greeting (content, not UI copy).
 const _channelLook = <String, (Color, String)>{
   'general': (LingAfriqTokens.navy, 'Hello · Bonjour · مرحبا'),
-  'yoruba': (Color(0xFF1B7F5A), 'Ẹ n lẹ́ o'),
-  'hausa': (Color(0xFF8A4B08), 'Sannu'),
-  'igbo': (Color(0xFF7A2E8A), 'Ndewo'),
-  'pidgin': (Color(0xFF0F6E8C), 'How far?'),
-  'swahili': (Color(0xFFB0372B), 'Habari'),
-  'zulu': (Color(0xFF4A5A12), 'Sawubona'),
+  'yoruba': (LingAfriqTokens.hexFF1B7F5A, 'Ẹ n lẹ́ o'),
+  'hausa': (LingAfriqTokens.hexFF8A4B08, 'Sannu'),
+  'igbo': (LingAfriqTokens.hexFF7A2E8A, 'Ndewo'),
+  'pidgin': (LingAfriqTokens.hexFF0F6E8C, 'How far?'),
+  'swahili': (LingAfriqTokens.hexFFB0372B, 'Habari'),
+  'zulu': (LingAfriqTokens.hexFF4A5A12, 'Sawubona'),
 };
 (Color, String) channelLook(String id) =>
     _channelLook[id] ?? _channelLook['general']!;
@@ -220,7 +220,7 @@ class _LockedBody extends StatelessWidget {
           width: compact ? 56 : 84,
           height: compact ? 56 : 84,
           decoration: const BoxDecoration(
-            color: Color(0xFFE6E8F5),
+            color: LingAfriqTokens.hexFFE6E8F5,
             shape: BoxShape.circle,
           ),
           child: Icon(
@@ -277,7 +277,7 @@ class _LockedBody extends StatelessWidget {
               shaderCallback: (r) => LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: const [LingAfriqTokens.hexFF000000, Color(0x00000000)],
+                colors: const [LingAfriqTokens.hexFF000000, LingAfriqTokens.hex00000000],
                 stops: [
                   r.height <= 0 ? 1 : (1 - 40 / r.height).clamp(0.0, 1.0),
                   1,
@@ -472,10 +472,10 @@ class _ChatViewState extends ConsumerState<_ChatView> {
               ),
               ListTile(
                 key: const Key('gc-act-block'),
-                leading: const Icon(Icons.block, color: Color(0xFFB3261E)),
+                leading: const Icon(Icons.block, color: LingAfriqTokens.hexFFB3261E),
                 title: Text(
                   l.gcBlock,
-                  style: const TextStyle(color: Color(0xFFB3261E)),
+                  style: const TextStyle(color: LingAfriqTokens.hexFFB3261E),
                 ),
                 subtitle: Text(l.gcBlockSub),
                 onTap: () => Navigator.pop(c, 'block'),
@@ -511,7 +511,7 @@ class _ChatViewState extends ConsumerState<_ChatView> {
               FilledButton(
                 key: const Key('gc-block-confirm'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFB3261E),
+                  backgroundColor: LingAfriqTokens.hexFFB3261E,
                 ),
                 onPressed: () => Navigator.pop(c, true),
                 child: Text(l.gcBlock),
@@ -714,7 +714,7 @@ class _ChatViewState extends ConsumerState<_ChatView> {
               key: Key('gc-syncing'),
               minHeight: 3,
               color: _navy,
-              backgroundColor: Color(0xFFE6E8F5),
+              backgroundColor: LingAfriqTokens.hexFFE6E8F5,
             ),
           Expanded(
             child: Center(
@@ -828,7 +828,7 @@ class _ChatViewState extends ConsumerState<_ChatView> {
           shaderCallback: (r) => LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: const [Color(0x00000000), LingAfriqTokens.hexFF000000],
+            colors: const [LingAfriqTokens.hex00000000, LingAfriqTokens.hexFF000000],
             stops: [0, r.height <= 0 ? 0 : (24 / r.height).clamp(0.0, 1.0)],
           ).createShader(r),
           blendMode: BlendMode.dstIn,
@@ -1100,7 +1100,7 @@ class _PolieTile extends StatelessWidget {
       child: ListTile(
         key: const Key('gc-polie'),
         leading: const CircleAvatar(
-          backgroundColor: Color(0xFFE6E8F5),
+          backgroundColor: LingAfriqTokens.hexFFE6E8F5,
           child: Icon(Icons.smart_toy_outlined, color: _navy),
         ),
         title: Text(
@@ -1133,17 +1133,17 @@ class _Banner extends StatelessWidget {
     margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
     padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 4),
     decoration: BoxDecoration(
-      color: const Color(0xFFFFF4D6),
+      color: LingAfriqTokens.hexFFFFF4D6,
       borderRadius: BorderRadius.circular(12),
     ),
     child: Row(
       children: [
-        Icon(icon, size: 20, color: const Color(0xFF6B4E00)),
+        Icon(icon, size: 20, color: LingAfriqTokens.hexFF6B4E00),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(color: Color(0xFF4A3600), fontSize: 13),
+            style: const TextStyle(color: LingAfriqTokens.hexFF4A3600, fontSize: 13),
           ),
         ),
         TextButton(
@@ -1221,7 +1221,7 @@ class _Skeleton extends StatelessWidget {
       width: mine ? 160 : 220,
       height: 52,
       decoration: BoxDecoration(
-        color: const Color(0xFFE6E8F0),
+        color: LingAfriqTokens.hexFFE6E8F0,
         borderRadius: BorderRadius.circular(16),
       ),
     ),
@@ -1250,7 +1250,7 @@ class _Avatar extends StatelessWidget {
     final initial = name.isEmpty ? '' : name.characters.first.toUpperCase();
     return CircleAvatar(
       radius: 18,
-      backgroundColor: m.isPolie ? const Color(0xFFE6E8F5) : _navy,
+      backgroundColor: m.isPolie ? LingAfriqTokens.hexFFE6E8F5 : _navy,
       foregroundImage: m.avatarUrl == null ? null : NetworkImage(m.avatarUrl!),
       onForegroundImageError: m.avatarUrl == null ? null : (_, _) {},
       child: m.isPolie

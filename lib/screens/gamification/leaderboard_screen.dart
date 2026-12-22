@@ -22,20 +22,20 @@ final leaderboardOnlineProvider = FutureProvider.autoDispose<bool>(
 );
 
 const _navy = LingAfriqTokens.navy;
-const _navyDeep = Color(0xFF1F2766);
+const _navyDeep = LingAfriqTokens.hexFF1F2766;
 const _gold = LingAfriqTokens.hexFFFFC53D;
-const _ink = Color(0xFF1F2340);
-const _muted = Color(0xFF5B607A);
-const _line = Color(0xFFE3E5EF);
-const _up = Color(0xFF1B7F4B);
-const _down = Color(0xFFB3261E);
-const _medals = [LingAfriqTokens.hexFFFFC53D, Color(0xFFB8C0CC), Color(0xFFD08A4E)];
+const _ink = LingAfriqTokens.hexFF1F2340;
+const _muted = LingAfriqTokens.hexFF5B607A;
+const _line = LingAfriqTokens.hexFFE3E5EF;
+const _up = LingAfriqTokens.hexFF1B7F4B;
+const _down = LingAfriqTokens.hexFFB3261E;
+const _medals = [LingAfriqTokens.hexFFFFC53D, LingAfriqTokens.hexFFB8C0CC, LingAfriqTokens.hexFFD08A4E];
 const _discs = [
-  Color(0xFF1B7F4B),
-  Color(0xFF8C3B9E),
-  Color(0xFF0B6E99),
-  Color(0xFFB4462B),
-  Color(0xFF6B5B00),
+  LingAfriqTokens.hexFF1B7F4B,
+  LingAfriqTokens.hexFF8C3B9E,
+  LingAfriqTokens.hexFF0B6E99,
+  LingAfriqTokens.hexFFB4462B,
+  LingAfriqTokens.hexFF6B5B00,
   LingAfriqTokens.navy,
 ];
 
@@ -592,7 +592,7 @@ class _Note extends StatelessWidget {
     margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: const Color(0xFFF4F5FA),
+      color: LingAfriqTokens.hexFFF4F5FA,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Row(
@@ -681,7 +681,7 @@ class _RankRow extends StatelessWidget {
           margin: const EdgeInsets.symmetric(horizontal: 8),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           decoration: BoxDecoration(
-            color: isMe ? const Color(0xFFFFF4D6) : null,
+            color: isMe ? LingAfriqTokens.hexFFFFF4D6 : null,
             borderRadius: BorderRadius.circular(14),
             border: const Border(bottom: BorderSide(color: _line)),
           ),
@@ -881,7 +881,7 @@ class _Panel extends StatelessWidget {
           width: 96,
           height: 96,
           decoration: const BoxDecoration(
-            color: Color(0xFFEDEFF8),
+            color: LingAfriqTokens.hexFFEDEFF8,
             shape: BoxShape.circle,
           ),
           child: Icon(icon, size: 48, color: _navy),
@@ -962,14 +962,14 @@ class _Skeleton extends StatelessWidget {
                     width: 72,
                     height: 72,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF4A559E),
+                      color: LingAfriqTokens.hexFF4A559E,
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  bar(120, 16, c: const Color(0xFF4A559E)),
+                  bar(120, 16, c: LingAfriqTokens.hexFF4A559E),
                   const SizedBox(height: 8),
-                  bar(60, 12, c: const Color(0xFF4A559E)),
+                  bar(60, 12, c: LingAfriqTokens.hexFF4A559E),
                 ],
               ),
             ),
