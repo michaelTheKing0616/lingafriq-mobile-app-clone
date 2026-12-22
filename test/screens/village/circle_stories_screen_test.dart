@@ -2,7 +2,84 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/models/profile_model.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/village/circle_stories_screen.dart';
+
+ProfileModel _learner({
+  int id = 7,
+  String? learningLanguage,
+}) {
+  return ProfileModel(
+    id: id,
+    email: 'learner@example.com',
+    username: 'learner',
+    first_name: 'Amina',
+    last_name: 'Yusuf',
+    is_current_user: true,
+    rank: null,
+    nationality: 'NG',
+    agree_to_privacy_terms: true,
+    avatar: null,
+    completed_point: 0,
+    learningLanguage: learningLanguage,
+  );
+}
+
+class _SignedInLearner extends UserProvider {
+  _SignedInLearner(this.profile);
+
+  final ProfileModel profile;
+
+  @override
+  ProfileModel? build() => profile;
+}
+
+Future<void> _pumpStories(
+  WidgetTester tester, {
+  Future<Map<String, dynamic>> Function(String circleId)? storiesLoader,
+  Future<Map<String, dynamic>> Function({
+    required String circleId,
+    required String languageTag,
+    required String mediaKind,
+    required List<int> mediaBytes,
+    String caption,
+  })? storyPoster,
+  ProfileModel? signedIn,
+}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  await ScreenUtil.ensureScreenSize();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        if (signedIn != null)
+          userProvider.overrideWith(() => _SignedInLearner(signedIn)),
+      ],
+      child: MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(size: Size(390, 844)),
+          child: ScreenUtilInit(
+            designSize: const Size(390, 844),
+            builder: (_, __) => CircleStoriesScreen(
+              circleId: 'circle-1',
+              storiesLoader: storiesLoader ??
+                  (_) async => {'ok': true, 'stories': <Map<String, dynamic>>[]},
+              storyPoster: storyPoster,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _unmount(WidgetTester tester) async {
+  await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+  await tester.pump();
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -260,5 +337,131 @@ void main() {
 
     await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
     await tester.pump();
+  });
+
+  testWidgets('composer does not default a new story to yo', (tester) async {
+    String? postedLanguage;
+    await _pumpStories(
+      tester,
+      signedIn: _learner(),
+      storyPoster: ({
+        required circleId,
+        required languageTag,
+        required mediaKind,
+        required mediaBytes,
+        caption = '',
+      }) async {
+        postedLanguage = languageTag;
+        return {'ok': true};
+      },
+    );
+
+    await tester.tap(find.text('Add story'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose a language'), findsOneWidget);
+    expect(find.text('YO'), findsNothing);
+    expect(find.textContaining('Yoruba'), findsNothing);
+
+    await tester.tap(find.text('Post demo photo'));
+    await tester.pumpAndSettle();
+
+    expect(postedLanguage, isNull);
+    expect(find.text('Share a story'), findsOneWidget);
+
+    await _unmount(tester);
+  });
+
+  testWidgets('composer uses stored learner language including yo', (tester) async {
+    String? postedLanguage;
+    await _pumpStories(
+      tester,
+      signedIn: _learner(learningLanguage: 'yo'),
+      storyPoster: ({
+        required circleId,
+        required languageTag,
+        required mediaKind,
+        required mediaBytes,
+        caption = '',
+      }) async {
+        postedLanguage = languageTag;
+        return {'ok': true};
+      },
+    );
+
+    await tester.tap(find.text('Add story'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('YO'), findsOneWidget);
+
+    await tester.tap(find.text('Post demo photo'));
+    await tester.pumpAndSettle();
+
+    expect(postedLanguage, 'yo');
+
+    await _unmount(tester);
+  });
+
+  testWidgets('composer posts an explicit learner language choice', (tester) async {
+    String? postedLanguage;
+    await _pumpStories(
+      tester,
+      signedIn: _learner(),
+      storyPoster: ({
+        required circleId,
+        required languageTag,
+        required mediaKind,
+        required mediaBytes,
+        caption = '',
+      }) async {
+        postedLanguage = languageTag;
+        return {'ok': true};
+      },
+    );
+
+    await tester.tap(find.text('Add story'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('IG').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Post demo photo'));
+    await tester.pumpAndSettle();
+
+    expect(postedLanguage, 'ig');
+
+    await _unmount(tester);
+  });
+
+  testWidgets('failed post shows Retry, not Try again or offline load copy', (
+    tester,
+  ) async {
+    await _pumpStories(
+      tester,
+      signedIn: _learner(learningLanguage: 'ig'),
+      storyPoster: ({
+        required circleId,
+        required languageTag,
+        required mediaKind,
+        required mediaBytes,
+        caption = '',
+      }) async {
+        throw Exception('post failed');
+      },
+    );
+
+    await tester.tap(find.text('Add story'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Post demo photo'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Retry'), findsOneWidget);
+    expect(find.textContaining('Try again'), findsNothing);
+    expect(find.text(kStoriesOffline), findsNothing);
+    expect(find.textContaining('You are offline'), findsNothing);
+
+    await _unmount(tester);
   });
 }
