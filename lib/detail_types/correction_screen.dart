@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/providers/api_provider.dart';
 import 'package:lingafriq/utils/utils.dart';
 import 'package:lingafriq/widgets/primary_button.dart';
@@ -160,15 +161,15 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
                                   final description = e.description;
                                   final answer = e.answer;
                                   final selected = selectedAnswers[value.key].value[question];
-                                  const orangeColor = Color(0xffE26C23);
+                                  const orangeColor = LingAfriqTokens.hexFFE26C23;
 
                                   final color = (() {
                                     if (showResults.value) {
                                       return selected == answer
-                                          ? const Color(0XFF009245)
-                                          : const Color(0XFFFF0000);
+                                          ? LingAfriqTokens.hexFF009245
+                                          : LingAfriqTokens.hexFFFF0000;
                                     }
-                                    return selected != null ? const Color(0XFF009245) : orangeColor;
+                                    return selected != null ? LingAfriqTokens.hexFF009245 : orangeColor;
                                   }).call();
 
                                   return TextSpan(

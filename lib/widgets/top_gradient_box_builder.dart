@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
-const List<Color> kTopGradientColors = [Color(0XFFC4413A), Color(0XFFF7CB46)];
+const List<Color> kTopGradientColors = [
+  LingAfriqTokens.hexFFC4413A,
+  LingAfriqTokens.hexFFF7CB46,
+];
 
 class TopGradientBox extends StatelessWidget {
   final Widget child;

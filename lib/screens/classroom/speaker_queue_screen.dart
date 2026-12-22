@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 import '../../providers/gamification_services_provider.dart';
 import '../../utils/modern_griot_design_system.dart';
@@ -381,7 +382,7 @@ class _SpeakerQueueScreenState extends ConsumerState<SpeakerQueueScreen> {
         Container(
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
           decoration: BoxDecoration(
-            color: const Color(0xFFE53935),
+            color: LingAfriqTokens.hexFFE53935,
             borderRadius: ModernGriotRadius.borderPill,
           ),
           child: Row(

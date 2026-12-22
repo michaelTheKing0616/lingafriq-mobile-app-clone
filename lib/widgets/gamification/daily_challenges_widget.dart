@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import '../../models/daily_challenge_model.dart';
 import '../../providers/daily_challenges_provider.dart';
 import '../../services/sound_effects_service.dart';
@@ -561,7 +562,7 @@ class _DailyChallengesWidgetState extends ConsumerState<DailyChallengesWidget> {
       case ChallengeDifficulty.hard:
         return context.panTertiary;
       case ChallengeDifficulty.expert:
-        return const Color(0xFF9C27B0); // Purple for expert
+        return LingAfriqTokens.hexFF9C27B0; // Purple for expert
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 
 import '../cast/cast_session.dart';
 import '../cast/cast_stage.dart';
@@ -121,7 +122,7 @@ class AvatarRigFrame extends StatefulWidget {
     super.key,
     required this.session,
     required this.artboard,
-    this.placeholderColor = const Color(0xFF1A130C),
+    this.placeholderColor = LingAfriqTokens.hexFF1A130C,
   });
 
   final CastSession session;

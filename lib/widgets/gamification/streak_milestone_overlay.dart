@@ -241,7 +241,7 @@ class _StreakMilestoneAnimationState extends State<_StreakMilestoneAnimation>
       context.panTertiary,
       PanAfricanColors.primaryLight,
       PanAfricanColors.kenteBlue,
-      const Color(0xFFFF6B35), // Fire orange
+      LingAfriqTokens.hexFFFF6B35, // Fire orange
       LingAfriqTokens.hexFFFFD700, // Gold
     ];
     return colors[index % colors.length];

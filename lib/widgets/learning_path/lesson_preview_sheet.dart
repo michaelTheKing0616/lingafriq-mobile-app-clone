@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/lessons/models/lesson_response.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
 import 'package:lingafriq/widgets/learning_path/path_node_state.dart';
@@ -113,7 +114,7 @@ class LessonPreviewSheet extends StatelessWidget {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: PathBrandColors.gold,
-              foregroundColor: const Color(0xFF3A1500),
+              foregroundColor: LingAfriqTokens.hexFF3A1500,
               textStyle: const TextStyle(fontWeight: FontWeight.w900),
               minimumSize: Size.fromHeight(48.h),
             ),

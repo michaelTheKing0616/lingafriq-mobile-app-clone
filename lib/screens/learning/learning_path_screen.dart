@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/lessons/models/lesson_response.dart';
 import 'package:lingafriq/lessons/screens/lessons_list_screen.dart';
 import 'package:lingafriq/models/language_response.dart';
@@ -406,7 +407,7 @@ class _LearningPathScreenState extends ConsumerState<LearningPathScreen> {
                           ).copyWith(
                             color: isDark
                                 ? PathBrandColors.parchment
-                                : const Color(0xFF5C3A12),
+                                : LingAfriqTokens.hexFF5C3A12,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
