@@ -1,9 +1,14 @@
-import 'dart:math';
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:lingafriq/design/states/empty_state.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/utils/media_url_resolver.dart';
 import '../../models/game/phrase_card_model.dart';
 import '../../models/game/game_session_model.dart';
 import '../../providers/dio_provider.dart';
@@ -11,11 +16,44 @@ import '../../providers/game_provider.dart';
 import '../../services/voice/audio_recording_service.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../utils/pan_african_design_system.dart';
-import '../../widgets/content/vocab_audio_controls.dart';
 import '../../widgets/griot/griot_widgets.dart';
 import '../../widgets/game/game_widgets.dart';
 import '../pronunciation/tone_overlay_view.dart';
 import 'base_game_screen.dart';
+
+const Set<String> _kFallbackCardTags = {
+  'universal-fallback',
+  'language-words',
+};
+
+/// True when [card] is tagged as universal-fallback or language-words content.
+bool pronunciationDuelIsFallbackCard(PhraseCard card) {
+  return card.tags.any(_kFallbackCardTags.contains);
+}
+
+/// Session cards that are real learner or verified content.
+///
+/// Fallback-tagged cards are excluded. Empty prompt or gloss cards are skipped.
+/// Does not invent cards, audio, or scores.
+List<PhraseCard> selectPronunciationDuelCards(List<PhraseCard> loadedCards) {
+  final selected = <PhraseCard>[];
+  final seen = <String>{};
+  for (final card in loadedCards) {
+    if (pronunciationDuelIsFallbackCard(card)) continue;
+    final text = card.text.trim();
+    final gloss = card.gloss.trim();
+    if (text.isEmpty || gloss.isEmpty) continue;
+    if (!seen.add(card.cardId)) continue;
+    selected.add(card);
+  }
+  return selected;
+}
+
+/// True when [audioPath] resolves to an existing media URL or file path.
+bool pronunciationDuelHasRealRecording(String? audioPath) {
+  final resolved = resolveMediaUrl(audioPath);
+  return resolved != null && resolved.isNotEmpty;
+}
 
 class PronunciationDuelGame extends BaseGameScreen {
   const PronunciationDuelGame({
@@ -23,7 +61,19 @@ class PronunciationDuelGame extends BaseGameScreen {
     required super.language,
     super.level,
     super.onBack,
+    this.loadedCardsResolver,
+    this.playNativeAudio,
   });
+
+  final List<PhraseCard> Function()? loadedCardsResolver;
+  final Future<void> Function(String audioPath)? playNativeAudio;
+
+  static const Key emptyKey = ValueKey<String>('pronunciation-duel-empty');
+  static const Key retryKey = ValueKey<String>('pronunciation-duel-retry');
+  static const Key audioMissingKey =
+      ValueKey<String>('pronunciation-duel-audio-missing');
+  static const Key playAudioKey =
+      ValueKey<String>('pronunciation-duel-play-audio');
 
   @override
   GameType getGameType() => GameType.pronunciationDuel;
@@ -41,18 +91,21 @@ class _PronunciationDuelGameState
   int _currentIndex = 0;
   bool _isRecording = false;
   bool _isPlayingNative = false;
-  bool _practiceComplete = false;
   bool _isScoring = false;
   bool _scoringUnavailable = false;
+  bool _contentEmpty = false;
   String? _lastAudioPath;
   String? _scorerFeedback;
+  String? _audioNotice;
   List<SyllableToneOverlayRow> _toneRows = [];
   ToneOverlayStatus? _toneStatus;
   late final AnimationController _pulseController;
   late final Animation<double> _pulseAnim;
+  AudioPlayer? _audioPlayer;
+  StreamSubscription<double>? _amplitudeSub;
+  StreamSubscription<PlayerState>? _playerStateSub;
 
-  // Simulated waveform amplitudes
-  List<double> _nativeAmplitudes = [];
+  /// Real recorder amplitudes only. Empty until the mic reports a sample.
   List<double> _userAmplitudes = [];
 
   @override
@@ -68,30 +121,106 @@ class _PronunciationDuelGameState
     _pulseAnim = Tween<double>(begin: 1.0, end: 1.15).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
-    _generateNativeAmplitudes();
   }
 
   @override
   Future<void> onGameInitialized() async {
-    final gameProv = ref.read(gameProvider.notifier);
-    _cards.addAll(gameProv.availableCards);
+    _bindSessionCards();
   }
 
-  void _generateNativeAmplitudes() {
-    final rng = Random(42);
-    _nativeAmplitudes = List.generate(16, (_) => 0.2 + rng.nextDouble() * 0.8);
+  void _bindSessionCards() {
+    final loaded = widget.loadedCardsResolver?.call() ??
+        ref.read(gameProvider.notifier).availableCards;
+    final selected = selectPronunciationDuelCards(loaded);
+    _cards
+      ..clear()
+      ..addAll(selected);
+    _currentIndex = 0;
+    _contentEmpty = _cards.isEmpty;
+    _userAmplitudes = [];
+    _clearScoreResult();
+    _scoringUnavailable = false;
+    _isScoring = false;
+    _lastAudioPath = null;
+    _audioNotice = _cards.isEmpty ? null : _missingAudioNotice(_cards.first);
+    if (mounted) setState(() {});
+  }
+
+  String? _missingAudioNotice(PhraseCard card) {
+    if (pronunciationDuelHasRealRecording(card.audioNativeUrl)) return null;
+    return l10nOf(context).pronunciationDuel073AudioMissing;
   }
 
   PhraseCard? get _currentCard =>
       _currentIndex < _cards.length ? _cards[_currentIndex] : null;
 
-  void _playNative() {
+  Future<void> _playNative() async {
     if (_isPlayingNative) return;
+    final card = _currentCard;
+    final path = card?.audioNativeUrl?.trim();
+    if (path == null ||
+        path.isEmpty ||
+        !pronunciationDuelHasRealRecording(path)) {
+      if (!mounted) return;
+      setState(() {
+        _audioNotice = l10nOf(context).pronunciationDuel073AudioMissing;
+      });
+      return;
+    }
+
     HapticFeedback.lightImpact();
-    setState(() => _isPlayingNative = true);
-    Future.delayed(const Duration(seconds: 2), () {
-      if (mounted) setState(() => _isPlayingNative = false);
+    try {
+      final custom = widget.playNativeAudio;
+      if (custom != null) {
+        setState(() => _isPlayingNative = true);
+        await custom(path);
+        if (!mounted) return;
+        setState(() {
+          _isPlayingNative = false;
+          _audioNotice = null;
+        });
+        return;
+      }
+      await _playExistingAudio(path);
+      if (!mounted) return;
+      setState(() => _audioNotice = null);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isPlayingNative = false;
+        _audioNotice = l10nOf(context).pronunciationDuel073AudioMissing;
+      });
+    }
+  }
+
+  Future<void> _playExistingAudio(String audioPath) async {
+    final player = _audioPlayer ??= AudioPlayer();
+    final resolved = resolveMediaUrl(audioPath);
+    if (resolved == null || resolved.isEmpty) {
+      throw StateError('missing audio');
+    }
+    await player.stop();
+    final lower = resolved.toLowerCase();
+    if (lower.startsWith('file:') || resolved.startsWith('/')) {
+      final filePath =
+          lower.startsWith('file:') ? Uri.parse(resolved).toFilePath() : resolved;
+      await player.setFilePath(filePath);
+    } else if (resolved.startsWith('assets/')) {
+      await player.setAsset(resolved);
+    } else {
+      await player.setUrl(resolved);
+    }
+    _playerStateSub?.cancel();
+    _playerStateSub = player.playerStateStream.listen((state) {
+      if (!mounted) return;
+      final playing = state.playing &&
+          state.processingState != ProcessingState.completed;
+      if (_isPlayingNative != playing) {
+        setState(() => _isPlayingNative = playing);
+      }
     });
+    if (mounted) setState(() => _isPlayingNative = true);
+    await player.play();
   }
 
   Future<void> _toggleRecording() async {
@@ -115,31 +244,30 @@ class _PronunciationDuelGameState
       });
       return;
     }
+    _amplitudeSub?.cancel();
     setState(() {
       _isRecording = true;
       _lastAudioPath = path;
       _clearScoreResult();
       _scoringUnavailable = false;
-      _userAmplitudes = List.generate(16, (_) => 0.05);
+      _userAmplitudes = [];
     });
     _pulseController.repeat(reverse: true);
-
-    for (int i = 0; i < 6; i++) {
-      Future.delayed(Duration(milliseconds: 500 * i), () {
-        if (mounted && _isRecording) {
-          final rng = Random();
-          setState(() {
-            _userAmplitudes = List.generate(
-                16, (_) => 0.1 + rng.nextDouble() * 0.7);
-          });
-        }
+    _amplitudeSub = _recorder.amplitudeStream.listen((amplitude) {
+      if (!mounted || !_isRecording) return;
+      setState(() {
+        final next = List<double>.from(_userAmplitudes)..add(amplitude);
+        _userAmplitudes =
+            next.length > 16 ? next.sublist(next.length - 16) : next;
       });
-    }
+    });
   }
 
   Future<void> _stopRecording() async {
     _pulseController.stop();
     _pulseController.value = 0;
+    await _amplitudeSub?.cancel();
+    _amplitudeSub = null;
     final path = await _recorder.stopRecording();
     if (!mounted) return;
     setState(() {
@@ -279,8 +407,7 @@ class _PronunciationDuelGameState
 
     setState(() {
       _toneRows = rows;
-      _toneStatus =
-          rows.isEmpty ? null : ToneOverlayStatus.scored;
+      _toneStatus = rows.isEmpty ? null : ToneOverlayStatus.scored;
       _scorerFeedback = feedbackText.isEmpty ? null : feedbackText;
       _isScoring = false;
       _scoringUnavailable = false;
@@ -295,19 +422,22 @@ class _PronunciationDuelGameState
     await _startRecording();
   }
 
-  void _nextCard() {
+  Future<void> _nextCard() async {
     if (_currentIndex < _cards.length - 1) {
+      await _audioPlayer?.stop();
       setState(() {
         _currentIndex++;
         _userAmplitudes = [];
         _clearScoreResult();
         _scoringUnavailable = false;
         _isScoring = false;
+        _isPlayingNative = false;
         _lastAudioPath = null;
-        _generateNativeAmplitudes();
+        final next = _currentCard;
+        _audioNotice = next == null ? null : _missingAudioNotice(next);
       });
     } else {
-      setState(() => _practiceComplete = true);
+      await finishGame();
     }
   }
 
@@ -317,28 +447,46 @@ class _PronunciationDuelGameState
 
   @override
   void dispose() {
+    _amplitudeSub?.cancel();
+    _playerStateSub?.cancel();
+    _audioPlayer?.dispose();
     _pulseController.dispose();
     super.dispose();
   }
 
   @override
-  String? get appBarTitle =>
-      'Pronunciation (${_currentIndex + 1}/${_cards.length})';
+  String? get appBarTitle {
+    final l10n = l10nOf(context);
+    if (_cards.isEmpty) return l10n.pronunciationDuel073Title;
+    return l10n.pronunciationDuel073Progress(
+      _currentIndex + 1,
+      _cards.length,
+    );
+  }
+
+  @override
+  String? get shellScoreLabel => null;
 
   @override
   Widget buildGameContent(BuildContext context) {
-    if (_practiceComplete) {
-      return SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: PanAfricanSpacing.md),
-          child: const Center(child: _PronPracticeBanner()),
+    final l10n = l10nOf(context);
+    if (_contentEmpty || _cards.isEmpty) {
+      return SingleChildScrollView(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: LingEmptyState(
+              key: PronunciationDuelGame.emptyKey,
+              title: l10n.pronunciationDuel073EmptyTitle,
+              whatHappened: l10n.pronunciationDuel073EmptyWhat,
+              why: l10n.pronunciationDuel073EmptyWhy,
+              whatToDo: l10n.pronunciationDuel073EmptyNext,
+              actionLabel: l10n.pronunciationDuel073Retry,
+              unavailableLabel: l10n.commonStateUnavailable,
+              onAction: _bindSessionCards,
+            ),
+          ),
         ),
-      );
-    }
-    if (_cards.isEmpty) {
-      return Center(
-        child: Text('No cards available',
-            style: ModernGriotTypography.bodyLarge(context: context)),
       );
     }
 
@@ -346,6 +494,8 @@ class _PronunciationDuelGameState
     if (card == null) return const SizedBox.shrink();
     final cs = Theme.of(context).colorScheme;
     final progress = _cards.isEmpty ? 0.0 : (_currentIndex + 1) / _cards.length;
+    final hasNativeRecording =
+        pronunciationDuelHasRealRecording(card.audioNativeUrl);
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -360,7 +510,6 @@ class _PronunciationDuelGameState
               hasResult: _hasHonestResult,
             ),
             SizedBox(height: PanAfricanSpacing.lg),
-            // Word display
             Text(card.text,
                 style: ModernGriotTypography.headlineLarge(context: context),
                 textAlign: TextAlign.center),
@@ -368,17 +517,16 @@ class _PronunciationDuelGameState
               SizedBox(height: PanAfricanSpacing.xxs),
               Text('/${card.ipa}/',
                   style: ModernGriotTypography.bodyMedium(
-                      context: context, color: ModernGriotColors.onSurfaceVariant)),
+                      context: context,
+                      color: ModernGriotColors.onSurfaceVariant)),
             ],
             SizedBox(height: PanAfricanSpacing.xs),
             Text(card.gloss,
                 style: ModernGriotTypography.bodyLarge(
-                    context: context, color: ModernGriotColors.onSurfaceVariant),
+                    context: context,
+                    color: ModernGriotColors.onSurfaceVariant),
                 textAlign: TextAlign.center),
-            SizedBox(height: PanAfricanSpacing.sm),
-            VocabAudioControls(language: widget.language, text: card.text, compact: true),
             SizedBox(height: PanAfricanSpacing.lg),
-            // Native speaker waveform
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(PanAfricanSpacing.md),
@@ -386,7 +534,8 @@ class _PronunciationDuelGameState
                 color: cs.surfaceContainerLow,
                 borderRadius: ModernGriotRadius.borderXl,
                 border: Border.all(
-                    color: ModernGriotColors.outlineVariant.withValues(alpha: 0.3)),
+                    color:
+                        ModernGriotColors.outlineVariant.withValues(alpha: 0.3)),
               ),
               child: Column(
                 children: [
@@ -395,11 +544,14 @@ class _PronunciationDuelGameState
                       Icon(Icons.record_voice_over_rounded,
                           size: 18.sp, color: ModernGriotColors.secondary),
                       SizedBox(width: 6.w),
-                      Text('Native Speaker',
+                      Text(l10n.pronunciationDuel073NativeSpeaker,
                           style: ModernGriotTypography.labelLarge(
-                              context: context, color: ModernGriotColors.secondary)),
+                              context: context,
+                              color: ModernGriotColors.secondary)),
                       const Spacer(),
                       IconButton(
+                        key: PronunciationDuelGame.playAudioKey,
+                        tooltip: l10n.pronunciationDuel073PlayRecording,
                         onPressed: _playNative,
                         icon: Icon(
                           _isPlayingNative
@@ -411,18 +563,19 @@ class _PronunciationDuelGameState
                       ),
                     ],
                   ),
-                  SizedBox(height: PanAfricanSpacing.xs),
-                  GriotWaveformVisualizer(
-                    amplitudes: _nativeAmplitudes,
-                    height: 48,
-                    animate: _isPlayingNative,
-                    activeColor: ModernGriotColors.primary,
-                  ),
+                  if (_audioNotice != null || !hasNativeRecording) ...[
+                    SizedBox(height: PanAfricanSpacing.xs),
+                    Text(
+                      _audioNotice ?? l10n.pronunciationDuel073AudioMissing,
+                      key: PronunciationDuelGame.audioMissingKey,
+                      style: ModernGriotTypography.bodySmall(context: context),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ],
               ),
             ),
             SizedBox(height: PanAfricanSpacing.md),
-            // User attempt area
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(PanAfricanSpacing.md),
@@ -444,9 +597,10 @@ class _PronunciationDuelGameState
                       Icon(Icons.mic_rounded,
                           size: 18.sp, color: ModernGriotColors.tertiary),
                       SizedBox(width: 6.w),
-                      Text('Your Attempt',
+                      Text(l10n.pronunciationDuel073YourAttempt,
                           style: ModernGriotTypography.labelLarge(
-                              context: context, color: ModernGriotColors.tertiary)),
+                              context: context,
+                              color: ModernGriotColors.tertiary)),
                     ],
                   ),
                   SizedBox(height: PanAfricanSpacing.sm),
@@ -461,7 +615,7 @@ class _PronunciationDuelGameState
                     SizedBox(
                       height: 48.h,
                       child: Center(
-                        child: Text('Tap the record button to begin',
+                        child: Text(l10n.pronunciationDuel073TapToRecord,
                             style: ModernGriotTypography.bodySmall(
                                 context: context,
                                 color: ModernGriotColors.onSurfaceVariant)),
@@ -517,16 +671,15 @@ class _PronunciationDuelGameState
             SizedBox(height: PanAfricanSpacing.md),
             GriotGradientButton(
               label: _currentIndex < _cards.length - 1
-                  ? 'Next Word'
-                  : 'Finish Game',
+                  ? l10n.pronunciationDuel073NextWord
+                  : l10n.pronunciationDuel073Finish,
               icon: Icons.arrow_forward_rounded,
               onPressed: (_isRecording || _isScoring) ? null : _nextCard,
             ),
             SizedBox(height: PanAfricanSpacing.lg),
-            // Cultural note
             if (card.contextExamples.isNotEmpty)
               GameCulturalNoteCard(
-                title: 'Pronunciation Tip',
+                title: l10n.pronunciationDuel073Tip,
                 body: card.contextExamples.first,
                 icon: Icons.tips_and_updates_rounded,
               ),
@@ -547,22 +700,16 @@ class _PronPracticeBanner extends StatelessWidget {
   final bool scoringUnavailable;
   final bool hasResult;
 
-  static const _copy = <String, String>{
-    'pron.practice_mode': 'Practice mode',
-    'pron.scoring_soon': 'No score is shown until scoring returns a result.',
-    'pron.unavailable':
-        'We could not score your speech. The scorer is temporarily unavailable. Try again in a moment; no score is shown.',
-  };
-
   @override
   Widget build(BuildContext context) {
-    final practiceMode = _copy['pron.practice_mode']!;
-    final scoringSoon = _copy['pron.scoring_soon']!;
-    final unavailable = _copy['pron.unavailable']!;
+    final l10n = l10nOf(context);
+    final practiceMode = l10n.pron_practice_mode;
+    final scoringSoon = l10n.pron_scoring_soon;
+    final unavailable = l10n.pron_unavailable;
     final subtitle = scoringUnavailable
         ? unavailable
         : hasResult
-            ? 'Scoring returned a result for this attempt.'
+            ? l10n.pronunciationDuel073ScoringResult
             : scoringSoon;
     final cs = Theme.of(context).colorScheme;
     return Semantics(
@@ -615,10 +762,11 @@ class _DuelScoreResult extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
     final cs = Theme.of(context).colorScheme;
     final spoken = feedback ??
         (toneRows.isEmpty
-            ? 'Scoring returned a result for this attempt.'
+            ? l10n.pronunciationDuel073ScoringResult
             : buildToneOverlayAccessibilitySummary(toneRows));
     return Semantics(
       liveRegion: true,
@@ -659,16 +807,17 @@ class _DuelScoringUnavailable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
     return Column(
       children: [
         Text(
-          _PronPracticeBanner._copy['pron.unavailable']!,
+          l10n.pron_unavailable,
           style: ModernGriotTypography.bodyMedium(context: context),
           textAlign: TextAlign.center,
         ),
         SizedBox(height: PanAfricanSpacing.sm),
         GriotGradientButton(
-          label: 'Retry',
+          label: l10n.pronunciationDuel073Retry,
           icon: Icons.refresh_rounded,
           onPressed: onRetry,
         ),
