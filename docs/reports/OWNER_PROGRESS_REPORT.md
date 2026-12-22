@@ -139,7 +139,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Staff reports stay closed for a learner who is not staff. Search does not offer that queue to them. A missing report field is not filled in.
 - Opening the main tabs no longer asks for notification permission. Reminder settings asks when the learner turns reminders on. A denied prompt leaves reminders off.
 - Private chat offers Report or block. The phone does not offer a direct message to someone whose age is unknown or under 18.
-- Home, Profile, Lesson, Progress, Global Chat, Leaderboard, Subscription, Reminder settings, Culture Magazine, Live Classroom, onboarding identity, the Polie tutor helpers, the avatar palette, learning-path, league, loader, loading-screen, tribe avatar, and Polie avatar colours now use the same colours through design tokens. The screens look the same.
+- Home, Profile, Lesson, Progress, Global Chat, Leaderboard, Subscription, Reminder settings, Culture Magazine, Live Classroom, onboarding identity, the Polie tutor helpers, the avatar palette, learning-path, league, loader, loading-screen, tribe avatar, Polie avatar, games hub, remaining loaders, AI language selection, and game avatar colours now use the same colours through design tokens. The screens look the same.
 
 ## Progress
 - Cards: 759 Done, 150 Partial, 134 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
@@ -289,6 +289,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/design/tokens_generator_test.dart test/screens/classroom/live_classroom_honesty_test.dart test/screens/classroom/classroom_consolidation_test.dart test/screens/onboarding/unified_onboarding_screen_test.dart test/features/polie_workspace/polie_workspace_module_test.dart test/onboarding/unified_steps_golden_test.dart` passed (75 tests). Analyze of the Magazine, Live Classroom, onboarding, and Polie Dart files: no issues. Golden PNG files were not updated. Culture Magazine has no widget golden test here.
 - Avatar, learning-path, skin-tone golden, and onboarding golden tests passed (97 tests). Analyze of those Dart files: no issues. Golden PNG files were not updated.
 - `flutter test test/design/tokens_generator_test.dart test/screens/leagues_screen_test.dart test/screens/village/tribe_circles_honesty_test.dart` passed (14 tests). Analyze of the league, loader, loading-screen, tribe avatar, and Polie avatar Dart files: no issues. Golden PNG files were not updated.
+- `flutter test test/design/tokens_generator_test.dart test/screens/games/games_hub_golden_test.dart` passed (28 tests). Analyze of the games hub, remaining loader, AI language selection, and game avatar Dart files: no issues. Golden PNG files were not updated.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/today_home_rewards_honesty_test.dart test/screens/snap/snaps_honesty_test.dart` passed (17 tests). The snap streaks source check now expects the Retry label already shown on a failed load.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
