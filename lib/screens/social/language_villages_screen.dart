@@ -4,6 +4,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/navigation/village_navigation.dart';
+import 'package:lingafriq/providers/curriculum_provider.dart';
+import 'package:lingafriq/providers/onboarding_provider.dart';
+import 'package:lingafriq/providers/shared_preferences_provider.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import '../../providers/tab_scaffold_provider.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
@@ -203,6 +207,45 @@ class _LanguageVillagesScreenState extends ConsumerState<LanguageVillagesScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadVillage());
   }
 
+  /// Real learner language already stored in app state. Never invents Yoruba.
+  String? _storedSelectedLanguage() {
+    try {
+      final curriculum =
+          _nonEmpty(ref.read(curriculumProvider.notifier).selectedLanguage);
+      if (curriculum != null) return curriculum;
+    } catch (_) {}
+    try {
+      ref.read(sharedPreferencesProvider);
+      final onboarding = _nonEmpty(ref.read(onboardingProvider).selectedLanguage);
+      if (onboarding != null) return onboarding;
+    } catch (_) {}
+    try {
+      final learning = _nonEmpty(ref.read(userProvider)?.learningLanguage);
+      if (learning != null) return learning;
+    } catch (_) {}
+    return null;
+  }
+
+  String? _languageCodeForStored(String stored) {
+    final trimmed = stored.trim();
+    if (trimmed.isEmpty) return null;
+    if (trimmed.length <= 3 && RegExp(r'^[A-Za-z]+$').hasMatch(trimmed)) {
+      return trimmed.toLowerCase();
+    }
+    return VillageNavigation.isoCodeForLanguageLabel(trimmed);
+  }
+
+  void _applyUnavailable() {
+    setState(() {
+      _loading = false;
+      _villageAvailable = false;
+      _languageDisplayName = null;
+      _languageCode = null;
+      _onlineCount = null;
+      _presence = const [];
+    });
+  }
+
   Future<void> _loadVillage() async {
     if (!mounted) return;
     setState(() {
@@ -227,41 +270,38 @@ class _LanguageVillagesScreenState extends ConsumerState<LanguageVillagesScreen>
     if (!mounted) return;
     final parsed =
         payload == null ? null : languageVillagesPayloadFromMap(payload);
-    if (parsed == null) {
-      setState(() {
-        _loading = false;
-        _villageAvailable = false;
-        _languageDisplayName = null;
-        _languageCode = null;
-        _onlineCount = null;
-        _presence = const [];
-      });
-      return;
+
+    var languageDisplayName = parsed?['languageDisplayName']?.toString();
+    var languageCode = parsed?['languageCode']?.toString();
+    final participants = parsed == null
+        ? const <_VillagePresence>[]
+        : (parsed['participants'] as List)
+            .whereType<Map>()
+            .map((item) => _VillagePresence(name: item['name']?.toString() ?? ''))
+            .where((p) => p.name.isNotEmpty)
+            .toList(growable: false);
+    final onlineCount = parsed != null && parsed['onlineCount'] is int
+        ? parsed['onlineCount'] as int
+        : null;
+
+    final routeHasLanguage = (languageDisplayName != null &&
+            languageDisplayName.trim().isNotEmpty) ||
+        (languageCode != null && languageCode.trim().isNotEmpty);
+    if (!routeHasLanguage) {
+      final stored = _storedSelectedLanguage();
+      if (stored != null) {
+        languageDisplayName = stored;
+        languageCode = _languageCodeForStored(stored);
+      }
     }
 
-    final languageDisplayName = parsed['languageDisplayName']?.toString();
-    final languageCode = parsed['languageCode']?.toString();
-    final participants = (parsed['participants'] as List)
-        .whereType<Map>()
-        .map((item) => _VillagePresence(name: item['name']?.toString() ?? ''))
-        .where((p) => p.name.isNotEmpty)
-        .toList(growable: false);
-    final onlineCount =
-        parsed['onlineCount'] is int ? parsed['onlineCount'] as int : null;
     final hasLanguage = (languageDisplayName != null &&
             languageDisplayName.trim().isNotEmpty) ||
         (languageCode != null && languageCode.trim().isNotEmpty);
     final hasPresence = participants.isNotEmpty || onlineCount != null;
 
     if (!hasLanguage && !hasPresence) {
-      setState(() {
-        _loading = false;
-        _villageAvailable = false;
-        _languageDisplayName = null;
-        _languageCode = null;
-        _onlineCount = null;
-        _presence = const [];
-      });
+      _applyUnavailable();
       return;
     }
 
@@ -294,6 +334,24 @@ class _LanguageVillagesScreenState extends ConsumerState<LanguageVillagesScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(curriculumProvider, (_, __) {
+      if (!_loading && !_villageAvailable) {
+        _loadVillage();
+      }
+    });
+    try {
+      ref.read(sharedPreferencesProvider);
+      ref.listen(onboardingProvider, (_, __) {
+        if (!_loading && !_villageAvailable) {
+          _loadVillage();
+        }
+      });
+    } catch (_) {}
+    ref.listen(userProvider, (_, __) {
+      if (!_loading && !_villageAvailable) {
+        _loadVillage();
+      }
+    });
     final l10n = AppLocalizations.of(context);
     return GriotScaffold(
       body: GriotSvgPatternBackground(
