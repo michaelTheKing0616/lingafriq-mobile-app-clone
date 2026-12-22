@@ -19,7 +19,7 @@ class PointsAndProfileImageBuilder extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final points = ref.watch(
-      userProvider.select((value) => value?.completed_point ?? 0),
+      userProvider.select((value) => value?.completed_point),
     );
     return SizedBox(
       key: ValueKey(points),
@@ -48,20 +48,22 @@ class PointsAndProfileImageBuilder extends ConsumerWidget {
               ),
             ),
           ),
-          8.heightBox,
-          GestureDetector(
-            onTap: () {
-              ref.read(navigationProvider).popToFirstRoute();
-              ref.read(tabIndexProvider.notifier).setIndex(2);
-            },
-            child: l10nOf(context)
-                .pointsCount(points)
-                .text
-                .size(16.sp)
-                .color(Colors.white)
-                .semiBold
-                .makeCentered(),
-          ),
+          if (points != null) ...[
+            8.heightBox,
+            GestureDetector(
+              onTap: () {
+                ref.read(navigationProvider).popToFirstRoute();
+                ref.read(tabIndexProvider.notifier).setIndex(2);
+              },
+              child: l10nOf(context)
+                  .pointsCount(points)
+                  .text
+                  .size(16.sp)
+                  .color(Colors.white)
+                  .semiBold
+                  .makeCentered(),
+            ),
+          ],
         ],
       ),
     );

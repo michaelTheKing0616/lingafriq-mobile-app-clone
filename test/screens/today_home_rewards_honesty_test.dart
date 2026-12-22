@@ -49,4 +49,22 @@ void main() {
     expect(source, contains('Retry'));
     expect(source, contains('You are offline'));
   });
+
+  test('Home does not coerce a missing streak to 0', () {
+    final source = File(
+      'lib/screens/tabs_view/home/home_tab_material3.dart',
+    ).readAsStringSync();
+    expect(source, isNot(contains('streak ?? 0')));
+    expect(source, contains('streak: user?.streak'));
+    expect(source, contains('shellRetry'));
+    expect(source, isNot(contains('homeTryAgain')));
+  });
+
+  test('header points do not coerce a missing completed_point to 0', () {
+    final source = File(
+      'lib/widgets/points_and_profile_image_builder.dart',
+    ).readAsStringSync();
+    expect(source, isNot(contains('completed_point ?? 0')));
+    expect(source, contains('value?.completed_point'));
+  });
 }

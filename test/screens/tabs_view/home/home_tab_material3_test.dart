@@ -34,7 +34,11 @@ Language _language({
   );
 }
 
-ProfileModel _profile({String username = 'Ada', int streak = 0}) {
+ProfileModel _profile({
+  String username = 'Ada',
+  int? streak = 0,
+  int? completedPoint = 0,
+}) {
   return ProfileModel(
     id: 1,
     email: 'ada@example.com',
@@ -46,7 +50,7 @@ ProfileModel _profile({String username = 'Ada', int streak = 0}) {
     nationality: 'NG',
     agree_to_privacy_terms: true,
     avatar: null,
-    completed_point: 0,
+    completed_point: completedPoint,
     streak: streak,
   );
 }
@@ -179,7 +183,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text("You're offline"), findsOneWidget);
-    expect(find.text('Try Again'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try Again'), findsNothing);
   });
 
   testWidgets('shows the generic error panel (not the offline state) for a non-connectivity failure', (
@@ -199,7 +204,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text("You're offline"), findsNothing);
-    expect(find.text('Try Again'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try Again'), findsNothing);
   });
 
   testWidgets('renders an unpublished language as a non-navigating "coming soon" card', (
