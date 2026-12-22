@@ -73,11 +73,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Profile shows badges, a week streak strip, and share from data already on the phone. Loading is a skeleton. A failed load keeps the header and Retry. The handle stays readable in Arabic at large text.
 - Food Quest no longer uses unreviewed bundled foods, generated content, fallback dishes, or an accuracy percent. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 - Progress shows the real local streak, keeps back and Retry on error, and loads with a skeleton that matches the dashboard. Bars keep their labels.
+- Liar Liar no longer uses unreviewed bundled sentences, generated content, fallback sentences, random error flags, or an accuracy percent. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 
 ## Progress
-- Cards: 759 Done, 95 Partial, 189 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 95 Partial out of 151.
-- Problems: 42 Fixed, 103 Partial, 4 Blocked, 71 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 96 Partial, 188 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 96 Partial out of 151.
+- Problems: 42 Fixed, 104 Partial, 4 Blocked, 70 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -149,6 +150,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/tabs_view/profile/profile_tab_ui_pass_test.dart` passed (4 tests). Analyze of the profile UI_PASS test: no issues. Goldens were not regenerated.
 - `flutter test test/screens/games/food_quest_game_test.dart` passed (5 tests). Analyze of the Food Quest Dart files: no issues.
 - `flutter test test/screens/progress/progress_dashboard_widget_test.dart` passed (6 tests). Analyze of the progress UI_PASS test: no issues. Goldens were not regenerated.
+- `flutter test test/screens/games/liar_liar_game_test.dart` passed (6 tests). Analyze of the Liar Liar Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
