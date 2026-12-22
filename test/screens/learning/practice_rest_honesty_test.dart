@@ -8,6 +8,7 @@ import 'package:lingafriq/models/quiz_model.dart';
 import 'package:lingafriq/screens/learning/dialect_preference_screen.dart';
 import 'package:lingafriq/screens/village/tonal_lesson_screen.dart';
 import 'package:lingafriq/services/learning/dialect_preference_service.dart';
+import 'package:lingafriq/services/learning/phrase_dna_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _app(Widget home) {
@@ -35,6 +36,35 @@ void main() {
     expect(await svc.readCachedPreferredTag('yo'), 'yo-lagos');
     final got = await svc.get(umbrellaLanguage: 'yo');
     expect(got?['preferredDialectTag'], 'yo-lagos');
+  });
+
+  test('a Phrase DNA template titled with a normal phrase is kept', () {
+    expect(
+      PhraseDnaService.isServableTemplate({
+        'title': 'Ẹ káàsán, {name}',
+        'pattern': 'Ẹ káàsán, {name}',
+      }),
+      isTrue,
+    );
+    expect(
+      PhraseDnaService.isServableTemplate({
+        'title': 'Example greeting for practice',
+        'pattern': 'Sample frame {slot}',
+      }),
+      isTrue,
+    );
+    expect(
+      PhraseDnaService.isServableTemplate({'title': '', 'pattern': ''}),
+      isFalse,
+    );
+    expect(
+      PhraseDnaService.isServableTemplate({
+        'title': 'Ẹ káàsán',
+        'pattern': 'Ẹ káàsán',
+        'reviewStatus': 'unreviewed',
+      }),
+      isFalse,
+    );
   });
 
   test('placeholder quiz prompts are not servable', () {

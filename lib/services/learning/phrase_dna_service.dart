@@ -26,7 +26,7 @@ class PhraseDnaService {
       return decoded
           .whereType<Map>()
           .map((e) => e.cast<String, dynamic>())
-          .where(_isReviewedTemplate)
+          .where(isServableTemplate)
           .toList();
     } catch (_) {
       return const [];
@@ -61,7 +61,7 @@ class PhraseDnaService {
       final parsed = templates
           .whereType<Map>()
           .map((e) => e.cast<String, dynamic>())
-          .where(_isReviewedTemplate)
+          .where(isServableTemplate)
           .toList();
       if (lang != null && lang.isNotEmpty) {
         await _writeCachedTemplates(lang, parsed);
@@ -75,16 +75,25 @@ class PhraseDnaService {
     }
   }
 
-  static final _placeholder = RegExp(
-    r'word\d|example|sample|lorem|todo|placeholder',
-    caseSensitive: false,
-  );
-
-  static bool _isReviewedTemplate(Map<String, dynamic> template) {
+  /// Keep a template unless it is empty or the payload marks it unreviewed.
+  static bool isServableTemplate(Map<String, dynamic> template) {
     final title = (template['title'] ?? '').toString();
     final pattern = (template['pattern'] ?? '').toString();
     if (title.trim().isEmpty && pattern.trim().isEmpty) return false;
-    if (_placeholder.hasMatch(title) || _placeholder.hasMatch(pattern)) {
+    if (template['unreviewed'] == true || template['reviewed'] == false) {
+      return false;
+    }
+    final review = template['review'];
+    final status = (template['reviewStatus'] ??
+            template['review_status'] ??
+            (review is Map ? review['status'] : null))
+        ?.toString()
+        .trim()
+        .toLowerCase();
+    if (status != null &&
+        status.isNotEmpty &&
+        status != 'approved' &&
+        status != 'reviewed') {
       return false;
     }
     return true;

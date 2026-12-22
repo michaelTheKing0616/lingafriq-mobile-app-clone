@@ -207,7 +207,9 @@ class LanguageQuizSectionsList extends HookConsumerWidget {
         );
       }).whereType<QuizModel>().toList();
       if (quiz.isEmpty) {
-        ref.read(dialogProvider(l10nEn().shellNativeContentReview)).showSuccessSnackBar();
+        ref
+            .read(dialogProvider(l10nEn().commonStateUnavailable))
+            .showExceptionDialog();
         return false;
       }
       final result = await ref.read(navigationProvider).navigateTo(QuizScreen(
