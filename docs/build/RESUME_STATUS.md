@@ -101,6 +101,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-172 Tone Forge | partial | Live practice uses verified tone lexemes. Polie fallback and accuracy percents stay out. The Play route still opens with no loader and stays empty. Play routing and licensed audio remain |
 | P-170 Whot | partial | No expert-reviewed Whot pack exists, so live play shows content under review with Retry. Bundled suit and vocabulary words, invented distractors, and auto-counted language credit stay out. Reviewed packs, audio, and learner-model writeback remain |
 | P-184 Call History | partial | History uses stored API fields only. Missing duration and peer names stay omitted. Minutes and words learned are not invented. Labeled takeaway copy and transcript save remain |
+| P-183 Global Chat | partial | Messages without a stored sender name stay hidden. Failed report or block does not look successful. Age gate stays closed. Socket identity, steward moderation, and Language Squares remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -166,6 +167,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-102 Tone Forge: Partial (verified lexemes; Play route still empty without a loader)
 - F-100 Whot: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
 - F-115 Call History: Partial (stored history fields only; labeled takeaway and transcript save remain)
+- F-113 Global Chat: Partial (stored sender names; failed moderation stays failed; socket identity and Squares remain)
 - F-118 Social Hub: Partial (social calls use ApiContract.url(); search age and privacy controls remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
