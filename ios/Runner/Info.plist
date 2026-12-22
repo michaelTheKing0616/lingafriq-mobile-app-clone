@@ -46,6 +46,8 @@
 	<string>LingAfriq uses speech recognition to turn your voice into text for language practice and lessons.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>LingAfriq uses your photo library when you import a picture for Point and Say or a lesson.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>LingAfriq saves a progress card to your photos when you tap Save.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to securely sign in to your LingAfriq account</string>
 	<key>UIBackgroundModes</key>

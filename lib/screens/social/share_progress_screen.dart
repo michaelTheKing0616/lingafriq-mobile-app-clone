@@ -1,38 +1,66 @@
+import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/services/share_progress_gallery_save.dart';
 import 'package:lingafriq/utils/polie_design_tokens.dart';
 import 'package:lingafriq/widgets/polie/polie_components.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'dart:io';
+import 'package:share_plus/share_plus.dart';
 
-// TODO: add image_gallery_saver to pubspec.yaml to enable save to gallery
-// import 'package:image_gallery_saver/image_gallery_saver.dart';
+/// Captures the progress card as PNG bytes.
+///
+/// Throws [StateError] when the card is not laid out or PNG encoding fails.
+Future<Uint8List> captureShareProgressPng(GlobalKey boundaryKey) async {
+  final renderObject = boundaryKey.currentContext?.findRenderObject();
+  if (renderObject is! RenderRepaintBoundary) {
+    throw StateError('Progress card is not ready to capture.');
+  }
+  final image = await renderObject.toImage(pixelRatio: 3.0);
+  final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+  if (byteData == null) {
+    throw StateError('Could not encode the progress image.');
+  }
+  return byteData.buffer.asUint8List();
+}
 
 class ShareProgressScreen extends HookConsumerWidget {
   final String cardType; // 'daily_streak', 'weekly_stats', 'achievement'
+  final ShareProgressGallerySave gallerySave;
+  final bool? gallerySaveSupported;
 
-  const ShareProgressScreen({super.key, this.cardType = 'daily_streak'});
+  const ShareProgressScreen({
+    super.key,
+    this.cardType = 'daily_streak',
+    this.gallerySave = const ShareProgressGallerySave(),
+    this.gallerySaveSupported,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final globalKey = useMemoized(() => GlobalKey());
+    final isBusy = useState(false);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canSaveToGallery =
+        gallerySaveSupported ?? shareProgressGallerySaveSupported();
+
+    void showMessage(String message) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    }
 
     Future<void> shareCard() async {
+      if (isBusy.value) return;
+      isBusy.value = true;
       try {
-        final RenderRepaintBoundary boundary =
-            globalKey.currentContext!.findRenderObject()
-                as RenderRepaintBoundary;
-        final image = await boundary.toImage(pixelRatio: 3.0);
-        final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-        final pngBytes = byteData!.buffer.asUint8List();
-
+        final pngBytes = await captureShareProgressPng(globalKey);
         final tempDir = await getTemporaryDirectory();
         final file = File(
           '${tempDir.path}/share_progress_${DateTime.now().millisecondsSinceEpoch}.png',
@@ -42,36 +70,31 @@ class ShareProgressScreen extends HookConsumerWidget {
         await Share.shareXFiles([
           XFile(file.path),
         ], text: 'Check out my progress on LingAfriq!');
-      } catch (e) {
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error sharing: $e')));
+      } catch (_) {
+        showMessage('Could not share this progress card.');
+      } finally {
+        if (context.mounted) {
+          isBusy.value = false;
+        }
       }
     }
 
     Future<void> saveToGallery() async {
+      if (isBusy.value) return;
+      isBusy.value = true;
       try {
-        final RenderRepaintBoundary boundary =
-            globalKey.currentContext!.findRenderObject()
-                as RenderRepaintBoundary;
-        final image = await boundary.toImage(pixelRatio: 3.0);
-        final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-        final pngBytes = byteData!.buffer.asUint8List();
-        final dir = await getApplicationDocumentsDirectory();
-        final file = File(
-          '${dir.path}/share_progress_${DateTime.now().millisecondsSinceEpoch}.png',
+        final pngBytes = await captureShareProgressPng(globalKey);
+        final outcome = await gallerySave.savePngBytes(
+          pngBytes,
+          name: 'share_progress_${DateTime.now().millisecondsSinceEpoch}',
         );
-        await file.writeAsBytes(pngBytes);
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Saved to ${file.path}')));
-      } catch (e) {
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Could not save: $e')));
+        showMessage(shareProgressSaveMessage(outcome));
+      } catch (_) {
+        showMessage(shareProgressSaveMessage(ShareProgressSaveOutcome.failed));
+      } finally {
+        if (context.mounted) {
+          isBusy.value = false;
+        }
       }
     }
 
@@ -102,39 +125,68 @@ class ShareProgressScreen extends HookConsumerWidget {
               ),
               Padding(
                 padding: EdgeInsets.all(PolieSpacing.lg),
-                child: Row(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: Semantics(
-                        label: 'Save progress image to device',
-                        button: true,
-                        child: OutlinedButton.icon(
-                          onPressed: saveToGallery,
-                          icon: const Icon(
-                            Icons.download_rounded,
-                            semanticLabel: 'Save',
+                    if (!canSaveToGallery)
+                      Padding(
+                        padding: EdgeInsets.only(bottom: PolieSpacing.sm),
+                        child: Text(
+                          shareProgressSaveUnsupportedMessage,
+                          textAlign: TextAlign.center,
+                          style: PolieTypography.body(context).copyWith(
+                            color: PolieColors.textPrimary,
                           ),
-                          label: const Text('Save'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: PolieColors.textPrimary,
-                            side: const BorderSide(
-                              color: PolieColors.textPrimary,
+                        ),
+                      ),
+                    Row(
+                      children: [
+                        if (canSaveToGallery) ...[
+                          Expanded(
+                            child: Semantics(
+                              label: 'Save progress image to photos',
+                              button: true,
+                              child: OutlinedButton.icon(
+                                onPressed: isBusy.value ? null : saveToGallery,
+                                icon: isBusy.value
+                                    ? SizedBox(
+                                        width: 18.w,
+                                        height: 18.w,
+                                        child: const CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: PolieColors.textPrimary,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.download_rounded,
+                                        semanticLabel: 'Save',
+                                      ),
+                                label: Text(isBusy.value ? 'Saving' : 'Save'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: PolieColors.textPrimary,
+                                  side: const BorderSide(
+                                    color: PolieColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: PolieSpacing.md),
+                        ],
+                        Expanded(
+                          child: Semantics(
+                            label: 'Share progress on social media',
+                            button: true,
+                            child: PoliePrimaryButton(
+                              label: 'Share',
+                              icon: Icons.share_rounded,
+                              loading: isBusy.value,
+                              enabled: !isBusy.value,
+                              onPressed: shareCard,
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                    SizedBox(width: PolieSpacing.md),
-                    Expanded(
-                      child: Semantics(
-                        label: 'Share progress on social media',
-                        button: true,
-                        child: PoliePrimaryButton(
-                          label: 'Share',
-                          icon: Icons.share_rounded,
-                          onPressed: shareCard,
-                        ),
-                      ),
+                      ],
                     ),
                   ],
                 ),
