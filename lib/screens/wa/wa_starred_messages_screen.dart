@@ -1,16 +1,24 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 
+import '../../config/api_contract.dart';
+import '../../utils/api_service.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../utils/pan_african_design_system.dart' show PanAfricanSpacing;
 import '../../widgets/griot/griot_widgets.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 
-class WaStarredMessagesScreen extends StatelessWidget {
+/// Starred chat snippets loaded from `GET /api/wa/messages/starred`.
+class WaStarredMessagesScreen extends StatefulWidget {
   const WaStarredMessagesScreen({super.key});
 
+  @override
+  State<WaStarredMessagesScreen> createState() => _WaStarredMessagesScreenState();
+}
+
+class _WaStarredMessagesScreenState extends State<WaStarredMessagesScreen> {
   static const _filterOptions = [
     _FilterChip(label: 'All', icon: Icons.star_rounded),
     _FilterChip(label: 'Grammar', icon: Icons.auto_stories_rounded),
@@ -20,64 +28,69 @@ class WaStarredMessagesScreen extends StatelessWidget {
     _FilterChip(label: 'Literature', icon: Icons.library_books_rounded),
   ];
 
-  static const _starredItems = [
-    _StarredItem(
-      type: 'Grammar',
-      text: 'In Wolof, verbs conjugate by adding suffixes to the root. '
-          'The present tense marker "-y" attaches directly.',
-      timestamp: '2 days ago',
-      typeColor: Color(0xFF1565C0),
-    ),
-    _StarredItem(
-      type: 'Phrase',
-      text: '"Nanga def?" — How are you? The most common Wolof greeting '
-          'used throughout Senegal and The Gambia.',
-      timestamp: '3 days ago',
-      typeColor: LingAfriqTokens.hexFF9E3D00,
-    ),
-    _StarredItem(
-      type: 'Vocabulary',
-      text: 'Jërejëf /jeh-reh-jef/ — Thank you. '
-          'Used in both formal and informal contexts.',
-      timestamp: 'Last week',
-      typeColor: LingAfriqTokens.hexFF526124,
-    ),
-    _StarredItem(
-      type: 'Chat Fragment',
-      text: 'Amina: "Great tip — pronounce the tone with breath control, '
-          'not volume. That\'s the key to Wolof intonation."',
-      timestamp: 'Last week',
-      typeColor: LingAfriqTokens.hexFF7B5733,
-    ),
-    _StarredItem(
-      type: 'Literature',
-      text: '"The story belongs to the community, but the griot gives it wings." '
-          '— Sundiata: An Epic of Old Mali',
-      timestamp: '2 weeks ago',
-      typeColor: Color(0xFF6A1B9A),
-    ),
-    _StarredItem(
-      type: 'Grammar',
-      text: 'Noun classes in Yoruba are indicated by tonal patterns '
-          'rather than prefixes or suffixes, unlike Bantu languages.',
-      timestamp: '2 weeks ago',
-      typeColor: Color(0xFF1565C0),
-    ),
-    _StarredItem(
-      type: 'Phrase',
-      text: '"Baal ma" — Forgive me / Excuse me in Wolof. '
-          'Essential for polite conversation.',
-      timestamp: '3 weeks ago',
-      typeColor: LingAfriqTokens.hexFF9E3D00,
-    ),
-    _StarredItem(
-      type: 'Vocabulary',
-      text: 'Asante /ah-SAHN-teh/ — Thank you in Swahili. '
-          'Derived from Arabic, widely used across East Africa.',
-      timestamp: '3 weeks ago',
-      typeColor: LingAfriqTokens.hexFF526124,
-    ),
-  ];
+  List<_StarredItem> _starredItems = const [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final res = await ApiService.get(
+        ApiContract.url(ApiContract.wa.starred),
+      );
+      final parsed = _parseStarredRows(res.data);
+      if (parsed == null) {
+        throw StateError('Starred messages payload was not a list.');
+      }
+      if (!mounted) return;
+      setState(() {
+        _starredItems = parsed
+            .map(_StarredItem.fromStored)
+            .whereType<_StarredItem>()
+            .toList();
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _starredItems = const [];
+        _loading = false;
+        _error = 'Could not load starred messages.';
+      });
+    }
+  }
+
+  /// Returns stored starred rows, or null when the payload is not a list.
+  static List<Map<String, dynamic>>? _parseStarredRows(dynamic raw) {
+    final List<dynamic>? source;
+    if (raw is List) {
+      source = raw;
+    } else if (raw is Map && raw['data'] is List) {
+      source = raw['data'] as List<dynamic>;
+    } else if (raw is Map && raw['data'] is Map) {
+      final data = Map<String, dynamic>.from(raw['data'] as Map);
+      final nested = data['docs'] ?? data['messages'] ?? data['starred'];
+      if (nested is! List) return null;
+      source = nested;
+    } else if (raw is Map && raw['messages'] is List) {
+      source = raw['messages'] as List<dynamic>;
+    } else {
+      return null;
+    }
+    return source
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,10 +101,19 @@ class WaStarredMessagesScreen extends StatelessWidget {
       body: CustomScrollView(
         slivers: [
           _buildHeroHeader(cs),
-          _buildSearchAndFilters(cs),
-          _starredItems.isEmpty
-              ? _buildEmptyState(cs)
-              : _buildMasonryGrid(cs),
+          if (_loading)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_error != null)
+            _buildUnavailableState(cs)
+          else ...[
+            _buildSearchAndFilters(cs),
+            _starredItems.isEmpty
+                ? _buildEmptyState(cs)
+                : _buildMasonryGrid(cs),
+          ],
           SliverPadding(padding: EdgeInsets.only(bottom: 32.h)),
         ],
       ),
@@ -147,7 +169,7 @@ class WaStarredMessagesScreen extends StatelessWidget {
                 ),
                 SizedBox(height: PanAfricanSpacing.xxs),
                 Text(
-                  '${_starredItems.length} saved items across your learning journey',
+                  _headerSubtitle(),
                   style: ModernGriotTypography.bodySmall(
                     color: ModernGriotColors.onSurfaceVariant,
                   ),
@@ -158,6 +180,13 @@ class WaStarredMessagesScreen extends StatelessWidget {
         },
       ),
     );
+  }
+
+  String _headerSubtitle() {
+    if (_loading) return 'Loading starred messages';
+    if (_error != null) return 'Starred messages unavailable';
+    if (_starredItems.isEmpty) return 'No saved items yet';
+    return '${_starredItems.length} saved items across your learning journey';
   }
 
   SliverToBoxAdapter _buildSearchAndFilters(ColorScheme cs) {
@@ -262,23 +291,24 @@ class WaStarredMessagesScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-            decoration: BoxDecoration(
-              color: item.typeColor.withAlpha(25),
-              borderRadius: ModernGriotRadius.borderPill,
-            ),
-            child: Text(
-              item.type.toUpperCase(),
-              style: TextStyle(
-                fontSize: 10.sp,
-                fontWeight: FontWeight.w700,
-                color: item.typeColor,
-                letterSpacing: 0.8,
+          if (item.type != null)
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+              decoration: BoxDecoration(
+                color: item.typeColor.withAlpha(25),
+                borderRadius: ModernGriotRadius.borderPill,
+              ),
+              child: Text(
+                item.type!.toUpperCase(),
+                style: TextStyle(
+                  fontSize: 10.sp,
+                  fontWeight: FontWeight.w700,
+                  color: item.typeColor,
+                  letterSpacing: 0.8,
+                ),
               ),
             ),
-          ),
-          SizedBox(height: PanAfricanSpacing.sm),
+          if (item.type != null) SizedBox(height: PanAfricanSpacing.sm),
           Text(
             item.text,
             style: ModernGriotTypography.bodyMedium(color: cs.onSurface),
@@ -288,12 +318,13 @@ class WaStarredMessagesScreen extends StatelessWidget {
           SizedBox(height: PanAfricanSpacing.sm),
           Row(
             children: [
-              Text(
-                item.timestamp,
-                style: ModernGriotTypography.labelSmall(
-                  color: cs.onSurfaceVariant,
+              if (item.timestamp != null)
+                Text(
+                  item.timestamp!,
+                  style: ModernGriotTypography.labelSmall(
+                    color: cs.onSurfaceVariant,
+                  ),
                 ),
-              ),
               const Spacer(),
               GestureDetector(
                 onTap: () => HapticFeedback.selectionClick(),
@@ -355,6 +386,43 @@ class WaStarredMessagesScreen extends StatelessWidget {
                   color: cs.onSurfaceVariant,
                 ),
               ),
+              SizedBox(height: PanAfricanSpacing.lg),
+              TextButton(
+                onPressed: _load,
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  SliverFillRemaining _buildUnavailableState(ColorScheme cs) {
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: Center(
+        child: Padding(
+          padding: EdgeInsets.all(PanAfricanSpacing.xxl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.error_outline_rounded,
+                size: 48.sp,
+                color: cs.error,
+              ),
+              SizedBox(height: PanAfricanSpacing.lg),
+              Text(
+                _error ?? 'Could not load starred messages.',
+                textAlign: TextAlign.center,
+                style: ModernGriotTypography.titleMedium(color: cs.onSurface),
+              ),
+              SizedBox(height: PanAfricanSpacing.lg),
+              TextButton(
+                onPressed: _load,
+                child: const Text('Retry'),
+              ),
             ],
           ),
         ),
@@ -371,9 +439,9 @@ class _FilterChip {
 }
 
 class _StarredItem {
-  final String type;
+  final String? type;
   final String text;
-  final String timestamp;
+  final String? timestamp;
   final Color typeColor;
 
   const _StarredItem({
@@ -382,4 +450,84 @@ class _StarredItem {
     required this.timestamp,
     required this.typeColor,
   });
+
+  static _StarredItem? fromStored(Map<String, dynamic> row) {
+    final text = _storedText(row);
+    if (text == null) return null;
+    final type = _storedType(row);
+    return _StarredItem(
+      type: type,
+      text: text,
+      timestamp: _storedTimestamp(row),
+      typeColor: _colorForType(type),
+    );
+  }
+
+  static String? _storedText(Map<String, dynamic> row) {
+    for (final key in const [
+      'message',
+      'text',
+      'content',
+      'body',
+      'file_name',
+      'fileName',
+      'filename',
+    ]) {
+      final value = row[key]?.toString().trim() ?? '';
+      if (value.isNotEmpty) return value;
+    }
+    return null;
+  }
+
+  static String? _storedType(Map<String, dynamic> row) {
+    for (final key in const [
+      'type',
+      'category',
+      'message_type',
+      'messageType',
+    ]) {
+      final value = row[key]?.toString().trim() ?? '';
+      if (value.isNotEmpty) return value;
+    }
+    return null;
+  }
+
+  static String? _storedTimestamp(Map<String, dynamic> row) {
+    for (final key in const [
+      'starred_at',
+      'starredAt',
+      'timestamp',
+      'createdAt',
+      'created_at',
+    ]) {
+      final raw = row[key];
+      if (raw == null) continue;
+      final asString = raw.toString().trim();
+      if (asString.isEmpty) continue;
+      final parsed = DateTime.tryParse(asString);
+      if (parsed != null) {
+        return DateFormat.yMMMd().add_jm().format(parsed.toLocal());
+      }
+      return asString;
+    }
+    return null;
+  }
+
+  static Color _colorForType(String? type) {
+    switch (type?.toLowerCase()) {
+      case 'grammar':
+        return const Color(0xFF1565C0);
+      case 'phrase':
+        return LingAfriqTokens.hexFF9E3D00;
+      case 'vocabulary':
+        return LingAfriqTokens.hexFF526124;
+      case 'chat fragment':
+      case 'chat_fragment':
+        return LingAfriqTokens.hexFF7B5733;
+      case 'literature':
+        return const Color(0xFF6A1B9A);
+      default:
+        return LingAfriqTokens.hexFF7B5733;
+    }
+  }
 }
