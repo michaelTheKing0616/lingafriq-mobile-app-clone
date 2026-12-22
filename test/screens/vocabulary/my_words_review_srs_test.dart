@@ -12,7 +12,6 @@ import 'package:lingafriq/providers/shared_preferences_provider.dart';
 import 'package:lingafriq/screens/vocabulary/flashcard_review_screen.dart';
 import 'package:lingafriq/screens/vocabulary/my_words_screen.dart';
 import 'package:lingafriq/services/chat/chat_room_learning_service.dart';
-import 'package:lingafriq/services/learning/living_dictionary_list_result.dart';
 import 'package:lingafriq/services/learning/living_dictionary_service.dart';
 import 'package:lingafriq/services/lexicon_lookup_service.dart';
 import 'package:lingafriq/services/offline/local_database_service.dart';
@@ -60,17 +59,25 @@ Future<Widget> _app(Widget home) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('chat save writes the stored lemma into VocabularyStore', () async {
+  late Directory storeDir;
+
+  setUpAll(() async {
+    storeDir = Directory.systemTemp.createTempSync('my-words-review-srs-');
     const MethodChannel channel =
         MethodChannel('plugins.flutter.io/path_provider');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
-      if (methodCall.method == 'getApplicationDocumentsDirectory') {
-        return Directory.systemTemp.path;
+      if (methodCall.method == 'getApplicationDocumentsDirectory' ||
+          methodCall.method == 'getTemporaryDirectory' ||
+          methodCall.method == 'getApplicationSupportDirectory') {
+        return storeDir.path;
       }
       return null;
     });
     await LocalDatabaseService().init();
+  });
+
+  test('chat save writes the stored lemma into VocabularyStore', () async {
     await LocalDatabaseService().clearAll();
 
     final service = ChatRoomLearningService(
@@ -211,5 +218,33 @@ void main() {
     );
     await tester.pump();
     expect(find.text('No review is saved.'), findsWidgets);
+  });
+
+  test('yoruba chat save is due for Words review language yo', () async {
+    await LocalDatabaseService().clearAll();
+    final service = ChatRoomLearningService(
+      languageCode: 'yoruba',
+      learnerUserId: 'learner-yoruba',
+    );
+    const lookup = LexiconLookupResult(
+      kind: LexiconLookupKind.hit,
+      surface: 'ọkọ',
+      lexeme: VerifiedLexeme(
+        lexemeId: 'yo-lex-yoruba',
+        language: 'yoruba',
+        verificationStatus: 'expert_reviewed',
+        lemma: 'ọkọ',
+        standardOrthography: 'ọkọ',
+        exampleSentence: null,
+        audioUris: [],
+        raw: {},
+      ),
+      resolvedLemma: 'ọkọ',
+    );
+    await service.saveWordToReview(lookup: lookup);
+    final due = VocabularyStore().getWordsDueForReview('yo');
+    expect(due.map((word) => word.word), contains('ọkọ'));
+    final mine = VocabularyStore().getVocabularyByLanguage('yo');
+    expect(mine.map((word) => word.word), contains('ọkọ'));
   });
 }

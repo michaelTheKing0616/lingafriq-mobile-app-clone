@@ -10,13 +10,18 @@ import 'package:lingafriq/services/offline/local_database_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late Directory storeDir;
+
   setUpAll(() async {
+    storeDir = Directory.systemTemp.createTempSync('chat-learning-srs-');
     const MethodChannel channel =
         MethodChannel('plugins.flutter.io/path_provider');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
-      if (methodCall.method == 'getApplicationDocumentsDirectory') {
-        return Directory.systemTemp.path;
+      if (methodCall.method == 'getApplicationDocumentsDirectory' ||
+          methodCall.method == 'getTemporaryDirectory' ||
+          methodCall.method == 'getApplicationSupportDirectory') {
+        return storeDir.path;
       }
       return null;
     });
@@ -80,8 +85,8 @@ void main() {
         lemma: 'ọkọ',
         standardOrthography: 'ọkọ',
         exampleSentence: null,
-        audioUris: const [],
-        raw: const {},
+        audioUris: [],
+        raw: {},
       ),
       resolvedLemma: 'ọkọ',
     );
