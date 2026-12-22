@@ -297,7 +297,7 @@ User message: "$text"
         host.conversationMessages.value = [
           ...host.conversationMessages.value,
           ConversationTurn.aiError(
-            'Polie could not generate a reply just now. Tap retry to try again.',
+            'No reply came back. The tutor cannot answer right now. Try again later. Polie did not speak for you.',
             retryUserText: text,
           ),
         ];
@@ -312,7 +312,7 @@ User message: "$text"
               language: host.targetLanguage,
               isError: true,
               errorMessage:
-                  'Polie could not generate a reply just now. Tap retry to try again.',
+                  'No reply came back. The tutor cannot answer right now. Try again later. Polie did not speak for you.',
               createdAt: DateTime.now(),
             ),
           ),
@@ -423,8 +423,15 @@ User message: "$text"
     );
   } catch (e) {
     host.noteConversationTurnFailed();
+    host.conversationMessages.value = [
+      ...host.conversationMessages.value,
+      ConversationTurn.aiError(
+        'No reply came back. The tutor cannot answer right now. Try again later. Polie did not speak for you.',
+        retryUserText: text,
+      ),
+    ];
     host.modeError.value =
-        'Conversation error: ${e.toString().length > 80 ? e.toString().substring(0, 80) : e}';
+        'No reply came back. The tutor cannot answer right now.';
     unawaited(
       host.ref.read(telemetryServiceProvider).trackPolieConversationTurn(
         language: host.targetLanguage,

@@ -20,7 +20,8 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
             width: 230,
             padding: const EdgeInsets.fromLTRB(16, 16, 12, 12),
             color: const Color(0xFF2A170B),
-            child: Column(
+            child: SingleChildScrollView(
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -48,6 +49,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: a.tutorDifficulty.value,
                   dropdownColor: const Color(0xFF2A1F14),
                   style: const TextStyle(color: LingAfriqTokens.hexFFFAF3E0),
@@ -86,7 +88,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                     ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -101,6 +103,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                   ),
                 ),
               ],
+            ),
             ),
           ),
         Expanded(
@@ -340,7 +343,8 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          a.tutorLesson!.example.targetLang,
+                                          a.tutorLesson?.example.targetLang ??
+                                              '',
                                           style: LingAfriqFonts.roleStyle(
                                             fontSize: layout.isTinyPhone
                                                 ? 26
@@ -358,7 +362,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                                           style: layout.monoStyle,
                                         ),
                                         Text(
-                                          a.tutorLesson!.example.english,
+                                          a.tutorLesson?.example.english ?? '',
                                           style: layout.bodyStyle.copyWith(
                                             fontSize: layout.isTinyPhone
                                                 ? 18
@@ -405,7 +409,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                               Padding(
                                 padding: const EdgeInsets.all(10),
                                 child: Text(
-                                  '⚠️ Watch Out\n${a.tutorLesson!.watchOut}',
+                                  '⚠️ Watch Out\n${a.tutorLesson?.watchOut ?? ''}',
                                   style: layout.bodyStyle.copyWith(
                                     fontSize: layout.isTinyPhone ? 17 : 22,
                                   ),

@@ -329,6 +329,10 @@ Widget polieWorkspaceBuildHostScaffold(
                   conversationVoiceListening: host.voiceListening.value,
                   onToggleConversationVoiceInput:
                       host.toggleConversationVoiceInput,
+                  onStartConversationVoiceInput:
+                      host.startConversationHoldToTalk,
+                  onStopConversationVoiceInput:
+                      host.stopConversationHoldToTalk,
                   // vocab
                   vocabCard: host.vocabCard.value,
                   vocabReveal: host.vocabReveal,

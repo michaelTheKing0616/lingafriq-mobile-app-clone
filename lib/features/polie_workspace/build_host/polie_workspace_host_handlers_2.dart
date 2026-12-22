@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_models.dart';
 import 'package:lingafriq/services/ai/polie_voice_input_service.dart';
+import 'package:lingafriq/services/voice/voice_api_service.dart';
+import 'package:lingafriq/utils/supported_languages.dart';
 import 'package:lingafriq/services/polie_tutor_saved_cards_service.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
@@ -419,14 +421,17 @@ Stay in character. Respond naturally for the scene.
 
 
 Future<void> toggleConversationVoiceInput() async {
-  voiceErrorMessage.value = null;
   if (voiceListening.value) {
-    await voiceService.stop();
-    voiceListening.value = false;
+    await stopConversationHoldToTalk();
     return;
   }
+  await startConversationHoldToTalk();
+}
+
+Future<void> startConversationHoldToTalk() async {
+  voiceErrorMessage.value = null;
+  if (voiceListening.value) return;
   try {
-    // Subscribe before starting so we don't miss the first transcript.
     late StreamSubscription<PolieVoiceTranscript> sub;
     sub = voiceService.transcripts.listen(
       (t) {
@@ -434,18 +439,9 @@ Future<void> toggleConversationVoiceInput() async {
         conversationInput.selection = TextSelection.fromPosition(
           TextPosition(offset: conversationInput.text.length),
         );
-        if (t.isFinal) {
-          voiceListening.value = false;
-          sub.cancel();
-          if (t.text.trim().isNotEmpty) {
-            // Auto-send after [sendConversation] is defined (see effect below).
-            pendingVoiceConversationText.value = t.text.trim();
-          }
-        }
       },
       onError: (e) {
         voiceErrorMessage.value = e.toString();
-        voiceListening.value = false;
         sub.cancel();
       },
       onDone: () {
@@ -453,10 +449,37 @@ Future<void> toggleConversationVoiceInput() async {
       },
     );
     voiceListening.value = true;
-    await voiceService.start(language: targetLanguage);
+    await voiceService.startHold(language: targetLanguage);
   } catch (e) {
     voiceErrorMessage.value = e.toString();
     voiceListening.value = false;
+  }
+}
+
+Future<void> stopConversationHoldToTalk() async {
+  if (!voiceListening.value) return;
+  voiceListening.value = false;
+  try {
+    final bytes = await voiceService.stopHold();
+    conversationInput.clear();
+    final Map<String, dynamic>? payload = await ref
+        .read(voiceApiServiceProvider)
+        .transcribeAudioBytes(
+          audioBytes: bytes,
+          language: SupportedLanguages.getLanguageCode(targetLanguage),
+        );
+    final String transcript = polieTranscriptFromGatewayPayload(payload);
+    if (transcript.isEmpty) {
+      voiceErrorMessage.value =
+          'The speech gateway did not return a transcript. Hold to talk again.';
+      modeError.value = voiceErrorMessage.value;
+      return;
+    }
+    pendingVoiceConversationText.value = transcript;
+  } catch (e) {
+    voiceErrorMessage.value =
+        'Hold to talk failed: ${e.toString().length > 80 ? e.toString().substring(0, 80) : e}';
+    modeError.value = voiceErrorMessage.value;
   }
 }
 

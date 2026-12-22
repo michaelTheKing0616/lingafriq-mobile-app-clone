@@ -1,4 +1,6 @@
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
@@ -135,66 +137,33 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
                   if (ai.isError) {
                     return Align(
                       alignment: Alignment.centerLeft,
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFF4EC),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: LingAfriqTokens.hexFFD4822A.withValues(alpha: 0.5),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.error_outline,
-                                  size: 18,
-                                  color: LingAfriqTokens.hexFFD4822A,
-                                ),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: Text(
-                                    ai.errorMessage ??
-                                        'Something went wrong. Try again.',
-                                    style: layout.bodyStyle.copyWith(
-                                      color: LingAfriqTokens.hexFF2D1B0E,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                FilledButton.tonalIcon(
-                                  onPressed: a.isBusy
-                                      ? null
-                                      : () {
-                                          final retryText =
-                                              item.userMessageForRetry;
-                                          if (retryText != null &&
-                                              retryText.trim().isNotEmpty) {
-                                            a.onSendConversation(retryText);
-                                          }
-                                        },
-                                  icon: const Icon(Icons.refresh, size: 18),
-                                  label: const Text('Retry'),
-                                ),
-                              ],
-                            ),
-                          ],
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: polieAiUnavailableTurn(
+                          onRetry: () {
+                            final retryText = item.userMessageForRetry;
+                            if (retryText != null &&
+                                retryText.trim().isNotEmpty) {
+                              a.onSendConversation(retryText);
+                            }
+                          },
                         ),
                       ),
                     );
                   }
                   return Align(
                     alignment: Alignment.centerLeft,
-                    child: Container(
+                    child: GestureDetector(
+                      onTap: () {
+                        unawaited(
+                          showPoliePhraseSheet(
+                            context: a.context,
+                            line: ai.messageTarget,
+                            languageName: a.translationTargetLang.value,
+                          ),
+                        );
+                      },
+                      child: Container(
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -213,7 +182,7 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
                               Expanded(
                                 child: MarkdownBody(
                                   data: ai.messageTarget,
-                                  selectable: true,
+                                  selectable: false,
                                   styleSheet: MarkdownStyleSheet(
                                     p: layout.bodyStyle.copyWith(
                                       color: LingAfriqTokens.hexFF2D1B0E,
@@ -464,6 +433,7 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
                           ),
                         ],
                       ),
+                    ),
                     ),
                   );
                 },
