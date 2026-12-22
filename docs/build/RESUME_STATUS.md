@@ -136,6 +136,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-054 Guardian approvals | partial | Approve stays one line at 320/200%/RTL. Primary is navy. Not now is present. UI_PASS re-review remains |
 | P-055 Messaging guide | partial | Headline wraps at 320/200%/Arabic. Topics are cards. UI_PASS re-review remains |
 | P-044 Home language tiles | partial | Native name shows. Four languages use bundled art. Other tiles still use a coloured monogram motif |
+| P-220 Staff reports | partial | Non-staff cannot open the queue. Search and stitch-hub hide the staff entry. Missing fields stay unlabeled. Admin console and mentor-session open remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -235,6 +236,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-146 About & Policy: Partial (empty About and unavailable Policy without reviewed copy; Our Story, consented photos, and AI transparency remain)
 - F-144 Subscription & Plans: Partial (stored prices and server-verified Plus; mobile-money, family sharing, and Me → Plus placement remain)
 - F-145 Family / Guardian Dashboard: Partial (live Me Family client; stored names and minutes; weekly report, kids mode, and circles-only policy remain)
+- F-151 Staff & Micro-mentor Reports: Partial (role-gated queue; search and stitch-hub hide the staff entry; admin console remains)
 - Village social places: client routes now open real screens
 - Android APK size: 40MB gate unchanged
 
