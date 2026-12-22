@@ -18337,6 +18337,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Food {current} of {total}'**
   String foodQuest088Progress(int current, int total);
+
+  /// Liar Liar game title
+  ///
+  /// In en, this message translates to:
+  /// **'Liar Liar'**
+  String get liarLiar089Title;
+
+  /// Empty-state title when no expert-reviewed Liar Liar pack is available
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get liarLiar089UnderReview;
+
+  /// Empty-state explanation of missing reviewed Liar Liar content
+  ///
+  /// In en, this message translates to:
+  /// **'Liar Liar has no expert-reviewed pack with a stored sentence, stored error flag, and stored explanation for this language.'**
+  String get liarLiar089EmptyWhat;
+
+  /// Empty-state reason that unreviewed and invented Liar Liar content is not used
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed Liar Liar packs already in the repo. It does not load unreviewed bundled rounds, Polie-generated content, fallback sentences, random error flags, invented scores, or invented accuracy percents.'**
+  String get liarLiar089EmptyWhy;
+
+  /// Empty-state next step for Liar Liar
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed Liar Liar pack is available.'**
+  String get liarLiar089EmptyNext;
+
+  /// Retry loading reviewed Liar Liar content
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get liarLiar089Retry;
+
+  /// Unavailable-state explanation when reviewed Liar Liar packs fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed Liar Liar packs could not be loaded.'**
+  String get liarLiar089UnavailableWhat;
+
+  /// Unavailable-state reason for Liar Liar
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed Liar Liar pack did not open.'**
+  String get liarLiar089UnavailableWhy;
+
+  /// Unavailable-state next step for Liar Liar
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed Liar Liar packs.'**
+  String get liarLiar089UnavailableNext;
+
+  /// Prompt to judge the stored Liar Liar sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Does this stored sentence have a grammatical error?'**
+  String get liarLiar089Prompt;
+
+  /// Choice that the stored sentence has a grammatical error
+  ///
+  /// In en, this message translates to:
+  /// **'Has error'**
+  String get liarLiar089HasError;
+
+  /// Choice that the stored sentence has no grammatical error
+  ///
+  /// In en, this message translates to:
+  /// **'No error'**
+  String get liarLiar089NoError;
+
+  /// Feedback when the selected choice matches the stored error flag
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the stored error flag.'**
+  String get liarLiar089MatchesStored;
+
+  /// Feedback when the selected choice does not match the stored error flag
+  ///
+  /// In en, this message translates to:
+  /// **'That choice does not match the stored error flag.'**
+  String get liarLiar089DoesNotMatchStored;
+
+  /// Advance to the next reviewed Liar Liar sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Next sentence'**
+  String get liarLiar089Next;
+
+  /// Finish a reviewed Liar Liar round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get liarLiar089Finish;
+
+  /// Liar Liar round position without an accuracy percent
+  ///
+  /// In en, this message translates to:
+  /// **'Sentence {current} of {total}'**
+  String liarLiar089Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate

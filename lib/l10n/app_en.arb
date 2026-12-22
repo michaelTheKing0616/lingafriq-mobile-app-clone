@@ -13810,5 +13810,81 @@
         "type": "int"
       }
     }
+  },
+  "liarLiar089Title": "Liar Liar",
+  "@liarLiar089Title": {
+    "description": "Liar Liar game title"
+  },
+  "liarLiar089UnderReview": "Content under review",
+  "@liarLiar089UnderReview": {
+    "description": "Empty-state title when no expert-reviewed Liar Liar pack is available"
+  },
+  "liarLiar089EmptyWhat": "Liar Liar has no expert-reviewed pack with a stored sentence, stored error flag, and stored explanation for this language.",
+  "@liarLiar089EmptyWhat": {
+    "description": "Empty-state explanation of missing reviewed Liar Liar content"
+  },
+  "liarLiar089EmptyWhy": "This game uses only expert-reviewed Liar Liar packs already in the repo. It does not load unreviewed bundled rounds, Polie-generated content, fallback sentences, random error flags, invented scores, or invented accuracy percents.",
+  "@liarLiar089EmptyWhy": {
+    "description": "Empty-state reason that unreviewed and invented Liar Liar content is not used"
+  },
+  "liarLiar089EmptyNext": "Retry after a reviewed Liar Liar pack is available.",
+  "@liarLiar089EmptyNext": {
+    "description": "Empty-state next step for Liar Liar"
+  },
+  "liarLiar089Retry": "Retry",
+  "@liarLiar089Retry": {
+    "description": "Retry loading reviewed Liar Liar content"
+  },
+  "liarLiar089UnavailableWhat": "Reviewed Liar Liar packs could not be loaded.",
+  "@liarLiar089UnavailableWhat": {
+    "description": "Unavailable-state explanation when reviewed Liar Liar packs fail to load"
+  },
+  "liarLiar089UnavailableWhy": "The reviewed Liar Liar pack did not open.",
+  "@liarLiar089UnavailableWhy": {
+    "description": "Unavailable-state reason for Liar Liar"
+  },
+  "liarLiar089UnavailableNext": "Retry to reload reviewed Liar Liar packs.",
+  "@liarLiar089UnavailableNext": {
+    "description": "Unavailable-state next step for Liar Liar"
+  },
+  "liarLiar089Prompt": "Does this stored sentence have a grammatical error?",
+  "@liarLiar089Prompt": {
+    "description": "Prompt to judge the stored Liar Liar sentence"
+  },
+  "liarLiar089HasError": "Has error",
+  "@liarLiar089HasError": {
+    "description": "Choice that the stored sentence has a grammatical error"
+  },
+  "liarLiar089NoError": "No error",
+  "@liarLiar089NoError": {
+    "description": "Choice that the stored sentence has no grammatical error"
+  },
+  "liarLiar089MatchesStored": "That matches the stored error flag.",
+  "@liarLiar089MatchesStored": {
+    "description": "Feedback when the selected choice matches the stored error flag"
+  },
+  "liarLiar089DoesNotMatchStored": "That choice does not match the stored error flag.",
+  "@liarLiar089DoesNotMatchStored": {
+    "description": "Feedback when the selected choice does not match the stored error flag"
+  },
+  "liarLiar089Next": "Next sentence",
+  "@liarLiar089Next": {
+    "description": "Advance to the next reviewed Liar Liar sentence"
+  },
+  "liarLiar089Finish": "Finish",
+  "@liarLiar089Finish": {
+    "description": "Finish a reviewed Liar Liar round"
+  },
+  "liarLiar089Progress": "Sentence {current} of {total}",
+  "@liarLiar089Progress": {
+    "description": "Liar Liar round position without an accuracy percent",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }
