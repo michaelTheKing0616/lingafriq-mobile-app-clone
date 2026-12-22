@@ -51,6 +51,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-142 Tone Trainer | partial | Play slugs map to tone-model codes. Bundled models.json loads. Swahili shows no HML UI. Verified lexemes only. Empty and unavailable offer Retry. No invented pairs, notes, scores, or TTS. Downstep scoring, Tone Gym writeback, and live scorer remain |
 | P-143 Pronunciation Duel | partial | Fallback-tagged cards stay out. Empty and unavailable offer Retry. Missing recordings are named. Fake waveforms are gone. Utterance scoring stays honest. Friend duels, under-18 invite gates, licensed recordings, and learner-model writeback remain |
 | P-144 Pronunciation Game | partial | Due or reviewed words and verified cards only. Static pool, TTS-as-recording, scores, and points stay out. Empty and unavailable offer Retry. Missing audio is named. Shared results say practice was not scored. Tone Gym ladder, verified scoring, and server tier progress remain |
+| P-145 Pronunciation Karaoke | partial | Play slugs map to catalog codes. Seed pieces without recordings stay under review with Retry. No invented contour or practice-mode score numbers. Verified F0 compare and licensed recordings remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -76,6 +77,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-072 Tone Trainer: Partial (mapped inventories and honest empty state; downstep scoring and Tone Gym writeback remain)
 - F-073 Pronunciation Duel: Partial (reviewed cards and honest audio; friend duels and licensed recordings remain)
 - F-074 Pronunciation Game: Partial (reviewed words and honest audio; Tone Gym ladder and verified scoring remain)
+- F-075 Pronunciation Karaoke: Partial (honest empty and score states; licensed recordings and verified F0 compare remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
 - F-125 Live Classroom: Partial (age gate on; LiveKit token unverified)
 - Village social places: client routes now open real screens
