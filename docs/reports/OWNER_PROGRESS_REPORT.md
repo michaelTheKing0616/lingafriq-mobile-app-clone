@@ -35,11 +35,12 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - A word saved from chat now appears in My Words. Words review reads the same saved list for Yoruba. Learn still opens that review as Yoruba, so another learning language does not show there yet.
 - Placement no longer invents questions or a score. Skip starts the learner at A1. A retake says Path was not updated unless the server returned a validated result. Reviewed placement items are still missing.
 - The old game catalogue routes now open the Play Arcade. A shelf game such as Flashcard Focus still opens.
+- A finished game that uses the shared game shell now opens the shared mastery results screen. If that round has no measured skill changes, the screen says the details are unavailable. It does not invent a score.
 
 ## Progress
-- Cards: 759 Done, 63 Partial, 221 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
-- Feature cards: 1 Done and 63 Partial out of 151.
-- Problems: 38 Fixed, 69 Partial, 4 Blocked, 109 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Cards: 759 Done, 64 Partial, 220 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
+- Feature cards: 1 Done and 64 Partial out of 151.
+- Problems: 38 Fixed, 70 Partial, 4 Blocked, 108 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -72,6 +73,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/vocabulary/my_words_review_srs_test.dart test/services/chat/chat_room_learning_service_test.dart test/screens/learn/words_tab_test.dart` passed (15 tests). Analyze of the My Words Dart files: no issues.
 - `flutter test test/screens/onboarding/placement_honesty_test.dart` passed (7 tests). Analyze of the placement Dart files: no issues.
 - `flutter test test/navigation/play_catalog_routes_test.dart test/navigation/hub_play_test.dart` passed (13 tests). Analyze of the Play catalogue Dart files: no warnings or errors.
+- `flutter test test/games/gamekit_mastery_results_test.dart test/games/tone_forge/tone_forge_revive_test.dart test/navigation/hub_play_test.dart` passed (27 tests). Analyze of the game shell Dart files: no issues.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
