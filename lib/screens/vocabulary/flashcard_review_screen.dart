@@ -3,18 +3,31 @@ import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../models/offline/local_vocabulary.dart';
+import '../../services/offline/local_database_service.dart';
 import '../../services/offline/vocabulary_store.dart';
 import '../../utils/pan_african_design_system.dart';
+import 'package:lingafriq/design/states/empty_state.dart';
+import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/design/states/offline_state.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/screens/media/media_clip_player_screen.dart';
 
 class FlashcardReviewScreen extends ConsumerStatefulWidget {
   final List<LocalVocabulary> words;
   final String language;
+  final VocabularyStore? vocabularyStore;
+  final Future<void> Function()? ensureLocalStore;
+  final bool loadDueFromStore;
+  final List<LocalVocabulary> Function(String language)? dueWordsResolver;
 
   const FlashcardReviewScreen({
     super.key,
     required this.words,
     required this.language,
+    this.vocabularyStore,
+    this.ensureLocalStore,
+    this.loadDueFromStore = false,
+    this.dueWordsResolver,
   });
 
   @override
@@ -22,17 +35,72 @@ class FlashcardReviewScreen extends ConsumerStatefulWidget {
 }
 
 class _FlashcardReviewScreenState extends ConsumerState<FlashcardReviewScreen> {
-  final VocabularyStore _vocabStore = VocabularyStore();
+  late final VocabularyStore _vocabStore;
+  late List<LocalVocabulary> _words;
   int _currentIndex = 0;
   bool _isFlipped = false;
   int _correctCount = 0;
   int _incorrectCount = 0;
+  bool _loading = false;
+  bool _offline = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _vocabStore = widget.vocabularyStore ?? VocabularyStore();
+    _words = List<LocalVocabulary>.from(widget.words);
+    if (widget.loadDueFromStore) {
+      _loading = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadDue());
+    }
+  }
+
+  Future<void> _loadDue() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+      _offline = false;
+    });
+    try {
+      final resolver = widget.dueWordsResolver;
+      if (resolver == null) {
+        final ensure = widget.ensureLocalStore;
+        if (ensure != null) {
+          await ensure();
+        } else {
+          await LocalDatabaseService().init();
+        }
+      }
+      final due = resolver != null
+          ? resolver(widget.language)
+          : _vocabStore.getWordsDueForReview(widget.language);
+      if (!mounted) return;
+      setState(() {
+        _words = due;
+        _currentIndex = 0;
+        _isFlipped = false;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        if (_words.isNotEmpty) {
+          _offline = true;
+        } else {
+          _error = e.toString();
+        }
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
-    if (widget.words.isEmpty) {
+    final l10n = l10nOf(context);
+
+    if (_loading) {
       return Scaffold(
         backgroundColor: isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
         appBar: AppBar(
@@ -40,33 +108,84 @@ class _FlashcardReviewScreenState extends ConsumerState<FlashcardReviewScreen> {
           backgroundColor: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
         ),
         body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.check_circle_outline,
-                size: 64.sp,
-                color: context.panSuccess,
-              ),
-              SizedBox(height: PanAfricanSpacing.lg),
-              Text(
-                'No words due for review!',
-                style: PanAfricanTypography.headlineSmall(context),
-              ),
-              SizedBox(height: PanAfricanSpacing.sm),
-              Text(
-                'Great job keeping up with your reviews.',
-                style: PanAfricanTypography.bodyMedium(context),
-                textAlign: TextAlign.center,
-              ),
-            ],
+          child: Semantics(
+            label: l10n.loading,
+            child: const CircularProgressIndicator(),
           ),
         ),
       );
     }
 
-    final currentWord = widget.words[_currentIndex];
-    final progress = (_currentIndex + 1) / widget.words.length;
+    if (_error != null) {
+      return Scaffold(
+        backgroundColor: isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
+        appBar: AppBar(
+          title: Text('Review Due Words', style: PanAfricanTypography.titleLarge(context)),
+          backgroundColor: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: LingErrorState(
+              whatHappened: l10n.revRvLearnReviewFailWhat,
+              why: l10n.revRvLearnReviewFailWhy,
+              whatToDo: l10n.revRvLearnReviewFailNext,
+              actionLabel: l10n.tryAgain,
+              onAction: _loadDue,
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_offline && _words.isEmpty) {
+      return Scaffold(
+        backgroundColor: isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
+        appBar: AppBar(
+          title: Text('Review Due Words', style: PanAfricanTypography.titleLarge(context)),
+          backgroundColor: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: LingOfflineState(
+              whatHappened: l10n.homeOfflineTitle,
+              why: l10n.revRvLearnReviewOfflineWhy,
+              whatToDo: l10n.hubLearnOfflineNext,
+              queuedActions: 0,
+              actionLabel: l10n.tryAgain,
+              onAction: _loadDue,
+            ),
+          ),
+        ),
+      );
+    }
+    
+    if (_words.isEmpty) {
+      return Scaffold(
+        backgroundColor: isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
+        appBar: AppBar(
+          title: Text('Review Due Words', style: PanAfricanTypography.titleLarge(context)),
+          backgroundColor: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: LingEmptyState(
+              title: l10n.revRvLearnReviewEmptyWhat,
+              whatHappened: l10n.revRvLearnReviewEmptyWhat,
+              why: l10n.revRvLearnReviewEmptyWhy,
+              whatToDo: l10n.revRvLearnReviewEmptyNext,
+              actionLabel: l10n.tryAgain,
+              onAction: _loadDue,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final currentWord = _words[_currentIndex];
+    final progress = (_currentIndex + 1) / _words.length;
 
     return Scaffold(
       backgroundColor: isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
@@ -92,13 +211,18 @@ class _FlashcardReviewScreenState extends ConsumerState<FlashcardReviewScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      '${_currentIndex + 1} / ${widget.words.length}',
-                      style: PanAfricanTypography.bodyMedium(context),
+                    Flexible(
+                      child: Text(
+                        '${_currentIndex + 1} / ${_words.length}',
+                        style: PanAfricanTypography.bodyMedium(context),
+                      ),
                     ),
-                    Text(
-                      'Correct: $_correctCount | Incorrect: $_incorrectCount',
-                      style: PanAfricanTypography.bodySmall(context),
+                    Flexible(
+                      child: Text(
+                        'Correct: $_correctCount | Incorrect: $_incorrectCount',
+                        style: PanAfricanTypography.bodySmall(context),
+                        textAlign: TextAlign.end,
+                      ),
                     ),
                   ],
                 ),
@@ -296,7 +420,10 @@ class _FlashcardReviewScreenState extends ConsumerState<FlashcardReviewScreen> {
       child: ElevatedButton(
         onPressed: () async {
         HapticFeedback.mediumImpact();
-        final currentWord = widget.words[_currentIndex];
+        final currentWord = _words[_currentIndex];
+        final NavigatorState navigator = Navigator.of(context);
+        final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+        final Color successColor = context.panSuccess;
         
         try {
           await _vocabStore.reviewWord(currentWord.id, quality);
@@ -307,32 +434,29 @@ class _FlashcardReviewScreenState extends ConsumerState<FlashcardReviewScreen> {
             setState(() => _incorrectCount++);
           }
           
-          if (_currentIndex < widget.words.length - 1) {
+          if (_currentIndex < _words.length - 1) {
             setState(() {
               _currentIndex++;
               _isFlipped = false;
             });
           } else {
-            // Review complete
-            if (mounted) {
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Review complete! Correct: $_correctCount, Incorrect: $_incorrectCount'),
-                  backgroundColor: context.panSuccess,
-                ),
-              );
-            }
-          }
-        } catch (e) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
+            if (!mounted) return;
+            navigator.pop();
+            messenger.showSnackBar(
               SnackBar(
-                content: Text('Error reviewing word: ${e.toString()}'),
-                backgroundColor: Colors.red,
+                content: Text('Review complete! Correct: $_correctCount, Incorrect: $_incorrectCount'),
+                backgroundColor: successColor,
               ),
             );
           }
+        } catch (e) {
+          if (!mounted) return;
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text('Error reviewing word: ${e.toString()}'),
+              backgroundColor: Colors.red,
+            ),
+          );
         }
       },
       style: ElevatedButton.styleFrom(

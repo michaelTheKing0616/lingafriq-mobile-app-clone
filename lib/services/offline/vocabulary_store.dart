@@ -189,6 +189,11 @@ class VocabularyStore {
     }
   }
 
+  /// Saved words for [language]. This reads the existing Hive vocabulary box.
+  List<LocalVocabulary> getVocabularyByLanguage(String language) {
+    return _db.getVocabularyByLanguage(language);
+  }
+
   /// Get vocabulary by category
   List<LocalVocabulary> getVocabularyByCategory(String category) {
     return _db.getVocabularyByCategory(category);

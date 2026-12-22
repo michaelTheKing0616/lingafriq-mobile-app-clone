@@ -4,9 +4,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/models/offline/local_vocabulary.dart';
 import 'package:lingafriq/models/vocabulary_progress_model.dart';
-import 'package:lingafriq/services/vocabulary_progress_service.dart';
+import 'package:lingafriq/services/offline/local_database_service.dart';
+import 'package:lingafriq/services/offline/vocabulary_store.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:lingafriq/design/states/empty_state.dart';
+import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/utils/structured_logger.dart';
 
 String _wordMeaningForLabel(WordMastery word) {
@@ -35,17 +40,18 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final vocabService = ref.read(vocabularyProgressServiceProvider);
+    final vocabStore = VocabularyStore();
     final words = useState<List<WordMastery>>([]);
     final currentIndex = useState(0);
     final isFlipped = useState(false);
     final showAnswer = useState(false);
     final isLoading = useState(true);
+    final loadError = useState<String?>(null);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     // Load words
     useEffect(() {
-      _loadWords(vocabService, words, isLoading);
+      _loadWords(vocabStore, words, isLoading, loadError);
       return null;
     }, []);
 
@@ -68,7 +74,31 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
       );
     }
 
+    if (loadError.value != null) {
+      final l10n = l10nOf(context);
+      return Scaffold(
+        backgroundColor: isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
+        appBar: AppBar(
+          title: Text('Flashcards', style: PanAfricanTypography.titleLarge(context)),
+          backgroundColor: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: LingErrorState(
+              whatHappened: l10n.revRvLearnReviewFailWhat,
+              why: l10n.revRvLearnReviewFailWhy,
+              whatToDo: l10n.revRvLearnReviewFailNext,
+              actionLabel: l10n.tryAgain,
+              onAction: () => _loadWords(vocabStore, words, isLoading, loadError),
+            ),
+          ),
+        ),
+      );
+    }
+
     if (words.value.isEmpty) {
+      final l10n = l10nOf(context);
       return Scaffold(
         backgroundColor: isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
         appBar: AppBar(
@@ -84,16 +114,16 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
           ),
         ),
         body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.inbox, size: 64.sp, color: PanAfricanColors.neutralMedium),
-              SizedBox(height: PanAfricanSpacing.md),
-              Text(
-                'No words available',
-                style: PanAfricanTypography.bodyLarge(context),
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: LingEmptyState(
+              title: l10n.revRvLearnVocabEmptyWhat,
+              whatHappened: l10n.revRvLearnVocabEmptyWhat,
+              why: l10n.revRvLearnVocabEmptyWhy,
+              whatToDo: l10n.revRvLearnVocabEmptyNext,
+              actionLabel: l10n.tryAgain,
+              onAction: () => _loadWords(vocabStore, words, isLoading, loadError),
+            ),
           ),
         ),
       );
@@ -121,7 +151,7 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
               icon: const Icon(Icons.filter_list),
               onPressed: () async {
                 HapticFeedback.lightImpact();
-                await _showCategoryFilter(context, vocabService, words, isLoading);
+                await _showCategoryFilter(context, vocabStore, words, isLoading);
               },
             ),
           ),
@@ -217,7 +247,7 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
                       label: 'Incorrect',
                       color: context.panError,
                       onPressed: () {
-                        _handleAnswer(vocabService, currentWord, false);
+                        _handleAnswer(vocabStore, currentWord, false);
                         _nextCard(currentIndex, words.value.length, isFlipped, showAnswer);
                       },
                     ),
@@ -238,7 +268,7 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
                       label: 'Correct',
                       color: context.panSuccess,
                       onPressed: () {
-                        _handleAnswer(vocabService, currentWord, true);
+                        _handleAnswer(vocabStore, currentWord, true);
                         _nextCard(currentIndex, words.value.length, isFlipped, showAnswer);
                       },
                     ),
@@ -290,20 +320,48 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
     );
   }
 
+  WordMastery _masteryFromLocal(LocalVocabulary item) {
+    return WordMastery(
+      word: item.word,
+      language: item.language,
+      timesSeen: item.totalReviews,
+      timesCorrect: item.correctReviews,
+      masteryLevel: item.isMastered ? 1.0 : (item.repetitions / 5).clamp(0.0, 1.0),
+      lastSeen: item.lastReviewedAt,
+      nextReview: item.nextReviewDate,
+      intervalDays: item.interval,
+      easeFactor: item.easeFactor,
+      category: item.category ?? '',
+      metadata: <String, dynamic>{
+        'id': item.id,
+        'meaning': item.translation,
+        'translation': item.translation,
+        if (item.exampleSentence != null) 'example': item.exampleSentence,
+        if (item.pronunciation != null) 'pronunciation': item.pronunciation,
+      },
+    );
+  }
+
   Future<void> _loadWords(
-    VocabularyProgressService service,
+    VocabularyStore store,
     ValueNotifier<List<WordMastery>> words,
     ValueNotifier<bool> isLoading,
+    ValueNotifier<String?> loadError,
   ) async {
     isLoading.value = true;
+    loadError.value = null;
     try {
-      final progress = await service.loadProgress(languageName);
-      final allWords = progress.words.values.toList();
+      await LocalDatabaseService().init();
+      final allWords = store
+          .getVocabularyByLanguage(language)
+          .map(_masteryFromLocal)
+          .toList();
       words.value = category != null
           ? allWords.where((w) => w.category == category).toList()
           : allWords;
     } catch (e) {
       StructuredLogger().error('Error loading vocabulary words', error: e, context: {'language': language, 'category': category});
+      loadError.value = e.toString();
     } finally {
       isLoading.value = false;
     }
@@ -311,13 +369,16 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
 
   Future<void> _showCategoryFilter(
     BuildContext context,
-    VocabularyProgressService service,
+    VocabularyStore store,
     ValueNotifier<List<WordMastery>> words,
     ValueNotifier<bool> isLoading,
   ) async {
     try {
-      final progress = await service.loadProgress(languageName);
-      final allWords = progress.words.values.toList();
+      await LocalDatabaseService().init();
+      final allWords = store
+          .getVocabularyByLanguage(language)
+          .map(_masteryFromLocal)
+          .toList();
       final categories = allWords
           .map((w) => w.category)
           .where((c) => c.isNotEmpty)
@@ -325,6 +386,7 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
           .toList()
         ..sort();
       
+      if (!context.mounted) return;
       final isDark = Theme.of(context).brightness == Brightness.dark;
       final selectedCategory = await showModalBottomSheet<String?>(
         context: context,
@@ -395,12 +457,16 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
   }
 
   void _handleAnswer(
-    VocabularyProgressService service,
+    VocabularyStore store,
     WordMastery word,
     bool isCorrect,
   ) async {
     try {
-      await service.recordReview(word.word, word.language, isCorrect);
+      final String id = (word.metadata?['id'] ?? '').toString();
+      if (id.isEmpty) {
+        throw StateError('Review card has no vocabulary id');
+      }
+      await store.reviewWord(id, isCorrect ? 5 : 0);
       HapticFeedback.mediumImpact();
     } catch (e) {
       StructuredLogger().error('Error recording vocabulary review', error: e, context: {'word': word.word, 'language': word.language, 'isCorrect': isCorrect});
