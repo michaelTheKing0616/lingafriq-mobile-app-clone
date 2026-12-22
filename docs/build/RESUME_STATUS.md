@@ -75,6 +75,8 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-160 Multilingual Relay | partial | No expert-reviewed Multilingual Relay pack exists, so live play shows content under review with Retry. GreetingDiplomacy scenarios, Polie content, fallback phrases, padded options, scores, and accuracy percents stay out. Reviewed packs, audio, and learner-model writeback remain |
 | P-051 Class code join UI_PASS | done | Class preview comes from the preview API. At 320dp, 200%, and Arabic the guardian hint stays fully visible. Tope approved the one matching golden update |
 | P-161 Phrase Sniper | partial | No expert-reviewed Phrase Sniper pack exists, so live play shows content under review with Retry. Unreviewed bundled rows, Polie content, fallback phrases, padded options, scores, and accuracy percents stay out. Reviewed packs, audio, and learner-model writeback remain |
+| P-052 Student requests UI_PASS | partial | Allow-until chips use only the server expiry. Locked rows keep full-contrast text. A verified badge waits for an API verified flag |
+| P-053 Family hub UI_PASS | partial | Human NDPA copy, named child header cards, and Arabic retry are on the live hub. Remaining empty, invite, offline, and load-error copy still needs reviewed Arabic |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
