@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,12 +11,46 @@ import 'package:lingafriq/design/typography.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/my_app.dart';
 import 'package:lingafriq/navigation/hub_village.dart';
+import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/screens/contribute/lesson_item_verification_screen.dart';
 import 'package:lingafriq/screens/contribute/native_speaker_contribution_screen.dart';
 import 'package:lingafriq/screens/gamification/classroom_dashboard_screen.dart';
 import 'package:lingafriq/screens/village/villages_hub_screen.dart';
 import 'package:lingafriq/services/lesson_item_verification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _PendingAdapter implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (requestStream != null) {
+      await requestStream.drain<void>();
+    }
+    final String path = '${options.method} ${options.path} ${options.uri.path}';
+    if (path.contains('/api/v1/lesson-items/pending-verification')) {
+      return ResponseBody.fromString(
+        '{"success":true,"data":[{"id":"1","text":"Bawo ni","translation":"How are you"}]}',
+        200,
+        headers: <String, List<String>>{
+          Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+        },
+      );
+    }
+    return ResponseBody.fromString(
+      '{"ok":false}',
+      404,
+      headers: <String, List<String>>{
+        Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -426,8 +461,17 @@ void main() {
     tester,
   ) async {
     _wide(tester);
+    final Dio dio = Dio()..httpClientAdapter = _PendingAdapter();
     await tester.pumpWidget(
-      _host(const VillageHub(verifiedNativeSpeaker: true)),
+      ProviderScope(
+        overrides: [client.overrideWithValue(dio)],
+        child: const MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const VillageHub(verifiedNativeSpeaker: true),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(VillageHub.openAnywayKey('create')));
@@ -440,8 +484,17 @@ void main() {
       find.text('This account is not a verified native speaker.'),
       findsNothing,
     );
-    expect(find.byType(LingEmptyState), findsOneWidget);
-    expect(find.text('No lesson item is waiting.'), findsOneWidget);
+    expect(
+      tester
+          .widget<LessonItemVerificationScreen>(
+            find.byType(LessonItemVerificationScreen),
+          )
+          .live,
+      isTrue,
+    );
+    expect(find.byKey(LessonItemVerificationScreen.listKey), findsOneWidget);
+    expect(find.text('Bawo ni'), findsOneWidget);
+    expect(find.text('No lesson item is waiting.'), findsNothing);
   });
 
   testWidgets('a non-teacher is denied and a teacher can see the dashboard', (

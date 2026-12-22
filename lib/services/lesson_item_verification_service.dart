@@ -105,19 +105,20 @@ class LessonItemVerificationService {
         queryParameters: queryParams,
       );
       final Object? body = response.data;
-      if (body is Map && body['success'] == true) {
-        final Object? rows = body['data'];
-        if (rows is List && rows.isNotEmpty) {
-          final List<Map<String, dynamic>> items = <Map<String, dynamic>>[];
-          for (final Object? row in rows) {
-            if (row is Map) {
-              items.add(Map<String, dynamic>.from(row));
-            }
-          }
-          if (items.isNotEmpty) return VerificationQueue.ready(items);
+      if (body is! Map) return const VerificationQueue.error();
+      if (body['success'] != true) return const VerificationQueue.error();
+      final Object? rows = body['data'];
+      if (rows is! List) return const VerificationQueue.error();
+      if (rows.isEmpty) return const VerificationQueue.empty();
+      final List<Map<String, dynamic>> items = <Map<String, dynamic>>[];
+      for (final Object? row in rows) {
+        if (row is Map) {
+          items.add(Map<String, dynamic>.from(row));
         }
       }
-      return const VerificationQueue.empty();
+      // A successful payload whose rows are all non-maps is malformed.
+      if (items.isEmpty) return const VerificationQueue.error();
+      return VerificationQueue.ready(items);
     } on DioException catch (e) {
       if (TransportErrorPolicy.isNetworkIssue(e)) {
         return const VerificationQueue.offline();

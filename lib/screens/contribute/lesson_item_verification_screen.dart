@@ -9,10 +9,70 @@ import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/lesson_item_model.dart';
+import 'package:lingafriq/providers/curriculum_provider.dart';
+import 'package:lingafriq/providers/gamification_provider.dart';
+import 'package:lingafriq/providers/onboarding_provider.dart';
+import 'package:lingafriq/providers/shared_preferences_provider.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/services/lesson_item_verification_service.dart';
 
 /// What a verification load returned. [ready] is the only status with items.
 enum VerificationListStatus { loading, ready, empty, error, offline, limited }
+
+String? _nonEmptyLanguage(String? raw) {
+  final String? value = raw?.trim();
+  if (value == null || value.isEmpty) return null;
+  return value;
+}
+
+/// Stored learner language for a live Verify load. Never invents Yoruba.
+///
+/// Order: curriculum, onboarding, gamification, then the signed-in profile.
+/// A missing provider is skipped. Null means no stored language was found.
+String? storedVerifyLearnerLanguage(ProviderContainer container) {
+  try {
+    final String? curriculum = _nonEmptyLanguage(
+      container.read(curriculumProvider.notifier).selectedLanguage,
+    );
+    if (curriculum != null) return curriculum;
+  } catch (_) {}
+  // Onboarding and gamification both need shared preferences. Reading them
+  // without that override throws after the current frame.
+  final bool prefsReady = _sharedPreferencesReady(container);
+  if (prefsReady) {
+    try {
+      final String? onboarding = _nonEmptyLanguage(
+        container.read(onboardingProvider).selectedLanguage,
+      );
+      if (onboarding != null) return onboarding;
+    } catch (_) {}
+    try {
+      final String? gamification = _nonEmptyLanguage(
+        container
+            .read(gamificationProvider.notifier)
+            .gamification
+            .currentLanguage,
+      );
+      if (gamification != null) return gamification;
+    } catch (_) {}
+  }
+  try {
+    final String? profile = _nonEmptyLanguage(
+      container.read(userProvider)?.learningLanguage,
+    );
+    if (profile != null) return profile;
+  } catch (_) {}
+  return null;
+}
+
+bool _sharedPreferencesReady(ProviderContainer container) {
+  try {
+    container.read(sharedPreferencesProvider);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
 
 /// Lesson items waiting for a verified native speaker.
 ///
@@ -145,11 +205,14 @@ class _LessonItemVerificationScreenState
 
   Future<VerificationQueue> _loadLive() async {
     final ProviderContainer? container = _container();
-    if (container == null) return const VerificationQueue.empty();
+    if (container == null) return const VerificationQueue.error();
     final LessonItemVerificationService service = container.read(
       lessonItemVerificationServiceProvider,
     );
-    return service.loadPending(languageCode: widget.languageCode);
+    final String? languageCode =
+        _nonEmptyLanguage(widget.languageCode) ??
+        storedVerifyLearnerLanguage(container);
+    return service.loadPending(languageCode: languageCode);
   }
 
   ProviderContainer? _container() {

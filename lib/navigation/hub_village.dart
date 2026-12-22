@@ -424,7 +424,7 @@ Widget _pageFor(BuildContext context, String path, {required bool anyway}) {
     };
   }
   if (path == VillageRoutes.verify) {
-    return LessonItemVerificationScreen(
+    return LessonItemVerificationScreen.live(
       verifiedNativeSpeaker: data.verifiedNativeSpeaker,
     );
   }
