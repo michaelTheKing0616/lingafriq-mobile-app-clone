@@ -290,6 +290,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Avatar, learning-path, skin-tone golden, and onboarding golden tests passed (97 tests). Analyze of those Dart files: no issues. Golden PNG files were not updated.
 - `flutter test test/design/tokens_generator_test.dart test/screens/leagues_screen_test.dart test/screens/village/tribe_circles_honesty_test.dart` passed (14 tests). Analyze of the league, loader, loading-screen, tribe avatar, and Polie avatar Dart files: no issues. Golden PNG files were not updated.
 - `flutter test test/screens/dashboard/continue_learning_honesty_test.dart test/screens/today_home_rewards_honesty_test.dart` passed (10 tests). Analyze of the Today Dart files: no issues.
+- `flutter test test/screens/today_home_rewards_honesty_test.dart test/screens/snap/snaps_honesty_test.dart` passed (17 tests). The snap streaks source check now expects the Retry label already shown on a failed load.
 - `flutter test test/screens/learning/learn_client_honesty_test.dart` passed (4 tests). Analyze of the Learn Dart files: no issues.
 - `flutter test test/screens/content/writing_practice_diacritics_test.dart test/screens/learn/words_tab_test.dart test/navigation/hub_learn_test.dart test/screens/learning/learn_dashboards_test.dart` passed (27 tests). Analyze of the practice and culture Dart files: no issues.
 - `flutter test test/screens/learning/practice_rest_honesty_test.dart test/models/quiz_bank_test.dart` passed (8 tests). Analyze of the Phrase DNA and quiz Dart files: no issues.
