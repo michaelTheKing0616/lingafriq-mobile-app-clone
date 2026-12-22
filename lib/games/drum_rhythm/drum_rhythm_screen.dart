@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:lingafriq/design/states/empty_state.dart';
+import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/utils/media_url_resolver.dart';
+
 import '../../screens/games/base_game_screen.dart';
-import '../../screens/games/mixins/round_progress_shell_mixin.dart';
 import '../../models/game/game_session_model.dart' show GameType, GameResult;
 import '../../services/polie_game_client.dart';
 import '../../services/rive_gamification_service.dart';
@@ -13,16 +18,38 @@ import '../animation/rive_game_guide.dart';
 import 'drum_rhythm_game.dart';
 import 'drum_rhythm_models.dart';
 import '../../games/widgets/game_answer_tile.dart';
-import '../../games/widgets/progress_meter.dart';
 
-/// Drum Rhythm game screen - Migrated to GameKit
+/// Drum Rhythm (F-101 / P-171).
+///
+/// Live play uses expert-reviewed Drum Rhythm packs only, each with a stored
+/// rhythm pattern, stored correct word, and stored options. Polie-generated
+/// rounds, fallback patterns, fallback words, invented distractors, invented
+/// scores, invented accuracy percents, and TTS-as-recording are not shown.
 class DrumRhythmScreen extends BaseGameScreen {
   const DrumRhythmScreen({
     super.key,
     required super.language,
     super.level,
     super.onBack,
+    this.reviewedItemsResolver,
+    this.playItemAudio,
   });
+
+  final Future<List<DrumRhythmContent>> Function(String language)?
+      reviewedItemsResolver;
+  final Future<void> Function(String audioPath)? playItemAudio;
+
+  static const Key emptyKey = ValueKey<String>('drum-rhythm-empty');
+  static const Key unavailableKey =
+      ValueKey<String>('drum-rhythm-unavailable');
+  static const Key audioMissingKey =
+      ValueKey<String>('drum-rhythm-audio-missing');
+  static const Key playAudioKey = ValueKey<String>('drum-rhythm-play-audio');
+  static const Key finishKey = ValueKey<String>('drum-rhythm-finish');
+  static const Key nextKey = ValueKey<String>('drum-rhythm-next');
+
+  static Key optionKey(String option) =>
+      ValueKey<String>('drum-rhythm-option-$option');
 
   @override
   GameType getGameType() => GameType.drumRhythmShadowing;
@@ -31,29 +58,36 @@ class DrumRhythmScreen extends BaseGameScreen {
   ConsumerState<DrumRhythmScreen> createState() => _DrumRhythmScreenState();
 }
 
-class _DrumRhythmScreenState extends BaseGameScreenState<DrumRhythmScreen>
-    with RoundProgressGameShellMixin<DrumRhythmScreen> {
+enum _DrumRhythmStatus { loading, empty, unavailable, ready }
+
+class _DrumRhythmScreenState extends BaseGameScreenState<DrumRhythmScreen> {
   late DrumRhythmGame _game;
   late PolieGameClient _polieClient;
   late GameAnimationBridge _animationBridge;
   late RiveGameGuideController _guideController;
-  
-  DrumRhythmContent? _currentContent;
+
+  List<DrumRhythmContent> _items = const [];
+  int _currentIndex = 0;
   String? _selectedWord;
   bool _showResult = false;
   GameTurnResult? _lastResult;
-  int _score = 0;
-  int _round = 0;
-  final int _maxRounds = 5;
+  _DrumRhythmStatus _status = _DrumRhythmStatus.loading;
+  String? _audioNotice;
+  AudioPlayer? _audioPlayer;
+  DateTime? _roundStartedAt;
+
+  static const String _underReviewTitle = 'Content under review';
+  static const String _audioMissingCopy =
+      'Audio is missing. This build has no real recording for this reviewed Drum Rhythm item. Synthetic voice is not used.';
 
   @override
-  int get gameRound => _round;
+  bool get requiresPhraseCards => false;
 
   @override
-  int get gameMaxRounds => _maxRounds;
+  int getCardCount() => _items.isEmpty ? 1 : _items.length;
 
-  @override
-  int get gameScore => _score;
+  DrumRhythmContent? get _currentContent =>
+      _items.isEmpty ? null : _items[_currentIndex];
 
   @override
   void initState() {
@@ -64,9 +98,9 @@ class _DrumRhythmScreenState extends BaseGameScreenState<DrumRhythmScreen>
     _game = DrumRhythmGameFactory.create(
       polieClient: _polieClient,
       animationBridge: _animationBridge,
+      reviewedItemsLoader: widget.reviewedItemsResolver,
     );
-    
-    // Initialize Rive controller after first frame
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final riveService = ref.read(riveGamificationServiceProvider);
       riveService.setController(_guideController);
@@ -74,45 +108,113 @@ class _DrumRhythmScreenState extends BaseGameScreenState<DrumRhythmScreen>
   }
 
   @override
-  Future<void> onGameInitialized() async {
-    await _loadNewRhythm();
+  void dispose() {
+    _audioPlayer?.dispose();
+    super.dispose();
   }
 
-  Future<void> _loadNewRhythm() async {
-    if (session == null) return;
-    if (_round >= _maxRounds) {
-      await _endGame();
+  @override
+  Future<void> onGameInitialized() async {
+    await _loadRound();
+  }
+
+  Future<void> _loadRound() async {
+    _currentIndex = 0;
+    _selectedWord = null;
+    _showResult = false;
+    _lastResult = null;
+    _audioNotice = null;
+    _status = _DrumRhythmStatus.loading;
+    _items = const [];
+
+    try {
+      final resolver = widget.reviewedItemsResolver;
+      final reviewed = resolver != null
+          ? await resolver(widget.language)
+          : await loadDrumRhythmReviewedItems(widget.language);
+      if (!mounted) return;
+      final playable =
+          reviewed.where((item) => item.hasStoredPlayFields).toList();
+      if (playable.isEmpty) {
+        setState(() {
+          _status = _DrumRhythmStatus.empty;
+          _items = const [];
+        });
+        return;
+      }
+      setState(() {
+        _items = playable;
+        _status = _DrumRhythmStatus.ready;
+      });
+      _prepareCurrentItem();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _status = _DrumRhythmStatus.unavailable;
+        _items = const [];
+      });
+    }
+  }
+
+  void _prepareCurrentItem() {
+    if (_items.isEmpty) return;
+    final item = _items[_currentIndex];
+    _roundStartedAt = DateTime.now();
+    _audioNotice =
+        drumRhythmHasRealAudio(item.audioPath) ? null : _audioMissingCopy;
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _playCurrentAudio() async {
+    final item = _currentContent;
+    if (item == null) return;
+    final path = item.audioPath.trim();
+    if (!drumRhythmHasRealAudio(path)) {
+      if (!mounted) return;
+      setState(() => _audioNotice = _audioMissingCopy);
       return;
     }
 
-    setState(() {
-      _showResult = false;
-      _selectedWord = null;
-      _lastResult = null;
-    });
-
     try {
-      final gameSession = GameSession(
-        sessionId: session!.sessionId,
-        userId: session!.userId,
-        gameId: _game.config.gameId,
-        language: widget.language,
-        level: widget.level,
-        startTime: session!.startTime,
-        turns: [],
-      );
-
-      _currentContent = await _game.loadContent(gameSession);
-      _round++;
-      setState(() {});
-    } catch (e) {
-      debugPrint('Error loading rhythm: $e');
+      final custom = widget.playItemAudio;
+      if (custom != null) {
+        await custom(path);
+      } else {
+        await _playResolvedAudio(path);
+      }
+      if (!mounted) return;
+      setState(() => _audioNotice = null);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _audioNotice = _audioMissingCopy);
     }
   }
 
-  Future<void> _selectWord(String word) async {
-    if (_showResult || _currentContent == null || session == null) return;
+  Future<void> _playResolvedAudio(String path) async {
+    final resolved = resolveMediaUrl(path);
+    if (resolved == null || resolved.isEmpty) {
+      throw StateError('missing audio');
+    }
+    final player = _audioPlayer ??= AudioPlayer();
+    await player.stop();
+    if (resolved.startsWith('assets/')) {
+      await player.setAsset(resolved);
+    } else if (resolved.startsWith('http://') ||
+        resolved.startsWith('https://')) {
+      await player.setUrl(resolved);
+    } else {
+      await player.setFilePath(resolved);
+    }
+    await player.play();
+  }
 
+  Future<void> _selectWord(String word) async {
+    final content = _currentContent;
+    if (_showResult || content == null || session == null) return;
+
+    HapticFeedback.mediumImpact();
     setState(() {
       _selectedWord = word;
     });
@@ -129,130 +231,149 @@ class _DrumRhythmScreenState extends BaseGameScreenState<DrumRhythmScreen>
       );
 
       final input = DrumRhythmInput(selectedWord: word);
-      final result = await _game.playTurn(_currentContent!, input, gameSession);
+      final result = await _game.playTurn(content, input, gameSession);
+      if (!mounted) return;
 
       setState(() {
         _lastResult = result;
         _showResult = true;
-        if (result.score.isCorrect) {
-          _score++;
-        }
       });
 
-      // Record turn
+      final started = _roundStartedAt ?? startTime;
+      final durationMs = started == null
+          ? 0
+          : DateTime.now().difference(started).inMilliseconds;
+
       await completeTurn(
-        cardId: _currentContent!.contentId,
+        cardId: content.contentId,
         result: result.score.isCorrect ? GameResult.correct : GameResult.incorrect,
-        durationMs: 5000,
-        confidence: result.score.accuracy,
+        durationMs: durationMs,
         feedback: {
-          'pattern': _currentContent!.pattern,
+          'pattern': content.pattern,
           'selected': word,
-          'correct': _currentContent!.correctWord,
-          'accuracy': result.score.accuracy,
+          'correct': content.correctWord,
         },
       );
-
-      // Auto-advance after 3 seconds
-      Future.delayed(const Duration(seconds: 3), () {
-        if (mounted) {
-          _loadNewRhythm();
-        }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _status = _DrumRhythmStatus.unavailable;
       });
-    } catch (e) {
-      debugPrint('Error processing word selection: $e');
     }
   }
 
-  Future<void> _endGame() async {
-    final accuracy = _score / _maxRounds;
-    await finishGame();
-    
-    if (mounted) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Game Complete!'),
-          content: Text('You scored $_score out of $_maxRounds!\nAccuracy: ${(accuracy * 100).toStringAsFixed(0)}%'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
-            ),
-          ],
-        ),
-      );
+  Future<void> _advanceAfterResult() async {
+    if (!_showResult) return;
+    if (_currentIndex < _items.length - 1) {
+      setState(() {
+        _currentIndex++;
+        _selectedWord = null;
+        _showResult = false;
+        _lastResult = null;
+      });
+      _prepareCurrentItem();
+      return;
     }
+    await finishGame();
+  }
+
+  Widget _statusScaffold({required Widget child}) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: child,
+      ),
+    );
   }
 
   @override
   Widget buildGameContent(BuildContext context) {
-    if (isLoading || _currentContent == null) {
-      return const Center(child: CircularProgressIndicator());
+    final l10n = l10nOf(context);
+    switch (_status) {
+      case _DrumRhythmStatus.loading:
+        return const Center(child: CircularProgressIndicator());
+      case _DrumRhythmStatus.empty:
+        return _statusScaffold(
+          child: LingEmptyState(
+            key: DrumRhythmScreen.emptyKey,
+            title: _underReviewTitle,
+            whatHappened: l10n.practiceStatusEmptyWhat,
+            why: l10n.practiceStatusEmptyWhy,
+            whatToDo: l10n.practiceStatusEmptyNext,
+            actionLabel: l10n.shellRetry,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _DrumRhythmStatus.unavailable:
+        return _statusScaffold(
+          child: LingErrorState(
+            key: DrumRhythmScreen.unavailableKey,
+            whatHappened: l10n.practiceStatusErrorWhat,
+            why: l10n.practiceStatusErrorWhy,
+            whatToDo: l10n.commonActionTryAgain,
+            actionLabel: l10n.shellRetry,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _DrumRhythmStatus.ready:
+        break;
     }
 
-    if (error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(error!),
-            SizedBox(height: 2.h),
-            FilledButton(
-              onPressed: () => _loadNewRhythm(),
-              child: const Text('Retry'),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (_round > _maxRounds) {
-      return const Center(child: Text('Game Complete!'));
-    }
+    final content = _currentContent;
+    if (content == null) return const SizedBox.shrink();
+    final hasAudio = drumRhythmHasRealAudio(content.audioPath);
+    final isLastRound = _currentIndex >= _items.length - 1;
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(4.w),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(height: 4.h),
-          Center(
-            child: RiveGameGuide(
-              controller: _guideController,
-              width: 120.w,
-              height: 120.h,
-            ),
-          ),
-          SizedBox(height: 4.h),
-          ProgressMeter(
-            progress: _round / _maxRounds,
-            label: 'Progress',
-          ),
-          SizedBox(height: 4.h),
           Card(
             elevation: 4,
             child: Padding(
-              padding: EdgeInsets.all(4.w),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  Icon(Icons.music_note, size: 48.sp, color: Colors.orange),
-                  SizedBox(height: 2.h),
+                  const Icon(Icons.music_note, size: 48, color: Colors.orange),
+                  const SizedBox(height: 8),
                   Text(
-                    'Drum Rhythm Pattern',
-                    style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 1.h),
-                  Text(
-                    _currentContent!.pattern,
-                    style: TextStyle(fontSize: 24.sp, fontWeight: FontWeight.w600, letterSpacing: 2),
+                    content.pattern,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 2,
+                    ),
                     textAlign: TextAlign.center,
                   ),
-                  if (_currentContent!.context.isNotEmpty) ...[
-                    SizedBox(height: 1.h),
+                  if (content.context.isNotEmpty) ...[
+                    const SizedBox(height: 8),
                     Text(
-                      _currentContent!.context,
-                      style: TextStyle(fontSize: 12.sp),
+                      content.context,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  if (hasAudio)
+                    FilledButton.icon(
+                      key: DrumRhythmScreen.playAudioKey,
+                      onPressed: _playCurrentAudio,
+                      icon: const Icon(Icons.volume_up),
+                      label: Text(l10nOf(context).callResponse084PlayAudio),
+                    )
+                  else
+                    Text(
+                      _audioNotice ?? _audioMissingCopy,
+                      key: DrumRhythmScreen.audioMissingKey,
+                      textAlign: TextAlign.center,
+                    ),
+                  if (hasAudio && _audioNotice != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _audioNotice!,
+                      key: DrumRhythmScreen.audioMissingKey,
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -260,50 +381,63 @@ class _DrumRhythmScreenState extends BaseGameScreenState<DrumRhythmScreen>
               ),
             ),
           ),
-          SizedBox(height: 4.h),
-          Text(
-            'Which word matches this rhythm?',
-            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+          const SizedBox(height: 16),
+          const Text(
+            'Which stored word matches this rhythm?',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
           ),
-          SizedBox(height: 2.h),
-          ..._currentContent!.options.map((word) {
+          const SizedBox(height: 8),
+          ...content.options.map((word) {
             final isSelected = _selectedWord == word;
-            final isCorrectOption = word == _currentContent!.correctWord;
+            final isCorrectOption = word == content.correctWord;
 
             return GameAnswerTile(
-              text: word.toUpperCase(),
+              key: DrumRhythmScreen.optionKey(word),
+              text: word,
               isCorrect: isCorrectOption,
               isSelected: isSelected,
               showResult: _showResult,
-              icon: Icons.volume_up,
               onTap: () => _selectWord(word),
             );
           }),
           if (_showResult && _lastResult != null) ...[
-            SizedBox(height: 2.h),
+            const SizedBox(height: 8),
             Card(
               color: _lastResult!.score.isCorrect
                   ? Colors.green.withValues(alpha: 0.2)
                   : Colors.red.withValues(alpha: 0.2),
               child: Padding(
-                padding: EdgeInsets.all(4.w),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
                     Icon(
-                      _lastResult!.score.isCorrect ? Icons.check_circle : Icons.cancel,
-                      color: _lastResult!.score.isCorrect ? Colors.green : Colors.red,
-                      size: 32.sp,
+                      _lastResult!.score.isCorrect
+                          ? Icons.check_circle
+                          : Icons.cancel,
+                      color:
+                          _lastResult!.score.isCorrect ? Colors.green : Colors.red,
+                      size: 32,
                     ),
-                    SizedBox(height: 1.h),
+                    const SizedBox(height: 8),
                     Text(
                       _lastResult!.feedback.message,
                       style: TextStyle(
-                        fontSize: 18.sp,
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: _lastResult!.score.isCorrect ? Colors.green : Colors.red,
+                        color: _lastResult!.score.isCorrect
+                            ? Colors.green
+                            : Colors.red,
                       ),
                       textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      key: isLastRound
+                          ? DrumRhythmScreen.finishKey
+                          : DrumRhythmScreen.nextKey,
+                      onPressed: _advanceAfterResult,
+                      child: Text(isLastRound ? 'Finish' : 'Next'),
                     ),
                   ],
                 ),
@@ -315,4 +449,3 @@ class _DrumRhythmScreenState extends BaseGameScreenState<DrumRhythmScreen>
     );
   }
 }
-
