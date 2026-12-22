@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/design/components/ling_button.dart';
 import 'package:lingafriq/design/components/ling_state.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
@@ -10,13 +11,14 @@ import 'package:lingafriq/design/states/offline_state.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/utils/api_service.dart';
+import 'package:lingafriq/utils/games_prefetch_language.dart';
 import 'package:lingafriq/utils/transport_error_policy.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../services/voice/audio_recording_service.dart';
-import '../../services/polie_content_generator.dart';
 import '../../widgets/voice/pronunciation_feedback_widget.dart';
 import '../../providers/user_provider.dart';
-import '../../providers/api_provider.dart';
 
 /// Recording Prompt Model
 class RecordingPrompt {
@@ -26,7 +28,7 @@ class RecordingPrompt {
   final String instructions;
   final String category;
   final String language;
-  
+
   RecordingPrompt({
     required this.id,
     required this.text,
@@ -35,7 +37,7 @@ class RecordingPrompt {
     required this.category,
     required this.language,
   });
-  
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'text': text,
@@ -44,16 +46,113 @@ class RecordingPrompt {
     'category': category,
     'language': language,
   };
-  
-  factory RecordingPrompt.fromJson(Map<String, dynamic> json) => RecordingPrompt(
-    id: json['id'] ?? '',
-    text: json['text'] ?? '',
-    translation: json['translation'] ?? '',
-    instructions: json['instructions'] ?? 'Speak naturally',
-    category: json['category'] ?? 'words',
-    language: json['language'] ?? '',
-  );
+
+  factory RecordingPrompt.fromJson(Map<String, dynamic> json) =>
+      RecordingPrompt(
+        id: json['id']?.toString() ?? '',
+        text: json['text']?.toString() ?? '',
+        translation: json['translation']?.toString() ?? '',
+        instructions: json['instructions']?.toString() ?? '',
+        category: json['category']?.toString() ?? '',
+        language: json['language']?.toString() ?? '',
+      );
 }
+
+/// Stored contribution id only. Missing or blank ids are not treated as created.
+String? storedNativeContributionId(dynamic data) {
+  if (data is! Map) return null;
+  final map = Map<String, dynamic>.from(data);
+  final nested = map['data'] ?? map['contribution'];
+  final item = nested is Map ? Map<String, dynamic>.from(nested) : map;
+  final id =
+      item['id'] ??
+      item['_id'] ??
+      item['contribution_id'] ??
+      item['contributionId'];
+  if (id == null) return null;
+  final value = id.toString().trim();
+  if (value.isEmpty) return null;
+  return value;
+}
+
+/// Prompt rows from a stored payload. Null means the payload is malformed.
+List<RecordingPrompt>? parseStoredRecordingPrompts(dynamic data) {
+  if (data is! Map) return null;
+  final map = Map<String, dynamic>.from(data);
+  final raw =
+      map['prompts'] ??
+      (map['data'] is Map ? (map['data'] as Map)['prompts'] : null);
+  if (raw is! List) return null;
+  final prompts = <RecordingPrompt>[];
+  for (final row in raw) {
+    if (row is! Map) continue;
+    final prompt = RecordingPrompt.fromJson(Map<String, dynamic>.from(row));
+    if (prompt.text.trim().isEmpty) continue;
+    prompts.add(prompt);
+  }
+  return prompts;
+}
+
+const List<String> kNativeContributionLanguages = <String>[
+  'Yoruba',
+  'Swahili',
+  'Hausa',
+  'Igbo',
+  'Zulu',
+  'Amharic',
+  'Twi',
+  'Shona',
+];
+
+String? normalizeNativeContributionLanguage(String? raw) {
+  final slug = learningLanguageSlug(raw);
+  if (slug == null || slug.isEmpty) return null;
+  for (final language in kNativeContributionLanguages) {
+    if (language.toLowerCase() == slug) return language;
+  }
+  final lower = raw?.trim().toLowerCase();
+  if (lower == null || lower.isEmpty) return null;
+  for (final language in kNativeContributionLanguages) {
+    if (language.toLowerCase() == lower) return language;
+  }
+  return null;
+}
+
+String? _nativeLanguageFromOnboardingJson(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map) return null;
+    final map = Map<String, dynamic>.from(decoded);
+    return normalizeNativeContributionLanguage(
+      map['learning_language']?.toString() ??
+          map['selectedLanguage']?.toString(),
+    );
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Reads the stored learner language. Throws when local storage cannot be read.
+Future<String?> resolveStoredNativeLearnerLanguage({
+  String? profileLanguage,
+}) async {
+  final fromProfile = normalizeNativeContributionLanguage(profileLanguage);
+  if (fromProfile != null) return fromProfile;
+
+  final prefs = await SharedPreferences.getInstance();
+  final fromPrefs = normalizeNativeContributionLanguage(
+    prefs.getString('learning_language'),
+  );
+  if (fromPrefs != null) return fromPrefs;
+  return _nativeLanguageFromOnboardingJson(prefs.getString('onboarding_data'));
+}
+
+String nativeContributionPromptsUrl() =>
+    ApiContract.url('/api/voice/contributions/prompts');
+
+String nativeContributionSubmitUrl() =>
+    ApiContract.url(ApiContract.socialAudio.voiceContributions);
 
 /// What a contribution load returned. [ready] is the only status with prompts.
 enum ContributionListStatus { loading, ready, empty, error, offline }
@@ -79,14 +178,14 @@ class ContributionView {
 }
 
 /// Native Speaker Contribution Screen
-/// 
+///
 /// Allows native speakers to contribute recordings for:
 /// - Vocabulary pronunciation
 /// - Sentence examples
 /// - Correction phrases
 /// - Cultural expressions
-/// 
-/// Prompts are dynamically generated by Polie AI.
+///
+/// Live loads read stored prompts. The default constructor stays empty.
 /// All contributions help improve the app's voice features.
 class NativeSpeakerContributionScreen extends ConsumerStatefulWidget {
   const NativeSpeakerContributionScreen({super.key, this.load}) : live = false;
@@ -110,7 +209,7 @@ class NativeSpeakerContributionScreen extends ConsumerStatefulWidget {
 
   final Future<ContributionView> Function()? load;
 
-  /// Reads prompts from Polie. With no loader and [live] false, the page is empty.
+  /// Reads stored prompts. With no loader and [live] false, the page is empty.
   final bool live;
 
   @override
@@ -121,8 +220,10 @@ class NativeSpeakerContributionScreen extends ConsumerStatefulWidget {
 class _NativeSpeakerContributionScreenState
     extends ConsumerState<NativeSpeakerContributionScreen> {
   final AudioRecordingService _recorder = AudioRecordingService();
-  
-  String _selectedLanguage = 'Yoruba';
+
+  String? _selectedLanguage;
+  bool _languageUnavailable = false;
+  bool _needsLanguageChoice = false;
   String _selectedCategory = 'words';
   int _currentPromptIndex = 0;
   bool _isRecording = false;
@@ -133,15 +234,11 @@ class _NativeSpeakerContributionScreenState
   String? _loadError;
   ContributionListStatus _queueStatus = ContributionListStatus.loading;
   int _generation = 0;
-  
-  // Dynamically generated prompts from Polie
+
   List<RecordingPrompt> _prompts = [];
-  
-  // Supported languages
-  final List<String> _supportedLanguages = [
-    'Yoruba', 'Swahili', 'Hausa', 'Igbo', 'Zulu', 'Amharic', 'Twi', 'Shona'
-  ];
-  
+
+  final List<String> _supportedLanguages = kNativeContributionLanguages;
+
   // Categories for recording
   final Map<String, String> _categories = {
     'words': 'Single Words',
@@ -153,11 +250,10 @@ class _NativeSpeakerContributionScreenState
     'numbers': 'Numbers & Counting',
     'questions': 'Questions',
   };
-  
-  RecordingPrompt? get _currentPrompt =>
-      _currentPromptIndex < _prompts.length 
-          ? _prompts[_currentPromptIndex] 
-          : null;
+
+  RecordingPrompt? get _currentPrompt => _currentPromptIndex < _prompts.length
+      ? _prompts[_currentPromptIndex]
+      : null;
 
   @override
   void initState() {
@@ -173,7 +269,8 @@ class _NativeSpeakerContributionScreenState
   @override
   void didUpdateWidget(NativeSpeakerContributionScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (identical(oldWidget.load, widget.load) && oldWidget.live == widget.live) {
+    if (identical(oldWidget.load, widget.load) &&
+        oldWidget.live == widget.live) {
       return;
     }
     _prompts = <RecordingPrompt>[];
@@ -195,7 +292,7 @@ class _NativeSpeakerContributionScreenState
 
   Future<void> _loadFromSource(int generation) async {
     if (widget.load == null) {
-      await _loadPrompts();
+      await _prepareLiveLanguageAndLoad(generation);
       return;
     }
     try {
@@ -244,9 +341,48 @@ class _NativeSpeakerContributionScreenState
       _queueStatus = ContributionListStatus.loading;
       _isLoadingPrompts = true;
       _loadError = null;
+      _languageUnavailable = false;
+      _needsLanguageChoice = false;
       _generation += 1;
     });
     _schedule(_generation);
+  }
+
+  Future<void> _prepareLiveLanguageAndLoad(int generation) async {
+    try {
+      if (_selectedLanguage == null) {
+        final stored = await resolveStoredNativeLearnerLanguage(
+          profileLanguage: ref.read(userProvider)?.learningLanguage,
+        );
+        if (!mounted || generation != _generation) return;
+        if (stored == null) {
+          setState(() {
+            _languageUnavailable = false;
+            _needsLanguageChoice = true;
+            _selectedLanguage = null;
+            _prompts = <RecordingPrompt>[];
+            _isLoadingPrompts = false;
+            _queueStatus = ContributionListStatus.empty;
+          });
+          return;
+        }
+        setState(() {
+          _selectedLanguage = stored;
+          _languageUnavailable = false;
+          _needsLanguageChoice = false;
+        });
+      }
+      await _loadPrompts();
+    } catch (_) {
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _languageUnavailable = true;
+        _needsLanguageChoice = false;
+        _prompts = <RecordingPrompt>[];
+        _isLoadingPrompts = false;
+        _queueStatus = ContributionListStatus.error;
+      });
+    }
   }
 
   void _backToVillage() {
@@ -259,20 +395,26 @@ class _NativeSpeakerContributionScreenState
 
   @override
   Widget build(BuildContext context) {
-    if (widget.load != null &&
-        _queueStatus == ContributionListStatus.ready) {
+    if (widget.load != null && _queueStatus == ContributionListStatus.ready) {
       return _loadedPromptList(context);
+    }
+    if (_needsLanguageChoice || _languageUnavailable) {
+      return _queueStateScaffold(context);
     }
     if (_queueStatus != ContributionListStatus.ready) {
       return _queueStateScaffold(context);
     }
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Contribute Your Voice'),
-        backgroundColor: isDark ? LingAfriqTokens.hexFF1F3527 : Theme.of(context).colorScheme.surface,
-        foregroundColor: isDark ? Theme.of(context).colorScheme.onSurface : Theme.of(context).colorScheme.onSurface,
+        backgroundColor: isDark
+            ? LingAfriqTokens.hexFF1F3527
+            : Theme.of(context).colorScheme.surface,
+        foregroundColor: isDark
+            ? Theme.of(context).colorScheme.onSurface
+            : Theme.of(context).colorScheme.onSurface,
         elevation: 0,
         actions: [
           if (_recordingsCompleted > 0)
@@ -285,7 +427,7 @@ class _NativeSpeakerContributionScreenState
             ),
         ],
       ),
-      body: _hasConsented 
+      body: _hasConsented
           ? _buildContributionInterface(isDark)
           : _buildConsentScreen(isDark),
     );
@@ -294,44 +436,96 @@ class _NativeSpeakerContributionScreenState
   Widget _queueStateScaffold(BuildContext context) {
     final AppLocalizations l10n = l10nOf(context);
     final LingPalette palette = LingPalette.of(Theme.of(context).brightness);
-    final Widget body = switch (_queueStatus) {
-      ContributionListStatus.loading => Text(
-        l10n.loading,
-        style: lingBody(palette.onSurface),
-        softWrap: true,
-        overflow: TextOverflow.visible,
-      ),
-      ContributionListStatus.empty => LingEmptyState(
-        key: NativeSpeakerContributionScreen.emptyKey,
-        title: l10n.revRvContribTitle,
-        whatHappened: l10n.revRvContribEmptyWhat,
-        why: l10n.revRvContribEmptyWhy,
-        whatToDo: l10n.revRvContribEmptyNext,
-        actionLabel: l10n.hubHVillageBack,
-        unavailableLabel: l10n.commonStateUnavailable,
-        onAction: _backToVillage,
-      ),
-      ContributionListStatus.error => LingErrorState(
-        key: NativeSpeakerContributionScreen.errorKey,
-        whatHappened: l10n.revRvContribFailWhat,
-        why: l10n.revRvContribFailWhy,
-        whatToDo: l10n.revRvContribFailNext,
-        actionLabel: l10n.commonActionTryAgain,
-        unavailableLabel: l10n.commonStateUnavailable,
-        onAction: _retryQueue,
-      ),
-      ContributionListStatus.offline => LingOfflineState(
-        key: NativeSpeakerContributionScreen.offlineKey,
-        whatHappened: l10n.shellOfflineWhat,
-        why: l10n.revRvContribOfflineWhy,
-        whatToDo: l10n.shellOfflineNext,
-        queuedActions: 0,
-        actionLabel: l10n.commonActionTryAgain,
-        unavailableLabel: l10n.commonStateUnavailable,
-        onAction: _retryQueue,
-      ),
-      ContributionListStatus.ready => const SizedBox.shrink(),
-    };
+    final Widget body = _languageUnavailable
+        ? LingErrorState(
+            key: NativeSpeakerContributionScreen.errorKey,
+            whatHappened: l10n.revRvContribFailWhat,
+            why: l10n.revRvContribFailWhy,
+            whatToDo: l10n.revRvContribFailNext,
+            actionLabel: l10n.commonActionTryAgain,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _retryQueue,
+          )
+        : _needsLanguageChoice
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                'Choose a language to load prompts',
+                style: lingBody(palette.onSurface),
+                softWrap: true,
+                overflow: TextOverflow.visible,
+              ),
+              const SizedBox(height: LingAfriqTokens.spacing16),
+              DropdownButtonFormField<String>(
+                key: const ValueKey<String>('contribute-language-choice'),
+                initialValue: _selectedLanguage,
+                hint: const Text('Select language'),
+                items: _supportedLanguages
+                    .map(
+                      (String lang) => DropdownMenuItem<String>(
+                        value: lang,
+                        child: Text(lang),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (String? value) {
+                  if (value == null) return;
+                  setState(() {
+                    _selectedLanguage = value;
+                    _needsLanguageChoice = false;
+                    _queueStatus = ContributionListStatus.loading;
+                    _generation += 1;
+                  });
+                  _schedule(_generation);
+                },
+              ),
+              const SizedBox(height: LingAfriqTokens.spacing16),
+              LingButton(
+                label: l10n.hubHVillageBack,
+                unavailableLabel: l10n.commonStateUnavailable,
+                onPressed: _backToVillage,
+              ),
+            ],
+          )
+        : switch (_queueStatus) {
+            ContributionListStatus.loading => Text(
+              l10n.loading,
+              style: lingBody(palette.onSurface),
+              softWrap: true,
+              overflow: TextOverflow.visible,
+            ),
+            ContributionListStatus.empty => LingEmptyState(
+              key: NativeSpeakerContributionScreen.emptyKey,
+              title: l10n.revRvContribTitle,
+              whatHappened: l10n.revRvContribEmptyWhat,
+              why: l10n.revRvContribEmptyWhy,
+              whatToDo: l10n.revRvContribEmptyNext,
+              actionLabel: l10n.hubHVillageBack,
+              unavailableLabel: l10n.commonStateUnavailable,
+              onAction: _backToVillage,
+            ),
+            ContributionListStatus.error => LingErrorState(
+              key: NativeSpeakerContributionScreen.errorKey,
+              whatHappened: l10n.revRvContribFailWhat,
+              why: l10n.revRvContribFailWhy,
+              whatToDo: l10n.revRvContribFailNext,
+              actionLabel: l10n.commonActionTryAgain,
+              unavailableLabel: l10n.commonStateUnavailable,
+              onAction: _retryQueue,
+            ),
+            ContributionListStatus.offline => LingOfflineState(
+              key: NativeSpeakerContributionScreen.offlineKey,
+              whatHappened: l10n.shellOfflineWhat,
+              why: l10n.revRvContribOfflineWhy,
+              whatToDo: l10n.shellOfflineNext,
+              queuedActions: 0,
+              actionLabel: l10n.commonActionTryAgain,
+              unavailableLabel: l10n.commonStateUnavailable,
+              onAction: _retryQueue,
+            ),
+            ContributionListStatus.ready => const SizedBox.shrink(),
+          };
     return Scaffold(
       backgroundColor: palette.surface,
       body: SafeArea(
@@ -445,7 +639,7 @@ class _NativeSpeakerContributionScreenState
             ),
           ),
           SizedBox(height: 32.h),
-          
+
           // Benefits
           _buildInfoSection(
             'What you\'ll do',
@@ -459,7 +653,7 @@ class _NativeSpeakerContributionScreenState
             Colors.green,
           ),
           SizedBox(height: 16.h),
-          
+
           _buildInfoSection(
             'What you\'ll get',
             [
@@ -472,7 +666,7 @@ class _NativeSpeakerContributionScreenState
             Colors.orange,
           ),
           SizedBox(height: 16.h),
-          
+
           _buildInfoSection(
             'Your privacy',
             [
@@ -485,7 +679,7 @@ class _NativeSpeakerContributionScreenState
             Colors.blue,
           ),
           SizedBox(height: 32.h),
-          
+
           // Consent checkbox
           CheckboxListTile(
             value: _hasConsented,
@@ -499,14 +693,16 @@ class _NativeSpeakerContributionScreenState
             controlAffinity: ListTileControlAffinity.leading,
           ),
           SizedBox(height: 16.h),
-          
+
           // Start button
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: _hasConsented ? () {
-                _loadPrompts();
-              } : null,
+              onPressed: _hasConsented
+                  ? () {
+                      _loadPrompts();
+                    }
+                  : null,
               icon: const Icon(Icons.mic),
               label: const Text('Start Contributing'),
               style: ElevatedButton.styleFrom(
@@ -524,7 +720,12 @@ class _NativeSpeakerContributionScreenState
     );
   }
 
-  Widget _buildInfoSection(String title, List<String> items, IconData icon, Color color) {
+  Widget _buildInfoSection(
+    String title,
+    List<String> items,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
@@ -549,21 +750,20 @@ class _NativeSpeakerContributionScreenState
             ],
           ),
           SizedBox(height: 12.h),
-          ...items.map((item) => Padding(
-            padding: EdgeInsets.only(bottom: 8.h),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('• ', style: TextStyle(color: color)),
-                Expanded(
-                  child: Text(
-                    item,
-                    style: TextStyle(fontSize: 14.sp),
+          ...items.map(
+            (item) => Padding(
+              padding: EdgeInsets.only(bottom: 8.h),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('• ', style: TextStyle(color: color)),
+                  Expanded(
+                    child: Text(item, style: TextStyle(fontSize: 14.sp)),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          )),
+          ),
         ],
       ),
     );
@@ -576,7 +776,9 @@ class _NativeSpeakerContributionScreenState
         Container(
           padding: EdgeInsets.all(16.sp),
           decoration: BoxDecoration(
-            color: isDark ? LingAfriqTokens.hexFF1F3527 : Theme.of(context).colorScheme.surface,
+            color: isDark
+                ? LingAfriqTokens.hexFF1F3527
+                : Theme.of(context).colorScheme.surface,
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.05),
@@ -595,33 +797,40 @@ class _NativeSpeakerContributionScreenState
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                items: _supportedLanguages.map((lang) => DropdownMenuItem(
-                  value: lang,
-                  child: Text(lang),
-                )).toList(),
+                items: _supportedLanguages
+                    .map(
+                      (lang) =>
+                          DropdownMenuItem(value: lang, child: Text(lang)),
+                    )
+                    .toList(),
                 onChanged: (value) {
+                  if (value == null) return;
                   setState(() {
-                    _selectedLanguage = value ?? _selectedLanguage;
+                    _selectedLanguage = value;
                   });
                   _loadPrompts();
                 },
               ),
               SizedBox(height: 12.h),
-              
+
               // Category chips
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  children: _categories.entries.map((entry) => Padding(
-                    padding: EdgeInsets.only(right: 8.w),
-                    child: _buildCategoryChip(entry.key, entry.value),
-                  )).toList(),
+                  children: _categories.entries
+                      .map(
+                        (entry) => Padding(
+                          padding: EdgeInsets.only(right: 8.w),
+                          child: _buildCategoryChip(entry.key, entry.value),
+                        ),
+                      )
+                      .toList(),
                 ),
               ),
             ],
           ),
         ),
-        
+
         // Progress indicator
         if (_prompts.isNotEmpty)
           LinearProgressIndicator(
@@ -629,18 +838,18 @@ class _NativeSpeakerContributionScreenState
             backgroundColor: Colors.grey.shade200,
             color: Colors.green,
           ),
-        
+
         // Main content
         Expanded(
           child: _isLoadingPrompts
               ? _buildLoadingState()
               : _loadError != null
-                  ? _buildErrorState()
-                  : _currentPrompt != null 
-                      ? _buildPromptCard() 
-                      : _prompts.isEmpty
-                          ? _buildEmptyState()
-                          : _buildCompletionCard(),
+              ? _buildErrorState()
+              : _currentPrompt != null
+              ? _buildPromptCard()
+              : _prompts.isEmpty
+              ? _buildEmptyState()
+              : _buildCompletionCard(),
         ),
       ],
     );
@@ -671,19 +880,8 @@ class _NativeSpeakerContributionScreenState
           const CircularProgressIndicator(),
           SizedBox(height: 16.h),
           Text(
-            'Polie is generating prompts...',
-            style: TextStyle(
-              fontSize: 16.sp,
-              color: Colors.grey.shade600,
-            ),
-          ),
-          SizedBox(height: 8.h),
-          Text(
-            'Creating authentic $_selectedLanguage content',
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Colors.grey.shade500,
-            ),
+            'Loading prompts...',
+            style: TextStyle(fontSize: 16.sp, color: Colors.grey.shade600),
           ),
         ],
       ),
@@ -721,7 +919,7 @@ class _NativeSpeakerContributionScreenState
 
   Widget _buildPromptCard() {
     final prompt = _currentPrompt!;
-    
+
     return Padding(
       padding: EdgeInsets.all(24.sp),
       child: Column(
@@ -730,13 +928,10 @@ class _NativeSpeakerContributionScreenState
           // Progress text
           Text(
             '${_currentPromptIndex + 1} of ${_prompts.length}',
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade600),
           ),
           SizedBox(height: 24.h),
-          
+
           // Prompt card
           Card(
             elevation: 4,
@@ -757,50 +952,53 @@ class _NativeSpeakerContributionScreenState
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: 16.h),
-                  
-                  // Translation
-                  Text(
-                    prompt.translation,
-                    style: TextStyle(
-                      fontSize: 18.sp,
-                      color: Colors.grey.shade600,
+
+                  if (prompt.translation.trim().isNotEmpty) ...<Widget>[
+                    Text(
+                      prompt.translation,
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        color: Colors.grey.shade600,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 16.h),
-                  
-                  // Instructions
-                  Container(
-                    padding: EdgeInsets.all(12.sp),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.shade50,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.info_outline, 
-                             color: Colors.blue, 
-                             size: 20.sp),
-                        SizedBox(width: 8.w),
-                        Flexible(
-                          child: Text(
-                            prompt.instructions,
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              color: Colors.blue.shade700,
+                    SizedBox(height: 16.h),
+                  ],
+
+                  if (prompt.instructions.trim().isNotEmpty)
+                    Container(
+                      padding: EdgeInsets.all(12.sp),
+                      decoration: BoxDecoration(
+                        color: Colors.blue.shade50,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            color: Colors.blue,
+                            size: 20.sp,
+                          ),
+                          SizedBox(width: 8.w),
+                          Flexible(
+                            child: Text(
+                              prompt.instructions,
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                color: Colors.blue.shade700,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
           ),
           SizedBox(height: 32.h),
-          
+
           // Recording button
           RecordingButton(
             isRecording: _isRecording,
@@ -808,15 +1006,12 @@ class _NativeSpeakerContributionScreenState
             amplitudeStream: _recorder.amplitudeStream,
           ),
           SizedBox(height: 16.h),
-          
+
           Text(
             _isRecording ? 'Tap to stop' : 'Tap to record',
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade600),
           ),
-          
+
           // Last recording actions
           if (_lastRecordingPath != null) ...[
             SizedBox(height: 24.h),
@@ -841,7 +1036,7 @@ class _NativeSpeakerContributionScreenState
               ],
             ),
           ],
-          
+
           // Skip button
           if (_lastRecordingPath == null)
             TextButton(
@@ -860,26 +1055,16 @@ class _NativeSpeakerContributionScreenState
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.celebration,
-              size: 80.sp,
-              color: Colors.amber,
-            ),
+            Icon(Icons.celebration, size: 80.sp, color: Colors.amber),
             SizedBox(height: 24.h),
             Text(
               'Amazing Work! 🎉',
-              style: TextStyle(
-                fontSize: 28.sp,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 28.sp, fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 16.h),
             Text(
               'You\'ve completed all ${_categories[_selectedCategory]} prompts!',
-              style: TextStyle(
-                fontSize: 16.sp,
-                color: Colors.grey.shade600,
-              ),
+              style: TextStyle(fontSize: 16.sp, color: Colors.grey.shade600),
               textAlign: TextAlign.center,
             ),
             SizedBox(height: 8.h),
@@ -892,7 +1077,7 @@ class _NativeSpeakerContributionScreenState
               ),
             ),
             SizedBox(height: 32.h),
-            
+
             // Options
             ElevatedButton.icon(
               onPressed: () {
@@ -903,10 +1088,7 @@ class _NativeSpeakerContributionScreenState
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.blue,
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                padding: EdgeInsets.symmetric(
-                  horizontal: 24.w,
-                  vertical: 16.h,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
               ),
             ),
             SizedBox(height: 16.h),
@@ -936,8 +1118,19 @@ class _NativeSpeakerContributionScreenState
     );
   }
 
-  /// Load prompts from Polie AI
+  /// Load stored prompts for the selected language.
   Future<void> _loadPrompts() async {
+    final language = _selectedLanguage;
+    if (language == null || language.isEmpty) {
+      setState(() {
+        _needsLanguageChoice = true;
+        _isLoadingPrompts = false;
+        _prompts = <RecordingPrompt>[];
+        _queueStatus = ContributionListStatus.empty;
+      });
+      return;
+    }
+
     setState(() {
       _isLoadingPrompts = true;
       _loadError = null;
@@ -945,19 +1138,55 @@ class _NativeSpeakerContributionScreenState
       _currentPromptIndex = 0;
       _queueStatus = ContributionListStatus.loading;
     });
-    
+
     try {
-      final polieGenerator = ref.read(polieContentGeneratorProvider);
-      
-      // Generate prompts based on category
-      final prompts = await _generatePromptsForCategory(
-        polieGenerator,
-        _selectedLanguage,
-        _selectedCategory,
+      final user = ref.read(userProvider);
+      if (user == null) {
+        if (!mounted) return;
+        setState(() {
+          _isLoadingPrompts = false;
+          _prompts = <RecordingPrompt>[];
+          _queueStatus = ContributionListStatus.error;
+        });
+        return;
+      }
+
+      final response = await ApiService.get(
+        nativeContributionPromptsUrl(),
+        queryParameters: <String, dynamic>{
+          'language': language.toLowerCase(),
+          'category': _selectedCategory,
+          'count': 10,
+        },
       );
       if (!mounted) return;
+
+      final status = response.statusCode ?? 0;
+      if (status < 200 || status >= 300) {
+        setState(() {
+          _isLoadingPrompts = false;
+          _prompts = <RecordingPrompt>[];
+          _queueStatus = ContributionListStatus.error;
+        });
+        return;
+      }
+
+      final parsed = parseStoredRecordingPrompts(response.data);
+      if (parsed == null) {
+        setState(() {
+          _isLoadingPrompts = false;
+          _prompts = <RecordingPrompt>[];
+          _queueStatus = ContributionListStatus.error;
+        });
+        return;
+      }
+
       setState(() {
-        _applyQueue(ContributionView.ready(prompts));
+        _applyQueue(
+          parsed.isEmpty
+              ? const ContributionView.empty()
+              : ContributionView.ready(parsed),
+        );
       });
     } catch (e) {
       if (!mounted) return;
@@ -965,194 +1194,12 @@ class _NativeSpeakerContributionScreenState
         _isLoadingPrompts = false;
         _prompts = <RecordingPrompt>[];
         _loadError = null;
-        _queueStatus = e is DioException && TransportErrorPolicy.isNetworkIssue(e)
+        _queueStatus =
+            e is DioException && TransportErrorPolicy.isNetworkIssue(e)
             ? ContributionListStatus.offline
             : ContributionListStatus.error;
       });
     }
-  }
-
-  /// Generate prompts using Polie based on category
-  Future<List<RecordingPrompt>> _generatePromptsForCategory(
-    PolieContentGenerator generator,
-    String language,
-    String category,
-  ) async {
-    final prompts = <RecordingPrompt>[];
-    final count = 10; // Generate 10 prompts at a time
-    
-    switch (category) {
-      case 'words':
-        final content = await generator.generateGameContent(
-          gameType: 'vocabulary_recording',
-          language: language,
-          additionalContext: '''Generate $count common words in $language for native speaker recording.
-For each word provide:
-1. The word in $language with proper diacritics
-2. English translation
-3. Recording instruction (e.g., "Clear pronunciation", "Watch the tone")
-
-Format as JSON array:
-[{"text": "word", "translation": "meaning", "instructions": "tip"}]''',
-        );
-        prompts.addAll(_parsePromptsFromContent(content, language, category));
-        break;
-        
-      case 'phrases':
-        final content = await generator.generateGameContent(
-          gameType: 'phrase_recording',
-          language: language,
-          additionalContext: '''Generate $count short phrases (2-4 words) in $language for native speaker recording.
-Include greetings, common expressions, and daily phrases.
-Format as JSON array:
-[{"text": "phrase", "translation": "meaning", "instructions": "tip"}]''',
-        );
-        prompts.addAll(_parsePromptsFromContent(content, language, category));
-        break;
-        
-      case 'sentences':
-        final content = await generator.generateGameContent(
-          gameType: 'sentence_recording',
-          language: language,
-          additionalContext: '''Generate $count complete sentences in $language for native speaker recording.
-Include various sentence types: statements, questions, commands.
-Format as JSON array:
-[{"text": "sentence", "translation": "meaning", "instructions": "tip"}]''',
-        );
-        prompts.addAll(_parsePromptsFromContent(content, language, category));
-        break;
-        
-      case 'corrections':
-        final content = await generator.generateGameContent(
-          gameType: 'correction_recording',
-          language: language,
-          additionalContext: '''Generate $count correction/feedback phrases in $language that a teacher would use.
-Include: "Try again", "Almost correct", "Well done", "Listen carefully", etc.
-Format as JSON array:
-[{"text": "phrase", "translation": "meaning", "instructions": "tip"}]''',
-        );
-        prompts.addAll(_parsePromptsFromContent(content, language, category));
-        break;
-        
-      case 'greetings':
-        final greetings = await generator.generateGreetings(language);
-        if (greetings['formal'] != null) {
-          for (int i = 0; i < (greetings['formal'] as List).length && i < count; i++) {
-            final greeting = greetings['formal'][i];
-            prompts.add(RecordingPrompt(
-              id: 'greeting_formal_$i',
-              text: greeting['native']?.toString() ?? greeting['text']?.toString() ?? '',
-              translation: greeting['translation']?.toString() ?? greeting['english']?.toString() ?? '',
-              instructions: 'Formal greeting - respectful tone',
-              category: category,
-              language: language,
-            ));
-          }
-        }
-        break;
-        
-      case 'proverbs':
-        for (int i = 0; i < count; i++) {
-          final proverb = await generator.generateProverb(language);
-          prompts.add(RecordingPrompt(
-            id: 'proverb_$i',
-            text: proverb['proverb']?.toString() ?? proverb['text']?.toString() ?? '',
-            translation: proverb['translation']?.toString() ?? proverb['meaning']?.toString() ?? '',
-            instructions: 'Traditional proverb - meaningful pause',
-            category: category,
-            language: language,
-          ));
-        }
-        break;
-        
-      case 'numbers':
-        final content = await generator.generateGameContent(
-          gameType: 'number_recording',
-          language: language,
-          additionalContext: '''Generate numbers 1-$count in $language for native speaker recording.
-Include: digit, word form, and counting context.
-Format as JSON array:
-[{"text": "number word", "translation": "1, 2, 3...", "instructions": "clear enumeration"}]''',
-        );
-        prompts.addAll(_parsePromptsFromContent(content, language, category));
-        break;
-        
-      case 'questions':
-        final content = await generator.generateGameContent(
-          gameType: 'question_recording',
-          language: language,
-          additionalContext: '''Generate $count common questions in $language for native speaker recording.
-Include: What, Where, When, Who, How, Why questions.
-Format as JSON array:
-[{"text": "question", "translation": "meaning", "instructions": "question intonation"}]''',
-        );
-        prompts.addAll(_parsePromptsFromContent(content, language, category));
-        break;
-    }
-    
-    // Ensure we have at least some prompts
-    if (prompts.isEmpty) {
-      prompts.addAll(_getFallbackPrompts(language, category));
-    }
-    
-    return prompts;
-  }
-
-  /// Parse prompts from Polie-generated content
-  List<RecordingPrompt> _parsePromptsFromContent(
-    Map<String, dynamic> content,
-    String language,
-    String category,
-  ) {
-    final prompts = <RecordingPrompt>[];
-    
-    try {
-      final contentStr = content['content']?.toString() ?? '';
-      
-      // Try to extract JSON array from content
-      final jsonMatch = RegExp(r'\[[\s\S]*\]').firstMatch(contentStr);
-      if (jsonMatch != null) {
-        final jsonStr = jsonMatch.group(0)!;
-        final List<dynamic> items = jsonDecode(jsonStr);
-        
-        for (int i = 0; i < items.length; i++) {
-          final item = items[i] as Map<String, dynamic>;
-          prompts.add(RecordingPrompt(
-            id: '${category}_${DateTime.now().millisecondsSinceEpoch}_$i',
-            text: item['text']?.toString() ?? '',
-            translation: item['translation']?.toString() ?? '',
-            instructions: item['instructions']?.toString() ?? 'Speak naturally',
-            category: category,
-            language: language,
-          ));
-        }
-      }
-    } catch (e) {
-      debugPrint('Error parsing prompts: $e');
-    }
-    
-    return prompts;
-  }
-
-  /// Fallback prompts if Polie fails
-  List<RecordingPrompt> _getFallbackPrompts(String language, String category) {
-    // Basic fallback prompts
-    final fallbacks = <RecordingPrompt>[];
-    
-    final basicWords = ['Hello', 'Thank you', 'Yes', 'No', 'Please', 'Water', 'Food', 'House', 'Person', 'Good'];
-    
-    for (int i = 0; i < basicWords.length; i++) {
-      fallbacks.add(RecordingPrompt(
-        id: 'fallback_${category}_$i',
-        text: basicWords[i], // Would be translated
-        translation: basicWords[i],
-        instructions: 'Speak clearly and naturally',
-        category: category,
-        language: language,
-      ));
-    }
-    
-    return fallbacks;
   }
 
   Future<void> _toggleRecording() async {
@@ -1172,9 +1219,7 @@ Format as JSON array:
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Please grant microphone permission'),
-            ),
+            const SnackBar(content: Text('Please grant microphone permission')),
           );
         }
       }
@@ -1199,56 +1244,59 @@ Format as JSON array:
 
   Future<void> _submitAndNext() async {
     if (_lastRecordingPath == null || _currentPrompt == null) return;
-    
-    // Submit recording to backend
+    final language = _selectedLanguage;
+    if (language == null || language.isEmpty) return;
+
     try {
-      final api = ref.read(apiProvider.notifier);
       final user = ref.read(userProvider);
-      
-      final success = await api.submitVoiceContribution(
-        userId: user?.id.toString() ?? 'anonymous',
-        promptId: _currentPrompt!.id,
-        language: _selectedLanguage,
-        category: _selectedCategory,
-        promptText: _currentPrompt!.text,
-        audioPath: _lastRecordingPath!,
+      if (user == null) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please log in to submit a contribution'),
+          ),
+        );
+        return;
+      }
+
+      final response = await ApiService.uploadFile(
+        nativeContributionSubmitUrl(),
+        _lastRecordingPath!,
+        additionalData: <String, dynamic>{
+          'user_id': user.id.toString(),
+          'prompt_id': _currentPrompt!.id,
+          'language': language,
+          'category': _selectedCategory,
+          'prompt_text': _currentPrompt!.text,
+        },
+        fileFieldName: 'audio',
       );
-      
-      if (success) {
+
+      final status = response.statusCode ?? 0;
+      final createdId = storedNativeContributionId(response.data);
+      if (status >= 200 && status < 300 && createdId != null) {
+        final submittedPath = _lastRecordingPath;
         setState(() {
           _recordingsCompleted++;
           _currentPromptIndex++;
           _lastRecordingPath = null;
         });
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Failed to submit. Saved locally for later.'),
-              backgroundColor: Colors.orange,
-            ),
-          );
-          // Still advance to next prompt
-          setState(() {
-            _recordingsCompleted++;
-            _currentPromptIndex++;
-            _lastRecordingPath = null;
-          });
+        if (submittedPath != null) {
+          await _recorder.deleteRecording(submittedPath);
         }
+        return;
       }
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to submit contribution')),
+      );
     } catch (e) {
       debugPrint('Error submitting contribution: $e');
-      // Advance anyway, will sync later
-      setState(() {
-        _recordingsCompleted++;
-        _currentPromptIndex++;
-        _lastRecordingPath = null;
-      });
-    }
-    
-    // Clean up old recording
-    if (_lastRecordingPath != null) {
-      await _recorder.deleteRecording(_lastRecordingPath!);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to submit contribution')),
+      );
     }
   }
 
