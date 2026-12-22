@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10513,4 +10512,72 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get talkingDrum920ContourUnavailableSemantics =>
       'Pitch comparison unavailable';
+
+  @override
+  String get flashcardSafari087Title => 'Flashcard Safari';
+
+  @override
+  String get flashcardSafari087UnderReview => 'Content under review';
+
+  @override
+  String get flashcardSafari087EmptyWhat =>
+      'Flashcard Safari has no expert-reviewed pack with a stored word, stored translation options, stored correct translation, and a real recording for this language.';
+
+  @override
+  String get flashcardSafari087EmptyWhy =>
+      'This game uses only expert-reviewed Flashcard Safari packs already in the repo. It does not load unreviewed bundled FlashcardSafari words, Polie-generated content, fallback words, fallback translations, padded options, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.';
+
+  @override
+  String get flashcardSafari087EmptyNext =>
+      'Retry after a reviewed Flashcard Safari pack is available.';
+
+  @override
+  String get flashcardSafari087Retry => 'Retry';
+
+  @override
+  String get flashcardSafari087UnavailableWhat =>
+      'Reviewed Flashcard Safari packs could not be loaded.';
+
+  @override
+  String get flashcardSafari087UnavailableWhy =>
+      'The reviewed Flashcard Safari pack did not open.';
+
+  @override
+  String get flashcardSafari087UnavailableNext =>
+      'Retry to reload reviewed Flashcard Safari packs.';
+
+  @override
+  String get flashcardSafari087AudioMissing =>
+      'Audio is missing. This build has no real recording for these Flashcard Safari cards. Synthetic voice is not used.';
+
+  @override
+  String get flashcardSafari087PlayAudio => 'Play recording';
+
+  @override
+  String get flashcardSafari087ListenPrompt =>
+      'Listen to the stored recording and choose the stored translation.';
+
+  @override
+  String get flashcardSafari087SelectTranslation =>
+      'Select the stored translation:';
+
+  @override
+  String get flashcardSafari087MatchesStored =>
+      'That matches the stored translation.';
+
+  @override
+  String flashcardSafari087DoesNotMatchStored(String translation) {
+    return 'That choice does not match the stored translation: $translation';
+  }
+
+  @override
+  String get flashcardSafari087Next => 'Next card';
+
+  @override
+  String get flashcardSafari087Finish => 'Finish';
+
+  @override
+  String flashcardSafari087Progress(int current, int total) {
+    return 'Card $current of $total';
+  }
 }
