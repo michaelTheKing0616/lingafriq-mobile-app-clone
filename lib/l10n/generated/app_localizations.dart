@@ -17839,6 +17839,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Call {current} of {total}'**
   String callResponse084Progress(int current, int total);
+
+  /// Cultural Etiquette game title
+  ///
+  /// In en, this message translates to:
+  /// **'Cultural Etiquette'**
+  String get culturalEtiquette085Title;
+
+  /// Empty-state title when no expert-reviewed cultural etiquette pack is available
+  ///
+  /// In en, this message translates to:
+  /// **'Content under review'**
+  String get culturalEtiquette085UnderReview;
+
+  /// Empty-state explanation of missing reviewed cultural etiquette content
+  ///
+  /// In en, this message translates to:
+  /// **'Cultural Etiquette has no expert-reviewed pack with a stored scenario, stored response options, stored correct response, stored kind consequence copy, and a real recording for this language.'**
+  String get culturalEtiquette085EmptyWhat;
+
+  /// Empty-state reason that unreviewed and invented cultural etiquette content is not used
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only expert-reviewed cultural etiquette packs already in the repo. It does not load unreviewed bundled CulturalEtiquette rows, Polie-generated content, fallback scenarios, fallback options, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.'**
+  String get culturalEtiquette085EmptyWhy;
+
+  /// Empty-state next step for Cultural Etiquette
+  ///
+  /// In en, this message translates to:
+  /// **'Retry after a reviewed cultural etiquette pack is available.'**
+  String get culturalEtiquette085EmptyNext;
+
+  /// Retry loading reviewed cultural etiquette content
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get culturalEtiquette085Retry;
+
+  /// Unavailable-state explanation when reviewed cultural etiquette packs fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed cultural etiquette packs could not be loaded.'**
+  String get culturalEtiquette085UnavailableWhat;
+
+  /// Unavailable-state reason for Cultural Etiquette
+  ///
+  /// In en, this message translates to:
+  /// **'The reviewed cultural etiquette pack did not open.'**
+  String get culturalEtiquette085UnavailableWhy;
+
+  /// Unavailable-state next step for Cultural Etiquette
+  ///
+  /// In en, this message translates to:
+  /// **'Retry to reload reviewed cultural etiquette packs.'**
+  String get culturalEtiquette085UnavailableNext;
+
+  /// Named missing-audio notice; TTS is not used as a recording
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is missing. This build has no real recording for these cultural etiquette scenarios. Synthetic voice is not used.'**
+  String get culturalEtiquette085AudioMissing;
+
+  /// Play the stored cultural etiquette recording
+  ///
+  /// In en, this message translates to:
+  /// **'Play recording'**
+  String get culturalEtiquette085PlayAudio;
+
+  /// Instruction to listen to the stored cultural etiquette recording
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the stored recording and choose the stored response.'**
+  String get culturalEtiquette085ListenPrompt;
+
+  /// Prompt to choose among stored cultural etiquette response options
+  ///
+  /// In en, this message translates to:
+  /// **'Select the stored response:'**
+  String get culturalEtiquette085SelectResponse;
+
+  /// Feedback when the selected option matches the stored correct response
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the stored response.'**
+  String get culturalEtiquette085MatchesStored;
+
+  /// Feedback when the selected option does not match the stored correct response
+  ///
+  /// In en, this message translates to:
+  /// **'That choice does not match the stored response: {response}'**
+  String culturalEtiquette085DoesNotMatchStored(String response);
+
+  /// Advance to the next reviewed cultural etiquette scenario
+  ///
+  /// In en, this message translates to:
+  /// **'Next scenario'**
+  String get culturalEtiquette085Next;
+
+  /// Finish a reviewed cultural etiquette round
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get culturalEtiquette085Finish;
+
+  /// Cultural Etiquette round position without an accuracy percent
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario {current} of {total}'**
+  String culturalEtiquette085Progress(int current, int total);
 }
 
 class _AppLocalizationsDelegate

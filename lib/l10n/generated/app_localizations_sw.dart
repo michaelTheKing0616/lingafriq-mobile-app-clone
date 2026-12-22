@@ -10333,4 +10333,72 @@ class AppLocalizationsSw extends AppLocalizations {
   String callResponse084Progress(int current, int total) {
     return 'Call $current of $total';
   }
+
+  @override
+  String get culturalEtiquette085Title => 'Cultural Etiquette';
+
+  @override
+  String get culturalEtiquette085UnderReview => 'Content under review';
+
+  @override
+  String get culturalEtiquette085EmptyWhat =>
+      'Cultural Etiquette has no expert-reviewed pack with a stored scenario, stored response options, stored correct response, stored kind consequence copy, and a real recording for this language.';
+
+  @override
+  String get culturalEtiquette085EmptyWhy =>
+      'This game uses only expert-reviewed cultural etiquette packs already in the repo. It does not load unreviewed bundled CulturalEtiquette rows, Polie-generated content, fallback scenarios, fallback options, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.';
+
+  @override
+  String get culturalEtiquette085EmptyNext =>
+      'Retry after a reviewed cultural etiquette pack is available.';
+
+  @override
+  String get culturalEtiquette085Retry => 'Retry';
+
+  @override
+  String get culturalEtiquette085UnavailableWhat =>
+      'Reviewed cultural etiquette packs could not be loaded.';
+
+  @override
+  String get culturalEtiquette085UnavailableWhy =>
+      'The reviewed cultural etiquette pack did not open.';
+
+  @override
+  String get culturalEtiquette085UnavailableNext =>
+      'Retry to reload reviewed cultural etiquette packs.';
+
+  @override
+  String get culturalEtiquette085AudioMissing =>
+      'Audio is missing. This build has no real recording for these cultural etiquette scenarios. Synthetic voice is not used.';
+
+  @override
+  String get culturalEtiquette085PlayAudio => 'Play recording';
+
+  @override
+  String get culturalEtiquette085ListenPrompt =>
+      'Listen to the stored recording and choose the stored response.';
+
+  @override
+  String get culturalEtiquette085SelectResponse =>
+      'Select the stored response:';
+
+  @override
+  String get culturalEtiquette085MatchesStored =>
+      'That matches the stored response.';
+
+  @override
+  String culturalEtiquette085DoesNotMatchStored(String response) {
+    return 'That choice does not match the stored response: $response';
+  }
+
+  @override
+  String get culturalEtiquette085Next => 'Next scenario';
+
+  @override
+  String get culturalEtiquette085Finish => 'Finish';
+
+  @override
+  String culturalEtiquette085Progress(int current, int total) {
+    return 'Scenario $current of $total';
+  }
 }
