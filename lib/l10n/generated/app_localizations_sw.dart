@@ -9095,4 +9095,46 @@ class AppLocalizationsSw extends AppLocalizations {
   String speedRound063Phonetic(String ipa) {
     return 'Phonetic: $ipa';
   }
+
+  @override
+  String get storyBuilder064Title => 'Story Builder';
+
+  @override
+  String get storyBuilder064Canvas => 'Story Canvas';
+
+  @override
+  String get storyBuilder064Insight => 'Griot\'s Insight';
+
+  @override
+  String get storyBuilder064ReadAloud => 'Read aloud';
+
+  @override
+  String get storyBuilder064EmptyTitle => 'No reviewed stories';
+
+  @override
+  String get storyBuilder064EmptyWhat =>
+      'Story Builder has no reviewed dialogue or story items for this language.';
+
+  @override
+  String get storyBuilder064EmptyWhy =>
+      'This game uses only reviewed dialogue or story items already in the learner store. It does not invent a sample, fallback, or unreviewed bundled story pool.';
+
+  @override
+  String get storyBuilder064EmptyNext =>
+      'Try again after reviewed dialogue or story items are available.';
+
+  @override
+  String get storyBuilder064UnavailableWhat =>
+      'Reviewed story items could not be loaded.';
+
+  @override
+  String get storyBuilder064UnavailableWhy => 'The learner store did not open.';
+
+  @override
+  String get storyBuilder064UnavailableNext =>
+      'Try again to reload reviewed story items.';
+
+  @override
+  String get storyBuilder064AudioMissing =>
+      'Audio is unavailable for this story line.';
 }

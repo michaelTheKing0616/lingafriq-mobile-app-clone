@@ -11901,5 +11901,53 @@
         "type": "String"
       }
     }
+  },
+  "storyBuilder064Title": "Story Builder",
+  "@storyBuilder064Title": {
+    "description": "Story Builder screen title"
+  },
+  "storyBuilder064Canvas": "Story Canvas",
+  "@storyBuilder064Canvas": {
+    "description": "Story Builder canvas heading"
+  },
+  "storyBuilder064Insight": "Griot's Insight",
+  "@storyBuilder064Insight": {
+    "description": "Story Builder cultural note heading when a reviewed note exists"
+  },
+  "storyBuilder064ReadAloud": "Read aloud",
+  "@storyBuilder064ReadAloud": {
+    "description": "Story Builder read-aloud control tooltip"
+  },
+  "storyBuilder064EmptyTitle": "No reviewed stories",
+  "@storyBuilder064EmptyTitle": {
+    "description": "Story Builder empty title when no reviewed dialogue or story items exist"
+  },
+  "storyBuilder064EmptyWhat": "Story Builder has no reviewed dialogue or story items for this language.",
+  "@storyBuilder064EmptyWhat": {
+    "description": "Story Builder empty what-happened"
+  },
+  "storyBuilder064EmptyWhy": "This game uses only reviewed dialogue or story items already in the learner store. It does not invent a sample, fallback, or unreviewed bundled story pool.",
+  "@storyBuilder064EmptyWhy": {
+    "description": "Story Builder empty why"
+  },
+  "storyBuilder064EmptyNext": "Try again after reviewed dialogue or story items are available.",
+  "@storyBuilder064EmptyNext": {
+    "description": "Story Builder empty next step"
+  },
+  "storyBuilder064UnavailableWhat": "Reviewed story items could not be loaded.",
+  "@storyBuilder064UnavailableWhat": {
+    "description": "Story Builder unavailable what-happened"
+  },
+  "storyBuilder064UnavailableWhy": "The learner store did not open.",
+  "@storyBuilder064UnavailableWhy": {
+    "description": "Story Builder unavailable why"
+  },
+  "storyBuilder064UnavailableNext": "Try again to reload reviewed story items.",
+  "@storyBuilder064UnavailableNext": {
+    "description": "Story Builder unavailable next step"
+  },
+  "storyBuilder064AudioMissing": "Audio is unavailable for this story line.",
+  "@storyBuilder064AudioMissing": {
+    "description": "Story Builder notice when a line has no real audio path"
   }
 }

@@ -1,26 +1,294 @@
+import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../models/game/phrase_card_model.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:lingafriq/design/states/empty_state.dart';
+import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/models/offline/local_lesson.dart';
+import 'package:lingafriq/services/offline/local_database_service.dart';
+import 'package:lingafriq/utils/media_url_resolver.dart';
+
 import '../../models/game/game_session_model.dart';
-import '../../providers/game_provider.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
 import '../../widgets/game/game_widgets.dart';
 import 'base_game_screen.dart';
-import 'game_scenario_loader.dart';
 
-/// Branching story builder; collaborative circles use flagship P8-925 Griot's Story Chain.
+/// Minimum reviewed dialogue or story items needed to start Story Builder.
+const int kStoryBuilderMinItems = 1;
 
+/// Cap a round so chapter choices stay usable on a phone.
+const int kStoryBuilderMaxItems = 5;
+
+const Set<String> _kReviewedMarkers = {
+  'reviewed',
+  'native_reviewed',
+  'expert_reviewed',
+  'human_reviewed',
+};
+
+const Set<String> _kDialogueOrStoryKinds = {
+  'dialogue',
+  'story',
+  'story_item',
+  'dialogue_item',
+};
+
+/// Outcome of binding Story Builder to reviewed learner content.
+enum StoryBuilderLoadKind { empty, ready }
+
+/// One reviewed dialogue or story beat, with optional real audio and notes.
+class StoryBuilderItem {
+  const StoryBuilderItem({
+    required this.id,
+    required this.prompt,
+    required this.expectedResponse,
+    this.title,
+    this.translation,
+    this.culturalNote,
+    this.audioPath,
+  });
+
+  final String id;
+  final String prompt;
+  final String expectedResponse;
+  final String? title;
+  final String? translation;
+  final String? culturalNote;
+  final String? audioPath;
+}
+
+/// Result of [selectStoryBuilderItems]. [items] is empty unless [kind] is ready.
+class StoryBuilderLoadResult {
+  const StoryBuilderLoadResult({
+    required this.kind,
+    this.items = const [],
+  });
+
+  final StoryBuilderLoadKind kind;
+  final List<StoryBuilderItem> items;
+}
+
+/// True when [audioPath] resolves to an existing media URL or file path.
+bool storyBuilderHasRealAudio(String? audioPath) {
+  final resolved = resolveMediaUrl(audioPath);
+  return resolved != null && resolved.isNotEmpty;
+}
+
+/// Selects reviewed dialogue or story items. Does not invent content, audio,
+/// locations, cultural notes, distractors, scores, or learner-model writes.
+StoryBuilderLoadResult selectStoryBuilderItems({
+  required List<StoryBuilderItem> reviewed,
+}) {
+  final items = _dedupeItems(reviewed);
+  if (items.length < kStoryBuilderMinItems) {
+    return const StoryBuilderLoadResult(kind: StoryBuilderLoadKind.empty);
+  }
+  return StoryBuilderLoadResult(
+    kind: StoryBuilderLoadKind.ready,
+    items: items.take(kStoryBuilderMaxItems).toList(),
+  );
+}
+
+/// Pulls reviewed dialogue or story beats already stored on [lessons].
+///
+/// Lessons without an explicit review marker and a dialogue/story kind are
+/// ignored. Bundled StoryBuilder scenarios are not read here.
+List<StoryBuilderItem> storyBuilderItemsFromLessons({
+  required List<LocalLesson> lessons,
+  required String language,
+}) {
+  final wanted = language.trim().toLowerCase();
+  final items = <StoryBuilderItem>[];
+  for (final lesson in lessons) {
+    if (lesson.language.trim().toLowerCase() != wanted) continue;
+    items.addAll(_itemsFromLesson(lesson));
+  }
+  return _dedupeItems(items);
+}
+
+List<StoryBuilderItem> _dedupeItems(Iterable<StoryBuilderItem> source) {
+  final seen = <String>{};
+  final items = <StoryBuilderItem>[];
+  for (final item in source) {
+    final prompt = item.prompt.trim();
+    final expected = item.expectedResponse.trim();
+    if (prompt.isEmpty || expected.isEmpty) continue;
+    final key = '${prompt.toLowerCase()}|${expected.toLowerCase()}';
+    if (!seen.add(key)) continue;
+    items.add(
+      StoryBuilderItem(
+        id: item.id,
+        prompt: prompt,
+        expectedResponse: expected,
+        title: _nonEmpty(item.title),
+        translation: _nonEmpty(item.translation),
+        culturalNote: _nonEmpty(item.culturalNote),
+        audioPath: _nonEmpty(item.audioPath),
+      ),
+    );
+  }
+  return items;
+}
+
+List<StoryBuilderItem> _itemsFromLesson(LocalLesson lesson) {
+  final items = <StoryBuilderItem>[];
+  if (_isReviewedDialogueOrStory(lesson.metadata)) {
+    final fromLesson = _itemFromMap(
+      id: lesson.id,
+      map: {
+        ...lesson.metadata,
+        'prompt': lesson.metadata['prompt'] ?? lesson.content,
+        'title': lesson.metadata['title'] ?? lesson.title,
+        'audioPath': lesson.metadata['audioPath'] ??
+            (lesson.audioPaths.isNotEmpty ? lesson.audioPaths.first : null),
+      },
+    );
+    if (fromLesson != null) items.add(fromLesson);
+  }
+  for (var i = 0; i < lesson.exercises.length; i++) {
+    final exercise = lesson.exercises[i];
+    if (!_isReviewedDialogueOrStory(exercise) &&
+        !_isReviewedDialogueOrStory(lesson.metadata)) {
+      continue;
+    }
+    if (!_isReviewedDialogueOrStory(exercise) &&
+        !_looksLikeDialogueOrStory(exercise)) {
+      continue;
+    }
+    final item = _itemFromMap(
+      id: '${lesson.id}_$i',
+      map: exercise,
+    );
+    if (item != null) items.add(item);
+  }
+  return items;
+}
+
+StoryBuilderItem? _itemFromMap({
+  required String id,
+  required Map<String, dynamic> map,
+}) {
+  final prompt = _stringField(map, const [
+    'prompt',
+    'dialogue',
+    'story',
+    'text',
+    'sentence',
+    'content',
+  ]);
+  final expected = _stringField(map, const [
+    'expectedResponse',
+    'expected_response',
+    'expected',
+    'continuation',
+    'response',
+    'answer',
+  ]);
+  if (prompt == null || expected == null) return null;
+  return StoryBuilderItem(
+    id: id,
+    prompt: prompt,
+    expectedResponse: expected,
+    title: _stringField(map, const ['title', 'location']),
+    translation: _stringField(map, const [
+      'translation',
+      'gloss',
+      'english',
+    ]),
+    culturalNote: _stringField(map, const [
+      'culturalNote',
+      'cultural_note',
+    ]),
+    audioPath: _stringField(map, const [
+      'audioPath',
+      'audio_path',
+      'audio',
+      'audioUrl',
+      'audio_url',
+    ]),
+  );
+}
+
+bool _isReviewedDialogueOrStory(Map<String, dynamic> map) {
+  return _hasReviewedMarker(map) && _looksLikeDialogueOrStory(map);
+}
+
+bool _hasReviewedMarker(Map<String, dynamic> map) {
+  if (map['reviewed'] == true ||
+      map['native_reviewed'] == true ||
+      map['nativeReviewed'] == true) {
+    return true;
+  }
+  final status = _stringField(map, const [
+        'verificationStatus',
+        'review_status',
+        'reviewStatus',
+        'native_review',
+        'label',
+      ])
+          ?.toLowerCase() ??
+      '';
+  if (_kReviewedMarkers.contains(status)) return true;
+  return status.contains('native') && status.contains('review');
+}
+
+bool _looksLikeDialogueOrStory(Map<String, dynamic> map) {
+  final kind = _stringField(map, const ['type', 'kind', 'itemType', 'item_type'])
+          ?.toLowerCase() ??
+      '';
+  if (_kDialogueOrStoryKinds.contains(kind)) return true;
+  return kind.contains('dialogue') || kind.contains('story');
+}
+
+String? _stringField(Map<String, dynamic> map, List<String> keys) {
+  for (final key in keys) {
+    final value = map[key];
+    if (value is String) {
+      final trimmed = value.trim();
+      if (trimmed.isNotEmpty) return trimmed;
+    }
+  }
+  return null;
+}
+
+String? _nonEmpty(String? value) {
+  final trimmed = value?.trim();
+  if (trimmed == null || trimmed.isEmpty) return null;
+  return trimmed;
+}
+
+/// Story Builder. Content comes from reviewed dialogue or story items already
+/// in the learner store. Fallback cards and the unreviewed bundled pool are
+/// not learner content.
 class StoryBuilderGame extends BaseGameScreen {
   const StoryBuilderGame({
     super.key,
     required super.language,
     super.level,
     super.onBack,
+    this.ensureLocalStore,
+    this.reviewedItemsResolver,
+    this.lessonsResolver,
+    this.playItemAudio,
   });
+
+  final Future<void> Function()? ensureLocalStore;
+  final List<StoryBuilderItem> Function(String language)? reviewedItemsResolver;
+  final List<LocalLesson> Function(String language)? lessonsResolver;
+  final Future<void> Function(String audioPath)? playItemAudio;
+
+  static const Key emptyKey = ValueKey<String>('story-builder-empty');
+  static const Key unavailableKey = ValueKey<String>('story-builder-unavailable');
+  static const Key audioMissingKey =
+      ValueKey<String>('story-builder-audio-missing');
+  static const Key readAloudKey = ValueKey<String>('story-builder-read-aloud');
+  static const Key choiceKey = ValueKey<String>('story-builder-choice');
 
   @override
   GameType getGameType() => GameType.storyBuilder;
@@ -29,26 +297,21 @@ class StoryBuilderGame extends BaseGameScreen {
   ConsumerState<StoryBuilderGame> createState() => _StoryBuilderGameState();
 }
 
+enum _StoryBuilderStatus { loading, empty, unavailable, ready }
+
 class _StoryBuilderGameState extends BaseGameScreenState<StoryBuilderGame> {
   int _currentChapter = 0;
   int _selectedChoice = -1;
   final List<String> _storySegments = [];
   final List<String> _translationSegments = [];
-  String _culturalNote = '';
-  String _locationName = '';
-  List<GameScenario> _scenarios = [];
-  late List<PhraseCard> _cards;
+  String? _culturalNote;
+  String? _locationName;
+  List<StoryBuilderItem> _items = [];
   List<_StoryChoice> _choices = [];
-  int get _chapterCount =>
-      _scenarios.isNotEmpty ? _scenarios.length : _cards.length;
-
-  static const _locations = [
-    'Xhosa Village',
-    'Yoruba Kingdom',
-    'Swahili Coast',
-    'Zulu Kraal',
-    'Igbo Compound',
-  ];
+  _StoryBuilderStatus _status = _StoryBuilderStatus.loading;
+  String? _audioNotice;
+  AudioPlayer? _audioPlayer;
+  bool _roundClosed = false;
 
   static const _sceneColors = [
     Color(0xFFD4A574),
@@ -58,114 +321,117 @@ class _StoryBuilderGameState extends BaseGameScreenState<StoryBuilderGame> {
     Color(0xFF9C5828),
   ];
 
+  /// Phrase-card fallback would inject a sample deck when the session is empty.
   @override
-  int getCardCount() => 5;
+  bool get requiresPhraseCards => false;
+
+  @override
+  int getCardCount() => kStoryBuilderMaxItems;
 
   @override
   Future<void> onGameInitialized() async {
-    _cards = ref.read(gameProvider.notifier).availableCards;
-    _scenarios = loadBundledGameScenarios(
-      ref,
-      language: widget.language,
-      game: 'StoryBuilder',
-      max: 5,
-    );
-    _locationName = _scenarios.isNotEmpty
-        ? _scenarios.first.title
-        : _locations[Random().nextInt(_locations.length)];
-    _prepareChapter();
+    await _loadRound();
   }
 
-  void _prepareChapter() {
-    if (_currentChapter >= _chapterCount) {
-      finishGame();
-      return;
-    }
-    final rng = Random();
+  @override
+  void dispose() {
+    _audioPlayer?.dispose();
+    super.dispose();
+  }
 
-    if (_scenarios.isNotEmpty) {
-      final scenario = _scenarios[_currentChapter];
-      _storySegments.add(scenario.prompt);
-      _translationSegments.add(
-        scenario.expectedResponse ?? scenario.title,
-      );
-      _culturalNote = scenario.culturalNote?.isNotEmpty == true
-          ? scenario.culturalNote!
-          : 'Continue the story using phrases from ${widget.language}.';
-      _locationName = scenario.title;
+  Future<void> _loadRound() async {
+    _roundClosed = false;
+    _audioNotice = null;
+    _currentChapter = 0;
+    _selectedChoice = -1;
+    _storySegments.clear();
+    _translationSegments.clear();
+    _culturalNote = null;
+    _locationName = null;
+    _choices = [];
+    _status = _StoryBuilderStatus.loading;
+    _items = [];
 
-      final correctText =
-          scenario.expectedResponse ?? scenario.prompt;
-      final correct = _StoryChoice(
-        letter: 'A',
-        text: correctText,
-        isCorrect: true,
-      );
-      final distractors = _scenarios
-          .where((s) => s.id != scenario.id)
-          .map((s) => s.prompt)
-          .where((text) => text.isNotEmpty && text != correctText)
-          .take(3)
-          .map((text) => _StoryChoice(
-                letter: '',
-                text: text,
-                isCorrect: false,
-              ))
-          .toList();
-      while (distractors.length < 3) {
-        distractors.add(const _StoryChoice(
-          letter: '',
-          text: 'Skip this beat',
-          isCorrect: false,
-        ));
-      }
-
-      final all = [correct, ...distractors]..shuffle(rng);
-      for (var i = 0; i < all.length; i++) {
-        all[i] = _StoryChoice(
-          letter: String.fromCharCode(65 + i),
-          text: all[i].text,
-          isCorrect: all[i].isCorrect,
+    try {
+      final reviewedResolver = widget.reviewedItemsResolver;
+      List<StoryBuilderItem> reviewed;
+      if (reviewedResolver != null) {
+        reviewed = reviewedResolver(widget.language);
+      } else {
+        final ensure = widget.ensureLocalStore;
+        if (ensure != null) {
+          await ensure();
+        } else {
+          await LocalDatabaseService().init();
+        }
+        final lessons = widget.lessonsResolver != null
+            ? widget.lessonsResolver!(widget.language)
+            : LocalDatabaseService().getAllLessons();
+        reviewed = storyBuilderItemsFromLessons(
+          lessons: lessons,
+          language: widget.language,
         );
       }
 
+      final selected = selectStoryBuilderItems(reviewed: reviewed);
+      if (selected.kind == StoryBuilderLoadKind.empty) {
+        if (!mounted) return;
+        setState(() {
+          _status = _StoryBuilderStatus.empty;
+          _items = [];
+        });
+        return;
+      }
+
+      if (!mounted) return;
       setState(() {
-        _selectedChoice = -1;
-        _choices = all;
+        _items = selected.items;
+        _status = _StoryBuilderStatus.ready;
       });
+      _prepareChapter();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _status = _StoryBuilderStatus.unavailable;
+        _items = [];
+      });
+    }
+  }
+
+  void _prepareChapter() {
+    if (_currentChapter >= _items.length) {
+      unawaited(_endRound());
       return;
     }
 
-    final card = _cards[_currentChapter];
-
-    _storySegments.add(card.text);
-    _translationSegments.add(card.gloss);
-    _culturalNote = card.contextExamples.isNotEmpty
-        ? card.contextExamples.first
-        : 'This phrase reflects the cultural values of '
-            '${widget.language}-speaking communities.';
+    final item = _items[_currentChapter];
+    _storySegments.add(item.prompt);
+    if (item.translation != null) {
+      _translationSegments.add(item.translation!);
+    }
+    _culturalNote = item.culturalNote;
+    _locationName = item.title;
 
     final correct = _StoryChoice(
       letter: 'A',
-      text: card.text,
+      text: item.expectedResponse,
       isCorrect: true,
     );
-    final distractors = <_StoryChoice>[];
-    final usedIndices = <int>{_currentChapter};
-    for (var i = 0; i < 3; i++) {
-      int idx;
-      do {
-        idx = rng.nextInt(_cards.length);
-      } while (usedIndices.contains(idx) && usedIndices.length < _cards.length);
-      usedIndices.add(idx);
-      distractors.add(_StoryChoice(
-        letter: String.fromCharCode(66 + i),
-        text: _cards[idx].text,
-        isCorrect: false,
-      ));
-    }
+    final distractors = _items
+        .where((other) => other.id != item.id)
+        .map((other) => other.expectedResponse)
+        .where((text) => text.isNotEmpty && text != item.expectedResponse)
+        .toSet()
+        .map(
+          (text) => _StoryChoice(
+            letter: '',
+            text: text,
+            isCorrect: false,
+          ),
+        )
+        .toList();
 
-    final all = [correct, ...distractors]..shuffle(rng);
+    final all = [correct, ...distractors]..shuffle(Random());
     for (var i = 0; i < all.length; i++) {
       all[i] = _StoryChoice(
         letter: String.fromCharCode(65 + i),
@@ -177,11 +443,12 @@ class _StoryBuilderGameState extends BaseGameScreenState<StoryBuilderGame> {
     setState(() {
       _selectedChoice = -1;
       _choices = all;
+      _audioNotice = null;
     });
   }
 
-  void _onChoiceTap(int index) {
-    if (_selectedChoice >= 0) return;
+  Future<void> _onChoiceTap(int index) async {
+    if (_selectedChoice >= 0 || _roundClosed) return;
     HapticFeedback.lightImpact();
     final choice = _choices[index];
 
@@ -189,46 +456,152 @@ class _StoryBuilderGameState extends BaseGameScreenState<StoryBuilderGame> {
 
     final duration = startTime != null
         ? DateTime.now().difference(startTime!).inMilliseconds
-        : 3000;
+        : 0;
 
-    final cardId = _scenarios.isNotEmpty
-        ? 'story_${_scenarios[_currentChapter].id}'
-        : _cards[_currentChapter].cardId;
-    completeTurn(
-      cardId: cardId,
+    await completeTurn(
+      cardId: _items[_currentChapter].id,
       result: choice.isCorrect ? GameResult.correct : GameResult.incorrect,
       durationMs: duration,
       feedback: {'chapter': _currentChapter, 'selected': choice.letter},
     );
 
-    Future.delayed(const Duration(milliseconds: 1500), () {
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    if (!mounted) return;
+    _currentChapter++;
+    _prepareChapter();
+  }
+
+  Future<void> _readAloud() async {
+    if (_status != _StoryBuilderStatus.ready || _items.isEmpty) return;
+    final item = _items[_currentChapter.clamp(0, _items.length - 1)];
+    final path = item.audioPath?.trim();
+    if (path == null || path.isEmpty || !storyBuilderHasRealAudio(path)) {
       if (!mounted) return;
-      _currentChapter++;
-      _prepareChapter();
-    });
+      setState(() {
+        _audioNotice = l10nOf(context).storyBuilder064AudioMissing;
+      });
+      return;
+    }
+    try {
+      final play = widget.playItemAudio;
+      if (play != null) {
+        await play(path);
+      } else {
+        await _playExistingAudio(path);
+      }
+      if (!mounted) return;
+      setState(() => _audioNotice = null);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _audioNotice = l10nOf(context).storyBuilder064AudioMissing;
+      });
+    }
+  }
+
+  Future<void> _playExistingAudio(String audioPath) async {
+    final player = _audioPlayer ??= AudioPlayer();
+    final resolved = resolveMediaUrl(audioPath);
+    if (resolved == null || resolved.isEmpty) {
+      throw StateError('missing audio');
+    }
+    final lower = resolved.toLowerCase();
+    if (lower.startsWith('file:') || resolved.startsWith('/')) {
+      final filePath =
+          lower.startsWith('file:') ? Uri.parse(resolved).toFilePath() : resolved;
+      await player.setFilePath(filePath);
+    } else {
+      await player.setUrl(resolved);
+    }
+    await player.play();
+  }
+
+  Future<void> _endRound() async {
+    if (_roundClosed) return;
+    _roundClosed = true;
+    await finishGame();
   }
 
   @override
-  String? get appBarTitle => 'Story Builder';
+  String? get appBarTitle {
+    if (_status != _StoryBuilderStatus.ready) {
+      return l10nOf(context).storyBuilder064Title;
+    }
+    return l10nOf(context).storyBuilder064Title;
+  }
+
+  Widget _statusScaffold({required Widget child}) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: child,
+      ),
+    );
+  }
 
   @override
   Widget buildGameContent(BuildContext context) {
+    final l10n = l10nOf(context);
+    switch (_status) {
+      case _StoryBuilderStatus.loading:
+        return const Center(child: CircularProgressIndicator());
+      case _StoryBuilderStatus.empty:
+        return _statusScaffold(
+          child: LingEmptyState(
+            key: StoryBuilderGame.emptyKey,
+            title: l10n.storyBuilder064EmptyTitle,
+            whatHappened: l10n.storyBuilder064EmptyWhat,
+            why: l10n.storyBuilder064EmptyWhy,
+            whatToDo: l10n.storyBuilder064EmptyNext,
+            actionLabel: l10n.tryAgain,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _StoryBuilderStatus.unavailable:
+        return _statusScaffold(
+          child: LingErrorState(
+            key: StoryBuilderGame.unavailableKey,
+            whatHappened: l10n.storyBuilder064UnavailableWhat,
+            why: l10n.storyBuilder064UnavailableWhy,
+            whatToDo: l10n.storyBuilder064UnavailableNext,
+            actionLabel: l10n.tryAgain,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onAction: _loadRound,
+          ),
+        );
+      case _StoryBuilderStatus.ready:
+        break;
+    }
+
+    if (_items.isEmpty) return const SizedBox.shrink();
     final cs = Theme.of(context).colorScheme;
     return Stack(
       children: [
         ListView(
           padding: EdgeInsets.fromLTRB(16.w, 72.h, 16.w, 100.h),
           children: [
-            _heroSceneCard(cs),
+            _heroSceneCard(),
             SizedBox(height: 16.h),
-            _storyCanvas(cs),
+            _storyCanvas(),
+            if (_audioNotice != null) ...[
+              SizedBox(height: 12.h),
+              Text(
+                _audioNotice!,
+                key: StoryBuilderGame.audioMissingKey,
+                style: ModernGriotTypography.bodySmall(context: context),
+                textAlign: TextAlign.center,
+              ),
+            ],
             SizedBox(height: 20.h),
             ..._choiceCards(cs),
-            SizedBox(height: 16.h),
-            GameCulturalNoteCard(
-              title: "Griot's Insight",
-              body: _culturalNote,
-            ),
+            if (_culturalNote != null) ...[
+              SizedBox(height: 16.h),
+              GameCulturalNoteCard(
+                title: l10n.storyBuilder064Insight,
+                body: _culturalNote!,
+              ),
+            ],
           ],
         ),
         Positioned(
@@ -238,19 +611,19 @@ class _StoryBuilderGameState extends BaseGameScreenState<StoryBuilderGame> {
           child: GameTopBar(
             onClose: () => (widget.onBack ?? () => Navigator.pop(context))(),
             currentStep: _currentChapter + 1,
-            totalSteps: _chapterCount,
+            totalSteps: _items.length,
           ),
         ),
         Positioned(
           bottom: 24.h,
           right: 20.w,
-          child: _readAloudFab(),
+          child: _readAloudFab(l10n.storyBuilder064ReadAloud),
         ),
       ],
     );
   }
 
-  Widget _heroSceneCard(ColorScheme cs) {
+  Widget _heroSceneCard() {
     final bgColor = _sceneColors[_currentChapter % _sceneColors.length];
     return AspectRatio(
       aspectRatio: 4 / 5,
@@ -272,31 +645,34 @@ class _StoryBuilderGameState extends BaseGameScreenState<StoryBuilderGame> {
               child: Icon(Icons.landscape_rounded,
                   size: 80.sp, color: Colors.white.withValues(alpha: 0.2)),
             ),
-            Positioned(
-              bottom: 20.h,
-              left: 20.w,
-              right: 20.w,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.35),
-                  borderRadius: ModernGriotRadius.borderLg,
-                ),
-                child: Text(
-                  _locationName,
-                  style: ModernGriotTypography.headlineSmall(
-                      context: context, color: Colors.white),
-                  textAlign: TextAlign.center,
+            if (_locationName != null)
+              Positioned(
+                bottom: 20.h,
+                left: 20.w,
+                right: 20.w,
+                child: Container(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.35),
+                    borderRadius: ModernGriotRadius.borderLg,
+                  ),
+                  child: Text(
+                    _locationName!,
+                    style: ModernGriotTypography.headlineSmall(
+                        context: context, color: Colors.white),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _storyCanvas(ColorScheme cs) {
+  Widget _storyCanvas() {
+    final l10n = l10nOf(context);
     return GriotCard(
       surfaceLevel: 1,
       padding: EdgeInsets.all(20.r),
@@ -308,7 +684,7 @@ class _StoryBuilderGameState extends BaseGameScreenState<StoryBuilderGame> {
               Icon(Icons.auto_stories_rounded,
                   size: 20.sp, color: ModernGriotColors.primary),
               SizedBox(width: 8.w),
-              Text('Story Canvas',
+              Text(l10n.storyBuilder064Canvas,
                   style: ModernGriotTypography.titleSmall(context: context)),
             ],
           ),
@@ -317,14 +693,16 @@ class _StoryBuilderGameState extends BaseGameScreenState<StoryBuilderGame> {
             _storySegments.join(' '),
             style: ModernGriotTypography.bodyLarge(context: context),
           ),
-          SizedBox(height: 8.h),
-          Text(
-            _translationSegments.join(' '),
-            style: ModernGriotTypography.bodyMedium(context: context).copyWith(
-              color: ModernGriotColors.onSurfaceVariant.withValues(alpha: 0.7),
-              fontStyle: FontStyle.italic,
+          if (_translationSegments.isNotEmpty) ...[
+            SizedBox(height: 8.h),
+            Text(
+              _translationSegments.join(' '),
+              style: ModernGriotTypography.bodyMedium(context: context).copyWith(
+                color: ModernGriotColors.onSurfaceVariant.withValues(alpha: 0.7),
+                fontStyle: FontStyle.italic,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -348,7 +726,8 @@ class _StoryBuilderGameState extends BaseGameScreenState<StoryBuilderGame> {
       return Padding(
         padding: EdgeInsets.only(bottom: 10.h),
         child: GestureDetector(
-          onTap: _selectedChoice < 0 ? () => _onChoiceTap(i) : null,
+          key: i == 0 ? StoryBuilderGame.choiceKey : null,
+          onTap: _selectedChoice < 0 ? () => unawaited(_onChoiceTap(i)) : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 250),
             padding: EdgeInsets.all(16.r),
@@ -358,7 +737,8 @@ class _StoryBuilderGameState extends BaseGameScreenState<StoryBuilderGame> {
               border: borderColor != null
                   ? Border.all(color: borderColor, width: 2)
                   : Border.all(
-                      color: cs.outlineVariant.withValues(alpha: 0.15), width: 1),
+                      color: cs.outlineVariant.withValues(alpha: 0.15),
+                      width: 1),
               boxShadow: ModernGriotShadows.sm,
             ),
             child: Row(
@@ -404,19 +784,24 @@ class _StoryBuilderGameState extends BaseGameScreenState<StoryBuilderGame> {
     });
   }
 
-  Widget _readAloudFab() {
-    return GestureDetector(
-      onTap: () => HapticFeedback.mediumImpact(),
-      child: Container(
-        width: 56.r,
-        height: 56.r,
-        decoration: BoxDecoration(
-          gradient: ModernGriotGradients.signatureGradient,
-          shape: BoxShape.circle,
-          boxShadow: ModernGriotShadows.fab,
+  Widget _readAloudFab(String tooltip) {
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: GestureDetector(
+        key: StoryBuilderGame.readAloudKey,
+        onTap: () => unawaited(_readAloud()),
+        child: Container(
+          width: 56.r,
+          height: 56.r,
+          decoration: BoxDecoration(
+            gradient: ModernGriotGradients.signatureGradient,
+            shape: BoxShape.circle,
+            boxShadow: ModernGriotShadows.fab,
+          ),
+          child: Icon(Icons.volume_up_rounded,
+              color: ModernGriotColors.onPrimary, size: 26.sp),
         ),
-        child: Icon(Icons.volume_up_rounded,
-            color: ModernGriotColors.onPrimary, size: 26.sp),
       ),
     );
   }

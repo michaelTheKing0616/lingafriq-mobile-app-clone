@@ -15781,6 +15781,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phonetic: {ipa}'**
   String speedRound063Phonetic(String ipa);
+
+  /// Story Builder screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Story Builder'**
+  String get storyBuilder064Title;
+
+  /// Story Builder canvas heading
+  ///
+  /// In en, this message translates to:
+  /// **'Story Canvas'**
+  String get storyBuilder064Canvas;
+
+  /// Story Builder cultural note heading when a reviewed note exists
+  ///
+  /// In en, this message translates to:
+  /// **'Griot\'s Insight'**
+  String get storyBuilder064Insight;
+
+  /// Story Builder read-aloud control tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get storyBuilder064ReadAloud;
+
+  /// Story Builder empty title when no reviewed dialogue or story items exist
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed stories'**
+  String get storyBuilder064EmptyTitle;
+
+  /// Story Builder empty what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'Story Builder has no reviewed dialogue or story items for this language.'**
+  String get storyBuilder064EmptyWhat;
+
+  /// Story Builder empty why
+  ///
+  /// In en, this message translates to:
+  /// **'This game uses only reviewed dialogue or story items already in the learner store. It does not invent a sample, fallback, or unreviewed bundled story pool.'**
+  String get storyBuilder064EmptyWhy;
+
+  /// Story Builder empty next step
+  ///
+  /// In en, this message translates to:
+  /// **'Try again after reviewed dialogue or story items are available.'**
+  String get storyBuilder064EmptyNext;
+
+  /// Story Builder unavailable what-happened
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed story items could not be loaded.'**
+  String get storyBuilder064UnavailableWhat;
+
+  /// Story Builder unavailable why
+  ///
+  /// In en, this message translates to:
+  /// **'The learner store did not open.'**
+  String get storyBuilder064UnavailableWhy;
+
+  /// Story Builder unavailable next step
+  ///
+  /// In en, this message translates to:
+  /// **'Try again to reload reviewed story items.'**
+  String get storyBuilder064UnavailableNext;
+
+  /// Story Builder notice when a line has no real audio path
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is unavailable for this story line.'**
+  String get storyBuilder064AudioMissing;
 }
 
 class _AppLocalizationsDelegate
