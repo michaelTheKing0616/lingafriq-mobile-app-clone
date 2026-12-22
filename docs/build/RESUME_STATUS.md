@@ -117,7 +117,8 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-198 Starred Messages and Media Gallery | partial | Stored starred and chat media only. Sample phrases and placeholder gallery rows stay out. Failed loads show Retry. My Words feed, older media pages, search, and under-18 gate remain |
 | P-199 Snaps and Streaks | partial | Stored captions, media types, usernames, and streak counts only. Failed loads show Retry. Send needs a stored created snap. Real deletion, kids circles, and verified bilingual streaks remain |
 | P-197 Status | partial | Stored caption or stored text only. Blank rows stay hidden. Failed loads show Retry. Create needs a stored status id. Optimistic delete, local reply, friends-only delivery, stickers, reactions, and under-18 gating remain |
-| P-200 Community Feed | partial | Stored names and counts only. Nameless rows stay hidden or unlabeled. Failed loads show Retry. Explore score 0, engagement defaults, General language, and empty list description remain |
+| P-200 Community Feed | partial | Stored names and counts only. Nameless rows stay hidden or unlabeled. Failed loads show Retry. Engagement defaults, General language, and empty list description remain |
+| P-201 Explore, Search and Community Profile | partial | Stored tags, scores, and names only. Missing scores stay unlabeled. Nameless search people stay hidden. Failed loads show Retry. Duplicate discover routes, phrases, events, correctors, languages, badges, and under-18 gate remain |
 | P-202 Create Content | partial | Stored learner language or an explicit choice. Failed create or share does not look successful. Hub shows stored titles only. Failed loads show Retry. Editorial review and under-18 gate remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
@@ -202,7 +203,8 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-129 Starred Messages and Media Gallery: Partial (stored chat rows only; My Words feed, older media, search, and under-18 gate remain)
 - F-130 Snaps and Streaks: Partial (stored snap rows only; real deletion, kids circles, and verified bilingual streaks remain)
 - F-128 Status: Partial (stored caption or text only; optimistic delete, local reply, friends-only delivery, stickers, reactions, and under-18 gating remain)
-- F-131 Community Feed: Partial (stored names and counts; explore score, engagement defaults, and list description remain)
+- F-131 Community Feed: Partial (stored names and counts; engagement defaults and list description remain)
+- F-132 Explore, Search and Community Profile: Partial (stored tags, scores, and names; duplicate discover routes, phrases, events, correctors, languages, badges, and under-18 gate remain)
 - F-133 Create Content: Partial (stored language and titles; editorial review and under-18 gate remain)
 - Village social places: client routes now open real screens
 - Android APK size: 40MB gate unchanged
