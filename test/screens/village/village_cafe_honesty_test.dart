@@ -1,9 +1,35 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/screens/village/village_cafe_screen.dart';
+import 'package:lingafriq/utils/api_service.dart';
+
+class _RecordingAdapter implements HttpClientAdapter {
+  final List<RequestOptions> requests = <RequestOptions>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    return ResponseBody.fromString(
+      '{"ok":true,"posts":[{"author":"Feed Author","body":"Village feed post"}],'
+      '"data":[{"name":"Voice Author","duration":"0:12"}]}',
+      200,
+      headers: <String, List<String>>{
+        Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
 
 Widget _host(Widget home) {
   return ProviderScope(
@@ -48,6 +74,85 @@ void _expectNoFakeCafeActivity() {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  late _RecordingAdapter adapter;
+
+  setUp(() {
+    adapter = _RecordingAdapter();
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test/'));
+    dio.httpClientAdapter = adapter;
+    ApiService.bindSharedDio(dio);
+  });
+
+  test('default café loader reads route args only and skips village feed APIs',
+      () async {
+    expect(await defaultVillageCafeLoader(), isNull);
+    expect(await defaultVillageCafeLoader(routeArgs: <String, dynamic>{}), isNull);
+    expect(
+      await defaultVillageCafeLoader(
+        routeArgs: <String, dynamic>{
+          'posts': [
+            {'author': 'Feed Author', 'body': 'Village feed post'},
+          ],
+          'feed': [
+            {'author': 'Feed Author', 'content': 'Village feed post'},
+          ],
+        },
+      ),
+      isNull,
+    );
+    expect(adapter.requests, isEmpty);
+    expect(
+      adapter.requests.where(
+        (request) =>
+            request.path.contains('/feed') ||
+            request.uri.path.contains('/feed') ||
+            request.path.contains('/voice-messages') ||
+            request.uri.path.contains('/voice-messages'),
+      ),
+      isEmpty,
+    );
+  });
+
+  testWidgets(
+    'no-argument live café stays unavailable and does not request village feed or voice-messages',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      await ScreenUtil.ensureScreenSize();
+
+      await tester.pumpWidget(_host(const VillageCafeScreen()));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      _expectNoFakeCafeActivity();
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Unavailable'), findsOneWidget);
+      expect(find.text('Feed Author'), findsNothing);
+      expect(find.text('Village feed post'), findsNothing);
+      expect(find.text('Voice Author'), findsNothing);
+      expect(
+        adapter.requests.where(
+          (request) =>
+              request.path.contains('/feed') ||
+              request.uri.path.contains('/feed') ||
+              request.path.contains('voice-messages') ||
+              request.uri.path.contains('voice-messages'),
+        ),
+        isEmpty,
+      );
+      expect(adapter.requests, isEmpty);
+
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('Unavailable'), findsOneWidget);
+      expect(adapter.requests, isEmpty);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    },
+  );
 
   testWidgets(
     'live café hides fake names and counts when live room data is missing',

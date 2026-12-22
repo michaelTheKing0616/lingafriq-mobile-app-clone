@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
-import 'package:lingafriq/utils/api_service.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
 
-/// Loads live Village Café room activity from route args or an existing API.
+/// Loads live Village Café room activity from route args or an injected payload.
 typedef VillageCafeLoader = Future<Map<String, dynamic>?> Function({
   Map<String, dynamic>? routeArgs,
 });
@@ -16,20 +14,12 @@ typedef VillageCafeLoader = Future<Map<String, dynamic>?> Function({
 /// Reads named participants, messages, and optional counts from a payload.
 /// Returns null when the payload has no real room activity.
 Map<String, dynamic>? villageCafePayloadFromMap(Map<String, dynamic> raw) {
-  final nested = raw['cafe'] ?? raw['room'] ?? raw['data'] ?? raw['payload'];
+  final nested = raw['cafe'] ?? raw['room'] ?? raw['payload'];
   final source = nested is Map
       ? Map<String, dynamic>.from(nested)
       : Map<String, dynamic>.from(raw);
 
-  final messages = _namedMessages(
-    source['messages'] ??
-        source['posts'] ??
-        source['feed'] ??
-        source['items'] ??
-        raw['messages'] ??
-        raw['posts'] ??
-        raw['feed'],
-  );
+  final messages = _namedMessages(source['messages'] ?? raw['messages']);
   final voiceMessages = _namedVoiceMessages(
     source['voiceMessages'] ??
         source['voice_messages'] ??
@@ -37,11 +27,7 @@ Map<String, dynamic>? villageCafePayloadFromMap(Map<String, dynamic> raw) {
         raw['voice_messages'],
   );
   final participants = _namedParticipants(
-    source['participants'] ??
-        source['learners'] ??
-        source['members'] ??
-        raw['participants'] ??
-        raw['learners'],
+    source['participants'] ?? raw['participants'],
   );
 
   if (messages.isEmpty && voiceMessages.isEmpty && participants.isEmpty) {
@@ -169,7 +155,6 @@ String? _personName(Map<String, dynamic> map) {
         map['userName'] ??
         map['display_name'] ??
         map['displayName'] ??
-        map['author'] ??
         map['username'] ??
         map['sender'],
   );
@@ -188,68 +173,13 @@ int? _optionalCount(dynamic value) {
   return null;
 }
 
-String _languageCodeFrom(Map<String, dynamic>? routeArgs) {
-  final raw = _nonEmpty(
-    routeArgs?['languageCode'] ??
-        routeArgs?['language_code'] ??
-        routeArgs?['lang'] ??
-        routeArgs?['language'],
-  );
-  if (raw == null) return 'sw';
-  final lower = raw.toLowerCase();
-  if (lower.length == 2) return lower;
-  if (lower == 'swahili') return 'sw';
-  return lower;
-}
-
-Future<Map<String, dynamic>?> _getMap(String path) async {
-  final response = await ApiService.get(path);
-  final data = response.data;
-  if (data is Map) return Map<String, dynamic>.from(data);
-  if (data is List) return <String, dynamic>{'data': data};
-  return null;
-}
-
-/// Default loader: route payload, then village feed and voice-message APIs.
+/// Default loader: Café room data from route args only. No village feed or
+/// voice-message list calls.
 Future<Map<String, dynamic>?> defaultVillageCafeLoader({
   Map<String, dynamic>? routeArgs,
 }) async {
-  if (routeArgs != null) {
-    final fromRoute = villageCafePayloadFromMap(routeArgs);
-    if (fromRoute != null) return fromRoute;
-  }
-
-  final lang = _languageCodeFrom(routeArgs);
-  Map<String, dynamic>? feed;
-  Map<String, dynamic>? voices;
-  try {
-    await ApiService.initialize();
-    feed = await _getMap(
-      ApiContract.url('${ApiContract.villages.byLanguage(lang)}/feed'),
-    );
-  } catch (_) {
-    feed = null;
-  }
-  try {
-    await ApiService.initialize();
-    voices = await _getMap(
-      ApiContract.url('${ApiContract.villages.byLanguage(lang)}/voice-messages'),
-    );
-  } catch (_) {
-    voices = null;
-  }
-
-  if (feed == null && voices == null) return null;
-  return villageCafePayloadFromMap(<String, dynamic>{
-    ...?feed,
-    if (voices != null) ...voices,
-    if (feed != null) 'feed': feed['data'] ?? feed['posts'] ?? feed['feed'] ?? feed['messages'],
-    if (voices != null)
-      'voice_messages': voices['data'] ??
-          voices['voice_messages'] ??
-          voices['voiceMessages'] ??
-          voices['messages'],
-  });
+  if (routeArgs == null) return null;
+  return villageCafePayloadFromMap(routeArgs);
 }
 
 class VillageCafeScreen extends ConsumerStatefulWidget {
