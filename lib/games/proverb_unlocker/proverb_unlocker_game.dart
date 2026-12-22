@@ -11,15 +11,30 @@ import 'proverb_unlocker_models.dart';
 import 'proverb_unlocker_scoring.dart';
 import 'proverb_unlocker_feedback.dart';
 
-/// GameKit proverb unlocker. Proverb text is the harvested live catalog.
+/// Loads expert-reviewed Proverb Unlocker items for a language.
+typedef ProverbUnlockerReviewedItemsLoader =
+    Future<List<ProverbUnlockerReviewedItem>> Function(String language);
+
+/// GameKit proverb unlocker.
+///
+/// Live play loads expert-reviewed packs through
+/// [loadProverbUnlockerReviewedItems]. A reviewed item needs a stored proverb,
+/// translation, meaning, and choices. The harvested catalog, unreviewed
+/// bundled rows, invented proverbs, invented meanings, and invented accuracy
+/// percents are not dealt.
+///
 /// [polieClient] is kept so [GameEngineService] can construct the game.
 /// The played path does not ask Polie for a proverb.
 class ProverbUnlockerGame extends Game<ProverbUnlockerContent, ProverbUnlockerInput> {
   final PolieGameClient polieClient;
 
+  /// Test seam. Live play loads reviewed packs from the asset bundle.
+  final ProverbUnlockerReviewedItemsLoader? reviewedItemsLoader;
+
   ProverbUnlockerGame({
     required GameEngine engine,
     required this.polieClient,
+    this.reviewedItemsLoader,
   }) : super(engine);
 
   @override
@@ -45,12 +60,25 @@ class ProverbUnlockerGame extends Game<ProverbUnlockerContent, ProverbUnlockerIn
         : roundRaw is num
             ? roundRaw.toInt()
             : 0;
-    final deal = dealProverbUnlocker(
+
+    final loader = reviewedItemsLoader ?? loadProverbUnlockerReviewedItems;
+    final reviewed = await loader(session.language);
+    final playable = reviewed
+        .where(proverbUnlockerReviewedItemIsPlayable)
+        .toList(growable: false);
+    if (playable.isEmpty) {
+      throw StateError(
+        'Proverb Unlocker has no expert-reviewed pack for ${session.language}',
+      );
+    }
+
+    final index = (seed.abs() + (roundIndex < 0 ? 0 : roundIndex)) %
+        playable.length;
+    return ProverbUnlockerContent.fromReviewedItem(
+      playable[index],
       seed: seed,
-      language: session.language,
-      roundIndex: roundIndex,
+      roundIndex: index,
     );
-    return ProverbUnlockerContent.fromDeal(deal);
   }
 
   @override
@@ -74,6 +102,7 @@ class ProverbUnlockerGameFactory {
   static ProverbUnlockerGame create({
     required PolieGameClient polieClient,
     required GameAnimationBridge animationBridge,
+    ProverbUnlockerReviewedItemsLoader? reviewedItemsLoader,
   }) {
     final engine = GameEngine(
       scoring: ProverbUnlockerScoringEngine(polieClient: polieClient),
@@ -85,6 +114,7 @@ class ProverbUnlockerGameFactory {
     return ProverbUnlockerGame(
       engine: engine,
       polieClient: polieClient,
+      reviewedItemsLoader: reviewedItemsLoader,
     );
   }
 }

@@ -158,14 +158,16 @@ void main() {
   });
 
   group('P3-069 GameKit play path', () {
-    late ProverbUnlockerGame game;
-
-    setUp(() {
-      game = ProverbUnlockerGameFactory.create(
-        polieClient: PolieGameClient(baseUrl: 'https://127.0.0.1'),
-        animationBridge: GameAnimationBridge(),
-      );
-    });
+    const storedReviewedItems = [
+      ProverbUnlockerReviewedItem(
+        id: 'yo.unlocker.reviewed',
+        proverb: 'Stored proverb',
+        translation: 'Stored translation',
+        meaning: 'Stored meaning',
+        choices: ['Stored meaning', 'Stored distractor'],
+        correctAnswer: 'Stored meaning',
+      ),
+    ];
 
     GameSession session({required int seed, String language = 'Yoruba'}) {
       return GameSession(
@@ -179,15 +181,71 @@ void main() {
       );
     }
 
-    test('loadContent and playTurn follow the seed', () async {
+    ProverbUnlockerGame liveGame() {
+      return ProverbUnlockerGameFactory.create(
+        polieClient: PolieGameClient(baseUrl: 'https://127.0.0.1'),
+        animationBridge: GameAnimationBridge(),
+      );
+    }
+
+    test('live GameKit loadContent does not deal the harvested catalog', () async {
+      final game = liveGame();
+      await expectLater(
+        game.loadContent(session(seed: 4)),
+        throwsA(isA<StateError>()),
+      );
+
+      final source = File(
+        'lib/games/proverb_unlocker/proverb_unlocker_game.dart',
+      ).readAsStringSync();
+      expect(source.contains('dealProverbUnlocker'), isFalse);
+      expect(source.contains('kHarvestedProverbUnlockerCatalog'), isFalse);
+      expect(source.contains('loadProverbUnlockerReviewedItems'), isTrue);
+      for (final original in harvestedOriginals) {
+        expect(source.contains(original), isFalse);
+      }
+    });
+
+    test('empty reviewed loader fails loud and does not invent a round', () async {
+      final game = ProverbUnlockerGameFactory.create(
+        polieClient: PolieGameClient(baseUrl: 'https://127.0.0.1'),
+        animationBridge: GameAnimationBridge(),
+        reviewedItemsLoader: (_) async => const [],
+      );
+      await expectLater(
+        game.loadContent(session(seed: 4, language: 'Swahili')),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('no expert-reviewed pack'),
+          ),
+        ),
+      );
+    });
+
+    test('reviewed GameKit play uses stored proverb fields', () async {
+      final game = ProverbUnlockerGameFactory.create(
+        polieClient: PolieGameClient(baseUrl: 'https://127.0.0.1'),
+        animationBridge: GameAnimationBridge(),
+        reviewedItemsLoader: (_) async => storedReviewedItems,
+      );
       final firstSession = session(seed: 4);
       final secondSession = session(seed: 4);
       final first = await game.loadContent(firstSession);
       final second = await game.loadContent(secondSession);
+
+      expect(first.proverb, 'Stored proverb');
+      expect(first.translation, 'Stored translation');
+      expect(first.meaning, 'Stored meaning');
+      expect(first.options, ['Stored meaning', 'Stored distractor']);
+      expect(first.correctAnswer, 'Stored meaning');
       expect(first.proverb, second.proverb);
-      expect(first.proverb, 'Agbara eniyan ju ti eranko lo');
       expect(first.options, second.options);
       expect(first.contentId, second.contentId);
+      expect(harvestedOriginals, isNot(contains(first.proverb)));
+      expect(first.blankIndices, isEmpty);
+      expect(first.tokenOptions, isEmpty);
 
       final right = await game.playTurn(
         first,
@@ -208,11 +266,9 @@ void main() {
       );
       expect(rightAgain.feedback.message, right.feedback.message);
 
-      final wrongAnswer =
-          first.options.firstWhere((option) => option != first.correctAnswer);
       final wrong = await game.playTurn(
         first,
-        ProverbUnlockerInput(selectedAnswer: wrongAnswer),
+        const ProverbUnlockerInput(selectedAnswer: 'Stored distractor'),
         firstSession,
       );
       expect(wrong.score.isCorrect, isFalse);
@@ -221,26 +277,27 @@ void main() {
         wrong.feedback.message,
         'Not quite right. This proverb means: ${first.correctAnswer}',
       );
-
-      final fills = {
-        for (final index in first.blankIndices) index: first.words[index],
-      };
-      final unlocked = await game.playTurn(
-        first,
-        ProverbUnlockerInput(selectedAnswer: wrongAnswer, fills: fills),
-        firstSession,
-      );
-      expect(unlocked.score.isCorrect, isTrue);
     });
 
-    test('two seeds on the full catalog can differ inside the engine rule', () {
-      final seen = <String>{
-        for (var seed = 1; seed <= 12; seed++)
-          dealProverbUnlocker(seed: seed, language: 'not-a-catalog-language')
-              .proverb
-              .original,
-      };
-      expect(seen.length, greaterThan(1));
+    test('unplayable reviewed rows are not dealt', () async {
+      final game = ProverbUnlockerGameFactory.create(
+        polieClient: PolieGameClient(baseUrl: 'https://127.0.0.1'),
+        animationBridge: GameAnimationBridge(),
+        reviewedItemsLoader: (_) async => const [
+          ProverbUnlockerReviewedItem(
+            id: 'missing.choices',
+            proverb: 'Stored proverb',
+            translation: 'Stored translation',
+            meaning: 'Stored meaning',
+            choices: [],
+            correctAnswer: 'Stored meaning',
+          ),
+        ],
+      );
+      await expectLater(
+        game.loadContent(session(seed: 4)),
+        throwsA(isA<StateError>()),
+      );
     });
   });
 
