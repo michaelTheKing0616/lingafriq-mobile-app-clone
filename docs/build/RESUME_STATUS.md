@@ -104,6 +104,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-183 Global Chat | partial | Messages without a stored sender name stay hidden. Failed report or block does not look successful. Age gate stays closed. Socket identity, steward moderation, and Language Squares remain |
 | P-193 Micro-Mentors | partial | Live hub uses stored learner language and does not default to Yoruba. Missing language stays Unavailable with Retry. Nameless mentors, missing ratings, and missing verification stay hidden. Safeguarding, payouts, and sample audio remain |
 | P-192 Ancestral Tree | partial | Only stored mentor and mentee rows render. Nameless rows stay hidden. Malformed payloads show Retry. Curriculum links, kinship labels, invites, and the under-18 gate remain |
+| P-185 Chat Welcome | partial | Adult Global Chat shows the guidelines pledge before send. Acceptance is stored for the signed-in learner. Placeholder ids and a missing user id do not unlock send. Illustrated cards, Me → Safety revisit, and reviewed locale pledge copy remain |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
 ## Cards
@@ -172,6 +173,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-113 Global Chat: Partial (stored sender names; failed moderation stays failed; socket identity and Squares remain)
 - F-124 Micro-Mentors: Partial (stored language and named mentors only; safeguarding, payouts, and sample audio remain)
 - F-123 Ancestral Tree: Partial (stored ancestry rows only; curriculum links, kinship labels, invites, and the under-18 gate remain)
+- F-116 Chat Welcome: Partial (pledge before first send; illustrated cards, Me → Safety revisit, and reviewed locale copy remain)
 - F-118 Social Hub: Partial (social calls use ApiContract.url(); search age and privacy controls remain)
 - F-031 Offline Downloads: Partial (live outbox flush and dead-letter proven; Offline Downloads card ACs remain)
 - F-035 / F-050 Polie English: client default now true; client model labels now gemini-via-backend
