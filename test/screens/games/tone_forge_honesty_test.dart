@@ -151,6 +151,8 @@ void main() {
     expect(toneForgeModelCodeForPlayLanguage('yoruba'), 'yo');
     expect(toneForgeModelCodeForPlayLanguage('swahili'), 'sw');
     expect(toneForgeModelCodeForPlayLanguage('yo'), 'yo');
+    expect(toneForgeModelCodeForPlayLanguage(''), isEmpty);
+    expect(toneForgeModelCodeForPlayLanguage(''), isNot('yo'));
     expect(toneForgeHasRealRecording('tts://generated'), isFalse);
     expect(toneForgeHasRealRecording('synthetic_voice.mp3'), isFalse);
     expect(toneForgeHasRealRecording(''), isFalse);
