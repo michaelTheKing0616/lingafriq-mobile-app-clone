@@ -9,6 +9,7 @@ import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/navigation/hub_me.dart';
 import 'package:lingafriq/navigation/tab_routes.dart';
+import 'package:lingafriq/screens/social/revived_social_screens.dart';
 
 /// Global controls that sit on the shell and are not tabs.
 enum ShellTool { me, search, lens }
@@ -190,7 +191,7 @@ class AppShellState extends State<AppShell> {
     }
     final NavigatorState navigator = navigatorOf(ShellTab.values[_index]);
     if (tool == ShellTool.me) {
-      openMeHub(navigator);
+      openMeHub(navigator, socialClient: liveRevivedSocialClient());
       return;
     }
     navigator.pushNamed(ShellRoutes.tool, arguments: tool);

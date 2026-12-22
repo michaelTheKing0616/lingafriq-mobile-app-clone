@@ -97,7 +97,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(GuardianConsentScreen.headlineActive), findsOneWidget);
-    expect(find.textContaining('unlocked for learner #55'), findsOneWidget);
+    expect(find.textContaining('unlocked for learner #55'), findsNothing);
+    expect(find.textContaining('Chat, Village, and purchases are unlocked'), findsOneWidget);
     expect(find.text(GuardianConsentScreen.withdrawButtonLabel), findsOneWidget);
   });
 

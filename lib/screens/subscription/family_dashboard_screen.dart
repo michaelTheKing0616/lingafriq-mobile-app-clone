@@ -47,6 +47,7 @@ class _FamilyDashboardScreenState
       final res = await api.getFamilyProgressDashboard();
       setState(() {
         _data = res;
+        _error = null;
         _isLoading = false;
       });
     } catch (e) {
@@ -129,11 +130,27 @@ class _FamilyDashboardScreenState
         ),
         body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: PanAfricanColors.primary))
-          : _error != null
+              : _error != null
               ? Center(
-                  child: Text(
-                    _error!,
-                    style: PanAfricanTypography.bodyMedium(context, color: context.panError),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _error!,
+                        style: PanAfricanTypography.bodyMedium(context, color: context.panError),
+                      ),
+                      SizedBox(height: PanAfricanSpacing.md),
+                      FilledButton(
+                        onPressed: () {
+                          setState(() {
+                            _isLoading = true;
+                            _error = null;
+                          });
+                          _load();
+                        },
+                        child: const Text('Try again'),
+                      ),
+                    ],
                   ),
                 )
               : _buildContent(context, isDark),
@@ -174,14 +191,16 @@ class _FamilyDashboardScreenState
   }
 
   Widget _buildAggregateCard(Map<String, dynamic> aggregate, bool isDark) {
-    final totalMinutes = aggregate['totalMinutes'] ?? 0;
-    final totalSessions = aggregate['totalSessions'] ?? 0;
-    final wordsLearned = aggregate['wordsLearned'] ?? 0;
-    final knownWords = aggregate['knownWords'] ?? 0;
-    final listeningHours = (aggregate['listeningHours'] ?? 0).toString();
-    final speakingHours = (aggregate['speakingHours'] ?? 0).toString();
-    final languages =
-        List<String>.from(aggregate['languagesStudied'] ?? const []);
+    final Object? totalMinutes = aggregate['totalMinutes'];
+    final Object? totalSessions = aggregate['totalSessions'];
+    final Object? wordsLearned = aggregate['wordsLearned'];
+    final Object? knownWords = aggregate['knownWords'];
+    final Object? listeningHours = aggregate['listeningHours'];
+    final Object? speakingHours = aggregate['speakingHours'];
+    final Object? languagesRaw = aggregate['languagesStudied'];
+    final List<String>? languages = languagesRaw is List
+        ? List<String>.from(languagesRaw)
+        : null;
 
     return Container(
       padding: EdgeInsets.all(PanAfricanSpacing.md),
@@ -202,15 +221,15 @@ class _FamilyDashboardScreenState
             children: [
               _buildAggregateStat(
                 'Study Minutes',
-                totalMinutes.toString(),
+                totalMinutes?.toString(),
               ),
               _buildAggregateStat(
                 'Sessions',
-                totalSessions.toString(),
+                totalSessions?.toString(),
               ),
               _buildAggregateStat(
                 'Languages',
-                languages.length.toString(),
+                languages?.length.toString(),
               ),
             ],
           ),
@@ -219,19 +238,19 @@ class _FamilyDashboardScreenState
             children: [
               _buildAggregateStat(
                 'Words Learned',
-                wordsLearned.toString(),
+                wordsLearned?.toString(),
               ),
               _buildAggregateStat(
                 'Known Words',
-                knownWords.toString(),
+                knownWords?.toString(),
               ),
               _buildAggregateStat(
                 'Listening (h)',
-                listeningHours,
+                listeningHours?.toString(),
               ),
               _buildAggregateStat(
                 'Speaking (h)',
-                speakingHours,
+                speakingHours?.toString(),
               ),
             ],
           ),
@@ -240,17 +259,18 @@ class _FamilyDashboardScreenState
     );
   }
 
-  Widget _buildAggregateStat(String label, String value) {
+  Widget _buildAggregateStat(String label, String? value) {
     return Expanded(
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.xs),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              value,
-              style: PanAfricanTypography.titleMedium(context, color: Theme.of(context).colorScheme.onPrimary),
-            ),
+            if (value != null)
+              Text(
+                value,
+                style: PanAfricanTypography.titleMedium(context, color: Theme.of(context).colorScheme.onPrimary),
+              ),
             Text(
               label,
               style: PanAfricanTypography.labelSmall(context, color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.7)),
@@ -262,7 +282,9 @@ class _FamilyDashboardScreenState
   }
 
   Widget _buildMemberCard(Map<String, dynamic> member, bool isDark) {
-    final username = member['username']?.toString() ?? 'Learner';
+    final String? usernameRaw = member['username']?.toString().trim();
+    final String? username =
+        (usernameRaw != null && usernameRaw.isNotEmpty) ? usernameRaw : null;
     final globalId = member['globalId']?.toString();
     final summary = Map<String, dynamic>.from(member['summary'] ?? {});
     final languages =
@@ -284,19 +306,22 @@ class _FamilyDashboardScreenState
               CircleAvatar(
                 radius: 22,
                 backgroundColor: PanAfricanColors.primary,
-                child: Text(
-                  username.isNotEmpty ? username[0].toUpperCase() : '?',
-                  style: PanAfricanTypography.titleMedium(context, color: Theme.of(context).colorScheme.onPrimary),
-                ),
+                child: username == null
+                    ? const SizedBox.shrink()
+                    : Text(
+                        username[0].toUpperCase(),
+                        style: PanAfricanTypography.titleMedium(context, color: Theme.of(context).colorScheme.onPrimary),
+                      ),
               ),
               SizedBox(width: PanAfricanSpacing.sm),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    username,
-                    style: PanAfricanTypography.titleMedium(context),
-                  ),
+                  if (username != null)
+                    Text(
+                      username,
+                      style: PanAfricanTypography.titleMedium(context),
+                    ),
                   if (globalId != null)
                     Text(
                       '@$globalId',
@@ -311,17 +336,17 @@ class _FamilyDashboardScreenState
             children: [
               _buildMemberStat(
                 'Minutes',
-                (summary['totalMinutes'] ?? 0).toString(),
+                summary['totalMinutes']?.toString(),
                 isDark,
               ),
               _buildMemberStat(
                 'Sessions',
-                (summary['totalSessions'] ?? 0).toString(),
+                summary['totalSessions']?.toString(),
                 isDark,
               ),
               _buildMemberStat(
                 'Streak',
-                (summary['currentStreak'] ?? 0).toString(),
+                summary['currentStreak']?.toString(),
                 isDark,
               ),
             ],
@@ -331,22 +356,22 @@ class _FamilyDashboardScreenState
             children: [
               _buildMemberStat(
                 'Words',
-                (summary['wordsLearned'] ?? 0).toString(),
+                summary['wordsLearned']?.toString(),
                 isDark,
               ),
               _buildMemberStat(
                 'Known',
-                (summary['knownWords'] ?? 0).toString(),
+                summary['knownWords']?.toString(),
                 isDark,
               ),
               _buildMemberStat(
                 'Listen h',
-                (summary['listeningHours'] ?? 0).toString(),
+                summary['listeningHours']?.toString(),
                 isDark,
               ),
               _buildMemberStat(
                 'Speak h',
-                (summary['speakingHours'] ?? 0).toString(),
+                summary['speakingHours']?.toString(),
                 isDark,
               ),
             ],
@@ -379,17 +404,18 @@ class _FamilyDashboardScreenState
 
   Widget _buildMemberStat(
     String label,
-    String value,
+    String? value,
     bool isDark,
   ) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            value,
-            style: PanAfricanTypography.titleSmall(context, color: isDark ? PanAfricanColors.textPrimaryDark : PanAfricanColors.primary),
-          ),
+          if (value != null)
+            Text(
+              value,
+              style: PanAfricanTypography.titleSmall(context, color: isDark ? PanAfricanColors.textPrimaryDark : PanAfricanColors.primary),
+            ),
           Text(
             label,
             style: PanAfricanTypography.labelSmall(context),
@@ -400,15 +426,17 @@ class _FamilyDashboardScreenState
   }
 
   Widget _buildPolieInsightsCard(Map<String, dynamic> aggregate, bool isDark) {
-    final familySize = aggregate['familySize'] ?? 0;
-    final totalMinutes = aggregate['totalMinutes'] ?? 0;
-    final totalSessions = aggregate['totalSessions'] ?? 0;
-    final wordsLearned = aggregate['wordsLearned'] ?? 0;
-    final knownWords = aggregate['knownWords'] ?? 0;
-    final listeningHours = aggregate['listeningHours'] ?? 0;
-    final speakingHours = aggregate['speakingHours'] ?? 0;
-    final languages =
-        List<String>.from(aggregate['languagesStudied'] ?? const []);
+    final Object? familySize = aggregate['familySize'];
+    final Object? totalMinutes = aggregate['totalMinutes'];
+    final Object? totalSessions = aggregate['totalSessions'];
+    final Object? wordsLearned = aggregate['wordsLearned'];
+    final Object? knownWords = aggregate['knownWords'];
+    final Object? listeningHours = aggregate['listeningHours'];
+    final Object? speakingHours = aggregate['speakingHours'];
+    final Object? languagesRaw = aggregate['languagesStudied'];
+    final List<String> languages = languagesRaw is List
+        ? List<String>.from(languagesRaw)
+        : const <String>[];
 
     return Container(
       padding: EdgeInsets.all(PanAfricanSpacing.md),
@@ -466,15 +494,31 @@ class _FamilyDashboardScreenState
                         _isAskingPolie = true;
                       });
                       try {
-                        final summary = StringBuffer()
-                          ..writeln('Family size: $familySize')
-                          ..writeln('Total minutes: $totalMinutes')
-                          ..writeln('Total sessions: $totalSessions')
-                          ..writeln('Words learned: $wordsLearned')
-                          ..writeln('Known words: $knownWords')
-                          ..writeln('Listening hours: $listeningHours')
-                          ..writeln('Speaking hours: $speakingHours')
-                          ..writeln('Languages: ${languages.join(', ')}');
+                        final summary = StringBuffer();
+                        if (familySize != null) {
+                          summary.writeln('Family size: $familySize');
+                        }
+                        if (totalMinutes != null) {
+                          summary.writeln('Total minutes: $totalMinutes');
+                        }
+                        if (totalSessions != null) {
+                          summary.writeln('Total sessions: $totalSessions');
+                        }
+                        if (wordsLearned != null) {
+                          summary.writeln('Words learned: $wordsLearned');
+                        }
+                        if (knownWords != null) {
+                          summary.writeln('Known words: $knownWords');
+                        }
+                        if (listeningHours != null) {
+                          summary.writeln('Listening hours: $listeningHours');
+                        }
+                        if (speakingHours != null) {
+                          summary.writeln('Speaking hours: $speakingHours');
+                        }
+                        if (languages.isNotEmpty) {
+                          summary.writeln('Languages: ${languages.join(', ')}');
+                        }
 
                         final polieGenerator =
                             ref.read(polieContentGeneratorProvider);

@@ -39,16 +39,19 @@ class GuardianHubLink {
       return DateTime.tryParse(raw);
     }
 
+    final Object? rawId = json['child_user_id'];
+    final int? childUserId = rawId is num
+        ? rawId.toInt()
+        : int.tryParse(rawId?.toString() ?? '');
+    final String? rawName = json['child_name']?.toString().trim();
     return GuardianHubLink(
-      childUserId: (json['child_user_id'] as num?)?.toInt() ?? 0,
+      childUserId: childUserId ?? 0,
       status: json['status']?.toString() ?? 'pending',
       regime: json['regime'] as String?,
       policyVersion: json['policy_version'] as String?,
       consentedAt: parse(json['consented_at'] as String?),
       withdrawnAt: parse(json['withdrawn_at'] as String?),
-      childName: (json['child_name']?.toString().trim().isNotEmpty ?? false)
-          ? json['child_name'].toString().trim()
-          : null,
+      childName: (rawName != null && rawName.isNotEmpty) ? rawName : null,
     );
   }
 }
@@ -115,7 +118,12 @@ class GuardianLinkService {
       );
     }
     final links = json['links'];
-    if (links is! List) return [];
+    if (links is! List) {
+      throw GuardianApiException(
+        code: json['code']?.toString(),
+        message: json['message']?.toString(),
+      );
+    }
     return links
         .whereType<Map>()
         .map((e) => GuardianHubLink.fromJson(Map<String, dynamic>.from(e)))

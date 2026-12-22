@@ -600,18 +600,15 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // Family overview repeats the fallback name. The chevron under test is
+    // Missing stored names stay unlabeled. The chevron under test is
     // the one on the learner ListTile, not the family-tools row.
-    final tileName = find.descendant(
-      of: find.byType(ListTile),
-      matching: find.text('Your learner'),
-    );
+    expect(find.text('Your learner'), findsNothing);
+    final tile = find.byType(ListTile);
     await tester.scrollUntilVisible(
-      tileName,
+      tile,
       400,
       scrollable: _hubScrollable(),
     );
-    final tile = find.ancestor(of: tileName, matching: find.byType(ListTile));
     expect(
       find.descendant(of: tile, matching: find.byIcon(Icons.chevron_left)),
       findsOneWidget,
@@ -689,13 +686,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(GuardianLinkScreen.offlineBanner), findsOneWidget);
-    // The family overview repeats this fallback name. The assertion is the
-    // linked-learner row: exactly one ListTile title, then the golden.
-    final learnerTitle = find.descendant(
-      of: find.byType(ListTile),
-      matching: find.text('Your learner'),
-    );
-    expect(learnerTitle, findsOneWidget);
+    // Missing stored names stay unlabeled on the linked-learner row.
+    expect(find.text('Your learner'), findsNothing);
+    expect(find.byType(ListTile), findsWidgets);
 
     await expectLater(
       find.byType(GuardianLinkScreen),

@@ -562,7 +562,12 @@ class _RevivedFamilyDashboardScreenState
         key: RevivedFamilyDashboardScreen.deniedKey,
       );
     }
-    if (data.childLabels.isEmpty) {
+    final List<FamilyChildRow> children = data.children.isNotEmpty
+        ? data.children
+        : data.childLabels
+              .map((String name) => FamilyChildRow(name: name))
+              .toList(growable: false);
+    if (children.isEmpty) {
       return LingEmptyState(
         key: RevivedFamilyDashboardScreen.emptyKey,
         title: l10n.revFamilyEmptyTitle,
@@ -576,7 +581,8 @@ class _RevivedFamilyDashboardScreenState
     return Column(
       children: <Widget>[
         Text(l10n.revFamilyTitle),
-        for (final String child in data.childLabels) Text(child),
+        for (final FamilyChildRow child in children)
+          if (child.name != null) Text(child.name!),
         for (final String approval in data.approvalLabels) Text(approval),
       ],
     );

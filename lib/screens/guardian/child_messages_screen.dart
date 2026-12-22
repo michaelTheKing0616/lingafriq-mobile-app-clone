@@ -76,7 +76,11 @@ class _GuardianChildMessagesScreenState
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(l.gdmStopConfirmTitle(t.peerName ?? l.gdmUnknownName)),
+          title: Text(
+            t.peerName == null
+                ? l.gdmStopConfirmBody
+                : l.gdmStopConfirmTitle(t.peerName!),
+          ),
           content: Text(l.gdmStopConfirmBody),
           actions: [
             TextButton(
@@ -119,7 +123,9 @@ class _GuardianChildMessagesScreenState
         SnackBar(
           key: const ValueKey('gdm-undo-snack'),
           duration: const Duration(seconds: 10),
-          content: Text(l.gdmStoppedToast(t.peerName ?? l.gdmUnknownName)),
+          content: Text(
+            t.peerName == null ? l.gdmStop : l.gdmStoppedToast(t.peerName!),
+          ),
           action: SnackBarAction(
             key: const ValueKey('gdm-undo'),
             label: l.gdmUndo,
@@ -368,12 +374,14 @@ class _ThreadCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        thread.peerName ?? l.gdmUnknownName,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
+                      if (thread.peerName != null &&
+                          thread.peerName!.trim().isNotEmpty)
+                        Text(
+                          thread.peerName!,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
                       const SizedBox(height: 2),
                       Text(
                         role,
