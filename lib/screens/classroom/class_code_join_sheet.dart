@@ -34,6 +34,8 @@ class _ClassCodeJoinSheetState extends State<ClassCodeJoinSheet> {
   late final GuardedMessagingService _service =
       widget.service ?? GuardedMessagingService();
   final _controller = TextEditingController();
+  final _scroll = ScrollController();
+  final _actionsKey = GlobalKey();
   bool _busy = false;
   ClassJoinOutcome? _outcome;
   String? _className;
@@ -60,7 +62,18 @@ class _ClassCodeJoinSheetState extends State<ClassCodeJoinSheet> {
   @override
   void dispose() {
     _controller.dispose();
+    _scroll.dispose();
     super.dispose();
+  }
+
+  /// The guardian hint is a paragraph. At 320dp / 200% / RTL it starts below
+  /// the fold, so bring the actions (and the hint above them) fully on screen.
+  void _revealActions() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _actionsKey.currentContext;
+      if (!mounted || target == null) return;
+      Scrollable.ensureVisible(target, alignment: 1, duration: Duration.zero);
+    });
   }
 
   Future<void> _submit() async {
@@ -90,6 +103,7 @@ class _ClassCodeJoinSheetState extends State<ClassCodeJoinSheet> {
           _previewCode = code;
         }
       });
+      _revealActions();
       return;
     }
     await _join(code);
@@ -105,6 +119,12 @@ class _ClassCodeJoinSheetState extends State<ClassCodeJoinSheet> {
       _className = r.className;
     });
     if (r.outcome == ClassJoinOutcome.joined) widget.onJoined?.call();
+    if (r.outcome == ClassJoinOutcome.needsGuardianLink ||
+        r.outcome == ClassJoinOutcome.needsAgeCheck ||
+        r.outcome == ClassJoinOutcome.waitingForGuardian ||
+        r.outcome == ClassJoinOutcome.joined) {
+      _revealActions();
+    }
   }
 
   @override
@@ -134,6 +154,7 @@ class _ClassCodeJoinSheetState extends State<ClassCodeJoinSheet> {
     return Theme(
       data: theme,
       child: SingleChildScrollView(
+        controller: _scroll,
         padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + inset),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -343,12 +364,17 @@ class _ClassCodeJoinSheetState extends State<ClassCodeJoinSheet> {
                   onPressed: () =>
                       Navigator.of(context).pushNamed('/family-hub'),
                   icon: const Icon(Icons.family_restroom_outlined),
-                  label: Text(l.gccOpenFamilyHub),
+                  label: Text(
+                    l.gccOpenFamilyHub,
+                    textAlign: TextAlign.center,
+                    softWrap: true,
+                  ),
                 ),
               ),
             ],
             const SizedBox(height: 16),
             ConstrainedBox(
+              key: _actionsKey,
               constraints: const BoxConstraints(minHeight: 48),
               child: done
                   ? FilledButton(
@@ -367,7 +393,7 @@ class _ClassCodeJoinSheetState extends State<ClassCodeJoinSheet> {
                       child: _busy
                           ? Row(
                               key: const ValueKey('gcc-checking'),
-                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 const SizedBox(
                                   width: 20,
@@ -377,12 +403,19 @@ class _ClassCodeJoinSheetState extends State<ClassCodeJoinSheet> {
                                   ),
                                 ),
                                 const SizedBox(width: 12),
-                                Flexible(child: Text(l.gccChecking)),
+                                Flexible(
+                                  child: Text(
+                                    l.gccChecking,
+                                    textAlign: TextAlign.center,
+                                    softWrap: true,
+                                  ),
+                                ),
                               ],
                             )
                           : Text(
                               preview != null ? l.gccSubmit : l.gccCheck,
                               textAlign: TextAlign.center,
+                              softWrap: true,
                             ),
                     ),
             ),
@@ -519,12 +552,14 @@ class _Status extends StatelessWidget {
                 children: [
                   Text(
                     title,
+                    softWrap: true,
                     style: theme.textTheme.titleMedium?.copyWith(color: fg),
                   ),
                   if (body != null) ...[
                     const SizedBox(height: 4),
                     Text(
                       body!,
+                      softWrap: true,
                       style: theme.textTheme.bodyMedium?.copyWith(color: fg),
                     ),
                   ],
