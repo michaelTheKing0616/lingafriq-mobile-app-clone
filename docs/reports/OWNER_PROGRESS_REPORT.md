@@ -101,7 +101,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Drum Rhythm no longer uses generated Polie rounds, the DUM da-da DUM fallback, or an accuracy percent. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 - Suwe no longer loads bundled hopscotch or vocabulary words, and hop checks no longer invent distractors or count a missing check as correct. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 - The inter-tribe leaderboard no longer shows Warriors, Scholars, Night Owls, or invented XP totals. Rankings come from real competition or tribe data. If none is available, the screen says it is unavailable and offers Retry.
-- Tone Forge practice uses verified tone-marked words. Generated Polie rounds and the Loading... fallback are gone. The Play route still opens Tone Forge without a word loader, so that route stays empty.
+- Tone Forge practice and Play use verified tone-marked words and the stored learning language. Generated Polie rounds and the Loading... fallback are gone. A missing language stays unavailable. Missing verified words stay under review with Retry.
 - Whot no longer loads bundled greetings, market, travel, numbers, or vocabulary words, and card checks no longer invent distractors. No expert-reviewed pack is available yet, so the game says the content is under review and offers Retry.
 - Call History shows only stored call rows, peer names, and duration. Missing duration is not guessed. Minutes and words learned are not invented. If the list fails to load, Retry is offered.
 - Global Chat no longer shows a message without a stored sender name. A failed report or block does not look successful. Children, teens, and unknown ages still cannot open the chat.
@@ -247,6 +247,7 @@ Date: 22 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/screens/games/suwe_honesty_test.dart` passed (7 tests). Analyze of the Suwe Dart files: no issues.
 - `flutter test test/screens/village/circle_clash_honesty_test.dart` passed (8 tests). Analyze of the Circle Clash Dart files: no issues.
 - `flutter test test/screens/games/tone_forge_honesty_test.dart` passed (10 tests). Analyze of the Tone Forge Dart files: no issues.
+- `flutter test test/screens/games/tone_forge_honesty_test.dart test/games/tone_forge/tone_forge_revive_test.dart test/games/tone_forge_p8_914_test.dart test/navigation/hub_play_test.dart` passed (38 tests). Analyze of the Tone Forge Play Dart files: no issues. Golden PNG files were not updated.
 - `flutter test test/screens/games/whot_honesty_test.dart` passed (7 tests). Analyze of the Whot Dart files: no issues.
 - `flutter test test/screens/chat/call_history_honesty_test.dart` passed (5 tests). Analyze of the Call History Dart files: no issues.
 - `flutter test test/features/global_chat/global_chat_honesty_test.dart test/screens/chat/global_chat_honesty_test.dart` passed (16 tests). Existing Global Chat controller, policy, entry, and golden tests also passed. Analyze of the Global Chat Dart files: no issues.
