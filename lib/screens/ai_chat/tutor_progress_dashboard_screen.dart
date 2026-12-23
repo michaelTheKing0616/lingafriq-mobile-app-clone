@@ -7,6 +7,17 @@ import 'package:lingafriq/services/tutor_progress_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+/// Storage key for tutor progress. Blank stays blank.
+/// Stored `yo` or `Yoruba` loads Yoruba progress.
+String? tutorProgressLanguageKey(String language, [String languageName = '']) {
+  final String stored =
+      language.trim().isNotEmpty ? language.trim() : languageName.trim();
+  if (stored.isEmpty) return null;
+  final String lower = stored.toLowerCase();
+  if (lower == 'yo' || lower == 'yoruba') return 'Yoruba';
+  return stored;
+}
+
 /// Tutor Progress Dashboard
 /// Shows CEFR progress, skill levels, and adaptive recommendations
 class TutorProgressDashboardScreen extends HookConsumerWidget {
@@ -24,19 +35,51 @@ class TutorProgressDashboardScreen extends HookConsumerWidget {
     final progressService = ref.read(tutorProgressServiceProvider);
     final progress = useState<TutorProgress?>(null);
     final isLoading = useState(true);
+    final loadFailed = useState(false);
     final adaptiveSettings = useState<Map<String, dynamic>?>(null);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final String? languageKey = tutorProgressLanguageKey(language, languageName);
+
+    Future<void> reload() {
+      return _loadProgress(
+        progressService,
+        languageKey,
+        progress,
+        adaptiveSettings,
+        isLoading,
+        loadFailed,
+      );
+    }
 
     // Load progress
     useEffect(() {
-      _loadProgress(progressService, progress, adaptiveSettings, isLoading);
+      reload();
       return null;
-    }, []);
+    }, [languageKey]);
 
-    if (isLoading.value || progress.value == null) {
+    if (isLoading.value) {
       return Scaffold(
         appBar: AppBar(title: const Text('Tutor Progress')),
         body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (loadFailed.value) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Tutor Progress')),
+        body: Center(
+          child: TextButton(
+            onPressed: reload,
+            child: const Text('Retry'),
+          ),
+        ),
+      );
+    }
+
+    if (languageKey == null || progress.value == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Tutor Progress')),
+        body: const Center(child: Text('Unavailable')),
       );
     }
 
@@ -51,7 +94,7 @@ class TutorProgressDashboardScreen extends HookConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: () => _loadProgress(progressService, progress, adaptiveSettings, isLoading),
+            onPressed: reload,
           ),
         ],
       ),
@@ -116,21 +159,50 @@ class TutorProgressDashboardScreen extends HookConsumerWidget {
 
   Future<void> _loadProgress(
     TutorProgressService service,
+    String? languageKey,
     ValueNotifier<TutorProgress?> progress,
     ValueNotifier<Map<String, dynamic>?> adaptiveSettings,
     ValueNotifier<bool> isLoading,
+    ValueNotifier<bool> loadFailed,
   ) async {
     isLoading.value = true;
+    loadFailed.value = false;
+    progress.value = null;
+    adaptiveSettings.value = null;
+    if (languageKey == null) {
+      isLoading.value = false;
+      return;
+    }
     try {
-      final p = await service.loadProgress(progress.value?.language ?? 'Yoruba');
-      final settings = await service.getAdaptiveSettings(p.language);
-      progress.value = p;
+      final TutorProgress? loaded =
+          await _loadStoredProgress(service, languageKey);
+      if (loaded == null) {
+        progress.value = null;
+        return;
+      }
+      final Map<String, dynamic> settings =
+          await service.getAdaptiveSettings(loaded.language);
+      progress.value = loaded;
       adaptiveSettings.value = settings;
     } catch (e) {
       debugPrint('Error loading tutor progress: $e');
+      progress.value = null;
+      adaptiveSettings.value = null;
+      loadFailed.value = true;
     } finally {
       isLoading.value = false;
     }
+  }
+
+  Future<TutorProgress?> _loadStoredProgress(
+    TutorProgressService service,
+    String languageKey,
+  ) async {
+    final TutorProgress? primary = await service.readStoredProgress(languageKey);
+    if (primary != null || languageKey != 'Yoruba') {
+      return primary;
+    }
+    return service.readStoredProgress('yo');
   }
 }
 
@@ -146,9 +218,11 @@ class _CefrProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-    final currentIndex = levels.indexOf(progress.currentCefrLevel);
+    final String storedLevel = progress.currentCefrLevel.trim();
+    final currentIndex = levels.indexOf(storedLevel);
     final nextLevel = progress.getRecommendedNextLevel();
-    final canAdvance = nextLevel != progress.currentCefrLevel;
+    final canAdvance =
+        storedLevel.isNotEmpty && nextLevel != progress.currentCefrLevel;
 
     return Card(
       color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
@@ -173,7 +247,7 @@ class _CefrProgressCard extends StatelessWidget {
               children: levels.asMap().entries.map((entry) {
                 final index = entry.key;
                 final level = entry.value;
-                final isCurrent = level == progress.currentCefrLevel;
+                final isCurrent = storedLevel.isNotEmpty && level == storedLevel;
                 final isCompleted = index < currentIndex;
                 final isNext = level == nextLevel && canAdvance;
 
@@ -273,11 +347,35 @@ class _SkillLevelsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final skills = [
-      {'name': 'Grammar', 'score': progress.skillLevels['grammar'] ?? 0.0, 'icon': Icons.menu_book, 'color': PanAfricanColors.primary},
-      {'name': 'Pronunciation', 'score': progress.skillLevels['pronunciation'] ?? 0.0, 'icon': Icons.record_voice_over, 'color': context.panSecondary},
-      {'name': 'Vocabulary', 'score': progress.skillLevels['vocabulary'] ?? 0.0, 'icon': Icons.book, 'color': PanAfricanColors.accent},
-      {'name': 'Comprehension', 'score': progress.skillLevels['comprehension'] ?? 0.0, 'icon': Icons.hearing, 'color': context.panTertiary},
+    final skills = <Map<String, Object>>[
+      if (progress.skillLevels.containsKey('grammar'))
+        {
+          'name': 'Grammar',
+          'score': progress.skillLevels['grammar']!,
+          'icon': Icons.menu_book,
+          'color': PanAfricanColors.primary,
+        },
+      if (progress.skillLevels.containsKey('pronunciation'))
+        {
+          'name': 'Pronunciation',
+          'score': progress.skillLevels['pronunciation']!,
+          'icon': Icons.record_voice_over,
+          'color': context.panSecondary,
+        },
+      if (progress.skillLevels.containsKey('vocabulary'))
+        {
+          'name': 'Vocabulary',
+          'score': progress.skillLevels['vocabulary']!,
+          'icon': Icons.book,
+          'color': PanAfricanColors.accent,
+        },
+      if (progress.skillLevels.containsKey('comprehension'))
+        {
+          'name': 'Comprehension',
+          'score': progress.skillLevels['comprehension']!,
+          'icon': Icons.hearing,
+          'color': context.panTertiary,
+        },
     ];
 
     return Card(
@@ -294,6 +392,11 @@ class _SkillLevelsCard extends StatelessWidget {
               ),
             ),
             SizedBox(height: PanAfricanSpacing.md),
+            if (skills.isEmpty)
+              Text(
+                'Unavailable',
+                style: PanAfricanTypography.bodyMedium(context),
+              ),
             ...skills.map((skill) {
               final score = skill['score'] as double;
               final color = skill['color'] as Color;
