@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/providers/game_catalog_provider.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/games/game_router.dart';
 import 'package:lingafriq/services/lazy_game_loader.dart';
 import 'package:lingafriq/utils/error_handler.dart' hide ErrorBoundary;
@@ -105,7 +106,11 @@ class _GamesScreenMaterial3State extends ConsumerState<GamesScreenMaterial3> {
       try {
         await ref
             .read(lazyGameLoaderProvider)
-            .loadGameOnDemand(game.type, language: language);
+            .loadGameOnDemand(
+              game.type,
+              language: language,
+              level: ref.read(userProvider)?.level,
+            );
       } catch (_) {
         // Preload is optional; still open the game.
       }
