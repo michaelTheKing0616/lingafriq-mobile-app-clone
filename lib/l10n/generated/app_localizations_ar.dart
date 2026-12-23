@@ -9089,6 +9089,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speedChallenge062CalmMode => 'Calm mode (no timer)';
 
   @override
+  String get speedChallenge062AdaptiveMode => 'Adaptive pace';
+
+  @override
   String get speedChallenge062Start => 'Start Game';
 
   @override

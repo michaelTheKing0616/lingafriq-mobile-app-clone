@@ -11,7 +11,9 @@ import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/language_response.dart';
 import 'package:lingafriq/models/offline/local_vocabulary.dart';
 import 'package:lingafriq/screens/games/game_mastery_results_screen.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/games/speed_round_game.dart';
+import 'package:lingafriq/screens/games/word_match_game.dart';
 import 'package:lingafriq/services/offline/local_database_service.dart';
 import 'package:lingafriq/services/offline/vocabulary_store.dart';
 import 'package:lingafriq/services/sound_effects_service.dart';
@@ -27,6 +29,27 @@ const int kSpeedChallengeMaxQuestions = 20;
 
 /// Existing session length. Adaptive pacing is not invented here.
 const int kSpeedChallengeRoundSeconds = 60;
+
+/// F-062 AC1: seconds added to the sprint countdown after an answer while
+/// accuracy is below 80%.
+const int kSpeedChallengeAdaptiveExtraSeconds = 5;
+
+/// Extra seconds for adaptive pacing: while accuracy is under 80% the
+/// interval lengthens; from 85% it returns to the normal countdown.
+/// Between 80% and 85% the current pacing is kept.
+int speedChallengeAdaptiveExtraSeconds({
+  required bool adaptive,
+  required bool calm,
+  required int answered,
+  required int correct,
+  required bool currentlyLengthened,
+}) {
+  if (!adaptive || calm || answered <= 0) return 0;
+  final accuracy = correct / answered;
+  if (accuracy < 0.80) return kSpeedChallengeAdaptiveExtraSeconds;
+  if (accuracy >= 0.85) return 0;
+  return currentlyLengthened ? kSpeedChallengeAdaptiveExtraSeconds : 0;
+}
 
 /// Modes inside the single Speed Challenge entry (F-063).
 enum SpeedChallengeMode { sprint, rounds }
@@ -66,6 +89,8 @@ class SpeedChallengeGame extends ConsumerStatefulWidget {
   static const Key sprintModeKey = ValueKey<String>('speed-challenge-mode-sprint');
   static const Key roundsModeKey = ValueKey<String>('speed-challenge-mode-rounds');
   static const Key calmModeKey = ValueKey<String>('speed-challenge-calm-mode');
+  static const Key adaptiveModeKey =
+      ValueKey<String>('speed-challenge-adaptive-mode');
 
   @override
   ConsumerState<SpeedChallengeGame> createState() => _SpeedChallengeGameState();
@@ -82,6 +107,11 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
   bool _gameStarted = false;
   bool _roundOpen = false;
   bool _calmMode = false;
+  bool _adaptiveMode = false;
+  bool _adaptiveLengthened = false;
+  int _answered = 0;
+  int _correct = 0;
+  final List<({String vocabId, bool correct})> _vocabOutcomes = [];
   late SpeedChallengeMode _mode = widget.initialMode;
   bool _roundsOpen = false;
   Timer? _timer;
@@ -92,6 +122,14 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadRound());
+  }
+
+  String? _storedLearnerId() {
+    try {
+      return ref.read(userProvider)?.id.toString();
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
@@ -170,7 +208,7 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
   }
 
   List<SpeedQuestion> _questionsFromVocabulary(List<LocalVocabulary> words) {
-    final items = <({String prompt, String answer})>[];
+    final items = <({String prompt, String answer, String vocabId})>[];
     final seen = <String>{};
     for (final word in words) {
       final prompt = word.translation.trim();
@@ -178,12 +216,13 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
       if (prompt.isEmpty || answer.isEmpty) continue;
       final key = '${prompt.toLowerCase()}|${answer.toLowerCase()}';
       if (!seen.add(key)) continue;
-      items.add((prompt: prompt, answer: answer));
+      items.add((prompt: prompt, answer: answer, vocabId: word.id.trim()));
     }
     if (items.length < kSpeedChallengeMinWords) {
       return const [];
     }
-    final shuffled = List<({String prompt, String answer})>.from(items)
+    final shuffled =
+        List<({String prompt, String answer, String vocabId})>.from(items)
       ..shuffle();
     return shuffled.map((item) {
       final wrongOptions = shuffled
@@ -196,6 +235,7 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
         prompt: item.prompt,
         correctAnswer: item.answer,
         options: options,
+        vocabId: item.vocabId.isEmpty ? null : item.vocabId,
       );
     }).toList();
   }
@@ -211,7 +251,11 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
       _selectedAnswer = null;
       _timeRemaining = kSpeedChallengeRoundSeconds;
       _roundStartedAt = DateTime.now();
+      _adaptiveLengthened = false;
+      _answered = 0;
+      _correct = 0;
     });
+    _vocabOutcomes.clear();
 
     // Calm mode: no countdown runs and the round ends only when every word is answered.
     if (_calmMode) return;
@@ -240,17 +284,27 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
   Future<void> _openSharedResults() async {
     if (!mounted) return;
     final started = _roundStartedAt ?? DateTime.now();
+    final sessionId =
+        'speed_challenge_${_sessionLanguageId}_${started.millisecondsSinceEpoch}';
+    final learnerId = _storedLearnerId();
+    final metadata = await wordMatchVocabularyWritebackMetadata(
+      sessionId: sessionId,
+      learnerId: learnerId,
+      outcomes: List.of(_vocabOutcomes),
+      base: const {'practice_not_scored': true},
+    );
+    if (!mounted) return;
+    final session = GameSession(
+      sessionId: sessionId,
+      userId: learnerId ?? 'local',
+      gameId: 'speed_challenge',
+      language: _languageKey,
+      startTime: started,
+      metadata: metadata,
+    );
     final payload = GameMasteryResultsPayload(
-      session: GameSession(
-        sessionId:
-            'speed_challenge_${_sessionLanguageId}_${started.millisecondsSinceEpoch}',
-        userId: 'local',
-        gameId: 'speed_challenge',
-        language: _languageKey,
-        startTime: started,
-        metadata: const {'practice_not_scored': true},
-      ),
-      skillDeltas: const [],
+      session: session,
+      skillDeltas: skillDeltasFromGameSession(session),
       practiceNotScored: true,
     );
     await Navigator.of(context).pushReplacement(
@@ -268,6 +322,27 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
     });
 
     final isCorrect = answer == _questions[_currentIndex].correctAnswer;
+    _answered++;
+    if (isCorrect) _correct++;
+    final vocabId = _questions[_currentIndex].vocabId;
+    if (vocabId != null) {
+      _vocabOutcomes.add((vocabId: vocabId, correct: isCorrect));
+    }
+    final extra = speedChallengeAdaptiveExtraSeconds(
+      adaptive: _adaptiveMode,
+      calm: _calmMode,
+      answered: _answered,
+      correct: _correct,
+      currentlyLengthened: _adaptiveLengthened,
+    );
+    if (extra > 0) {
+      setState(() {
+        _timeRemaining += extra;
+        _adaptiveLengthened = true;
+      });
+    } else {
+      _adaptiveLengthened = false;
+    }
     final soundEffects = ref.read(soundEffectsProvider);
     if (isCorrect) {
       soundEffects.playCorrect();
@@ -439,6 +514,15 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
             ),
             if (_mode == SpeedChallengeMode.sprint) ...[
             SizedBox(height: 16.sp),
+            SwitchListTile(
+              key: SpeedChallengeGame.adaptiveModeKey,
+              value: _adaptiveMode,
+              onChanged: _calmMode
+                  ? null
+                  : (value) => setState(() => _adaptiveMode = value),
+              title: Text(l10n.speedChallenge062AdaptiveMode),
+              activeThumbColor: _accentColor,
+            ),
             SwitchListTile(
               key: SpeedChallengeGame.calmModeKey,
               value: _calmMode,
@@ -646,9 +730,13 @@ class SpeedQuestion {
   final String correctAnswer;
   final List<String> options;
 
+  /// Stored learner vocabulary id, or null when the saved word has none.
+  final String? vocabId;
+
   SpeedQuestion({
     required this.prompt,
     required this.correctAnswer,
     required this.options,
+  this.vocabId,
   });
 }

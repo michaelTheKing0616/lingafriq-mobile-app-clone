@@ -277,4 +277,72 @@ void main() {
     );
     expect(picker.selected, {SpeedChallengeMode.rounds});
   });
+  test('adaptive pacing lengthens below 80% and returns to normal from 85%', () {
+    int extra(int answered, int correct, {bool lengthened = false, bool adaptive = true, bool calm = false}) =>
+        speedChallengeAdaptiveExtraSeconds(
+          adaptive: adaptive,
+          calm: calm,
+          answered: answered,
+          correct: correct,
+          currentlyLengthened: lengthened,
+        );
+    expect(extra(2, 1), kSpeedChallengeAdaptiveExtraSeconds);
+    expect(extra(5, 4, lengthened: true), kSpeedChallengeAdaptiveExtraSeconds);
+    expect(extra(5, 4), 0);
+    expect(extra(7, 6, lengthened: true), 0);
+    expect(extra(1, 1, lengthened: true), 0);
+    expect(extra(2, 0, adaptive: false), 0);
+    expect(extra(2, 0, calm: true), 0);
+    expect(extra(0, 0), 0);
+  });
+
+  testWidgets('adaptive mode adds time after a wrong answer while accuracy is low',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final words = [
+      _word(id: '1', word: 'Ruwa', translation: 'Water'),
+      _word(id: '2', word: 'Abinci', translation: 'Food'),
+    ];
+    await tester.pumpWidget(
+      _host(
+        SpeedChallengeGame(
+          language: _hausa(),
+          dueWordsResolver: (_) => words,
+          reviewedWordsResolver: (_) => const [],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Adaptive pace'), findsOneWidget);
+    await tester.tap(find.byKey(SpeedChallengeGame.adaptiveModeKey));
+    await tester.pump();
+    await tester.tap(find.byKey(SpeedChallengeGame.startKey));
+    await tester.pump();
+
+    String countdown() => tester
+        .widget<Text>(
+          find.descendant(
+            of: find.byKey(SpeedChallengeGame.countdownKey),
+            matching: find.byType(Text),
+          ),
+        )
+        .data!;
+
+    final before = int.parse(countdown());
+    final wrong = find.text('What is "Water"?').evaluate().isNotEmpty
+        ? 'Abinci'
+        : 'Ruwa';
+    await tester.tap(find.text(wrong).first);
+    await tester.pump();
+    final after = int.parse(countdown());
+    expect(after, before + kSpeedChallengeAdaptiveExtraSeconds);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 2));
+  });
 }

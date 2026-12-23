@@ -15680,6 +15680,12 @@ abstract class AppLocalizations {
   /// **'Calm mode (no timer)'**
   String get speedChallenge062CalmMode;
 
+  /// No description provided for @speedChallenge062AdaptiveMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Adaptive pace'**
+  String get speedChallenge062AdaptiveMode;
+
   /// Speed Challenge start button
   ///
   /// In en, this message translates to:
