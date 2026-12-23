@@ -5,6 +5,7 @@ import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.da
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_tutor_practice.dart';
+import 'package:lingafriq/features/polie_workspace/polie_tutor_difficulty.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 
 Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
@@ -49,18 +50,27 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
+                  key: ValueKey<String>(
+                    'tutor-difficulty-sidebar-${a.tutorDifficulty.value}',
+                  ),
                   isExpanded: true,
-                  initialValue: a.tutorDifficulty.value,
+                  initialValue: polieTutorDifficultyDropdownValue(
+                    a.tutorDifficulty.value,
+                  ),
                   dropdownColor: LingAfriqTokens.hexFF2A1F14,
                   style: const TextStyle(color: LingAfriqTokens.hexFFFAF3E0),
                   decoration: polieInputDecoration(
                     a.theme,
                     'Difficulty',
                   ).copyWith(fillColor: LingAfriqTokens.hexFF3A2A1C),
-                  items: const ['beginner', 'intermediate', 'advanced']
+                  items: polieTutorDifficultyChoices
                       .map((e) => DropdownMenuItem(value: e, child: Text(e)))
                       .toList(),
-                  onChanged: (v) => a.tutorDifficulty.value = v ?? 'beginner',
+                  onChanged: (v) {
+                    final selected = storedPolieTutorDifficulty(v);
+                    if (selected.isEmpty) return;
+                    a.tutorDifficulty.value = selected;
+                  },
                 ),
                 const SizedBox(height: 12),
                 ...lessonTopics.map(
@@ -117,6 +127,14 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                   onDismissIntro: a.onDismissIntro,
                 ),
                 layout.errorBanner(a.modeError),
+                if (a.modeError != null)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: a.isBusy ? null : a.onLoadTutorLesson,
+                      child: const Text('Retry'),
+                    ),
+                  ),
                 if (!showSidebar)
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -137,21 +155,29 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                         ),
                         const SizedBox(height: 8),
                         DropdownButtonFormField<String>(
-                          initialValue: a.tutorDifficulty.value,
+                          key: ValueKey<String>(
+                            'tutor-difficulty-phone-${a.tutorDifficulty.value}',
+                          ),
+                          initialValue: polieTutorDifficultyDropdownValue(
+                            a.tutorDifficulty.value,
+                          ),
                           dropdownColor: LingAfriqTokens.hexFF2A1F14,
                           style: const TextStyle(color: LingAfriqTokens.hexFFFAF3E0),
                           decoration: polieInputDecoration(
                             a.theme,
                             'Difficulty',
                           ).copyWith(fillColor: LingAfriqTokens.hexFF3A2A1C),
-                          items: const ['beginner', 'intermediate', 'advanced']
+                          items: polieTutorDifficultyChoices
                               .map(
                                 (e) =>
                                     DropdownMenuItem(value: e, child: Text(e)),
                               )
                               .toList(),
-                          onChanged: (v) =>
-                              a.tutorDifficulty.value = v ?? 'beginner',
+                          onChanged: (v) {
+                            final selected = storedPolieTutorDifficulty(v);
+                            if (selected.isEmpty) return;
+                            a.tutorDifficulty.value = selected;
+                          },
                         ),
                         const SizedBox(height: 8),
                         Wrap(

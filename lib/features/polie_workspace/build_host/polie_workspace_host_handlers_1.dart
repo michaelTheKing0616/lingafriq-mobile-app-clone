@@ -14,19 +14,20 @@ import 'package:lingafriq/services/hybrid_polie/translation_service.dart';
 import 'package:lingafriq/services/polie_tutor_saved_cards_service.dart';
 
 import 'package:lingafriq/features/polie_workspace/polie_workspace_tx_helpers.dart';
+import 'package:lingafriq/features/polie_workspace/polie_tutor_difficulty.dart';
 
 import 'package:lingafriq/features/polie_workspace/build_host/polie_workspace_host_state.dart';
 
 mixin PolieWorkspaceHostHandlers1 on PolieWorkspaceHostState {
   Future<void> refreshTutorSavedCards() async {
     final saved = await PolieTutorSavedCardsService.loadSavedCards();
+    final selectedDifficulty = storedPolieTutorDifficulty(tutorDifficulty.value);
     tutorSavedCards.value = saved
         .where(
           (c) =>
               c.targetLanguage.trim().toLowerCase() ==
                   targetLanguage.trim().toLowerCase() &&
-              c.difficulty.trim().toLowerCase() ==
-                  tutorDifficulty.value.trim().toLowerCase(),
+              storedPolieTutorDifficulty(c.difficulty) == selectedDifficulty,
         )
         .toList();
 
@@ -40,7 +41,7 @@ mixin PolieWorkspaceHostHandlers1 on PolieWorkspaceHostState {
   Future<void> loadTutorSeenConcepts() async {
     final seen = await PolieTutorSavedCardsService.loadSeenConceptKeys(
       targetLanguage: targetLanguage,
-      difficulty: tutorDifficulty.value,
+      difficulty: storedPolieTutorDifficulty(tutorDifficulty.value),
     );
     tutorSeenConcepts.value = seen
         .map((e) => e.trim().toLowerCase())
