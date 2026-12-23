@@ -1,18 +1,24 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/models/private_chat_contact.dart';
 import 'package:lingafriq/models/profile_model.dart';
 import 'package:lingafriq/providers/age_policy_provider.dart';
+import 'package:lingafriq/providers/shared_preferences_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/chat/private_chat_list_screen.dart';
+import 'package:lingafriq/screens/chat/private_chat_screen.dart';
 import 'package:lingafriq/services/chat/wa_private_chat_service.dart';
 import 'package:lingafriq/utils/api_service.dart';
+import 'package:lingafriq/widgets/chat/voice_note_recorder.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _RouteResponse {
@@ -29,6 +35,8 @@ class _PrivateChatAdapter implements HttpClientAdapter {
   _PrivateChatAdapter();
 
   final List<RequestOptions> requests = <RequestOptions>[];
+  final List<String> uploadedFilenames = <String>[];
+  final List<String> postedVoiceLabels = <String>[];
   _RouteResponse conversations = const _RouteResponse(
     statusCode: 200,
     body: '{"data":[]}',
@@ -36,6 +44,14 @@ class _PrivateChatAdapter implements HttpClientAdapter {
   _RouteResponse messages = const _RouteResponse(
     statusCode: 200,
     body: '{"data":{"docs":[]}}',
+  );
+  _RouteResponse mediaUpload = const _RouteResponse(
+    statusCode: 500,
+    body: '{"error":"upload failed"}',
+  );
+  _RouteResponse voicePost = const _RouteResponse(
+    statusCode: 200,
+    body: '{"data":{"_id":"vn-1"}}',
   );
 
   @override
@@ -57,6 +73,37 @@ class _PrivateChatAdapter implements HttpClientAdapter {
     }
     if (path.contains('chat/private/')) {
       return _json(messages.body, messages.statusCode);
+    }
+    if (path.contains('api/v2/first-dm/state')) {
+      return _json('{"state":{"kind":"accepted"}}', 200);
+    }
+    if (path.contains('api/v2/age-assurance/status')) {
+      return _json('{"assigned":false}', 200);
+    }
+    if (path.contains('api/v2/capabilities/matrix')) {
+      return _json('{"ok":false}', 200);
+    }
+    if (path.contains('chat/typing')) {
+      return _json('{"ok":true}', 200);
+    }
+    if (path.contains('media/upload')) {
+      final Object? data = options.data;
+      if (data is FormData) {
+        for (final MapEntry<String, MultipartFile> file in data.files) {
+          final String? filename = file.value.filename;
+          if (filename != null && filename.isNotEmpty) {
+            uploadedFilenames.add(filename);
+          }
+        }
+      }
+      return _json(mediaUpload.body, mediaUpload.statusCode);
+    }
+    if (path.contains('api/wa/messages') && options.method == 'POST') {
+      final Object? data = options.data;
+      if (data is Map && data['message_type'] == 'audio') {
+        postedVoiceLabels.add(data['message']?.toString() ?? '');
+      }
+      return _json(voicePost.body, voicePost.statusCode);
     }
     return _json('{"ok":false}', 404);
   }
@@ -111,10 +158,14 @@ class _FixedAgePolicy extends AgePolicyNotifier {
 
 late Dio _dio;
 late _PrivateChatAdapter _adapter;
+late SharedPreferences _prefs;
 
 Widget _host(Widget home) {
   return ProviderScope(
     overrides: [
+      sharedPreferencesProvider.overrideWithValue(
+        SharedPreferencesProvider(_prefs),
+      ),
       userProvider.overrideWith(() => _FixedUser(_me())),
       agePolicyProvider.overrideWith(_FixedAgePolicy.new),
     ],
@@ -192,10 +243,17 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    FlutterSecureStorage.setMockInitialValues(<String, String>{});
+    _prefs = await SharedPreferences.getInstance();
     _adapter = _PrivateChatAdapter();
     _dio = Dio(BaseOptions(baseUrl: 'https://example.test/'));
     _dio.httpClientAdapter = _adapter;
     ApiService.bindSharedDio(_dio);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('com.llfbandit.record/messages'),
+      (MethodCall call) async => null,
+    );
   });
 
   test('missing or blank online-map name is not labeled Learner or User', () {
@@ -399,6 +457,93 @@ void main() {
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
+    },
+  );
+
+  testWidgets(
+    'failed voice-note send shows Retry, not Try again, and Retry resubmits the same file',
+    (tester) async {
+      late final Directory tempDir;
+      late final File voiceFile;
+      const String voiceFileName = 'vn_same_path.m4a';
+      const int durationMs = 1500;
+      await tester.runAsync(() async {
+        tempDir = await Directory.systemTemp.createTemp('vn-retry-');
+        voiceFile = File('${tempDir.path}/$voiceFileName');
+        await voiceFile.writeAsBytes(<int>[1, 2, 3, 4]);
+      });
+      addTearDown(() async {
+        await tester.runAsync(() async {
+          if (await tempDir.exists()) {
+            await tempDir.delete(recursive: true);
+          }
+        });
+      });
+
+      await _setSurface(tester);
+      await tester.pumpWidget(
+        _host(
+          const PrivateChatScreen(
+            otherUserId: 20,
+            contact: <String, Object?>{
+              'id': 20,
+              'age_band': 'adult',
+            },
+          ),
+        ),
+      );
+      await _pumpUntil(tester, find.byType(VoiceNoteRecorder));
+
+      expect(find.byType(VoiceNoteRecorder), findsOneWidget);
+      _expectNoInventedPrivateChatName();
+      expect(find.text('Yoruba'), findsNothing);
+      expect(find.text('yo'), findsNothing);
+
+      final VoiceNoteRecorder recorder = tester.widget<VoiceNoteRecorder>(
+        find.byType(VoiceNoteRecorder),
+      );
+      await tester.runAsync(() => recorder.onCompleted(voiceFile.path, durationMs));
+      await tester.pump();
+      await _pumpUntil(tester, find.text('Retry'));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.text('Voice note could not be sent.'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      expect(find.text('Try Again'), findsNothing);
+      expect(find.textContaining('Try again'), findsNothing);
+      expect(_adapter.uploadedFilenames, <String>[voiceFileName]);
+      _expectNoInventedPrivateChatName();
+
+      _adapter.mediaUpload = const _RouteResponse(
+        statusCode: 200,
+        body: '{"data":{"url":"https://cdn.example.test/vn_same_path.m4a"}}',
+      );
+
+      await tester.tap(find.text('Retry'));
+      await tester.runAsync(() async {
+        final DateTime deadline =
+            DateTime.now().add(const Duration(seconds: 3));
+        while (DateTime.now().isBefore(deadline)) {
+          if (_adapter.uploadedFilenames.length >= 2 &&
+              _adapter.postedVoiceLabels.isNotEmpty) {
+            return;
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(_adapter.uploadedFilenames, <String>[voiceFileName, voiceFileName]);
+      expect(_adapter.postedVoiceLabels, <String>['Voice message (2s)']);
+      expect(find.text('Try again'), findsNothing);
+      expect(find.textContaining('Try again'), findsNothing);
+      _expectNoInventedPrivateChatName();
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1));
     },
   );
 }

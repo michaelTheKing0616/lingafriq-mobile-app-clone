@@ -232,14 +232,14 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadMessages());
 
     // Listen once: if the user profile arrives after the chat loads, enable typing support.
-    ref.listen<ProfileModel?>(userProvider, (prev, next) {
+    ref.listenManual<ProfileModel?>(userProvider, (prev, next) {
       if (next == null) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _ensureTypingPresence();
       });
     });
-    ref.listen(agePolicyProvider, (prev, next) {
+    ref.listenManual(agePolicyProvider, (prev, next) {
       if (!_directMessageOffered) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -1505,7 +1505,15 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Voice note could not be sent. Try again.')),
+          SnackBar(
+            content: const Text('Voice note could not be sent.'),
+            action: SnackBarAction(
+              label: 'Retry',
+              onPressed: () {
+                unawaited(_sendVoiceNote(path, durationMs));
+              },
+            ),
+          ),
         );
       }
     } finally {
