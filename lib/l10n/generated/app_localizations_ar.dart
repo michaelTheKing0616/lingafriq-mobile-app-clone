@@ -3802,6 +3802,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gcirPillSoon => 'تبدأ قريبًا';
 
   @override
+  String get gcirJoined => 'Joined';
+
+  @override
+  String get gcirSuggested => 'Suggested';
+
+  @override
+  String gcirMemberCount(int count) {
+    return '$count members';
+  }
+
+  @override
   String get gdmLoading => 'جارٍ تحميل جهات الاتصال';
 
   @override

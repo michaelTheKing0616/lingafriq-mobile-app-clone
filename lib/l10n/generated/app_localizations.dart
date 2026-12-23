@@ -6154,7 +6154,7 @@ abstract class AppLocalizations {
   /// gcirRetry
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get gcirRetry;
 
   /// gcirEmpty
@@ -6462,6 +6462,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Starting soon'**
   String get gcirPillSoon;
+
+  /// Circles list section header for circles the learner already joined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get gcirJoined;
+
+  /// Circles list section header for circles suggested to the learner.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get gcirSuggested;
+
+  /// Circles list count subtitle when only a stored member_count is available.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members'**
+  String gcirMemberCount(int count);
 
   /// gdmLoading
   ///

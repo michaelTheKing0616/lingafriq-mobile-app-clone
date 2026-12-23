@@ -52,6 +52,49 @@ Future<Object?> _listedCircles() async => {
   ],
 };
 
+/// Sectioned GET /api/v2/circles payload with joined and suggested lists.
+Future<Object?> _sectionedCircles() async => {
+  'ok': true,
+  'circles': [
+    {
+      'id': 'c1',
+      'name': 'Yoruba beginners',
+      'status': 'open',
+      'member_count': 12,
+      'max_members': 50,
+      'section': 'joined',
+    },
+    {
+      'id': 'c3',
+      'name': 'Igbo stories',
+      'status': 'open',
+      'member_count': 4,
+      'max_members': 20,
+      'section': 'suggested',
+    },
+  ],
+  'joined': [
+    {
+      'id': 'c1',
+      'name': 'Yoruba beginners',
+      'status': 'open',
+      'member_count': 12,
+      'max_members': 50,
+      'section': 'joined',
+    },
+  ],
+  'suggested': [
+    {
+      'id': 'c3',
+      'name': 'Igbo stories',
+      'status': 'open',
+      'member_count': 4,
+      'max_members': 20,
+      'section': 'suggested',
+    },
+  ],
+};
+
 AppLocalizations _l10n(WidgetTester t) =>
     AppLocalizations.of(t.element(find.byType(CirclesScreen)))!;
 
@@ -130,6 +173,27 @@ void main() {
         findsNothing,
       );
       _expectUntruncated(t, find.text('Yoruba beginners'));
+    },
+  );
+
+  testWidgets(
+    'joined and suggested headers appear when those lists are present',
+    (t) async {
+      await pumpVariant(
+        t,
+        _smallRtl200,
+        const CirclesScreen(fetchCircles: _sectionedCircles),
+      );
+      expectNoLayoutErrors(t);
+      expect(find.byKey(const ValueKey('gcir-section-joined')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('gcir-section-suggested')),
+        findsOneWidget,
+      );
+      expect(find.text('Joined'), findsOneWidget);
+      expect(find.text('Suggested'), findsOneWidget);
+      expect(find.text('Yoruba beginners'), findsOneWidget);
+      expect(find.text('Igbo stories'), findsOneWidget);
     },
   );
 

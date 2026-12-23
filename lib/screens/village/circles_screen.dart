@@ -9,6 +9,77 @@ import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:lingafriq/screens/chat/tribe_chat_screen.dart';
 import 'package:lingafriq/screens/classroom/class_code_join_sheet.dart';
 
+/// Stored circle maps from a list payload. Non-maps are dropped; nothing is invented.
+List<Map<String, dynamic>> storedCircleMaps(Object? raw) {
+  if (raw is! List) return const <Map<String, dynamic>>[];
+  return raw
+      .whereType<Map>()
+      .map((entry) => Map<String, dynamic>.from(entry))
+      .toList();
+}
+
+/// Stored circle text. Missing, null, or blank stays unlabeled.
+String? storedCircleText(Object? raw) {
+  final text = raw?.toString().trim();
+  if (text == null || text.isEmpty) return null;
+  return text;
+}
+
+/// Stored circle count. Missing or non-numeric stays unlabeled. A stored 0 is kept.
+int? storedCircleCount(Object? raw) {
+  if (raw is num) return raw.toInt();
+  return null;
+}
+
+/// Parsed `GET /api/v2/circles` list. Section lists are used only when present.
+class CirclesListPayload {
+  const CirclesListPayload({
+    required this.sectioned,
+    required this.joined,
+    required this.suggested,
+    required this.legacy,
+  });
+
+  final bool sectioned;
+  final List<Map<String, dynamic>> joined;
+  final List<Map<String, dynamic>> suggested;
+  final List<Map<String, dynamic>> legacy;
+
+  List<Map<String, dynamic>> get visible =>
+      sectioned ? <Map<String, dynamic>>[...joined, ...suggested] : legacy;
+
+  static const empty = CirclesListPayload(
+    sectioned: false,
+    joined: <Map<String, dynamic>>[],
+    suggested: <Map<String, dynamic>>[],
+    legacy: <Map<String, dynamic>>[],
+  );
+}
+
+/// Reads joined/suggested when those lists exist; otherwise keeps a circles-only list.
+CirclesListPayload? parseCirclesListPayload(Object? data) {
+  if (data is! Map || data['ok'] != true) return null;
+  final hasJoined = data['joined'] is List;
+  final hasSuggested = data['suggested'] is List;
+  if (hasJoined || hasSuggested) {
+    return CirclesListPayload(
+      sectioned: true,
+      joined: storedCircleMaps(data['joined']),
+      suggested: storedCircleMaps(data['suggested']),
+      legacy: const <Map<String, dynamic>>[],
+    );
+  }
+  if (data['circles'] is List) {
+    return CirclesListPayload(
+      sectioned: false,
+      joined: const <Map<String, dynamic>>[],
+      suggested: const <Map<String, dynamic>>[],
+      legacy: storedCircleMaps(data['circles']),
+    );
+  }
+  return null;
+}
+
 /// Village circles list. Reference pack: docs/design/references/circles (recoloured, own copy).
 /// Uses the app theme text styles so it matches the screens around it.
 class CirclesScreen extends HookConsumerWidget {
@@ -19,7 +90,7 @@ class CirclesScreen extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final circles = useState<List<Map<String, dynamic>>>([]);
+    final payload = useState<CirclesListPayload>(CirclesListPayload.empty);
     final loading = useState(true);
     // Error kind: 'load' or 'offline'; text is resolved at build time.
     final error = useState<String?>(null);
@@ -32,10 +103,9 @@ class CirclesScreen extends HookConsumerWidget {
         final data = fetchCircles != null
             ? await fetchCircles!()
             : (await ApiService.get('/api/v2/circles')).data;
-        if (data is Map && data['ok'] == true && data['circles'] is List) {
-          circles.value = (data['circles'] as List)
-              .map((e) => Map<String, dynamic>.from(e as Map))
-              .toList();
+        final parsed = parseCirclesListPayload(data);
+        if (parsed != null) {
+          payload.value = parsed;
         } else {
           error.value = 'load';
         }
@@ -65,7 +135,7 @@ class CirclesScreen extends HookConsumerWidget {
             context,
             loading.value,
             error.value,
-            circles.value,
+            payload.value,
             load,
           ),
         ),
@@ -77,9 +147,10 @@ class CirclesScreen extends HookConsumerWidget {
     BuildContext context,
     bool loading,
     String? error,
-    List<Map<String, dynamic>> circles,
+    CirclesListPayload payload,
     Future<void> Function() reload,
   ) {
+    final circles = payload.visible;
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -233,178 +304,285 @@ class CirclesScreen extends HookConsumerWidget {
       scheme.onSecondaryContainer,
       scheme.onTertiaryContainer,
     ];
-    return ListView.separated(
+    final children = <Widget>[];
+    var paletteIndex = 0;
+
+    void addCards(List<Map<String, dynamic>> items) {
+      for (final circle in items) {
+        if (children.isNotEmpty) {
+          children.add(const SizedBox(height: 12));
+        }
+        children.add(
+          _circleCard(
+            context: context,
+            circle: circle,
+            index: paletteIndex,
+            palette: palette,
+            onPalette: onPalette,
+            l: l,
+            scheme: scheme,
+            text: text,
+          ),
+        );
+        paletteIndex += 1;
+      }
+    }
+
+    if (payload.sectioned) {
+      if (payload.joined.isNotEmpty) {
+        children.add(
+          _sectionHeader(
+            key: const ValueKey('gcir-section-joined'),
+            label: l.gcirJoined,
+            style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        );
+        addCards(payload.joined);
+      }
+      if (payload.suggested.isNotEmpty) {
+        if (children.isNotEmpty) {
+          children.add(const SizedBox(height: 16));
+        }
+        children.add(
+          _sectionHeader(
+            key: const ValueKey('gcir-section-suggested'),
+            label: l.gcirSuggested,
+            style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        );
+        addCards(payload.suggested);
+      }
+    } else {
+      addCards(payload.legacy);
+    }
+
+    return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: pad,
-      itemCount: circles.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final c = circles[index];
-        final name = c['name']?.toString() ?? l.gcirFallbackName;
-        final status = c['status']?.toString() ?? 'draft';
-        final count = (c['member_count'] as num?)?.toInt() ?? 0;
-        final max = (c['max_members'] as num?)?.toInt() ?? 50;
-        final minOpen = (c['min_open'] as num?)?.toInt() ?? 5;
-        final id = c['id']?.toString() ?? '';
-        final open = status == 'open';
-        final subtitle = open
-            ? l.gcirOpen(count, max)
-            : status == 'full'
-            ? l.gcirFull(count)
-            : l.gcirOpensAt(count, minOpen);
-        final pill = open
-            ? l.gcirPillOpen
-            : status == 'full'
-            ? l.gcirPillFull
-            : l.gcirPillSoon;
-        final preview = (c['member_preview'] is List)
-            ? (c['member_preview'] as List)
-                  .whereType<Map>()
-                  .map((m) => Map<String, dynamic>.from(m))
-                  .toList()
-            : const <Map<String, dynamic>>[];
-        final lastActivity = DateTime.tryParse(
-          c['last_activity_at']?.toString() ?? '',
-        )?.toLocal();
-        final tile = palette[index % palette.length];
-        final onTile = onPalette[index % onPalette.length];
+      children: children,
+    );
+  }
 
-        return Semantics(
-          button: true,
-          label: '$name, $subtitle, $pill',
-          excludeSemantics: true,
-          child: Card(
-            margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: id.isEmpty
-                  ? null
-                  : () {
-                      HapticFeedback.selectionClick();
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => TribeChatScreen(
-                            tribeId: id,
-                            tribeName: name,
-                            circleMode: true,
-                          ),
-                        ),
-                      );
-                    },
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: tile,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        name.characters.isNotEmpty
-                            ? name.characters.first.toUpperCase()
-                            : '?',
-                        style: text.titleLarge?.copyWith(
-                          color: onTile,
-                          fontWeight: FontWeight.w700,
-                        ),
+  Widget _sectionHeader({
+    required Key key,
+    required String label,
+    required TextStyle? style,
+  }) {
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(label, key: key, style: style),
+      ),
+    );
+  }
+
+  /// Count subtitle from stored numbers only. Missing counts stay unlabeled.
+  String? _countSubtitle({
+    required AppLocalizations l,
+    required String? status,
+    required int? count,
+    required int? max,
+    required int? minOpen,
+  }) {
+    if (count == null) return null;
+    if (status == 'open' && max != null) return l.gcirOpen(count, max);
+    if (status == 'full') return l.gcirFull(count);
+    if (status == 'draft' && minOpen != null) {
+      return l.gcirOpensAt(count, minOpen);
+    }
+    return l.gcirMemberCount(count);
+  }
+
+  String? _statusPill(AppLocalizations l, String? status) {
+    if (status == 'open') return l.gcirPillOpen;
+    if (status == 'full') return l.gcirPillFull;
+    if (status == 'draft') return l.gcirPillSoon;
+    return null;
+  }
+
+  Widget _circleCard({
+    required BuildContext context,
+    required Map<String, dynamic> circle,
+    required int index,
+    required List<Color> palette,
+    required List<Color> onPalette,
+    required AppLocalizations l,
+    required ColorScheme scheme,
+    required TextTheme text,
+  }) {
+    final name = storedCircleText(circle['name']);
+    final status = storedCircleText(circle['status']);
+    final count = storedCircleCount(circle['member_count']);
+    final max = storedCircleCount(circle['max_members']);
+    final minOpen = storedCircleCount(circle['min_open']);
+    final id = storedCircleText(circle['id']) ?? '';
+    final open = status == 'open';
+    final subtitle = _countSubtitle(
+      l: l,
+      status: status,
+      count: count,
+      max: max,
+      minOpen: minOpen,
+    );
+    final pill = _statusPill(l, status);
+    final preview = (circle['member_preview'] is List)
+        ? (circle['member_preview'] as List)
+              .whereType<Map>()
+              .map((m) => Map<String, dynamic>.from(m))
+              .toList()
+        : const <Map<String, dynamic>>[];
+    final lastActivity = DateTime.tryParse(
+      circle['last_activity_at']?.toString() ?? '',
+    )?.toLocal();
+    final tile = palette[index % palette.length];
+    final onTile = onPalette[index % onPalette.length];
+    final semantics = <String>[
+      if (name != null) name,
+      if (subtitle != null) subtitle,
+      if (pill != null) pill,
+    ].join(', ');
+    final extra = count == null ? 0 : (count - preview.length).clamp(0, count);
+
+    return Semantics(
+      button: true,
+      label: semantics,
+      excludeSemantics: true,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: id.isEmpty
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => TribeChatScreen(
+                        tribeId: id,
+                        tribeName: name ?? '',
+                        circleMode: true,
                       ),
                     ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            name,
-                            style: text.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                  );
+                },
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: tile,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    name != null && name.characters.isNotEmpty
+                        ? name.characters.first.toUpperCase()
+                        : '?',
+                    style: text.titleLarge?.copyWith(
+                      color: onTile,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (name != null)
+                        Text(
+                          name,
+                          style: text.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            subtitle,
-                            style: text.bodyMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
+                        ),
+                      if (name != null && subtitle != null)
+                        const SizedBox(height: 4),
+                      if (subtitle != null)
+                        Text(
+                          subtitle,
+                          style: text.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
                           ),
-                          if (lastActivity != null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              l.gcirLastActivity(
-                                MaterialLocalizations.of(
-                                  context,
-                                ).formatShortDate(lastActivity),
+                        ),
+                      if (lastActivity != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          l.gcirLastActivity(
+                            MaterialLocalizations.of(
+                              context,
+                            ).formatShortDate(lastActivity),
+                          ),
+                          style: text.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                      if (preview.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        _MemberFaces(
+                          members: preview,
+                          extra: extra,
+                          scheme: scheme,
+                        ),
+                      ],
+                      if (pill != null) ...[
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: open
+                                ? scheme.primaryContainer
+                                : scheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                open
+                                    ? Icons.lock_open_outlined
+                                    : Icons.lock_outline,
+                                size: 16,
+                                color: open
+                                    ? scheme.onPrimaryContainer
+                                    : scheme.onSurfaceVariant,
                               ),
-                              style: text.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                          if (preview.isNotEmpty) ...[
-                            const SizedBox(height: 8),
-                            _MemberFaces(
-                              members: preview,
-                              extra: count - preview.length,
-                              scheme: scheme,
-                            ),
-                          ],
-                          const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: open
-                                  ? scheme.primaryContainer
-                                  : scheme.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  open
-                                      ? Icons.lock_open_outlined
-                                      : Icons.lock_outline,
-                                  size: 16,
+                              const SizedBox(width: 4),
+                              Text(
+                                pill,
+                                style: text.labelMedium?.copyWith(
                                   color: open
                                       ? scheme.onPrimaryContainer
                                       : scheme.onSurfaceVariant,
                                 ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  pill,
-                                  style: text.labelMedium?.copyWith(
-                                    color: open
-                                        ? scheme.onPrimaryContainer
-                                        : scheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                    Icon(
-                      Directionality.of(context) == TextDirection.rtl
-                          ? Icons.chevron_left
-                          : Icons.chevron_right,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ],
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-              ),
+                Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.chevron_left
+                      : Icons.chevron_right,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ],
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
