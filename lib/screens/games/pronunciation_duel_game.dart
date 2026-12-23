@@ -13,6 +13,8 @@ import '../../models/game/phrase_card_model.dart';
 import '../../models/game/game_session_model.dart';
 import '../../providers/dio_provider.dart';
 import '../../providers/game_provider.dart';
+import '../../providers/user_provider.dart';
+import 'word_match_game.dart' show wordMatchVocabularyWritebackMetadata;
 import '../../services/voice/audio_recording_service.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../utils/pan_african_design_system.dart';
@@ -149,6 +151,46 @@ class _PronunciationDuelGameState
   String? _missingAudioNotice(PhraseCard card) {
     if (pronunciationDuelHasRealRecording(card.audioNativeUrl)) return null;
     return l10nOf(context).pronunciationDuel073AudioMissing;
+  }
+
+  /// P-143: one outcome per card, taken only from the scorer's verified
+  /// per-syllable correctness. Unsure or missing verdicts record nothing.
+  final List<({String vocabId, bool correct})> _verifiedOutcomes =
+      <({String vocabId, bool correct})>[];
+  bool _outcomesWritten = false;
+
+  void _recordVerifiedOutcome(List<SyllableToneOverlayRow> rows) {
+    final card = _currentCard;
+    final id = card?.cardId.trim() ?? '';
+    if (id.isEmpty || rows.isEmpty) return;
+    if (rows.any((row) => row.isUnsure || row.correct == null)) return;
+    _verifiedOutcomes.add((
+      vocabId: id,
+      correct: rows.every((row) => row.correct == true),
+    ));
+  }
+
+  String? _storedLearnerId() {
+    try {
+      return ref.read(userProvider)?.id.toString();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> finishGame() async {
+    if (!_outcomesWritten && _verifiedOutcomes.isNotEmpty) {
+      _outcomesWritten = true;
+      await wordMatchVocabularyWritebackMetadata(
+        sessionId:
+            'pronunciation_duel_${DateTime.now().millisecondsSinceEpoch}',
+        learnerId: _storedLearnerId(),
+        outcomes: List.of(_verifiedOutcomes),
+        base: const <String, dynamic>{},
+      );
+    }
+    await super.finishGame();
   }
 
   PhraseCard? get _currentCard =>
@@ -405,6 +447,7 @@ class _PronunciationDuelGameState
       return;
     }
 
+    _recordVerifiedOutcome(rows);
     setState(() {
       _toneRows = rows;
       _toneStatus = rows.isEmpty ? null : ToneOverlayStatus.scored;
