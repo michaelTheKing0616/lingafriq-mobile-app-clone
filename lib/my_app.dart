@@ -266,14 +266,18 @@ class MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
                 // Use DynamicLocalizationService to resolve locale
                 if (locale != null) {
                   final languageCode = locale.languageCode.toLowerCase();
-                  final supported =
-                      DynamicLocalizationService.getSupportedLanguages()
-                          .firstWhere(
-                            (lang) => lang.code == languageCode,
-                            orElse: () =>
-                                DynamicLocalizationService.currentLanguage,
-                          );
-                  return Locale(supported.code);
+                  for (final lang
+                      in DynamicLocalizationService.getSupportedLanguages()) {
+                    if (lang.code == languageCode) {
+                      return Locale(lang.code);
+                    }
+                  }
+                  final currentLanguage =
+                      DynamicLocalizationService.currentLanguage;
+                  if (currentLanguage != null) {
+                    return Locale(currentLanguage.code);
+                  }
+                  return locale;
                 }
                 return DynamicLocalizationService.currentLocale;
               },
@@ -531,24 +535,20 @@ Route<dynamic>? generateAppRoute(RouteSettings settings) {
     GlobalHandleEditScreen.routeKey: (_) => const GlobalHandleEditScreen(),
     // /me/about
     AboutUsScreen.routeKey: (_) => const AboutUsScreen(),
-    VillageChatToolsScreen.searchPath: (_) => RevivedChatSearchScreen(
-      client: liveRevivedSocialClient(),
-    ),
+    VillageChatToolsScreen.searchPath: (_) =>
+        RevivedChatSearchScreen(client: liveRevivedSocialClient()),
     'village/contact-info': (_) => RevivedContactInfoScreen(
       client: liveRevivedSocialClient(),
       userId: 'route',
     ),
     'village/moderation': (_) =>
         RevivedModerationScreen(client: liveRevivedSocialClient()),
-    'village/chat-welcome': (_) => RevivedChatWelcomeScreen(
-      store: ChatWelcomeStore.shared,
-    ),
-    RevivedFamilyDashboardScreen.routeKey: (_) => RevivedFamilyDashboardScreen(
-      client: liveRevivedSocialClient(),
-    ),
-    RevivedPlusScreen.routeKey: (_) => PlusEntryScreen(
-      client: liveRevivedSocialClient(),
-    ),
+    'village/chat-welcome': (_) =>
+        RevivedChatWelcomeScreen(store: ChatWelcomeStore.shared),
+    RevivedFamilyDashboardScreen.routeKey: (_) =>
+        RevivedFamilyDashboardScreen(client: liveRevivedSocialClient()),
+    RevivedPlusScreen.routeKey: (_) =>
+        PlusEntryScreen(client: liveRevivedSocialClient()),
     // /learn/review-dashboard
     ReviewDashboardScreen.routeKey: (_) => const ReviewDashboardScreen(),
     // /learn/vocab-dashboard
