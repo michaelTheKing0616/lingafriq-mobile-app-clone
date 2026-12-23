@@ -148,7 +148,7 @@ class _FamilyDashboardScreenState
                           });
                           _load();
                         },
-                        child: const Text('Try again'),
+                        child: const Text('Retry'),
                       ),
                     ],
                   ),
