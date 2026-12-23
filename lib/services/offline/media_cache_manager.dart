@@ -7,6 +7,14 @@ import '../../utils/api_service.dart';
 import '../../utils/structured_logger.dart';
 import 'local_database_service.dart';
 
+/// Missing, null, blank, or non-string lesson language stays unlabeled.
+String? storedMediaCacheLanguage(Object? value) {
+  if (value is! String) return null;
+  final String trimmed = value.trim();
+  if (trimmed.isEmpty) return null;
+  return trimmed;
+}
+
 /// Media Cache Manager
 /// Implements LRU eviction and prefetching for media files
 class MediaCacheManager {
@@ -182,7 +190,7 @@ class MediaCacheManager {
       final lessonData = response.data as Map<String, dynamic>;
       final audioUrls = (lessonData['audio_urls'] as List<dynamic>?)?.cast<String>() ?? [];
       final imageUrls = (lessonData['image_urls'] as List<dynamic>?)?.cast<String>() ?? [];
-      final language = lessonData['language'] as String? ?? 'unknown';
+      final String? language = storedMediaCacheLanguage(lessonData['language']);
 
       final urlsToPrefetch = <String>[];
       urlsToPrefetch.addAll(audioUrls);
