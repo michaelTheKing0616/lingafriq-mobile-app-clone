@@ -4,16 +4,25 @@ library;
 import 'dart:math';
 
 /// CEFR rank for B1+ gate (EP-§10.3-05a).
-int cefrRank(String? level) {
-  final normalized = (level ?? 'A1').trim().toUpperCase();
+///
+/// Missing, null, blank, or unrecognized levels stay unlabeled and do not
+/// rank as A1. Stored A1 still ranks as A1.
+int? cefrRank(String? level) {
+  if (level == null) return null;
+  final normalized = level.trim().toUpperCase();
+  if (normalized.isEmpty) return null;
   const order = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   final idx = order.indexOf(normalized);
-  if (idx < 0) return 1;
+  if (idx < 0) return null;
   return idx;
 }
 
-bool proverbWeaverUnlockedForLevel(String? level) =>
-    cefrRank(level) >= cefrRank('B1');
+bool proverbWeaverUnlockedForLevel(String? level) {
+  final have = cefrRank(level);
+  final need = cefrRank('B1');
+  if (have == null || need == null) return false;
+  return have >= need;
+}
 
 /// Review gate: elder or linguist id required (AC3).
 bool proverbHasReviewer(ProverbWeaverRecord record) {
