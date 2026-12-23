@@ -236,6 +236,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('learning_language', 'yoruba');
     var completed = 0;
 
     await tester.pumpWidget(
