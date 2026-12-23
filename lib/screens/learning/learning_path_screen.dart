@@ -275,12 +275,16 @@ class _LearningPathScreenState extends ConsumerState<LearningPathScreen> {
 
         final isDark = Theme.of(context).brightness == Brightness.dark;
         final place = PathLayout.placeThemeForUnit(_stickyUnitOrdinal);
+        final languageParchment = pathParchmentColorFor(studyKey);
         final parchment = isDark
             ? PathBrandColors.parchmentDark
-            : Color.alphaBlend(
-                pathPlaceWashColor(place, isDark: false).withValues(alpha: 0.45),
-                pathParchmentColorFor(studyKey),
-              );
+            : languageParchment == null
+                ? Theme.of(context).colorScheme.surface
+                : Color.alphaBlend(
+                    pathPlaceWashColor(place, isDark: false)
+                        .withValues(alpha: 0.45),
+                    languageParchment,
+                  );
 
         return GriotScaffold(
           backgroundColor: parchment,

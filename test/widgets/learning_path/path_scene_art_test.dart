@@ -32,14 +32,70 @@ void main() {
         expect(kPathSceneryArtboards, contains(ab));
       }
     });
+
+    test('missing or blank language does not become yo', () {
+      expect(normalisePathLanguageKey(null), isNull);
+      expect(normalisePathLanguageKey(''), isNull);
+      expect(normalisePathLanguageKey('   '), isNull);
+      expect(pathSceneryArtboardFor(languageKey: null, unitIndex: 0), isNull);
+      expect(pathSceneryArtboardFor(languageKey: '', unitIndex: 0), isNull);
+      expect(pathSceneryArtboardFor(languageKey: '  ', unitIndex: 1), isNull);
+    });
+
+    test('unknown stored language is not rewritten to yo', () {
+      expect(normalisePathLanguageKey('x'), 'x');
+      expect(normalisePathLanguageKey('fr'), 'fr');
+      expect(normalisePathLanguageKey('french'), 'fr');
+      expect(pathSceneryArtboardFor(languageKey: 'x', unitIndex: 0), isNull);
+      expect(
+        pathSceneryArtboardFor(languageKey: 'french', unitIndex: 0),
+        isNull,
+      );
+      expect(
+        pathSceneryArtboardFor(languageKey: 'french', unitIndex: 0),
+        isNot(anyOf('yoruba_drummer', 'yoruba_adireLine')),
+      );
+    });
+
+    test('stored yo or Yoruba still maps to Yoruba scenery', () {
+      expect(normalisePathLanguageKey('yo'), 'yo');
+      expect(normalisePathLanguageKey('Yoruba'), 'yo');
+      expect(
+        pathSceneryArtboardFor(languageKey: 'yo', unitIndex: 0),
+        'yoruba_drummer',
+      );
+      expect(
+        pathSceneryArtboardFor(languageKey: 'Yoruba', unitIndex: 1),
+        'yoruba_adireLine',
+      );
+    });
   });
 
   group('pathParchmentColorFor', () {
     test('language themes differ', () {
+      expect(pathParchmentColorFor('yo'), isNot(pathParchmentColorFor('ig')));
+    });
+
+    test('missing or blank language does not use Yoruba parchment', () {
+      final yoruba = pathParchmentColorFor('yo');
+      expect(yoruba, isNotNull);
+      expect(pathParchmentColorFor(null), isNull);
+      expect(pathParchmentColorFor(''), isNull);
+      expect(pathParchmentColorFor('   '), isNull);
+      expect(pathParchmentColorFor(null), isNot(yoruba));
+    });
+
+    test('unknown stored language does not use Yoruba parchment', () {
+      expect(pathParchmentColorFor('french'), isNull);
       expect(
-        pathParchmentColorFor('yo'),
-        isNot(pathParchmentColorFor('ig')),
+        pathParchmentColorFor('french'),
+        isNot(pathParchmentColorFor('yo')),
       );
+    });
+
+    test('stored yo still uses Yoruba parchment', () {
+      expect(pathParchmentColorFor('yo'), pathParchmentColorFor('Yoruba'));
+      expect(pathParchmentColorFor('yo'), isNotNull);
     });
   });
 
@@ -115,8 +171,77 @@ void main() {
       expect(find.text('Missing'), findsOneWidget);
     });
 
-    testWidgets('preferRive true does not force static forever without probe',
-        (tester) async {
+    testWidgets('missing language shows missing art and not Yoruba scenery', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: PathSceneArtSlot(
+              languageKey: null,
+              unitIndex: 0,
+              dimmed: false,
+              bundleLicensed: true,
+              preferRive: false,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Scene art unavailable'), findsOneWidget);
+      final semantics = tester.getSemantics(find.byType(PathSceneArtSlot));
+      expect(semantics.label, isNot(contains('Yoruba')));
+      expect(find.textContaining('Yoruba'), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('blank language shows missing art and not Yoruba scenery', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: PathSceneArtSlot(
+              languageKey: '  ',
+              unitIndex: 0,
+              dimmed: false,
+              bundleLicensed: true,
+              preferRive: false,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Scene art unavailable'), findsOneWidget);
+      final semantics = tester.getSemantics(find.byType(PathSceneArtSlot));
+      expect(semantics.label, isNot(contains('Yoruba')));
+      handle.dispose();
+    });
+
+    testWidgets('stored yo still shows Yoruba scenery', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: PathSceneArtSlot(
+              languageKey: 'yo',
+              unitIndex: 0,
+              dimmed: false,
+              bundleLicensed: true,
+              preferRive: false,
+            ),
+          ),
+        ),
+      );
+      final semantics = tester.getSemantics(find.byType(PathSceneArtSlot));
+      expect(semantics.label, contains('Yoruba drummer'));
+      expect(find.text('Scene art unavailable'), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('preferRive true does not force static forever without probe', (
+      tester,
+    ) async {
       // Rive may fail in headless tests; clay fallback is OK — what we ban is
       // permanently setting _failed=true without attempting load.
       await tester.pumpWidget(

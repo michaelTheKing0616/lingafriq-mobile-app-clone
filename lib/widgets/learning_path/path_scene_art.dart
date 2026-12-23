@@ -82,9 +82,12 @@ const Map<String, String> _sceneryAltText = {
 };
 
 /// Normalises backend language codes to kit keys (yo, ig, ha, zu, xh, sw, pcm).
-String normalisePathLanguageKey(String? raw) {
+///
+/// Missing or blank [raw] stays unlabeled (`null`). Unknown stored keys are
+/// returned as-is (or as a two-letter prefix) and are never rewritten to `yo`.
+String? normalisePathLanguageKey(String? raw) {
   final key = (raw ?? '').trim().toLowerCase();
-  if (key.isEmpty) return 'yo';
+  if (key.isEmpty) return null;
   if (_sceneryByLanguage.containsKey(key)) return _canonicalKitKey(key);
   if (key.startsWith('yor')) return 'yo';
   if (key.startsWith('igb') || key == 'ibo') return 'ig';
@@ -93,7 +96,7 @@ String normalisePathLanguageKey(String? raw) {
   if (key.startsWith('xho')) return 'xh';
   if (key.startsWith('swa')) return 'sw';
   if (key.contains('pidgin') || key == 'pcm') return 'pcm';
-  return key.length >= 2 ? key.substring(0, 2) : 'yo';
+  return key.length >= 2 ? key.substring(0, 2) : key;
 }
 
 String _canonicalKitKey(String key) {
@@ -124,20 +127,25 @@ String _canonicalKitKey(String key) {
 }
 
 /// Picks the v3 scenery artboard for a language and unit (0-based).
+///
+/// Returns `null` when [languageKey] is missing, blank, or not a kit language.
 String? pathSceneryArtboardFor({
-  required String languageKey,
+  String? languageKey,
   required int unitIndex,
 }) {
   final kit = normalisePathLanguageKey(languageKey);
+  if (kit == null) return null;
   final pair = _sceneryByLanguage[kit];
   if (pair == null || pair.isEmpty) return null;
   final slot = unitIndex < 0 ? 0 : unitIndex % pair.length;
   return pair[slot];
 }
 
-Color pathParchmentColorFor(String? languageKey) {
+/// Language parchment colour, or `null` when the language is missing or unknown.
+Color? pathParchmentColorFor(String? languageKey) {
   final kit = normalisePathLanguageKey(languageKey);
-  return kPathParchmentByLanguage[kit] ?? kPathParchmentByLanguage['yo']!;
+  if (kit == null) return null;
+  return kPathParchmentByLanguage[kit];
 }
 
 String pathSceneryAltText(String artboard) =>
@@ -242,29 +250,38 @@ class PathParchmentBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = pathParchmentColorFor(languageKey);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: base,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            base,
-            Color.alphaBlend(Colors.brown.withValues(alpha: 0.06), base),
-          ],
+    final Widget backdrop;
+    if (base == null) {
+      backdrop = ColoredBox(
+        color: Theme.of(context).colorScheme.surface,
+        child: child ?? const SizedBox.expand(),
+      );
+    } else {
+      backdrop = DecoratedBox(
+        decoration: BoxDecoration(
+          color: base,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              base,
+              Color.alphaBlend(Colors.brown.withValues(alpha: 0.06), base),
+            ],
+          ),
         ),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (child != null) child!,
-          if (dimmed)
-            ColoredBox(
-              color: Colors.black.withValues(alpha: 0.28),
-              child: const SizedBox.expand(),
-            ),
-        ],
-      ),
+        child: child ?? const SizedBox.expand(),
+      );
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        backdrop,
+        if (dimmed)
+          ColoredBox(
+            color: Colors.black.withValues(alpha: 0.28),
+            child: const SizedBox.expand(),
+          ),
+      ],
     );
   }
 }
@@ -319,7 +336,7 @@ class _PathSceneArtSlotState extends State<PathSceneArtSlot> {
   @override
   Widget build(BuildContext context) {
     final artboard = pathSceneryArtboardFor(
-      languageKey: widget.languageKey ?? 'yo',
+      languageKey: widget.languageKey,
       unitIndex: widget.unitIndex,
     );
     if (artboard == null || !widget.bundleLicensed) {
