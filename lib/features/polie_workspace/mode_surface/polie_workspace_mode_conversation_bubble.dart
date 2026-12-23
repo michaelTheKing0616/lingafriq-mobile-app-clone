@@ -273,8 +273,6 @@ Widget buildLingAiReplyBubble({
                               ),
                             ],
                           ),
-                        ),
-                      ),
                             ),
                           ),
                         ),
