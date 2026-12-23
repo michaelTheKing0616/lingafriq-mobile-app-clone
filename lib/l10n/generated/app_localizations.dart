@@ -168,7 +168,7 @@ abstract class AppLocalizations {
   /// Generic error message
   ///
   /// In en, this message translates to:
-  /// **'Something went wrong on our side. The app lost the last step. Try again or restart the lesson.'**
+  /// **'Something went wrong on our side. The app lost the last step. Retry or restart the lesson.'**
   String get errorOccurred;
 
   /// Retry button text
@@ -642,7 +642,7 @@ abstract class AppLocalizations {
   /// P8-928 load failure
   ///
   /// In en, this message translates to:
-  /// **'We could not load greeting scenarios for this language yet. Try again when you are online.'**
+  /// **'We could not load greeting scenarios for this language yet. Retry when you are online.'**
   String get gamesGreetingGauntletError;
 
   /// P8-915 mastery results screen title
@@ -744,7 +744,7 @@ abstract class AppLocalizations {
   /// GameKit scoring error
   ///
   /// In en, this message translates to:
-  /// **'We could not score that turn. Try again.'**
+  /// **'We could not score that turn. Retry.'**
   String get gamekitFeedbackError;
 
   /// GameKit streak celebration
@@ -996,7 +996,7 @@ abstract class AppLocalizations {
   /// Shown when pronunciation scoring returns 503/retryable; no numeric score is displayed
   ///
   /// In en, this message translates to:
-  /// **'We could not score your speech. The scorer is temporarily unavailable. Try again in a moment; no score is shown.'**
+  /// **'We could not score your speech. The scorer is temporarily unavailable. Retry in a moment; no score is shown.'**
   String get pron_unavailable;
 
   /// Button label to publish reviewed content to learners
@@ -1150,7 +1150,7 @@ abstract class AppLocalizations {
   /// Avatar editor rig load failure
   ///
   /// In en, this message translates to:
-  /// **'We could not load avatar styles. Try again shortly.'**
+  /// **'We could not load avatar styles. Retry shortly.'**
   String get avatarEditorLoadError;
 
   /// Skin tone row label
@@ -3124,7 +3124,7 @@ abstract class AppLocalizations {
   /// pgErrorBody
   ///
   /// In en, this message translates to:
-  /// **'Your progress is safe on this device. Try again in a moment.'**
+  /// **'Your progress is safe on this device. Retry in a moment.'**
   String get pgErrorBody;
 
   /// pgRetry
@@ -3754,7 +3754,7 @@ abstract class AppLocalizations {
   /// lsErrorBody
   ///
   /// In en, this message translates to:
-  /// **'Your progress is safe. Try again in a moment.'**
+  /// **'Your progress is safe. Retry in a moment.'**
   String get lsErrorBody;
 
   /// lsRetry
@@ -3958,7 +3958,7 @@ abstract class AppLocalizations {
   /// lbErrorBody
   ///
   /// In en, this message translates to:
-  /// **'Your XP is safe. Try again in a moment.'**
+  /// **'Your XP is safe. Retry in a moment.'**
   String get lbErrorBody;
 
   /// lbOfflineTitle
@@ -5440,7 +5440,7 @@ abstract class AppLocalizations {
   /// gcReportFailed
   ///
   /// In en, this message translates to:
-  /// **'Couldn’t send the report. Try again.'**
+  /// **'Couldn’t send the report. Retry.'**
   String get gcReportFailed;
 
   /// gcBlockedNote
@@ -5452,7 +5452,7 @@ abstract class AppLocalizations {
   /// gcBlockFailed
   ///
   /// In en, this message translates to:
-  /// **'Couldn’t block. Try again.'**
+  /// **'Couldn’t block. Retry.'**
   String get gcBlockFailed;
 
   /// gcMutedNote
@@ -5578,7 +5578,7 @@ abstract class AppLocalizations {
   /// rbSendFailed
   ///
   /// In en, this message translates to:
-  /// **'Could not send that. Try again.'**
+  /// **'Could not send that. Retry.'**
   String get rbSendFailed;
 
   /// rbBlockConfirm
@@ -5608,7 +5608,7 @@ abstract class AppLocalizations {
   /// rbBlockFailed
   ///
   /// In en, this message translates to:
-  /// **'Could not block this person. Try again.'**
+  /// **'Could not block this person. Retry.'**
   String get rbBlockFailed;
 
   /// rbBlockedPeople
@@ -5668,7 +5668,7 @@ abstract class AppLocalizations {
   /// gcErrorServerBody
   ///
   /// In en, this message translates to:
-  /// **'Something went wrong on our side. Nothing you wrote was lost. Try again in a moment.'**
+  /// **'Something went wrong on our side. Nothing you wrote was lost. Retry in a moment.'**
   String get gcErrorServerBody;
 
   /// gfamToolsTitle
@@ -5746,7 +5746,7 @@ abstract class AppLocalizations {
   /// gdmError
   ///
   /// In en, this message translates to:
-  /// **'We could not load messages. Try again.'**
+  /// **'We could not load messages. Retry.'**
   String get gdmError;
 
   /// gdmRetry
@@ -5842,7 +5842,7 @@ abstract class AppLocalizations {
   /// gdmActionFailed
   ///
   /// In en, this message translates to:
-  /// **'That did not work. Try again.'**
+  /// **'That did not work. Retry.'**
   String get gdmActionFailed;
 
   /// gdmUnknownName
@@ -5926,7 +5926,7 @@ abstract class AppLocalizations {
   /// gccError
   ///
   /// In en, this message translates to:
-  /// **'Could not join right now. Try again.'**
+  /// **'Could not join right now. Retry.'**
   String get gccError;
 
   /// gccEmpty
@@ -6016,7 +6016,7 @@ abstract class AppLocalizations {
   /// gtpError
   ///
   /// In en, this message translates to:
-  /// **'We could not load requests. Try again.'**
+  /// **'We could not load requests. Retry.'**
   String get gtpError;
 
   /// gtpNotTeacher
@@ -6949,10 +6949,10 @@ abstract class AppLocalizations {
   /// **'Continue to lessons'**
   String get onboardingContinueToLessons;
 
-  /// onboarding. We could not save that year. Try again.
+  /// onboarding. We could not save that year. Retry.
   ///
   /// In en, this message translates to:
-  /// **'We could not save that year. Try again.'**
+  /// **'We could not save that year. Retry.'**
   String get onboardingWeCouldNotSaveThatYear;
 
   /// onboarding. Choose the year you were born to continue.
@@ -11525,7 +11525,7 @@ abstract class AppLocalizations {
   /// hub.h_today.error_next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get hubTodayErrorNext;
 
   /// hub.h_today.offline_what
@@ -11777,7 +11777,7 @@ abstract class AppLocalizations {
   /// hub.h_learn. What to do when Learn fails
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get hubLearnErrorNext;
 
   /// hub.h_learn. Why Learn is offline
@@ -11909,7 +11909,7 @@ abstract class AppLocalizations {
   /// hub.h_speak.error.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get hubHSpeakErrorNext;
 
   /// hub.h_speak.offline.why
@@ -12179,7 +12179,7 @@ abstract class AppLocalizations {
   /// hub.h_play.error.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get hubHPlayErrorNext;
 
   /// hub.h_play.offline.why
@@ -12395,7 +12395,7 @@ abstract class AppLocalizations {
   /// hub.h_village.error.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get hubHVillageErrorNext;
 
   /// hub.h_village.offline.why
@@ -12533,7 +12533,7 @@ abstract class AppLocalizations {
   /// hub.h_me.error.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get hubHMeErrorNext;
 
   /// hub.h_me.offline.why
@@ -12665,7 +12665,7 @@ abstract class AppLocalizations {
   /// practice.game.save_failed.next
   ///
   /// In en, this message translates to:
-  /// **'Try again. This round is not marked saved.'**
+  /// **'Retry. This round is not marked saved.'**
   String get practiceGameSaveFailedNext;
 
   /// practice.game.retry
@@ -12815,7 +12815,7 @@ abstract class AppLocalizations {
   /// rev.rv_me.handle.error.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvMeHandleErrorNext;
 
   /// rev.rv_me.handle.offline.why
@@ -12887,7 +12887,7 @@ abstract class AppLocalizations {
   /// rev.rv_me.handle.check.next
   ///
   /// In en, this message translates to:
-  /// **'Try again. Nothing was saved.'**
+  /// **'Retry. Nothing was saved.'**
   String get revRvMeHandleCheckNext;
 
   /// rev.rv_me.handle.saveError.what
@@ -12905,7 +12905,7 @@ abstract class AppLocalizations {
   /// rev.rv_me.handle.saveError.next
   ///
   /// In en, this message translates to:
-  /// **'Try again. Nothing was saved.'**
+  /// **'Retry. Nothing was saved.'**
   String get revRvMeHandleSaveNext;
 
   /// rev.rv_me.about.empty.what
@@ -12941,7 +12941,7 @@ abstract class AppLocalizations {
   /// rev.rv_me.about.error.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvMeAboutErrorNext;
 
   /// rev.rv_me.about.offline.why
@@ -12983,7 +12983,7 @@ abstract class AppLocalizations {
   /// rev.rv_today.challenges.error.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvTodayChallengesErrorNext;
 
   /// rev.rv_today.challenges.offline.why
@@ -13037,7 +13037,7 @@ abstract class AppLocalizations {
   /// rev.rv_learn.review.fail.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvLearnReviewFailNext;
 
   /// rev.rv_learn.review.offline.why
@@ -13085,7 +13085,7 @@ abstract class AppLocalizations {
   /// rev.rv_learn.vocab.fail.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvLearnVocabFailNext;
 
   /// rev.rv_learn.vocab.offline.why
@@ -13133,7 +13133,7 @@ abstract class AppLocalizations {
   /// rev.rv_learn.recap.fail.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvLearnRecapFailNext;
 
   /// rev.rv_learn.recap.offline.why
@@ -13187,7 +13187,7 @@ abstract class AppLocalizations {
   /// rev.rv_learn.downloads.fail.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvLearnDownloadsFailNext;
 
   /// rev.rv_learn.downloads.storage.unknown
@@ -13277,7 +13277,7 @@ abstract class AppLocalizations {
   /// rev.rv_shadow.error.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvShadowErrorNext;
 
   /// rev.rv_shadow.practice
@@ -13379,7 +13379,7 @@ abstract class AppLocalizations {
   /// rev.rv_audio.following.fail.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvAudioFollowingFailNext;
 
   /// rev.rv_audio.following.offline.why
@@ -13421,7 +13421,7 @@ abstract class AppLocalizations {
   /// rev.rv_audio.scheduled.fail.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvAudioScheduledFailNext;
 
   /// rev.rv_audio.scheduled.offline.why
@@ -13769,7 +13769,7 @@ abstract class AppLocalizations {
   /// rev.rv_speak.coach.error.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvSpeakCoachErrorNext;
 
   /// rev.rv_speak.coach.offline.why
@@ -13811,7 +13811,7 @@ abstract class AppLocalizations {
   /// rev.rv_speak.summary.error.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvSpeakSummaryErrorNext;
 
   /// rev.rv_speak.summary.offline.why
@@ -13853,7 +13853,7 @@ abstract class AppLocalizations {
   /// rev.rv_speak.progress.error.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvSpeakProgressErrorNext;
 
   /// rev.rv_speak.progress.offline.why
@@ -13991,7 +13991,7 @@ abstract class AppLocalizations {
   /// rev.rv_play.error.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvPlayErrorNext;
 
   /// rev.rv_play.scoreError.what
@@ -14165,7 +14165,7 @@ abstract class AppLocalizations {
   /// rev.rv_contrib.verify.fail.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvContribVerifyFailNext;
 
   /// rev.rv_contrib.verify.offline.why
@@ -14225,7 +14225,7 @@ abstract class AppLocalizations {
   /// rev.rv_contrib.fail.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revRvContribFailNext;
 
   /// rev.rv_contrib.offline.why
@@ -14405,7 +14405,7 @@ abstract class AppLocalizations {
   /// No description provided for @revChatErrorDo.
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get revChatErrorDo;
 
   /// No description provided for @revChatErrorAction.
@@ -14459,7 +14459,7 @@ abstract class AppLocalizations {
   /// No description provided for @revChatActionFailed.
   ///
   /// In en, this message translates to:
-  /// **'The server did not accept that. Try again.'**
+  /// **'The server did not accept that. Retry.'**
   String get revChatActionFailed;
 
   /// No description provided for @revChatModerationTitle.
@@ -14957,13 +14957,13 @@ abstract class AppLocalizations {
   /// Cultural hub when History fails to open
   ///
   /// In en, this message translates to:
-  /// **'History could not open. Try again.'**
+  /// **'History could not open. Retry.'**
   String get cultureHistoryOpenFailed;
 
   /// Cultural hub when Mannerisms fails to open
   ///
   /// In en, this message translates to:
-  /// **'Mannerisms could not open. Try again.'**
+  /// **'Mannerisms could not open. Retry.'**
   String get cultureMannerismsOpenFailed;
 
   /// Culture magazine empty-state next step
@@ -15023,7 +15023,7 @@ abstract class AppLocalizations {
   /// Placement load-failure next-step line
   ///
   /// In en, this message translates to:
-  /// **'Try again, or skip to start at A1.'**
+  /// **'Retry, or skip to start at A1.'**
   String get learnF012LoadFailedNext;
 
   /// Placement offline title
@@ -15167,7 +15167,7 @@ abstract class AppLocalizations {
   /// Word Match unavailable next step
   ///
   /// In en, this message translates to:
-  /// **'Try again to reload your words.'**
+  /// **'Retry to reload your words.'**
   String get wordMatch057UnavailableNext;
 
   /// Word Match notice when a tapped word has no audio file
@@ -15239,7 +15239,7 @@ abstract class AppLocalizations {
   /// Word Match Audio unavailable next step
   ///
   /// In en, this message translates to:
-  /// **'Try again to reload your words.'**
+  /// **'Retry to reload your words.'**
   String get wordMatch058UnavailableNext;
 
   /// Word Match Audio unavailable when learner words have no audio files
@@ -15323,7 +15323,7 @@ abstract class AppLocalizations {
   /// Fill in the Blank unavailable next step
   ///
   /// In en, this message translates to:
-  /// **'Try again to reload reviewed cloze items.'**
+  /// **'Retry to reload reviewed cloze items.'**
   String get fillBlank059UnavailableNext;
 
   /// Fill in the Blank prompt above the cloze sentence
@@ -15443,7 +15443,7 @@ abstract class AppLocalizations {
   /// Picture-Word unavailable next-step copy
   ///
   /// In en, this message translates to:
-  /// **'Try again to reload reviewed illustrations.'**
+  /// **'Retry to reload reviewed illustrations.'**
   String get pictureWord060UnavailableNext;
 
   /// Picture-Word button that checks the selected illustration
@@ -15509,7 +15509,7 @@ abstract class AppLocalizations {
   /// Memory Map unavailable next-step copy
   ///
   /// In en, this message translates to:
-  /// **'Try again to reload your words.'**
+  /// **'Retry to reload your words.'**
   String get memoryMap061UnavailableNext;
 
   /// Memory Map family deck unavailable title
@@ -15635,7 +15635,7 @@ abstract class AppLocalizations {
   /// Speed Challenge unavailable next step
   ///
   /// In en, this message translates to:
-  /// **'Try again to reload your words.'**
+  /// **'Retry to reload your words.'**
   String get speedChallenge062UnavailableNext;
 
   /// Speed Challenge intro copy with no sample pool and no score
@@ -15749,7 +15749,7 @@ abstract class AppLocalizations {
   /// Speed Round unavailable next step
   ///
   /// In en, this message translates to:
-  /// **'Try again to reload your words.'**
+  /// **'Retry to reload your words.'**
   String get speedRound063UnavailableNext;
 
   /// Speed Round notice when a word has no real audio path
@@ -15845,7 +15845,7 @@ abstract class AppLocalizations {
   /// Story Builder unavailable next step
   ///
   /// In en, this message translates to:
-  /// **'Try again to reload reviewed story items.'**
+  /// **'Retry to reload reviewed story items.'**
   String get storyBuilder064UnavailableNext;
 
   /// Story Builder notice when a line has no real audio path
@@ -15953,7 +15953,7 @@ abstract class AppLocalizations {
   /// Grammar Detective unavailable next step
   ///
   /// In en, this message translates to:
-  /// **'Try again to reload reviewed grammar cases.'**
+  /// **'Retry to reload reviewed grammar cases.'**
   String get grammarDetective065UnavailableNext;
 
   /// Grammar Detective notice when a case has no real audio path

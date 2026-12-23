@@ -21,7 +21,7 @@
   "@loading": {
     "description": "Loading indicator text"
   },
-  "errorOccurred": "Something went wrong on our side. The app lost the last step. Try again or restart the lesson.",
+  "errorOccurred": "Something went wrong on our side. The app lost the last step. Retry or restart the lesson.",
   "@errorOccurred": {
     "description": "Generic error message"
   },
@@ -349,7 +349,7 @@
   "@gamesGreetingGauntletPracticeLabel": {
     "description": "P8-928 practice banner"
   },
-  "gamesGreetingGauntletError": "We could not load greeting scenarios for this language yet. Try again when you are online.",
+  "gamesGreetingGauntletError": "We could not load greeting scenarios for this language yet. Retry when you are online.",
   "@gamesGreetingGauntletError": {
     "description": "P8-928 load failure"
   },
@@ -420,7 +420,7 @@
   "@gamekitPracticeModeError": {
     "description": "P8-911 practice audio missing"
   },
-  "gamekitFeedbackError": "We could not score that turn. Try again.",
+  "gamekitFeedbackError": "We could not score that turn. Retry.",
   "@gamekitFeedbackError": {
     "description": "GameKit scoring error"
   },
@@ -607,7 +607,7 @@
   "@pron_scoring_soon": {
     "description": "States that this practice attempt shows no numeric score yet"
   },
-  "pron_unavailable": "We could not score your speech. The scorer is temporarily unavailable. Try again in a moment; no score is shown.",
+  "pron_unavailable": "We could not score your speech. The scorer is temporarily unavailable. Retry in a moment; no score is shown.",
   "@pron_unavailable": {
     "description": "Shown when pronunciation scoring returns 503/retryable; no numeric score is displayed"
   },
@@ -735,7 +735,7 @@
   "@avatarEditorTitle": {
     "description": "Learner avatar editor screen title (P11-053)"
   },
-  "avatarEditorLoadError": "We could not load avatar styles. Try again shortly.",
+  "avatarEditorLoadError": "We could not load avatar styles. Retry shortly.",
   "@avatarEditorLoadError": {
     "description": "Avatar editor rig load failure"
   },
@@ -2300,7 +2300,7 @@
   "@pgErrorTitle": {
     "description": "pgErrorTitle"
   },
-  "pgErrorBody": "Your progress is safe on this device. Try again in a moment.",
+  "pgErrorBody": "Your progress is safe on this device. Retry in a moment.",
   "@pgErrorBody": {
     "description": "pgErrorBody"
   },
@@ -2857,7 +2857,7 @@
   "@lsErrorTitle": {
     "description": "lsErrorTitle"
   },
-  "lsErrorBody": "Your progress is safe. Try again in a moment.",
+  "lsErrorBody": "Your progress is safe. Retry in a moment.",
   "@lsErrorBody": {
     "description": "lsErrorBody"
   },
@@ -3028,7 +3028,7 @@
   "@lbErrorTitle": {
     "description": "lbErrorTitle"
   },
-  "lbErrorBody": "Your XP is safe. Try again in a moment.",
+  "lbErrorBody": "Your XP is safe. Retry in a moment.",
   "@lbErrorBody": {
     "description": "lbErrorBody"
   },
@@ -4125,7 +4125,7 @@
       }
     }
   },
-  "gcReportFailed": "Couldn’t send the report. Try again.",
+  "gcReportFailed": "Couldn’t send the report. Retry.",
   "@gcReportFailed": {
     "description": "gcReportFailed"
   },
@@ -4138,7 +4138,7 @@
       }
     }
   },
-  "gcBlockFailed": "Couldn’t block. Try again.",
+  "gcBlockFailed": "Couldn’t block. Retry.",
   "@gcBlockFailed": {
     "description": "gcBlockFailed"
   },
@@ -4242,7 +4242,7 @@
       }
     }
   },
-  "rbSendFailed": "Could not send that. Try again.",
+  "rbSendFailed": "Could not send that. Retry.",
   "@rbSendFailed": {
     "description": "rbSendFailed"
   },
@@ -4262,7 +4262,7 @@
   "@rbBlockedNote": {
     "description": "rbBlockedNote"
   },
-  "rbBlockFailed": "Could not block this person. Try again.",
+  "rbBlockFailed": "Could not block this person. Retry.",
   "@rbBlockFailed": {
     "description": "rbBlockFailed"
   },
@@ -4317,7 +4317,7 @@
   "@gcErrorServerTitle": {
     "description": "gcErrorServerTitle"
   },
-  "gcErrorServerBody": "Something went wrong on our side. Nothing you wrote was lost. Try again in a moment.",
+  "gcErrorServerBody": "Something went wrong on our side. Nothing you wrote was lost. Retry in a moment.",
   "@gcErrorServerBody": {
     "description": "gcErrorServerBody"
   },
@@ -4374,7 +4374,7 @@
   "@gdmEmptyBody": {
     "description": "gdmEmptyBody"
   },
-  "gdmError": "We could not load messages. Try again.",
+  "gdmError": "We could not load messages. Retry.",
   "@gdmError": {
     "description": "gdmError"
   },
@@ -4468,7 +4468,7 @@
   "@gdmCancel": {
     "description": "gdmCancel"
   },
-  "gdmActionFailed": "That did not work. Try again.",
+  "gdmActionFailed": "That did not work. Retry.",
   "@gdmActionFailed": {
     "description": "gdmActionFailed"
   },
@@ -4524,7 +4524,7 @@
   "@gccAlready": {
     "description": "gccAlready"
   },
-  "gccError": "Could not join right now. Try again.",
+  "gccError": "Could not join right now. Retry.",
   "@gccError": {
     "description": "gccError"
   },
@@ -4594,7 +4594,7 @@
       }
     }
   },
-  "gtpError": "We could not load requests. Try again.",
+  "gtpError": "We could not load requests. Retry.",
   "@gtpError": {
     "description": "gtpError"
   },
@@ -5392,9 +5392,9 @@
   "@onboardingContinueToLessons": {
     "description": "onboarding. Continue to lessons"
   },
-  "onboardingWeCouldNotSaveThatYear": "We could not save that year. Try again.",
+  "onboardingWeCouldNotSaveThatYear": "We could not save that year. Retry.",
   "@onboardingWeCouldNotSaveThatYear": {
-    "description": "onboarding. We could not save that year. Try again."
+    "description": "onboarding. We could not save that year. Retry."
   },
   "onboardingChooseTheYearYouWereBorn": "Choose the year you were born to continue.",
   "@onboardingChooseTheYearYouWereBorn": {
@@ -8953,7 +8953,7 @@
   "@hubTodayErrorWhy": {
     "description": "hub.h_today.error_why"
   },
-  "hubTodayErrorNext": "Try again.",
+  "hubTodayErrorNext": "Retry.",
   "@hubTodayErrorNext": {
     "description": "hub.h_today.error_next"
   },
@@ -9126,7 +9126,7 @@
   "@hubLearnErrorWhy": {
     "description": "hub.h_learn. Why Learn failed"
   },
-  "hubLearnErrorNext": "Try again.",
+  "hubLearnErrorNext": "Retry.",
   "@hubLearnErrorNext": {
     "description": "hub.h_learn. What to do when Learn fails"
   },
@@ -9219,7 +9219,7 @@
   "@hubHSpeakErrorWhy": {
     "description": "hub.h_speak.error.why"
   },
-  "hubHSpeakErrorNext": "Try again.",
+  "hubHSpeakErrorNext": "Retry.",
   "@hubHSpeakErrorNext": {
     "description": "hub.h_speak.error.next"
   },
@@ -9409,7 +9409,7 @@
   "@hubHPlayErrorWhy": {
     "description": "hub.h_play.error.why"
   },
-  "hubHPlayErrorNext": "Try again.",
+  "hubHPlayErrorNext": "Retry.",
   "@hubHPlayErrorNext": {
     "description": "hub.h_play.error.next"
   },
@@ -9566,7 +9566,7 @@
   "@hubHVillageErrorWhy": {
     "description": "hub.h_village.error.why"
   },
-  "hubHVillageErrorNext": "Try again.",
+  "hubHVillageErrorNext": "Retry.",
   "@hubHVillageErrorNext": {
     "description": "hub.h_village.error.next"
   },
@@ -9663,7 +9663,7 @@
   "@hubHMeErrorWhy": {
     "description": "hub.h_me.error.why"
   },
-  "hubHMeErrorNext": "Try again.",
+  "hubHMeErrorNext": "Retry.",
   "@hubHMeErrorNext": {
     "description": "hub.h_me.error.next"
   },
@@ -9751,7 +9751,7 @@
   "@practiceGameSaveFailedWhy": {
     "description": "practice.game.save_failed.why"
   },
-  "practiceGameSaveFailedNext": "Try again. This round is not marked saved.",
+  "practiceGameSaveFailedNext": "Retry. This round is not marked saved.",
   "@practiceGameSaveFailedNext": {
     "description": "practice.game.save_failed.next"
   },
@@ -9877,7 +9877,7 @@
   "@revRvMeHandleErrorWhy": {
     "description": "rev.rv_me.handle.error.why"
   },
-  "revRvMeHandleErrorNext": "Try again.",
+  "revRvMeHandleErrorNext": "Retry.",
   "@revRvMeHandleErrorNext": {
     "description": "rev.rv_me.handle.error.next"
   },
@@ -9925,7 +9925,7 @@
   "@revRvMeHandleCheckWhy": {
     "description": "rev.rv_me.handle.check.why"
   },
-  "revRvMeHandleCheckNext": "Try again. Nothing was saved.",
+  "revRvMeHandleCheckNext": "Retry. Nothing was saved.",
   "@revRvMeHandleCheckNext": {
     "description": "rev.rv_me.handle.check.next"
   },
@@ -9937,7 +9937,7 @@
   "@revRvMeHandleSaveWhy": {
     "description": "rev.rv_me.handle.saveError.why"
   },
-  "revRvMeHandleSaveNext": "Try again. Nothing was saved.",
+  "revRvMeHandleSaveNext": "Retry. Nothing was saved.",
   "@revRvMeHandleSaveNext": {
     "description": "rev.rv_me.handle.saveError.next"
   },
@@ -9961,7 +9961,7 @@
   "@revRvMeAboutErrorWhy": {
     "description": "rev.rv_me.about.error.why"
   },
-  "revRvMeAboutErrorNext": "Try again.",
+  "revRvMeAboutErrorNext": "Retry.",
   "@revRvMeAboutErrorNext": {
     "description": "rev.rv_me.about.error.next"
   },
@@ -9989,7 +9989,7 @@
   "@revRvTodayChallengesErrorWhy": {
     "description": "rev.rv_today.challenges.error.why"
   },
-  "revRvTodayChallengesErrorNext": "Try again.",
+  "revRvTodayChallengesErrorNext": "Retry.",
   "@revRvTodayChallengesErrorNext": {
     "description": "rev.rv_today.challenges.error.next"
   },
@@ -10033,7 +10033,7 @@
   "@revRvLearnReviewFailWhy": {
     "description": "rev.rv_learn.review.fail.why"
   },
-  "revRvLearnReviewFailNext": "Try again.",
+  "revRvLearnReviewFailNext": "Retry.",
   "@revRvLearnReviewFailNext": {
     "description": "rev.rv_learn.review.fail.next"
   },
@@ -10065,7 +10065,7 @@
   "@revRvLearnVocabFailWhy": {
     "description": "rev.rv_learn.vocab.fail.why"
   },
-  "revRvLearnVocabFailNext": "Try again.",
+  "revRvLearnVocabFailNext": "Retry.",
   "@revRvLearnVocabFailNext": {
     "description": "rev.rv_learn.vocab.fail.next"
   },
@@ -10097,7 +10097,7 @@
   "@revRvLearnRecapFailWhy": {
     "description": "rev.rv_learn.recap.fail.why"
   },
-  "revRvLearnRecapFailNext": "Try again.",
+  "revRvLearnRecapFailNext": "Retry.",
   "@revRvLearnRecapFailNext": {
     "description": "rev.rv_learn.recap.fail.next"
   },
@@ -10133,7 +10133,7 @@
   "@revRvLearnDownloadsFailWhy": {
     "description": "rev.rv_learn.downloads.fail.why"
   },
-  "revRvLearnDownloadsFailNext": "Try again.",
+  "revRvLearnDownloadsFailNext": "Retry.",
   "@revRvLearnDownloadsFailNext": {
     "description": "rev.rv_learn.downloads.fail.next"
   },
@@ -10198,7 +10198,7 @@
   "@revRvShadowScoreErrorWhy": {
     "description": "rev.rv_shadow.scoreError.why"
   },
-  "revRvShadowErrorNext": "Try again.",
+  "revRvShadowErrorNext": "Retry.",
   "@revRvShadowErrorNext": {
     "description": "rev.rv_shadow.error.next"
   },
@@ -10271,7 +10271,7 @@
   "@revRvAudioFollowingFailWhy": {
     "description": "rev.rv_audio.following.fail.why"
   },
-  "revRvAudioFollowingFailNext": "Try again.",
+  "revRvAudioFollowingFailNext": "Retry.",
   "@revRvAudioFollowingFailNext": {
     "description": "rev.rv_audio.following.fail.next"
   },
@@ -10299,7 +10299,7 @@
   "@revRvAudioScheduledFailWhy": {
     "description": "rev.rv_audio.scheduled.fail.why"
   },
-  "revRvAudioScheduledFailNext": "Try again.",
+  "revRvAudioScheduledFailNext": "Retry.",
   "@revRvAudioScheduledFailNext": {
     "description": "rev.rv_audio.scheduled.fail.next"
   },
@@ -10567,7 +10567,7 @@
   "@revRvSpeakCoachErrorWhy": {
     "description": "rev.rv_speak.coach.error.why"
   },
-  "revRvSpeakCoachErrorNext": "Try again.",
+  "revRvSpeakCoachErrorNext": "Retry.",
   "@revRvSpeakCoachErrorNext": {
     "description": "rev.rv_speak.coach.error.next"
   },
@@ -10595,7 +10595,7 @@
   "@revRvSpeakSummaryErrorWhy": {
     "description": "rev.rv_speak.summary.error.why"
   },
-  "revRvSpeakSummaryErrorNext": "Try again.",
+  "revRvSpeakSummaryErrorNext": "Retry.",
   "@revRvSpeakSummaryErrorNext": {
     "description": "rev.rv_speak.summary.error.next"
   },
@@ -10623,7 +10623,7 @@
   "@revRvSpeakProgressErrorWhy": {
     "description": "rev.rv_speak.progress.error.why"
   },
-  "revRvSpeakProgressErrorNext": "Try again.",
+  "revRvSpeakProgressErrorNext": "Retry.",
   "@revRvSpeakProgressErrorNext": {
     "description": "rev.rv_speak.progress.error.next"
   },
@@ -10750,7 +10750,7 @@
   "@revRvPlayErrorWhy": {
     "description": "rev.rv_play.error.why"
   },
-  "revRvPlayErrorNext": "Try again.",
+  "revRvPlayErrorNext": "Retry.",
   "@revRvPlayErrorNext": {
     "description": "rev.rv_play.error.next"
   },
@@ -10876,7 +10876,7 @@
   "@revRvContribVerifyFailWhy": {
     "description": "rev.rv_contrib.verify.fail.why"
   },
-  "revRvContribVerifyFailNext": "Try again.",
+  "revRvContribVerifyFailNext": "Retry.",
   "@revRvContribVerifyFailNext": {
     "description": "rev.rv_contrib.verify.fail.next"
   },
@@ -10916,7 +10916,7 @@
   "@revRvContribFailWhy": {
     "description": "rev.rv_contrib.fail.why"
   },
-  "revRvContribFailNext": "Try again.",
+  "revRvContribFailNext": "Retry.",
   "@revRvContribFailNext": {
     "description": "rev.rv_contrib.fail.next"
   },
@@ -10978,7 +10978,7 @@
   "revChatSearchEmptyAction": "Search again",
   "revChatErrorWhat": "That did not finish.",
   "revChatErrorWhy": "The server did not return a result.",
-  "revChatErrorDo": "Try again.",
+  "revChatErrorDo": "Retry.",
   "revChatErrorAction": "Retry",
   "revChatLockedTitle": "Locked",
   "revChatLockedBody": "A guardian must open this.",
@@ -10987,7 +10987,7 @@
   "revChatRetry": "Retry",
   "revChatBlocked": "Blocked on the server.",
   "revChatReported": "Report sent to the server.",
-  "revChatActionFailed": "The server did not accept that. Try again.",
+  "revChatActionFailed": "The server did not accept that. Retry.",
   "revChatModerationTitle": "Moderation",
   "revChatNotModerator": "You are not a moderator.",
   "revChatWelcomeTitle": "Chat guidelines",
@@ -11269,11 +11269,11 @@
   "@cultureMannerismsNeedsLanguage": {
     "description": "Cultural hub when Mannerisms cannot open without a language list"
   },
-  "cultureHistoryOpenFailed": "History could not open. Try again.",
+  "cultureHistoryOpenFailed": "History could not open. Retry.",
   "@cultureHistoryOpenFailed": {
     "description": "Cultural hub when History fails to open"
   },
-  "cultureMannerismsOpenFailed": "Mannerisms could not open. Try again.",
+  "cultureMannerismsOpenFailed": "Mannerisms could not open. Retry.",
   "@cultureMannerismsOpenFailed": {
     "description": "Cultural hub when Mannerisms fails to open"
   },
@@ -11313,7 +11313,7 @@
   "@learnF012LoadFailedWhy": {
     "description": "Placement load-failure why line"
   },
-  "learnF012LoadFailedNext": "Try again, or skip to start at A1.",
+  "learnF012LoadFailedNext": "Retry, or skip to start at A1.",
   "@learnF012LoadFailedNext": {
     "description": "Placement load-failure next-step line"
   },
@@ -11414,7 +11414,7 @@
   "@wordMatch057UnavailableWhy": {
     "description": "Word Match unavailable why"
   },
-  "wordMatch057UnavailableNext": "Try again to reload your words.",
+  "wordMatch057UnavailableNext": "Retry to reload your words.",
   "@wordMatch057UnavailableNext": {
     "description": "Word Match unavailable next step"
   },
@@ -11472,7 +11472,7 @@
   "@wordMatch058UnavailableWhy": {
     "description": "Word Match Audio unavailable why"
   },
-  "wordMatch058UnavailableNext": "Try again to reload your words.",
+  "wordMatch058UnavailableNext": "Retry to reload your words.",
   "@wordMatch058UnavailableNext": {
     "description": "Word Match Audio unavailable next step"
   },
@@ -11533,7 +11533,7 @@
   "@fillBlank059UnavailableWhy": {
     "description": "Fill in the Blank unavailable why"
   },
-  "fillBlank059UnavailableNext": "Try again to reload reviewed cloze items.",
+  "fillBlank059UnavailableNext": "Retry to reload reviewed cloze items.",
   "@fillBlank059UnavailableNext": {
     "description": "Fill in the Blank unavailable next step"
   },
@@ -11637,7 +11637,7 @@
   "@pictureWord060UnavailableWhy": {
     "description": "Picture-Word unavailable why copy"
   },
-  "pictureWord060UnavailableNext": "Try again to reload reviewed illustrations.",
+  "pictureWord060UnavailableNext": "Retry to reload reviewed illustrations.",
   "@pictureWord060UnavailableNext": {
     "description": "Picture-Word unavailable next-step copy"
   },
@@ -11685,7 +11685,7 @@
   "@memoryMap061UnavailableWhy": {
     "description": "Memory Map unavailable why copy"
   },
-  "memoryMap061UnavailableNext": "Try again to reload your words.",
+  "memoryMap061UnavailableNext": "Retry to reload your words.",
   "@memoryMap061UnavailableNext": {
     "description": "Memory Map unavailable next-step copy"
   },
@@ -11774,7 +11774,7 @@
   "@speedChallenge062UnavailableWhy": {
     "description": "Speed Challenge unavailable why"
   },
-  "speedChallenge062UnavailableNext": "Try again to reload your words.",
+  "speedChallenge062UnavailableNext": "Retry to reload your words.",
   "@speedChallenge062UnavailableNext": {
     "description": "Speed Challenge unavailable next step"
   },
@@ -11873,7 +11873,7 @@
   "@speedRound063UnavailableWhy": {
     "description": "Speed Round unavailable why"
   },
-  "speedRound063UnavailableNext": "Try again to reload your words.",
+  "speedRound063UnavailableNext": "Retry to reload your words.",
   "@speedRound063UnavailableNext": {
     "description": "Speed Round unavailable next step"
   },
@@ -11942,7 +11942,7 @@
   "@storyBuilder064UnavailableWhy": {
     "description": "Story Builder unavailable why"
   },
-  "storyBuilder064UnavailableNext": "Try again to reload reviewed story items.",
+  "storyBuilder064UnavailableNext": "Retry to reload reviewed story items.",
   "@storyBuilder064UnavailableNext": {
     "description": "Story Builder unavailable next step"
   },
@@ -12014,7 +12014,7 @@
   "@grammarDetective065UnavailableWhy": {
     "description": "Grammar Detective unavailable why"
   },
-  "grammarDetective065UnavailableNext": "Try again to reload reviewed grammar cases.",
+  "grammarDetective065UnavailableNext": "Retry to reload reviewed grammar cases.",
   "@grammarDetective065UnavailableNext": {
     "description": "Grammar Detective unavailable next step"
   },
