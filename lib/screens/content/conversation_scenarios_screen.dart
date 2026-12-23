@@ -158,19 +158,12 @@ class _ConversationScenariosScreenBodyState
           final title = item['title']?.toString();
           final description = item['description']?.toString();
           if (id == null || title == null || description == null) return null;
-          final difficulty = (item['difficulty']?.toString() ?? 'beginner').toLowerCase();
-          final normalizedDifficulty = switch (difficulty) {
-            'easy' => 'beginner',
-            'medium' => 'intermediate',
-            'hard' => 'advanced',
-            _ => difficulty,
-          };
           return ConversationScenario(
             id: id,
             title: title,
             description: description,
-            difficulty: normalizedDifficulty,
-            estimatedTime: (item['estimatedTime'] as num?)?.toInt() ?? 6,
+            difficulty: _storedDifficulty(item['difficulty']),
+            estimatedTime: _storedEstimatedTime(item['estimatedTime']),
             contextImage: item['contextImage']?.toString(),
             context: item['context']?.toString() ?? description,
             language: item['language']?.toString() ?? language,
@@ -179,6 +172,25 @@ class _ConversationScenariosScreenBodyState
         })
         .whereType<ConversationScenario>()
         .toList();
+  }
+
+  String? _storedDifficulty(dynamic raw) {
+    final String difficulty = raw?.toString().trim().toLowerCase() ?? '';
+    if (difficulty.isEmpty) return null;
+    return switch (difficulty) {
+      'easy' => 'beginner',
+      'medium' => 'intermediate',
+      'hard' => 'advanced',
+      _ => difficulty,
+    };
+  }
+
+  int? _storedEstimatedTime(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is num) return raw.toInt();
+    final String text = raw.toString().trim();
+    if (text.isEmpty) return null;
+    return int.tryParse(text) ?? num.tryParse(text)?.toInt();
   }
 
   String _normalizePracticeType(String? raw) {
@@ -598,8 +610,8 @@ class ConversationScenario {
   final String id;
   final String title;
   final String description;
-  final String difficulty; // beginner, intermediate, advanced
-  final int estimatedTime; // minutes
+  final String? difficulty; // beginner, intermediate, advanced when stored
+  final int? estimatedTime; // minutes when stored
   final String? contextImage;
   final String context;
   final String language;
@@ -609,8 +621,8 @@ class ConversationScenario {
     required this.id,
     required this.title,
     required this.description,
-    required this.difficulty,
-    required this.estimatedTime,
+    this.difficulty,
+    this.estimatedTime,
     this.contextImage,
     required this.context,
     required this.language,
@@ -656,10 +668,25 @@ class _ScenarioCard extends StatelessWidget {
     }
   }
 
+  String? get _storedDifficultyLabel {
+    final String? difficulty = scenario.difficulty?.trim();
+    if (difficulty == null || difficulty.isEmpty) return null;
+    return difficulty;
+  }
+
+  String _semanticsLabel() {
+    final String? difficulty = _storedDifficultyLabel;
+    if (difficulty == null) {
+      return 'Conversation scenario: ${scenario.title}. Tap to start.';
+    }
+    return 'Conversation scenario: ${scenario.title}. $difficulty. Tap to start.';
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
     final difficultyColor = _getDifficultyColor();
+    final String? storedDifficultyLabel = _storedDifficultyLabel;
 
     return Container(
       margin: EdgeInsets.only(bottom: PolieSpacing.md),
@@ -681,7 +708,7 @@ class _ScenarioCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: Semantics(
-          label: 'Conversation scenario: ${scenario.title}. ${scenario.difficulty}. Tap to start.',
+          label: _semanticsLabel(),
           button: true,
           child: InkWell(
             onTap: () {
@@ -759,24 +786,26 @@ class _ScenarioCard extends StatelessWidget {
                       SizedBox(height: PolieSpacing.sm),
                       Row(
                         children: [
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: PolieSpacing.sm,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: difficultyColor.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(PolieRadius.sm),
-                            ),
-                            child: Text(
-                              scenario.difficulty.toUpperCase(),
-                              style: PolieTypography.label(context).copyWith(
-                                color: difficultyColor,
-                                fontSize: 10.sp,
+                          if (storedDifficultyLabel != null) ...[
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: PolieSpacing.sm,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: difficultyColor.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(PolieRadius.sm),
+                              ),
+                              child: Text(
+                                storedDifficultyLabel.toUpperCase(),
+                                style: PolieTypography.label(context).copyWith(
+                                  color: difficultyColor,
+                                  fontSize: 10.sp,
+                                ),
                               ),
                             ),
-                          ),
-                          SizedBox(width: PolieSpacing.sm),
+                            SizedBox(width: PolieSpacing.sm),
+                          ],
                           Container(
                             padding: EdgeInsets.symmetric(
                               horizontal: PolieSpacing.sm,
@@ -794,19 +823,21 @@ class _ScenarioCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          SizedBox(width: PolieSpacing.sm),
-                          Icon(
-                            Icons.access_time,
-                            size: 14.sp,
-                            color: PolieColors.textSecondary,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${scenario.estimatedTime} min',
-                            style: PolieTypography.bodySmall(context).copyWith(
+                          if (scenario.estimatedTime != null) ...[
+                            SizedBox(width: PolieSpacing.sm),
+                            Icon(
+                              Icons.access_time,
+                              size: 14.sp,
                               color: PolieColors.textSecondary,
                             ),
-                          ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${scenario.estimatedTime} min',
+                              style: PolieTypography.bodySmall(context).copyWith(
+                                color: PolieColors.textSecondary,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ],
