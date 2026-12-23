@@ -1,3 +1,7 @@
+import 'package:flutter/material.dart';
+import 'package:lingafriq/services/ai/polie_voice_input_service.dart';
+import 'package:lingafriq/services/voice/voice_api_service.dart';
+import 'package:lingafriq/utils/supported_languages.dart';
 import 'dart:async';
 
 import 'package:lingafriq/features/polie_workspace/polie_workspace_models.dart';
@@ -376,4 +380,54 @@ mixin PolieWorkspaceHostHandlers5 on PolieWorkspaceHostState, PolieWorkspaceHost
         activeConversationId: activeConversationId,
         turnStarted: turnStarted,
       );
+
+Future<void> toggleTutorVoiceInput() async {
+  if (voiceListening.value) {
+    voiceListening.value = false;
+    try {
+      final bytes = await voiceService.stopHold();
+      final Map<String, dynamic>? payload = await ref
+          .read(voiceApiServiceProvider)
+          .transcribeAudioBytes(
+            audioBytes: bytes,
+            language: SupportedLanguages.getLanguageCode(targetLanguage),
+          );
+      final String transcript = polieTranscriptFromGatewayPayload(payload);
+      if (transcript.isEmpty) {
+        modeError.value = 'No transcript returned. Please try speaking again.';
+        return;
+      }
+      tutorInput.text = transcript;
+      tutorInput.selection = TextSelection.fromPosition(
+        TextPosition(offset: tutorInput.text.length),
+      );
+    } catch (e) {
+      modeError.value =
+          'Voice input failed: ${e.toString().length > 80 ? e.toString().substring(0, 80) : e}';
+    }
+    return;
+  }
+  voiceErrorMessage.value = null;
+  try {
+    late StreamSubscription<PolieVoiceTranscript> sub;
+    sub = voiceService.transcripts.listen(
+      (t) {
+        tutorInput.text = t.text;
+        tutorInput.selection = TextSelection.fromPosition(
+          TextPosition(offset: tutorInput.text.length),
+        );
+      },
+      onError: (e) {
+        modeError.value = e.toString();
+        sub.cancel();
+      },
+      onDone: () => sub.cancel(),
+    );
+    voiceListening.value = true;
+    await voiceService.startHold(language: targetLanguage);
+  } catch (e) {
+    voiceListening.value = false;
+    modeError.value = e.toString();
+  }
+}
 }

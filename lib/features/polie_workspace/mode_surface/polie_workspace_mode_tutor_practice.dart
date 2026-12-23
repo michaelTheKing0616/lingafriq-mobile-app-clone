@@ -73,6 +73,40 @@ Widget buildPolieTutorPracticePanel(
           const SizedBox(height: 12),
           Row(
             children: [
+              if (a.onToggleTutorVoiceInput != null) ...[
+                Semantics(
+                  button: true,
+                  label: a.tutorVoiceListening
+                      ? 'Stop voice input'
+                      : 'Speak your answer',
+                  child: IconButton.outlined(
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(46, 46),
+                      backgroundColor: a.tutorVoiceListening
+                          ? cs.primaryContainer
+                          : cs.surfaceContainerLowest,
+                      side: BorderSide(
+                        color: a.tutorVoiceListening
+                            ? cs.primary
+                            : cs.outlineVariant,
+                      ),
+                    ),
+                    tooltip: a.tutorVoiceListening
+                        ? 'Tap to stop recording'
+                        : 'Speak answer',
+                    onPressed: a.isBusy ? null : a.onToggleTutorVoiceInput,
+                    icon: Icon(
+                      a.tutorVoiceListening
+                          ? Icons.mic_rounded
+                          : Icons.mic_none_rounded,
+                      color: a.tutorVoiceListening
+                          ? cs.primary
+                          : cs.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
               Expanded(
                 child: FilledButton(
                   style: FilledButton.styleFrom(

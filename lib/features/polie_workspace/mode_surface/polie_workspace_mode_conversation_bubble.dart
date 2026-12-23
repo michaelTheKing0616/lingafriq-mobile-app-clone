@@ -7,6 +7,7 @@ import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_
 import 'package:lingafriq/features/polie_workspace/polie_workspace_models.dart';
 import 'package:lingafriq/services/learning/living_dictionary_service.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
+import 'package:lingafriq/widgets/lingai/tone_marked_text.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -54,16 +55,28 @@ Widget buildLingAiReplyBubble({
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              MarkdownBody(
-                                data: ai.messageTarget,
-                                styleSheet: MarkdownStyleSheet(
-                                  p: LingAfriqFonts.roleStyle(
+                              if (ToneMarkedText.hasAnyToneSignal(ai.messageTarget) &&
+                                  !RegExp(r'[*_`#]').hasMatch(ai.messageTarget))
+                                ToneMarkedText(
+                                  text: ai.messageTarget,
+                                  selectable: true,
+                                  style: LingAfriqFonts.roleStyle(
                                     color: cs.onSurface,
                                     fontSize: 15,
                                     height: 1.4,
                                   ),
+                                )
+                              else
+                                MarkdownBody(
+                                  data: ai.messageTarget,
+                                  styleSheet: MarkdownStyleSheet(
+                                    p: LingAfriqFonts.roleStyle(
+                                      color: cs.onSurface,
+                                      fontSize: 15,
+                                      height: 1.4,
+                                    ),
+                                  ),
                                 ),
-                              ),
                               if (a.conversationIncludeEnglishTranslations
                                       .value &&
                                   effectiveTranslations.isNotEmpty) ...[

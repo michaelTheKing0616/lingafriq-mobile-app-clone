@@ -3,6 +3,7 @@ import 'package:lingafriq/features/polie_workspace/lingai_conversation_prefs.dar
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_conversation_bubble.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_conversation_composer.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_conversation_settings.dart';
+import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_conversation_sheets.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
@@ -49,10 +50,25 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
                       ),
                     ),
                   ),
+                  IconButton(
+                    tooltip: 'Chat history',
+                    constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                    padding: EdgeInsets.zero,
+                    onPressed: () => showLingAiConversationHistorySheet(a),
+                    icon: Icon(Icons.history_rounded, size: 19, color: cs.onSurfaceVariant),
+                  ),
+                  if (a.conversationMessages.isNotEmpty)
+                    IconButton(
+                      tooltip: 'Chat summary',
+                      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                      padding: EdgeInsets.zero,
+                      onPressed: () => showLingAiConversationSummarySheet(a),
+                      icon: Icon(Icons.summarize_outlined, size: 19, color: cs.primary),
+                    ),
                   TextButton.icon(
                     style: TextButton.styleFrom(
                       minimumSize: const Size(0, 36),
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
                     ),
                     onPressed: openChatSettings,
                     icon: const Icon(Icons.tune_rounded, size: 17),

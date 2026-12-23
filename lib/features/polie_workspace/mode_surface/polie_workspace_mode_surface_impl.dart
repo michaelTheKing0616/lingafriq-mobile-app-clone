@@ -76,6 +76,8 @@ Widget polieWorkspaceModeSurface({
   required Set<String> introDismissed,
   required void Function(String modeName) onDismissIntro,
   required String tutorStreakBannerText,
+  bool tutorVoiceListening = false,
+  Future<void> Function()? onToggleTutorVoiceInput,
 })  {
   final a = PolieModeSurfaceArgs(
     key: key,
@@ -139,6 +141,8 @@ Widget polieWorkspaceModeSurface({
     introDismissed: introDismissed,
     onDismissIntro: onDismissIntro,
     tutorStreakBannerText: tutorStreakBannerText,
+    tutorVoiceListening: tutorVoiceListening,
+    onToggleTutorVoiceInput: onToggleTutorVoiceInput,
   );
   return switch (mode) {
     PolieMode.translation => buildPolieTranslationModeSurface(a),

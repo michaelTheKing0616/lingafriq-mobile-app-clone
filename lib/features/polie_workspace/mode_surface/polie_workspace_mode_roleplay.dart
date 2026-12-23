@@ -3,6 +3,7 @@ import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
+import 'package:lingafriq/widgets/lingai/tone_marked_text.dart';
 
 Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
   final layout = a.layout();
@@ -180,6 +181,47 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                       ),
                   ],
                 ),
+                if (a.roleplayMessages.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Text(
+                        'Scene goals',
+                        style: LingAfriqFonts.roleStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                      const Spacer(),
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(0, 32),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          foregroundColor: cs.primary,
+                        ),
+                        onPressed: () {
+                          final checked = lingAiRoleplayCheckedGoals.value[scene] ??
+                              const <String>{};
+                          showLingAiRoleplaySummarySheet(
+                            a: a,
+                            scene: scene,
+                            character: character,
+                            goals: goals,
+                            checkedGoals: checked,
+                          );
+                        },
+                        icon: const Icon(Icons.flag_outlined, size: 15),
+                        label: const Text(
+                          'Finish scene',
+                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (goals.isNotEmpty)
+                    LingAiRoleplayGoalStrip(scene: scene, goals: goals),
+                ],
               ],
             ),
           ),
@@ -227,35 +269,7 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                         alignment: WrapAlignment.center,
                         children: [
                           for (final g in goals)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: cs.surfaceContainerLowest,
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: cs.outlineVariant),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.check_circle_outline_rounded,
-                                    size: 16,
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    g,
-                                    style: LingAfriqFonts.roleStyle(
-                                      fontSize: 12.5,
-                                      color: cs.onSurface,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                            LingAiRoleplayGoalPill(scene: scene, goal: g),
                         ],
                       ),
                     ],
@@ -353,8 +367,8 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                               ],
                             ),
                             const SizedBox(height: 6),
-                            Text(
-                              ai.characterResponse.targetLang,
+                            ToneMarkedText(
+                              text: ai.characterResponse.targetLang,
                               style: LingAfriqFonts.roleStyle(
                                 color: cs.onSurface,
                                 fontWeight: FontWeight.w600,

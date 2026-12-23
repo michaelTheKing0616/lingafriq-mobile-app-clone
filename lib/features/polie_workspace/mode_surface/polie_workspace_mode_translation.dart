@@ -8,6 +8,7 @@ import 'package:lingafriq/screens/ai_chat/polie_workspace_shared.dart';
 import 'package:lingafriq/services/learning/living_dictionary_service.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
+import 'package:lingafriq/widgets/lingai/tone_marked_text.dart';
 
 Widget buildPolieTranslationModeSurface(PolieModeSurfaceArgs a) {
   final layout = a.layout();
@@ -223,8 +224,9 @@ Widget buildPolieTranslationModeSurface(PolieModeSurfaceArgs a) {
               ),
             )
           else ...[
-            SelectableText(
-              primaryOut,
+            ToneMarkedText(
+              text: primaryOut,
+              selectable: true,
               style: LingAfriqFonts.roleStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w600,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
+import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_review_deck.dart';
 import 'package:lingafriq/screens/vocabulary/living_dictionary_screen.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
@@ -74,73 +75,9 @@ class _LingAiReviewSurfaceState extends State<_LingAiReviewSurface> {
               children: [
                 layout.errorBanner(a.modeError),
                 if (_tab == 0) ...[
-                  layout.card(
-                    Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        children: [
-                          const LingAiMascot(
-                            pose: LingAiMascotPose.idle,
-                            size: 80,
-                            decorative: true,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            hasData
-                                ? 'Ready to practise?'
-                                : 'Start building your review deck',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: LingAfriqFonts.display,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: cs.onSurface,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            hasData
-                                ? 'Review words you learned in Vocabulary and phrases saved to your Living Dictionary.'
-                                : 'Save phrases from Translation, Tutor, or Conversation, or rate Vocabulary words Good or Easy.',
-                            textAlign: TextAlign.center,
-                            style: LingAfriqFonts.roleStyle(
-                              fontSize: 14,
-                              color: cs.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: cs.primary,
-                              foregroundColor: cs.onPrimary,
-                              minimumSize: const Size.fromHeight(46),
-                            ),
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const LivingDictionaryScreen(),
-                                ),
-                              );
-                            },
-                            icon: const Icon(Icons.menu_book_outlined, size: 18),
-                            label: const Text('Open Living Dictionary'),
-                          ),
-                          const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size.fromHeight(44),
-                              side: BorderSide(color: cs.outline),
-                              foregroundColor: cs.primary,
-                            ),
-                            onPressed: a.isBusy ? null : a.onLoadReview,
-                            icon: const Icon(Icons.replay_rounded, size: 18),
-                            label: Text(
-                              a.isBusy ? 'Refreshing...' : 'Refresh summary',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  LingAiSavedPhrasesReviewDeck(
+                    args: a,
+                    hasInsightsData: hasData,
                   ),
                 ] else ...[
                   // Insights tab (separate from active Review!)

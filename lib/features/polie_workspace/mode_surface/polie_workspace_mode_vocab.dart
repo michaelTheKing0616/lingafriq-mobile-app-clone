@@ -5,6 +5,7 @@ import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_
 import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
+import 'package:lingafriq/widgets/lingai/tone_marked_text.dart';
 
 Widget buildPolieVocabModeSurface(PolieModeSurfaceArgs a) {
   final layout = a.layout();
@@ -232,8 +233,8 @@ Widget buildPolieVocabModeSurface(PolieModeSurfaceArgs a) {
                     ],
                   ),
                   const SizedBox(height: 28),
-                  Text(
-                    card.word,
+                  ToneMarkedText(
+                    text: card.word,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: LingAfriqFonts.display,

@@ -489,5 +489,4 @@ Future<void> stopConversationHoldToTalk() async {
   }
 }
 
-
 }

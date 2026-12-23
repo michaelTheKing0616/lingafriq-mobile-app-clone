@@ -66,6 +66,8 @@ class PolieModeSurfaceArgs {
   final Set<String> introDismissed;
   final void Function(String modeName) onDismissIntro;
   final String tutorStreakBannerText;
+  final bool tutorVoiceListening;
+  final Future<void> Function()? onToggleTutorVoiceInput;
   const PolieModeSurfaceArgs({
     required this.key,
     required this.context,
@@ -128,6 +130,8 @@ class PolieModeSurfaceArgs {
     required this.introDismissed,
     required this.onDismissIntro,
     required this.tutorStreakBannerText,
+    this.tutorVoiceListening = false,
+    this.onToggleTutorVoiceInput,
   });
   PolieModeSurfaceLayout layout() => PolieModeSurfaceLayout(context, theme, mode);
 }

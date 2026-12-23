@@ -150,3 +150,314 @@ Widget buildLingAiRoleplayComposer({
     ),
   );
 }
+
+
+/// Tracks which scene goals the learner has checked off during the active session.
+final ValueNotifier<Map<String, Set<String>>> lingAiRoleplayCheckedGoals =
+    ValueNotifier<Map<String, Set<String>>>(const <String, Set<String>>{});
+
+void toggleLingAiRoleplayGoal(String scene, String goal) {
+  final next = <String, Set<String>>{
+    for (final e in lingAiRoleplayCheckedGoals.value.entries)
+      e.key: Set<String>.from(e.value),
+  };
+  final set = next.putIfAbsent(scene, () => <String>{});
+  if (!set.remove(goal)) set.add(goal);
+  lingAiRoleplayCheckedGoals.value = next;
+}
+
+/// Shows an honest end-of-scene summary based strictly on real session data.
+Future<void> showLingAiRoleplaySummarySheet({
+  required PolieModeSurfaceArgs a,
+  required String scene,
+  required LingAiRoleplayCharacter character,
+  required List<String> goals,
+  required Set<String> checkedGoals,
+}) {
+  final cs = Theme.of(a.context).colorScheme;
+  final userTurns = a.roleplayMessages.where((m) => (m.userText ?? '').trim().isNotEmpty).length;
+  final replyTurns = a.roleplayMessages.where((m) => m.ai != null).toList();
+  final phrases = <String>[];
+  for (final r in replyTurns) {
+    final t = r.ai!.characterResponse.targetLang.trim();
+    if (t.isNotEmpty && !phrases.contains(t) && phrases.length < 5) {
+      phrases.add(t);
+    }
+  }
+
+  return showModalBottomSheet<void>(
+    context: a.context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    backgroundColor: cs.surfaceContainerLowest,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (sheetCtx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const LingAiMascot(
+                  pose: LingAiMascotPose.celebrate,
+                  size: 48,
+                  decorative: true,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Scene summary',
+                        style: TextStyle(
+                          fontFamily: LingAfriqFonts.display,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                          color: cs.onSurface,
+                        ),
+                      ),
+                      Text(
+                        '$scene · with ${character.name}',
+                        style: LingAfriqFonts.roleStyle(
+                          fontSize: 13,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: _SummaryMetric(
+                    label: 'Your turns',
+                    value: '$userTurns',
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _SummaryMetric(
+                    label: 'Replies',
+                    value: '${replyTurns.length}',
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _SummaryMetric(
+                    label: 'Goals',
+                    value: '${checkedGoals.length}/${goals.length}',
+                  ),
+                ),
+              ],
+            ),
+            if (phrases.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text(
+                'Phrases heard',
+                style: LingAfriqFonts.roleStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: cs.onSurface,
+                ),
+              ),
+              const SizedBox(height: 8),
+              for (final p in phrases)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: cs.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          p,
+                          style: LingAfriqFonts.roleStyle(
+                            fontSize: 13.5,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Listen',
+                        constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                        padding: EdgeInsets.zero,
+                        onPressed: () => a.onSpeakText(
+                          p,
+                          languageName: a.translationTargetLang.value,
+                        ),
+                        icon: Icon(Icons.volume_up_outlined, size: 18, color: cs.primary),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+            const SizedBox(height: 14),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: cs.primary,
+                foregroundColor: cs.onPrimary,
+                minimumSize: const Size.fromHeight(46),
+              ),
+              onPressed: () => Navigator.of(sheetCtx).pop(),
+              child: const Text('Done'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _SummaryMetric extends StatelessWidget {
+  const _SummaryMetric({required this.label, required this.value});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cs.outlineVariant),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              fontFamily: LingAfriqFonts.display,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: cs.primary,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: LingAfriqFonts.roleStyle(
+              fontSize: 11.5,
+              color: cs.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+class LingAiRoleplayGoalStrip extends StatelessWidget {
+  const LingAiRoleplayGoalStrip({
+    super.key,
+    required this.scene,
+    required this.goals,
+  });
+
+  final String scene;
+  final List<String> goals;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ValueListenableBuilder<Map<String, Set<String>>>(
+      valueListenable: lingAiRoleplayCheckedGoals,
+      builder: (_, map, __) {
+        final checked = map[scene] ?? const <String>{};
+        return Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final g in goals)
+              FilterChip(
+                selected: checked.contains(g),
+                label: Text(
+                  g,
+                  style: LingAfriqFonts.roleStyle(
+                    fontSize: 11.5,
+                    color: checked.contains(g)
+                        ? cs.onPrimaryContainer
+                        : cs.onSurfaceVariant,
+                  ),
+                ),
+                selectedColor: cs.primaryContainer,
+                backgroundColor: cs.surfaceContainerLow,
+                side: BorderSide(color: cs.outlineVariant),
+                visualDensity: VisualDensity.compact,
+                onSelected: (_) => toggleLingAiRoleplayGoal(scene, g),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class LingAiRoleplayGoalPill extends StatelessWidget {
+  const LingAiRoleplayGoalPill({
+    super.key,
+    required this.scene,
+    required this.goal,
+  });
+
+  final String scene;
+  final String goal;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ValueListenableBuilder<Map<String, Set<String>>>(
+      valueListenable: lingAiRoleplayCheckedGoals,
+      builder: (_, map, __) {
+        final done = (map[scene] ?? const <String>{}).contains(goal);
+        return InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => toggleLingAiRoleplayGoal(scene, goal),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: done ? cs.primaryContainer : cs.surfaceContainerLowest,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: done ? cs.primary : cs.outlineVariant,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  done
+                      ? Icons.check_circle_rounded
+                      : Icons.check_circle_outline_rounded,
+                  size: 16,
+                  color: done ? cs.primary : cs.onSurfaceVariant,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  goal,
+                  style: LingAfriqFonts.roleStyle(
+                    fontSize: 12.5,
+                    color: done ? cs.onPrimaryContainer : cs.onSurface,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
