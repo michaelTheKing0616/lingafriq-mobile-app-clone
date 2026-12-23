@@ -21,10 +21,11 @@ enum TranslationRating {
   wrong,      // 1 star
 }
 
-/// Stored translation-feedback language. Missing or blank stays unlabeled.
+/// Stored translation-feedback language or metrics language pair.
+/// Missing or blank stays unlabeled.
 ///
-/// Does not invent `en`, `yo`, English, or Yoruba. A stored value such as
-/// yo, yoruba, hausa, ha, or en is returned unchanged.
+/// Does not invent `en`, `yo`, `en-yo`, English, or Yoruba. A stored value
+/// such as yo, yoruba, hausa, ha, en, en-yo, or en-hausa is returned unchanged.
 String storedTranslationFeedbackLanguage(Object? value) {
   if (value == null) return '';
   final language = value.toString();
@@ -179,7 +180,7 @@ class ModelMetrics {
   factory ModelMetrics.fromJson(Map<String, dynamic> json) {
     return ModelMetrics(
       model: json['model'] ?? 'unknown',
-      languagePair: json['languagePair'] ?? 'en-yo',
+      languagePair: storedTranslationFeedbackLanguage(json['languagePair']),
       totalTranslations: json['totalTranslations'] ?? 0,
       feedbackCount: json['feedbackCount'] ?? 0,
       averageRating: (json['averageRating'] ?? 0.0).toDouble(),
