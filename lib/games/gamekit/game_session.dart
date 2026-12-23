@@ -1,6 +1,20 @@
 import '../../models/game/game_session_model.dart' as backend;
 import 'game_result.dart';
 
+/// Stored GameKit CEFR. Missing, null, or blank stays unlabeled.
+/// Does not invent A2.
+String? storedGameKitLevel(String? level) {
+  final String stored = level?.trim() ?? '';
+  if (stored.isEmpty) return null;
+  return stored;
+}
+
+/// Difficulty argument for Polie client methods that require a String.
+/// Unlabeled levels stay empty and are not replaced with A2.
+String gameKitRequiredClientDifficulty(String? level) {
+  return storedGameKitLevel(level) ?? '';
+}
+
 /// Extended game session with performance tracking
 class GameSession {
   final String sessionId;
