@@ -26,6 +26,7 @@ import 'package:lingafriq/widgets/pan_african_app_bar.dart';
 import 'package:lingafriq/utils/integration_helpers.dart';
 import 'package:lingafriq/utils/transport_error_policy.dart';
 import 'package:livekit_client/livekit_client.dart';
+import 'package:lingafriq/widgets/livekit/livekit_video_widgets.dart';
 import '../../widgets/whiteboard/interactive_whiteboard.dart';
 import 'package:lingafriq/content/lingafriq_ux_voice.dart';
 import '../ai_chat/polie_workspace_screen.dart';
@@ -477,7 +478,7 @@ class _ClassroomView extends HookConsumerWidget {
             final localP = room.localParticipant;
             participants.value = [
               {
-                'name': localP?.name ?? 'You',
+                'name': storedLiveKitParticipantName(localP?.name),
                 'id': localP?.sid ?? 'local',
                 'isLocal': true,
               },
@@ -488,7 +489,7 @@ class _ClassroomView extends HookConsumerWidget {
               final remoteParts = <String, RemoteParticipant>{};
               final participantList = <Map<String, dynamic>>[
                 {
-                  'name': localP?.name ?? 'You',
+                  'name': storedLiveKitParticipantName(localP?.name),
                   'id': localP?.sid ?? 'local',
                   'isLocal': true,
                 },
@@ -498,7 +499,7 @@ class _ClassroomView extends HookConsumerWidget {
               for (final participant in room.remoteParticipants.values) {
                 remoteParts[participant.sid] = participant;
                 participantList.add({
-                  'name': participant.name,
+                  'name': storedLiveKitParticipantName(participant.name),
                   'id': participant.sid,
                   'isLocal': false,
                 });
@@ -598,7 +599,11 @@ class _ClassroomView extends HookConsumerWidget {
             child: IconButton(
               icon: const Icon(Icons.people_outline, semanticLabel: 'Participants'),
               onPressed: () {
-                _showParticipantsDialog(context, participants.value, isDark);
+                showLiveClassroomMaterial3ParticipantsDialog(
+                  context,
+                  participants.value,
+                  isDark,
+                );
               },
               tooltip: 'Participants',
             ),
@@ -817,11 +822,15 @@ class _ClassroomView extends HookConsumerWidget {
     );
   }
 
-  void _showParticipantsDialog(
-    BuildContext context,
-    List<Map<String, dynamic>> participants,
-    bool isDark,
-  ) {
+}
+
+/// Participants dialog for Live Classroom. Missing names stay unlabeled.
+@visibleForTesting
+void showLiveClassroomMaterial3ParticipantsDialog(
+  BuildContext context,
+  List<Map<String, dynamic>> participants,
+  bool isDark,
+) {
     showDialog(
       context: context,
       builder: (context) {
@@ -843,15 +852,16 @@ class _ClassroomView extends HookConsumerWidget {
                 leading: CircleAvatar(
                   backgroundColor: PanAfricanColors.primary,
                   child: Text(
-                    (participant['name'] ?? 'U')[0].toUpperCase(),
+                    storedLiveKitParticipantInitial(participant['name']),
                     style: TextStyle(color: dialogColorScheme.onPrimary),
                   ),
                 ),
                 title: Text(
-                  participant['name'] ?? 'Participant',
+                  storedLiveKitParticipantName(participant['name']) ?? '',
                   style: PanAfricanTypography.bodyLarge(context),
                 ),
-                trailing: participant['id'] == 'local'
+                trailing: participant['id'] == 'local' ||
+                        participant['isLocal'] == true
                     ? Chip(
                         label: const Text('You'),
                         backgroundColor: PanAfricanColors.primary,
@@ -875,7 +885,6 @@ class _ClassroomView extends HookConsumerWidget {
       );
       },
     );
-  }
 }
 
 /// Video Grid Widget
@@ -941,7 +950,7 @@ class _VideoGrid extends StatelessWidget {
           liveParticipant = remoteParticipants[participantId];
         }
         
-        return _VideoTile(
+        return LiveClassroomMaterial3VideoTile(
           participant: participant,
           liveParticipant: liveParticipant,
           isDark: isDark,
@@ -1082,13 +1091,15 @@ class _ControlButton extends StatelessWidget {
   }
 }
 
-/// Video Tile Widget
-class _VideoTile extends StatelessWidget {
+/// Live Classroom video tile. Missing participant names stay unlabeled.
+@visibleForTesting
+class LiveClassroomMaterial3VideoTile extends StatelessWidget {
   final Map<String, dynamic> participant;
   final Participant? liveParticipant;
   final bool isDark;
 
-  const _VideoTile({
+  const LiveClassroomMaterial3VideoTile({
+    super.key,
     required this.participant,
     this.liveParticipant,
     required this.isDark,
@@ -1124,7 +1135,7 @@ class _VideoTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(PanAfricanRadius.sm),
               ),
               child: Text(
-                participant['name'] ?? 'Participant',
+                storedLiveKitParticipantName(participant['name']) ?? '',
                 style: PanAfricanTypography.labelSmall(context)
                     .copyWith(color: colorScheme.onSurface),
               ),
@@ -1167,14 +1178,14 @@ class _VideoTile extends StatelessWidget {
             radius: 40.r,
             backgroundColor: PanAfricanColors.primary,
             child: Text(
-              (participant['name'] ?? 'U')[0].toUpperCase(),
+              storedLiveKitParticipantInitial(participant['name']),
               style: PanAfricanTypography.headlineSmall(context)
                   .copyWith(color: Theme.of(context).colorScheme.onPrimary),
             ),
           ),
           SizedBox(height: PanAfricanSpacing.sm),
           Text(
-            participant['name'] ?? 'Participant',
+            storedLiveKitParticipantName(participant['name']) ?? '',
             style: PanAfricanTypography.titleMedium(context),
           ),
         ],

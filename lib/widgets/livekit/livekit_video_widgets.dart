@@ -4,6 +4,22 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 
+/// Stored LiveKit / classroom participant name.
+/// Missing, null, or blank stays unlabeled.
+String? storedLiveKitParticipantName(dynamic raw) {
+  if (raw == null) return null;
+  final stored = raw.toString().trim();
+  if (stored.isEmpty) return null;
+  return stored;
+}
+
+/// First letter of a stored participant name. Nameless stays unlabeled.
+String storedLiveKitParticipantInitial(dynamic raw) {
+  final stored = storedLiveKitParticipantName(raw);
+  if (stored == null) return '';
+  return stored[0].toUpperCase();
+}
+
 /// Reusable grid of participant tiles with [VideoTrackRenderer] when a camera track exists.
 class LiveKitParticipantGrid extends StatelessWidget {
   const LiveKitParticipantGrid({
@@ -142,7 +158,7 @@ class LiveKitVideoTile extends StatelessWidget {
                         borderRadius: BorderRadius.circular(PanAfricanRadius.sm),
                       ),
                       child: Text(
-                        participant['name']?.toString() ?? 'Participant',
+                        storedLiveKitParticipantName(participant['name']) ?? '',
                         style: PanAfricanTypography.labelSmall(context).copyWith(
                           color: colorScheme.onSurface,
                         ),
@@ -177,7 +193,6 @@ class LiveKitVideoTile extends StatelessWidget {
       return VideoTrackRenderer(videoTrack);
     }
 
-    final name = participant['name']?.toString() ?? 'U';
     return ColoredBox(
       color: isDark
           ? PanAfricanColors.surfaceContainerDark
@@ -187,7 +202,7 @@ class LiveKitVideoTile extends StatelessWidget {
           radius: 28.r,
           backgroundColor: PanAfricanColors.primary,
           child: Text(
-            name.isNotEmpty ? name[0].toUpperCase() : '?',
+            storedLiveKitParticipantInitial(participant['name']),
             style: PanAfricanTypography.titleLarge(context).copyWith(
               color: Theme.of(context).colorScheme.onPrimary,
             ),
