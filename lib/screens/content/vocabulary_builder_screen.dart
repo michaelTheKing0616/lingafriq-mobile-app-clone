@@ -12,25 +12,53 @@ import 'package:dio/dio.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:velocity_x/velocity_x.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/screens/content/content_language.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:lingafriq/utils/media_url_resolver.dart';
 
 /// Enhanced Vocabulary Builder Screen
 /// Visual vocabulary cards, word families, picture matching, daily word
-class VocabularyBuilderScreen extends ConsumerStatefulWidget {
+class VocabularyBuilderScreen extends StatelessWidget {
   final String? language;
+
+  /// Test seam. Production uses [resolveNamedRouteStoredLearnerLanguage].
+  final Future<String?> Function()? loadStoredLanguage;
 
   const VocabularyBuilderScreen({
     super.key,
     this.language,
+    this.loadStoredLanguage,
   });
 
   @override
-  ConsumerState<VocabularyBuilderScreen> createState() => _VocabularyBuilderScreenState();
+  Widget build(BuildContext context) {
+    final String? explicit = storedContentLanguage(language);
+    if (explicit == null) {
+      return NamedRouteStoredLanguageGate(
+        loadLanguage: loadStoredLanguage,
+        builder: (String storedLanguage) =>
+            _VocabularyBuilderScreenBody(language: storedLanguage),
+      );
+    }
+    return _VocabularyBuilderScreenBody(language: explicit);
+  }
 }
 
-class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScreen>
+class _VocabularyBuilderScreenBody extends ConsumerStatefulWidget {
+  final String? language;
+
+  const _VocabularyBuilderScreenBody({
+    this.language,
+  });
+
+  @override
+  ConsumerState<_VocabularyBuilderScreenBody> createState() =>
+      _VocabularyBuilderScreenBodyState();
+}
+
+class _VocabularyBuilderScreenBodyState
+    extends ConsumerState<_VocabularyBuilderScreenBody>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   List<VocabularyWord> _allWords = [];

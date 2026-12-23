@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dio/dio.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/screens/content/content_language.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:velocity_x/velocity_x.dart';
@@ -21,19 +22,46 @@ bool writingPracticeAnswersMatch(String typed, String? expected) {
 
 /// Writing Practice Screen
 /// Translation exercises, sentence building, free writing with AI evaluation
-class WritingPracticeScreen extends ConsumerStatefulWidget {
+class WritingPracticeScreen extends StatelessWidget {
   final String? language;
+
+  /// Test seam. Production uses [resolveNamedRouteStoredLearnerLanguage].
+  final Future<String?> Function()? loadStoredLanguage;
 
   const WritingPracticeScreen({
     super.key,
     this.language,
+    this.loadStoredLanguage,
   });
 
   @override
-  ConsumerState<WritingPracticeScreen> createState() => _WritingPracticeScreenState();
+  Widget build(BuildContext context) {
+    final String? explicit = storedContentLanguage(language);
+    if (explicit == null) {
+      return NamedRouteStoredLanguageGate(
+        loadLanguage: loadStoredLanguage,
+        builder: (String storedLanguage) =>
+            _WritingPracticeScreenBody(language: storedLanguage),
+      );
+    }
+    return _WritingPracticeScreenBody(language: explicit);
+  }
 }
 
-class _WritingPracticeScreenState extends ConsumerState<WritingPracticeScreen>
+class _WritingPracticeScreenBody extends ConsumerStatefulWidget {
+  final String? language;
+
+  const _WritingPracticeScreenBody({
+    this.language,
+  });
+
+  @override
+  ConsumerState<_WritingPracticeScreenBody> createState() =>
+      _WritingPracticeScreenBodyState();
+}
+
+class _WritingPracticeScreenBodyState
+    extends ConsumerState<_WritingPracticeScreenBody>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   List<WritingExercise> _exercises = [];

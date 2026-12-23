@@ -8,6 +8,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/api.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/screens/content/content_language.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:lingafriq/screens/magazine/culture_magazine_screen_enhanced.dart';
@@ -19,19 +20,45 @@ import 'package:velocity_x/velocity_x.dart';
 
 /// Cultural Content Hub Screen
 /// Tabs: Stories, Proverbs, Music, Traditions, Food, History
-class CulturalHubScreen extends ConsumerStatefulWidget {
+class CulturalHubScreen extends StatelessWidget {
   final String? language;
+
+  /// Test seam. Production uses [resolveNamedRouteStoredLearnerLanguage].
+  final Future<String?> Function()? loadStoredLanguage;
 
   const CulturalHubScreen({
     super.key,
     this.language,
+    this.loadStoredLanguage,
   });
 
   @override
-  ConsumerState<CulturalHubScreen> createState() => _CulturalHubScreenState();
+  Widget build(BuildContext context) {
+    final String? explicit = storedContentLanguage(language);
+    if (explicit == null) {
+      return NamedRouteStoredLanguageGate(
+        loadLanguage: loadStoredLanguage,
+        builder: (String storedLanguage) =>
+            _CulturalHubScreenBody(language: storedLanguage),
+      );
+    }
+    return _CulturalHubScreenBody(language: explicit);
+  }
 }
 
-class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
+class _CulturalHubScreenBody extends ConsumerStatefulWidget {
+  final String? language;
+
+  const _CulturalHubScreenBody({
+    this.language,
+  });
+
+  @override
+  ConsumerState<_CulturalHubScreenBody> createState() =>
+      _CulturalHubScreenBodyState();
+}
+
+class _CulturalHubScreenBodyState extends ConsumerState<_CulturalHubScreenBody>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   List<CulturalContent> _allContent = [];

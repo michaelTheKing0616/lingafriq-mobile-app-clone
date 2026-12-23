@@ -9,25 +9,53 @@ import 'package:lingafriq/config/api_contract.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/screens/content/content_language.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 /// Listening Comprehension Practice Screen
 /// Audio clips with comprehension questions, difficulty levels, fill-in-the-blank
-class ListeningPracticeScreen extends ConsumerStatefulWidget {
+class ListeningPracticeScreen extends StatelessWidget {
   final String? language;
+
+  /// Test seam. Production uses [resolveNamedRouteStoredLearnerLanguage].
+  final Future<String?> Function()? loadStoredLanguage;
 
   const ListeningPracticeScreen({
     super.key,
     this.language,
+    this.loadStoredLanguage,
   });
 
   @override
-  ConsumerState<ListeningPracticeScreen> createState() => _ListeningPracticeScreenState();
+  Widget build(BuildContext context) {
+    final String? explicit = storedContentLanguage(language);
+    if (explicit == null) {
+      return NamedRouteStoredLanguageGate(
+        loadLanguage: loadStoredLanguage,
+        builder: (String storedLanguage) =>
+            _ListeningPracticeScreenBody(language: storedLanguage),
+      );
+    }
+    return _ListeningPracticeScreenBody(language: explicit);
+  }
 }
 
-class _ListeningPracticeScreenState extends ConsumerState<ListeningPracticeScreen> {
+class _ListeningPracticeScreenBody extends ConsumerStatefulWidget {
+  final String? language;
+
+  const _ListeningPracticeScreenBody({
+    this.language,
+  });
+
+  @override
+  ConsumerState<_ListeningPracticeScreenBody> createState() =>
+      _ListeningPracticeScreenBodyState();
+}
+
+class _ListeningPracticeScreenBodyState
+    extends ConsumerState<_ListeningPracticeScreenBody> {
   List<ListeningExercise> _exercises = [];
   ListeningExercise? _currentExercise;
   String _selectedDifficulty = 'normal'; // slow, normal, fast
