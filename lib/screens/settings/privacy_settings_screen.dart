@@ -249,7 +249,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text(
-                  'We could not update training contribution right now. Try again when you are online.',
+                  'We could not update training contribution right now. Retry when you are online.',
                 ),
               ),
             );
@@ -266,7 +266,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(
-                'Training contribution settings need a connection. Try again when you are online.',
+                'Training contribution settings need a connection. Retry when you are online.',
               ),
             ),
           );
@@ -307,7 +307,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(
-                'We could not save your choice. Check your connection and try again.',
+                'We could not save your choice. Check your connection and Retry.',
               ),
             ),
           );
@@ -336,7 +336,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text(
-                  'We could not update voice storage right now. Try again when you are online.',
+                  'We could not update voice storage right now. Retry when you are online.',
                 ),
               ),
             );
@@ -370,7 +370,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(
-                'Voice storage settings are not available offline yet. Connect and try again.',
+                'Voice storage settings are not available offline yet. Connect and Retry.',
               ),
             ),
           );
@@ -392,7 +392,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(
-                'We could not save your choice. Check your connection and try again.',
+                'We could not save your choice. Check your connection and Retry.',
               ),
             ),
           );
