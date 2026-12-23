@@ -13,20 +13,49 @@ import 'package:lingafriq/providers/ai_chat_provider_groq.dart'
     show groqChatProvider, PolieMode;
 import 'package:lingafriq/services/hybrid_polie/hybrid_polie_orchestrator.dart';
 import 'package:lingafriq/services/telemetry_service.dart';
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/services/localization/dynamic_localization_service.dart'
-    show AppLanguage;
+    show AppLanguage, DynamicLocalizationService;
 import 'package:lingafriq/services/vocabulary/vocabulary_service.dart';
 import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:permission_handler/permission_handler.dart';
 
+/// Stored tutor translation language. Missing, blank, or unknown stays unlabeled.
+/// Does not invent English, Yoruba, or `yo`.
+AppLanguage? storedTutorTranslationLanguage(String? raw) {
+  return DynamicLocalizationService.languageFromStoredValue(
+    honestLearnerLanguage(raw),
+  );
+}
+
+/// Unlabeled pill text when no language is stored or chosen.
+String tutorTranslationLanguagePillLabel(AppLanguage? language) {
+  return language?.name ?? '';
+}
+
 /// Translation Mode — Afro-futurist UI. Dual language pills, glass canvas, Adaptive/Literal tabs.
 class TutorTranslationModeScreen extends HookConsumerWidget {
-  const TutorTranslationModeScreen({super.key});
+  const TutorTranslationModeScreen({
+    super.key,
+    this.sourceLanguage,
+    this.targetLanguage,
+    this.loadStoredLanguage,
+  });
 
-  static String _displayName(AppLanguage lang) => lang.name;
-  static String? _regionTag(AppLanguage lang) =>
-      SupportedLanguages.getCountry(lang.code);
+  /// Stored source language. Missing or blank stays unlabeled.
+  final String? sourceLanguage;
+
+  /// Stored target language. Missing or blank may use the stored learner language.
+  final String? targetLanguage;
+
+  /// Test seam. Production uses [resolveNamedRouteStoredLearnerLanguage].
+  final Future<String?> Function()? loadStoredLanguage;
+
+  static String _displayName(AppLanguage? lang) =>
+      tutorTranslationLanguagePillLabel(lang);
+  static String? _regionTag(AppLanguage? lang) =>
+      lang == null ? null : SupportedLanguages.getCountry(lang.code);
 
   static String _sttLocaleFor(String code) {
     const map = {
@@ -62,8 +91,17 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textController = useTextEditingController();
-    final sourceLanguage = useState<AppLanguage>(AppLanguage.english);
-    final targetLanguage = useState<AppLanguage>(AppLanguage.yoruba);
+    final sourceLanguageState = useState<AppLanguage?>(
+      storedTutorTranslationLanguage(sourceLanguage),
+    );
+    final targetLanguageState = useState<AppLanguage?>(
+      storedTutorTranslationLanguage(targetLanguage),
+    );
+    final languageLoadFailed = useState(false);
+    final languageLoading = useState(
+      honestLearnerLanguage(targetLanguage) == null,
+    );
+    final languageReloadToken = useState(0);
     final translationType = useState<String>('adaptive');
     final isLoading = useState(false);
     final translationResult = useState<Map<String, dynamic>?>(null);
@@ -73,7 +111,49 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
     final resultViewMode = useState<String>('stacked');
     final speech = useMemoized(() => stt.SpeechToText(), []);
 
+    useEffect(() {
+      final String? explicitTarget = honestLearnerLanguage(targetLanguage);
+      if (explicitTarget != null) {
+        targetLanguageState.value = storedTutorTranslationLanguage(
+          explicitTarget,
+        );
+        languageLoading.value = false;
+        languageLoadFailed.value = false;
+        return null;
+      }
+
+      var cancelled = false;
+      languageLoading.value = true;
+      languageLoadFailed.value = false;
+      () async {
+        try {
+          final Future<String?> Function() loader =
+              loadStoredLanguage ?? resolveNamedRouteStoredLearnerLanguage;
+          final AppLanguage? stored = storedTutorTranslationLanguage(
+            await loader(),
+          );
+          if (cancelled) return;
+          targetLanguageState.value = stored;
+          languageLoading.value = false;
+          languageLoadFailed.value = false;
+        } catch (_) {
+          if (cancelled) return;
+          targetLanguageState.value = null;
+          languageLoading.value = false;
+          languageLoadFailed.value = true;
+        }
+      }();
+      return () {
+        cancelled = true;
+      };
+    }, [targetLanguage, loadStoredLanguage, languageReloadToken.value]);
+
     Future<void> translate() async {
+      final AppLanguage? source = sourceLanguageState.value;
+      final AppLanguage? target = targetLanguageState.value;
+      if (source == null || target == null) {
+        return;
+      }
       if (textController.text.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Please enter text to translate')),
@@ -87,15 +167,15 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
         final response = await orchestrator.orchestrate(
           userMessage: textController.text,
           mode: PolieMode.translation,
-          targetLanguage: targetLanguage.value.name,
-          sourceLanguage: sourceLanguage.value.name,
+          targetLanguage: target.name,
+          sourceLanguage: source.name,
           groqProvider: groqProvider,
           onTelemetry: (hybridResponse, {required elapsedMs}) async {
             await ref
                 .read(telemetryServiceProvider)
                 .trackHybridPolieResponse(
                   mode: PolieMode.translation.name,
-                  language: targetLanguage.value.name,
+                  language: target.name,
                   modelUsed: hybridResponse.model,
                   responseTimeMs: elapsedMs,
                   confidence: hybridResponse.confidence,
@@ -129,15 +209,19 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
 
     void swapLanguages() {
       HapticFeedback.lightImpact();
-      final from = sourceLanguage.value;
-      sourceLanguage.value = targetLanguage.value;
-      targetLanguage.value = from;
+      final AppLanguage? from = sourceLanguageState.value;
+      sourceLanguageState.value = targetLanguageState.value;
+      targetLanguageState.value = from;
     }
 
     Future<void> toggleVoiceInput() async {
       if (isListening.value) {
         await speech.stop();
         isListening.value = false;
+        return;
+      }
+      final AppLanguage? source = sourceLanguageState.value;
+      if (source == null) {
         return;
       }
       final status = await Permission.microphone.request();
@@ -183,10 +267,42 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
         listenFor: const Duration(seconds: 30),
         pauseFor: const Duration(seconds: 3),
         partialResults: true,
-        localeId: _sttLocaleFor(sourceLanguage.value.code),
+        localeId: _sttLocaleFor(source.code),
       );
       isListening.value = true;
     }
+
+    if (languageLoadFailed.value) {
+      return Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'The stored language could not be loaded.',
+                  textAlign: TextAlign.center,
+                ),
+                TextButton(
+                  onPressed: () {
+                    languageReloadToken.value = languageReloadToken.value + 1;
+                  },
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (languageLoading.value) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    final bool languagesReady =
+        sourceLanguageState.value != null && targetLanguageState.value != null;
 
     return LoadingOverlay(
       isLoading: isLoading.value,
@@ -226,17 +342,19 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
                       children: [
                         Expanded(
                           child: PolieLanguagePill(
-                            label: _displayName(sourceLanguage.value),
-                            regionTag: _regionTag(sourceLanguage.value),
-                            isSelected: true,
-                            accentColor: polieAccentForLanguage(
-                              sourceLanguage.value.name,
-                            ),
+                            label: _displayName(sourceLanguageState.value),
+                            regionTag: _regionTag(sourceLanguageState.value),
+                            isSelected: sourceLanguageState.value != null,
+                            accentColor: sourceLanguageState.value == null
+                                ? null
+                                : polieAccentForLanguage(
+                                    sourceLanguageState.value!.name,
+                                  ),
                             onTap: () => _showLanguagePicker(
                               context,
                               availableLanguages,
-                              sourceLanguage.value,
-                              (lang) => sourceLanguage.value = lang,
+                              sourceLanguageState.value,
+                              (lang) => sourceLanguageState.value = lang,
                             ),
                           ),
                         ),
@@ -250,20 +368,23 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
                         ),
                         Expanded(
                           child: PolieLanguagePill(
-                            label: _displayName(targetLanguage.value),
-                            regionTag: _regionTag(targetLanguage.value),
-                            isSelected: true,
-                            accentColor: polieAccentForLanguage(
-                              SupportedLanguages.getKeyFromCode(
-                                    targetLanguage.value.code,
-                                  ) ??
-                                  targetLanguage.value.name.toLowerCase(),
-                            ),
+                            label: _displayName(targetLanguageState.value),
+                            regionTag: _regionTag(targetLanguageState.value),
+                            isSelected: targetLanguageState.value != null,
+                            accentColor: targetLanguageState.value == null
+                                ? null
+                                : polieAccentForLanguage(
+                                    SupportedLanguages.getKeyFromCode(
+                                          targetLanguageState.value!.code,
+                                        ) ??
+                                        targetLanguageState.value!.name
+                                            .toLowerCase(),
+                                  ),
                             onTap: () => _showLanguagePicker(
                               context,
                               availableLanguages,
-                              targetLanguage.value,
-                              (lang) => targetLanguage.value = lang,
+                              targetLanguageState.value,
+                              (lang) => targetLanguageState.value = lang,
                             ),
                           ),
                         ),
@@ -304,7 +425,9 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
                                     : 'Start voice input',
                                 button: true,
                                 child: IconButton(
-                                  onPressed: () => toggleVoiceInput(),
+                                  onPressed: sourceLanguageState.value == null
+                                      ? null
+                                      : () => toggleVoiceInput(),
                                   icon: Icon(
                                     isListening.value
                                         ? Icons.mic_rounded
@@ -332,9 +455,9 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
                         child: PoliePrimaryButton(
                           label: 'Translate',
                           loading: isLoading.value,
-                          enabled: !isLoading.value,
+                          enabled: languagesReady && !isLoading.value,
                           icon: Icons.translate_rounded,
-                          onPressed: translate,
+                          onPressed: languagesReady ? translate : null,
                         ),
                       ),
                     ),
@@ -351,7 +474,7 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
                             context,
                             ref,
                             textController.text.trim(),
-                            targetLanguage.value,
+                            targetLanguageState.value,
                             translationResult.value!,
                             isDark,
                             resultViewMode.value,
@@ -402,7 +525,7 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
   void _showLanguagePicker(
     BuildContext context,
     List<AppLanguage> languages,
-    AppLanguage current,
+    AppLanguage? current,
     void Function(AppLanguage) onSelected,
   ) {
     showModalBottomSheet(
@@ -506,7 +629,7 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     String sourceText,
-    AppLanguage targetLang,
+    AppLanguage? targetLang,
     Map<String, dynamic> result,
     bool isDark,
     String viewMode,
@@ -597,7 +720,9 @@ class TutorTranslationModeScreen extends HookConsumerWidget {
               ),
             ),
           ],
-          if (sourceText.isNotEmpty && translatedText.isNotEmpty) ...[
+          if (sourceText.isNotEmpty &&
+              translatedText.isNotEmpty &&
+              targetLang != null) ...[
             SizedBox(height: PolieSpacing.lg),
             Divider(color: PolieColors.textSecondary.withValues(alpha: 0.3)),
             SizedBox(height: PolieSpacing.sm),
