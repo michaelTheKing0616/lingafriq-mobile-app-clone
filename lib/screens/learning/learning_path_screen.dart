@@ -961,7 +961,7 @@ class _LearningPathScreenState extends ConsumerState<LearningPathScreen> {
               FilledButton(
                 onPressed: () =>
                     ref.invalidate(pathLessonsProvider(widget.language)),
-                child: const Text('Try again'),
+                child: const Text('Retry'),
               ),
             ],
           ),

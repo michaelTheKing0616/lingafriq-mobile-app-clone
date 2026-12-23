@@ -143,10 +143,65 @@ void main() {
       );
       await settle(tester);
 
-      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
       expect(find.textContaining("couldn't load your path"), findsOneWidget);
       expect(find.textContaining('socket timeout'), findsNothing);
       expect(find.textContaining('Exception'), findsNothing);
+    });
+
+    testWidgets(
+        'failed path load shows Retry, not Try again, and Retry reruns the load',
+        (tester) async {
+      setPhoneSurface(tester);
+      var loadCount = 0;
+      var failLoads = true;
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            pathLessonsProvider.overrideWith((ref, _) {
+              loadCount++;
+              if (failLoads) {
+                throw Exception('socket timeout 10.0.0.1:443');
+              }
+              return Future.value(
+                PathLessonsSnapshot(
+                  lessons: [
+                    lesson(id: 1, name: 'Greetings', count: 5, completed: 0),
+                  ],
+                  source: PathLessonSource.network,
+                ),
+              );
+            }),
+            pathUnitsProvider.overrideWith(
+              (ref, _) async => const <PathUnitBannerData>[],
+            ),
+          ],
+          child: ScreenUtilInit(
+            designSize: const Size(390, 844),
+            builder: (_, __) => MaterialApp(
+              home: LearningPathScreen(language: language),
+            ),
+          ),
+        ),
+      );
+      await settle(tester);
+
+      expect(loadCount, 1);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      expect(find.textContaining("couldn't load your path"), findsOneWidget);
+      expect(find.textContaining('socket timeout'), findsNothing);
+
+      failLoads = false;
+      await tester.tap(find.text('Retry'));
+      await settle(tester);
+
+      expect(loadCount, greaterThan(1), reason: 'Retry reruns the path load');
+      expect(find.text('Retry'), findsNothing);
+      expect(find.text('Try again'), findsNothing);
+      expect(find.text('BEGIN'), findsOneWidget);
     });
 
     testWidgets(
