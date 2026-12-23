@@ -41,6 +41,8 @@ class GamificationProvider extends Notifier<GamificationState> {
   StreakCadence get streakCadence => state.streakCadence;
   FamilyPhraseSnapshot? get familyPhrase => state.familyPhrase;
   HeritageTreeSnapshot? get heritageTree => state.heritageTree;
+  String? get circleQuestLoadError => state.circleQuestLoadError;
+  String? get heritageTreeLoadError => state.heritageTreeLoadError;
 
   UserGamificationModel get gamification => state.gamification;
   List<Badge> get allBadges => List.unmodifiable(_allBadges);
@@ -496,6 +498,7 @@ class GamificationProvider extends Notifier<GamificationState> {
 
   /// P10-909 — load circle quest + phrase for a group.
   Future<void> refreshCircleQuest(String groupId) async {
+    state = state.copyWith(clearCircleQuestLoadError: true);
     try {
       final dio = ref.read(client);
       final questRes = await dio.get(
@@ -504,30 +507,40 @@ class GamificationProvider extends Notifier<GamificationState> {
       final phraseRes = await dio.get(
         ApiContract.url('/api/gamification/advanced/quests/family-phrase?groupId=$groupId'),
       );
-      if (questRes.data is Map<String, dynamic>) {
-        state = state.copyWith(circleQuest: CircleQuestSnapshot.fromJson(questRes.data as Map<String, dynamic>));
+      final questData = questRes.data;
+      final phraseData = phraseRes.data;
+      if (questData is! Map || phraseData is! Map) {
+        throw StateError('Circle quest load returned an unexpected payload');
       }
-      if (phraseRes.data is Map<String, dynamic>) {
-        state = state.copyWith(familyPhrase: FamilyPhraseSnapshot.fromJson(phraseRes.data as Map<String, dynamic>));
-      }
-      state = state.copyWith();
+      state = state.copyWith(
+        circleQuest: CircleQuestSnapshot.fromJson(Map<String, dynamic>.from(questData)),
+        familyPhrase: FamilyPhraseSnapshot.fromJson(Map<String, dynamic>.from(phraseData)),
+        clearCircleQuestLoadError: true,
+      );
     } catch (e) {
       logger.error('refreshCircleQuest failed', tag: 'gamification', error: e);
+      state = state.copyWith(circleQuestLoadError: 'unavailable');
     }
   }
 
   Future<void> refreshHeritageTree(String groupId) async {
+    state = state.copyWith(clearHeritageTreeLoadError: true);
     try {
       final dio = ref.read(client);
       final res = await dio.get(
         ApiContract.url('/api/gamification/advanced/quests/heritage-tree?groupId=$groupId'),
       );
-      if (res.data is Map<String, dynamic>) {
-        state = state.copyWith(heritageTree: HeritageTreeSnapshot.fromJson(res.data as Map<String, dynamic>));
-        state = state.copyWith();
+      final data = res.data;
+      if (data is! Map) {
+        throw StateError('Heritage tree load returned an unexpected payload');
       }
+      state = state.copyWith(
+        heritageTree: HeritageTreeSnapshot.fromJson(Map<String, dynamic>.from(data)),
+        clearHeritageTreeLoadError: true,
+      );
     } catch (e) {
       logger.error('refreshHeritageTree failed', tag: 'gamification', error: e);
+      state = state.copyWith(heritageTreeLoadError: 'unavailable');
     }
   }
 

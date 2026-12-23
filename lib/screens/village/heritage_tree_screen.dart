@@ -20,7 +20,9 @@ class _HeritageTreeScreenState extends ConsumerState<HeritageTreeScreen> {
   void initState() {
     super.initState();
     Future.microtask(
-      () => ref.read(gamificationProvider.notifier).refreshHeritageTree(widget.groupId),
+      () => ref
+          .read(gamificationProvider.notifier)
+          .refreshHeritageTree(widget.groupId),
     );
   }
 
@@ -41,27 +43,52 @@ class _HeritageTreeScreenState extends ConsumerState<HeritageTreeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tree = ref.watch(gamificationProvider.notifier).heritageTree;
+    ref.watch(gamificationProvider);
+    final notifier = ref.read(gamificationProvider.notifier);
+    final tree = notifier.heritageTree;
+    final loadFailed = notifier.heritageTreeLoadError != null;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
+    Future<void> retryLoad() {
+      return ref
+          .read(gamificationProvider.notifier)
+          .refreshHeritageTree(widget.groupId);
+    }
+
     return Scaffold(
-      backgroundColor:
-          isDark ? PanAfricanColors.backgroundDark : PanAfricanColors.backgroundLight,
+      backgroundColor: isDark
+          ? PanAfricanColors.backgroundDark
+          : PanAfricanColors.backgroundLight,
       appBar: AppBar(
-        title: Text('Heritage Tree', style: PanAfricanTypography.titleLarge(context)),
+        title: Text(
+          'Heritage Tree',
+          style: PanAfricanTypography.titleLarge(context),
+        ),
       ),
       body: ResponsiveSafeArea(
         child: ListView(
           padding: EdgeInsets.all(PanAfricanSpacing.md),
           children: [
-            if (tree == null)
-              Text('Growing your tree…', style: PanAfricanTypography.bodyMedium(context))
+            if (tree == null && loadFailed) ...[
+              Text(
+                'Could not load your Heritage Tree.',
+                style: PanAfricanTypography.bodyLarge(context),
+              ),
+              SizedBox(height: PanAfricanSpacing.md),
+              FilledButton(onPressed: retryLoad, child: const Text('Retry')),
+            ] else if (tree == null)
+              Text(
+                'Growing your tree…',
+                style: PanAfricanTypography.bodyMedium(context),
+              )
             else ...[
               Semantics(
                 label: _heritageSemanticsLabel(tree),
                 child: AnimatedContainer(
-                  duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 400),
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 400),
                   curve: Curves.easeOutCubic,
                   padding: EdgeInsets.all(PanAfricanSpacing.lg),
                   decoration: BoxDecoration(
@@ -100,12 +127,17 @@ class _HeritageTreeScreenState extends ConsumerState<HeritageTreeScreen> {
                 style: PanAfricanTypography.bodyMedium(context),
               ),
               SizedBox(height: PanAfricanSpacing.md),
-              Text('Growing with you', style: PanAfricanTypography.titleSmall(context)),
+              Text(
+                'Growing with you',
+                style: PanAfricanTypography.titleSmall(context),
+              ),
               ...tree.members.map(
                 (m) => ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: m.slot == null ? null : Text(m.slot!),
-                  trailing: m.isViewer ? const Icon(Icons.person_outline) : null,
+                  trailing: m.isViewer
+                      ? const Icon(Icons.person_outline)
+                      : null,
                 ),
               ),
             ],
