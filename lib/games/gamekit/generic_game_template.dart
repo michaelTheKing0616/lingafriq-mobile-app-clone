@@ -90,7 +90,7 @@ class GenericGame extends Game<GenericGameContent, GenericGameInput> {
       final polieContent = await polieClient.generateContent(
         gameId: gameId,
         language: session.language,
-        difficulty: gameKitRequiredClientDifficulty(session.level),
+        difficulty: session.level,
         userId: session.userId,
         sessionId: session.sessionId,
         previousPerformance: session.performanceProfile,
@@ -167,7 +167,7 @@ class GenericGameScoringEngine extends PolieScoringEngine {
         contentId: contentId,
         language: session.language,
         userInput: userInput,
-        difficulty: gameKitRequiredClientDifficulty(session.level),
+        difficulty: session.level,
         sessionMetrics: session.performanceProfile,
       );
 

@@ -75,7 +75,7 @@ abstract class PolieScoringEngine extends GameScoringEngine {
     required String contentId,
     required String language,
     required Map<String, dynamic> userInput,
-    required String difficulty,
+    String? difficulty,
     required Map<String, dynamic> sessionMetrics,
   }) async {
     return await polieClient.evaluateTurn(
