@@ -402,7 +402,7 @@ Stay in character. Respond naturally for the scene.
             characterResponse: RoleplayCharacterResponse(
               targetLang: '...',
               transliteration: '-',
-              english: '(Polie could not parse this response. Try again!)',
+              english: '(Polie could not parse this response. Retry!)',
               emotion: 'neutral',
               action: null,
             ),
