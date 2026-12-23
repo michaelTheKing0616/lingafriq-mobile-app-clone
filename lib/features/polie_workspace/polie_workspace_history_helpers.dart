@@ -32,6 +32,7 @@ TutorSessionResult polieBuildTutorSessionResult({
   required String answer,
   required TutorFeedbackPayload verdict,
   required String concept,
+  String? cefrLevel,
   List<String> extraTopics = const <String>[],
   List<String> extraGrammar = const <String>[],
   List<String> vocabularyOverride = const <String>[],
@@ -57,7 +58,7 @@ TutorSessionResult polieBuildTutorSessionResult({
   return TutorSessionResult(
     sessionId: 'polie_tutor_${DateTime.now().millisecondsSinceEpoch}',
     language: language,
-    cefrLevel: 'A1',
+    cefrLevel: storedTutorCefrLevel(cefrLevel),
     interactions: [
       TutorInteraction(
         type: 'exercise',
