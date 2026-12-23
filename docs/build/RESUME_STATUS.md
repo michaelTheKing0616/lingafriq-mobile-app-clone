@@ -138,7 +138,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-044 Home language tiles | partial | Native name shows. Four languages use bundled art. Other tiles still use a coloured monogram motif |
 | P-220 Staff reports | partial | Non-staff cannot open the queue. Search and stitch-hub hide the staff entry. Missing fields stay unlabeled. Admin console and mentor-session open remain |
 | P-061 Streak notification timing | partial | Main tabs start FCM without a permission prompt. Reminder settings asks when reminders are turned on. iOS local-notification setup, onboarding save after a denied prompt, and server streak truth remain |
-| P-057 Private chat | partial | Report or block is on the live chat. The client does not offer a DM to an unknown or under-18 peer. Device reconfirm and the server age band remain. Missing contact names still fall back to Learner or User |
+| P-057 Private chat | partial | Report or block is on the live chat. The client does not offer a DM to an unknown or under-18 peer. Chat search keeps a missing sender unlabeled. A failed chat search still looks empty. Device reconfirm and the server age band remain. Missing contact names still fall back to Learner or User |
 | P-068 Theme tokens | done | Former Color(0x) literals now use exact design tokens. Rendered colours are unchanged. No Color(0x) literals remain under lib/ except the generated token file |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
