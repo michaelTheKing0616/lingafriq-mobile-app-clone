@@ -28,4 +28,14 @@ void main() {
     expect(find.text('Games joining in'), findsOneWidget);
     expect(find.text('Tone Forge'), findsOneWidget);
   });
+
+  test('failed load copy uses Retry not Try again', () {
+    expect(
+      VillageFestivalCopy.error,
+      'We could not load the Village Festival. Retry.',
+    );
+    expect(VillageFestivalCopy.retry, 'Retry');
+    expect(VillageFestivalCopy.error, isNot(contains('Try again')));
+    expect(VillageFestivalCopy.retry, isNot('Try again'));
+  });
 }

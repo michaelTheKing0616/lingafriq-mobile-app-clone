@@ -203,8 +203,8 @@ class VillageFestivalCopy {
   static const instructions =
       'This week’s words lean into one theme across Arcade games. Your review queue still comes first.';
   static const loading = 'Loading this week’s festival…';
-  static const error = 'We could not load the Village Festival. Try again.';
-  static const retry = 'Try again';
+  static const error = 'We could not load the Village Festival. Retry.';
+  static const retry = 'Retry';
   static const endsToday = 'New theme starts tomorrow';
   static const supportedGamesHeading = 'Games joining in';
   static const noFestivalContent =
