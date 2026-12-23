@@ -262,13 +262,19 @@ class _MagazineArticleStructuredSections extends StatelessWidget {
   }
 }
 
+/// Returns a stored magazine language, or an empty string when it is missing or blank.
+String storedMagazineUserLanguage(String? value) {
+  if (value == null) return '';
+  return value.trim();
+}
+
 /// Widget for Article Detail with Enhanced Features
 class ArticleDetailEnhanced extends HookConsumerWidget {
   final Map<String, dynamic> article;
   final String? translatedTitle;
   final String? translatedExcerpt;
   final bool showTranslation;
-  final String userLanguage;
+  final String? userLanguage;
 
   const ArticleDetailEnhanced({
     super.key,
@@ -276,7 +282,7 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
     this.translatedTitle,
     this.translatedExcerpt,
     this.showTranslation = false,
-    this.userLanguage = 'english',
+    this.userLanguage,
   });
 
   @override
@@ -295,6 +301,7 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final storedTitle =
         _readMagazineSingleField(article, const ['title']) ?? '';
+    final storedUserLanguage = storedMagazineUserLanguage(userLanguage);
 
     useEffect(() {
       // Load related articles
@@ -418,7 +425,13 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
                               child: CircularProgressIndicator(strokeWidth: 2, color: Theme.of(context).colorScheme.onPrimary),
                             )
                           : const Icon(Icons.translate),
-                      label: Text(showTranslationState.value ? 'Show Original' : 'Translate to $userLanguage'),
+                      label: Text(
+                        showTranslationState.value
+                            ? 'Show Original'
+                            : (storedUserLanguage.isEmpty
+                                ? 'Translate'
+                                : 'Translate to $storedUserLanguage'),
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: PanAfricanColors.primary,
                         foregroundColor: Theme.of(context).colorScheme.onPrimary,
@@ -454,7 +467,12 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
 
               // Related Articles
               if (relatedArticles.value.isNotEmpty)
-                _buildRelatedArticlesSection(context, relatedArticles.value, isDark),
+                _buildRelatedArticlesSection(
+                  context,
+                  relatedArticles.value,
+                  isDark,
+                  storedUserLanguage,
+                ),
             ],
           ),
         ),
@@ -572,6 +590,7 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
     BuildContext context,
     List<Map<String, dynamic>> articles,
     bool isDark,
+    String storedUserLanguage,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -594,7 +613,10 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
                 Navigator.push(
                   context,
                   SmoothPageRoute(
-                    child: ArticleDetailEnhanced(article: article),
+                    child: ArticleDetailEnhanced(
+                      article: article,
+                      userLanguage: storedUserLanguage,
+                    ),
                   ),
                 );
               },
