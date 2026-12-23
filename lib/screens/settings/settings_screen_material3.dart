@@ -88,7 +88,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
     final notificationsEnabled = useState(true);
     final soundEffectsEnabled = useState(true);
     final dailyRemindersEnabled = useState(true);
-    final selectedLanguage = useState('english');
+    final selectedLanguage = useState<String?>(null);
     final biometricEnabled = useState<bool?>(null);
     final biometricAvailable = useState<bool>(false);
     final biometricType = useState<String?>(null);
@@ -110,6 +110,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
       );
       _loadCacheEncryptionSetting(cacheEncryptionEnabled);
       _loadPolieSerifPreference(polieSerifLanguageText);
+      _loadStoredAppLanguage(selectedLanguage);
       return null;
     }, []);
 
@@ -762,9 +763,40 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
         .slideX(begin: -0.03, end: 0, duration: 300.ms);
   }
 
+  /// Resolve a Settings language picker value to a supported [AppLanguage].
+  ///
+  /// Matches display names, ISO codes, and enum identifiers. Unmatched values
+  /// stay unlabeled and are not treated as English.
+  AppLanguage? _languageFromPickerValue(String value) {
+    for (final AppLanguage language in AppLanguage.values) {
+      if (language.name == value ||
+          language.displayName == value ||
+          language.code == value) {
+        return language;
+      }
+    }
+    return DynamicLocalizationService.languageFromStoredValue(value);
+  }
+
+  Future<void> _loadStoredAppLanguage(
+    ValueNotifier<String?> selectedLanguage,
+  ) async {
+    final AppLanguage? fromService = DynamicLocalizationService.currentLanguage;
+    if (fromService != null) {
+      selectedLanguage.value = fromService.name;
+      return;
+    }
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final AppLanguage? stored =
+        DynamicLocalizationService.languageFromStoredValue(
+          prefs.getString('app_language'),
+        );
+    selectedLanguage.value = stored?.name;
+  }
+
   void _showLanguagePicker(
     BuildContext context,
-    ValueNotifier<String> selectedLanguage,
+    ValueNotifier<String?> selectedLanguage,
     WidgetRef ref,
   ) async {
     await DynamicLocalizationService.initialize();
@@ -810,11 +842,11 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                   onChanged: (value) async {
                     HapticFeedback.selectionClick();
                     if (value == null) return;
-                    selectedLanguage.value = value;
-                    final appLang = AppLanguage.values.firstWhere(
-                      (e) => e.name == value,
-                      orElse: () => AppLanguage.english,
+                    final AppLanguage? appLang = _languageFromPickerValue(
+                      value,
                     );
+                    if (appLang == null) return;
+                    selectedLanguage.value = appLang.name;
                     await DynamicLocalizationService.setLanguage(appLang.code);
                     if (!context.mounted) return;
                     Navigator.pop(context);
