@@ -11,6 +11,20 @@ import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/integration_helpers.dart';
 import 'grammar_hub_screen.dart';
 
+/// Hero difficulty/CEFR line from stored values. Missing or blank fields stay unlabeled.
+/// Does not invent beginner, BEGINNER, or A1.
+String? storedGrammarLessonHeroLabel(Object? difficulty, Object? cefrLevel) {
+  final String storedDifficulty = storedGrammarTopicDifficulty(difficulty);
+  final String storedCefr = storedGrammarTopicCefrLevel(cefrLevel);
+  final String? difficultyLabel =
+      storedDifficulty.isEmpty ? null : storedDifficulty.toUpperCase();
+  final String? cefrLabel = storedCefr.isEmpty ? null : storedCefr;
+  if (difficultyLabel != null && cefrLabel != null) {
+    return '$difficultyLabel • $cefrLabel';
+  }
+  return difficultyLabel ?? cefrLabel;
+}
+
 class GrammarLessonScreen extends HookConsumerWidget {
   final GrammarTopic topic;
 
@@ -164,6 +178,10 @@ class GrammarLessonScreen extends HookConsumerWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final String? heroLabel = storedGrammarLessonHeroLabel(
+      topic.difficulty,
+      topic.cefrLevel,
+    );
     return Row(
       children: [
         Semantics(
@@ -189,13 +207,15 @@ class GrammarLessonScreen extends HookConsumerWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              SizedBox(height: PolieSpacing.xs),
-              Text(
-                '${topic.difficulty.toUpperCase()} • ${topic.cefrLevel}',
-                style: PolieTypography.body(context).copyWith(
-                  color: PolieColors.textSecondary,
+              if (heroLabel != null) ...[
+                SizedBox(height: PolieSpacing.xs),
+                Text(
+                  heroLabel,
+                  style: PolieTypography.body(context).copyWith(
+                    color: PolieColors.textSecondary,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
