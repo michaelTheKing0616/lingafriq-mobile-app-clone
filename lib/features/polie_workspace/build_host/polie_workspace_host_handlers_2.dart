@@ -320,12 +320,16 @@ Evaluate pedagogically:
         names: polieTutorTopicNames(l10nOf(context)),
       );
       harvest.tutorTurns.add(draft);
+      final storedCefrLevel =
+          (await tutorProgress.readStoredProgress(targetLanguage))
+              ?.currentCefrLevel;
       await tutorProgress.recordSession(
         polieBuildTutorSessionResult(
           language: targetLanguage,
           answer: answer,
           verdict: tutorFeedback.value!,
           concept: tutorLesson.value!.concept,
+          cefrLevel: storedCefrLevel,
           extraTopics: draft.topics,
           extraGrammar: draft.grammar,
           vocabularyOverride: draft.vocabulary,
