@@ -281,5 +281,102 @@ void main() {
         expect(message, contains('security certificate'));
       });
     });
+
+    group('failed-request copy says Retry', () {
+      DioException dioError({
+        required DioExceptionType type,
+        String path = '/test',
+        int? statusCode,
+      }) {
+        return DioException(
+          requestOptions: RequestOptions(path: path),
+          type: type,
+          message: type == DioExceptionType.connectionError
+              ? 'Connection refused'
+              : null,
+          response: statusCode == null
+              ? null
+              : Response(
+                  requestOptions: RequestOptions(path: path),
+                  statusCode: statusCode,
+                ),
+        );
+      }
+
+      void expectFailedRequestRetry(String message) {
+        expect(message, isNot(contains('Try again')));
+        expect(message, isNot(contains('try again')));
+        expect(
+          message.contains('Retry') || message.contains('retry'),
+          isTrue,
+          reason: 'failed-request copy should say Retry: $message',
+        );
+      }
+
+      test('sign-in failure says Retry, not Try again', () {
+        expectFailedRequestRetry(TransportErrorPolicy.genericSignInFailure);
+        expect(
+          TransportErrorPolicy.genericSignInFailure,
+          'Email or password is incorrect. Retry, or reset your password.',
+        );
+      });
+
+      test('5xx says retry, not try again', () {
+        expectFailedRequestRetry(
+          TransportErrorPolicy.toUserMessage(
+            dioError(type: DioExceptionType.badResponse, statusCode: 500),
+          ),
+        );
+      });
+
+      test('bad certificate says retry later, not try again later', () {
+        expectFailedRequestRetry(
+          TransportErrorPolicy.toUserMessage(
+            dioError(type: DioExceptionType.badCertificate),
+          ),
+        );
+      });
+
+      test('cannot connect says retry, not try again', () {
+        expectFailedRequestRetry(
+          TransportErrorPolicy.toUserMessage(
+            dioError(type: DioExceptionType.connectionError),
+          ),
+        );
+      });
+
+      test('4xx fallback says retry, not try again', () {
+        expectFailedRequestRetry(
+          TransportErrorPolicy.toUserMessage(
+            dioError(type: DioExceptionType.badResponse, statusCode: 400),
+          ),
+        );
+      });
+
+      test('rate-limit wait copy still says try again', () {
+        expect(
+          TransportErrorPolicy.messageForHttp429(
+            path: 'auth/jwt/create/',
+            retryAfterSeconds: 60,
+          ),
+          'Sign-in is temporarily limited. Please try again in 1 minute.',
+        );
+        expect(
+          TransportErrorPolicy.messageForHttp429(
+            path: '/other',
+            retryAfterSeconds: 120,
+          ),
+          'Please slow down. Try again in 2 minutes.',
+        );
+        expect(
+          TransportErrorPolicy.messageForHttp429(path: 'auth/jwt/create/'),
+          'Unable to sign in right now. The service may be busy — please try again in a few seconds.',
+        );
+        expect(
+          TransportErrorPolicy.messageForHttp429(path: '/other'),
+          "You're making requests too quickly. Please wait a moment and try again.",
+        );
+      });
+    });
   });
 }

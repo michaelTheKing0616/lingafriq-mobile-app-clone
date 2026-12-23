@@ -106,7 +106,7 @@ class TransportErrorPolicy {
   }
 
   static const String genericSignInFailure =
-      'Email or password is incorrect. Try again, or reset your password.';
+      'Email or password is incorrect. Retry, or reset your password.';
 
   static const String genericResetSent =
       'If that email has an account, we sent reset instructions.';
@@ -136,12 +136,12 @@ class TransportErrorPolicy {
     if (isBackendIssue(error)) {
       final statusCode = error.response?.statusCode;
       if (statusCode != null && statusCode >= 500) {
-        return 'The service is temporarily unavailable. Please try again in a few minutes.';
+        return 'The service is temporarily unavailable. Please retry in a few minutes.';
       }
       if (error.type == DioExceptionType.badCertificate) {
-        return 'Could not verify server security certificate. Please update the app or try again later.';
+        return 'Could not verify server security certificate. Please update the app or retry later.';
       }
-      return 'Cannot connect to the LingAfriq server. The server may be temporarily down — please try again shortly.';
+      return 'Cannot connect to the LingAfriq server. The server may be temporarily down — please retry shortly.';
     }
 
     if (isNetworkIssue(error)) {
@@ -175,13 +175,13 @@ class TransportErrorPolicy {
           final msg = data['message'] ?? data['error'] ?? data['detail'];
           if (msg is String && msg.trim().isNotEmpty) return msg.trim();
         }
-        return 'Request failed. Please try again.';
+        return 'Request failed. Please retry.';
       }
-      return 'Server error. Please try again later.';
+      return 'Server error. Please retry later.';
     }
 
     if (error.type == DioExceptionType.cancel) return 'Request was cancelled.';
 
-    return 'Unable to reach server. Please try again.';
+    return 'Unable to reach server. Please retry.';
   }
 }
