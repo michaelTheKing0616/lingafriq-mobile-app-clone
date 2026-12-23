@@ -74,16 +74,23 @@ class GrammarProgressNotifier extends Notifier<Map<String, GrammarMastery>> {
   }
 
   Future<void> updateMastery(String topicId, int score, int totalExercises) async {
-    final current = state[topicId] ?? GrammarMastery(topicId: topicId, masteryPercentage: 0);
-    
+    final current = state[topicId];
+    // Missing prior counts are treated as no completed work for this calculation
+    // only. The hub still leaves unlabeled mastery unlabeled until a value is stored.
+    final priorCompleted = current?.exercisesCompleted ?? 0;
+    final priorAverage = current?.averageScore ?? 0;
+    final newCompleted = priorCompleted + totalExercises;
+
     final newMastery = GrammarMastery(
       topicId: topicId,
       masteryPercentage: ((score / totalExercises) * 100).clamp(0, 100),
-      exercisesCompleted: current.exercisesCompleted + totalExercises,
+      exercisesCompleted: newCompleted,
       lastPracticed: DateTime.now(),
-      averageScore: ((current.averageScore * current.exercisesCompleted + score) /
-              (current.exercisesCompleted + totalExercises))
-          .clamp(0, 100),
+      averageScore: newCompleted == 0
+          ? priorAverage.toDouble()
+          : ((priorAverage * priorCompleted + score) / newCompleted)
+              .clamp(0, 100)
+              .toDouble(),
     );
 
     state = {...state, topicId: newMastery};
@@ -111,10 +118,11 @@ class GrammarProgressNotifier extends Notifier<Map<String, GrammarMastery>> {
     return state.entries
         .where((entry) {
           final mastery = entry.value;
-          if (mastery.masteryPercentage < 80) return true;
+          final storedMastery = mastery.masteryPercentage;
+          if (storedMastery == null || storedMastery < 80) return true;
           
           final daysSinceLastPractice = now.difference(mastery.lastPracticed).inDays;
-          final reviewInterval = _getReviewInterval(mastery.masteryPercentage);
+          final reviewInterval = _getReviewInterval(storedMastery);
           return daysSinceLastPractice >= reviewInterval;
         })
         .map((entry) => entry.key)
@@ -137,30 +145,54 @@ final grammarProgressProvider = NotifierProvider<GrammarProgressNotifier, Map<St
   () => GrammarProgressNotifier(),
 );
 
+/// Stored grammar mastery percentage, or null when missing.
+///
+/// A stored 0 is kept. Does not invent 0.
+double? storedGrammarMasteryPercentage(Object? raw) {
+  if (raw is num) return raw.toDouble();
+  return null;
+}
+
+/// Stored completed-exercise count, or null when missing.
+///
+/// A stored 0 is kept. Does not invent 0.
+int? storedGrammarExercisesCompleted(Object? raw) {
+  if (raw is int) return raw;
+  return null;
+}
+
+/// Stored average score, or null when missing.
+///
+/// A stored 0 is kept. Does not invent 0.
+double? storedGrammarAverageScore(Object? raw) {
+  if (raw is num) return raw.toDouble();
+  return null;
+}
+
 class GrammarMastery {
   final String topicId;
-  final double masteryPercentage;
-  final int exercisesCompleted;
+  final double? masteryPercentage;
+  final int? exercisesCompleted;
   final DateTime lastPracticed;
-  final double averageScore;
+  final double? averageScore;
 
   GrammarMastery({
     required this.topicId,
-    required this.masteryPercentage,
-    this.exercisesCompleted = 0,
+    this.masteryPercentage,
+    this.exercisesCompleted,
     DateTime? lastPracticed,
-    this.averageScore = 0,
+    this.averageScore,
   }) : lastPracticed = lastPracticed ?? DateTime.now();
 
   factory GrammarMastery.fromJson(Map<String, dynamic> json) {
     return GrammarMastery(
       topicId: json['topicId']?.toString() ?? '',
-      masteryPercentage: (json['masteryPercentage'] ?? 0).toDouble(),
-      exercisesCompleted: json['exercisesCompleted'] ?? 0,
+      masteryPercentage: storedGrammarMasteryPercentage(json['masteryPercentage']),
+      exercisesCompleted: storedGrammarExercisesCompleted(json['exercisesCompleted']),
       lastPracticed: json['lastPracticed'] != null
           ? DateTime.parse(json['lastPracticed'].toString())
           : DateTime.now(),
-      averageScore: (json['averageScore'] ?? 0).toDouble(),
+      averageScore: storedGrammarAverageScore(json['averageScore']),
     );
   }
 

@@ -195,7 +195,7 @@ class GrammarHubScreen extends HookConsumerWidget {
       itemCount: topics.length,
       itemBuilder: (context, index) {
         final topic = topics[index];
-        final mastery = progressMap[topic.id] ?? GrammarMastery(topicId: topic.id, masteryPercentage: 0);
+        final mastery = progressMap[topic.id];
         return _buildTopicCard(context, topic, mastery, isDark)
             .animate(delay: Duration(milliseconds: index * 50))
             .fadeIn(duration: 300.ms)
@@ -207,11 +207,15 @@ class GrammarHubScreen extends HookConsumerWidget {
   Widget _buildTopicCard(
     BuildContext context,
     GrammarTopic topic,
-    GrammarMastery mastery,
+    GrammarMastery? mastery,
     bool isDark,
   ) {
+    final storedMastery = storedGrammarHubMasteryPercentage(mastery);
+    final masteryLabel = storedGrammarHubMasteryLabel(storedMastery);
     return Semantics(
-      label: 'Grammar topic: ${topic.name}. ${mastery.masteryPercentage.toInt()} percent mastered. Tap to open.',
+      label: storedMastery == null
+          ? 'Grammar topic: ${topic.name}. Tap to open.'
+          : 'Grammar topic: ${topic.name}. ${storedMastery.toInt()} percent mastered. Tap to open.',
       button: true,
       child: GestureDetector(
         onTap: () {
@@ -229,7 +233,7 @@ class GrammarHubScreen extends HookConsumerWidget {
           padding: EdgeInsets.all(PolieSpacing.lg),
           child: Row(
             children: [
-              _buildProgressRing(mastery.masteryPercentage),
+              _buildProgressRing(storedMastery),
               SizedBox(width: PolieSpacing.md),
               Expanded(
                 child: Column(
@@ -247,14 +251,16 @@ class GrammarHubScreen extends HookConsumerWidget {
                         if (storedGrammarTopicDifficulty(topic.difficulty)
                             .isNotEmpty) ...[
                           _buildDifficultyBadge(topic.difficulty),
-                          SizedBox(width: PolieSpacing.sm),
+                          if (masteryLabel != null)
+                            SizedBox(width: PolieSpacing.sm),
                         ],
-                        Text(
-                          '${mastery.masteryPercentage.toInt()}% mastered',
-                          style: PolieTypography.bodySmall(context).copyWith(
-                            color: PolieColors.textSecondary,
+                        if (masteryLabel != null)
+                          Text(
+                            masteryLabel,
+                            style: PolieTypography.bodySmall(context).copyWith(
+                              color: PolieColors.textSecondary,
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ],
@@ -273,7 +279,7 @@ class GrammarHubScreen extends HookConsumerWidget {
     );
   }
 
-  Widget _buildProgressRing(double percentage) {
+  Widget _buildProgressRing(double? percentage) {
     return SizedBox(
       width: 60.w,
       height: 60.w,
@@ -284,20 +290,21 @@ class GrammarHubScreen extends HookConsumerWidget {
             width: 60.w,
             height: 60.w,
             child: CircularProgressIndicator(
-              value: percentage / 100,
+              value: percentage == null ? 0 : percentage / 100,
               strokeWidth: 6,
               backgroundColor: PolieColors.textSecondary.withValues(alpha: 0.2),
               valueColor: const AlwaysStoppedAnimation<Color>(PolieColors.goldEmber),
             ),
           ),
-          Text(
-            '${percentage.toInt()}%',
-            style: TextStyle(
-              fontSize: 12.sp,
-              fontWeight: FontWeight.bold,
-              color: PolieColors.goldEmber,
+          if (percentage != null)
+            Text(
+              '${percentage.toInt()}%',
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.bold,
+                color: PolieColors.goldEmber,
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -396,6 +403,21 @@ String storedGrammarTopicDifficulty(Object? value) {
 /// Does not invent A1.
 String storedGrammarTopicCefrLevel(Object? value) {
   return value?.toString().trim() ?? '';
+}
+
+/// Stored hub mastery percentage from a progress entry, or null when missing.
+///
+/// A stored 0 is kept. Does not invent 0.
+double? storedGrammarHubMasteryPercentage(GrammarMastery? mastery) {
+  return mastery?.masteryPercentage;
+}
+
+/// Visible hub mastery label, or null when mastery is missing.
+///
+/// Stored 0 still shows `0% mastered`. Does not invent 0% mastered.
+String? storedGrammarHubMasteryLabel(double? masteryPercentage) {
+  if (masteryPercentage == null) return null;
+  return '${masteryPercentage.toInt()}% mastered';
 }
 
 String _storedGrammarTopicCefrFromJson(Map<String, dynamic> json) {

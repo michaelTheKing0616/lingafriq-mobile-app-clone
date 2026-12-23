@@ -14,8 +14,8 @@ void main() {
 
       expect(mastery.topicId, 'topic1');
       expect(mastery.masteryPercentage, 0);
-      expect(mastery.exercisesCompleted, 0);
-      expect(mastery.averageScore, 0);
+      expect(mastery.exercisesCompleted, isNull);
+      expect(mastery.averageScore, isNull);
       expect(mastery.lastPracticed, isNotNull);
     });
 
@@ -50,9 +50,9 @@ void main() {
       final mastery = GrammarMastery.fromJson(json);
 
       expect(mastery.topicId, 'topic1');
-      expect(mastery.masteryPercentage, 0);
-      expect(mastery.exercisesCompleted, 0);
-      expect(mastery.averageScore, 0);
+      expect(mastery.masteryPercentage, isNull);
+      expect(mastery.exercisesCompleted, isNull);
+      expect(mastery.averageScore, isNull);
       expect(mastery.lastPracticed, isNotNull);
     });
   });
