@@ -86,26 +86,17 @@ class GenericGame extends Game<GenericGameContent, GenericGameInput> {
 
   @override
   Future<GenericGameContent> loadContent(GameSession session) async {
-    try {
-      final polieContent = await polieClient.generateContent(
-        gameId: gameId,
-        language: session.language,
-        difficulty: session.level,
-        userId: session.userId,
-        sessionId: session.sessionId,
-        previousPerformance: session.performanceProfile,
-        learningGoals: learningGoals ?? [],
-      );
+    final polieContent = await polieClient.generateContent(
+      gameId: gameId,
+      language: session.language,
+      difficulty: session.level,
+      userId: session.userId,
+      sessionId: session.sessionId,
+      previousPerformance: session.performanceProfile,
+      learningGoals: learningGoals ?? [],
+    );
 
-      return GenericGameContent.fromPolieContent(polieContent);
-    } catch (e) {
-      // Return fallback content
-      return GenericGameContent(
-        contentId: 'fallback_${DateTime.now().millisecondsSinceEpoch}',
-        text: 'Loading content...',
-        metadata: {'error': e.toString()},
-      );
-    }
+    return GenericGameContent.fromPolieContent(polieContent);
   }
 
   @override

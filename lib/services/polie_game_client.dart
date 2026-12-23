@@ -77,10 +77,17 @@ class PolieGameClient {
       );
 
       return PolieGameContent.fromJson(response.data);
-    } catch (e) {
+    } on DioException catch (e) {
       debugPrint('Error generating game content: $e');
-      // Return fallback content instead of throwing
-      return PolieGameContent.fallback(gameId: gameId, language: language);
+      throw GameEvaluationException(
+        TransportErrorPolicy.toUserMessage(e),
+      );
+    } catch (e) {
+      if (e is GameEvaluationException) rethrow;
+      debugPrint('Error generating game content: $e');
+      throw GameEvaluationException(
+        ErrorHandler.getUserFriendlyError(e),
+      );
     }
   }
 
@@ -141,7 +148,7 @@ class PolieGameContent {
   final List<double>? tones;
   final String? audioUrl;
   final String? culturalContext;
-  final double difficultyScore;
+  final double? difficultyScore;
   final Map<String, dynamic> scoringRules;
   final Map<String, dynamic> animationCues;
   final Map<String, dynamic>? metadata;
@@ -155,7 +162,7 @@ class PolieGameContent {
     this.tones,
     this.audioUrl,
     this.culturalContext,
-    required this.difficultyScore,
+    this.difficultyScore,
     required this.scoringRules,
     required this.animationCues,
     this.metadata,
@@ -173,27 +180,13 @@ class PolieGameContent {
           : null,
       audioUrl: json['audio_url'] as String?,
       culturalContext: json['cultural_context'] as String?,
-      difficultyScore: (json['difficulty_score'] as num?)?.toDouble() ?? 0.5,
+      difficultyScore: (json['difficulty_score'] as num?)?.toDouble(),
       scoringRules: json['scoring_rules'] as Map<String, dynamic>? ?? {},
       animationCues: json['animation_cues'] as Map<String, dynamic>? ?? {},
       metadata: json['metadata'] as Map<String, dynamic>?,
     );
   }
 
-  factory PolieGameContent.fallback({
-    required String gameId,
-    required String language,
-  }) {
-    return PolieGameContent(
-      contentId: 'fallback_${DateTime.now().millisecondsSinceEpoch}',
-      gameId: gameId,
-      language: language,
-      text: 'Loading content...',
-      difficultyScore: 0.5,
-      scoringRules: {},
-      animationCues: {},
-    );
-  }
 }
 
 /// Polie evaluation result - replaces random correctness
