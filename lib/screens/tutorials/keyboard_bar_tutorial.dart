@@ -234,7 +234,7 @@ class _KeyboardBarTutorialScreenState extends State<KeyboardBarTutorialScreen> {
           title: 'You are offline',
           body:
               'Reconnect to load the keyboard tutorial. Your lesson progress is safe.',
-          actionLabel: 'Try again',
+          actionLabel: 'Retry',
           onAction: () {
             if (!widget.isOffline) _bootstrap();
           },
@@ -244,7 +244,7 @@ class _KeyboardBarTutorialScreenState extends State<KeyboardBarTutorialScreen> {
           key: const ValueKey('kbd-tutorial-error'),
           title: 'Tutorial unavailable',
           body: _loadError ?? 'Something went wrong.',
-          actionLabel: 'Try again',
+          actionLabel: 'Retry',
           onAction: _bootstrap,
         );
       case KeyboardBarTutorialPhase.intro:
@@ -337,7 +337,7 @@ class _KeyboardBarTutorialScreenState extends State<KeyboardBarTutorialScreen> {
           ),
           SizedBox(height: 12.h),
           PanAfricanButton(
-            label: 'Try again',
+            label: 'Retry',
             onPressed: _retry,
             isOutlined: true,
             width: double.infinity,

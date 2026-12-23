@@ -69,13 +69,13 @@ void main() {
       await tester.tap(find.text('Check'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
       expect(
         find.textContaining('That is not ẹ'),
         findsWidgets,
       );
 
-      await tester.tap(find.text('Try again'));
+      await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
 
       await tester.tap(
