@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/game/phrase_card_model.dart';
 import '../models/game/game_session_model.dart';
 import '../models/game/game_content_failure.dart';
+import '../models/game/game_content_models.dart';
 import '../providers/gamification_provider.dart';
 import '../providers/user_provider.dart';
 import '../services/learning/fsrs6_scheduler.dart';

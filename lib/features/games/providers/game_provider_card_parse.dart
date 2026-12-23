@@ -1,5 +1,14 @@
 part of 'package:lingafriq/providers/game_provider.dart';
 
+/// Stored CEFR on a parsed game card. Prefers a stored `level`, then a stored
+/// `cefr`. Missing, null, or blank stays unlabeled.
+Object? storedParsedGameCardCefr(Map<String, dynamic> item) {
+  if (storedGameContentCefr(item['level']).isNotEmpty) {
+    return item['level'];
+  }
+  return item['cefr'];
+}
+
 mixin GameProviderCardParseMixin on Notifier<BaseProviderState> {
   GameProvider get _game => this as GameProvider;
 void _appendCardFromMap({
@@ -21,7 +30,10 @@ void _appendCardFromMap({
     final gloss =
         (item['gloss'] ?? item['translation'] ?? item['meaning'] ?? '')
             .toString();
-    final parsedLevel = (item['level'] ?? level ?? 'A0').toString();
+    final parsedLevel = resolvePhraseCardCefr(
+      itemCefr: storedParsedGameCardCefr(item),
+      sessionLevel: level,
+    );
 
     if (text.trim().isEmpty) return;
 

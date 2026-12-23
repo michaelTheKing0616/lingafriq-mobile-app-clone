@@ -1,5 +1,35 @@
 part of 'package:lingafriq/providers/game_provider.dart';
 
+/// Canonical POST `/api/games/game-content` body.
+///
+/// Missing, null, or blank [level] omits `difficulty`. A stored A1 or B1 is
+/// sent as that level. Does not invent A1.
+Map<String, dynamic> buildGameContentRequestData({
+  required String gameId,
+  required String language,
+  required int count,
+  String? level,
+  String? userId,
+  String? sessionId,
+}) {
+  final requestData = <String, dynamic>{
+    'game_id': gameId,
+    'language': language,
+    'count': count,
+  };
+  final storedLevel = storedGameContentCefr(level);
+  if (storedLevel.isNotEmpty) {
+    requestData['difficulty'] = storedLevel;
+  }
+  if (userId != null && userId.trim().isNotEmpty) {
+    requestData['user_id'] = userId;
+  }
+  if (sessionId != null && sessionId.trim().isNotEmpty) {
+    requestData['session_id'] = sessionId;
+  }
+  return requestData;
+}
+
 mixin GameProviderCardLoaderMixin on Notifier<BaseProviderState> {
   GameProvider get _game => this as GameProvider;
 /// Load cards for a game
@@ -40,18 +70,14 @@ mixin GameProviderCardLoaderMixin on Notifier<BaseProviderState> {
     // 1) Canonical route: POST /api/games/game-content
     // Backend mounts Polie game content under /api/games/*.
     try {
-      final requestData = <String, dynamic>{
-        'game_id': gameId ?? _game._currentSession?.gameType ?? 'phrase_cards',
-        'language': language,
-        'difficulty': level ?? 'A1',
-        'count': effectiveCount,
-      };
-      if (resolvedUserId != null && resolvedUserId.trim().isNotEmpty) {
-        requestData['user_id'] = resolvedUserId;
-      }
-      if (resolvedSessionId != null && resolvedSessionId.trim().isNotEmpty) {
-        requestData['session_id'] = resolvedSessionId;
-      }
+      final requestData = buildGameContentRequestData(
+        gameId: gameId ?? _game._currentSession?.gameType ?? 'phrase_cards',
+        language: language,
+        count: effectiveCount,
+        level: level,
+        userId: resolvedUserId,
+        sessionId: resolvedSessionId,
+      );
 
       final response = await ref
           .read(client)
@@ -144,7 +170,8 @@ mixin GameProviderCardLoaderMixin on Notifier<BaseProviderState> {
         'language': language,
         'count': effectiveCount,
       };
-      if (level != null) queryParams['level'] = level;
+      final storedLevel = storedGameContentCefr(level);
+      if (storedLevel.isNotEmpty) queryParams['level'] = storedLevel;
 
       final response = await ref
           .read(client)
@@ -173,7 +200,10 @@ mixin GameProviderCardLoaderMixin on Notifier<BaseProviderState> {
                       item['translation'] ??
                       item['meaning'] ??
                       '',
-                level: item['level'] ?? level ?? 'A0',
+                level: resolvePhraseCardCefr(
+                  itemCefr: storedParsedGameCardCefr(item),
+                  sessionLevel: level,
+                ),
                   tags:
                       (item['tags'] as List<dynamic>?)
                           ?.map((e) => e.toString())
