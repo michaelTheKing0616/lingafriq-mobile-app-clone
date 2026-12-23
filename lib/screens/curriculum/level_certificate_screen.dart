@@ -51,7 +51,7 @@ This note records local lesson completion only. It is not a verified can-do cred
       if (!mounted) return;
       setState(() {
         _sharing = false;
-        _shareError = 'The progress note could not be shared. Try again.';
+        _shareError = 'The progress note could not be shared. Retry.';
       });
     }
   }
@@ -106,7 +106,7 @@ This note records local lesson completion only. It is not a verified can-do cred
         const Spacer(),
         FilledButton(
           onPressed: _sharing ? null : _share,
-          child: const Text('Try again'),
+          child: const Text('Retry'),
         ),
       ],
     );
