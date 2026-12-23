@@ -199,7 +199,7 @@ class _ClipCameraScreenState extends State<ClipCameraScreen> {
     );
     if (!mounted) return;
     if (!result.ok) {
-      _setError(result.message ?? 'Something went wrong. Try again in a moment.');
+      _setError(result.message ?? 'Something went wrong. Retry in a moment.');
       return;
     }
     setState(() {
@@ -264,7 +264,7 @@ class _ClipCameraScreenState extends State<ClipCameraScreen> {
         return _statusPanel(
           icon: Icons.error_outline,
           title: 'Could not post',
-          subtitle: _errorMessage ?? 'Try again.',
+          subtitle: _errorMessage ?? 'Retry.',
           action: TextButton(
             onPressed: () => setState(() => _state = _ClipFlowState.recording),
             child: const Text('Back to record'),

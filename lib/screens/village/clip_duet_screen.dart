@@ -200,7 +200,7 @@ class _ClipDuetScreenState extends State<ClipDuetScreen> {
   Widget build(BuildContext context) {
     final l10nDuetStart = 'Start duet'; // copy_keys: duet.start
     final l10nDuetBlocked = 'Duet unavailable'; // copy_keys: duet.blocked
-    final l10nTryAgain = 'Try Again';
+    final l10nRetry = 'Retry';
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cs = Theme.of(context).colorScheme;
 
@@ -241,10 +241,10 @@ class _ClipDuetScreenState extends State<ClipDuetScreen> {
           _DuetFlowState.error => _messagePanel(
               icon: Icons.error_outline,
               title: 'Could not link',
-              subtitle: _errorMessage ?? l10nTryAgain,
+              subtitle: _errorMessage ?? l10nRetry,
               action: TextButton(
                 onPressed: () => setState(() => _state = _DuetFlowState.recording),
-                child: Text(l10nTryAgain),
+                child: Text(l10nRetry),
               ),
             ),
           _DuetFlowState.recording => Column(

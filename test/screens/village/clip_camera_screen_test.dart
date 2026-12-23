@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,5 +31,14 @@ void main() {
 
     await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
     await tester.pump();
+  });
+
+  test('failed clip post copy uses Retry, not Try again', () {
+    const path = 'lib/screens/village/clip_camera_screen.dart';
+    final code = File(path).readAsStringSync();
+    expect(code, contains('Something went wrong. Retry in a moment.'));
+    expect(code, contains("_errorMessage ?? 'Retry.'"));
+    expect(code, isNot(contains('Something went wrong. Try again in a moment.')));
+    expect(code, isNot(contains("_errorMessage ?? 'Try again.'")));
   });
 }

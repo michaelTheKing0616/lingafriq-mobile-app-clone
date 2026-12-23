@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,5 +42,13 @@ void main() {
 
     await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
     await tester.pump();
+  });
+
+  test('failed duet link shows Retry, not Try Again', () {
+    const path = 'lib/screens/village/clip_duet_screen.dart';
+    final code = File(path).readAsStringSync();
+    expect(code, contains("final l10nRetry = 'Retry'"));
+    expect(code, isNot(contains("'Try Again'")));
+    expect(code, isNot(contains('l10nTryAgain')));
   });
 }
