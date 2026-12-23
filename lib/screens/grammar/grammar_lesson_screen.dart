@@ -23,35 +23,58 @@ class GrammarLessonScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isLoading = useState(true);
     final grammarData = useState<Map<String, dynamic>?>(null);
+    final loadFailed = useState(false);
+    final reloadToken = useState(0);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final storedLanguage = storedGrammarTopicLanguage(topic.language);
+    final languageMissing = storedLanguage.isEmpty;
 
     Future<void> loadGrammarLesson() async {
+      if (languageMissing) {
+        isLoading.value = false;
+        grammarData.value = null;
+        loadFailed.value = false;
+        return;
+      }
+
       isLoading.value = true;
+      loadFailed.value = false;
+      grammarData.value = null;
       await safeAsync(
         context: context,
         operation: () async {
           final response = await ApiService.get(
             ApiContract.url('/api/grammar/explanations'),
             queryParameters: {
-              'language': topic.language,
+              'language': storedLanguage,
               'grammarPoint': topic.id,
             },
           );
 
-          if (response.statusCode == 200 && response.data != null) {
-            grammarData.value = response.data as Map<String, dynamic>;
+          if (response.statusCode == 200 && response.data is Map) {
+            grammarData.value = Map<String, dynamic>.from(
+              response.data as Map,
+            );
+          } else {
+            loadFailed.value = true;
           }
         },
         errorContext: 'loadGrammarLesson',
         showError: true,
+        onError: (_) {
+          loadFailed.value = true;
+        },
       );
+      if (grammarData.value == null) {
+        loadFailed.value = true;
+      }
       isLoading.value = false;
     }
 
     useEffect(() {
       loadGrammarLesson();
       return null;
-    }, []);
+    }, [reloadToken.value]);
 
     return Scaffold(
       body: Container(
@@ -67,21 +90,53 @@ class GrammarLessonScreen extends HookConsumerWidget {
           ),
         ),
         child: SafeArea(
-          child: isLoading.value
-              ? const Center(
-                  child: CircularProgressIndicator(color: PolieColors.goldEmber),
-                )
-              : grammarData.value == null
-                  ? Center(
-                      child: Text(
-                        'Grammar lesson not found',
-                        style: PolieTypography.body(context).copyWith(
-                          color: PolieColors.textSecondary,
-                        ),
+          child: languageMissing
+              ? _buildUnavailable(context, onRetry: null)
+              : isLoading.value
+                  ? const Center(
+                      child: CircularProgressIndicator(
+                        color: PolieColors.goldEmber,
                       ),
                     )
-                  : _buildLessonContent(context, grammarData.value!, isDark),
+                  : loadFailed.value || grammarData.value == null
+                      ? _buildUnavailable(
+                          context,
+                          onRetry: () {
+                            reloadToken.value = reloadToken.value + 1;
+                          },
+                        )
+                      : _buildLessonContent(
+                          context,
+                          grammarData.value!,
+                          isDark,
+                        ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildUnavailable(
+    BuildContext context, {
+    required VoidCallback? onRetry,
+  }) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Unavailable',
+            style: PolieTypography.body(context).copyWith(
+              color: PolieColors.textSecondary,
+            ),
+          ),
+          if (onRetry != null) ...[
+            SizedBox(height: PolieSpacing.md),
+            TextButton(
+              onPressed: onRetry,
+              child: const Text('Retry'),
+            ),
+          ],
+        ],
       ),
     );
   }

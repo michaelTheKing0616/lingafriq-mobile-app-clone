@@ -373,6 +373,12 @@ class GrammarHubScreen extends HookConsumerWidget {
   }
 }
 
+/// Stored grammar-topic language. Missing or blank stays unlabeled.
+/// Does not invent yoruba, Yoruba, or yo.
+String storedGrammarTopicLanguage(Object? value) {
+  return value?.toString().trim() ?? '';
+}
+
 class GrammarTopic {
   final String id;
   final String name;
@@ -394,7 +400,7 @@ class GrammarTopic {
       name: json['title']?.toString() ?? json['name']?.toString() ?? '',
       difficulty: json['difficulty']?.toString() ?? 'beginner',
       cefrLevel: json['cefrLevel']?.toString() ?? json['level']?.toString() ?? 'A1',
-      language: json['language']?.toString() ?? 'yoruba',
+      language: storedGrammarTopicLanguage(json['language']),
     );
   }
 }
