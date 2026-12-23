@@ -11,7 +11,7 @@ class XUi {
   static Color divider(bool isDark) => isDark
       ? ModernGriotColorScheme.dark.outlineVariant
       : ModernGriotColorScheme.light.outlineVariant;
-  static Color accent() => LingAfriqTokens.navy;
+  static Color accent() => ModernGriotColors.primary;
   static Color secondaryText(bool isDark) => isDark
       ? ModernGriotColorScheme.dark.onSurfaceVariant
       : ModernGriotColorScheme.light.onSurfaceVariant;

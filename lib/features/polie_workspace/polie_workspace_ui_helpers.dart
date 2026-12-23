@@ -106,12 +106,12 @@ ModeTheme polieThemeForMode(PolieMode mode, {ColorScheme? colorScheme}) {
     );
   }
   return const ModeTheme(
-    background: LingAfriqTokens.hexFFF5F7FA,
+    background: LingAfriqTokens.hexFFFAFAFA,
     card: LingAfriqTokens.hexFFFFFFFF,
     title: LingAfriqTokens.hexFF1A1C24,
     body: LingAfriqTokens.hexFF5C5C5C,
-    border: LingAfriqTokens.hexFFDADDEB,
-    accent: LingAfriqTokens.navy,
+    border: LingAfriqTokens.hexFFE5E5E5,
+    accent: LingAfriqTokens.hexFFC7463A,
   );
 }
 
@@ -253,5 +253,5 @@ IconData polieStatIcon(String label) {
 }
 
 Color polieSkillColor(String skill) {
-  return LingAfriqTokens.navy;
+  return LingAfriqTokens.hexFFC7463A;
 }

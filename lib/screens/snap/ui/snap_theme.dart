@@ -8,8 +8,8 @@ class SnapUi {
   static Color cardBg(bool isDark) => isDark
       ? ModernGriotColorScheme.dark.surfaceContainerLowest
       : ModernGriotColorScheme.light.surfaceContainerLowest;
-  static Color accent() => LingAfriqTokens.navy;
-  static Color storyRingA() => LingAfriqTokens.navy;
-  static Color storyRingB() => LingAfriqTokens.hexFFB9C1F2;
+  static Color accent() => ModernGriotColors.primary;
+  static Color storyRingA() => ModernGriotColors.primary;
+  static Color storyRingB() => ModernGriotColors.brandOrange;
   static Color storySeen() => LingAfriqTokens.hexFF6B7280;
 }

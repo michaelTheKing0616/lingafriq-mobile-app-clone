@@ -11,7 +11,7 @@ class WaUi {
       : ModernGriotColorScheme.light.surfaceContainerLowest;
   static Color ringSeen(bool isDark) =>
       isDark ? PanAfricanColors.neutralDark : PanAfricanColors.neutralMedium;
-  static Color ringUnseenA() => LingAfriqTokens.navy;
-  static Color ringUnseenB() => LingAfriqTokens.hexFFB9C1F2;
-  static Color primary() => LingAfriqTokens.navy;
+  static Color ringUnseenA() => ModernGriotColors.primary;
+  static Color ringUnseenB() => ModernGriotColors.brandOrange;
+  static Color primary() => ModernGriotColors.primary;
 }
