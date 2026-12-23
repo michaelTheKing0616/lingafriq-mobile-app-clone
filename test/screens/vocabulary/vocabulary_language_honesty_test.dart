@@ -21,12 +21,14 @@ class _RecordingTtsProvider extends TTSProvider {
   @override
   Future<bool> speak(
     String text, {
-    String languageName = 'english',
+    String? languageName,
     String? voice,
     double speed = 1.0,
   }) async {
     spokenTexts.add(text);
-    spokenLanguages.add(languageName);
+    if (languageName != null) {
+      spokenLanguages.add(languageName);
+    }
     return true;
   }
 
