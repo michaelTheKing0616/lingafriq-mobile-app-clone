@@ -11,7 +11,7 @@ class ChatSocketNotifier extends Notifier<ChatSocketState> {
   final List<Map<String, dynamic>> _messages = [];
   final List<Map<String, dynamic>> _onlineUsers = [];
   final Set<String> _blockedUserIds = <String>{};
-  String _activeRoom = 'general';
+  String _activeRoom = '';
   bool _isConnected = false;
   final Map<String, List<Map<String, dynamic>>> _roomMessages = {};
   final Map<String, Map<String, dynamic>> _outboundMessagesById = {};
@@ -83,6 +83,7 @@ class ChatSocketNotifier extends Notifier<ChatSocketState> {
           ),
         );
       }
+      _rejoinStoredActiveRoom();
       _flushQueuedMessages();
       logger.info('Chat socket connected', tag: 'chat-socket');
     });
@@ -111,7 +112,10 @@ class ChatSocketNotifier extends Notifier<ChatSocketState> {
       if (senderId.isNotEmpty && _blockedUserIds.contains(senderId)) {
         return;
       }
-      final room = messageData['room'] ?? _activeRoom;
+      final room = chatSocketRoomOrActive(
+        storedRoom: messageData['room']?.toString(),
+        activeRoom: _activeRoom,
+      );
       if (!_roomMessages.containsKey(room)) {
         _roomMessages[room] = [];
       }
@@ -128,7 +132,11 @@ class ChatSocketNotifier extends Notifier<ChatSocketState> {
       if (senderId.isNotEmpty && _blockedUserIds.contains(senderId)) {
         return;
       }
-      final room = messageData['room'] ?? messageData['channel'] ?? _activeRoom;
+      final room = chatSocketRoomOrActive(
+        storedRoom: messageData['room']?.toString(),
+        channel: messageData['channel']?.toString(),
+        activeRoom: _activeRoom,
+      );
       if (!_roomMessages.containsKey(room)) {
         _roomMessages[room] = [];
       }
@@ -178,7 +186,11 @@ class ChatSocketNotifier extends Notifier<ChatSocketState> {
     _socket!.on('message_deleted', (data) {
       final deleteData = Map<String, dynamic>.from(data);
       final messageId = deleteData['messageId']?.toString() ?? deleteData['id']?.toString() ?? '';
-      final room = deleteData['room'] ?? deleteData['channel'] ?? _activeRoom;
+      final room = chatSocketRoomOrActive(
+        storedRoom: deleteData['room']?.toString(),
+        channel: deleteData['channel']?.toString(),
+        activeRoom: _activeRoom,
+      );
       
       if (messageId.isNotEmpty) {
         // Remove from room messages
@@ -309,7 +321,10 @@ class ChatSocketNotifier extends Notifier<ChatSocketState> {
   }
 
   void _upsertLocalMessage(Map<String, dynamic> messageData) {
-    final room = messageData['room'] ?? _activeRoom;
+    final room = chatSocketRoomOrActive(
+      storedRoom: messageData['room']?.toString(),
+      activeRoom: _activeRoom,
+    );
     if (!_roomMessages.containsKey(room)) {
       _roomMessages[room] = [];
     }
@@ -470,22 +485,43 @@ class ChatSocketNotifier extends Notifier<ChatSocketState> {
   }
 
   void joinRoom(String room) {
-    _activeRoom = room;
-    if (!_roomMessages.containsKey(room)) {
-      _roomMessages[room] = [];
+    final storedRoom = storedChatSocketRoom(room);
+    _activeRoom = storedRoom;
+    if (storedRoom.isEmpty) {
+      return;
     }
-    _socket?.emit('join_room', {'room': room});
+    if (!_roomMessages.containsKey(storedRoom)) {
+      _roomMessages[storedRoom] = [];
+    }
+    final payload = buildJoinRoomPayload(storedRoom);
+    if (payload != null) {
+      _socket?.emit('join_room', payload);
+    }
   }
 
   void leaveRoom(String room) {
-    _socket?.emit('leave_room', {'room': room});
-    if (room == _activeRoom) {
-      _activeRoom = 'general';
+    final storedRoom = storedChatSocketRoom(room);
+    final payload = buildJoinRoomPayload(storedRoom);
+    if (payload != null) {
+      _socket?.emit('leave_room', payload);
     }
+    _activeRoom = activeChatSocketRoomAfterLeave(
+      leavingRoom: storedRoom,
+      activeRoom: _activeRoom,
+    );
   }
 
   void setActiveRoom(String room) {
-    _activeRoom = room;
+    _activeRoom = storedChatSocketRoom(room);
+  }
+
+  /// Rejoin only a stored active room. Missing rooms stay unlabeled.
+  void _rejoinStoredActiveRoom() {
+    final payload = buildJoinRoomPayload(_activeRoom);
+    if (payload == null) {
+      return;
+    }
+    _socket?.emit('join_room', payload);
   }
 
   void sendMessage(
@@ -497,16 +533,17 @@ class ChatSocketNotifier extends Notifier<ChatSocketState> {
     String? userGlobalId,
   ]) {
     try {
+      final storedRoom = storedChatSocketRoom(room);
       final clientMessageId = (messageId != null && messageId.isNotEmpty)
           ? messageId
           : 'local_${DateTime.now().microsecondsSinceEpoch}_$userId';
       final messageData = {
-        'room': room,
+        'room': storedRoom,
         'message': message,
         'userId': userId,
         'username': username,
         'timestamp': DateTime.now().toIso8601String(),
-        'chatType': room.startsWith('private_') ? 'private' : 'global',
+        'chatType': storedRoom.startsWith('private_') ? 'private' : 'global',
         if (userGlobalId != null && userGlobalId.isNotEmpty) 'global_id': userGlobalId,
         'clientMessageId': clientMessageId,
         'messageId': clientMessageId,
@@ -642,7 +679,10 @@ class ChatSocketNotifier extends Notifier<ChatSocketState> {
 
   /// Add a local Polie message (optimistic update)
   void addLocalPolieMessage(Map<String, dynamic> messageData) {
-    final room = messageData['room'] ?? _activeRoom;
+    final room = chatSocketRoomOrActive(
+      storedRoom: messageData['room']?.toString(),
+      activeRoom: _activeRoom,
+    );
     if (!_roomMessages.containsKey(room)) {
       _roomMessages[room] = [];
     }
@@ -655,6 +695,7 @@ class ChatSocketNotifier extends Notifier<ChatSocketState> {
   List<Map<String, dynamic>> get messages => _messages;
   List<Map<String, dynamic>> get onlineUsers => _onlineUsers;
   bool get isConnected => _isConnected;
+  String get activeRoom => storedChatSocketRoom(_activeRoom);
 
 }
 
@@ -686,6 +727,51 @@ class ChatSocketState {
       onlineUsers: onlineUsers ?? this.onlineUsers,
     );
   }
+}
+
+/// Missing or blank chat rooms stay unlabeled. Does not invent General.
+String storedChatSocketRoom(String? room) {
+  return room?.trim() ?? '';
+}
+
+/// Stored message room, then stored channel, then the stored active room.
+String chatSocketRoomOrActive({
+  String? storedRoom,
+  String? channel,
+  required String activeRoom,
+}) {
+  final stored = storedChatSocketRoom(storedRoom);
+  if (stored.isNotEmpty) {
+    return stored;
+  }
+  final storedChannel = storedChatSocketRoom(channel);
+  if (storedChannel.isNotEmpty) {
+    return storedChannel;
+  }
+  return storedChatSocketRoom(activeRoom);
+}
+
+/// Join or leave payload. Missing rooms are omitted instead of becoming General.
+Map<String, dynamic>? buildJoinRoomPayload(String? room) {
+  final storedRoom = storedChatSocketRoom(room);
+  if (storedRoom.isEmpty) {
+    return null;
+  }
+  return {'room': storedRoom};
+}
+
+/// After leaving the active room, the active room is empty unless another
+/// stored room remains.
+String activeChatSocketRoomAfterLeave({
+  required String leavingRoom,
+  required String activeRoom,
+}) {
+  final storedActive = storedChatSocketRoom(activeRoom);
+  final storedLeaving = storedChatSocketRoom(leavingRoom);
+  if (storedLeaving == storedActive) {
+    return '';
+  }
+  return storedActive;
 }
 
 /// Payload for `user_connected`. Missing or blank usernames stay unlabeled.
