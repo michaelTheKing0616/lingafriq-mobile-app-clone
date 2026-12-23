@@ -3,10 +3,27 @@ import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/config/app_config.dart';
 import 'package:livekit_client/livekit_client.dart' hide logger;
 import '../models/language_village_model.dart';
+import '../widgets/livekit/livekit_video_widgets.dart';
 import 'base_provider.dart';
 import 'dio_provider.dart' show client;
 import 'user_provider.dart';
 import '../utils/structured_logger.dart';
+
+/// Maps a LiveKit remote participant into a village roster entry.
+/// A missing, null, or blank remote name stays unlabeled.
+VillageParticipant villageParticipantFromLiveKitRemote({
+  required String userId,
+  required dynamic name,
+  bool isSpeaking = false,
+  DateTime? joinedAt,
+}) {
+  return VillageParticipant(
+    userId: userId,
+    username: storedLiveKitParticipantName(name) ?? '',
+    isSpeaking: isSpeaking,
+    joinedAt: joinedAt ?? DateTime.now(),
+  );
+}
 
 final languageVillageProvider =
     NotifierProvider<LanguageVillageProvider, BaseProviderState>(() {
@@ -200,11 +217,10 @@ class LanguageVillageProvider extends Notifier<BaseProviderState>
 
     final remoteEntries =
         _livekitRoom!.remoteParticipants.values.map((rp) {
-      return VillageParticipant(
+      return villageParticipantFromLiveKitRemote(
         userId: rp.identity,
-        username: rp.name.isNotEmpty ? rp.name : 'Participant',
+        name: rp.name,
         isSpeaking: rp.isSpeaking,
-        joinedAt: DateTime.now(),
       );
     }).toList();
 
