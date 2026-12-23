@@ -413,10 +413,10 @@ mixin ApiProviderMixin5 on ApiProviderMixin4 {
       } else if (res.statusCode == 200 && res.data is Map && res.data['results'] is List) {
         return List<Map<String, dynamic>>.from(res.data['results']);
       }
-      return [];
+      throw Exception('Chat search failed: ${res.statusCode}');
     } catch (e) {
       logger.error('Error searching chat messages', error: e);
-      return [];
+      rethrow;
     }
   }
 

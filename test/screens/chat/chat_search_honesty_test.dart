@@ -95,6 +95,13 @@ bool _requestedChatSearch() {
   });
 }
 
+int _chatSearchRequestCount() {
+  return _adapter.requests.where((RequestOptions request) {
+    final String path = '${request.path} ${request.uri.path}';
+    return path.contains('/api/chat/search');
+  }).length;
+}
+
 bool _requestedVoiceMessages() {
   return _adapter.requests.any((RequestOptions request) {
     final String path = '${request.path} ${request.uri.path}';
@@ -203,6 +210,86 @@ void main() {
     expect(find.text('blank sender hello'), findsOneWidget);
     expect(find.text('empty sender hello'), findsOneWidget);
     expect(find.textContaining('@'), findsNothing);
+    _expectNoInventedSender();
+
+    await _dispose(tester);
+  });
+
+  testWidgets('successful empty search may show no matches', (tester) async {
+    _adapter.statusCode = 200;
+    _adapter.body = '[]';
+
+    await _setSurface(tester);
+    await tester.pumpWidget(_host());
+    await _search(tester, 'hello');
+    await _pumpUntil(tester, find.textContaining('No messages found'));
+
+    expect(_requestedChatSearch(), isTrue);
+    expect(find.textContaining('No messages found'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.text('Try Again'), findsNothing);
+    _expectNoInventedSender();
+
+    await _dispose(tester);
+  });
+
+  testWidgets(
+    'failed search shows Retry, not Try again, and does not look like an empty success',
+    (tester) async {
+      _adapter.statusCode = 500;
+      _adapter.body = '{"error":"search failed"}';
+
+      await _setSurface(tester);
+      await tester.pumpWidget(_host());
+      await _search(tester, 'hello');
+      await _pumpUntil(tester, find.text('Retry'));
+
+      expect(_requestedChatSearch(), isTrue);
+      expect(_requestedVoiceMessages(), isFalse);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      expect(find.text('Try Again'), findsNothing);
+      expect(find.textContaining('No messages found'), findsNothing);
+      expect(find.byType(ListTile), findsNothing);
+      _expectNoInventedSender();
+
+      await _dispose(tester);
+    },
+  );
+
+  testWidgets('tapping Retry searches again', (tester) async {
+    _adapter.statusCode = 500;
+    _adapter.body = '{"error":"search failed"}';
+
+    await _setSurface(tester);
+    await tester.pumpWidget(_host());
+    await _search(tester, 'hello');
+    await _pumpUntil(tester, find.text('Retry'));
+
+    expect(find.text('Retry'), findsOneWidget);
+    expect(_chatSearchRequestCount(), 1);
+
+    _adapter.statusCode = 200;
+    _adapter.body = '''
+[
+  {
+    "message": "retried hello",
+    "sender_username": "adaeze",
+    "room_id": "yoruba-room",
+    "timestamp": "2026-12-01T18:05:00.000Z"
+  }
+]
+''';
+
+    await tester.tap(find.text('Retry'));
+    await _pumpUntil(tester, find.text('retried hello'));
+
+    expect(_chatSearchRequestCount(), 2);
+    expect(find.text('retried hello'), findsOneWidget);
+    expect(find.textContaining('@adaeze'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+    expect(find.textContaining('No messages found'), findsNothing);
     _expectNoInventedSender();
 
     await _dispose(tester);
