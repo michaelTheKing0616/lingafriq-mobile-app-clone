@@ -16,7 +16,7 @@ Date: 23 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Client AI defaults name `gemini-via-backend`. Dialogue routes to Gemini via the backend.
 - Pronunciation banners no longer say scoring is coming soon. Karaoke opens Echo Karaoke.
 - Pronunciation Duel uploads the recorded take and shows scorer feedback or tone rows. A failed score shows Retry. No numeric score is shown.
-- Tutor pronunciation shows tone rows after a successful score and Retry when scoring fails.
+- Tutor pronunciation shows tone rows after a successful score and Retry when scoring fails. A missing, blank, or unmapped MFA pronunciation language stays unlabeled and is not scored as English. Stored yoruba, hausa, english, or other mapped names still score as that stored language. Stored yo is not remapped to English or Yoruba.
 - Karaoke opens Echo Karaoke. If scoring is offline, the learner sees honest copy and Retry.
 - Speak opens the Polie workspace. Hold to talk records audio for gateway transcription. Tapping a Polie line shows tone, gloss, and Save phrase. A gateway failure shows what failed.
 - Tribe join no longer joins a classroom from the ordinary join button. Under-13 sees guardian consent. Adult and teen learners join a classroom with a class code.
@@ -384,6 +384,7 @@ Date: 23 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/services/media_import_language_honesty_test.dart test/content/import_media_lesson_test.dart` passed (10 tests). Analyze of the media import language Dart files: no issues. Golden PNG files were not updated. A missing or blank media import detected language stays unlabeled and is not sent as english. Stored yoruba, yo, hausa, or english still uses that stored language.
 - `flutter test test/widgets/tts_play_button_language_honesty_test.dart test/providers/tts_provider_language_honesty_test.dart` passed (20 tests). Analyze of the TTS play-button language Dart files: no issues. Golden PNG files were not updated. A missing, omitted, or blank TTS play-button language stays unlabeled and is not spoken as english. Stored yoruba, yo, hausa, or english still speaks as that language.
 - `flutter test test/screens/tutor/curriculum_viewer_language_honesty_test.dart test/screens/curriculum/curriculum_language_honesty_test.dart` passed (22 tests). Analyze of the curriculum viewer language Dart files: no issues. Golden PNG files were not updated. A missing or blank curriculum viewer language or level stays unlabeled and is not shown as Unknown or Beginner. Stored yoruba, yo, hausa, english, A1, or Beginner still opens.
+- `flutter test test/services/pronunciation_scoring_language_honesty_test.dart test/services/error/typed_failure_test.dart` passed (11 tests). Analyze of the pronunciation scoring language Dart files: no issues. Golden PNG files were not updated. A missing, blank, or unmapped MFA pronunciation language stays unlabeled and is not scored as english. Stored yoruba, hausa, english, or other mapped names still score as that stored language. Stored yo is not remapped to english or yoruba.
 - Analyze of the High-fix Dart files: no warnings after the unused import and context-gap fixes.
 - Device, nginx, LiveKit token, hosted model URL, and measured APK size are unverified here.
 
