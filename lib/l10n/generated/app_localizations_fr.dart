@@ -4081,7 +4081,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonActionSave => 'Save';
 
   @override
-  String get commonActionTryAgain => 'Try again';
+  String get commonActionTryAgain => 'Retry';
 
   @override
   String get commonActionClose => 'Close';
@@ -4900,7 +4900,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboardingLoadingTest => 'Loading test...';
 
   @override
-  String get onboardingTryAgain => 'Try Again';
+  String get onboardingTryAgain => 'Retry';
 
   @override
   String get onboardingContinueWithoutTest => 'Continue Without Test';
@@ -7350,7 +7350,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Try again. This round is not marked saved.';
 
   @override
-  String get practiceGameRetry => 'Try again';
+  String get practiceGameRetry => 'Retry';
 
   @override
   String get practiceGameSaved => 'Saved to your learner record.';
@@ -8338,7 +8338,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revChatErrorDo => 'Try again.';
 
   @override
-  String get revChatErrorAction => 'Try again';
+  String get revChatErrorAction => 'Retry';
 
   @override
   String get revChatLockedTitle => 'Locked';
@@ -8353,7 +8353,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revChatReport => 'Report';
 
   @override
-  String get revChatRetry => 'Try again';
+  String get revChatRetry => 'Retry';
 
   @override
   String get revChatBlocked => 'Blocked on the server.';
@@ -8701,7 +8701,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Connect, then try again. You can also skip to start at A1.';
 
   @override
-  String get learnF012Retry => 'Try again';
+  String get learnF012Retry => 'Retry';
 
   @override
   String get learnF012BeginnerStart =>
@@ -9759,7 +9759,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get echoKaraoke075Retry => 'Retry';
 
   @override
-  String get echoKaraoke075TryAgain => 'Try again';
+  String get echoKaraoke075TryAgain => 'Retry';
 
   @override
   String get echoKaraoke075MicNeeded =>
@@ -9958,7 +9958,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get folktale078CheckOrder => 'Check order';
 
   @override
-  String get folktale078TryAgain => 'Try again';
+  String get folktale078TryAgain => 'Retry';
 
   @override
   String get folktale078Next => 'Next tale';

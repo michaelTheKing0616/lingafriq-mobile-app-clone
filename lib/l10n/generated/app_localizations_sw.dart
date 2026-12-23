@@ -929,7 +929,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'Check your connection and try again. Nothing you typed was lost.';
 
   @override
-  String get cpRetry => 'Try again';
+  String get cpRetry => 'Retry';
 
   @override
   String get cpSuccessTitle => 'Notice received';
@@ -1192,7 +1192,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'Check your connection. We\'ll reload your languages as soon as you\'re back online.';
 
   @override
-  String get homeTryAgain => 'Try Again';
+  String get homeTryAgain => 'Retry';
 
   @override
   String get homeLoadingLanguages => 'Loading your languages...';
@@ -1622,7 +1622,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'Check your connection and try again. Nothing you\'ve learned is lost.';
 
   @override
-  String get profRetry => 'Try again';
+  String get profRetry => 'Retry';
 
   @override
   String get profOffline => 'You\'re offline. Showing your saved profile.';
@@ -1750,7 +1750,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'Your progress is safe on this device. Try again in a moment.';
 
   @override
-  String get pgRetry => 'Try again';
+  String get pgRetry => 'Retry';
 
   @override
   String get pgPrivate => 'Your progress is private. Only you can see it.';
@@ -2141,7 +2141,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get lsErrorBody => 'Your progress is safe. Try again in a moment.';
 
   @override
-  String get lsRetry => 'Try again';
+  String get lsRetry => 'Retry';
 
   @override
   String get lsBack => 'Back';
@@ -2288,7 +2288,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'Rankings update when you\'re back online. Lessons you finish offline still count.';
 
   @override
-  String get lbRetry => 'Try again';
+  String get lbRetry => 'Retry';
 
   @override
   String get lbLoading => 'Loading leaderboard';
@@ -2386,7 +2386,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get rmCheckError => 'We couldn\'t check notification permission.';
 
   @override
-  String get rmRetry => 'Try again';
+  String get rmRetry => 'Retry';
 
   @override
   String get rmLoading => 'Checking notification settings';
@@ -3294,7 +3294,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get gdmError => 'We could not load messages. Try again.';
 
   @override
-  String get gdmRetry => 'Try again';
+  String get gdmRetry => 'Retry';
 
   @override
   String get gdmRoleTeacher => 'Teacher';
@@ -3530,7 +3530,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get gmeLoading => 'Loading messaging guide';
 
   @override
-  String get gmeRetry => 'Try again';
+  String get gmeRetry => 'Retry';
 
   @override
   String get gmeTileTitle => 'How learner messages stay safe';
@@ -3549,7 +3549,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'You are offline. Your circles will appear when you reconnect.';
 
   @override
-  String get gcirRetry => 'Try again';
+  String get gcirRetry => 'Retry';
 
   @override
   String get gcirEmpty =>
@@ -3647,7 +3647,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get gapLoading => 'Loading approvals';
 
   @override
-  String get gapRetry => 'Try again';
+  String get gapRetry => 'Retry';
 
   @override
   String get gapStatusApproved => 'Approved';
@@ -4032,7 +4032,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get commonActionSave => 'Save';
 
   @override
-  String get commonActionTryAgain => 'Try again';
+  String get commonActionTryAgain => 'Retry';
 
   @override
   String get commonActionClose => 'Close';
@@ -4851,7 +4851,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get onboardingLoadingTest => 'Loading test...';
 
   @override
-  String get onboardingTryAgain => 'Try Again';
+  String get onboardingTryAgain => 'Retry';
 
   @override
   String get onboardingContinueWithoutTest => 'Continue Without Test';
@@ -7301,7 +7301,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'Try again. This round is not marked saved.';
 
   @override
-  String get practiceGameRetry => 'Try again';
+  String get practiceGameRetry => 'Retry';
 
   @override
   String get practiceGameSaved => 'Saved to your learner record.';
@@ -8289,7 +8289,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get revChatErrorDo => 'Try again.';
 
   @override
-  String get revChatErrorAction => 'Try again';
+  String get revChatErrorAction => 'Retry';
 
   @override
   String get revChatLockedTitle => 'Locked';
@@ -8304,7 +8304,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get revChatReport => 'Report';
 
   @override
-  String get revChatRetry => 'Try again';
+  String get revChatRetry => 'Retry';
 
   @override
   String get revChatBlocked => 'Blocked on the server.';
@@ -8652,7 +8652,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'Connect, then try again. You can also skip to start at A1.';
 
   @override
-  String get learnF012Retry => 'Try again';
+  String get learnF012Retry => 'Retry';
 
   @override
   String get learnF012BeginnerStart =>
@@ -9710,7 +9710,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get echoKaraoke075Retry => 'Retry';
 
   @override
-  String get echoKaraoke075TryAgain => 'Try again';
+  String get echoKaraoke075TryAgain => 'Retry';
 
   @override
   String get echoKaraoke075MicNeeded =>
@@ -9909,7 +9909,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get folktale078CheckOrder => 'Check order';
 
   @override
-  String get folktale078TryAgain => 'Try again';
+  String get folktale078TryAgain => 'Retry';
 
   @override
   String get folktale078Next => 'Next tale';
