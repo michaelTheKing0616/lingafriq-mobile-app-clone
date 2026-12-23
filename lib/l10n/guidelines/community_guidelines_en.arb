@@ -31,7 +31,7 @@
     "description": "Link from report flows to a guideline clause"
   },
   "guidelines.loadError": "We could not load the guidelines offline.",
-  "guidelines.retry": "Try again",
+  "guidelines.retry": "Retry",
   "guidelines.versionLine": "Version {version} · {date}",
   "@guidelines.versionLine": {
     "placeholders": {

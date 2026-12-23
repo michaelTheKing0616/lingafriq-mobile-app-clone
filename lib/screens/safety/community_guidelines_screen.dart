@@ -81,9 +81,10 @@ class CommunityGuidelinesScreen extends HookConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final locale = Localizations.localeOf(context);
     final retryGeneration = useState(0);
+    final assetBundle = DefaultAssetBundle.of(context);
     final bundleFuture = useMemoized(
-      () => CommunityGuidelinesLoader.loadBundle(locale),
-      [locale.languageCode, focusClauseId, retryGeneration.value],
+      () => CommunityGuidelinesLoader.loadBundle(locale, bundle: assetBundle),
+      [locale.languageCode, focusClauseId, retryGeneration.value, assetBundle],
     );
     final snapshot = useFuture(bundleFuture);
     final scrollController = useScrollController();
@@ -169,7 +170,7 @@ class CommunityGuidelinesScreen extends HookConsumerWidget {
                       style: FilledButton.styleFrom(
                         minimumSize: Size.fromHeight(48.h),
                       ),
-                      child: Text(strings['guidelines.retry'] ?? 'Try again'),
+                      child: Text(strings['guidelines.retry'] ?? 'Retry'),
                     ),
                   ],
                 ),
@@ -358,13 +359,17 @@ abstract final class CommunityGuidelinesLoader {
     'guidelines.versionLine',
   ];
 
-  static Future<CommunityGuidelinesBundle> loadBundle(Locale locale) async {
-    final strings = await load(locale);
-    final meta = await loadMeta();
+  static Future<CommunityGuidelinesBundle> loadBundle(
+    Locale locale, {
+    AssetBundle? bundle,
+  }) async {
+    final strings = await load(locale, bundle: bundle);
+    final meta = await loadMeta(bundle: bundle);
     return CommunityGuidelinesBundle(strings: strings, meta: meta);
   }
 
-  static Future<Map<String, String>> load(Locale locale) async {
+  static Future<Map<String, String>> load(Locale locale, {AssetBundle? bundle}) async {
+    final assetBundle = bundle ?? rootBundle;
     final codes = <String>[
       locale.languageCode,
       'en',
@@ -372,7 +377,8 @@ abstract final class CommunityGuidelinesLoader {
     Object? lastError;
     for (final code in codes.toSet()) {
       try {
-        final raw = await rootBundle.loadString('lib/l10n/guidelines/community_guidelines_$code.arb');
+        final raw =
+            await assetBundle.loadString('lib/l10n/guidelines/community_guidelines_$code.arb');
         final decoded = jsonDecode(raw) as Map<String, dynamic>;
         final strings = <String, String>{};
         for (final key in _requiredKeys) {
@@ -393,8 +399,8 @@ abstract final class CommunityGuidelinesLoader {
     );
   }
 
-  static Future<CommunityGuidelinesMeta> loadMeta() async {
-    final raw = await rootBundle.loadString(kCommunityGuidelinesMdAsset);
+  static Future<CommunityGuidelinesMeta> loadMeta({AssetBundle? bundle}) async {
+    final raw = await (bundle ?? rootBundle).loadString(kCommunityGuidelinesMdAsset);
     const fmStart = '---\n';
     if (!raw.startsWith(fmStart)) {
       throw const FormatException('missing front matter');

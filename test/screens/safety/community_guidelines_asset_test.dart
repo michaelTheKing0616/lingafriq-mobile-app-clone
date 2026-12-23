@@ -7,6 +7,8 @@ void main() {
   test('loader', () async {
     final strings = await CommunityGuidelinesLoader.load(const Locale('en'));
     expect(strings['guidelines.title'], isNotNull);
+    expect(strings['guidelines.retry'], 'Retry');
+    expect(strings['guidelines.retry'], isNot('Try again'));
     final meta = await CommunityGuidelinesLoader.loadMeta();
     expect(meta.version, '1.0.0');
   });
