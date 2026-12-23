@@ -9397,7 +9397,7 @@
   "@hubHPlayEmptyWhy": {
     "description": "hub.h_play.empty.why"
   },
-  "hubHPlayEmptyNext": "Try again.",
+  "hubHPlayEmptyNext": "Retry.",
   "@hubHPlayEmptyNext": {
     "description": "hub.h_play.empty.next"
   },
@@ -9554,7 +9554,7 @@
   "@hubHVillageEmptyWhy": {
     "description": "hub.h_village.empty.why"
   },
-  "hubHVillageEmptyNext": "Try again.",
+  "hubHVillageEmptyNext": "Retry.",
   "@hubHVillageEmptyNext": {
     "description": "hub.h_village.empty.next"
   },

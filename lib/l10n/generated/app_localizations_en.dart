@@ -7034,7 +7034,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hubHPlayEmptyWhy => 'No game came back.';
 
   @override
-  String get hubHPlayEmptyNext => 'Try again.';
+  String get hubHPlayEmptyNext => 'Retry.';
 
   @override
   String get hubHPlayErrorWhat => 'The game list did not open.';
@@ -7146,7 +7146,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hubHVillageEmptyWhy => 'The place list is empty.';
 
   @override
-  String get hubHVillageEmptyNext => 'Try again.';
+  String get hubHVillageEmptyNext => 'Retry.';
 
   @override
   String get hubHVillageErrorWhat => 'Village did not open.';

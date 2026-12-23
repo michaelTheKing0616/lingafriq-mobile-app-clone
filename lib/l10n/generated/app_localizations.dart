@@ -12161,7 +12161,7 @@ abstract class AppLocalizations {
   /// hub.h_play.empty.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get hubHPlayEmptyNext;
 
   /// hub.h_play.error.what
@@ -12377,7 +12377,7 @@ abstract class AppLocalizations {
   /// hub.h_village.empty.next
   ///
   /// In en, this message translates to:
-  /// **'Try again.'**
+  /// **'Retry.'**
   String get hubHVillageEmptyNext;
 
   /// hub.h_village.error.what
