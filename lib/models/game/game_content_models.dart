@@ -233,6 +233,44 @@ class GameScenario {
       'GameScenario(id: $id, game: $game, language: $language, title: $title)';
 }
 
+/// Stored CEFR for game content. Missing, null, or blank stays unlabeled.
+/// Does not invent A1 or any other default level. Non-blank stored values
+/// are kept as stored.
+String storedGameContentCefr(Object? raw) {
+  if (raw == null) return '';
+  if (raw is String) {
+    return raw.trim().isEmpty ? '' : raw;
+  }
+  final asText = raw.toString();
+  return asText.trim().isEmpty ? '' : asText;
+}
+
+/// Phrase-card CEFR: keep a stored item level; otherwise use a stored session
+/// level only when the item itself has no CEFR. Both missing stays unlabeled.
+String resolvePhraseCardCefr({
+  required Object? itemCefr,
+  String? sessionLevel,
+}) {
+  final storedItem = storedGameContentCefr(itemCefr);
+  if (storedItem.isNotEmpty) return storedItem;
+  return storedGameContentCefr(sessionLevel);
+}
+
+/// Label shown in game UI. Unlabeled CEFR is omitted.
+String? displayedGameContentCefr(Object? raw) {
+  final stored = storedGameContentCefr(raw);
+  return stored.isEmpty ? null : stored;
+}
+
+/// Joins stored labels for game UI. Unlabeled parts are omitted so a
+/// separator does not dangle.
+String joinDisplayedGameContentLabels(Iterable<Object?> parts) {
+  return parts
+      .map(storedGameContentCefr)
+      .where((part) => part.isNotEmpty)
+      .join(' · ');
+}
+
 /// Aggregate container for the full game content database.
 ///
 /// Parses the top-level `game_content.json` structure and provides
@@ -270,7 +308,7 @@ class GrammarDrill {
                 .toList() ??
             const [],
         tip: json['tip'] as String? ?? '',
-        cefr: json['cefr'] as String? ?? 'A1',
+        cefr: storedGameContentCefr(json['cefr']),
       );
 }
 
@@ -298,7 +336,7 @@ class LiarLiarRound {
         sentence: json['sentence'] as String,
         hasError: json['has_error'] as bool? ?? false,
         explanation: json['explanation'] as String? ?? '',
-        cefr: json['cefr'] as String? ?? 'A1',
+        cefr: storedGameContentCefr(json['cefr']),
       );
 }
 

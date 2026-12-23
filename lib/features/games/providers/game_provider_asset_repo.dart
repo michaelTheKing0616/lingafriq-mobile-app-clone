@@ -1,5 +1,27 @@
 part of 'package:lingafriq/providers/game_provider.dart';
 
+/// Stored CEFR for asset-repo phrase cards. Missing, null, or blank stays
+/// unlabeled. Does not invent A1.
+String storedAssetWordRepoCefr(Object? raw) {
+  if (raw == null) return '';
+  if (raw is String) {
+    return raw.trim().isEmpty ? '' : raw;
+  }
+  final asText = raw.toString();
+  return asText.trim().isEmpty ? '' : asText;
+}
+
+/// Phrase-card CEFR: keep a stored item level; otherwise use a stored session
+/// level only when the item itself has no CEFR. Both missing stays unlabeled.
+String resolveAssetWordRepoPhraseCardLevel({
+  required Object? itemCefr,
+  String? sessionLevel,
+}) {
+  final storedItem = storedAssetWordRepoCefr(itemCefr);
+  if (storedItem.isNotEmpty) return storedItem;
+  return storedAssetWordRepoCefr(sessionLevel);
+}
+
 mixin GameProviderAssetRepoMixin on Notifier<BaseProviderState> {
   GameProvider get _game => this as GameProvider;
 List<PhraseCard> _buildCardsFromAssetWordRepo(
@@ -38,7 +60,10 @@ List<PhraseCard> _buildCardsFromAssetWordRepo(
           text: text,
           ascii: (item['ascii'] ?? text).toString(),
           gloss: gloss,
-          level: ((item['cefr'] ?? level ?? 'A1').toString()),
+          level: resolveAssetWordRepoPhraseCardLevel(
+            itemCefr: item['cefr'],
+            sessionLevel: level,
+          ),
           tags: tagList,
           srs:
               _game._userSRS['${userId ?? _game._currentSession?.userId ?? 'user'}_${cardId}_$language'] ??
