@@ -117,7 +117,7 @@ class PrivacyPolicyScreen extends HookConsumerWidget {
                       style: FilledButton.styleFrom(
                         minimumSize: Size.fromHeight(48.h),
                       ),
-                      child: const Text('Try again'),
+                      child: const Text('Retry'),
                     ),
                   ],
                 ),

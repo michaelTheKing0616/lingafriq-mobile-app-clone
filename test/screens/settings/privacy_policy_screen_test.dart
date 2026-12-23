@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,6 +55,18 @@ void main() {
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(kPrivacyPolicyAckPref), '1.0.0');
+  });
+
+  test('failed policy load shows Retry, not Try again', () {
+    final String source = File(
+      'lib/screens/settings/privacy_policy_screen.dart',
+    ).readAsStringSync();
+    final int errorBranch = source.indexOf('_LoadState.error');
+    expect(errorBranch, greaterThan(0));
+    final String errorUi = source.substring(errorBranch);
+    expect(errorUi, contains("const Text('Retry')"));
+    expect(errorUi, isNot(contains('Try again')));
+    expect(errorUi, isNot(contains('Try Again')));
   });
 
   testWidgets('privacy_policy_title_golden', (tester) async {
