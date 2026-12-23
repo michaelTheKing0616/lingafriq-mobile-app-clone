@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:lingafriq/services/learning/living_dictionary_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lingafriq/features/polie_workspace/polie_workspace_models.dart';
 
@@ -115,6 +117,31 @@ Future<void> scoreSrs(String bucket) async {
     enrichWithAI: false,
   );
   await vocabProgress.recordReview(card.word, targetLanguage, isCorrect);
+  if (isCorrect) {
+    unawaited(() async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        const key = 'lingai_ld_synced_vocab_v1';
+        final existing = prefs.getStringList(key) ?? const <String>[];
+        final dedupKey = '${targetLanguage.trim().toLowerCase()}::${card.word.trim().toLowerCase()}';
+        if (!existing.contains(dedupKey)) {
+          await LivingDictionaryService().addEntry(
+            language: targetLanguage,
+            lemma: card.word.trim(),
+            translation: card.english.trim(),
+            pronunciation: card.pronunciation.trim(),
+            example: '${card.example.target} — ${card.example.english}'.trim(),
+            context: card.culturalNote?.trim(),
+            entrySource: 'vocabulary',
+            reviewStatus: 'unreviewed',
+          );
+          await prefs.setStringList(key, [...existing, dedupKey]);
+        }
+      } catch (_) {
+        // Keep rating flow responsive when offline; server dedups retries.
+      }
+    }());
+  }
   await loadVocabCard();
 }
 

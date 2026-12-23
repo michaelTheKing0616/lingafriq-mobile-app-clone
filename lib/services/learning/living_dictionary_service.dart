@@ -103,6 +103,12 @@ class LivingDictionaryService {
     int? endMs,
     String? context,
     bool idiom = false,
+    String? entrySource,
+    String? reviewStatus,
+    String? pronunciation,
+    String? example,
+    String? toneMarks,
+    String? audioUrl,
     /// Must be true for manual adds — server records [consentRecordedAt] when set.
     bool consentAcknowledged = true,
   }) async {
@@ -118,6 +124,12 @@ class LivingDictionaryService {
         if (endMs != null) 'endMs': endMs,
         if (context != null) 'context': context,
         'idiom': idiom,
+        if (entrySource != null && entrySource.trim().isNotEmpty) 'entrySource': entrySource.trim(),
+        if (reviewStatus != null && reviewStatus.trim().isNotEmpty) 'reviewStatus': reviewStatus.trim(),
+        if (pronunciation != null && pronunciation.trim().isNotEmpty) 'pronunciation': pronunciation.trim(),
+        if (example != null && example.trim().isNotEmpty) 'example': example.trim(),
+        if (toneMarks != null && toneMarks.trim().isNotEmpty) 'toneMarks': toneMarks.trim(),
+        if (audioUrl != null && audioUrl.trim().isNotEmpty) 'audioUrl': audioUrl.trim(),
         if (consentAcknowledged) 'consentAcknowledged': true,
       },
     );
