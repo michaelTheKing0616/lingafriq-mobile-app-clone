@@ -144,11 +144,16 @@ class ConversationTurn {
       );
 }
 
+/// Stored Polie vocab text. Missing, null, or blank stays unlabeled.
+String storedPolieVocabText(Object? value) {
+  if (value == null) return '';
+  return cleanAiText(value.toString());
+}
+
 /// Stored Polie vocab difficulty. Missing, null, or blank stays unlabeled.
 /// Does not invent beginner.
 String storedPolieVocabDifficulty(Object? value) {
-  if (value == null) return '';
-  return cleanAiText(value.toString());
+  return storedPolieVocabText(value);
 }
 
 /// Vocab card meta line. Omits the difficulty segment when difficulty is missing.
@@ -194,15 +199,9 @@ class VocabPayload {
         .map((e) => e is Map<String, dynamic> ? e : <String, dynamic>{})
         .toList();
     return VocabPayload(
-      word: cleanAiText(
-        (polieJsonField(json, 'word', fallback) as String),
-        fallback: 'New word',
-      ),
+      word: storedPolieVocabText(json['word']),
       pronunciation: cleanAiText((polieJsonField(json, 'pronunciation', '-') as String)),
-      partOfSpeech: cleanAiText(
-        (polieJsonField(json, 'part_of_speech', 'word') as String),
-        fallback: 'word',
-      ),
+      partOfSpeech: storedPolieVocabText(json['part_of_speech']),
       english: cleanAiText((polieJsonField(json, 'english', '-') as String)),
       example: VocabExample(
         target: cleanAiText((polieJsonField(ex, 'target', '-') as String)),
