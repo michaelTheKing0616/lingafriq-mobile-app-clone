@@ -551,7 +551,7 @@ class LeaderboardProvider extends Notifier<BaseProviderState>
       }
     } catch (e) {
       logger.error('League membership fetch failed', tag: 'leaderboard', error: e);
-      _leagueStatusMessage = 'We could not load leagues right now. Try again shortly.';
+      _leagueStatusMessage = 'We could not load leagues right now. Retry shortly.';
       state = state.copyWith();
     }
   }
