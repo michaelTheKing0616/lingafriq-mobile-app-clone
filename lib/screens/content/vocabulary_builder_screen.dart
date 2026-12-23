@@ -17,6 +17,28 @@ import 'package:lingafriq/screens/content/content_language.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:lingafriq/utils/media_url_resolver.dart';
 
+/// Stored vocabulary category or tag, or null when missing or blank.
+///
+/// Does not invent general or General.
+String? storedVocabularyFamily(Object? raw) {
+  if (raw == null) return null;
+  final String value = raw.toString().trim();
+  if (value.isEmpty) return null;
+  return value;
+}
+
+/// First stored non-blank tag, or null when tags are missing or blank.
+///
+/// Does not invent general or General.
+String? storedVocabularyFamilyFromTags(Object? tags) {
+  if (tags is! List) return null;
+  for (final Object? tag in tags) {
+    final String? family = storedVocabularyFamily(tag);
+    if (family != null) return family;
+  }
+  return null;
+}
+
 /// Enhanced Vocabulary Builder Screen
 /// Visual vocabulary cards, word families, picture matching, daily word
 class VocabularyBuilderScreen extends StatelessWidget {
@@ -196,7 +218,6 @@ class _VocabularyBuilderScreenBodyState
           final word = card['text']?.toString();
           final gloss = card['gloss']?.toString();
           if (id == null || word == null || gloss == null) return null;
-          final tags = card['tags'] is List ? List<String>.from(card['tags']) : const <String>[];
           return VocabularyWord(
             id: id,
             word: word,
@@ -204,7 +225,8 @@ class _VocabularyBuilderScreenBodyState
             pronunciation: card['ipa']?.toString() ?? '',
             imageUrl: null,
             audioUrl: card['audio_native_url']?.toString(),
-            family: tags.isNotEmpty ? tags.first : 'general',
+            family: storedVocabularyFamilyFromTags(card['tags']) ??
+                storedVocabularyFamily(card['category']),
             language: language,
           );
         })
@@ -234,7 +256,8 @@ class _VocabularyBuilderScreenBodyState
         pronunciation: data['pronunciation']?.toString() ?? '',
         imageUrl: null,
         audioUrl: data['audioUrl']?.toString(),
-        family: data['category']?.toString() ?? 'general',
+        family: storedVocabularyFamily(data['category']) ??
+            storedVocabularyFamilyFromTags(data['tags']),
         language: language,
       );
     } catch (_) {
@@ -256,15 +279,19 @@ class _VocabularyBuilderScreenBodyState
     final families = <String, WordFamily>{};
     
     for (final word in words) {
-      if (!families.containsKey(word.family)) {
-        families[word.family] = WordFamily(
-          id: word.family,
-          name: _getFamilyName(word.family),
-          icon: _getFamilyIcon(word.family),
+      final String? familyId = storedVocabularyFamily(word.family);
+      if (familyId == null) {
+        continue;
+      }
+      if (!families.containsKey(familyId)) {
+        families[familyId] = WordFamily(
+          id: familyId,
+          name: _getFamilyName(familyId),
+          icon: _getFamilyIcon(familyId),
           words: [],
         );
       }
-      families[word.family]!.words.add(word);
+      families[familyId]!.words.add(word);
     }
     
     return families;
@@ -742,7 +769,7 @@ class VocabularyWord {
   final String pronunciation;
   final String? imageUrl;
   final String? audioUrl;
-  final String family;
+  final String? family;
   final String language;
 
   VocabularyWord({
@@ -752,7 +779,7 @@ class VocabularyWord {
     required this.pronunciation,
     this.imageUrl,
     this.audioUrl,
-    required this.family,
+    this.family,
     required this.language,
   });
 }
