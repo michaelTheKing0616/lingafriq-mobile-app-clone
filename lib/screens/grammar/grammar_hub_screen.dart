@@ -18,7 +18,7 @@ class GrammarHubScreen extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedLevel = useState<String?>('A1');
+    final selectedLevel = useState<String?>(null);
     final isLoading = useState(false);
     final loadKind = useState(PracticeLoadKind.loading);
     final grammarTopics = useState<List<GrammarTopic>>([]);
@@ -26,7 +26,7 @@ class GrammarHubScreen extends HookConsumerWidget {
 
     useEffect(() {
       _loadGrammarTopics(
-        selectedLevel.value ?? 'A1',
+        selectedLevel.value,
         grammarTopics,
         isLoading,
         loadKind,
@@ -62,11 +62,12 @@ class GrammarHubScreen extends HookConsumerWidget {
                             ? PracticeLoadKind.loading
                             : loadKind.value,
                         onRetry: () => _loadGrammarTopics(
-                          selectedLevel.value ?? 'A1',
+                          selectedLevel.value,
                           grammarTopics,
                           isLoading,
                           loadKind,
                         ),
+                        retryLabel: l10nOf(context).lessonRetry,
                         emptyTitle: l10nOf(context).practiceGrammarEmptyTitle,
                         emptyWhat: l10nOf(context).practiceGrammarEmptyWhat,
                         emptyWhy: l10nOf(context).practiceGrammarEmptyWhy,
@@ -243,8 +244,11 @@ class GrammarHubScreen extends HookConsumerWidget {
                     SizedBox(height: PolieSpacing.xs),
                     Row(
                       children: [
-                        _buildDifficultyBadge(topic.difficulty),
-                        SizedBox(width: PolieSpacing.sm),
+                        if (storedGrammarTopicDifficulty(topic.difficulty)
+                            .isNotEmpty) ...[
+                          _buildDifficultyBadge(topic.difficulty),
+                          SizedBox(width: PolieSpacing.sm),
+                        ],
                         Text(
                           '${mastery.masteryPercentage.toInt()}% mastered',
                           style: PolieTypography.bodySmall(context).copyWith(
@@ -300,8 +304,9 @@ class GrammarHubScreen extends HookConsumerWidget {
   }
 
   Widget _buildDifficultyBadge(String difficulty) {
+    final storedDifficulty = storedGrammarTopicDifficulty(difficulty);
     Color color;
-    switch (difficulty.toLowerCase()) {
+    switch (storedDifficulty.toLowerCase()) {
       case 'beginner':
         color = PolieColors.success;
         break;
@@ -323,7 +328,7 @@ class GrammarHubScreen extends HookConsumerWidget {
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Text(
-        difficulty.toUpperCase(),
+        storedDifficulty.toUpperCase(),
         style: TextStyle(
           fontSize: 10.sp,
           fontWeight: FontWeight.bold,
@@ -334,7 +339,7 @@ class GrammarHubScreen extends HookConsumerWidget {
   }
 
   Future<void> _loadGrammarTopics(
-    String level,
+    String? level,
     ValueNotifier<List<GrammarTopic>> topicsNotifier,
     ValueNotifier<bool> isLoadingNotifier,
     ValueNotifier<PracticeLoadKind> loadKindNotifier,
@@ -348,9 +353,11 @@ class GrammarHubScreen extends HookConsumerWidget {
         loadKindNotifier.value = PracticeLoadKind.offline;
         return;
       }
+      final storedLevel = storedGrammarTopicCefrLevel(level);
       final response = await ApiService.get(
         ApiContract.url('/api/grammar/topics'),
-        queryParameters: {'level': level},
+        queryParameters:
+            storedLevel.isEmpty ? null : <String, dynamic>{'level': storedLevel},
       );
 
       if (response.statusCode == 200 && response.data is List) {
@@ -379,6 +386,24 @@ String storedGrammarTopicLanguage(Object? value) {
   return value?.toString().trim() ?? '';
 }
 
+/// Stored grammar-topic difficulty. Missing or blank stays unlabeled.
+/// Does not invent beginner or Beginner.
+String storedGrammarTopicDifficulty(Object? value) {
+  return value?.toString().trim() ?? '';
+}
+
+/// Stored grammar-topic CEFR/level. Missing or blank stays unlabeled.
+/// Does not invent A1.
+String storedGrammarTopicCefrLevel(Object? value) {
+  return value?.toString().trim() ?? '';
+}
+
+String _storedGrammarTopicCefrFromJson(Map<String, dynamic> json) {
+  final storedCefr = storedGrammarTopicCefrLevel(json['cefrLevel']);
+  if (storedCefr.isNotEmpty) return storedCefr;
+  return storedGrammarTopicCefrLevel(json['level']);
+}
+
 class GrammarTopic {
   final String id;
   final String name;
@@ -398,8 +423,8 @@ class GrammarTopic {
     return GrammarTopic(
       id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
       name: json['title']?.toString() ?? json['name']?.toString() ?? '',
-      difficulty: json['difficulty']?.toString() ?? 'beginner',
-      cefrLevel: json['cefrLevel']?.toString() ?? json['level']?.toString() ?? 'A1',
+      difficulty: storedGrammarTopicDifficulty(json['difficulty']),
+      cefrLevel: _storedGrammarTopicCefrFromJson(json),
       language: storedGrammarTopicLanguage(json['language']),
     );
   }
