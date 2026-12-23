@@ -8,6 +8,10 @@ import '../../avatars/games/game_avatar_widget.dart';
 import '../../avatars/personality_system.dart';
 import '../../games/gamekit/game_scoring.dart';
 import '../../services/audio/african_tts_service.dart';
+import '../../learning/learner_model/learner_model_service.dart';
+import '../../providers/user_provider.dart';
+import '../../screens/games/word_match_game.dart'
+    show wordMatchVocabularyWritebackMetadata;
 import '../../services/feature_flag_service.dart';
 import '../../utils/pan_african_design_system.dart';
 import 'greeting_gauntlet_game.dart';
@@ -35,6 +39,7 @@ class GreetingGauntletScreen extends ConsumerStatefulWidget {
     this.onBack,
     this.initialPhase,
     this.previewRound,
+    this.learnerModel,
   });
 
   static const title = 'Greeting Gauntlet';
@@ -52,6 +57,9 @@ class GreetingGauntletScreen extends ConsumerStatefulWidget {
   final GreetingGauntletPhase? initialPhase;
   final GauntletRound? previewRound;
 
+  /// Test hook for learner-model writeback.
+  final LearnerModelService? learnerModel;
+
   @override
   ConsumerState<GreetingGauntletScreen> createState() =>
       _GreetingGauntletScreenState();
@@ -65,6 +73,31 @@ class _GreetingGauntletScreenState extends ConsumerState<GreetingGauntletScreen>
   List<GauntletRound> _rounds = const [];
   int _roundIndex = 0;
   int _score = 0;
+  final List<({String vocabId, bool correct})> _skillOutcomes = [];
+  bool _writebackStarted = false;
+  final String _writebackSessionId =
+      'greeting_gauntlet_${DateTime.now().millisecondsSinceEpoch}';
+
+  /// P-137: writes one learner-model event per answered reviewed round for the
+  /// signed-in learner, skill = stored round sourceRef. Timed-out rounds are
+  /// not answers and are excluded. No stored learner id writes nothing.
+  Future<void> _writeGreetingSkills() async {
+    if (_writebackStarted) return;
+    _writebackStarted = true;
+    String? learnerId;
+    try {
+      learnerId = ref.read(userProvider)?.id.toString();
+    } catch (_) {
+      learnerId = null;
+    }
+    await wordMatchVocabularyWritebackMetadata(
+      sessionId: _writebackSessionId,
+      learnerId: learnerId,
+      outcomes: List.of(_skillOutcomes),
+      base: const {'practice_not_scored': true},
+      learnerModel: widget.learnerModel,
+    );
+  }
   GauntletRound? _current;
   int? _selected;
   Timer? _timer;
@@ -132,6 +165,7 @@ class _GreetingGauntletScreenState extends ConsumerState<GreetingGauntletScreen>
   Future<void> _startRound() async {
     _timer?.cancel();
     if (_roundIndex >= _rounds.length) {
+      unawaited(_writeGreetingSkills());
       setState(() => _phase = GreetingGauntletPhase.results);
       return;
     }
@@ -193,6 +227,10 @@ class _GreetingGauntletScreenState extends ConsumerState<GreetingGauntletScreen>
       timedOut: timedOut,
     );
     _lastScore = result;
+    final skill = round.sourceRef.trim();
+    if (skill.isNotEmpty && !timedOut) {
+      _skillOutcomes.add((vocabId: skill, correct: result.correct));
+    }
     if (result.correct) {
       _score++;
       setState(() => _phase = GreetingGauntletPhase.gesturePlaying);
