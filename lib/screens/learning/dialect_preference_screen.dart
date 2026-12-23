@@ -7,7 +7,9 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 /// Full-screen dialect preference. Saves and reads [DialectPreferenceService].
 ///
 /// Optional route arguments: `{ 'umbrellaLanguage': 'yo' }`. When that value is
-/// missing, the stored learner language is used. Yoruba is not invented.
+/// missing, the stored learner language is used. Known stored slugs such as
+/// `yoruba` map to the ISO code used by dialect cache keys. Yoruba is not
+/// invented for a missing or unknown language.
 class DialectPreferenceScreen extends StatefulWidget {
   const DialectPreferenceScreen({
     super.key,
@@ -21,12 +23,33 @@ class DialectPreferenceScreen extends StatefulWidget {
   /// Test hook: stored learner language without reading device prefs.
   final Future<String?> Function()? loadStoredLanguage;
 
+  /// Stored slug forms this app writes for languages that already use ISO
+  /// dialect cache keys. Profile sync and older onboarding can persist these.
+  static const Map<String, String> storedSlugToIso = {
+    'yoruba': 'yo',
+    'hausa': 'ha',
+    'igbo': 'ig',
+    'swahili': 'sw',
+    'zulu': 'zu',
+    'amharic': 'am',
+  };
+
   static String? umbrellaLanguageFromArgs(Object? arguments) {
     if (arguments is Map) {
       final u = arguments['umbrellaLanguage']?.toString().trim();
       if (u != null && u.isNotEmpty) return u.toLowerCase();
     }
     return null;
+  }
+
+  /// ISO dialect umbrella for a stored or route language, or null when the
+  /// value is missing or blank. Known stored slugs map to ISO. Unknown slugs
+  /// stay as stored. Missing language is not rewritten to `yo`.
+  static String? dialectUmbrellaLanguage(String? raw) {
+    final trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+    final lower = trimmed.toLowerCase();
+    return storedSlugToIso[lower] ?? lower;
   }
 
   @override
@@ -60,19 +83,15 @@ class _DialectPreferenceScreenState extends State<DialectPreferenceScreen> {
     super.dispose();
   }
 
-  String? _normalizedLanguage(String? raw) {
-    final trimmed = raw?.trim() ?? '';
-    if (trimmed.isEmpty) return null;
-    return trimmed.toLowerCase();
-  }
-
   Future<String?> _resolveUmbrellaLanguage() async {
     final fromArgs = DialectPreferenceScreen.umbrellaLanguageFromArgs(
       ModalRoute.of(context)?.settings.arguments,
     );
-    if (fromArgs != null) return fromArgs;
+    if (fromArgs != null) {
+      return DialectPreferenceScreen.dialectUmbrellaLanguage(fromArgs);
+    }
     final loader = widget.loadStoredLanguage ?? resolveLearnWordsStoredLanguage;
-    return _normalizedLanguage(await loader());
+    return DialectPreferenceScreen.dialectUmbrellaLanguage(await loader());
   }
 
   Future<void> _load() async {
