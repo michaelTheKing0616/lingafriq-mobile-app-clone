@@ -893,11 +893,11 @@ class GamificationProvider extends Notifier<GamificationState> {
       final api = ref.read(apiProvider.notifier);
       final response = await api.post(
         Api.ubuntuDonate,
-        data: {
-          'streakBefore': state.gamification.dailyStreak,
-          'donatedLessons': 1, // Donate 1 lesson per broken streak
-          'language': user.learningLanguage ?? 'yoruba',
-        },
+        data: buildUbuntuDonatePayload(
+          streakBefore: state.gamification.dailyStreak,
+          donatedLessons: 1, // Donate 1 lesson per broken streak
+          learningLanguage: user.learningLanguage,
+        ),
       );
 
       if (response != null && response.statusCode == 200) {
@@ -913,5 +913,19 @@ class GamificationProvider extends Notifier<GamificationState> {
     }
   }
 
+}
+
+/// Ubuntu donate body. Missing or blank learner language stays unlabeled.
+Map<String, dynamic> buildUbuntuDonatePayload({
+  required int streakBefore,
+  required int donatedLessons,
+  String? learningLanguage,
+}) {
+  final String storedLanguage = learningLanguage?.trim() ?? '';
+  return <String, dynamic>{
+    'streakBefore': streakBefore,
+    'donatedLessons': donatedLessons,
+    if (storedLanguage.isNotEmpty) 'language': storedLanguage,
+  };
 }
 
