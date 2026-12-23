@@ -184,7 +184,7 @@ class _SafetyActionsSheetState extends State<SafetyActionsSheet> {
       if (!mounted) return;
       Navigator.of(context).pop();
     } catch (_) {
-      if (mounted) setState(() => _status = 'Block failed. Try again.');
+      if (mounted) setState(() => _status = 'Block failed. Retry.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -206,7 +206,7 @@ class _SafetyActionsSheetState extends State<SafetyActionsSheet> {
       if (!mounted) return;
       Navigator.of(context).pop();
     } catch (_) {
-      if (mounted) setState(() => _status = 'Mute failed. Try again.');
+      if (mounted) setState(() => _status = 'Mute failed. Retry.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -260,7 +260,7 @@ class _SafetyActionsSheetState extends State<SafetyActionsSheet> {
       });
     } catch (_) {
       if (mounted) {
-        setState(() => _status = 'Report failed. Try again when online.');
+        setState(() => _status = 'Report failed. Retry when online.');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
