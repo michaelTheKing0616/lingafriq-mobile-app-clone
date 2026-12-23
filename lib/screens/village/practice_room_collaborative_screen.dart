@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide ConnectionState;
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -28,6 +28,51 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 const _kPracticeDataTopic = 'practice_chat';
 
+/// Joins a live practice room. Production uses LiveKit; tests may supply a join.
+typedef PracticeRoomLiveJoin = Future<Room> Function();
+
+String? _storedLanguageTag(String? tag) {
+  final trimmed = tag?.trim() ?? '';
+  if (trimmed.isEmpty) return null;
+  return trimmed;
+}
+
+/// Flashcard copy for a stored practice-room language. Missing or blank tags
+/// stay unlabeled and do not fall back to Yoruba.
+@visibleForTesting
+({String front, String back, String hint})? practiceRoomFlashcardForLanguage(
+  String? tag,
+) {
+  final stored = _storedLanguageTag(tag);
+  if (stored == null) return null;
+  final t = stored.toLowerCase();
+  if (t.contains('sw') || t == 'swahili') {
+    return (
+      front: 'Habari',
+      back: 'Hello / How are you',
+      hint: 'Common greeting',
+    );
+  }
+  if (t.contains('zu') || t == 'zulu') {
+    return (
+      front: 'Sawubona',
+      back: 'Hello',
+      hint: 'Literally “I see you”',
+    );
+  }
+  if (t == 'yo' ||
+      t == 'yoruba' ||
+      t.startsWith('yo-') ||
+      t.startsWith('yo_')) {
+    return (
+      front: 'Ẹ kú àárọ̀',
+      back: 'Good morning',
+      hint: 'Greeting used before noon',
+    );
+  }
+  return null;
+}
+
 /// Live collaborative practice: **LiveKit** WebRTC (same token path as live classroom).
 /// Without [roomId]/[roomName], shows a lobby to create a tribe classroom room, then connects.
 class PracticeRoomCollaborativeScreen extends HookConsumerWidget {
@@ -38,6 +83,7 @@ class PracticeRoomCollaborativeScreen extends HookConsumerWidget {
     this.livekitToken,
     this.livekitUrl,
     this.languageTag,
+    this.liveJoin,
   });
 
   final String? roomId;
@@ -45,6 +91,8 @@ class PracticeRoomCollaborativeScreen extends HookConsumerWidget {
   final String? livekitToken;
   final String? livekitUrl;
   final String? languageTag;
+  @visibleForTesting
+  final PracticeRoomLiveJoin? liveJoin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,6 +110,7 @@ class PracticeRoomCollaborativeScreen extends HookConsumerWidget {
       initialToken: livekitToken,
       initialUrl: livekitUrl,
       languageTag: languageTag,
+      liveJoin: liveJoin,
     );
   }
 }
@@ -216,12 +265,14 @@ class _CollaborativeLobbyScreen extends HookConsumerWidget {
                               operation: () async {
                                 await ApiService.initialize();
                                 final name = roomNameController.text.trim();
-                                final lang = selectedLanguage.value ?? 'general';
+                                final lang = _storedLanguageTag(
+                                  selectedLanguage.value,
+                                );
                                 final resp = await ApiService.post(
                                   Api.tribesClassrooms,
                                   data: {
                                     'name': 'Practice: $name',
-                                    'language_tag': lang,
+                                    if (lang != null) 'language_tag': lang,
                                   },
                                 );
                                 String rid;
@@ -246,7 +297,7 @@ class _CollaborativeLobbyScreen extends HookConsumerWidget {
                                   arguments: <String, dynamic>{
                                     'roomId': rid,
                                     'roomName': name,
-                                    'language': lang,
+                                    if (lang != null) 'language': lang,
                                   },
                                 );
                               },
@@ -289,6 +340,7 @@ class _CollaborativeLiveSession extends HookConsumerWidget {
     this.initialToken,
     this.initialUrl,
     this.languageTag,
+    this.liveJoin,
   });
 
   final String roomId;
@@ -296,6 +348,7 @@ class _CollaborativeLiveSession extends HookConsumerWidget {
   final String? initialToken;
   final String? initialUrl;
   final String? languageTag;
+  final PracticeRoomLiveJoin? liveJoin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -319,7 +372,10 @@ class _CollaborativeLiveSession extends HookConsumerWidget {
     final seconds = useState(0);
     final dataCleanup = useRef<VoidCallback?>(null);
 
-    final flash = _flashForLanguage(languageTag);
+    final flashCopy = practiceRoomFlashcardForLanguage(languageTag);
+    final flash = flashCopy == null
+        ? null
+        : _MiniFlash(flashCopy.front, flashCopy.back, flashCopy.hint);
 
     useEffect(() {
       var alive = true;
@@ -340,6 +396,14 @@ class _CollaborativeLiveSession extends HookConsumerWidget {
         context: context,
         showError: false,
         operation: () async {
+          final injectedJoin = liveJoin;
+          if (injectedJoin != null) {
+            final room = await injectedJoin();
+            roomState.value = room;
+            localParticipant.value = room.localParticipant;
+            isLoading.value = false;
+            return;
+          }
           var token = initialToken ?? '';
           var url = initialUrl ?? AppConfig.liveKitUrl;
           if (token.isEmpty) {
@@ -358,11 +422,17 @@ class _CollaborativeLiveSession extends HookConsumerWidget {
           }
           if (token.isEmpty) {
             // Fallback: language-village LiveKit token endpoint (used by practice rooms too).
-            final code = (languageTag != null && languageTag!.trim().isNotEmpty)
-                ? languageTag!.trim()
-                : VillageNavigation.isoCodeForLanguageLabel(
-                    ref.read(onboardingProvider).selectedLanguage ?? 'swahili',
-                  );
+            final storedTag = _storedLanguageTag(languageTag);
+            final selectedLanguage = _storedLanguageTag(
+              ref.read(onboardingProvider).selectedLanguage,
+            );
+            if (storedTag == null && selectedLanguage == null) {
+              throw Exception(
+                'Missing LiveKit token. Configure the classroom token API for this room.',
+              );
+            }
+            final code = storedTag ??
+                VillageNavigation.isoCodeForLanguageLabel(selectedLanguage!);
             final response = await ApiService.get(
               ApiContract.url(ApiContract.villages.livekitToken(code)),
             );
@@ -425,7 +495,7 @@ class _CollaborativeLiveSession extends HookConsumerWidget {
             try {
               final json = jsonDecode(utf8.decode(event.data))
                   as Map<String, dynamic>;
-              final author = json['author']?.toString() ?? '?';
+              final author = json['author']?.toString().trim() ?? '';
               final text = json['text']?.toString() ?? '';
               final at = json['ts']?.toString() ??
                   DateTime.now().toIso8601String();
@@ -462,7 +532,8 @@ class _CollaborativeLiveSession extends HookConsumerWidget {
         dataCleanup.value?.call();
         dataCleanup.value = null;
         final r = roomState.value;
-        if (r != null) {
+        if (r != null &&
+            r.connectionState != ConnectionState.disconnected) {
           r.disconnect();
         }
       };
@@ -471,7 +542,9 @@ class _CollaborativeLiveSession extends HookConsumerWidget {
     Future<void> leave() async {
       dataCleanup.value?.call();
       final r = roomState.value;
-      if (r != null) await r.disconnect();
+      if (r != null && r.connectionState != ConnectionState.disconnected) {
+        await r.disconnect();
+      }
       roomState.value = null;
       if (context.mounted) Navigator.of(context).pop();
     }
@@ -642,7 +715,7 @@ class _CollaborativeLiveSession extends HookConsumerWidget {
   Widget _buildTools(
     BuildContext context,
     WidgetRef ref,
-    _MiniFlash flash,
+    _MiniFlash? flash,
     ValueNotifier<bool> flashRevealed,
     ValueNotifier<int> activeTool,
     TextEditingController scratchController,
@@ -686,11 +759,14 @@ class _CollaborativeLiveSession extends HookConsumerWidget {
   }
 
   Widget _buildFlash(
-    _MiniFlash f,
+    _MiniFlash? f,
     ValueNotifier<bool> revealed,
     ColorScheme cs,
     BuildContext context,
   ) {
+    final front = f?.front ?? '';
+    final back = f?.back ?? '';
+    final hint = f?.hint ?? '';
     return GriotCard(
       surfaceLevel: 1,
       padding: EdgeInsets.all(20.r),
@@ -700,14 +776,14 @@ class _CollaborativeLiveSession extends HookConsumerWidget {
           Icon(Icons.style_rounded, size: 28.sp, color: cs.primary),
           SizedBox(height: 12.h),
           Text(
-            revealed.value ? f.back : f.front,
+            revealed.value ? back : front,
             style: ModernGriotTypography.headlineSmall(context: context),
             textAlign: TextAlign.center,
           ),
           SizedBox(height: 8.h),
-          if (revealed.value)
+          if (revealed.value && hint.isNotEmpty)
             Text(
-              f.hint,
+              hint,
               style: ModernGriotTypography.bodySmall(
                 context: context,
                 color: cs.onSurfaceVariant,
@@ -909,21 +985,6 @@ class _MiniFlash {
   final String front;
   final String back;
   final String hint;
-}
-
-_MiniFlash _flashForLanguage(String? tag) {
-  final t = (tag ?? 'yo').toLowerCase();
-  if (t.contains('sw') || t == 'swahili') {
-    return const _MiniFlash('Habari', 'Hello / How are you', 'Common greeting');
-  }
-  if (t.contains('zu') || t == 'zulu') {
-    return const _MiniFlash('Sawubona', 'Hello', 'Literally “I see you”');
-  }
-  return const _MiniFlash(
-    'Ẹ kú àárọ̀',
-    'Good morning',
-    'Greeting used before noon',
-  );
 }
 
 class _ToolChip extends StatelessWidget {
