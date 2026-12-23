@@ -307,7 +307,7 @@ class ArbFallbackTranslations {
       'advanced': 'Boss Level',
       'loading': 'E dey load...',
       'error': 'Wahala',
-      'retry': 'Try again',
+      'retry': 'Retry',
       'cancel': 'Cancel',
       'save': 'Save am',
       'next': 'Next one',

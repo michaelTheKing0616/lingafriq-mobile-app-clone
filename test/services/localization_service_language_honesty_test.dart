@@ -115,6 +115,30 @@ void main() {
         expect(service.interfaceLanguage, isNot('english'));
       },
     );
+
+    test('pcm pidgin ARB retry is Retry not Try again', () async {
+      final container = _containerFor('pcm');
+      addTearDown(container.dispose);
+      final service = container.read(localizationProvider);
+
+      expect(service.interfaceLanguage, 'pcm');
+      expect(
+        service.tSync(key: 'retry', english: 'Retry'),
+        'Retry',
+      );
+      expect(
+        service.tSync(key: 'retry', english: 'Retry'),
+        isNot('Try again'),
+      );
+      expect(
+        await service.t(key: 'retry', english: 'Retry'),
+        'Retry',
+      );
+      expect(
+        await service.t(key: 'retry', english: 'Retry'),
+        isNot('Try again'),
+      );
+    });
   });
 
   test(
