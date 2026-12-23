@@ -21,27 +21,60 @@ class _CircleQuestScreenState extends ConsumerState<CircleQuestScreen> {
   void initState() {
     super.initState();
     Future.microtask(
-      () => ref.read(gamificationProvider.notifier).refreshCircleQuest(widget.groupId),
+      () => ref
+          .read(gamificationProvider.notifier)
+          .refreshCircleQuest(widget.groupId),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final quest = ref.watch(gamificationProvider.notifier).circleQuest;
-    final phrase = ref.watch(gamificationProvider.notifier).familyPhrase;
+    ref.watch(gamificationProvider);
+    final notifier = ref.read(gamificationProvider.notifier);
+    final quest = notifier.circleQuest;
+    final phrase = notifier.familyPhrase;
+    final loadFailed = notifier.circleQuestLoadError != null;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    Future<void> retryLoad() {
+      return ref
+          .read(gamificationProvider.notifier)
+          .refreshCircleQuest(widget.groupId);
+    }
+
     return Scaffold(
-      backgroundColor:
-          isDark ? PanAfricanColors.backgroundDark : PanAfricanColors.backgroundLight,
+      backgroundColor: isDark
+          ? PanAfricanColors.backgroundDark
+          : PanAfricanColors.backgroundLight,
       appBar: AppBar(
-        title: Text('Circle quest', style: PanAfricanTypography.titleLarge(context)),
+        title: Text(
+          'Circle quest',
+          style: PanAfricanTypography.titleLarge(context),
+        ),
       ),
       body: ResponsiveSafeArea(
         child: ListView(
           padding: EdgeInsets.all(PanAfricanSpacing.md),
           children: [
-            if (quest == null)
+            if (quest == null && loadFailed)
+              Padding(
+                padding: EdgeInsets.only(bottom: PanAfricanSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Could not load your circle quest.',
+                      style: PanAfricanTypography.bodyLarge(context),
+                    ),
+                    SizedBox(height: PanAfricanSpacing.md),
+                    FilledButton(
+                      onPressed: retryLoad,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              )
+            else if (quest == null)
               Padding(
                 padding: EdgeInsets.only(bottom: PanAfricanSpacing.md),
                 child: Text(
@@ -101,62 +134,82 @@ class _CircleQuestScreenState extends ConsumerState<CircleQuestScreen> {
                   ),
                 ),
               SizedBox(height: PanAfricanSpacing.lg),
-              Text('Circle learners', style: PanAfricanTypography.titleSmall(context)),
+              Text(
+                'Circle learners',
+                style: PanAfricanTypography.titleSmall(context),
+              ),
               ...quest.members.map(
                 (m) => ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: m.slot == null ? null : Text(m.slot!),
-                  trailing: m.isViewer ? const Icon(Icons.person_outline) : null,
+                  trailing: m.isViewer
+                      ? const Icon(Icons.person_outline)
+                      : null,
                 ),
               ),
             ],
-            SizedBox(height: PanAfricanSpacing.xl),
-            Text(
-              'Phrase of the week',
-              style: PanAfricanTypography.titleMedium(context),
-            ),
-            SizedBox(height: PanAfricanSpacing.sm),
-            if (phrase == null)
-              Text('Loading family phrase…', style: PanAfricanTypography.bodyMedium(context))
-            else if (phrase.empty)
+            if (!(quest == null && loadFailed)) ...[
+              SizedBox(height: PanAfricanSpacing.xl),
               Text(
-                'Ask your circle host to pick a phrase everyone will practice teaching back.',
-                style: PanAfricanTypography.bodyLarge(context),
-              )
-            else ...[
-              Text(phrase.phrase, style: PanAfricanTypography.headlineSmall(context)),
-              Text(phrase.gloss, style: PanAfricanTypography.bodyMedium(context)),
-              SizedBox(height: PanAfricanSpacing.md),
-              ...?quest?.members
-                  .where((m) => !m.isViewer && m.userId != null)
-                  .map(
-                    (m) => Padding(
-                      padding: EdgeInsets.only(top: PanAfricanSpacing.sm),
-                      child: Semantics(
-                        label: m.slot == null
-                            ? 'Confirm taught the phrase back'
-                            : 'Confirm ${m.slot} taught the phrase back',
-                        button: true,
-                        child: OutlinedButton(
-                          onPressed: () async {
-                            HapticFeedback.mediumImpact();
-                            await ref
-                                .read(gamificationProvider.notifier)
-                                .confirmFamilyPhraseTeachBack(
-                                  groupId: widget.groupId,
-                                  learnerId: m.userId!,
-                                );
-                          },
-                          style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(48.h)),
-                          child: Text(
-                            m.slot == null
-                                ? 'Taught it back'
-                                : '${m.slot} taught it back',
+                'Phrase of the week',
+                style: PanAfricanTypography.titleMedium(context),
+              ),
+              SizedBox(height: PanAfricanSpacing.sm),
+              if (phrase == null && loadFailed)
+                FilledButton(onPressed: retryLoad, child: const Text('Retry'))
+              else if (phrase == null)
+                Text(
+                  'Loading family phrase…',
+                  style: PanAfricanTypography.bodyMedium(context),
+                )
+              else if (phrase.empty)
+                Text(
+                  'Ask your circle host to pick a phrase everyone will practice teaching back.',
+                  style: PanAfricanTypography.bodyLarge(context),
+                )
+              else ...[
+                Text(
+                  phrase.phrase,
+                  style: PanAfricanTypography.headlineSmall(context),
+                ),
+                Text(
+                  phrase.gloss,
+                  style: PanAfricanTypography.bodyMedium(context),
+                ),
+                SizedBox(height: PanAfricanSpacing.md),
+                ...?quest?.members
+                    .where((m) => !m.isViewer && m.userId != null)
+                    .map(
+                      (m) => Padding(
+                        padding: EdgeInsets.only(top: PanAfricanSpacing.sm),
+                        child: Semantics(
+                          label: m.slot == null
+                              ? 'Confirm taught the phrase back'
+                              : 'Confirm ${m.slot} taught the phrase back',
+                          button: true,
+                          child: OutlinedButton(
+                            onPressed: () async {
+                              HapticFeedback.mediumImpact();
+                              await ref
+                                  .read(gamificationProvider.notifier)
+                                  .confirmFamilyPhraseTeachBack(
+                                    groupId: widget.groupId,
+                                    learnerId: m.userId!,
+                                  );
+                            },
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: Size.fromHeight(48.h),
+                            ),
+                            child: Text(
+                              m.slot == null
+                                  ? 'Taught it back'
+                                  : '${m.slot} taught it back',
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+              ],
             ],
           ],
         ),

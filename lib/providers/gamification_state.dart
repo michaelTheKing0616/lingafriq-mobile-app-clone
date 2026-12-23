@@ -14,6 +14,8 @@ class GamificationState extends BaseProviderState {
     this.circleQuest,
     this.familyPhrase,
     this.heritageTree,
+    this.circleQuestLoadError,
+    this.heritageTreeLoadError,
     this.streakCadence = StreakCadence.daily,
     this.practiceDaysThisWeek = const [],
     this.streakBrokenAt,
@@ -27,6 +29,8 @@ class GamificationState extends BaseProviderState {
   final CircleQuestSnapshot? circleQuest;
   final FamilyPhraseSnapshot? familyPhrase;
   final HeritageTreeSnapshot? heritageTree;
+  final String? circleQuestLoadError;
+  final String? heritageTreeLoadError;
   final StreakCadence streakCadence;
   final List<String> practiceDaysThisWeek;
   final DateTime? streakBrokenAt;
@@ -46,6 +50,10 @@ class GamificationState extends BaseProviderState {
     CircleQuestSnapshot? circleQuest,
     FamilyPhraseSnapshot? familyPhrase,
     HeritageTreeSnapshot? heritageTree,
+    String? circleQuestLoadError,
+    bool clearCircleQuestLoadError = false,
+    String? heritageTreeLoadError,
+    bool clearHeritageTreeLoadError = false,
     StreakCadence? streakCadence,
     List<String>? practiceDaysThisWeek,
     DateTime? streakBrokenAt,
@@ -66,6 +74,12 @@ class GamificationState extends BaseProviderState {
       circleQuest: circleQuest ?? this.circleQuest,
       familyPhrase: familyPhrase ?? this.familyPhrase,
       heritageTree: heritageTree ?? this.heritageTree,
+      circleQuestLoadError: clearCircleQuestLoadError
+          ? null
+          : (circleQuestLoadError ?? this.circleQuestLoadError),
+      heritageTreeLoadError: clearHeritageTreeLoadError
+          ? null
+          : (heritageTreeLoadError ?? this.heritageTreeLoadError),
       streakCadence: streakCadence ?? this.streakCadence,
       practiceDaysThisWeek: practiceDaysThisWeek ?? this.practiceDaysThisWeek,
       streakBrokenAt: clearStreakBrokenAt
