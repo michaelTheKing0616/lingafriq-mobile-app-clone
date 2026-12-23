@@ -5,7 +5,9 @@ import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/providers/onboarding_provider.dart';
 import 'package:lingafriq/screens/vocabulary/my_words_screen.dart';
 import 'package:lingafriq/services/learning/living_dictionary_service.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
+import 'package:lingafriq/widgets/lingai/tone_marked_text.dart';
 
 /// Honest copy when Living Dictionary has no stored learner language.
 const String kLivingDictionaryLanguageMissing =
@@ -56,6 +58,58 @@ class _LivingDictionaryScreenState
   /// `cache` when [LivingDictionaryService] served last successful snapshot (offline).
   String? _listDataSource;
   static const int _pageSize = 200;
+  AudioPlayer? _audioPlayer;
+  String? _playingAudioUrl;
+
+  Future<void> _toggleAudio(String rawUrl) async {
+    final url = rawUrl.trim();
+    if (url.isEmpty) return;
+    try {
+      if (_playingAudioUrl == url && (_audioPlayer?.playing ?? false)) {
+        await _audioPlayer?.stop();
+        if (mounted) setState(() => _playingAudioUrl = null);
+        return;
+      }
+      final player = _audioPlayer ??= AudioPlayer();
+      if (mounted) setState(() => _playingAudioUrl = url);
+      await player.setUrl(url);
+      await player.play();
+      player.playerStateStream.listen((state) {
+        if (!mounted) return;
+        if (state.processingState == ProcessingState.completed &&
+            _playingAudioUrl == url) {
+          setState(() => _playingAudioUrl = null);
+        }
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => _playingAudioUrl = null);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not play audio clip.')),
+        );
+      }
+    }
+  }
+
+  static String? _formatEntrySource(String raw) {
+    return switch (raw.trim().toLowerCase()) {
+      'vocabulary' => 'Vocabulary',
+      'translation' => 'Translation',
+      'tutor' => 'Tutor',
+      'conversation' => 'Conversation',
+      'media_transcription' => 'Media transcription',
+      'manual_api' => 'Manual',
+      _ => null,
+    };
+  }
+
+  static bool _isAiDraftSource(String raw) {
+    final s = raw.trim().toLowerCase();
+    return s == 'vocabulary' ||
+        s == 'translation' ||
+        s == 'tutor' ||
+        s == 'conversation';
+  }
 
   bool get _isMyWords =>
       widget.variant == LivingDictionaryUiVariant.myWords;
@@ -158,6 +212,7 @@ class _LivingDictionaryScreenState
   @override
   void dispose() {
     _searchController.removeListener(_onSearchChanged);
+    _audioPlayer?.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -484,6 +539,9 @@ class _LivingDictionaryScreenState
               _languageCode == null
           ? null
           : FloatingActionButton(
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
+              elevation: 2,
               onPressed: _openAddEntrySheet,
               tooltip: 'Add entry',
               child: const Icon(Icons.add_rounded),
@@ -700,32 +758,61 @@ class _LivingDictionaryScreenState
                         final language = (e['language'] ?? '').toString();
                         final idiom = e['idiom'] == true;
                         final contextText = (e['context'] ?? '').toString();
+                        final entrySourceRaw = (e['entrySource'] ?? '').toString();
+                        final entrySourceLabel = _formatEntrySource(entrySourceRaw);
+                        final reviewStatus = (e['reviewStatus'] ?? '').toString().trim().toLowerCase();
+                        final pronunciation = (e['pronunciation'] ?? '').toString().trim();
+                        final example = (e['example'] ?? '').toString().trim();
+                        final toneMarks = (e['toneMarks'] ?? '').toString().trim();
+                        final audioUrl = (e['audioUrl'] ?? '').toString().trim();
+                        final isPlaying = audioUrl.isNotEmpty && _playingAudioUrl == audioUrl;
+                        final showAiDraftLabel =
+                            reviewStatus == 'unreviewed' && _isAiDraftSource(entrySourceRaw);
                         final verifiedId =
                             LivingDictionaryEntryLink.verifiedLexemeIdFromEntry(e);
                         final linkStatus =
                             LivingDictionaryEntryLink.linkStatusForEntry(e);
+                        final cs = Theme.of(context).colorScheme;
                         return Container(
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.surface,
-                            borderRadius: BorderRadius.circular(18),
+                            color: cs.surfaceContainerLowest,
+                            borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: Theme.of(
-                                context,
-                              ).dividerColor.withValues(alpha: 0.25),
+                              color: cs.outlineVariant.withValues(alpha: 0.7),
                             ),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Expanded(
-                                    child: Text(
-                                      lemma.isEmpty ? '(untitled)' : lemma,
-                                      style: ModernGriotTypography.titleSmall(),
+                                    child: ToneMarkedText(
+                                      text: lemma.isEmpty ? '(untitled)' : lemma,
+                                      style: ModernGriotTypography.titleSmall().copyWith(
+                                        color: cs.onSurface,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
+                                  if (audioUrl.isNotEmpty)
+                                    IconButton(
+                                      key: Key('ld_audio_$entryIndex'),
+                                      tooltip: isPlaying ? 'Stop audio' : 'Play pronunciation',
+                                      constraints: const BoxConstraints(
+                                        minWidth: 44,
+                                        minHeight: 44,
+                                      ),
+                                      icon: Icon(
+                                        isPlaying
+                                            ? Icons.stop_circle_outlined
+                                            : Icons.volume_up_outlined,
+                                        color: cs.primary,
+                                      ),
+                                      onPressed: () => _toggleAudio(audioUrl),
+                                    ),
                                   if (linkStatus ==
                                       LivingDictionaryVerifiedLink.linked)
                                     Semantics(
@@ -734,59 +821,49 @@ class _LivingDictionaryScreenState
                                       child: _EntryLinkBadge(
                                         label: 'Verified',
                                         tooltip: verifiedId ?? '',
-                                        background: Theme.of(context)
-                                            .colorScheme
-                                            .primaryContainer,
-                                        foreground: Theme.of(context)
-                                            .colorScheme
-                                            .onPrimaryContainer,
+                                        background: cs.primaryContainer,
+                                        foreground: cs.onPrimaryContainer,
                                       ),
                                     )
-                                  else
+                                  else if (!showAiDraftLabel)
                                     Semantics(
                                       label: _unverifiedBadgeLabel,
                                       child: _EntryLinkBadge(
                                         label: _unverifiedBadgeLabel,
-                                        background: Theme.of(context)
-                                            .colorScheme
-                                            .tertiaryContainer,
-                                        foreground: Theme.of(context)
-                                            .colorScheme
-                                            .onTertiaryContainer,
+                                        background: cs.tertiaryContainer,
+                                        foreground: cs.onTertiaryContainer,
                                       ),
                                     ),
                                   if (idiom)
                                     Container(
+                                      margin: const EdgeInsets.only(right: 4),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 8,
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.secondaryContainer,
-                                        borderRadius: BorderRadius.circular(
-                                          999,
-                                        ),
+                                        color: cs.secondaryContainer,
+                                        borderRadius: BorderRadius.circular(999),
                                       ),
                                       child: Text(
                                         'Idiom',
                                         style: TextStyle(
-                                          fontSize: 12,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSecondaryContainer,
+                                          fontSize: 11,
+                                          color: cs.onSecondaryContainer,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ),
                                   IconButton(
                                     tooltip: 'Remove from dictionary',
+                                    constraints: const BoxConstraints(
+                                      minWidth: 40,
+                                      minHeight: 40,
+                                    ),
                                     icon: Icon(
                                       Icons.delete_outline_rounded,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.outline,
+                                      color: cs.outline,
+                                      size: 20,
                                     ),
                                     onPressed: () {
                                       HapticFeedback.lightImpact();
@@ -795,33 +872,130 @@ class _LivingDictionaryScreenState
                                   ),
                                 ],
                               ),
+                              if (pronunciation.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  pronunciation,
+                                  style: ModernGriotTypography.bodySmall().copyWith(
+                                    color: cs.onSurfaceVariant,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
+                              ],
+                              if (toneMarks.isNotEmpty && toneMarks != lemma) ...[
+                                const SizedBox(height: 4),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'Tones: ',
+                                      style: ModernGriotTypography.bodySmall().copyWith(
+                                        color: cs.onSurfaceVariant,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                    Flexible(
+                                      child: ToneMarkedText(
+                                        text: toneMarks,
+                                        style: ModernGriotTypography.bodySmall().copyWith(
+                                          color: cs.onSurface,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 12.5,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                               const SizedBox(height: 4),
-                              Row(
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  Icon(
-                                    Icons.public_rounded,
-                                    size: 14,
-                                    color: Theme.of(context).hintColor,
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.public_rounded,
+                                        size: 13,
+                                        color: cs.onSurfaceVariant,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        language,
+                                        style: ModernGriotTypography.bodySmall().copyWith(
+                                          color: cs.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    language,
-                                    style: ModernGriotTypography.bodySmall(),
-                                  ),
+                                  if (entrySourceLabel != null)
+                                    Text(
+                                      '· $entrySourceLabel',
+                                      style: ModernGriotTypography.bodySmall().copyWith(
+                                        color: cs.onSurfaceVariant,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  if (showAiDraftLabel)
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.info_outline_rounded,
+                                          size: 12,
+                                          color: cs.onSurfaceVariant,
+                                        ),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          'AI draft · not yet reviewed',
+                                          style: ModernGriotTypography.bodySmall().copyWith(
+                                            color: cs.onSurfaceVariant,
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                 ],
                               ),
                               if (translation.isNotEmpty) ...[
                                 const SizedBox(height: 6),
                                 Text(
                                   translation,
-                                  style: ModernGriotTypography.bodyMedium(),
+                                  style: ModernGriotTypography.bodyMedium().copyWith(
+                                    color: cs.onSurface,
+                                  ),
+                                ),
+                              ],
+                              if (example.isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                Container(
+                                  padding: const EdgeInsets.only(left: 10),
+                                  decoration: const BoxDecoration(
+                                    border: Border(
+                                      left: BorderSide(
+                                        color: ModernGriotColors.brandOrange,
+                                        width: 2.5,
+                                      ),
+                                    ),
+                                  ),
+                                  child: ToneMarkedText(
+                                    text: example,
+                                    style: ModernGriotTypography.bodySmall().copyWith(
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  ),
                                 ),
                               ],
                               if (contextText.isNotEmpty) ...[
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 6),
                                 Text(
                                   contextText,
-                                  style: ModernGriotTypography.bodySmall(),
+                                  style: ModernGriotTypography.bodySmall().copyWith(
+                                    color: cs.onSurfaceVariant,
+                                  ),
                                 ),
                               ],
                             ],
