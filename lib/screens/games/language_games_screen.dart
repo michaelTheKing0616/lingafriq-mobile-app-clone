@@ -46,7 +46,8 @@ class LanguageGamesScreen extends HookConsumerWidget {
       return buildGameScreen(
         gameType: selectedGame.value!,
         language: selectedLanguage.value,
-        level: user?.level?.toString() ?? 'A0',
+        // Missing or blank profile level stays unlabeled; do not invent A0.
+        level: user?.level,
         onBack: () => selectedGame.value = null,
         ref: ref,
       );
