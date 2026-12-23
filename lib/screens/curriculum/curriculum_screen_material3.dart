@@ -3,7 +3,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/supported_languages.dart';
 import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/utils/integration_helpers.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -27,14 +29,54 @@ const _comingSoonCopyKey = 'content.coming_soon';
 /// the verification pipeline that populates this belongs to E-P4/E-P5.
 const Set<String> _verifiedContentLanguages = <String>{};
 
-class CurriculumScreenMaterial3 extends HookConsumerWidget {
+/// Maps a stored or explicit learner language onto a bundled curriculum key.
+/// ISO codes such as `yo` become `yoruba`. Does not invent a language.
+String _curriculumLanguageKey(String raw) {
+  final String trimmed = raw.trim();
+  final String? fromCode = SupportedLanguages.getKeyFromCode(trimmed);
+  return CurriculumService.normalizeLanguageKey(fromCode ?? trimmed);
+}
+
+class CurriculumScreenMaterial3 extends StatelessWidget {
   const CurriculumScreenMaterial3({
     super.key,
     this.initialLanguage,
     this.initialLevel,
+    this.loadStoredLanguage,
   });
 
   final String? initialLanguage;
+  final String? initialLevel;
+
+  /// Test seam. Production uses [resolveNamedRouteStoredLearnerLanguage].
+  final Future<String?> Function()? loadStoredLanguage;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? explicit = honestLearnerLanguage(initialLanguage);
+    if (explicit == null) {
+      return NamedRouteStoredLanguageGate(
+        loadLanguage: loadStoredLanguage,
+        builder: (String language) => _CurriculumScreenMaterial3Body(
+          initialLanguage: _curriculumLanguageKey(language),
+          initialLevel: initialLevel,
+        ),
+      );
+    }
+    return _CurriculumScreenMaterial3Body(
+      initialLanguage: _curriculumLanguageKey(explicit),
+      initialLevel: initialLevel,
+    );
+  }
+}
+
+class _CurriculumScreenMaterial3Body extends HookConsumerWidget {
+  const _CurriculumScreenMaterial3Body({
+    required this.initialLanguage,
+    this.initialLevel,
+  });
+
+  final String initialLanguage;
   final String? initialLevel;
 
   @override
@@ -42,9 +84,7 @@ class CurriculumScreenMaterial3 extends HookConsumerWidget {
     final curriculum = ref.watch(curriculumProvider.notifier).curriculum;
     final providerState = ref.watch(curriculumProvider);
 
-    final defaultLang = CurriculumService.normalizeLanguageKey(
-      initialLanguage ?? 'yoruba',
-    );
+    final defaultLang = initialLanguage;
     final selectedLanguage = useState(defaultLang);
     final selectedLevel = useState(initialLevel ?? 'A1');
     final isDark = Theme.of(context).brightness == Brightness.dark;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/screens/curriculum/curriculum_screen_material3.dart';
 import 'package:lingafriq/utils/curriculum_languages.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
@@ -23,8 +24,9 @@ class AuthenticCurriculumEntryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final langLabel = initialLanguage != null
-        ? CurriculumLanguages.displayName(initialLanguage!)
+    final String? honestInitial = honestLearnerLanguage(initialLanguage);
+    final langLabel = honestInitial != null
+        ? CurriculumLanguages.displayName(honestInitial)
         : null;
 
     return Scaffold(
@@ -118,7 +120,7 @@ class AuthenticCurriculumEntryScreen extends StatelessWidget {
                             context,
                             SmoothPageRoute(
                               child: CurriculumScreenMaterial3(
-                                initialLanguage: initialLanguage,
+                                initialLanguage: honestInitial,
                                 initialLevel: initialLevel,
                               ),
                             ),
