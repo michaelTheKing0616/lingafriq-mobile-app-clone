@@ -8,6 +8,8 @@ import 'package:lingafriq/providers/curriculum_provider.dart';
 import 'package:lingafriq/providers/onboarding_provider.dart';
 import 'package:lingafriq/providers/shared_preferences_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
+import 'package:lingafriq/providers/dio_provider.dart';
+import 'package:lingafriq/services/village/village_presence_api.dart';
 import '../../providers/tab_scaffold_provider.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
@@ -200,6 +202,7 @@ class _LanguageVillagesScreenState extends ConsumerState<LanguageVillagesScreen>
   String? _languageCode;
   int? _onlineCount;
   List<_VillagePresence> _presence = const [];
+  bool _presenceFailed = false;
 
   @override
   void initState() {
@@ -243,6 +246,7 @@ class _LanguageVillagesScreenState extends ConsumerState<LanguageVillagesScreen>
       _languageCode = null;
       _onlineCount = null;
       _presence = const [];
+      _presenceFailed = false;
     });
   }
 
@@ -295,10 +299,47 @@ class _LanguageVillagesScreenState extends ConsumerState<LanguageVillagesScreen>
       }
     }
 
+    var presenceFailed = false;
+    var liveParticipants = participants;
+    var liveOnlineCount = onlineCount;
+    final usesDefaultLoader =
+        widget.villagesLoader == defaultLanguageVillagesLoader;
+    var resolvedCode = languageCode?.trim();
+    if ((resolvedCode == null || resolvedCode.isEmpty) &&
+        languageDisplayName != null &&
+        languageDisplayName.trim().isNotEmpty) {
+      resolvedCode = _languageCodeForStored(languageDisplayName);
+    }
+    if (usesDefaultLoader && resolvedCode != null && resolvedCode.isNotEmpty) {
+      VillagePresenceResult live;
+      try {
+        live = await fetchVillagePresence(ref.read(client), resolvedCode);
+      } catch (_) {
+        live = const VillagePresenceResult.failed();
+      }
+      if (!mounted) return;
+      if (live.ok) {
+        final liveParsed = languageVillagesPayloadFromMap(live.toPayload());
+        liveParticipants = liveParsed == null
+            ? const <_VillagePresence>[]
+            : (liveParsed['participants'] as List)
+                .whereType<Map>()
+                .map((item) =>
+                    _VillagePresence(name: item['name']?.toString() ?? ''))
+                .where((p) => p.name.isNotEmpty)
+                .toList(growable: false);
+        liveOnlineCount = live.onlineCount;
+      } else {
+        presenceFailed = true;
+        liveParticipants = const <_VillagePresence>[];
+        liveOnlineCount = null;
+      }
+    }
+
     final hasLanguage = (languageDisplayName != null &&
             languageDisplayName.trim().isNotEmpty) ||
         (languageCode != null && languageCode.trim().isNotEmpty);
-    final hasPresence = participants.isNotEmpty || onlineCount != null;
+    final hasPresence = liveParticipants.isNotEmpty || liveOnlineCount != null;
 
     if (!hasLanguage && !hasPresence) {
       _applyUnavailable();
@@ -310,8 +351,9 @@ class _LanguageVillagesScreenState extends ConsumerState<LanguageVillagesScreen>
       _villageAvailable = true;
       _languageDisplayName = languageDisplayName?.trim();
       _languageCode = languageCode?.trim();
-      _onlineCount = onlineCount;
-      _presence = participants;
+      _onlineCount = liveOnlineCount;
+      _presence = liveParticipants;
+      _presenceFailed = presenceFailed;
     });
   }
 
@@ -553,6 +595,32 @@ class _LanguageVillagesScreenState extends ConsumerState<LanguageVillagesScreen>
             ),
           ),
         ),
+        if (_presenceFailed)
+          Positioned(
+            left: 16.w,
+            right: 16.w,
+            bottom: MediaQuery.of(context).padding.bottom + 16.h,
+            child: GriotGlassPanel(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+              borderRadius: ModernGriotRadius.borderPill,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      '${'Village presence'}: ${l10n?.commonStateUnavailable ?? 'Unavailable'}',
+                      style: ModernGriotTypography.labelMedium(),
+                    ),
+                  ),
+                  SizedBox(width: 8.w),
+                  TextButton(
+                    onPressed: _loadVillage,
+                    child: Text(l10n?.lessonRetry ?? 'Retry'),
+                  ),
+                ],
+              ),
+            ),
+          ),
         if (_selectedIdx >= 0)
           Positioned(
             left: 0,

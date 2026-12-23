@@ -5,6 +5,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/navigation/village_navigation.dart';
+import 'package:lingafriq/providers/dio_provider.dart';
+import 'package:lingafriq/services/village/village_presence_api.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
 
@@ -175,6 +177,7 @@ class _SwahiliVillageMapScreenState
   bool _loading = true;
   int? _activeCount;
   List<_PresenceLearner> _learners = const [];
+  bool _presenceFailed = false;
 
   @override
   void initState() {
@@ -186,6 +189,7 @@ class _SwahiliVillageMapScreenState
     if (!mounted) return;
     setState(() {
       _loading = true;
+      _presenceFailed = false;
       _activeCount = null;
       _learners = const [];
     });
@@ -202,12 +206,33 @@ class _SwahiliVillageMapScreenState
     } catch (_) {
       payload = null;
     }
+    var presenceFailed = false;
+    if (widget.presenceLoader == defaultSwahiliVillageMapLoader) {
+      final rawCode = routeArgs?['languageCode'] ?? routeArgs?['language_code'];
+      final code = rawCode is String && rawCode.trim().isNotEmpty
+          ? rawCode.trim().toLowerCase()
+          : 'sw';
+      VillagePresenceResult live;
+      try {
+        live = await fetchVillagePresence(ref.read(client), code);
+      } catch (_) {
+        live = const VillagePresenceResult.failed();
+      }
+      if (!mounted) return;
+      if (live.ok) {
+        payload = live.toPayload();
+      } else {
+        presenceFailed = true;
+        payload = null;
+      }
+    }
 
     if (!mounted) return;
     final parsed =
         payload == null ? null : swahiliVillageMapPresenceFromMap(payload);
     if (parsed == null) {
       setState(() {
+        _presenceFailed = presenceFailed;
         _loading = false;
         _activeCount = null;
         _learners = const [];
@@ -234,6 +259,7 @@ class _SwahiliVillageMapScreenState
         .toList(growable: false);
 
     setState(() {
+      _presenceFailed = false;
       _loading = false;
       _activeCount =
           parsed['activeCount'] is int ? parsed['activeCount'] as int : null;
@@ -352,6 +378,33 @@ class _SwahiliVillageMapScreenState
               ),
             ),
           ),
+          if (_presenceFailed)
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 56.h,
+              left: 16.w,
+              right: 16.w,
+              child: Material(
+                color: Theme.of(context).colorScheme.surface.withAlpha(230),
+                borderRadius: BorderRadius.circular(16.r),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${'Village presence'}: ${l10n?.commonStateUnavailable ?? 'Unavailable'}',
+                          style: ModernGriotTypography.labelMedium(),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _loadPresence,
+                        child: Text(l10n?.lessonRetry ?? 'Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           if (unpositionedLearners.isNotEmpty)
             Positioned(
               top: MediaQuery.of(context).padding.top + 56.h,

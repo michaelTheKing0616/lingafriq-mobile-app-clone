@@ -64,6 +64,8 @@ class PrivacySettingsScreen extends HookConsumerWidget {
     final locationTrackingEnabled = useState<bool?>(null);
     final profileVisibility = useState<String>('');
     final activityStatusEnabled = useState<bool?>(null);
+    final villagePresenceSharing = useState<String>('');
+    final villagePresenceMinorLocked = useState(false);
     final voiceStorageEnabled = useState<bool>(false);
     final voiceConsentVersion = useState<String?>(null);
     final voiceConsentCopy = useState<String?>(null);
@@ -87,6 +89,8 @@ class PrivacySettingsScreen extends HookConsumerWidget {
       locationTrackingEnabled.value = null;
       activityStatusEnabled.value = null;
       profileVisibility.value = '';
+      villagePresenceSharing.value = '';
+      villagePresenceMinorLocked.value = false;
       minorPrivacyLocked.value = false;
       minorPrivacyReason.value = null;
 
@@ -108,6 +112,19 @@ class PrivacySettingsScreen extends HookConsumerWidget {
       locationTrackingEnabled.value = _storedBool(remote, 'location_tracking');
       activityStatusEnabled.value = _storedBool(remote, 'activity_status');
       profileVisibility.value = _storedVisibility(remote);
+      final storedVillageSharing = remote['village_presence_sharing'];
+      villagePresenceSharing.value = storedVillageSharing is String &&
+              (storedVillageSharing == 'public' ||
+                  storedVillageSharing == 'friends' ||
+                  storedVillageSharing == 'private')
+          ? storedVillageSharing
+          : 'friends';
+      villagePresenceMinorLocked.value =
+          remote['village_presence_minor_locked'] == true;
+      if (villagePresenceMinorLocked.value &&
+          villagePresenceSharing.value == 'public') {
+        villagePresenceSharing.value = 'friends';
+      }
       minorPrivacyLocked.value = remote['minor_privacy_locked'] == true;
       minorPrivacyReason.value =
           remote['minor_privacy_reason'] as String? ??
@@ -427,6 +444,9 @@ class PrivacySettingsScreen extends HookConsumerWidget {
       if (activityStatusEnabled.value != null) {
         prefs['activity_status'] = activityStatusEnabled.value;
       }
+      if (villagePresenceSharing.value.isNotEmpty) {
+        prefs['village_presence_sharing'] = villagePresenceSharing.value;
+      }
       if (prefs.isEmpty) return;
       await api.updateUserPreferences(prefs);
     }
@@ -500,6 +520,38 @@ class PrivacySettingsScreen extends HookConsumerWidget {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_prefProfileVisibility, value);
       syncToBackend(api);
+    }
+
+    Future<void> updateVillagePresenceSharing(String value) async {
+      if (villagePresenceMinorLocked.value && value == 'public') {
+        HapticFeedback.heavyImpact();
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Young learner accounts can share village presence with contacts or nobody only.',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+      HapticFeedback.selectionClick();
+      final previous = villagePresenceSharing.value;
+      villagePresenceSharing.value = value;
+      final saved = await api.updateUserPreferences({
+        'village_presence_sharing': value,
+      });
+      if (!saved) {
+        villagePresenceSharing.value = previous;
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Village presence sharing was not saved.'),
+            ),
+          );
+        }
+      }
     }
 
     if (loadFailed.value) {
@@ -739,6 +791,54 @@ class PrivacySettingsScreen extends HookConsumerWidget {
                       value: 'private',
                       groupValue: profileVisibility.value,
                       onChanged: updateProfileVisibility,
+                      isDark: isDark,
+                    ),
+                  ],
+                ),
+
+                // Village presence sharing (P-173/P-174)
+                _PrivacySection(
+                  title: 'Village Presence Sharing',
+                  isDark: isDark,
+                  index: 3,
+                  children: [
+                    if (villagePresenceMinorLocked.value)
+                      _MinorPrivacyLockBanner(
+                        message:
+                            'Young learner accounts can share village presence with contacts or nobody only.',
+                        isDark: isDark,
+                      ),
+                    _PrivacyRadioTile(
+                      icon: Icons.public_rounded,
+                      title: 'Everyone',
+                      subtitle:
+                          'Other learners in your village can see you are there',
+                      value: 'public',
+                      groupValue: villagePresenceSharing.value,
+                      onChanged: villagePresenceMinorLocked.value
+                          ? (_) => updateVillagePresenceSharing('public')
+                          : updateVillagePresenceSharing,
+                      isDark: isDark,
+                    ),
+                    _PrivacyDivider(isDark: isDark),
+                    _PrivacyRadioTile(
+                      icon: Icons.people_outline_rounded,
+                      title: 'Contacts',
+                      subtitle:
+                          'Only contacts who share presence with you can see you',
+                      value: 'friends',
+                      groupValue: villagePresenceSharing.value,
+                      onChanged: updateVillagePresenceSharing,
+                      isDark: isDark,
+                    ),
+                    _PrivacyDivider(isDark: isDark),
+                    _PrivacyRadioTile(
+                      icon: Icons.lock_outline_rounded,
+                      title: 'Nobody',
+                      subtitle: 'No one sees you in village presence',
+                      value: 'private',
+                      groupValue: villagePresenceSharing.value,
+                      onChanged: updateVillagePresenceSharing,
                       isDark: isDark,
                     ),
                   ],
