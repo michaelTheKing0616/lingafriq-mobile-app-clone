@@ -62,6 +62,7 @@ class GameMasteryResultsScreen extends StatefulWidget {
     this.onDone,
     this.load,
     this.loadPayload,
+    this.extraAction,
   });
 
   const GameMasteryResultsScreen.play({
@@ -69,6 +70,7 @@ class GameMasteryResultsScreen extends StatefulWidget {
     this.load,
     this.loadPayload,
     this.onDone,
+    this.extraAction,
   }) : payload = null;
 
   /// App route `/play/mastery-results`. The map key drops the leading slash.
@@ -101,6 +103,9 @@ class GameMasteryResultsScreen extends StatefulWidget {
 
   /// Loads a finished-session payload. Used when a game ends.
   final Future<GameMasteryResultsPayload?> Function()? loadPayload;
+
+  /// Optional game action shown above Back, only when a finished session is shown.
+  final Widget? extraAction;
 
   @override
   State<GameMasteryResultsScreen> createState() =>
@@ -374,6 +379,10 @@ class _GameMasteryResultsScreenState extends State<GameMasteryResultsScreen> {
               ),
             ],
             ..._sessionWords(l10n, palette),
+            if (widget.extraAction != null && _payload != null) ...<Widget>[
+              const SizedBox(height: LingAfriqTokens.spacing16),
+              widget.extraAction!,
+            ],
             if (!backInEmpty) ...<Widget>[
               const SizedBox(height: LingAfriqTokens.spacing16),
               LingButton(

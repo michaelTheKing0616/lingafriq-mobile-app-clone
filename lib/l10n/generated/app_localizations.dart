@@ -15830,6 +15830,54 @@ abstract class AppLocalizations {
   /// **'Story Canvas'**
   String get storyBuilder064Canvas;
 
+  /// No description provided for @storyBuilder064ShareToCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share to a circle'**
+  String get storyBuilder064ShareToCircle;
+
+  /// No description provided for @storyBuilder064ShareBlockedUnder18.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing stories to a circle is not available for learners under 18, so nothing was sent. Your story stays private.'**
+  String get storyBuilder064ShareBlockedUnder18;
+
+  /// No description provided for @storyBuilder064SharePolicyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not check sharing rules, so nothing was sent.'**
+  String get storyBuilder064SharePolicyUnavailable;
+
+  /// No description provided for @storyBuilder064ShareCirclesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your circles.'**
+  String get storyBuilder064ShareCirclesFailed;
+
+  /// No description provided for @storyBuilder064ShareNoCircles.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not joined a circle yet, so there is nowhere to share this story.'**
+  String get storyBuilder064ShareNoCircles;
+
+  /// No description provided for @storyBuilder064SharePickCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a circle'**
+  String get storyBuilder064SharePickCircle;
+
+  /// No description provided for @storyBuilder064ShareSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Story shared with your circle.'**
+  String get storyBuilder064ShareSent;
+
+  /// No description provided for @storyBuilder064ShareSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your story was not shared.'**
+  String get storyBuilder064ShareSendFailed;
+
   /// Story Builder cultural note heading when a reviewed note exists
   ///
   /// In en, this message translates to:

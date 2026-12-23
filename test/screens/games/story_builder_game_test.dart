@@ -3,10 +3,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/design/components/ling_button.dart';
 import 'package:lingafriq/models/game/game_session_model.dart';
 import 'package:lingafriq/models/game/phrase_card_model.dart';
 import 'package:lingafriq/models/offline/local_lesson.dart';
+import 'package:lingafriq/providers/age_policy_provider.dart';
 import 'package:lingafriq/providers/game_provider.dart';
+import 'package:lingafriq/screens/games/story_builder_circle_share.dart';
 import 'package:lingafriq/screens/games/game_mastery_results_screen.dart';
 import 'package:lingafriq/screens/games/story_builder_game.dart';
 import 'package:lingafriq/services/lazy_game_loader.dart';
@@ -116,9 +119,21 @@ class _FakeGameProvider extends GameProvider {
   }
 }
 
-Widget _host(Widget child) {
+class _FixedAge extends AgePolicyNotifier {
+  _FixedAge(this.policy);
+  final AgePolicyState? policy;
+  @override
+  Future<AgePolicyState> build() async {
+    final p = policy;
+    if (p == null) throw StateError('no policy');
+    return p;
+  }
+}
+
+Widget _host(Widget child, {AgePolicyState? age, bool fixAge = false}) {
   return ProviderScope(
     overrides: [
+      if (fixAge) agePolicyProvider.overrideWith(() => _FixedAge(age)),
       gameProvider.overrideWith(_FakeGameProvider.new),
       lazyGameLoaderProvider.overrideWith(
         (ref) => LazyGameLoader(
@@ -275,6 +290,199 @@ void main() {
     expect(find.byType(GameMasteryResultsScreen), findsOneWidget);
     expect(find.textContaining('Final Score'), findsNothing);
     expect(find.byKey(GameMasteryResultsScreen.scoreKey), findsNothing);
+    await _unmount(tester);
+  });
+
+  test('circle share age gate blocks everyone who is not a confirmed adult', () {
+    for (final band in ['teen', 'child', 'unknown', '', null]) {
+      expect(
+        storyShareBlockedForAge(ageBand: band, socialSurfacesBlocked: false),
+        isTrue,
+        reason: 'band=$band',
+      );
+    }
+    expect(
+      storyShareBlockedForAge(ageBand: 'adult', socialSurfacesBlocked: true),
+      isTrue,
+    );
+    expect(
+      storyShareBlockedForAge(ageBand: 'Adult', socialSurfacesBlocked: false),
+      isFalse,
+    );
+  });
+
+  test('circle share offers joined circles only and keeps missing names unlabeled', () {
+    final sectioned = storyShareJoinedCircles({
+      'ok': true,
+      'joined': [
+        {'id': 'c1', 'name': 'Ìdílé'},
+        {'id': 'c2'},
+        {'name': 'no id'},
+      ],
+      'suggested': [
+        {'id': 's1', 'name': 'Suggested'},
+      ],
+    });
+    expect(sectioned.map((c) => c.id), ['c1', 'c2']);
+    expect(sectioned[0].name, 'Ìdílé');
+    expect(sectioned[1].name, isNull);
+    final legacy = storyShareJoinedCircles({
+      'ok': true,
+      'circles': [
+        {'id': 'c9', 'name': 'Mine'},
+      ],
+    });
+    expect(legacy.single.id, 'c9');
+    expect(storyShareJoinedCircles({'ok': false}), isEmpty);
+  });
+
+  Future<void> finishStory(WidgetTester tester) async {
+    await _pumpUntil(tester, find.byKey(StoryBuilderGame.choiceKey));
+    tester
+        .widget<GestureDetector>(find.byKey(StoryBuilderGame.choiceKey))
+        .onTap!();
+    await tester.pump();
+    tester.takeException();
+    await tester.pump(const Duration(milliseconds: 1600));
+    await _pumpUntil(tester, find.byType(GameMasteryResultsScreen));
+    await _pumpUntil(
+      tester,
+      find.byKey(StoryBuilderCircleShareButton.buttonKey),
+    );
+  }
+
+  StoryBuilderGame oneBeatStory({
+    StoryShareCirclesLoader? loader,
+    StorySharePoster? poster,
+  }) {
+    return StoryBuilderGame(
+      language: 'Yoruba',
+      reviewedItemsResolver: (_) => [
+        _item(
+          id: '1',
+          prompt: 'Mo wà ní ọjà.',
+          expectedResponse: 'Mo fẹ́ ra ẹja.',
+        ),
+      ],
+      shareCirclesLoader: loader,
+      sharePoster: poster,
+    );
+  }
+
+  testWidgets('teen share to a circle is blocked with the policy message and nothing is sent',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    var loads = 0;
+    final posts = <String>[];
+
+    await tester.pumpWidget(
+      _host(
+        oneBeatStory(
+          loader: () async {
+            loads++;
+            return {'ok': true, 'joined': []};
+          },
+          poster: (id, story) async => posts.add(id),
+        ),
+        fixAge: true,
+        age: const AgePolicyState(
+          ageBand: 'teen',
+          socialSurfacesBlocked: true,
+        ),
+      ),
+    );
+    await finishStory(tester);
+    expect(find.byType(GameMasteryResultsScreen), findsOneWidget);
+    await tester.tap(find.byKey(StoryBuilderCircleShareButton.buttonKey));
+    await _pumpUntil(
+      tester,
+      find.byKey(StoryBuilderCircleShareButton.blockedKey),
+    );
+
+    expect(find.byKey(StoryBuilderCircleShareButton.blockedKey), findsOneWidget);
+    expect(
+      find.text(
+        'Sharing stories to a circle is not available for learners under 18, so nothing was sent. Your story stays private.',
+      ),
+      findsOneWidget,
+    );
+    expect(loads, 0);
+    expect(posts, isEmpty);
+    await _unmount(tester);
+  });
+
+  testWidgets('adult shares the finished story to a joined circle; failed send offers Retry',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final posts = <(String, String)>[];
+    var failNext = true;
+
+    await tester.pumpWidget(
+      _host(
+        oneBeatStory(
+          loader: () async => {
+            'ok': true,
+            'joined': [
+              {'id': 'c1', 'name': 'Ìdílé'},
+            ],
+            'suggested': [
+              {'id': 's1', 'name': 'Suggested'},
+            ],
+          },
+          poster: (id, story) async {
+            posts.add((id, story));
+            if (failNext) {
+              failNext = false;
+              throw StateError('offline');
+            }
+          },
+        ),
+        fixAge: true,
+        age: const AgePolicyState(
+          ageBand: 'adult',
+          socialSurfacesBlocked: false,
+        ),
+      ),
+    );
+    await finishStory(tester);
+    await tester.tap(find.byKey(StoryBuilderCircleShareButton.buttonKey));
+    await _pumpUntil(
+      tester,
+      find.byKey(StoryBuilderCircleShareButton.circleKey('c1')),
+    );
+    expect(
+      find.byKey(StoryBuilderCircleShareButton.circleKey('s1')),
+      findsNothing,
+    );
+
+    final circleTile = find.byKey(StoryBuilderCircleShareButton.circleKey('c1'));
+    await tester.ensureVisible(circleTile);
+    await tester.pump();
+    tester.widget<ListTile>(circleTile).onTap!();
+    await _pumpUntil(
+      tester,
+      find.byKey(StoryBuilderCircleShareButton.sendFailedKey),
+    );
+    final retry = find.descendant(
+      of: find.byKey(StoryBuilderCircleShareButton.sendFailedKey),
+      matching: find.byType(LingButton),
+    );
+    expect(tester.widget<LingButton>(retry).label, 'Retry');
+    expect(posts, [('c1', 'Mo wà ní ọjà.')]);
+
+    tester.widget<LingButton>(retry).onPressed!();
+    await _pumpUntil(
+      tester,
+      find.byKey(StoryBuilderCircleShareButton.sentKey),
+    );
+    expect(find.byKey(StoryBuilderCircleShareButton.sentKey), findsOneWidget);
+    expect(posts.length, 2);
     await _unmount(tester);
   });
 }

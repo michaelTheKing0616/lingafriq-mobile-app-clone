@@ -19,6 +19,7 @@ import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
 import '../../widgets/game/game_widgets.dart';
 import 'base_game_screen.dart';
+import 'story_builder_circle_share.dart';
 
 /// Minimum reviewed dialogue or story items needed to start Story Builder.
 const int kStoryBuilderMinItems = 1;
@@ -277,12 +278,18 @@ class StoryBuilderGame extends BaseGameScreen {
     this.reviewedItemsResolver,
     this.lessonsResolver,
     this.playItemAudio,
+    this.shareCirclesLoader,
+    this.sharePoster,
   });
 
   final Future<void> Function()? ensureLocalStore;
   final List<StoryBuilderItem> Function(String language)? reviewedItemsResolver;
   final List<LocalLesson> Function(String language)? lessonsResolver;
   final Future<void> Function(String audioPath)? playItemAudio;
+
+  /// Test seams for circle sharing.
+  final StoryShareCirclesLoader? shareCirclesLoader;
+  final StorySharePoster? sharePoster;
 
   static const Key emptyKey = ValueKey<String>('story-builder-empty');
   static const Key unavailableKey = ValueKey<String>('story-builder-unavailable');
@@ -515,6 +522,18 @@ class _StoryBuilderGameState extends BaseGameScreenState<StoryBuilderGame> {
       await player.setUrl(resolved);
     }
     await player.play();
+  }
+
+  /// F-064 AC2: finished stories can be shared to a joined circle from results.
+  @override
+  Widget? buildResultsExtraAction() {
+    final story = _storySegments.join(' ').trim();
+    if (story.isEmpty) return null;
+    return StoryBuilderCircleShareButton(
+      storyText: story,
+      circlesLoader: widget.shareCirclesLoader,
+      poster: widget.sharePoster,
+    );
   }
 
   Future<void> _endRound() async {

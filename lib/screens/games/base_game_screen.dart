@@ -435,6 +435,10 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
     );
   }
 
+  /// Optional action a game adds to its shared mastery results (e.g. share).
+  @protected
+  Widget? buildResultsExtraAction() => null;
+
   /// Finish the game
   Future<void> finishGame() async {
     if (_isFinishingGame || _hasShownCompletionDialog) return;
@@ -493,6 +497,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
         builder: (_) => GameMasteryResultsScreen(
           payload: payload,
           onDone: widget.onBack,
+          extraAction: buildResultsExtraAction(),
         ),
       ),
     );
@@ -503,6 +508,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => GameMasteryResultsScreen.play(
+          extraAction: buildResultsExtraAction(),
           loadPayload: () {
             return recoverMasteryResultsAfterFinishFailure(
               alreadyEndedSession: _endedSessionForResults,

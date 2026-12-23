@@ -9122,6 +9122,34 @@ class AppLocalizationsMg extends AppLocalizations {
   String get storyBuilder064Canvas => 'Story Canvas';
 
   @override
+  String get storyBuilder064ShareToCircle => 'Share to a circle';
+
+  @override
+  String get storyBuilder064ShareBlockedUnder18 =>
+      'Sharing stories to a circle is not available for learners under 18, so nothing was sent. Your story stays private.';
+
+  @override
+  String get storyBuilder064SharePolicyUnavailable =>
+      'We could not check sharing rules, so nothing was sent.';
+
+  @override
+  String get storyBuilder064ShareCirclesFailed =>
+      'We could not load your circles.';
+
+  @override
+  String get storyBuilder064ShareNoCircles =>
+      'You have not joined a circle yet, so there is nowhere to share this story.';
+
+  @override
+  String get storyBuilder064SharePickCircle => 'Choose a circle';
+
+  @override
+  String get storyBuilder064ShareSent => 'Story shared with your circle.';
+
+  @override
+  String get storyBuilder064ShareSendFailed => 'Your story was not shared.';
+
+  @override
   String get storyBuilder064Insight => 'Griot\'s Insight';
 
   @override
