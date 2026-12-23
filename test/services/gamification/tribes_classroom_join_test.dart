@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,10 +86,32 @@ void main() {
 
     await expectLater(
       service.joinTribe('tribe-1', ageBand: 'adult'),
-      throwsA(isA<ClassroomJoinDenied>()),
+      throwsA(
+        isA<ClassroomJoinDenied>().having(
+          (ClassroomJoinDenied e) => e.message,
+          'message',
+          allOf(
+            contains('Retry'),
+            isNot(contains('Try again')),
+            isNot(contains('Try Again')),
+          ),
+        ),
+      ),
     );
     expect(adapter.postedJoin, isFalse);
   });
+
+  test(
+    'classroom join failure copy on tribe selection uses Retry, not Try again',
+    () {
+      final String source = File(
+        'lib/screens/gamification/tribe_selection_screen.dart',
+      ).readAsStringSync();
+      expect(source, contains('Could not check classroom join. Retry.'));
+      expect(source, isNot(contains('Try again')));
+      expect(source, isNot(contains('Try Again')));
+    },
+  );
 }
 
 Dio _dio(_ScriptedAdapter adapter) {
