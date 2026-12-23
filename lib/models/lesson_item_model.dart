@@ -38,7 +38,7 @@ class LessonItem {
     this.tonePattern,
     required this.difficulty,
     this.culturalNote,
-    this.usageContext = 'general',
+    String usageContext = '',
     this.exampleSentences,
     this.relatedWords,
     this.grammarNotes,
@@ -46,7 +46,7 @@ class LessonItem {
     this.verifiedByNative = false,
     this.audioUrl,
     this.createdAt,
-  });
+  }) : usageContext = storedLessonItemUsageContext(usageContext);
 
   factory LessonItem.fromJson(Map<String, dynamic> json) {
     return LessonItem(
@@ -65,7 +65,7 @@ class LessonItem {
           : null,
       difficulty: (json['difficulty'] as num?)?.toDouble() ?? 0.0,
       culturalNote: json['cultural_note'] as String?,
-      usageContext: (json['usage_context'] as String?) ?? 'general',
+      usageContext: storedLessonItemUsageContext(json['usage_context']),
       exampleSentences: json['example_sentences'] != null
           ? ((json['example_sentences'] as List<dynamic>?) ?? [])
               .map((e) => ExampleSentence.fromJson(Map<String, dynamic>.from((e is Map) ? e : {})))
@@ -111,6 +111,19 @@ class LessonItem {
   }
 }
 
+/// Missing or blank usage context stays unlabeled. Does not invent general or General.
+/// Stored values are kept as stored.
+String storedLessonItemUsageContext(dynamic value) {
+  if (value == null) {
+    return '';
+  }
+  final String text = value is String ? value : value.toString();
+  if (text.trim().isEmpty) {
+    return '';
+  }
+  return text;
+}
+
 class ExampleSentence {
   final String text;
   final String translation;
@@ -142,4 +155,3 @@ class ExampleSentence {
     };
   }
 }
-
