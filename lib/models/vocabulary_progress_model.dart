@@ -55,6 +55,16 @@ class VocabularyWord {
   }
 }
 
+/// Stored vocabulary progress category, or null when missing or blank.
+///
+/// Does not invent general or General.
+String? storedVocabularyProgressCategory(Object? raw) {
+  if (raw == null) return null;
+  final String value = raw.toString().trim();
+  if (value.isEmpty) return null;
+  return value;
+}
+
 /// Word Mastery
 class WordMastery {
   final String word;
@@ -67,7 +77,7 @@ class WordMastery {
   final DateTime? nextReview; // SRS next review date
   final int intervalDays; // SRS interval
   final double easeFactor; // SRS ease factor
-  final String category;
+  final String? category;
   final Map<String, dynamic>? metadata;
 
   WordMastery({
@@ -81,9 +91,9 @@ class WordMastery {
     this.nextReview,
     this.intervalDays = 1,
     this.easeFactor = 2.5,
-    this.category = 'general',
+    String? category,
     this.metadata,
-  });
+  }) : category = storedVocabularyProgressCategory(category);
 
   bool get isMastered => masteryLevel >= 0.9;
   bool get isDueForReview => nextReview != null && DateTime.now().isAfter(nextReview!);
@@ -129,7 +139,7 @@ class WordMastery {
         if (nextReview != null) 'next_review': nextReview!.toIso8601String(),
         'interval_days': intervalDays,
         'ease_factor': easeFactor,
-        'category': category,
+        if (category != null) 'category': category,
         if (metadata != null) 'metadata': metadata,
       };
 
@@ -151,7 +161,7 @@ class WordMastery {
           : null,
       intervalDays: json['interval_days'] ?? 1,
       easeFactor: (json['ease_factor'] ?? 2.5).toDouble(),
-      category: json['category'] ?? 'general',
+      category: storedVocabularyProgressCategory(json['category']),
       metadata: json['metadata'] != null
           ? Map<String, dynamic>.from(json['metadata'])
           : null,
@@ -235,10 +245,12 @@ class VocabularyProgress {
     final totalMastered = words.values.where((w) => w.isMastered).length;
     final dueForReview = words.values.where((w) => w.isDueForReview).length;
 
-    // Calculate category counts
+    // Calculate category counts. Unlabeled words stay out of every bucket.
     final categoryCounts = <String, int>{};
     for (final word in words.values) {
-      categoryCounts[word.category] = (categoryCounts[word.category] ?? 0) + 1;
+      final String? category = storedVocabularyProgressCategory(word.category);
+      if (category == null) continue;
+      categoryCounts[category] = (categoryCounts[category] ?? 0) + 1;
     }
 
     return VocabularyProgress(

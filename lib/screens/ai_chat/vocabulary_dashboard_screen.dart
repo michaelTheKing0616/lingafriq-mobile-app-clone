@@ -939,24 +939,27 @@ class _WordCard extends StatelessWidget {
                   SizedBox(height: PolieSpacing.xs),
                   Row(
                     children: [
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: PolieSpacing.sm,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: PolieColors.royalAmethyst.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(PolieRadius.sm),
-                        ),
-                        child: Text(
-                          word.category,
-                          style: PolieTypography.bodySmall(context).copyWith(
-                            color: PolieColors.royalAmethyst,
-                            fontSize: 11.sp,
+                      if (storedVocabularyProgressCategory(word.category) !=
+                          null) ...<Widget>[
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: PolieSpacing.sm,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: PolieColors.royalAmethyst.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(PolieRadius.sm),
+                          ),
+                          child: Text(
+                            storedVocabularyProgressCategory(word.category)!,
+                            style: PolieTypography.bodySmall(context).copyWith(
+                              color: PolieColors.royalAmethyst,
+                              fontSize: 11.sp,
+                            ),
                           ),
                         ),
-                      ),
-                      SizedBox(width: PolieSpacing.sm),
+                        SizedBox(width: PolieSpacing.sm),
+                      ],
                       Text(
                         '${(word.masteryLevel * 100).toStringAsFixed(0)}%',
                         style: PolieTypography.bodySmall(context).copyWith(

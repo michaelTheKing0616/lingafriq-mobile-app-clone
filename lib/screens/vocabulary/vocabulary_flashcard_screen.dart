@@ -331,7 +331,7 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
       nextReview: item.nextReviewDate,
       intervalDays: item.interval,
       easeFactor: item.easeFactor,
-      category: item.category ?? '',
+      category: storedVocabularyProgressCategory(item.category),
       metadata: <String, dynamic>{
         'id': item.id,
         'meaning': item.translation,
@@ -380,8 +380,8 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
           .map(_masteryFromLocal)
           .toList();
       final categories = allWords
-          .map((w) => w.category)
-          .where((c) => c.isNotEmpty)
+          .map((w) => storedVocabularyProgressCategory(w.category))
+          .whereType<String>()
           .toSet()
           .toList()
         ..sort();
@@ -548,9 +548,9 @@ class _Flashcard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               // Category Badge
-              if (word.category.isNotEmpty)
+              if (storedVocabularyProgressCategory(word.category) != null)
                 Chip(
-                  label: Text(word.category),
+                  label: Text(storedVocabularyProgressCategory(word.category)!),
                   backgroundColor: PanAfricanColors.primary.withValues(alpha: 0.1),
                   labelStyle: PanAfricanTypography.labelSmall(context).copyWith(
                     color: PanAfricanColors.primary,
