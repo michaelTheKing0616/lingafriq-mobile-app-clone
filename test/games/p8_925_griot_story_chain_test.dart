@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,6 +94,22 @@ void main() {
     final slot = kArcadeHeadlinerOrder[5];
     expect(slot.elevationCardId, 'P8-925');
     expect(AllGamesRegistry.headlinerIsPlayable(slot), isTrue);
+  });
+
+  test('griot_story_chain failed load copy and action use Retry', () {
+    const path = 'lib/games/griot_story_chain/story_chain_screen.dart';
+    final source = File(path).readAsStringSync();
+    expect(source, isNot(contains("actionLabel: 'Try again'")));
+    expect(source, contains("actionLabel: 'Retry'"));
+    expect(source, isNot(contains('try again.')));
+    expect(source, contains('tap Retry.'));
+    expect(source, contains("actionLabel: 'Back'"));
+    expect(
+      source,
+      contains(
+        'You are offline. Your sentences stay on this device until you reconnect.',
+      ),
+    );
   });
 
   testWidgets('griot_story_chain_playing golden', (tester) async {

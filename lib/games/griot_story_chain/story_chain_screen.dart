@@ -56,7 +56,7 @@ class _StoryChainScreenState extends ConsumerState<StoryChainScreen> {
   static const practiceLabel =
       'Practice — story chains with friends need a host invite before anyone else can listen.';
   static const errorCopy =
-      'We could not start this story circle. Check your connection and try again.';
+      'We could not start this story circle. Check your connection and tap Retry.';
   static const checkUnavailableCopy =
       'Grammar check unavailable — you can keep your sentence as written.';
   static const legacyLinkLabel = 'Classic clan lineage builder';
@@ -284,7 +284,7 @@ class _StoryChainScreenState extends ConsumerState<StoryChainScreen> {
         return _StateMessage(
           key: const ValueKey('error'),
           message: _loadError ?? errorCopy,
-          actionLabel: 'Try again',
+          actionLabel: 'Retry',
           onAction: () {
             setState(() => _phase = StoryChainPhase.loading);
             unawaited(_bootstrap());
