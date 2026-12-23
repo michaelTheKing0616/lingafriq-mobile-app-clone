@@ -28,11 +28,25 @@ List<String> lensProfileLanguageCodes({
     }
   }
 
-  if (codes.isEmpty) {
-    codes.add('yoruba');
-  }
   final sorted = codes.toList()..sort();
   return sorted;
+}
+
+/// Picks the Lens language from stored profile codes, then session, then route.
+/// Missing stays missing. Does not invent Yoruba, `yoruba`, or `yo`.
+String? resolveLensLanguageCode({
+  required List<String> profileCodes,
+  String? sessionLanguage,
+  String? routeLanguage,
+}) {
+  final String? session = normalizeLensLanguageCode(sessionLanguage);
+  final String? route = normalizeLensLanguageCode(routeLanguage);
+  if (profileCodes.isNotEmpty) {
+    if (session != null && profileCodes.contains(session)) return session;
+    if (route != null && profileCodes.contains(route)) return route;
+    return profileCodes.first;
+  }
+  return session ?? route;
 }
 
 String? normalizeLensLanguageCode(String? raw) {
@@ -43,7 +57,9 @@ String? normalizeLensLanguageCode(String? raw) {
 }
 
 String lensLanguageDisplayLabel(String code) {
-  final c = normalizeLensLanguageCode(code) ?? code;
+  final String trimmed = code.trim();
+  if (trimmed.isEmpty) return '';
+  final c = normalizeLensLanguageCode(trimmed) ?? trimmed;
   if (c.length <= 3) return c.toUpperCase();
   return c[0].toUpperCase() + c.substring(1);
 }
@@ -62,9 +78,12 @@ class LensLanguageChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final codes = profileCodes.isEmpty
-        ? [normalizeLensLanguageCode(selectedCode) ?? 'yoruba']
-        : profileCodes;
+    final String? normalizedSelected = normalizeLensLanguageCode(selectedCode);
+    final List<String> codes = profileCodes.isNotEmpty
+        ? profileCodes
+        : <String>[
+            if (normalizedSelected != null) normalizedSelected,
+          ];
 
     return Semantics(
       label: lensLanguageChipSemanticsLabel,

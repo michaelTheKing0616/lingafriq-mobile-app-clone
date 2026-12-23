@@ -32,6 +32,9 @@ const String lensCameraRationaleCancelLabel = 'Cancel';
 
 const String _sessionLanguageKey = 'lens_session_language';
 
+/// Copy key: [lens.language.retry]
+const String lensLanguageRetryLabel = 'Retry';
+
 class LensDetection {
   const LensDetection({
     required this.boundingBox,
@@ -61,6 +64,7 @@ class LensScreen extends ConsumerStatefulWidget {
     this.onDetectionLabelTap,
     this.cameraPermissionStatus,
     this.cameraPermissionRequest,
+    this.loadLanguageCodes,
   });
 
   final String fallbackLanguage;
@@ -75,6 +79,9 @@ class LensScreen extends ConsumerStatefulWidget {
   /// Test hook: replaces [Permission.camera.request].
   final Future<PermissionStatus> Function()? cameraPermissionRequest;
 
+  /// Test hook: replaces profile/prefs language resolution.
+  final Future<List<String>> Function()? loadLanguageCodes;
+
   @override
   ConsumerState<LensScreen> createState() => _LensScreenState();
 }
@@ -84,8 +91,10 @@ class _LensScreenState extends ConsumerState<LensScreen>
   CameraController? _controller;
   LensCameraPhase _phase = LensCameraPhase.loading;
   List<LensDetection> _detections = const [];
-  String _languageCode = 'yoruba';
-  List<String> _profileCodes = const ['yoruba'];
+  String? _languageCode;
+  List<String> _profileCodes = const [];
+  bool _languageLoading = true;
+  bool _languageLoadFailed = false;
   ObjectDetector? _detector;
   bool _processingFrame = false;
   DateTime _lastDetectAt = DateTime.fromMillisecondsSinceEpoch(0);
@@ -106,23 +115,49 @@ class _LensScreenState extends ConsumerState<LensScreen>
     _bootstrap();
   }
 
-  Future<void> _bootstrap() async {
-    final prefs = await SharedPreferences.getInstance();
-    final profile = ref.read(userProvider);
-    final codes = lensProfileLanguageCodes(profile: profile, prefs: prefs);
-    _profileCodes = codes;
-    final session = normalizeLensLanguageCode(
-      prefs.getString(_sessionLanguageKey),
-    );
-    final route = normalizeLensLanguageCode(widget.fallbackLanguage);
-    final initial = session != null && codes.contains(session)
-        ? session
-        : (route != null && codes.contains(route)
-            ? route
-            : codes.first);
-    if (mounted) {
-      setState(() => _languageCode = initial);
+  Future<void> _bootstrap({bool showLoading = false}) async {
+    if (showLoading && mounted) {
+      setState(() {
+        _languageLoading = true;
+        _languageLoadFailed = false;
+      });
     }
+
+    late final List<String> codes;
+    late final String? initial;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      codes = widget.loadLanguageCodes != null
+          ? await widget.loadLanguageCodes!()
+          : lensProfileLanguageCodes(
+              profile: ref.read(userProvider),
+              prefs: prefs,
+            );
+      initial = resolveLensLanguageCode(
+        profileCodes: codes,
+        sessionLanguage: prefs.getString(_sessionLanguageKey),
+        routeLanguage: widget.fallbackLanguage,
+      );
+    } catch (e, st) {
+      debugPrint('LensScreen language load: $e\n$st');
+      if (!mounted) return;
+      setState(() {
+        _languageLoading = false;
+        _languageLoadFailed = true;
+        _languageCode = null;
+        _profileCodes = const [];
+      });
+      return;
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _profileCodes = codes;
+      _languageCode = initial;
+      _languageLoading = false;
+      _languageLoadFailed = false;
+    });
+    if (initial == null) return;
 
     if (widget.debugDetections != null) {
       setState(() {
@@ -342,17 +377,18 @@ class _LensScreenState extends ConsumerState<LensScreen>
         foregroundColor: Colors.white,
         title: const Text('Lens'),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: LensLanguageChip(
-              selectedCode: _languageCode,
-              profileCodes: _profileCodes,
-              onSelected: (code) {
-                setState(() => _languageCode = code);
-                _persistSessionLanguage(code);
-              },
+          if (_languageCode != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: LensLanguageChip(
+                selectedCode: _languageCode!,
+                profileCodes: _profileCodes,
+                onSelected: (code) {
+                  setState(() => _languageCode = code);
+                  _persistSessionLanguage(code);
+                },
+              ),
             ),
-          ),
         ],
       ),
       body: _buildBody(context),
@@ -360,6 +396,46 @@ class _LensScreenState extends ConsumerState<LensScreen>
   }
 
   Widget _buildBody(BuildContext context) {
+    if (_languageLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: Colors.white),
+      );
+    }
+    if (_languageLoadFailed) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10nOf(context).errorOccurred,
+                style: const TextStyle(color: Colors.white),
+                textAlign: TextAlign.center,
+              ),
+              TextButton(
+                key: const ValueKey<String>('lens-language-retry'),
+                onPressed: () => unawaited(_bootstrap(showLoading: true)),
+                child: const Text(lensLanguageRetryLabel),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (_languageCode == null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            l10nOf(context).commonStateUnavailable,
+            key: const ValueKey<String>('lens-language-missing'),
+            style: const TextStyle(color: Colors.white),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
     switch (_phase) {
       case LensCameraPhase.loading:
         return const Center(
