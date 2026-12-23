@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/providers/x_feed_provider.dart';
+import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/screens/feed/ui/x_theme.dart';
 import 'package:lingafriq/theme/stitch_theme_extensions.dart';
 
@@ -24,11 +25,106 @@ class XExploreScreen extends ConsumerStatefulWidget {
 }
 
 class _XExploreScreenState extends ConsumerState<XExploreScreen> {
+  // P-201 (F-132 AC1): events and top correctors come from GET /api/v2/square/discover.
+  bool _discoverLoading = true;
+  bool _discoverFailed = false;
+  List<Map<String, dynamic>> _events = const <Map<String, dynamic>>[];
+  List<Map<String, dynamic>> _correctors = const <Map<String, dynamic>>[];
+
+  Future<void> _loadDiscover() async {
+    if (mounted) {
+      setState(() {
+        _discoverLoading = true;
+        _discoverFailed = false;
+      });
+    }
+    try {
+      final res = await ApiService.get('/api/v2/square/discover');
+      final data = res.data;
+      if (data is! Map || data['ok'] != true) throw StateError('discover');
+      List<Map<String, dynamic>> rows(Object? v) => v is List
+          ? v.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+          : <Map<String, dynamic>>[];
+      if (!mounted) return;
+      setState(() {
+        _events = rows(data['events'])
+            .where((e) => (e['name'] ?? '').toString().trim().isNotEmpty)
+            .toList();
+        _correctors = rows(data['top_correctors'])
+            .where((c) => (c['display_name'] ?? '').toString().trim().isNotEmpty)
+            .toList();
+        _discoverLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _discoverLoading = false;
+        _discoverFailed = true;
+        _events = const <Map<String, dynamic>>[];
+        _correctors = const <Map<String, dynamic>>[];
+      });
+    }
+  }
+
+  Widget _discoverSection(
+    BuildContext context, {
+    required String title,
+    required String emptyText,
+    required List<Widget> children,
+    required Color card,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const SizedBox(height: 20),
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 10),
+        if (_discoverLoading)
+          Text('Loading…', style: Theme.of(context).textTheme.bodyMedium)
+        else if (children.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: card, borderRadius: BorderRadius.circular(14)),
+            child: Text(emptyText, style: Theme.of(context).textTheme.bodyMedium),
+          )
+        else
+          ...children,
+      ],
+    );
+  }
+
+  Widget _discoverRow(BuildContext context, String title, String? trailing, Color card, bool isDark) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: card,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: XUi.divider(isDark)),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+          if (trailing != null) Text(trailing, style: TextStyle(color: XUi.secondaryText(isDark))),
+        ],
+      ),
+    );
+  }
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(xFeedProvider.notifier).loadTrending();
+      _loadDiscover();
     });
   }
 
@@ -68,7 +164,10 @@ class _XExploreScreenState extends ConsumerState<XExploreScreen> {
         title: Text(widget.appBarTitle),
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(xFeedProvider.notifier).loadTrending(),
+        onRefresh: () async {
+          await ref.read(xFeedProvider.notifier).loadTrending();
+          await _loadDiscover();
+        },
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
@@ -142,6 +241,50 @@ class _XExploreScreenState extends ConsumerState<XExploreScreen> {
                         );
                       },
                     ),
+                  if (_discoverFailed) ...<Widget>[
+                    const SizedBox(height: 20),
+                    Row(
+                      children: <Widget>[
+                        const Expanded(child: Text('Events and top correctors: Unavailable')),
+                        TextButton(onPressed: _loadDiscover, child: const Text('Retry loading')),
+                      ],
+                    ),
+                  ] else ...<Widget>[
+                    _discoverSection(
+                      context,
+                      title: 'Events',
+                      emptyText: 'No events yet.',
+                      card: card,
+                      children: _events
+                          .map((e) => _discoverRow(
+                                context,
+                                (e['name'] ?? '').toString().trim(),
+                                (e['display_status'] ?? '').toString().trim().isEmpty
+                                    ? null
+                                    : (e['display_status'] ?? '').toString().trim(),
+                                card,
+                                isDark,
+                              ))
+                          .toList(),
+                    ),
+                    _discoverSection(
+                      context,
+                      title: 'Top correctors',
+                      emptyText: 'No top correctors yet.',
+                      card: card,
+                      children: _correctors
+                          .map((c) => _discoverRow(
+                                context,
+                                (c['display_name'] ?? '').toString().trim(),
+                                c['reputation'] is num
+                                    ? '${((c['reputation'] as num) * 100).round()}%'
+                                    : null,
+                                card,
+                                isDark,
+                              ))
+                          .toList(),
+                    ),
+                  ],
                 ]),
               ),
             ),
