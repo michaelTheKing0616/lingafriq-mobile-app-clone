@@ -1,470 +1,447 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lingafriq/features/polie_workspace/polie_workspace_tx_helpers.dart';
-import 'package:lingafriq/theme/lingafriq_fonts.dart';
-import 'package:lingafriq/features/polie_workspace/polie_workspace_parsing.dart';
-import 'package:lingafriq/features/polie_workspace/polie_workspace_language_sheet.dart';
-import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
-import 'package:lingafriq/screens/ai_chat/polie_workspace_shared.dart';
-import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
+import 'package:lingafriq/features/polie_workspace/polie_workspace_language_sheet.dart';
+import 'package:lingafriq/features/polie_workspace/polie_workspace_parsing.dart';
+import 'package:lingafriq/features/polie_workspace/polie_workspace_tx_helpers.dart';
+import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/screens/ai_chat/polie_workspace_shared.dart';
+import 'package:lingafriq/services/learning/living_dictionary_service.dart';
+import 'package:lingafriq/theme/lingafriq_fonts.dart';
 
 Widget buildPolieTranslationModeSurface(PolieModeSurfaceArgs a) {
   final layout = a.layout();
+  final cs = Theme.of(a.context).colorScheme;
+  final l10n = AppLocalizations.of(a.context);
+  final primaryOut = a.translationOutput?.primary ?? '';
+  final hasOutput = primaryOut.trim().isNotEmpty;
   final alternatives = a.translationOutput?.alternatives ?? const <AltItem>[];
-  final effectiveAlternatives = alternatives.isNotEmpty
-      ? alternatives
-      : buildFallbackAlternatives(
-          a.translationOutput?.primary ?? '',
-          a.translationTone.value,
-        );
+  final effectiveAlternatives = !hasOutput
+      ? const <AltItem>[]
+      : (alternatives.isNotEmpty
+            ? alternatives
+            : buildFallbackAlternatives(primaryOut, a.translationTone.value));
   final tones = const ['formal', 'casual', 'poetic', 'literal'];
-  final wordCount = a.translationInput.text
-      .trim()
-      .split(RegExp(r'\s+'))
-      .where((e) => e.isNotEmpty)
-      .length;
-  return Container(
-    key: a.key,
-    padding: EdgeInsets.fromLTRB(
-      layout.basePad,
-      layout.basePad,
-      layout.basePad,
-      layout.basePad,
+
+  Widget languagePickerButton({
+    required String caption,
+    required String value,
+    required ValueChanged<String> onSelected,
+  }) {
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () async {
+          final picked = await showModalBottomSheet<String>(
+            context: a.context,
+            isScrollControlled: true,
+            showDragHandle: true,
+            backgroundColor: cs.surfaceContainerLowest,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            builder: (sheetCtx) =>
+                PolieLanguagePickerSheet(selectedLanguage: value),
+          );
+          if (picked != null && picked.isNotEmpty) {
+            onSelected(picked);
+            await a.onTranslationLanguagesChanged();
+          }
+        },
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: cs.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: cs.outlineVariant),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      caption,
+                      maxLines: 1,
+                      style: LingAfriqFonts.roleStyle(
+                        fontSize: 11,
+                        color: cs.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: LingAfriqFonts.roleStyle(
+                        fontSize: 14,
+                        color: cs.onSurface,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 18,
+                color: cs.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget sourcePanel() => layout.card(
+    Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: a.translationInput,
+            minLines: layout.isPhone ? 3 : 5,
+            maxLines: 6,
+            style: LingAfriqFonts.roleStyle(
+              fontSize: 17,
+              color: cs.onSurface,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Enter text to translate',
+              hintStyle: LingAfriqFonts.roleStyle(
+                color: cs.onSurfaceVariant,
+                fontSize: 16,
+              ),
+              border: InputBorder.none,
+              filled: false,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              IconButton(
+                tooltip: 'Paste',
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                onPressed: () async {
+                  final data = await Clipboard.getData('text/plain');
+                  final txt = data?.text?.trim() ?? '';
+                  if (txt.isNotEmpty) {
+                    a.translationInput.text = txt;
+                    a.translationInput.selection = TextSelection.collapsed(
+                      offset: txt.length,
+                    );
+                  }
+                },
+                icon: Icon(
+                  Icons.content_paste_rounded,
+                  size: 20,
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Speak',
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                onPressed: a.isBusy ? null : a.onToggleConversationVoiceInput,
+                icon: Icon(
+                  a.conversationVoiceListening
+                      ? Icons.mic_rounded
+                      : Icons.mic_none_rounded,
+                  size: 20,
+                  color: a.conversationVoiceListening
+                      ? cs.primary
+                      : cs.onSurfaceVariant,
+                ),
+              ),
+              if (a.translationInput.text.isNotEmpty)
+                IconButton(
+                  tooltip: 'Clear',
+                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                  onPressed: () => a.translationInput.clear(),
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 20,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              const Spacer(),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: cs.primary,
+                  foregroundColor: cs.onPrimary,
+                  minimumSize: const Size(96, 40),
+                ),
+                onPressed: a.isBusy
+                    ? null
+                    : () => a.onRunTranslation(a.translationInput.text),
+                child: Text(a.isBusy ? 'Working...' : 'Translate'),
+              ),
+            ],
+          ),
+        ],
+      ),
     ),
+  );
+
+  Widget targetPanel() => layout.card(
+    Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!hasOutput)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Text(
+                'Your translation will appear here.',
+                style: LingAfriqFonts.roleStyle(
+                  fontSize: 15,
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+            )
+          else ...[
+            SelectableText(
+              primaryOut,
+              style: LingAfriqFonts.roleStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: cs.onSurface,
+              ),
+            ),
+            if ((a.translationOutput?.pronunciation ?? '').trim().isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                a.translationOutput!.pronunciation,
+                style: LingAfriqFonts.roleStyle(
+                  fontSize: 14,
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+            ],
+            if ((a.translationOutput?.culturalNote ?? '').trim().isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: cs.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  a.translationOutput!.culturalNote,
+                  style: LingAfriqFonts.roleStyle(
+                    fontSize: 13,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                IconButton(
+                  tooltip: 'Listen',
+                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                  onPressed: () => a.onSpeakText(
+                    primaryOut,
+                    languageName: a.translationTargetLang.value,
+                  ),
+                  icon: Icon(
+                    Icons.volume_up_outlined,
+                    size: 20,
+                    color: cs.onSurface,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Copy',
+                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: primaryOut));
+                    if (a.context.mounted) {
+                      ScaffoldMessenger.of(a.context).showSnackBar(
+                        const SnackBar(content: Text('Translation copied')),
+                      );
+                    }
+                  },
+                  icon: Icon(
+                    Icons.copy_outlined,
+                    size: 20,
+                    color: cs.onSurface,
+                  ),
+                ),
+                const Spacer(),
+                TextButton.icon(
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(a.context);
+                    try {
+                      await LivingDictionaryService().addEntry(
+                        language: a.translationTargetLang.value,
+                        lemma: primaryOut.trim(),
+                        translation: a.translationInput.text.trim(),
+                        context: a.translationOutput?.culturalNote.trim(),
+                        entrySource: 'translation',
+                        reviewStatus: 'unreviewed',
+                      );
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text('Saved to Living Dictionary'),
+                        ),
+                      );
+                    } catch (_) {
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text('Could not save right now'),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                  label: const Text('Save phrase'),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+
+  return SingleChildScrollView(
+    key: a.key,
+    padding: EdgeInsets.all(layout.basePad),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        layout.introBanner(
-          introDismissed: a.introDismissed,
-          onDismissIntro: a.onDismissIntro,
-        ),
         layout.errorBanner(a.modeError),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
+        // Language pair bar with swap button
+        Row(
           children: [
-            SizedBox(
-              width: layout.isPhone ? 170 : 160,
-              child: CheckboxListTile(
-                value: a.autoTranslate.value,
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Auto-translate'),
-                controlAffinity: ListTileControlAffinity.leading,
-                onChanged: (_) =>
-                    a.autoTranslate.value = !a.autoTranslate.value,
+            languagePickerButton(
+              caption: l10n?.polieTranslationSourceLabel ?? 'From',
+              value: a.translationSourceLang.value,
+              onSelected: (v) => a.translationSourceLang.value = v,
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: IconButton(
+                tooltip: 'Swap languages',
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                onPressed: () async {
+                  final prev = a.translationSourceLang.value;
+                  a.translationSourceLang.value = a.translationTargetLang.value;
+                  a.translationTargetLang.value = prev;
+                  await a.onTranslationLanguagesChanged();
+                },
+                icon: Icon(Icons.swap_horiz_rounded, color: cs.onSurface),
               ),
             ),
-            Text(
-              'Tone:',
-              style: layout.bodyStyle.copyWith(fontWeight: FontWeight.w700),
-            ),
-            ...tones.map(
-              (tone) => ChoiceChip(
-                label: Text(tone[0].toUpperCase() + tone.substring(1)),
-                selected: a.translationTone.value == tone,
-                selectedColor: a.theme.accent.withValues(alpha: 0.2),
-                onSelected: (_) => a.translationTone.value = tone,
-              ),
-            ),
-            if (!layout.isPhone)
-              Text(
-                '${a.translationInput.text.length} chars · $wordCount words',
-                style: layout.bodyStyle,
-              ),
-            IconButton(
-              tooltip: 'History',
-              onPressed: a.onOpenTranslationHistory,
-              icon: const Icon(Icons.history_rounded),
-            ),
-            IconButton(
-              tooltip: a.translationTrayOpen.value
-                  ? 'Hide alternatives'
-                  : 'Show alternatives',
-              onPressed: () =>
-                  a.translationTrayOpen.value = !a.translationTrayOpen.value,
-              icon: Icon(
-                a.translationTrayOpen.value
-                    ? Icons.expand_more_rounded
-                    : Icons.expand_less_rounded,
-              ),
+            languagePickerButton(
+              caption: l10n?.polieTranslationTargetLabel ?? 'To',
+              value: a.translationTargetLang.value,
+              onSelected: (v) => a.translationTargetLang.value = v,
             ),
           ],
         ),
-        if (layout.isPhone) ...[
-          const SizedBox(height: 4),
-          Text(
-            '${a.translationInput.text.length} chars · $wordCount words',
-            style: layout.bodyStyle,
-          ),
-        ],
-        const SizedBox(height: 8),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (ctx, constraints) {
-              final l10n = AppLocalizations.of(a.context)!;
-              final panelGap = 8.0;
-              final idealPanelWidth = (constraints.maxWidth - panelGap) / 2;
-              final panelWidth = layout.isPhone
-                  ? idealPanelWidth
-                  : idealPanelWidth.clamp(260.0, 460.0);
-              final leftPanel = Container(
-                width: panelWidth,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: a.theme.border),
-                ),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                onTap: a.isBusy
-                                    ? null
-                                    : () {
-                                        showModalBottomSheet<void>(
-                                          context: a.context,
-                                          isScrollControlled: true,
-                                          backgroundColor: Colors.transparent,
-                                          builder: (sheetContext) =>
-                                              PolieLanguageSearchSheet(
-                                                title: 'Source language',
-                                                selectedDisplayName: a
-                                                    .translationSourceLang
-                                                    .value,
-                                                onSelected: (o) {
-                                                  a
-                                                          .translationSourceLang
-                                                          .value =
-                                                      o.displayName;
-                                                  ensureDistinctTxLanguages(
-                                                    a.translationSourceLang,
-                                                    a.translationTargetLang,
-                                                  );
-                                                  a.onTranslationLanguagesChanged();
-                                                },
-                                              ),
-                                        );
-                                      },
-                                borderRadius: BorderRadius.circular(8),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                    vertical: 6,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              l10n.polieTranslationSourceLabel,
-                                              style: layout.bodyStyle.copyWith(
-                                                fontSize: 11,
-                                              ),
-                                            ),
-                                            Text(
-                                              a.translationSourceLang.value,
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: LingAfriqFonts.roleStyle(
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: 13,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Icon(
-                                        Icons.arrow_drop_down_rounded,
-                                        color: a.theme.body,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const Spacer(),
-                          IconButton(
-                            onPressed: a.isBusy
-                                ? null
-                                : () => a.onRunTranslation(
-                                    a.translationInput.text,
-                                  ),
-                            icon: const Icon(Icons.sync_alt_rounded),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Divider(height: 1),
-                    Expanded(
-                      child: TextField(
-                        controller: a.translationInput,
-                        maxLines: null,
-                        expands: true,
-                        style: LingAfriqFonts.roleStyle(
-                          fontSize: layout.isPhone ? 18 : 20,
-                        ),
-                        decoration: const InputDecoration(
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.all(16),
-                          hintText: 'Type text here',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-              final rightPanel = Container(
-                width: panelWidth,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: a.theme.border),
-                ),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                onTap: a.isBusy
-                                    ? null
-                                    : () {
-                                        showModalBottomSheet<void>(
-                                          context: a.context,
-                                          isScrollControlled: true,
-                                          backgroundColor: Colors.transparent,
-                                          builder: (sheetContext) =>
-                                              PolieLanguageSearchSheet(
-                                                title: 'Target language',
-                                                selectedDisplayName: a
-                                                    .translationTargetLang
-                                                    .value,
-                                                onSelected: (o) {
-                                                  a
-                                                          .translationTargetLang
-                                                          .value =
-                                                      o.displayName;
-                                                  ensureDistinctTxLanguages(
-                                                    a.translationTargetLang,
-                                                    a.translationSourceLang,
-                                                  );
-                                                  a.onTranslationLanguagesChanged();
-                                                },
-                                              ),
-                                        );
-                                      },
-                                borderRadius: BorderRadius.circular(8),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                    vertical: 6,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              l10n.polieTranslationTargetLabel,
-                                              style: layout.bodyStyle.copyWith(
-                                                fontSize: 11,
-                                              ),
-                                            ),
-                                            Text(
-                                              a.translationTargetLang.value,
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: LingAfriqFonts.roleStyle(
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: 13,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Icon(
-                                        Icons.arrow_drop_down_rounded,
-                                        color: a.theme.body,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const Spacer(),
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            onPressed: () => a.onSpeakText(
-                              a.translationOutput?.primary ?? '',
-                              languageName: a.translationTargetLang.value,
-                            ),
-                            icon: const Icon(
-                              Icons.volume_up_outlined,
-                              size: 20,
-                            ),
-                          ),
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            onPressed: () async {
-                              final text = (a.translationOutput?.primary ?? '')
-                                  .trim();
-                              if (text.isEmpty) return;
-                              await Clipboard.setData(
-                                ClipboardData(text: text),
-                              );
-                            },
-                            icon: const Icon(Icons.copy_outlined, size: 20),
-                          ),
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            onPressed: a.onOpenTranslationHistory,
-                            icon: const Icon(
-                              Icons.history_toggle_off_rounded,
-                              size: 20,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Divider(height: 1),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            polieBuildAnimatedWordFlow(
-                              a.translationOutput?.primary ?? '',
-                              LingAfriqFonts.roleStyle(
-                                fontSize: layout.isPhone ? 20 : 24,
-                                color: a.theme.title,
-                              ),
-                            ),
-                            if ((a.translationOutput?.culturalNote ?? '')
-                                .isNotEmpty) ...[
-                              const SizedBox(height: 12),
-                              Text(
-                                a.translationOutput!.culturalNote,
-                                style: layout.bodyStyle.copyWith(
-                                  color: a.theme.body.withValues(alpha: 0.9),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-              if (layout.isPhone) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    leftPanel,
-                    SizedBox(width: panelGap),
-                    rightPanel,
-                  ],
-                );
-              }
-              return SingleChildScrollView(
+        const SizedBox(height: 10),
+        // Single tidy controls row: scrollable register chips + single History button
+        Row(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    leftPanel,
-                    SizedBox(width: panelGap),
-                    rightPanel,
+                    for (final tone in tones) ...[
+                      ChoiceChip(
+                        label: Text(
+                          tone[0].toUpperCase() + tone.substring(1),
+                          style: LingAfriqFonts.roleStyle(
+                            fontSize: 12.5,
+                            fontWeight: a.translationTone.value == tone
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: a.translationTone.value == tone
+                                ? cs.onPrimaryContainer
+                                : cs.onSurface,
+                          ),
+                        ),
+                        selected: a.translationTone.value == tone,
+                        selectedColor: cs.primaryContainer,
+                        backgroundColor: cs.surfaceContainerLowest,
+                        side: BorderSide(
+                          color: a.translationTone.value == tone
+                              ? cs.primary
+                              : cs.outlineVariant,
+                        ),
+                        showCheckmark: false,
+                        onSelected: (_) => a.translationTone.value = tone,
+                      ),
+                      const SizedBox(width: 6),
+                    ],
                   ],
                 ),
-              );
-            },
-          ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'History',
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              onPressed: a.onOpenTranslationHistory,
+              icon: Icon(Icons.history_rounded, color: cs.onSurfaceVariant),
+            ),
+          ],
         ),
-        if (a.translationTrayOpen.value &&
-            MediaQuery.viewInsetsOf(a.context).bottom <= 0) ...[
+        const SizedBox(height: 12),
+        if (layout.isPhone) ...[
+          sourcePanel(),
+          const SizedBox(height: 12),
+          targetPanel(),
+        ] else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: sourcePanel()),
+              const SizedBox(width: 12),
+              Expanded(child: targetPanel()),
+            ],
+          ),
+        if (effectiveAlternatives.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(
+            'Alternatives',
+            style: TextStyle(
+              fontFamily: LingAfriqFonts.display,
+              fontWeight: FontWeight.w700,
+              fontSize: 15,
+              color: cs.onSurface,
+            ),
+          ),
           const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: a.theme.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Alternatives',
-                  style: layout.bodyStyle.copyWith(fontWeight: FontWeight.w800),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final alt in effectiveAlternatives.take(6))
+                ActionChip(
+                  label: Text(
+                    alt.text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onPressed: a.isBusy
+                      ? null
+                      : () {
+                          a.translationInput.text = alt.text;
+                          a.onRunTranslation(alt.text);
+                        },
                 ),
-                const SizedBox(height: 8),
-                if (effectiveAlternatives.isEmpty)
-                  Text(
-                    'No alternatives available yet.',
-                    style: layout.bodyStyle,
-                  )
-                else
-                  SizedBox(
-                    height: 44,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: effectiveAlternatives.length > 6
-                          ? 6
-                          : effectiveAlternatives.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (_, i) {
-                        final alt = effectiveAlternatives[i];
-                        return ActionChip(
-                          label: Text(
-                            alt.text,
-                            overflow: TextOverflow.ellipsis,
-                            style: layout.bodyStyle.copyWith(fontSize: 13),
-                          ),
-                          onPressed: a.isBusy
-                              ? null
-                              : () {
-                                  a.translationInput.text = alt.text;
-                                  a.onRunTranslation(alt.text);
-                                },
-                        );
-                      },
-                    ),
-                  ),
-                if (effectiveAlternatives.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    effectiveAlternatives.first.note,
-                    style: layout.bodyStyle.copyWith(
-                      color: a.theme.body.withValues(alpha: 0.8),
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+            ],
           ),
         ],
       ],

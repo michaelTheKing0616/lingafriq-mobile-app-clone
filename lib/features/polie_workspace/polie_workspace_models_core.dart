@@ -149,7 +149,7 @@ class TutorExample {
 
 class TutorFeedbackPayload {
   final String verdict;
-  final int score;
+  final int? score;
   final String encouragement;
   final String correction;
   final String why;
@@ -194,7 +194,7 @@ class TutorFeedbackPayload {
 
     return TutorFeedbackPayload(
       verdict: (polieJsonField(json, 'verdict', 'close') as String),
-      score: (polieJsonField(json, 'score', 50) as num).toInt(),
+      score: polieJsonField(json, 'score', null) is num ? (polieJsonField(json, 'score', null) as num).toInt() : null,
       encouragement: sanitize(
         (polieJsonField(json, 'encouragement', fallback) as String),
         fallbackText: 'Good effort. Keep practicing and try again.',
@@ -263,7 +263,7 @@ class RoleplayPayload {
             : (polieJsonField(c, 'action', '') as String),
       ),
       coaching: RoleplayCoaching(
-        userAccuracy: (polieJsonField(coaching, 'user_accuracy', 50) as num).toInt(),
+        userAccuracy: polieJsonField(coaching, 'user_accuracy', null) is num ? (polieJsonField(coaching, 'user_accuracy', null) as num).toInt() : null,
         feedbackType: (polieJsonField(coaching, 'feedback_type', 'suggestion') as String),
         feedback: cleanAiText((polieJsonField(coaching, 'feedback', '-') as String)),
         betterPhrasing:
@@ -292,7 +292,7 @@ class RoleplayCharacterResponse {
 }
 
 class RoleplayCoaching {
-  final int userAccuracy;
+  final int? userAccuracy;
   final String feedbackType;
   final String feedback;
   final String? betterPhrasing;

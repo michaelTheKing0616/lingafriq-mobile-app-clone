@@ -1,24 +1,41 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_layout.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
+import 'package:lingafriq/theme/lingafriq_fonts.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 
 Widget buildPolieTutorPracticePanel(
   PolieModeSurfaceArgs a,
   PolieModeSurfaceLayout layout,
 ) {
+  final cs = Theme.of(a.context).colorScheme;
+  final fb = a.tutorFeedback;
+  final verdictLower = (fb?.verdict ?? '').toLowerCase();
+  final verdictLabel = switch (verdictLower) {
+    'correct' => 'Correct',
+    'close' => 'Close',
+    'incorrect' => 'Try again',
+    _ => fb?.verdict ?? '',
+  };
+  final mascotPose = verdictLower == 'correct'
+      ? LingAiMascotPose.thumbsUp
+      : (verdictLower == 'close'
+            ? LingAiMascotPose.idle
+            : LingAiMascotPose.sad);
+
   return layout.card(
     Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             'Practice',
-            style: GoogleFonts.playfairDisplay(
-              color: a.theme.title,
-              fontSize: layout.isTinyPhone ? 20 : 24,
+            style: TextStyle(
+              fontFamily: LingAfriqFonts.display,
+              color: cs.onSurface,
+              fontSize: 20,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -26,87 +43,136 @@ Widget buildPolieTutorPracticePanel(
           Text(
             a.tutorLesson?.practiceQuestion ??
                 'How would you apply this concept?',
-            style: layout.bodyStyle.copyWith(
-              fontWeight: FontWeight.w700,
-              fontSize: layout.isTinyPhone ? 18 : 23,
+            style: LingAfriqFonts.roleStyle(
+              color: cs.onSurface,
+              fontWeight: FontWeight.w600,
+              fontSize: 17,
             ),
           ),
-          if ((a.tutorLesson?.practiceHint ?? '').isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                'Hint: ${a.tutorLesson!.practiceHint}',
-                style: layout.bodyStyle.copyWith(
-                  fontStyle: FontStyle.italic,
-                  fontSize: layout.isTinyPhone ? 16 : 20,
-                ),
+          if ((a.tutorLesson?.practiceHint ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Hint: ${a.tutorLesson!.practiceHint}',
+              style: LingAfriqFonts.roleStyle(
+                color: cs.onSurfaceVariant,
+                fontSize: 14,
               ),
             ),
-          const SizedBox(height: 10),
+          ],
+          const SizedBox(height: 12),
           TextField(
             controller: a.tutorInput,
             minLines: 2,
             maxLines: 4,
+            style: LingAfriqFonts.roleStyle(color: cs.onSurface, fontSize: 15),
             decoration: polieInputDecoration(
               a.theme,
               'Type your answer here...',
             ),
           ),
-          const SizedBox(height: 8),
-          FilledButton(
-            onPressed: a.isBusy || a.tutorLesson == null
-                ? null
-                : a.onCheckTutorAnswer,
-            style: FilledButton.styleFrom(
-              backgroundColor: a.theme.accent,
-            ),
-            child: Text(
-              a.isBusy ? 'Checking...' : 'Check Answer',
-            ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: cs.primary,
+                    foregroundColor: cs.onPrimary,
+                    minimumSize: const Size.fromHeight(46),
+                  ),
+                  onPressed: a.isBusy || a.tutorLesson == null
+                      ? null
+                      : a.onCheckTutorAnswer,
+                  child: Text(a.isBusy ? 'Checking...' : 'Check answer'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 46),
+                ),
+                onPressed: () => a.tutorFlipped.value = false,
+                child: const Text('Back'),
+              ),
+            ],
           ),
-          if (a.tutorFeedback != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              '${a.tutorFeedback!.verdict.toUpperCase()} • ${a.tutorFeedback!.score}',
-              style: layout.bodyStyle.copyWith(
-                fontWeight: FontWeight.w800,
+          if (fb != null) ...[
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: cs.outlineVariant),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              a.tutorFeedback!.encouragement,
-              style: layout.bodyStyle,
-            ),
-            Text(
-              a.tutorFeedback!.uxFeedbackLine(),
-              style: layout.bodyStyle.copyWith(
-                color: Colors.orange.shade800,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            if (a.tutorFeedback!.correction.trim().isNotEmpty &&
-                a.tutorFeedback!.correction != '-')
-              Text(
-                a.tutorFeedback!.correction,
-                style: layout.bodyStyle,
-              ),
-            Text(
-              'Why: ${a.tutorFeedback!.why}',
-              style: layout.bodyStyle,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Next step: ${a.tutorFeedback!.nextStep}',
-              style: layout.bodyStyle.copyWith(
-                fontWeight: FontWeight.w700,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      LingAiMascot(pose: mascotPose, size: 40, decorative: true),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          verdictLabel,
+                          style: TextStyle(
+                            fontFamily: LingAfriqFonts.display,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (fb.encouragement.trim().isNotEmpty &&
+                      fb.encouragement != '-') ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      fb.encouragement,
+                      style: LingAfriqFonts.roleStyle(
+                        color: cs.onSurface,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                  if (fb.correction.trim().isNotEmpty &&
+                      fb.correction != '-') ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      'Suggested: ${fb.correction}',
+                      style: LingAfriqFonts.roleStyle(
+                        color: cs.onSurface,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                  if (fb.why.trim().isNotEmpty && fb.why != '-') ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      fb.why,
+                      style: LingAfriqFonts.roleStyle(
+                        color: cs.onSurfaceVariant,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  ],
+                  if (fb.nextStep.trim().isNotEmpty && fb.nextStep != '-') ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      'Next step: ${fb.nextStep}',
+                      style: LingAfriqFonts.roleStyle(
+                        color: cs.onSurface,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ],
-          const SizedBox(height: 10),
-          OutlinedButton(
-            onPressed: () => a.tutorFlipped.value = false,
-            child: const Text('Back to Lesson'),
-          ),
         ],
       ),
     ),

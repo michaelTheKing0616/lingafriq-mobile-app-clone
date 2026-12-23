@@ -369,7 +369,7 @@ Return STRICT JSON only. Do NOT include any text outside the JSON object.
   "action":"optional physical action or null"
  },
  "coaching":{
-  "user_accuracy":50,
+  "user_accuracy":null,
   "feedback_type":"praise|suggestion|correction|encouragement",
   "feedback":"1-2 sentences of feedback",
   "better_phrasing":"improved version or null"
@@ -402,7 +402,7 @@ Stay in character. Respond naturally for the scene.
             characterResponse: RoleplayCharacterResponse(
               targetLang: '...',
               transliteration: '-',
-              english: '(Polie could not parse this response. Try again!)',
+              english: 'LingAI could not understand that reply. Please try again.',
               emotion: 'neutral',
               action: null,
             ),
