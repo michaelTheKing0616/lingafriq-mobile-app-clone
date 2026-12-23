@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
+import '../../models/game/game_content_models.dart';
 import '../../models/game/game_session_model.dart';
 import '../../models/game/phrase_card_model.dart';
 import '../../providers/game_provider.dart';
@@ -338,7 +339,7 @@ class _ListenSketchGameState extends BaseGameScreenState<ListenSketchGame> {
         _syntheticCardsFromFallbacks(
           ref: ref,
           language: widget.language,
-          level: widget.level ?? 'A0',
+          level: storedGameContentCefr(widget.level),
         ),
       );
     }

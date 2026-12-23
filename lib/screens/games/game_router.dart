@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../models/game/game_session_model.dart';
 import '../../providers/user_provider.dart';
+import '../../services/lazy_game_loader.dart';
 import 'word_match_audio_game.dart';
 import 'pronunciation_duel_game.dart';
 import 'tone_trainer_game.dart';
@@ -48,7 +49,11 @@ Widget buildGameScreen({
   required WidgetRef ref,
 }) {
   final user = ref.read(userProvider);
-  final userLevel = level ?? user?.level?.toString() ?? 'A0';
+  // Route level wins when stored. Otherwise keep a stored profile level.
+  // Missing or blank stays unlabeled; do not invent A0.
+  final userLevel =
+      LazyGameLoader.labeledLevel(level) ??
+      LazyGameLoader.labeledLevel(user?.level);
 
   switch (gameType) {
     case GameType.wordMatchAudio:
