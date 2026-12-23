@@ -15,7 +15,9 @@ mixin GameProviderCardLoaderMixin on Notifier<BaseProviderState> {
     // Some game screens may accidentally request 0 cards; enforce a safe minimum
     // so we never end up with an empty deck solely due to a bad parameter.
     final effectiveCount = max(count, 10);
-    final cacheKey = '${gameId ?? 'default'}_${language}_${level ?? 'A0'}';
+    // Missing level stays unlabeled in the cache key; do not invent A0.
+    final storedCacheLevel = storedGameContentCefr(level);
+    final cacheKey = '${gameId ?? 'default'}_${language}_$storedCacheLevel';
     final isWordMatchGame = (gameId ?? '').toLowerCase().contains(
       'wordmatch_audio',
     );
