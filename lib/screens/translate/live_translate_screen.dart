@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/screens/live_translate/live_translate_language_picker.dart';
 import 'package:lingafriq/services/connectivity_service.dart';
@@ -28,7 +29,18 @@ enum _LiveInputTab { voice, camera }
 
 /// P6-030: Live translate with visible confidence (voice + camera OCR).
 class LiveTranslateWithConfidenceScreen extends ConsumerStatefulWidget {
-  const LiveTranslateWithConfidenceScreen({super.key});
+  const LiveTranslateWithConfidenceScreen({
+    super.key,
+    this.sourceLanguage,
+    this.targetLanguage,
+    this.loadStoredLanguage,
+  });
+
+  final String? sourceLanguage;
+  final String? targetLanguage;
+
+  /// Test hook: stored learner language without reading device prefs.
+  final Future<String?> Function()? loadStoredLanguage;
 
   @override
   ConsumerState<LiveTranslateWithConfidenceScreen> createState() =>
@@ -44,8 +56,10 @@ class _LiveTranslateWithConfidenceScreenState
   final ImagePicker _picker = ImagePicker();
   TextRecognizer? _textRecognizer;
 
-  String _sourceLang = 'english';
-  String _targetLang = 'yoruba';
+  String? _sourceLang;
+  String? _targetLang;
+  bool _languageLoading = false;
+  bool _languageLoadFailed = false;
 
   bool _speechReady = false;
   bool _offline = false;
@@ -67,6 +81,12 @@ class _LiveTranslateWithConfidenceScreenState
   @override
   void initState() {
     super.initState();
+    _sourceLang = normalizeLiveTranslateLanguage(widget.sourceLanguage);
+    _targetLang = normalizeLiveTranslateLanguage(widget.targetLanguage);
+    if (_targetLang == null) {
+      _languageLoading = true;
+      _loadStoredTargetLanguage();
+    }
     _initSpeech();
     _ttsPlayer.playerStateStream.listen((state) {
       if (!mounted) return;
@@ -79,6 +99,36 @@ class _LiveTranslateWithConfidenceScreenState
         });
       }
     });
+  }
+
+  Future<void> _loadStoredTargetLanguage() async {
+    try {
+      final loader =
+          widget.loadStoredLanguage ?? resolveNamedRouteStoredLearnerLanguage;
+      final stored = normalizeLiveTranslateLanguage(await loader());
+      if (!mounted) return;
+      setState(() {
+        _targetLang = stored;
+        _languageLoading = false;
+        _languageLoadFailed = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _targetLang = null;
+        _languageLoading = false;
+        _languageLoadFailed = true;
+      });
+    }
+  }
+
+  void _retryStoredTargetLanguage() {
+    setState(() {
+      _languageLoading = true;
+      _languageLoadFailed = false;
+      _targetLang = null;
+    });
+    _loadStoredTargetLanguage();
   }
 
   Future<void> _initSpeech() async {
@@ -154,17 +204,25 @@ class _LiveTranslateWithConfidenceScreenState
     if (mounted) setState(() => _micDenied = false);
   }
 
-  Map<String, dynamic> _sessionBody() => {
-        'mode': 'interpretation',
-        'sourceLang': _sourceLang,
-        'targetLang': _targetLang,
-        'qualityMode': 'balanced',
-        'output': {'captions': true, 'tts': true},
-      };
+  Map<String, dynamic> _sessionBody({
+    required String sourceLang,
+    required String targetLang,
+  }) => {
+    'mode': 'interpretation',
+    'sourceLang': sourceLang,
+    'targetLang': targetLang,
+    'qualityMode': 'balanced',
+    'output': {'captions': true, 'tts': true},
+  };
 
   Future<void> _startSession() async {
     if (_phase == LiveTranslatePhase.creatingSession ||
         _phase == LiveTranslatePhase.connectingSocket) {
+      return;
+    }
+    final sourceLang = _sourceLang;
+    final targetLang = _targetLang;
+    if (sourceLang == null || targetLang == null) {
       return;
     }
 
@@ -192,14 +250,16 @@ class _LiveTranslateWithConfidenceScreenState
       final dio = ref.read(client);
       final session = await LiveTranslateRealtimeClient.createSession(
         dio,
-        body: _sessionBody(),
+        body: _sessionBody(sourceLang: sourceLang, targetLang: targetLang),
       );
 
       if (session.sessionId.isEmpty || session.socketToken.isEmpty) {
         if (!mounted) {
           throw Exception('invalid live translate session');
         }
-        throw Exception(AppLocalizations.of(context)!.liveTranslateInvalidSession);
+        throw Exception(
+          AppLocalizations.of(context)!.liveTranslateInvalidSession,
+        );
       }
 
       _sessionId = session.sessionId;
@@ -228,7 +288,9 @@ class _LiveTranslateWithConfidenceScreenState
           setState(() {
             if (_sessionId != null) {
               _phase = LiveTranslatePhase.reconnecting;
-              _error = AppLocalizations.of(context)!.liveTranslateConnectionLost;
+              _error = AppLocalizations.of(
+                context,
+              )!.liveTranslateConnectionLost;
             }
           });
         },
@@ -236,9 +298,9 @@ class _LiveTranslateWithConfidenceScreenState
           if (!mounted) return;
           setState(() {
             _phase = LiveTranslatePhase.error;
-            _error = AppLocalizations.of(context)!.liveTranslateSocketError(
-              e?.toString() ?? 'unknown',
-            );
+            _error = AppLocalizations.of(
+              context,
+            )!.liveTranslateSocketError(e?.toString() ?? 'unknown');
           });
         },
         onAnyError: (e) {
@@ -250,7 +312,8 @@ class _LiveTranslateWithConfidenceScreenState
       if (!mounted) return;
       setState(() {
         _phase = LiveTranslatePhase.error;
-        _error = e.response?.data?.toString() ??
+        _error =
+            e.response?.data?.toString() ??
             e.message ??
             AppLocalizations.of(context)!.liveTranslateSessionFailed;
       });
@@ -289,9 +352,9 @@ class _LiveTranslateWithConfidenceScreenState
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = AppLocalizations.of(context)!.liveTranslateCouldNotPlayAudio(
-            e.toString(),
-          );
+          _error = AppLocalizations.of(
+            context,
+          )!.liveTranslateCouldNotPlayAudio(e.toString());
         });
       }
     }
@@ -322,7 +385,7 @@ class _LiveTranslateWithConfidenceScreenState
         _error = code == 'translation_unavailable'
             ? 'Translation is unavailable'
             : (e['message']?.toString() ??
-                AppLocalizations.of(context)!.liveTranslateSessionError);
+                  AppLocalizations.of(context)!.liveTranslateSessionError);
         _phase = LiveTranslatePhase.error;
       });
       return;
@@ -345,7 +408,8 @@ class _LiveTranslateWithConfidenceScreenState
     }
     if (type == 'tts.audio') {
       final b64 = e['audioBase64']?.toString() ?? '';
-      final mime = e['mime']?.toString() ??
+      final mime =
+          e['mime']?.toString() ??
           AppLocalizations.of(context)!.liveTranslateDefaultAudioMime;
       if (b64.isNotEmpty) {
         _playTts(b64, mime);
@@ -392,7 +456,8 @@ class _LiveTranslateWithConfidenceScreenState
       return;
     }
 
-    if (!liveTranslateOnDeviceSttSupports(_sourceLang)) {
+    final sourceLang = _sourceLang;
+    if (sourceLang == null || !liveTranslateOnDeviceSttSupports(sourceLang)) {
       setState(() {
         _error = AppLocalizations.of(context)!.liveTranslateSpeechUnavailable;
         _phase = LiveTranslatePhase.error;
@@ -466,7 +531,10 @@ class _LiveTranslateWithConfidenceScreenState
     final recognized = await _textRecognizer!.processImage(inputImage);
     // Keep the recognizer output intact, including stacked tone marks.
     final text = recognized.text.trim();
-    final ocrUnverified = lensLanguageRequiresServerDiacriticPass(_sourceLang) &&
+    final sourceLang = _sourceLang;
+    final ocrUnverified =
+        sourceLang != null &&
+        lensLanguageRequiresServerDiacriticPass(sourceLang) &&
         !ocrTextHasToneMarks(text);
     if (text.isEmpty) {
       if (!mounted) return;
@@ -538,12 +606,50 @@ class _LiveTranslateWithConfidenceScreenState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final canStart = _phase == LiveTranslatePhase.idle ||
+    final canStart =
+        _phase == LiveTranslatePhase.idle ||
         _phase == LiveTranslatePhase.error ||
         _phase == LiveTranslatePhase.reconnecting;
-    final sessionActive = _sessionId != null &&
+    final sessionActive =
+        _sessionId != null &&
         _phase != LiveTranslatePhase.idle &&
         _phase != LiveTranslatePhase.error;
+
+    if (_languageLoading) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.liveTranslateTitle)),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 12),
+              Text(l10n.loading),
+            ],
+          ),
+        ),
+      );
+    }
+    if (_languageLoadFailed) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.liveTranslateTitle)),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.errorOccurred, textAlign: TextAlign.center),
+                TextButton(
+                  onPressed: _retryStoredTargetLanguage,
+                  child: Text(l10n.lessonRetry),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -612,7 +718,10 @@ class _LiveTranslateWithConfidenceScreenState
             ],
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: (!canStart ||
+              onPressed:
+                  (!canStart ||
+                      _sourceLang == null ||
+                      _targetLang == null ||
                       _phase == LiveTranslatePhase.creatingSession ||
                       _phase == LiveTranslatePhase.connectingSocket)
                   ? null
@@ -626,7 +735,8 @@ class _LiveTranslateWithConfidenceScreenState
             ),
             const SizedBox(height: 8),
             OutlinedButton(
-              onPressed: (_phase == LiveTranslatePhase.reconnecting ||
+              onPressed:
+                  (_phase == LiveTranslatePhase.reconnecting ||
                       _phase == LiveTranslatePhase.error)
                   ? _reconnect
                   : null,
@@ -635,7 +745,8 @@ class _LiveTranslateWithConfidenceScreenState
             const SizedBox(height: 12),
             if (_inputTab == _LiveInputTab.voice)
               FilledButton.tonal(
-                onPressed: sessionActive &&
+                onPressed:
+                    sessionActive &&
                         _phase != LiveTranslatePhase.creatingSession &&
                         _phase != LiveTranslatePhase.connectingSocket
                     ? _toggleListen
@@ -679,8 +790,10 @@ class _LiveTranslateWithConfidenceScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.liveTranslateSource,
-                        style: theme.textTheme.labelLarge),
+                    Text(
+                      l10n.liveTranslateSource,
+                      style: theme.textTheme.labelLarge,
+                    ),
                     const SizedBox(height: 6),
                     Card(
                       child: Padding(
@@ -694,8 +807,10 @@ class _LiveTranslateWithConfidenceScreenState
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(l10n.liveTranslateTranslation,
-                        style: theme.textTheme.labelLarge),
+                    Text(
+                      l10n.liveTranslateTranslation,
+                      style: theme.textTheme.labelLarge,
+                    ),
                     const SizedBox(height: 6),
                     if (_translationConfidence != null) ...[
                       LiveTranslateConfidenceIndicator(
