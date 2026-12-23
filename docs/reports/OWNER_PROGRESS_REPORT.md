@@ -22,7 +22,7 @@ Date: 23 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Tribe join no longer joins a classroom from the ordinary join button. Under-13 sees guardian consent. Adult and teen learners join a classroom with a class code.
 - An adult is not offered a direct message to someone whose age is unknown or under 18. A reply cannot quote a message that shows a different room.
 - Android no longer offers Sign in with Apple, and the screen says why. A short network blip no longer signs the learner out.
-- Splash can retry a failed start. Play and Polie show a short first-use tip.
+- Splash can retry a failed start. Play and Polie show a short first-use tip. A missing learning language does not show the Yoruba greeting. A failed start offers Retry.
 - Village Create again opens Verify and Contribute.
 - Home Continue learning opens a real published course, or says there is nothing to continue. Goals, challenges, and quests no longer award XP on the phone.
 - Learn screens no longer claim verified curriculum. A level note says it is local completion only. Lesson recap asks for a word from the lesson just finished. A missing path language does not show Yoruba scenery.
@@ -145,7 +145,7 @@ Date: 23 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 ## Progress
 - Cards: 759 Done, 150 Partial, 134 Draft, 54 Blocked-External. At the start the counts were 759 / 0 / 284 / 54.
 - Feature cards: 1 Done and 150 Partial out of 151.
-- Problems: 45 Fixed, 170 Partial, 4 Blocked, 1 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
+- Problems: 44 Fixed, 171 Partial, 4 Blocked, 1 Open. By severity: 4 Critical, 33 High, 173 Medium, 10 Low. Coverage: 155 of 157 features checked.
 
 ## Still open
 - The live Gemini gateway model still needs a backend check.
@@ -309,6 +309,7 @@ Date: 23 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - `flutter test test/providers/chat_socket_provider_honesty_test.dart test/screens/social/social_hub_honesty_test.dart` passed (22 tests). Analyze of the chat socket Dart files: no issues. Golden PNG files were not updated. Chat socket connect omits a missing or blank username and does not emit Learner. A stored username still emits.
 - `flutter test test/widgets/learning_path/path_scene_art_test.dart test/screens/learning/learning_path_screen_test.dart` passed (35 tests). Analyze of the path scene Dart files: four pre-existing infos, no warnings or errors. Golden PNG files were not updated. A missing or blank path language does not become yo and does not show Yoruba scenery. Stored yo still shows Yoruba scenery.
 - `flutter test test/providers/gamification_snapshots_honesty_test.dart test/screens/circle_quest_screen_test.dart test/screens/heritage_tree_screen_test.dart` passed (10 tests). Analyze of the circle quest and Heritage Tree Dart files: no issues. Golden PNG files were not updated. Missing member slots stay unlabeled. Missing XP and can-do counts are not shown as 0. Stored 0 still shows. A failed load can still stay on Loading.
+- `flutter test test/screens/splash/splash_greeting_honesty_test.dart test/screens/splash/splash_ready_gate_test.dart` passed (13 tests). Analyze of the splash Dart files: no issues. Golden PNG files were not updated. A missing splash language does not become yo or Báwo. Stored yo still shows Báwo. A failed start shows Retry.
 - `flutter test test/screens/chat/private_chat_honesty_test.dart test/services/wa_private_chat_sync_test.dart test/services/chat/wa_private_chat_realtime_wiring_test.dart test/widgets/private_chat_e2ee_strip_test.dart` passed (15 tests). Analyze of the private chat Dart files: no issues. Golden PNG files were not updated. Private chat keeps a missing contact name unlabeled. Failed list loads show Retry. A failed voice-note send still says Try again.
 - `flutter test test/screens/village/practice_room_collaborative_honesty_test.dart` passed (6 tests). Analyze of the practice-room Dart files: one pre-existing info, no warnings or errors. Golden PNG files were not updated. A missing collaborative-room language does not become yo. Stored yo still shows the Yoruba card. Failed live loads show Retry.
 - `flutter test test/games/tone_forge test/screens/games/tone_forge_honesty_test.dart test/games/tone_forge_p8_914_test.dart` passed (35 tests). Analyze of the Tone Forge Dart files: no issues. Golden PNG files were not updated.
