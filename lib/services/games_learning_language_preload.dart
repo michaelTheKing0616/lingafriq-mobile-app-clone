@@ -12,6 +12,7 @@ void scheduleGamesPreloadWithLoader(LazyGameLoader loader) {
       final prefs = await SharedPreferences.getInstance();
       final lang = resolveGamesPrefetchLanguageSync(prefs);
       loader.clearLoadedGames();
+      if (lang.isEmpty) return;
       await loader.preloadCommonGames(language: lang);
     } catch (e, st) {
       debugPrint('scheduleGamesPreloadWithLoader: $e $st');

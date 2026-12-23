@@ -154,14 +154,20 @@ void main() {
     });
 
     test('retryGameLoad should clear previous error and attempt load', () async {
-      final result = await loader.retryGameLoad(GameType.wordMatchAudio);
+      final result = await loader.retryGameLoad(
+        GameType.wordMatchAudio,
+        language: 'hausa',
+      );
       expect(result, isA<GameLoadResult>());
       expect(result.gameType, GameType.wordMatchAudio);
       expect(result.success, isTrue);
     });
 
     test('loadGameOnDemand returns GameLoadResult', () async {
-      final result = await loader.loadGameOnDemand(GameType.wordMatchAudio);
+      final result = await loader.loadGameOnDemand(
+        GameType.wordMatchAudio,
+        language: 'hausa',
+      );
       expect(result, isA<GameLoadResult>());
       expect(result.gameType, GameType.wordMatchAudio);
       expect(result.success, isTrue);

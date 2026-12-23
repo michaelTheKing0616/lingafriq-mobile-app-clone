@@ -157,7 +157,7 @@ class _GamesScreenMaterial3State extends ConsumerState<GamesScreenMaterial3> {
     final l = l10nOf(context);
     final remote = ref.watch(gamesRemoteCatalogProvider);
     final saved = ref.watch(gamesHubLanguageProvider).value;
-    final language = _language ?? saved ?? kGamesHubLanguageSlugs.first;
+    final language = _language ?? saved ?? '';
     final base = (remote.value?.isNotEmpty ?? false)
         ? remote.value!
         : GameCatalog.entries;

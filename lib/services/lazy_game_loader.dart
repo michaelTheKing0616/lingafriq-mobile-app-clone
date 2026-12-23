@@ -46,6 +46,13 @@ class LazyGameLoader {
   final Map<GameType, String> _loadErrors = {};
   static const Duration _preloadWindow = Duration(minutes: 5);
 
+  /// Returns a trimmed language, or `null` when the caller left it missing.
+  static String? labeledLanguage(String? language) {
+    final trimmed = language?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return trimmed;
+  }
+
   LazyGameLoader(
     this._ref, {
     PrefetchGameCardsFn? prefetchCards,
@@ -60,8 +67,16 @@ class LazyGameLoader {
   /// Clear error for a game (before retry)
   void clearError(GameType gameType) => _loadErrors.remove(gameType);
 
-  /// Preload commonly used games
-  Future<List<GameLoadResult>> preloadCommonGames({String language = 'yoruba'}) async {
+  /// Preload commonly used games.
+  ///
+  /// A missing or blank [language] skips the request. The loader does not
+  /// invent a default language.
+  Future<List<GameLoadResult>> preloadCommonGames({String? language}) async {
+    final labeled = labeledLanguage(language);
+    if (labeled == null) {
+      return const <GameLoadResult>[];
+    }
+
     final commonGames = [
       GameType.wordMatchAudio,
       GameType.pronunciationDuel,
@@ -74,7 +89,7 @@ class LazyGameLoader {
     for (final gameType in commonGames) {
       if (_loadedGames[gameType] != true) {
         try {
-          await _preloadGame(gameType, language: language);
+          await _preloadGame(gameType, language: labeled);
           _loadedGames[gameType] = true;
           _loadTimes[gameType] = DateTime.now();
           _loadErrors.remove(gameType); // Clear any previous error
@@ -129,11 +144,19 @@ class LazyGameLoader {
     return _loadedGames[gameType] ?? false;
   }
 
-  /// Load game on demand - returns result with success/failure status
+  /// Load game on demand - returns result with success/failure status.
+  ///
+  /// A missing or blank [language] skips the request and leaves the game
+  /// unloaded. The loader does not invent a default language.
   Future<GameLoadResult> loadGameOnDemand(
     GameType gameType, {
-    String language = 'yoruba',
+    String? language,
   }) async {
+    final labeled = labeledLanguage(language);
+    if (labeled == null) {
+      return GameLoadResult.failure(gameType, 'Missing language');
+    }
+
     if (_loadedGames[gameType] ?? false) {
       // Check if still fresh
       final loadTime = _loadTimes[gameType];
@@ -143,7 +166,7 @@ class LazyGameLoader {
     }
 
     try {
-      await _preloadGame(gameType, language: language);
+      await _preloadGame(gameType, language: labeled);
       _loadedGames[gameType] = true;
       _loadTimes[gameType] = DateTime.now();
       _loadErrors.remove(gameType); // Clear any previous error
@@ -156,10 +179,13 @@ class LazyGameLoader {
     }
   }
 
-  /// Retry loading a game that previously failed
+  /// Retry loading a game that previously failed.
+  ///
+  /// A missing or blank [language] skips the request. The loader does not
+  /// invent a default language.
   Future<GameLoadResult> retryGameLoad(
     GameType gameType, {
-    String language = 'yoruba',
+    String? language,
   }) async {
     clearError(gameType);
     _loadedGames.remove(gameType);

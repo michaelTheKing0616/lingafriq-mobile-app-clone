@@ -30,7 +30,7 @@ class GamesScreenEnhanced extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedLanguage = useState<AppLanguage>(AppLanguage.yoruba);
+    final selectedLanguage = useState<AppLanguage?>(null);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
@@ -55,7 +55,10 @@ class GamesScreenEnhanced extends HookConsumerWidget {
       BuildContext context,
       ArcadeGameListing listing,
     ) async {
-      final lang = gamesBackendSlugFromAppLanguage(selectedLanguage.value);
+      final selected = selectedLanguage.value;
+      if (selected == null) return;
+      final lang = gamesBackendSlugFromAppLanguage(selected);
+      if (lang.isEmpty) return;
       if (listing.gameId == AllGamesRegistry.toneForgeGameId) {
         await Navigator.of(context).push(
           SmoothPageRoute.platform(

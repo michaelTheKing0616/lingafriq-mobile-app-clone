@@ -22,7 +22,7 @@ class LanguageGamesScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedGame = useState<GameType?>(null);
-    final selectedLanguage = useState<String>('yoruba');
+    final selectedLanguage = useState<String>('');
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     useEffect(() {
