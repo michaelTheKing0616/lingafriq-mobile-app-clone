@@ -113,7 +113,7 @@ void _expectNoInventedPeople() {
 
 void _expectExistingLoadError() {
   expect(find.text('Failed to load ancestry graph'), findsOneWidget);
-  expect(find.text('Try Again'), findsOneWidget);
+  expect(find.text('Retry'), findsOneWidget);
   expect(find.text('No ancestry links yet'), findsNothing);
   expect(find.byType(ListTile), findsNothing);
   _expectNoInventedPeople();
@@ -176,7 +176,7 @@ void main() {
       expect(find.text('1'), findsOneWidget);
       expect(find.text('3'), findsOneWidget);
       expect(find.text('No ancestry links yet'), findsNothing);
-      expect(find.text('Try Again'), findsNothing);
+      expect(find.text('Retry'), findsNothing);
       expect(find.byType(CircleAvatar), findsNothing);
       _expectNoInventedPeople();
 
@@ -255,7 +255,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Try Again'), findsNothing);
+      expect(find.text('Retry'), findsNothing);
       expect(find.byType(ListTile), findsNothing);
       expect(find.text('0'), findsNWidgets(3));
       _expectNoInventedPeople();
@@ -275,7 +275,7 @@ void main() {
 
       await _setSurface(tester);
       await tester.pumpWidget(_host(const AncestralTreeScreen()));
-      await _pumpUntil(tester, find.text('Try Again'));
+      await _pumpUntil(tester, find.text('Retry'));
 
       _expectExistingLoadError();
       expect(_requestedPath(adapter, '/api/ancestry/me'), isTrue);
@@ -294,7 +294,7 @@ void main() {
 
       await _setSurface(tester);
       await tester.pumpWidget(_host(const AncestralTreeScreen()));
-      await _pumpUntil(tester, find.text('Try Again'));
+      await _pumpUntil(tester, find.text('Retry'));
 
       _expectExistingLoadError();
       expect(find.text('0'), findsNothing);
@@ -314,7 +314,7 @@ void main() {
 
       await _setSurface(tester);
       await tester.pumpWidget(_host(const AncestralTreeScreen()));
-      await _pumpUntil(tester, find.text('Try Again'));
+      await _pumpUntil(tester, find.text('Retry'));
 
       _expectExistingLoadError();
       expect(_requestedPath(adapter, '/voice-messages'), isFalse);

@@ -200,7 +200,7 @@ void _expectNoInventedIdentity() {
 }
 
 void _expectRetryInsteadOfEmpty(String emptyCopy) {
-  expect(find.text('Try Again'), findsOneWidget);
+  expect(find.text('Retry'), findsOneWidget);
   expect(find.text(emptyCopy), findsNothing);
 }
 
@@ -391,7 +391,7 @@ void main() {
       await tester.pumpWidget(hostSocialHonestyApp(const SocialHubScreen()));
       await _pumpUntil(tester, find.text('Friends'));
       await _openFriendsTab(tester);
-      await _pumpUntil(tester, find.text('Try Again'));
+      await _pumpUntil(tester, find.text('Retry'));
 
       _expectRetryInsteadOfEmpty('No friends yet');
       expect(find.text('Add friends to see them here'), findsNothing);
@@ -407,7 +407,7 @@ void main() {
       _adapter.connectionsStatus = 403;
       _adapter.connectionsBody = '{"error":"nope"}';
       await tester.pumpWidget(hostSocialHonestyApp(const UserConnectionsScreen()));
-      await _pumpUntil(tester, find.text('Try Again'));
+      await _pumpUntil(tester, find.text('Retry'));
 
       _expectRetryInsteadOfEmpty('No connections yet');
       expect(find.text('No users online'), findsNothing);
@@ -432,17 +432,17 @@ void main() {
       );
       await tester.enterText(find.byType(TextField), 'ko');
       await tester.tap(find.text('Search'));
-      await _pumpUntil(tester, find.text('Try Again'));
+      await _pumpUntil(tester, find.text('Retry'));
 
-      expect(find.text('Try Again'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
       expect(find.text('No contacts found'), findsNothing);
       _expectNoInventedIdentity();
 
       await tester.pumpWidget(hostSocialHonestyApp(const GlobalPeopleSearchScreen()));
       await tester.enterText(find.byType(TextField), 'ko');
       await tester.pump(const Duration(milliseconds: 400));
-      await _pumpUntil(tester, find.text('Try Again'));
-      expect(find.text('Try Again'), findsOneWidget);
+      await _pumpUntil(tester, find.text('Retry'));
+      expect(find.text('Retry'), findsOneWidget);
       expect(find.text('No contacts found'), findsNothing);
       expect(_requestedVoiceMessages(), isFalse);
     },
