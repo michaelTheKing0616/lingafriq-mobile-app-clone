@@ -120,10 +120,53 @@ String? computeRegistrationAgeBand(int birthYear, {String? countryCode}) {
   return 'adult';
 }
 
+/// Display name already shown in the language picker, or the unlabeled
+/// fallback when the code is not one of those picker languages.
+String _onboardingLanguageDisplayName(String code) {
+  switch (code) {
+    case 'yo':
+      return l10nEn().onboardingYoruba;
+    case 'ha':
+      return l10nEn().onboardingHausa;
+    case 'ig':
+      return l10nEn().onboardingIgbo;
+    case 'tw':
+      return l10nEn().onboardingTwi;
+    case 'wo':
+      return l10nEn().onboardingWolof;
+    case 'pcm':
+      return l10nEn().onboardingNigerianPidgin;
+    case 'sw':
+      return l10nEn().onboardingSwahili;
+    case 'am':
+      return l10nEn().onboardingAmharic;
+    case 'zu':
+      return l10nEn().onboardingZulu;
+    case 'xh':
+      return l10nEn().onboardingXhosa;
+    case 'ar-maghreb':
+      return l10nEn().onboardingDarija;
+    case 'ber':
+      return l10nEn().onboardingTamazight;
+    default:
+      return l10nEn().onboardingThisLanguage;
+  }
+}
+
 /// Display name + first-lesson greeting keyed by learning-language code.
+/// Languages without reviewed lesson greetings keep their picker name and
+/// leave hear/tap/say/reminder empty. Does not invent Yoruba copy.
 ({String name, String hear, String tap, String say, String reminder})
 _lessonCopyFor(String code) {
   switch (code) {
+    case 'yo':
+      return (
+        name: 'Yoruba',
+        hear: 'Báwo',
+        tap: l10nEn().onboardingBWoNi,
+        say: l10nEn().onboardingBWoHello,
+        reminder: l10nEn().onboardingKR5MinutesOfYoruba,
+      );
     case 'ha':
       return (
         name: 'Hausa',
@@ -166,14 +209,21 @@ _lessonCopyFor(String code) {
       );
     default:
       return (
-        name: 'Yoruba',
-        hear: 'Báwo',
-        tap: l10nEn().onboardingBWoNi,
-        say: l10nEn().onboardingBWoHello,
-        reminder: l10nEn().onboardingKR5MinutesOfYoruba,
+        name: _onboardingLanguageDisplayName(code),
+        hear: '',
+        tap: '',
+        say: '',
+        reminder: '',
       );
   }
 }
+
+/// Same lookup as [_lessonCopyFor]. Public so honesty tests can inspect copy.
+({String name, String hear, String tap, String say, String reminder})
+lessonCopyFor(String code) => _lessonCopyFor(code);
+
+/// Same lookup as [_quickCheckWords]. Public so honesty tests can inspect words.
+List<String> quickCheckWords(String code) => _quickCheckWords(code);
 
 Duration _motionDuration(BuildContext context, Duration normal) {
   return MediaQuery.disableAnimationsOf(context) ? Duration.zero : normal;
