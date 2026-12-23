@@ -74,12 +74,14 @@ class ChatSocketNotifier extends Notifier<ChatSocketState> {
       _isConnected = true;
       state = state.copyWith(isConnected: true);
       if (_pendingUserId != null) {
-        _socket!.emit('user_connected', {
-          'userId': _pendingUserId,
-          'username': _pendingUsername ?? 'Learner',
-          if (_pendingGlobalId != null && _pendingGlobalId!.isNotEmpty)
-            'global_id': _pendingGlobalId,
-        });
+        _socket!.emit(
+          'user_connected',
+          buildUserConnectedPayload(
+            userId: _pendingUserId!,
+            username: _pendingUsername,
+            globalId: _pendingGlobalId,
+          ),
+        );
       }
       _flushQueuedMessages();
       logger.info('Chat socket connected', tag: 'chat-socket');
@@ -684,6 +686,20 @@ class ChatSocketState {
       onlineUsers: onlineUsers ?? this.onlineUsers,
     );
   }
+}
+
+/// Payload for `user_connected`. Missing or blank usernames stay unlabeled.
+Map<String, dynamic> buildUserConnectedPayload({
+  required String userId,
+  String? username,
+  String? globalId,
+}) {
+  final storedUsername = username?.trim() ?? '';
+  return {
+    'userId': userId,
+    if (storedUsername.isNotEmpty) 'username': storedUsername,
+    if (globalId != null && globalId.isNotEmpty) 'global_id': globalId,
+  };
 }
 
 /// Chat Socket Provider
