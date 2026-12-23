@@ -34,7 +34,7 @@ void showLingAfriqError(BuildContext context, String message, {VoidCallback? onR
       backgroundColor: context.panError,
       behavior: SnackBarBehavior.floating,
       action: onRetry != null
-          ? SnackBarAction(label: 'Try again', textColor: Theme.of(context).colorScheme.onPrimary, onPressed: onRetry)
+          ? SnackBarAction(label: 'Retry', textColor: Theme.of(context).colorScheme.onPrimary, onPressed: onRetry)
           : null,
     ),
   );
@@ -131,8 +131,8 @@ class LingAfriqRetryBlock extends StatelessWidget {
     return LingAfriqEmptyState(
       icon: Icons.cloud_off,
       title: message,
-      subtitle: 'Check your connection and try again.',
-      actionLabel: 'Try again',
+      subtitle: 'Check your connection and Retry.',
+      actionLabel: 'Retry',
       onAction: onRetry,
     );
   }
