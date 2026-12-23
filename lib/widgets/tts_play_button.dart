@@ -6,18 +6,27 @@ import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/providers/tts_provider.dart';
 import 'package:lingafriq/services/learning/synthetic_voice_style_service.dart';
 
+/// Stored play-button language. Missing, null, or blank stays unlabeled.
+String? storedTtsPlayButtonLanguage(String? language) {
+  final String stored = language?.trim() ?? '';
+  if (stored.isEmpty) {
+    return null;
+  }
+  return stored;
+}
+
 /// Play/stop control for server-side MMS-TTS (no device synthesis).
 class TtsPlayButton extends HookConsumerWidget {
   const TtsPlayButton({
     super.key,
     required this.text,
-    this.languageName = 'english',
+    this.languageName,
     this.iconSize = 28,
     this.pidginDisclaimer = false,
   });
 
   final String text;
-  final String languageName;
+  final String? languageName;
   final double iconSize;
   final bool pidginDisclaimer;
 
@@ -34,6 +43,7 @@ class TtsPlayButton extends HookConsumerWidget {
     final tts = ref.watch(ttsProvider.notifier);
     final loading = useState(false);
     final styleSvc = useMemoized(() => SyntheticVoiceStyleService());
+    final String? storedLanguage = storedTtsPlayButtonLanguage(languageName);
 
     return StreamBuilder<PlayerState>(
       stream: tts.playerStateStream,
@@ -64,6 +74,9 @@ class TtsPlayButton extends HookConsumerWidget {
                   await tts.stop();
                   return;
                 }
+                if (storedLanguage == null) {
+                  return;
+                }
                 loading.value = true;
                 try {
                   // Resolve synthetic style (consent-gated server-side). If disabled, this returns default params.
@@ -71,7 +84,7 @@ class TtsPlayButton extends HookConsumerWidget {
                   double speed = 1.0;
                   try {
                     final resolved = await styleSvc.resolveForText(
-                      language: languageName,
+                      language: storedLanguage,
                       text: text,
                     );
                     final ttsParams = resolved['ttsParams'];
@@ -88,7 +101,7 @@ class TtsPlayButton extends HookConsumerWidget {
 
                   final ok = await tts.speak(
                     text,
-                    languageName: languageName,
+                    languageName: storedLanguage,
                     voice: voice,
                     speed: speed,
                   );
@@ -106,7 +119,9 @@ class TtsPlayButton extends HookConsumerWidget {
                 }
               },
             ),
-            if (pidginDisclaimer || isNigerianPidginLanguage(languageName))
+            if (pidginDisclaimer ||
+                (storedLanguage != null &&
+                    isNigerianPidginLanguage(storedLanguage)))
               Padding(
                 padding: const EdgeInsets.only(left: 4, top: 4),
                 child: Chip(
