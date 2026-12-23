@@ -1,354 +1,398 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:lingafriq/theme/lingafriq_fonts.dart';
-import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
-import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
+import 'package:lingafriq/screens/vocabulary/living_dictionary_screen.dart';
+import 'package:lingafriq/theme/lingafriq_fonts.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 
 Widget buildPolieReviewModeSurface(PolieModeSurfaceArgs a) {
-  final layout = a.layout();
-  return SingleChildScrollView(
-    key: a.key,
-    padding: EdgeInsets.fromLTRB(
-      layout.basePad,
-      layout.basePad,
-      layout.basePad,
-      16,
-    ),
-    child: Column(
+  return _LingAiReviewSurface(args: a);
+}
+
+class _LingAiReviewSurface extends StatefulWidget {
+  const _LingAiReviewSurface({required this.args});
+  final PolieModeSurfaceArgs args;
+
+  @override
+  State<_LingAiReviewSurface> createState() => _LingAiReviewSurfaceState();
+}
+
+class _LingAiReviewSurfaceState extends State<_LingAiReviewSurface> {
+  int _tab = 0; // 0 = Review session, 1 = Insights
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.args;
+    final layout = a.layout();
+    final cs = Theme.of(context).colorScheme;
+    final payload = a.reviewPayload;
+    final hasData = payload != null &&
+        (payload.wordsSeen > 0 || payload.lessonsDone > 0 || payload.accuracy > 0);
+    final periods = const [('week', 'Week'), ('month', 'Month'), ('all', 'All time')];
+
+    return Column(
+      key: a.key,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        layout.introBanner(
-          introDismissed: a.introDismissed,
-          onDismissIntro: a.onDismissIntro,
-        ),
-        layout.errorBanner(a.modeError),
-        Text(
-          'Your Progress Report',
-          style: GoogleFonts.playfairDisplay(
-            fontSize: layout.isTinyPhone ? 20 : 24,
-            fontWeight: FontWeight.w700,
-            color: a.theme.title,
+        Padding(
+          padding: EdgeInsets.fromLTRB(layout.basePad, 12, layout.basePad, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: SegmentedButton<int>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment<int>(value: 0, label: Text('Review')),
+                    ButtonSegment<int>(value: 1, label: Text('Insights')),
+                  ],
+                  selected: <int>{_tab},
+                  onSelectionChanged: (sel) {
+                    setState(() => _tab = sel.first);
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                tooltip: 'Refresh',
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                onPressed: a.isBusy ? null : a.onLoadReview,
+                icon: Icon(Icons.refresh_rounded, color: cs.onSurfaceVariant),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          "Let's see how you're doing! 📊",
-          style: layout.bodyStyle.copyWith(fontSize: 14),
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            poliePeriodChip(
-              context: a.context,
-              label: 'This Week',
-              selected: a.reviewPeriod.value == 'week',
-              onTap: () => a.reviewPeriod.value = 'week',
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              layout.basePad,
+              8,
+              layout.basePad,
+              24,
             ),
-            poliePeriodChip(
-              context: a.context,
-              label: 'This Month',
-              selected: a.reviewPeriod.value == 'month',
-              onTap: () => a.reviewPeriod.value = 'month',
-            ),
-            poliePeriodChip(
-              context: a.context,
-              label: 'All Time',
-              selected: a.reviewPeriod.value == 'all',
-              onTap: () => a.reviewPeriod.value = 'all',
-            ),
-            IconButton(
-              onPressed: a.isBusy ? null : a.onLoadReview,
-              icon: const Icon(Icons.refresh_rounded),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        if (a.reviewPayload == null)
-          layout.card(
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(
-                'No review data yet. Tap Refresh.',
-                style: layout.bodyStyle,
-              ),
-            ),
-          )
-        else ...[
-          if (layout.isTinyPhone) ...[
-            polieStatCard(
-              a.context,
-              'Words Learned',
-              '${a.reviewPayload!.wordsSeen}',
-              LingAfriqTokens.hexFFD4822A,
-            ),
-            const SizedBox(height: 8),
-            polieStatCard(
-              a.context,
-              'Accuracy',
-              '${a.reviewPayload!.accuracy.toStringAsFixed(1)}%',
-              LingAfriqTokens.hexFF4A7C59,
-            ),
-            const SizedBox(height: 8),
-            polieStatCard(
-              a.context,
-              'Day Streak',
-              '${a.reviewPayload!.streak}',
-              LingAfriqTokens.hexFFE2B93B,
-            ),
-            const SizedBox(height: 8),
-            polieStatCard(
-              a.context,
-              'Lessons Done',
-              '${a.reviewPayload!.lessonsDone}',
-              LingAfriqTokens.hexFFC4663A,
-            ),
-          ] else ...[
-            Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: polieStatCard(
-                    a.context,
-                    'Words Learned',
-                    '${a.reviewPayload!.wordsSeen}',
-                    LingAfriqTokens.hexFFD4822A,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: polieStatCard(
-                    a.context,
-                    'Accuracy',
-                    '${a.reviewPayload!.accuracy.toStringAsFixed(1)}%',
-                    LingAfriqTokens.hexFF4A7C59,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: polieStatCard(
-                    a.context,
-                    'Day Streak',
-                    '${a.reviewPayload!.streak}',
-                    LingAfriqTokens.hexFFE2B93B,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: polieStatCard(
-                    a.context,
-                    'Lessons Done',
-                    '${a.reviewPayload!.lessonsDone}',
-                    LingAfriqTokens.hexFFC4663A,
-                  ),
-                ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 10),
-          layout.card(
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Skills Breakdown',
-                    style: GoogleFonts.playfairDisplay(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  ...a.reviewPayload!.skillBars.entries.map((e) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                layout.errorBanner(a.modeError),
+                if (_tab == 0) ...[
+                  layout.card(
+                    Padding(
+                      padding: const EdgeInsets.all(20),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(e.key, style: layout.bodyStyle),
-                          const SizedBox(height: 4),
-                          TweenAnimationBuilder<double>(
-                            tween: Tween(begin: 0, end: e.value),
-                            duration: const Duration(milliseconds: 520),
-                            builder: (ctx, value, _) => LinearProgressIndicator(
-                              value: value,
-                              minHeight: 10,
-                              backgroundColor: Colors.grey.shade300,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                polieSkillColor(e.key),
-                              ),
+                          const LingAiMascot(
+                            pose: LingAiMascotPose.idle,
+                            size: 80,
+                            decorative: true,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            hasData
+                                ? 'Ready to practise?'
+                                : 'Start building your review deck',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: LingAfriqFonts.display,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: cs.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            hasData
+                                ? 'Review words you learned in Vocabulary and phrases saved to your Living Dictionary.'
+                                : 'Save phrases from Translation, Tutor, or Conversation, or rate Vocabulary words Good or Easy.',
+                            textAlign: TextAlign.center,
+                            style: LingAfriqFonts.roleStyle(
+                              fontSize: 14,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: cs.primary,
+                              foregroundColor: cs.onPrimary,
+                              minimumSize: const Size.fromHeight(46),
+                            ),
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const LivingDictionaryScreen(),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.menu_book_outlined, size: 18),
+                            label: const Text('Open Living Dictionary'),
+                          ),
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(44),
+                            ),
+                            onPressed: a.isBusy ? null : a.onLoadReview,
+                            icon: const Icon(Icons.replay_rounded, size: 18),
+                            label: Text(
+                              a.isBusy ? 'Refreshing...' : 'Refresh summary',
                             ),
                           ),
                         ],
                       ),
-                    );
-                  }),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          layout.card(
-            color: LingAfriqTokens.hexFFD4822A,
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Polie's Insights",
-                    style: GoogleFonts.playfairDisplay(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    a.reviewPayload!.headlineInsight,
-                    style: LingAfriqFonts.roleStyle(
-                      fontSize: 19,
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    a.reviewPayload!.coachingParagraph,
-                    style: LingAfriqFonts.roleStyle(
-                      fontSize: 14,
-                      color: Colors.white.withValues(alpha: 0.95),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    '💪 Your Strengths',
-                    style: LingAfriqFonts.roleStyle(
-                      fontSize: 16,
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  ...a.reviewPayload!.strengths.map(
-                    (s) => Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        '${s.area}\n${s.note}',
-                        style: LingAfriqFonts.roleStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '🎯 Areas to Focus On',
-                    style: LingAfriqFonts.roleStyle(
-                      fontSize: 16,
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  ...a.reviewPayload!.growthAreas.map(
-                    (g) => Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        '${g.area}\n${g.note}\n💡 Quick win: ${g.quickWin}',
-                        style: LingAfriqFonts.roleStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          layout.card(
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Recommended Next Steps',
-                    style: GoogleFonts.playfairDisplay(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                ] else ...[
+                  // Insights tab (separate from active Review!)
                   Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: a.reviewPayload!.nextSteps
-                        .map(
-                          (s) => SizedBox(
-                            width: layout.isPhone
-                                ? (layout.screenWidth -
-                                          (layout.basePad * 2) -
-                                          8)
-                                      .clamp(220, 340)
-                                      .toDouble()
-                                : 260,
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: a.theme.border),
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (value, label) in periods)
+                        poliePeriodChip(
+                          context: context,
+                          label: label,
+                          selected: a.reviewPeriod.value == value,
+                          onTap: () {
+                            a.reviewPeriod.value = value;
+                            a.onLoadReview();
+                          },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  if (!hasData)
+                    layout.card(
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          children: [
+                            const LingAiMascot(
+                              pose: LingAiMascotPose.wave,
+                              size: 80,
+                              decorative: true,
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              'Not enough data yet',
+                              style: TextStyle(
+                                fontFamily: LingAfriqFonts.display,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: cs.onSurface,
                               ),
-                              child: Text(
-                                '${s.title}\n${s.why}\nStart now →',
-                                style: layout.bodyStyle.copyWith(fontSize: 13),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Complete a Tutor lesson or review a few Vocabulary cards to see honest progress stats here.',
+                              textAlign: TextAlign.center,
+                              style: LingAfriqFonts.roleStyle(
+                                fontSize: 13.5,
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else ...[
+                    GridView.count(
+                      crossAxisCount: layout.isPhone ? 2 : 4,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      childAspectRatio: layout.isPhone ? 1.55 : 1.7,
+                      children: [
+                        polieStatCard(
+                          context,
+                          'Words seen',
+                          '${payload.wordsSeen}',
+                          cs.primary,
+                        ),
+                        polieStatCard(
+                          context,
+                          'Accuracy',
+                          payload.accuracy > 0
+                              ? '${payload.accuracy.toStringAsFixed(0)}%'
+                              : 'Not yet',
+                          cs.primary,
+                        ),
+                        polieStatCard(
+                          context,
+                          'Streak',
+                          '${payload.streak}d',
+                          cs.primary,
+                        ),
+                        polieStatCard(
+                          context,
+                          'Tutor sessions',
+                          '${payload.lessonsDone}',
+                          cs.primary,
+                        ),
+                      ],
+                    ),
+                    if (payload.skillBars.values.any((v) => v > 0)) ...[
+                      const SizedBox(height: 14),
+                      layout.card(
+                        Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Skills breakdown',
+                                style: TextStyle(
+                                  fontFamily: LingAfriqFonts.display,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: cs.onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              for (final e in payload.skillBars.entries
+                                  .where((e) => e.value > 0)) ...[
+                                Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 100,
+                                      child: Text(
+                                        e.key,
+                                        style: LingAfriqFonts.roleStyle(
+                                          fontSize: 13,
+                                          color: cs.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(4),
+                                        child: LinearProgressIndicator(
+                                          value: e.value.clamp(0.0, 1.0),
+                                          minHeight: 7,
+                                          backgroundColor:
+                                              cs.surfaceContainerHigh,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                            cs.primary,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (payload.coachingParagraph.trim().isNotEmpty &&
+                        payload.coachingParagraph.trim() != '-') ...[
+                      const SizedBox(height: 14),
+                      layout.card(
+                        Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Summary',
+                                style: TextStyle(
+                                  fontFamily: LingAfriqFonts.display,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: cs.onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                payload.coachingParagraph,
+                                style: LingAfriqFonts.roleStyle(
+                                  fontSize: 14,
+                                  color: cs.onSurface,
+                                  height: 1.45,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (payload.nextSteps.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        'Next steps',
+                        style: TextStyle(
+                          fontFamily: LingAfriqFonts.display,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: cs.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      for (final step in payload.nextSteps) ...[
+                        Material(
+                          color: cs.surfaceContainerLowest,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            side: BorderSide(color: cs.outlineVariant),
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const LivingDictionaryScreen(),
+                                ),
+                              );
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          step.title,
+                                          style: LingAfriqFonts.roleStyle(
+                                            fontSize: 14.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: cs.onSurface,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          step.why,
+                                          style: LingAfriqFonts.roleStyle(
+                                            fontSize: 13,
+                                            color: cs.onSurfaceVariant,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                        )
-                        .toList(),
-                  ),
-                  const SizedBox(height: 6),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: LingAfriqTokens.hexFFEFC64F,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      a.reviewPayload!.motivationalClose,
-                      style: layout.bodyStyle.copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                    ],
+                  ],
                 ],
-              ),
+              ],
             ),
           ),
-        ],
+        ),
       ],
-    ),
-  );
+    );
+  }
 }

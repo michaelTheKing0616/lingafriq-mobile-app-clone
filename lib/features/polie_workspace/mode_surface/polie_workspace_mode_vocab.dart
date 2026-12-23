@@ -1,441 +1,132 @@
-
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:lingafriq/features/polie_workspace/polie_workspace_models.dart';
-import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
+import 'package:flutter/services.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
-import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
+import 'package:lingafriq/theme/lingafriq_fonts.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 
 Widget buildPolieVocabModeSurface(PolieModeSurfaceArgs a) {
   final layout = a.layout();
-return Container(
-        key: a.key,
-        color: LingAfriqTokens.hexFF0F0A04,
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 16),
+  final cs = Theme.of(a.context).colorScheme;
+  const categories = ['Greetings', 'Business', 'Culture', 'Food', 'Travel'];
+  const difficulties = ['beginner', 'intermediate', 'advanced', 'mixed'];
+  final card = a.vocabCard;
+  final reduceMotion = MediaQuery.disableAnimationsOf(a.context);
+  final seen = (10 - a.vocabDeckCount).clamp(0, 10);
+
+  return SingleChildScrollView(
+    key: a.key,
+    padding: EdgeInsets.all(layout.basePad),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        layout.errorBanner(a.modeError),
+        // Deck header (clean counts, ZERO debug text, single category row!)
+        layout.card(
+          Padding(
+            padding: const EdgeInsets.all(14),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                layout.introBanner(introDismissed: a.introDismissed, onDismissIntro: a.onDismissIntro),
-                layout.errorBanner(a.modeError),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                  child: layout.card(
-                    color: Colors.white.withValues(alpha: 0.02),
-                    Padding(
-                      padding: const EdgeInsets.all(10),
+                Row(
+                  children: [
+                    Expanded(
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            runSpacing: 6,
-                            spacing: 10,
-                            children: [
-                              Text(
-                                a.vocabSetName.value,
-                                style: layout.bodyStyle.copyWith(
-                                  color: LingAfriqTokens.hexFFFAF3E0,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              Text(
-                                '${(10 - a.vocabDeckCount).clamp(0, 10)}/10 • $a.vocabDeckCount remaining',
-                                style: layout.bodyStyle.copyWith(
-                                  color: LingAfriqTokens.hexFFFAF3E0,
-                                  fontSize: layout.isTinyPhone ? 12 : 14,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          LinearProgressIndicator(
-                            value: ((10 - a.vocabDeckCount).clamp(0, 10)) / 10,
-                            minHeight: 6,
-                            backgroundColor: Colors.white12,
-                            valueColor: const AlwaysStoppedAnimation<Color>(
-                              LingAfriqTokens.hexFFD4822A,
+                          Text(
+                            a.vocabSetName.value,
+                            style: TextStyle(
+                              fontFamily: LingAfriqFonts.display,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: cs.onSurface,
                             ),
                           ),
-                          const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final category in const [
-                                'Core Daily Words',
-                                'Travel',
-                                'Food',
-                                'Greetings',
-                                'Business',
-                                'Culture',
-                              ])
-                                ChoiceChip(
-                                  label: Text(
-                                    category,
-                                    style: const TextStyle(fontSize: 12),
-                                  ),
-                                  selected: a.vocabSetName.value == category,
-                                  selectedColor: const Color(
-                                    0xFFD4822A,
-                                  ).withValues(alpha: 0.25),
-                                  onSelected: (_) =>
-                                      a.vocabSetName.value = category,
-                                ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.06),
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(color: Colors.white24),
-                                ),
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton<String>(
-                                    value: a.vocabDifficultyTarget.value,
-                                    dropdownColor: LingAfriqTokens.hexFF1A130C,
-                                    style: layout.bodyStyle.copyWith(
-                                      color: LingAfriqTokens.hexFFFAF3E0,
-                                    ),
-                                    items: const [
-                                      DropdownMenuItem(
-                                        value: 'mixed',
-                                        child: Text('Difficulty: Mixed'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: 'beginner',
-                                        child: Text('Difficulty: Beginner'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: 'intermediate',
-                                        child: Text('Difficulty: Intermediate'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: 'advanced',
-                                        child: Text('Difficulty: Advanced'),
-                                      ),
-                                    ],
-                                    onChanged: (v) {
-                                      if (v != null) {
-                                        a.vocabDifficultyTarget.value = v;
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ],
+                          const SizedBox(height: 2),
+                          Text(
+                            '$seen/10 reviewed · ${a.vocabDeckCount} left in session',
+                            style: LingAfriqFonts.roleStyle(
+                              fontSize: 12.5,
+                              color: cs.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Center(
-                    child: GestureDetector(
-                      onTap: () => a.vocabReveal.value = !a.vocabReveal.value,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 260),
-                        width: layout.isTinyPhone
-                            ? (layout.screenWidth - 24).clamp(260, 330).toDouble()
-                            : 330,
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: LingAfriqTokens.hexFF1A130C,
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: [
-                            BoxShadow(
-                              color: LingAfriqTokens.hexFFD4822A.withValues(alpha: 0.35),
-                              blurRadius: 24,
-                            ),
-                          ],
+                    DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: difficulties.contains(a.vocabDifficultyTarget.value)
+                            ? a.vocabDifficultyTarget.value
+                            : 'mixed',
+                        isDense: true,
+                        style: LingAfriqFonts.roleStyle(
+                          fontSize: 13,
+                          color: cs.onSurface,
+                          fontWeight: FontWeight.w600,
                         ),
-                        child: a.vocabCard == null
-                            ? Text(
-                                'Tap "Next Word"',
-                                style: layout.bodyStyle.copyWith(
-                                  color: LingAfriqTokens.hexFFFAF3E0,
-                                ),
-                              )
-                            : Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (a.vocabReveal.value &&
-                                      polieVocabCardMetaLine(
-                                            partOfSpeech:
-                                                a.vocabCard!.partOfSpeech,
-                                            difficulty: a.vocabCard!.difficulty,
-                                          )
-                                          .isNotEmpty)
-                                    Text(
-                                      polieVocabCardMetaLine(
-                                        partOfSpeech: a.vocabCard!.partOfSpeech,
-                                        difficulty: a.vocabCard!.difficulty,
-                                      ),
-                                      style: layout.bodyStyle.copyWith(
-                                        color: LingAfriqTokens.hexFFF2C14E,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    )
-                                  else
-                                    const Center(
-                                      child: Icon(
-                                        Icons.auto_awesome_rounded,
-                                        color: LingAfriqTokens.hexFFF2C14E,
-                                        size: 26,
-                                      ),
-                                    ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          a.vocabCard!.word,
-                                          style: GoogleFonts.jetBrainsMono(
-                                            color: LingAfriqTokens.hexFFFAF3E0,
-                                            fontSize: layout.isTinyPhone ? 44 : 56,
-                                            letterSpacing:
-                                                layout.isTinyPhone ? 1.0 : 1.5,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                      IconButton(
-                                        visualDensity: VisualDensity.compact,
-                                        tooltip: 'Listen to word',
-                                        onPressed: () =>
-                                            a.onSpeakText(a.vocabCard!.word),
-                                        icon: const Icon(
-                                          Icons.volume_up_outlined,
-                                          color: LingAfriqTokens.hexFFF2C14E,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  if (a.vocabCard!.pronunciation.isNotEmpty) ...[
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      a.vocabCard!.pronunciation,
-                                      style: layout.bodyStyle.copyWith(
-                                        color: LingAfriqTokens.hexFFF2C14E,
-                                      ),
-                                    ),
-                                  ],
-                                  const SizedBox(height: 6),
-                                  if (!a.vocabReveal.value)
-                                    Text(
-                                      'Tap to reveal',
-                                      style: layout.bodyStyle.copyWith(
-                                        color: LingAfriqTokens.hexFFD8C9B7,
-                                      ),
-                                    ),
-                                  if (a.vocabReveal.value) ...[
-                                    if (a.vocabCard!.english.isNotEmpty ||
-                                        a.vocabCard!.example.target.isNotEmpty ||
-                                        a.vocabCard!.example.english
-                                            .isNotEmpty) ...[
-                                      const SizedBox(height: 10),
-                                      layout.card(
-                                        color:
-                                            Colors.white.withValues(alpha: 0.06),
-                                        Padding(
-                                          padding: const EdgeInsets.all(10),
-                                          child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    if (a.vocabCard!
-                                                        .english.isNotEmpty)
-                                                      Text(
-                                                        a.vocabCard!.english,
-                                                        style: layout
-                                                            .bodyStyle
-                                                            .copyWith(
-                                                          color: const Color(
-                                                            0xFFFAF3E0,
-                                                          ),
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                        ),
-                                                      ),
-                                                    if (a.vocabCard!
-                                                            .english.isNotEmpty &&
-                                                        (a.vocabCard!.example
-                                                                .target
-                                                                .isNotEmpty ||
-                                                            a.vocabCard!
-                                                                .example
-                                                                .english
-                                                                .isNotEmpty))
-                                                      const SizedBox(height: 4),
-                                                    if (a.vocabCard!
-                                                        .example
-                                                        .target
-                                                        .isNotEmpty)
-                                                      Text(
-                                                        a.vocabCard!
-                                                            .example.target,
-                                                        style: layout
-                                                            .bodyStyle
-                                                            .copyWith(
-                                                          color: const Color(
-                                                            0xFFFAF3E0,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    if (a.vocabCard!.example
-                                                        .english.isNotEmpty)
-                                                      Text(
-                                                        a.vocabCard!
-                                                            .example.english,
-                                                        style: layout
-                                                            .bodyStyle
-                                                            .copyWith(
-                                                          color: const Color(
-                                                            0xFFD8C9B7,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                  ],
-                                                ),
-                                              ),
-                                              if (a.vocabCard!
-                                                  .example.target.isNotEmpty)
-                                                IconButton(
-                                                  visualDensity:
-                                                      VisualDensity.compact,
-                                                  tooltip: 'Listen to example',
-                                                  onPressed: () =>
-                                                      a.onSpeakText(
-                                                    a.vocabCard!.example.target,
-                                                  ),
-                                                  icon: const Icon(
-                                                    Icons.volume_up_outlined,
-                                                    color: LingAfriqTokens
-                                                        .hexFFF2C14E,
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                    ],
-                                    if (a.vocabCard!.memoryPeg.isNotEmpty)
-                                      layout.card(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.06),
-                                        Padding(
-                                          padding: const EdgeInsets.all(10),
-                                          child: Text(
-                                            '💡 Memory Peg\n${a.vocabCard!.memoryPeg}',
-                                            style: layout.bodyStyle.copyWith(
-                                              color:
-                                                  LingAfriqTokens.hexFFF2C14E,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    if (a.vocabCard!.memoryPeg.isNotEmpty)
-                                      const SizedBox(height: 8),
-                                    if ((a.vocabCard!.culturalNote ?? '')
-                                        .isNotEmpty) ...[
-                                      const SizedBox(height: 8),
-                                      layout.card(
-                                        color: Colors.white.withValues(alpha: 0.06),
-                                        Padding(
-                                          padding: const EdgeInsets.all(10),
-                                          child: Text(
-                                            '🟢 Cultural Note\n${a.vocabCard!.culturalNote}',
-                                            style: layout.bodyStyle.copyWith(
-                                              color: LingAfriqTokens.hexFFFAF3E0,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ],
-                              ),
+                        items: [
+                          for (final d in difficulties)
+                            DropdownMenuItem(
+                              value: d,
+                              child: Text(d[0].toUpperCase() + d.substring(1)),
+                            ),
+                        ],
+                        onChanged: (v) {
+                          if (v != null) {
+                            a.vocabDifficultyTarget.value = v;
+                            a.onLoadVocabCard();
+                          }
+                        },
                       ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: seen / 10,
+                    minHeight: 5,
+                    backgroundColor: cs.surfaceContainerHigh,
+                    valueColor: AlwaysStoppedAnimation<Color>(cs.primary),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                  child: Column(
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: polieSrsButton(
-                              a.context,
-                              'Again (1m)',
-                              Colors.red.shade500,
-                              a.isBusy ? null : () => a.onScoreSrs('again'),
+                      for (final category in categories) ...[
+                        ChoiceChip(
+                          label: Text(
+                            category,
+                            style: LingAfriqFonts.roleStyle(
+                              fontSize: 12.5,
+                              fontWeight: a.vocabSetName.value == category
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: a.vocabSetName.value == category
+                                  ? cs.onPrimaryContainer
+                                  : cs.onSurface,
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: polieSrsButton(
-                              a.context,
-                              'Hard (10m)',
-                              Colors.orange.shade600,
-                              a.isBusy ? null : () => a.onScoreSrs('hard'),
-                            ),
+                          selected: a.vocabSetName.value == category,
+                          selectedColor: cs.primaryContainer,
+                          backgroundColor: cs.surfaceContainerLowest,
+                          side: BorderSide(
+                            color: a.vocabSetName.value == category
+                                ? cs.primary
+                                : cs.outlineVariant,
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: polieSrsButton(
-                              a.context,
-                              'Good (1d)',
-                              Colors.green.shade600,
-                              a.isBusy ? null : () => a.onScoreSrs('good'),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: polieSrsButton(
-                              a.context,
-                              'Easy (4d)',
-                              Colors.blue.shade600,
-                              a.isBusy ? null : () => a.onScoreSrs('easy'),
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (a.vocabSrsChoice != null &&
-                          a.vocabSrsChoice!.trim().isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          'Last SRS choice: ${a.vocabSrsChoice}',
-                          style: layout.bodyStyle.copyWith(
-                            color: LingAfriqTokens.hexFFFAF3E0,
-                          ),
+                          showCheckmark: false,
+                          onSelected: (_) {
+                            a.vocabSetName.value = category;
+                            a.onLoadVocabCard();
+                          },
                         ),
+                        const SizedBox(width: 6),
                       ],
-                      const SizedBox(height: 8),
-                      FilledButton(
-                        onPressed: a.isBusy ? null : a.onLoadVocabCard,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: a.theme.accent,
-                        ),
-                        child: Text(a.isBusy ? '...' : 'Next Word'),
-                      ),
                     ],
                   ),
                 ),
@@ -443,6 +134,292 @@ return Container(
             ),
           ),
         ),
-      );
-    
+        const SizedBox(height: 14),
+        // Word card (calm neutral surface, NO dark glow, NO sparkles!)
+        if (card == null)
+          layout.card(
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  const LingAiMascot(pose: LingAiMascotPose.idle, size: 80),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Ready for a new word?',
+                    style: TextStyle(
+                      fontFamily: LingAfriqFonts.display,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Words you rate Good or Easy are added to your Living Dictionary.',
+                    textAlign: TextAlign.center,
+                    style: LingAfriqFonts.roleStyle(
+                      fontSize: 13.5,
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: cs.primary,
+                      foregroundColor: cs.onPrimary,
+                    ),
+                    onPressed: a.isBusy ? null : a.onLoadVocabCard,
+                    child: Text(a.isBusy ? 'Loading...' : 'Load word'),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else ...[
+          InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () {
+              HapticFeedback.selectionClick();
+              a.vocabReveal.value = !a.vocabReveal.value;
+            },
+            child: AnimatedContainer(
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerLowest,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: cs.outlineVariant),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cs.surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          'AI-generated · unreviewed',
+                          style: LingAfriqFonts.roleStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      const Spacer(),
+                      if (card.partOfSpeech.trim().isNotEmpty)
+                        Text(
+                          card.partOfSpeech,
+                          style: LingAfriqFonts.roleStyle(
+                            fontSize: 12.5,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 28),
+                  Text(
+                    card.word,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: LingAfriqFonts.display,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w700,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                  if (card.pronunciation.trim().isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      card.pronunciation,
+                      textAlign: TextAlign.center,
+                      style: LingAfriqFonts.roleStyle(
+                        fontSize: 15,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Center(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 40),
+                      ),
+                      onPressed: () => a.onSpeakText(
+                        card.word,
+                        languageName: a.translationTargetLang.value,
+                      ),
+                      icon: const Icon(Icons.volume_up_outlined, size: 18),
+                      label: const Text('Listen'),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  if (!a.vocabReveal.value)
+                    Text(
+                      'Tap card to reveal meaning',
+                      textAlign: TextAlign.center,
+                      style: LingAfriqFonts.roleStyle(
+                        fontSize: 13.5,
+                        color: cs.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    )
+                  else ...[
+                    Divider(color: cs.outlineVariant, height: 1),
+                    const SizedBox(height: 16),
+                    Text(
+                      card.english,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: LingAfriqFonts.display,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: cs.primary,
+                      ),
+                    ),
+                    if (card.example.target.trim().isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: cs.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              card.example.target,
+                              style: LingAfriqFonts.roleStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w600,
+                                color: cs.onSurface,
+                              ),
+                            ),
+                            if (card.example.english.trim().isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                card.example.english,
+                                style: LingAfriqFonts.roleStyle(
+                                  fontSize: 13.5,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                    if (card.memoryPeg.trim().isNotEmpty &&
+                        card.memoryPeg.trim() != '-') ...[
+                      const SizedBox(height: 10),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.lightbulb_outline_rounded,
+                            size: 16,
+                            color: cs.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              card.memoryPeg,
+                              style: LingAfriqFonts.roleStyle(
+                                fontSize: 13,
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if ((card.culturalNote ?? '').trim().isNotEmpty &&
+                        card.culturalNote!.trim() != '-') ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        card.culturalNote!,
+                        style: LingAfriqFonts.roleStyle(
+                          fontSize: 13,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          // Calm brand-aligned SRS buttons (NO stock neon red/orange/green/blue!)
+          Row(
+            children: [
+              Expanded(
+                child: polieSrsButton(
+                  a.context,
+                  'Again',
+                  cs.surfaceContainerLowest,
+                  a.isBusy ? null : () => a.onScoreSrs('again'),
+                  intervalLabel: '1m',
+                  foregroundColor: cs.error,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: polieSrsButton(
+                  a.context,
+                  'Hard',
+                  cs.surfaceContainerHigh,
+                  a.isBusy ? null : () => a.onScoreSrs('hard'),
+                  intervalLabel: '10m',
+                  foregroundColor: cs.onSurface,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: polieSrsButton(
+                  a.context,
+                  'Good',
+                  cs.primaryContainer,
+                  a.isBusy ? null : () => a.onScoreSrs('good'),
+                  intervalLabel: '1d',
+                  foregroundColor: cs.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: polieSrsButton(
+                  a.context,
+                  'Easy',
+                  cs.primary,
+                  a.isBusy ? null : () => a.onScoreSrs('easy'),
+                  intervalLabel: '4d',
+                  foregroundColor: cs.onPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Rating a word Good or Easy adds it to your Living Dictionary.',
+            textAlign: TextAlign.center,
+            style: LingAfriqFonts.roleStyle(
+              fontSize: 12.5,
+              color: cs.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
 }

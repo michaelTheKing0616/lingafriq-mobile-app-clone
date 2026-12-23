@@ -1,353 +1,571 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:lingafriq/theme/lingafriq_fonts.dart';
-import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
-import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
+import 'package:lingafriq/screens/ai_chat/roleplay_scenario_selection_screen.dart';
+import 'package:lingafriq/theme/lingafriq_fonts.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 
 Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
   final layout = a.layout();
-  final sceneSubtitle = <String, String>{
-    'Market': 'Bargain for goods with a friendly vendor',
-    'Restaurant': 'Order naturally and ask follow-up questions',
-    'Meeting Elder': 'Use respectful phrases and proper tone',
-    'Job Interview': 'Answer clearly and confidently',
-    'Family Dinner': 'Keep the tone warm and social',
+  final cs = Theme.of(a.context).colorScheme;
+  const scenes = [
+    'Market',
+    'Restaurant',
+    'Meeting Elder',
+    'Job Interview',
+    'Family Dinner',
+  ];
+  const sceneSubtitles = <String, String>{
+    'Market': 'Greet the seller, ask prices, and practise polite bargaining.',
+    'Restaurant': 'Ask about dishes, order food, and request the bill.',
+    'Meeting Elder': 'Use respectful greetings and polite expressions.',
+    'Job Interview': 'Introduce yourself clearly and answer common questions.',
+    'Family Dinner': 'Join warm table conversation and compliment the meal.',
   };
-  return Container(
+  const sceneGoals = <String, List<String>>{
+    'Market': ['Greet the vendor', 'Ask the price', 'Thank them politely'],
+    'Restaurant': ['Ask for a recommendation', 'Place your order', 'Ask for the bill'],
+    'Meeting Elder': ['Offer a respectful greeting', 'Introduce yourself', 'Thank them for their time'],
+    'Job Interview': ['Introduce your background', 'Share one strength', 'Ask a closing question'],
+    'Family Dinner': ['Greet everyone', 'Compliment the meal', 'Share about your day'],
+  };
+  const modes = <(String, String)>[
+    ('bilingual', 'Bilingual'),
+    ('hints', 'Hints'),
+    ('immersion', 'Immersion'),
+  ];
+
+  final scene = a.roleplayScene.value;
+  final character = LingAiRoleplayCharacter.forSceneAndLanguage(
+    scene: scene,
+    language: a.translationTargetLang.value,
+  );
+  final activeDifficulty = a.roleplayDifficulty.value.toLowerCase().trim();
+  final showTranslation = activeDifficulty != 'immersion';
+  final showHints = activeDifficulty == 'hints';
+  final goals = sceneGoals[scene] ?? const <String>[];
+
+  return Column(
     key: a.key,
-    padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [LingAfriqTokens.hexFF0F0A04, LingAfriqTokens.hexFF1A130C],
-      ),
-    ),
-    child: Column(
-      children: [
-        layout.introBanner(
-          introDismissed: a.introDismissed,
-          onDismissIntro: a.onDismissIntro,
-        ),
-        layout.errorBanner(a.modeError),
-        Container(
-          width: double.infinity,
-          height: layout.isPhone ? 124 : 140,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [LingAfriqTokens.hexFF8E2E09, LingAfriqTokens.hexFFE09A18],
-            ),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      layout.errorBanner(a.modeError),
+      // Scene & character header card (fixed layout: portrait + name on row, chips on separate row)
+      Padding(
+        padding: EdgeInsets.fromLTRB(layout.basePad, layout.basePad, layout.basePad, 8),
+        child: layout.card(
+          Padding(
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Text(
-                        'At the ${a.roleplayScene.value}',
-                        style: GoogleFonts.playfairDisplay(
-                          color: Colors.white,
-                          fontSize: layout.isPhone ? 26 : 34,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            scene,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: LingAfriqFonts.display,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: cs.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            sceneSubtitles[scene] ??
+                                'Practise natural conversation in ${scene.toLowerCase()}.',
+                            style: LingAfriqFonts.roleStyle(
+                              fontSize: 13,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    FilledButton(
-                      onPressed: () {
-                        final List<String> scenes = sceneSubtitle.keys.toList();
-                        final int index = scenes.indexOf(a.roleplayScene.value);
-                        a.roleplayScene.value =
-                            scenes[(index + 1) % scenes.length];
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white.withValues(alpha: 0.2),
-                        foregroundColor: Colors.white,
+                    const SizedBox(width: 8),
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 36),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
                       ),
-                      child: const Text('Change Scene'),
+                      onPressed: () async {
+                        final selected = await showModalBottomSheet<String>(
+                          context: a.context,
+                          showDragHandle: true,
+                          backgroundColor: cs.surfaceContainerLowest,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(20),
+                            ),
+                          ),
+                          builder: (sheetCtx) => SafeArea(
+                            child: ListView(
+                              shrinkWrap: true,
+                              padding: const EdgeInsets.only(bottom: 12),
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                                  child: Text(
+                                    'Choose a scene',
+                                    style: TextStyle(
+                                      fontFamily: LingAfriqFonts.display,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 18,
+                                      color: cs.onSurface,
+                                    ),
+                                  ),
+                                ),
+                                for (final s in scenes)
+                                  ListTile(
+                                    leading: LingAiCharacterPortrait(
+                                      character: LingAiRoleplayCharacter
+                                          .forSceneAndLanguage(
+                                        scene: s,
+                                        language: a.translationTargetLang.value,
+                                      ),
+                                      size: 36,
+                                    ),
+                                    title: Text(s),
+                                    subtitle: Text(sceneSubtitles[s] ?? ''),
+                                    trailing: s == scene
+                                        ? Icon(Icons.check_rounded, color: cs.primary)
+                                        : null,
+                                    onTap: () => Navigator.of(sheetCtx).pop(s),
+                                  ),
+                                const Divider(height: 16),
+                                ListTile(
+                                  leading: Icon(Icons.explore_outlined, color: cs.primary),
+                                  title: const Text('Browse all scenarios'),
+                                  onTap: () {
+                                    Navigator.of(sheetCtx).pop();
+                                    Navigator.of(a.context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const RoleplayScenarioSelectionScreen(),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                        if (selected != null && selected.isNotEmpty) {
+                          a.roleplayScene.value = selected;
+                        }
+                      },
+                      icon: const Icon(Icons.swap_horiz_rounded, size: 16),
+                      label: const Text('Scene'),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  sceneSubtitle[a.roleplayScene.value] ??
-                      'Practice natural conversation in a.context',
-                  style: LingAfriqFonts.roleStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 18,
-                  ),
+                const SizedBox(height: 12),
+                // Character row — ALWAYS full width for name/role/mood (never squished next to chips!)
+                Row(
+                  children: [
+                    LingAiCharacterPortrait(character: character, size: 42),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            character.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: LingAfriqFonts.roleStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: cs.onSurface,
+                            ),
+                          ),
+                          Text(
+                            '${character.role} · ${character.mood}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: LingAfriqFonts.roleStyle(
+                              fontSize: 12.5,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                // Working Bilingual / Hints / Immersion chips on their OWN row
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    for (final (value, label) in modes)
+                      ChoiceChip(
+                        label: Text(
+                          label,
+                          style: LingAfriqFonts.roleStyle(
+                            fontSize: 12.5,
+                            fontWeight: activeDifficulty == value
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: activeDifficulty == value
+                                ? cs.onPrimaryContainer
+                                : cs.onSurface,
+                          ),
+                        ),
+                        selected: activeDifficulty == value,
+                        selectedColor: cs.primaryContainer,
+                        backgroundColor: cs.surfaceContainerLowest,
+                        side: BorderSide(
+                          color: activeDifficulty == value
+                              ? cs.primary
+                              : cs.outlineVariant,
+                        ),
+                        showCheckmark: false,
+                        onSelected: (_) {
+                          a.roleplayDifficulty.value = value;
+                        },
+                      ),
+                  ],
                 ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        TweenAnimationBuilder<double>(
-          tween: Tween(begin: 24, end: 0),
-          duration: const Duration(milliseconds: 520),
-          builder: (ctx, value, child) {
-            return Transform.translate(
-              offset: Offset(0, value),
-              child: Opacity(
-                opacity: (1 - (value / 24)).clamp(0, 1),
-                child: child,
-              ),
-            );
-          },
-          child: layout.card(
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  const CircleAvatar(
-                    radius: 18,
-                    backgroundColor: LingAfriqTokens.hexFFD4822A,
-                    child: Text(
-                      'MB',
+      ),
+      // Messages or welcoming empty state
+      Expanded(
+        child: a.roleplayMessages.isEmpty
+            ? SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: layout.basePad,
+                  vertical: 16,
+                ),
+                child: Column(
+                  children: [
+                    const LingAiMascot(
+                      pose: LingAiMascotPose.welcome,
+                      size: 84,
+                      decorative: true,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Say hello to ${character.name}',
                       style: TextStyle(
-                        color: Colors.white,
+                        fontFamily: LingAfriqFonts.display,
+                        fontSize: 17,
                         fontWeight: FontWeight.w700,
+                        color: cs.onSurface,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Mama Bisi',
-                          style: LingAfriqFonts.roleStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 18,
-                          ),
-                        ),
-                        Text(
-                          'Friendly, patient vendor',
-                          style: LingAfriqFonts.roleStyle(
-                            color: Colors.white70,
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 6),
+                    Text(
+                      'Start with a greeting or pick a goal below.',
+                      textAlign: TextAlign.center,
+                      style: LingAfriqFonts.roleStyle(
+                        fontSize: 13.5,
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      Chip(
-                        label: Text(
-                          'Bilingual',
-                          style: TextStyle(
-                            fontSize: layout.isTinyPhone ? 11 : 12,
-                          ),
-                        ),
-                        backgroundColor: LingAfriqTokens.hexFF2BDB8C,
-                        visualDensity: layout.isTinyPhone
-                            ? const VisualDensity(horizontal: -2, vertical: -2)
-                            : null,
-                      ),
-                      Chip(
-                        label: Text(
-                          'Hints',
-                          style: TextStyle(
-                            fontSize: layout.isTinyPhone ? 11 : 12,
-                          ),
-                        ),
-                        visualDensity: layout.isTinyPhone
-                            ? const VisualDensity(horizontal: -2, vertical: -2)
-                            : null,
-                      ),
-                      Chip(
-                        label: Text(
-                          'Immersion',
-                          style: TextStyle(
-                            fontSize: layout.isTinyPhone ? 11 : 12,
-                          ),
-                        ),
-                        visualDensity: layout.isTinyPhone
-                            ? const VisualDensity(horizontal: -2, vertical: -2)
-                            : null,
+                    if (goals.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          for (final g in goals)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: cs.surfaceContainerLowest,
+                                borderRadius: BorderRadius.circular(18),
+                                border: Border.all(color: cs.outlineVariant),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.check_circle_outline_rounded,
+                                    size: 16,
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    g,
+                                    style: LingAfriqFonts.roleStyle(
+                                      fontSize: 12.5,
+                                      color: cs.onSurface,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
                       ),
                     ],
-                  ),
-                ],
-              ),
-            ),
-            color: Colors.black.withValues(alpha: 0.35),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Expanded(
-          child: layout.card(
-            ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: a.roleplayMessages.length,
-              itemBuilder: (ctx, index) {
-                final item = a.roleplayMessages[index];
-                if (item.userText != null) {
-                  return Align(
-                    alignment: Alignment.centerRight,
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: LingAfriqTokens.hexFFC4663A,
-                        borderRadius: BorderRadius.circular(12),
+                  ],
+                ),
+              )
+            : ListView.builder(
+                padding: EdgeInsets.symmetric(
+                  horizontal: layout.basePad,
+                  vertical: 8,
+                ),
+                itemCount: a.roleplayMessages.length,
+                itemBuilder: (ctx, index) {
+                  final item = a.roleplayMessages[index];
+                  if (item.userText != null) {
+                    return Align(
+                      alignment: Alignment.centerRight,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: layout.screenWidth * 0.78,
+                        ),
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: cs.primary,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Text(
+                            item.userText!,
+                            style: LingAfriqFonts.roleStyle(
+                              color: cs.onPrimary,
+                              fontSize: 14.5,
+                            ),
+                          ),
+                        ),
                       ),
-                      child: Text(
-                        item.userText!,
-                        style: layout.bodyStyle.copyWith(color: Colors.white),
+                    );
+                  }
+                  final ai = item.ai!;
+                  return Align(
+                    alignment: Alignment.centerLeft,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: layout.screenWidth * 0.86,
+                      ),
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: cs.surfaceContainerLowest,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: cs.outlineVariant),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                LingAiCharacterPortrait(
+                                  character: character,
+                                  size: 28,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    character.name,
+                                    style: LingAfriqFonts.roleStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Listen',
+                                  constraints: const BoxConstraints(
+                                    minWidth: 36,
+                                    minHeight: 36,
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                  onPressed: () => a.onSpeakText(
+                                    ai.characterResponse.targetLang,
+                                    languageName: a.translationTargetLang.value,
+                                  ),
+                                  icon: Icon(
+                                    Icons.volume_up_outlined,
+                                    size: 18,
+                                    color: cs.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              ai.characterResponse.targetLang,
+                              style: LingAfriqFonts.roleStyle(
+                                color: cs.onSurface,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15.5,
+                              ),
+                            ),
+                            if (showTranslation &&
+                                ai.characterResponse.transliteration != '-' &&
+                                ai.characterResponse.transliteration
+                                    .trim()
+                                    .isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                ai.characterResponse.transliteration,
+                                style: LingAfriqFonts.roleStyle(
+                                  color: cs.onSurfaceVariant,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                            if (showTranslation &&
+                                ai.characterResponse.english != '-' &&
+                                ai.characterResponse.english
+                                    .trim()
+                                    .isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                ai.characterResponse.english,
+                                style: LingAfriqFonts.roleStyle(
+                                  color: cs.onSurfaceVariant,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                            ],
+                            if (ai.coaching.feedback.trim().isNotEmpty &&
+                                ai.coaching.feedback.trim() != '-') ...[
+                              const SizedBox(height: 8),
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: cs.surfaceContainerLow,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Director's note",
+                                      style: LingAfriqFonts.roleStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: cs.onSurfaceVariant,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      ai.coaching.feedback,
+                                      style: LingAfriqFonts.roleStyle(
+                                        fontSize: 12.5,
+                                        color: cs.onSurface,
+                                      ),
+                                    ),
+                                    if (showHints &&
+                                        ai.coaching.betterPhrasing != null &&
+                                        ai.coaching.betterPhrasing!
+                                            .trim()
+                                            .isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        'Try: ${ai.coaching.betterPhrasing}',
+                                        style: LingAfriqFonts.roleStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: cs.primary,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
                   );
-                }
-                final ai = item.ai!;
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: LingAfriqTokens.hexFF15110D,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: LingAfriqTokens.hexFFD4822A.withValues(alpha: 0.4),
-                    ),
+                },
+              ),
+      ),
+      // Composer (real voice toggle + line send icon — no fake mic, no globe emoji!)
+      SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+          decoration: BoxDecoration(
+            color: cs.surfaceContainerLowest,
+            border: Border(top: BorderSide(color: cs.outlineVariant)),
+          ),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: a.conversationVoiceListening
+                    ? 'Stop listening'
+                    : 'Voice input',
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                onPressed: a.isBusy ? null : a.onToggleConversationVoiceInput,
+                icon: Icon(
+                  a.conversationVoiceListening
+                      ? Icons.mic_rounded
+                      : Icons.mic_none_rounded,
+                  color: a.conversationVoiceListening
+                      ? cs.primary
+                      : cs.onSurfaceVariant,
+                ),
+              ),
+              Expanded(
+                child: TextField(
+                  controller: a.roleplayInput,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) {
+                    if (!a.isBusy) a.onSendRoleplay();
+                  },
+                  style: LingAfriqFonts.roleStyle(
+                    color: cs.onSurface,
+                    fontSize: 15,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              ai.characterResponse.targetLang,
-                              style: layout.bodyStyle.copyWith(
-                                color: LingAfriqTokens.hexFFFAF3E0,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                              minWidth: 28,
-                              minHeight: 28,
-                            ),
-                            tooltip: 'Listen',
-                            onPressed: () =>
-                                a.onSpeakText(ai.characterResponse.targetLang),
-                            icon: const Icon(
-                              Icons.volume_up_outlined,
-                              color: LingAfriqTokens.hexFFF2C14E,
-                              size: 20,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'English: ${ai.characterResponse.english}',
-                        style: layout.bodyStyle.copyWith(
-                          color: LingAfriqTokens.hexFFD8C9B7,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${ai.coaching.feedbackType.toUpperCase()} • ${ai.coaching.userAccuracy}',
-                        style: layout.bodyStyle.copyWith(
-                          color: LingAfriqTokens.hexFFF2C14E,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        ai.coaching.feedback,
-                        style: layout.bodyStyle.copyWith(
-                          color: LingAfriqTokens.hexFFF2E6D7,
-                        ),
-                      ),
-                      if ((ai.coaching.betterPhrasing ?? '').isNotEmpty)
-                        Text(
-                          'Try: ${ai.coaching.betterPhrasing}',
-                          style: layout.monoStyle.copyWith(
-                            color: LingAfriqTokens.hexFFFAF3E0,
-                          ),
-                        ),
-                    ],
+                  decoration: polieInputDecoration(
+                    a.theme,
+                    'Respond to ${character.name}...',
                   ),
-                );
-              },
-            ),
-            color: Colors.black.withValues(alpha: 0.28),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.filled(
+                tooltip: 'Send',
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                style: IconButton.styleFrom(
+                  backgroundColor: cs.primary,
+                  foregroundColor: cs.onPrimary,
+                ),
+                onPressed: a.isBusy ? null : a.onSendRoleplay,
+                icon: a.isBusy
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: cs.onPrimary,
+                        ),
+                      )
+                    : const Icon(Icons.send_rounded, size: 20),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            IconButton(
-              onPressed: () {
-                showDialog<void>(
-                  context: a.context,
-                  builder: (BuildContext dialogContext) {
-                    return AlertDialog(
-                      title: Text(a.roleplayScene.value),
-                      content: Text(
-                        sceneSubtitle[a.roleplayScene.value] ??
-                            'Speak your line in the target language.',
-                      ),
-                      actions: <Widget>[
-                        TextButton(
-                          onPressed: () => Navigator.pop(dialogContext),
-                          child: const Text('OK'),
-                        ),
-                      ],
-                    );
-                  },
-                );
-              },
-              style: IconButton.styleFrom(backgroundColor: Colors.white10),
-              icon: const Icon(
-                Icons.help_outline_rounded,
-                color: Colors.white70,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: TextField(
-                controller: a.roleplayInput,
-                style: const TextStyle(color: LingAfriqTokens.hexFFFAF3E0),
-                decoration: polieInputDecoration(a.theme, 'Speak your line...')
-                    .copyWith(
-                      hintStyle: const TextStyle(color: LingAfriqTokens.hexFFD8C9B7),
-                    ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              onPressed: a.isBusy ? null : a.onSendRoleplay,
-              style: IconButton.styleFrom(backgroundColor: Colors.white10),
-              icon: const Icon(Icons.mic_none_rounded, color: Colors.white),
-            ),
-            const SizedBox(width: 8),
-            FilledButton(
-              onPressed: a.isBusy ? null : a.onSendRoleplay,
-              style: FilledButton.styleFrom(
-                backgroundColor: a.theme.accent,
-                shape: const CircleBorder(),
-                padding: const EdgeInsets.all(12),
-              ),
-              child: Text(a.isBusy ? '...' : '🌐'),
-            ),
-          ],
-        ),
-      ],
-    ),
+      ),
+    ],
   );
 }
