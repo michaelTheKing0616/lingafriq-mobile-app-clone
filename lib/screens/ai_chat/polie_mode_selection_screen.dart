@@ -70,7 +70,7 @@ class PolieModeSelectionScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ErrorBoundary(
-      errorMessage: 'Unable to load mode selection. Please try again.',
+      errorMessage: 'Unable to load mode selection. Please Retry.',
       onRetry: () {},
       child: _buildContent(context, ref, onBack),
     );

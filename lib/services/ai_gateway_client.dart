@@ -55,11 +55,11 @@ class AiGatewayClient {
       return 'Sign in again to use Polie.';
     }
     if (error.statusCode != null && error.statusCode! >= 500) {
-      return 'Polie is having trouble right now. Please try again.';
+      return 'Polie is having trouble right now. Please Retry.';
     }
     return error.message.isNotEmpty
         ? error.message
-        : 'Polie could not respond. Please try again.';
+        : 'Polie could not respond. Please Retry.';
   }
 
   static AiGatewayException fromDio(DioException e) {

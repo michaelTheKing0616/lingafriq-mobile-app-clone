@@ -155,7 +155,7 @@ class CurriculumProvider extends Notifier<BaseProviderState> with BaseProviderMi
       logger.error('Error loading curriculum', tag: 'curriculum', error: e);
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Failed to load curriculum. Please try again.',
+        errorMessage: 'Failed to load curriculum. Please Retry.',
       );
     }
   }

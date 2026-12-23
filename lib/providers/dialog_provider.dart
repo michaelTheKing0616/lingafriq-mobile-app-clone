@@ -85,7 +85,7 @@ class DialogProvider {
       if (TransportErrorPolicy.isNetworkIssue(dioError)) {
         title = 'Connection Failed';
         message = 'Could not reach the LingAfriq server ($targetUrl). '
-            'Please check your internet connection and try again.\n\n'
+            'Please check your internet connection and Retry.\n\n'
             'If you are connected to the internet, the server domain '
             'may not be reachable from your current network.';
       } else if (TransportErrorPolicy.isBackendIssue(dioError)) {
@@ -114,7 +114,7 @@ class DialogProvider {
         title: 'Connection Failed',
         content: SelectableText(
           'Could not connect to the server. '
-          'Please check your internet connection and try again.\n\n'
+          'Please check your internet connection and Retry.\n\n'
           'Error: ${(e as SocketException).message}',
         ),
       );

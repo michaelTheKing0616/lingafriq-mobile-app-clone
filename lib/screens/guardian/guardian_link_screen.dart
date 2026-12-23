@@ -187,8 +187,8 @@ class GuardianLinkScreen extends HookConsumerWidget {
         );
         if (state == GuardianSubmitState.error) {
           inviteErrorMessage.value = isOffline.value
-              ? 'You are offline. Invite codes need a connection — try again once you are back online.'
-              : 'We could not create an invite right now. Try again in a moment.';
+              ? 'You are offline. Invite codes need a connection — Retry once you are back online.'
+              : 'We could not create an invite right now. Retry in a moment.';
         }
       } finally {
         inviteLoading.value = false;
@@ -445,7 +445,7 @@ class GuardianLinkScreen extends HookConsumerWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              'Check the code and your name, then try again.',
+              'Check the code and your name, then Retry.',
               style: PanAfricanTypography.bodyMedium(
                 context,
               ).copyWith(color: colorScheme.error),
@@ -1023,7 +1023,7 @@ class _ErrorPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Existing guardian retry copy; Arabic ARB already has this string.
-    final retryLabel = AppLocalizations.of(context)?.gapRetry ?? 'Try again';
+    final retryLabel = AppLocalizations.of(context)?.gapRetry ?? 'Retry';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

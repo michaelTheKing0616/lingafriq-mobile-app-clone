@@ -202,7 +202,7 @@ class _UniversalGameScreenState extends BaseGameScreenState<UniversalGameScreen>
       setState(() {});
     } catch (e) {
       debugPrint('Error loading content: $e');
-      setError('Failed to load content. Please try again.');
+      setError('Failed to load content. Please Retry.');
     }
   }
 
@@ -349,7 +349,7 @@ class _UniversalGameScreenState extends BaseGameScreenState<UniversalGameScreen>
       }
     } catch (e) {
       debugPrint('Error processing answer: $e');
-      setError('Failed to process answer. Please try again.');
+      setError('Failed to process answer. Please Retry.');
     }
   }
 

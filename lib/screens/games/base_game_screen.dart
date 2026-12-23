@@ -712,7 +712,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
             ),
             SizedBox(height: PanAfricanSpacing.sm),
             Text(
-              'Something went wrong. Please try again.',
+              'Something went wrong. Please Retry.',
               style: PanAfricanTypography.bodySmall(context),
               textAlign: TextAlign.center,
             ),

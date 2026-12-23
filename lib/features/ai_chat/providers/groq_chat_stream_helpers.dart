@@ -14,7 +14,7 @@ String groqSendFailureMessage(Object error) {
     return TransportErrorPolicy.toUserMessage(error);
   }
   if (error is TimeoutException) {
-    return 'Request timed out. Please try again.';
+    return 'Request timed out. Please Retry.';
   }
   final String errorStr = error.toString();
   if (errorStr.contains('Invalid request format')) {

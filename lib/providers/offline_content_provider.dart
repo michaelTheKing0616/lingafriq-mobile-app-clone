@@ -89,7 +89,7 @@ class OfflineContentNotifier extends Notifier<OfflineContentState> {
       logger.error('Error downloading language', tag: 'offline-content', error: e, context: {'language': language});
       state = state.copyWith(isDownloading: false);
       // Don't rethrow - allow user to retry
-      throw Exception('Failed to download language pack. Please check your connection and try again.');
+      throw Exception('Failed to download language pack. Please check your connection and Retry.');
     }
   }
 
@@ -170,7 +170,7 @@ class OfflineContentNotifier extends Notifier<OfflineContentState> {
       logger.error('Error downloading game', tag: 'offline-content', error: e, context: {'gameId': gameId});
       state = state.copyWith(isDownloading: false);
       // Don't rethrow - allow user to retry
-      throw Exception('Failed to download game. Please check your connection and try again.');
+      throw Exception('Failed to download game. Please check your connection and Retry.');
     }
   }
 

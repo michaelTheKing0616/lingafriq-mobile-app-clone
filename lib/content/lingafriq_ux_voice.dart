@@ -81,7 +81,7 @@ class LingAfriqUxVoice {
   // ─── Errors ────────────────────────────────────────────────────────────
 
   static const String connectionError =
-      'We couldn\'t connect right now. Your lesson progress is safe — let\'s try again.';
+      'We couldn\'t connect right now. Your lesson progress is safe — let\'s Retry.';
 
   static const String audioProcessingDelay =
       'Audio is taking a little longer than expected. Hang tight.';

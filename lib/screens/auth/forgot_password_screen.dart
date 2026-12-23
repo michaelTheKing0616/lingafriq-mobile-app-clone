@@ -164,7 +164,7 @@ class ForgotPasswordScreen extends HookConsumerWidget {
                           if (context.mounted) {
                             ErrorHandler.showError(
                               context,
-                              Exception('Failed to reset password. Please try again.'),
+                              Exception('Failed to reset password. Please Retry.'),
                             );
                           }
                           return;
