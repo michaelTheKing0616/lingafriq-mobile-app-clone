@@ -90,29 +90,48 @@ class WordMemory {
       );
 }
 
-// CEFR Info
+/// Missing, null, or blank CEFR level stays unlabeled.
+String? storedGroqCefrLevel(Object? value) {
+  if (value == null) return null;
+  final String text = value.toString().trim();
+  if (text.isEmpty) return null;
+  return text;
+}
+
+/// Missing or null CEFR score stays unlabeled. A stored 0 stays 0.
+double? storedGroqCefrScore(Object? value) {
+  if (value is num) return value.toDouble();
+  return null;
+}
+
+// CEFR Info. Missing level or score stays unlabeled.
 class CEFRInfo {
-  String level; // A1, A2, B1, B2, C1, C2
-  double score; // 0-100
+  String? level; // A1, A2, B1, B2, C1, C2 when stored
+  double? score; // 0-100 when stored
   DateTime lastUpdated;
 
   CEFRInfo({
-    required this.level,
-    required this.score,
+    this.level,
+    this.score,
     DateTime? lastUpdated,
   }) : lastUpdated = lastUpdated ?? DateTime.now();
 
   Map<String, dynamic> toJson() => {
-        'level': level,
-        'score': score,
+        if (storedGroqCefrLevel(level) != null) 'level': storedGroqCefrLevel(level),
+        if (score != null) 'score': score,
         'lastUpdated': lastUpdated.toIso8601String(),
       };
 
-  factory CEFRInfo.fromJson(Map<String, dynamic> json) => CEFRInfo(
-        level: json['level'] ?? 'A1',
-        score: (json['score'] ?? 0.0).toDouble(),
-        lastUpdated: DateTime.parse(json['lastUpdated']),
-      );
+  factory CEFRInfo.fromJson(Map<String, dynamic> json) {
+    final Object? rawUpdated = json['lastUpdated'];
+    return CEFRInfo(
+      level: storedGroqCefrLevel(json['level']),
+      score: storedGroqCefrScore(json['score']),
+      lastUpdated: rawUpdated is String
+          ? DateTime.tryParse(rawUpdated) ?? DateTime.now()
+          : DateTime.now(),
+    );
+  }
 }
 
 // Grammar Feedback

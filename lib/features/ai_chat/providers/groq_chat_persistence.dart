@@ -226,11 +226,15 @@ mixin GroqChatPersistenceMixin on GroqChatFieldsMixin {
     try {
       final prefs = await SharedPreferences.getInstance();
       final cefrJson = prefs.getString('cefr_info');
-      if (cefrJson != null) {
-        _cefrInfo = CEFRInfo.fromJson(jsonDecode(cefrJson));
+      if (cefrJson != null && cefrJson.trim().isNotEmpty) {
+        _cefrInfo = CEFRInfo.fromJson(jsonDecode(cefrJson) as Map<String, dynamic>);
+      } else {
+        // Nothing stored: keep level and score unlabeled.
+        _cefrInfo = CEFRInfo();
       }
     } catch (e) {
       logger.error('Error loading CEFR info', tag: 'ai-chat', error: e);
+      _cefrInfo = CEFRInfo();
     }
   }
 
