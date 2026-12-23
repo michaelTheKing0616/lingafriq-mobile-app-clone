@@ -78,19 +78,27 @@ QuestChapter _chapter({Map<String, dynamic>? metadata}) {
   );
 }
 
-void _expectUnlabeled(String language) {
-  expect(language, isEmpty);
-  expect(language, isNot('English'));
-  expect(language, isNot('english'));
-  expect(language, isNot('Yoruba'));
-  expect(language, isNot('yoruba'));
-  expect(language, isNot('yo'));
-  expect(language, isNot('swahili'));
-  expect(language, isNot('General'));
-  expect(language, isNot('Learner'));
-  expect(language, isNot('User'));
-  expect(language, isNot('pending'));
-  expect(language, isNot('0'));
+void _expectUnlabeled(ChapterStory story) {
+  expect(story.language, isEmpty);
+  expect(story.languages, isEmpty);
+  expect(story.language, isNot('English'));
+  expect(story.language, isNot('english'));
+  expect(story.language, isNot('Yoruba'));
+  expect(story.language, isNot('yoruba'));
+  expect(story.language, isNot('yo'));
+  expect(story.language, isNot('Swahili'));
+  expect(story.language, isNot('swahili'));
+  expect(story.language, isNot('General'));
+  expect(story.language, isNot('Learner'));
+  expect(story.language, isNot('User'));
+  expect(story.language, isNot('pending'));
+  expect(story.language, isNot('0'));
+}
+
+QuestChapter _liveChapter(String id) {
+  return QuestDefinitions.getGreatJourneyChapters().firstWhere(
+    (QuestChapter chapter) => chapter.id == id,
+  );
 }
 
 Future<ChapterStory> _generate({
@@ -135,25 +143,25 @@ void main() {
       chapter: _chapter(),
       targetLanguage: 'hausa',
     );
-    _expectUnlabeled(missing.language);
+    _expectUnlabeled(missing);
 
     final ChapterStory nullLanguage = await _generate(
       chapter: _chapter(metadata: <String, dynamic>{'language': null}),
       targetLanguage: 'English',
     );
-    _expectUnlabeled(nullLanguage.language);
+    _expectUnlabeled(nullLanguage);
 
     final ChapterStory blank = await _generate(
       chapter: _chapter(metadata: <String, dynamic>{'language': ''}),
       targetLanguage: 'yoruba',
     );
-    _expectUnlabeled(blank.language);
+    _expectUnlabeled(blank);
 
     final ChapterStory whitespace = await _generate(
       chapter: _chapter(metadata: <String, dynamic>{'language': '   '}),
       targetLanguage: 'yo',
     );
-    _expectUnlabeled(whitespace.language);
+    _expectUnlabeled(whitespace);
   });
 
   test('stored yoruba, yo, hausa, or English still loads', () async {
@@ -164,6 +172,7 @@ void main() {
         targetLanguage: 'hausa',
       );
       expect(story.language, stored);
+      expect(story.languages, <String>[stored]);
     }
 
     await expectStored('yoruba');
@@ -177,7 +186,7 @@ void main() {
       chapter: _chapter(metadata: _UnreadableLanguageMetadata()),
       targetLanguage: 'hausa',
     );
-    _expectUnlabeled(unreadable.language);
+    _expectUnlabeled(unreadable);
 
     expect(
       storedPolieChapterStoryLanguage(
@@ -202,7 +211,7 @@ void main() {
         targetLanguage: '   ',
         fixture: fixture,
       );
-      _expectUnlabeled(missingTarget.language);
+      _expectUnlabeled(missingTarget);
       expect(fixture.lastSourceLanguage, 'English');
       expect(fixture.lastTargetLanguage, '   ');
 
@@ -212,6 +221,95 @@ void main() {
         fixture: _PolieStoryFixture(throwOnStream: true),
       );
       expect(storedChapter.language, 'hausa');
+      expect(storedChapter.languages, <String>['hausa']);
     },
   );
+
+  test('live Great Journey chapters load stored metadata languages', () async {
+    final ChapterStory nile = await _generate(
+      chapter: _liveChapter('nile_awakening'),
+      targetLanguage: 'hausa',
+    );
+    expect(nile.languages, <String>['Egyptian Arabic', 'Sudanese Arabic']);
+    expect(nile.language, contains('Egyptian Arabic'));
+    expect(nile.language, contains('Sudanese Arabic'));
+    expect(nile.language, isNot('Egyptian Arabic'));
+    expect(nile.language, isNot('Sudanese Arabic'));
+    expect(nile.language, isNot('English'));
+    expect(nile.languages, isNot(<String>['Egyptian Arabic']));
+    expect(nile.languages, isNot(<String>['Sudanese Arabic']));
+
+    final ChapterStory savannah = await _generate(
+      chapter: _liveChapter('savannah_secrets'),
+      targetLanguage: 'yoruba',
+    );
+    expect(savannah.languages, <String>['Swahili']);
+    expect(savannah.language, 'Swahili');
+    expect(savannah.language, isNot('swahili'));
+    expect(savannah.language, isNot('English'));
+
+    final ChapterStory yorubaOracle = await _generate(
+      chapter: _liveChapter('yoruba_oracle'),
+      targetLanguage: 'hausa',
+    );
+    expect(yorubaOracle.languages, <String>['Yoruba']);
+    expect(yorubaOracle.language, 'Yoruba');
+    expect(yorubaOracle.language, isNot('yo'));
+    expect(yorubaOracle.language, isNot('English'));
+  });
+
+  test('missing languages list and blank list entries stay unlabeled', () async {
+    final ChapterStory missingList = await _generate(
+      chapter: _chapter(metadata: <String, dynamic>{'region': 'West Africa'}),
+      targetLanguage: 'hausa',
+    );
+    _expectUnlabeled(missingList);
+
+    final ChapterStory emptyList = await _generate(
+      chapter: _chapter(metadata: <String, dynamic>{'languages': <String>[]}),
+      targetLanguage: 'English',
+    );
+    _expectUnlabeled(emptyList);
+
+    final ChapterStory blankEntries = await _generate(
+      chapter: _chapter(
+        metadata: <String, dynamic>{
+          'languages': <Object?>['', '   ', null],
+        },
+      ),
+      targetLanguage: 'yo',
+    );
+    _expectUnlabeled(blankEntries);
+
+    final ChapterStory mixedBlank = await _generate(
+      chapter: _chapter(
+        metadata: <String, dynamic>{
+          'languages': <Object?>['', 'hausa', '  '],
+        },
+      ),
+      targetLanguage: 'English',
+    );
+    expect(mixedBlank.languages, <String>['hausa']);
+    expect(mixedBlank.language, 'hausa');
+  });
+
+  test('stored languages list loads yoruba, yo, hausa, or English', () async {
+    Future<void> expectStoredList(String stored) async {
+      final ChapterStory story = await _generate(
+        chapter: _chapter(
+          metadata: <String, dynamic>{
+            'languages': <String>[stored],
+          },
+        ),
+        targetLanguage: 'Swahili',
+      );
+      expect(story.language, stored);
+      expect(story.languages, <String>[stored]);
+    }
+
+    await expectStoredList('yoruba');
+    await expectStoredList('yo');
+    await expectStoredList('hausa');
+    await expectStoredList('English');
+  });
 }
