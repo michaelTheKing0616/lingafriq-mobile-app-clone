@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../utils/pan_african_design_system.dart';
 import '../talking_drum/contour_overlay.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Scrolling lyric strip with target pitch line and optional live learner overlay (P8-929).
 class PitchLineView extends StatelessWidget {
@@ -77,7 +78,7 @@ class PitchLineView extends StatelessWidget {
                         bottom: 0,
                         child: VerticalDivider(
                           width: 2,
-                          color: PanAfricanColors.primary.withValues(alpha: 0.6),
+                          color: ModernGriotColors.primary.withValues(alpha: 0.6),
                         ),
                       ),
                   ],
@@ -101,7 +102,7 @@ class PitchLineView extends StatelessWidget {
                         color: i < active
                             ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45)
                             : i == active
-                                ? PanAfricanColors.primary
+                                ? ModernGriotColors.primary
                                 : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75),
                       ),
                     ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Device progress note. This screen does not issue a verified credential.
 class LevelCertificateScreen extends StatefulWidget {
@@ -120,7 +120,7 @@ This note records local lesson completion only. It is not a verified can-do cred
         const Icon(
           Icons.workspace_premium,
           size: 72,
-          color: PanAfricanColors.primary,
+          color: ModernGriotColors.primary,
         ),
         const SizedBox(height: 16),
         Text(

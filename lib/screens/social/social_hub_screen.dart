@@ -16,6 +16,7 @@ import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/widgets/error_state_widget.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class SocialHubScreen extends HookConsumerWidget {
   const SocialHubScreen({super.key});
@@ -40,8 +41,8 @@ class SocialHubScreen extends HookConsumerWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    PanAfricanColors.primary,
-                    PanAfricanColors.primaryDark,
+                    ModernGriotColors.primary,
+                    ModernGriotColorsDark.primaryContainer,
                     PanAfricanColors.surfaceLight,
                   ],
                 ),

@@ -15,6 +15,7 @@ import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/services/lens/lens_privacy_policy.dart';
 import 'package:lingafriq/screens/settings/data_export_screen.dart';
 import 'package:lingafriq/screens/settings/privacy_policy_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 const String voiceStorageConsentApiPath = '/api/v2/voice-storage';
 const String trainingContributionConsentApiPath = '/api/v2/training-contribution';
@@ -576,7 +577,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
             style: PanAfricanTypography.titleLarge(context)
                 .copyWith(color: colorScheme.onPrimary),
           ),
-          backgroundColor: PanAfricanColors.primary,
+          backgroundColor: ModernGriotColors.primary,
         ),
         body: Center(
           child: FilledButton(
@@ -609,11 +610,11 @@ class PrivacySettingsScreen extends HookConsumerWidget {
             style: PanAfricanTypography.titleLarge(context)
                 .copyWith(color: colorScheme.onPrimary),
           ),
-          backgroundColor: PanAfricanColors.primary,
+          backgroundColor: ModernGriotColors.primary,
         ),
         body: const Center(
           child: CircularProgressIndicator(
-            color: PanAfricanColors.primary,
+            color: ModernGriotColors.primary,
           ),
         ),
       );
@@ -640,7 +641,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
           style: PanAfricanTypography.titleLarge(context)
               .copyWith(color: colorScheme.onPrimary),
         ),
-        backgroundColor: PanAfricanColors.primary,
+        backgroundColor: ModernGriotColors.primary,
         elevation: 0,
       ),
       body: Container(
@@ -651,7 +652,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    PanAfricanColors.primary.withValues(alpha: 0.05),
+                    ModernGriotColors.primary.withValues(alpha: 0.05),
                     PanAfricanColors.surfaceLight,
                   ],
                 ),
@@ -926,7 +927,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
                         ),
                         leading: const Icon(
                           Icons.folder_zip_outlined,
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                         ),
                         title: Text(
                           'Export my data',
@@ -963,7 +964,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
                         ),
                         leading: const Icon(
                           Icons.description_outlined,
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                         ),
                         title: Text(
                           'Privacy policy',
@@ -993,7 +994,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
                 Container(
                   padding: EdgeInsets.all(PanAfricanSpacing.md),
                   decoration: BoxDecoration(
-                    color: PanAfricanColors.primary.withValues(alpha: 0.1),
+                    color: ModernGriotColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
                   ),
                   child: Row(
@@ -1002,13 +1003,13 @@ class PrivacySettingsScreen extends HookConsumerWidget {
                       Container(
                         padding: EdgeInsets.all(PanAfricanSpacing.sm),
                         decoration: BoxDecoration(
-                          color: PanAfricanColors.primary.withValues(alpha: 0.1),
+                          color: ModernGriotColors.primary.withValues(alpha: 0.1),
                           borderRadius:
                               BorderRadius.circular(PanAfricanRadius.md),
                         ),
                         child: Icon(
                           Icons.info_outline_rounded,
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                           size: 24.sp,
                         ),
                       ),
@@ -1066,7 +1067,7 @@ class _PrivacySection extends StatelessWidget {
             child: Text(
             title,
             style: PanAfricanTypography.titleMedium(context).copyWith(
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -1111,10 +1112,10 @@ class _MinorPrivacyLockBanner extends StatelessWidget {
         margin: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
         padding: EdgeInsets.all(PanAfricanSpacing.md),
         decoration: BoxDecoration(
-          color: PanAfricanColors.primary.withValues(alpha: 0.08),
+          color: ModernGriotColors.primary.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(PanAfricanRadius.md),
           border: Border.all(
-            color: PanAfricanColors.primary.withValues(alpha: 0.35),
+            color: ModernGriotColors.primary.withValues(alpha: 0.35),
           ),
         ),
         child: Row(
@@ -1122,7 +1123,7 @@ class _MinorPrivacyLockBanner extends StatelessWidget {
           children: [
             Icon(
               Icons.lock_rounded,
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               size: 22.sp,
             ),
             SizedBox(width: PanAfricanSpacing.sm),
@@ -1174,12 +1175,12 @@ class _PrivacySwitchTile extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(PanAfricanSpacing.sm),
             decoration: BoxDecoration(
-              color: PanAfricanColors.primary.withValues(alpha: 0.1),
+              color: ModernGriotColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(PanAfricanRadius.md),
             ),
             child: Icon(
               icon,
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               size: 24.sp,
             ),
           ),
@@ -1208,7 +1209,7 @@ class _PrivacySwitchTile extends StatelessWidget {
               child: Switch.adaptive(
                 value: value!,
                 onChanged: onChanged,
-                activeThumbColor: PanAfricanColors.primary,
+                activeThumbColor: ModernGriotColors.primary,
               ),
             ),
         ],
@@ -1266,13 +1267,13 @@ class _PrivacyRadioTile extends StatelessWidget {
               padding: EdgeInsets.all(PanAfricanSpacing.sm),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? PanAfricanColors.primary.withValues(alpha: 0.2)
-                    : PanAfricanColors.primary.withValues(alpha: 0.1),
+                    ? ModernGriotColors.primary.withValues(alpha: 0.2)
+                    : ModernGriotColors.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(PanAfricanRadius.md),
               ),
               child: Icon(
                 icon,
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
                 size: 24.sp,
               ),
             ),
@@ -1297,7 +1298,7 @@ class _PrivacyRadioTile extends StatelessWidget {
               onChanged: (v) => onChanged(v!),
               child: Radio<String>(
                 value: value,
-                activeColor: PanAfricanColors.primary,
+                activeColor: ModernGriotColors.primary,
               ),
             ),
           ],

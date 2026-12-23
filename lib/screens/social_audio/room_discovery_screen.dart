@@ -10,6 +10,7 @@ import '../../widgets/loading/loading_overlay.dart';
 import '../../widgets/responsive_safe_area.dart';
 import 'room_detail_screen.dart';
 import 'create_room_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Room Discovery Screen - Browse and search for language practice rooms
 class RoomDiscoveryScreen extends ConsumerStatefulWidget {
@@ -377,7 +378,7 @@ class _RoomDiscoveryScreenState extends ConsumerState<RoomDiscoveryScreen>
                           ? Colors.grey
                           : (room.isLive
                               ? Colors.green
-                              : (room.isScheduled ? Colors.blue : Colors.grey)),
+                              : (room.isScheduled ? ModernGriotColors.primary : Colors.grey)),
                     ),
                   ),
                   SizedBox(width: 2.w),
@@ -410,7 +411,7 @@ class _RoomDiscoveryScreenState extends ConsumerState<RoomDiscoveryScreen>
                   // Language badge
                   Chip(
                     label: Text(room.language),
-                    backgroundColor: PanAfricanColors.primary.withValues(alpha: 0.1),
+                    backgroundColor: ModernGriotColors.primary.withValues(alpha: 0.1),
                   ),
                   if (room.hasStoredType) ...[
                     SizedBox(width: 2.w),
@@ -426,7 +427,7 @@ class _RoomDiscoveryScreenState extends ConsumerState<RoomDiscoveryScreen>
                       children: [
                         CircleAvatar(
                           radius: 12.r,
-                          backgroundColor: PanAfricanColors.primary,
+                          backgroundColor: ModernGriotColors.primary,
                           child: Text(
                             room.hostName![0].toUpperCase(),
                             style: TextStyle(fontSize: 10.sp, color: Theme.of(context).colorScheme.onPrimary),
@@ -445,11 +446,11 @@ class _RoomDiscoveryScreenState extends ConsumerState<RoomDiscoveryScreen>
                 SizedBox(height: 1.h),
                 Row(
                   children: [
-                    Icon(Icons.schedule, size: 14.sp, color: Colors.blue),
+                    Icon(Icons.schedule, size: 14.sp, color: ModernGriotColors.primary),
                     SizedBox(width: 1.w),
                     Text(
                       'Starts ${_formatDateTime(room.scheduledStartTime!)}',
-                      style: TextStyle(fontSize: 12.sp, color: Colors.blue),
+                      style: TextStyle(fontSize: 12.sp, color: ModernGriotColors.primary),
                     ),
                   ],
                 ),

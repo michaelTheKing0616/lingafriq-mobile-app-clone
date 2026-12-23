@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lingafriq/services/quiz/speaking_grader.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Speaking prompt scored by an injected [SpeakingScorer].
 ///
@@ -153,7 +154,7 @@ class _SpeakingItemState extends State<SpeakingItem> {
             const Text(
               SpeakingCopy.speak,
               style: TextStyle(
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -169,7 +170,7 @@ class _SpeakingItemState extends State<SpeakingItem> {
               child: FilledButton(
                 onPressed: canPress ? () => unawaited(_onPressed()) : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: PanAfricanColors.primary,
+                  backgroundColor: ModernGriotColors.primary,
                   foregroundColor: PanAfricanColors.surfaceContainerLowestLight,
                   minimumSize: const Size(
                     AdaptiveLayout.minTouchTarget,

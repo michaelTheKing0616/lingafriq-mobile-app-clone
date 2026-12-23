@@ -11,6 +11,7 @@ import '../../providers/gamification_provider.dart';
 import '../../providers/gamification_state.dart';
 import '../../models/badge_model.dart';
 import '../../widgets/empty_state_widget.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Screen displaying all badges with unlock status
 class BadgeCollectionScreen extends ConsumerStatefulWidget {
@@ -220,8 +221,8 @@ class _BadgeCollectionScreenState extends ConsumerState<BadgeCollectionScreen> {
       ),
       selected: selected,
       onSelected: (_) => onSelected(),
-      selectedColor: PanAfricanColors.primaryContainer,
-      checkmarkColor: PanAfricanColors.primary,
+      selectedColor: ModernGriotColors.primaryContainer,
+      checkmarkColor: ModernGriotColors.primary,
     );
   }
 }
@@ -242,7 +243,7 @@ class _BadgeCard extends StatelessWidget {
       case BadgeRarity.common:
         return PanAfricanColors.neutralMedium;
       case BadgeRarity.uncommon:
-        return PanAfricanColors.primary;
+        return ModernGriotColors.primary;
       case BadgeRarity.rare:
         return PanAfricanColors.kenteBlue;
       case BadgeRarity.epic:

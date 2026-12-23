@@ -12,13 +12,14 @@ import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/screens/tabs_view/home/language_detail_screen.dart';
 import 'package:lingafriq/services/connectivity_service.dart';
 import 'package:lingafriq/widgets/bidi_text.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Whether the device can reach the internet; drives the offline panel.
 final languageSearchOnlineProvider = FutureProvider.autoDispose<bool>(
   (ref) => ConnectivityService.hasInternet(),
 );
 
-const _navy = LingAfriqTokens.navy;
+const _navy = ModernGriotColors.primary;
 const _ink = LingAfriqTokens.hexFF1F2340;
 const _muted = LingAfriqTokens.hexFF5B607A;
 const _line = LingAfriqTokens.hexFFE3E5EF;

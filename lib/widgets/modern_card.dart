@@ -5,6 +5,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/utils.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Modern card widget with pan-African design elements
 class ModernCard extends StatelessWidget {
@@ -66,8 +67,8 @@ class ModernCard extends StatelessWidget {
             onTap!();
           },
           borderRadius: defaultBorderRadius,
-          splashColor: PanAfricanColors.primary.withValues(alpha: 0.08),
-          highlightColor: PanAfricanColors.primary.withValues(alpha: 0.04),
+          splashColor: ModernGriotColors.primary.withValues(alpha: 0.08),
+          highlightColor: ModernGriotColors.primary.withValues(alpha: 0.04),
           child: cardContent,
         ),
       );

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 /// World-class Visual Pitch Feedback Widget
 /// Displays native vs user pitch comparison with error highlighting
 /// Key differentiator for tonal language learning
@@ -112,7 +113,7 @@ class VisualPitchFeedbackWidget extends StatelessWidget {
               // User pitch indicator
               _buildLegendItem(
                 'Your Pitch',
-                Colors.blue,
+                ModernGriotColors.primary,
                 isDark,
               ),
               if (errorRegions != null && errorRegions!.isNotEmpty) ...[
@@ -174,10 +175,10 @@ class VisualPitchFeedbackWidget extends StatelessWidget {
       padding: EdgeInsets.all(12.w),
       margin: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: isDark ? Colors.blue[900]!.withValues(alpha: 0.3) : Colors.blue[50],
+        color: isDark ? ModernGriotColorsDark.primaryContainer.withValues(alpha: 0.3) : ModernGriotColors.primaryContainer,
         borderRadius: BorderRadius.circular(8.r),
         border: Border.all(
-          color: Colors.blue.withValues(alpha: 0.3),
+          color: ModernGriotColors.primary.withValues(alpha: 0.3),
           width: 1,
         ),
       ),
@@ -186,7 +187,7 @@ class VisualPitchFeedbackWidget extends StatelessWidget {
           Icon(
             Icons.info_outline,
             size: 16.sp,
-            color: Colors.blue,
+            color: ModernGriotColors.primary,
           ),
           SizedBox(width: 8.w),
           Expanded(
@@ -194,7 +195,7 @@ class VisualPitchFeedbackWidget extends StatelessWidget {
               feedback!,
               style: TextStyle(
                 fontSize: 12.sp,
-                color: isDark ? Colors.blue[200] : Colors.blue[900],
+                color: isDark ? ModernGriotColorsDark.primary : ModernGriotColors.primary,
               ),
             ),
           ),
@@ -316,7 +317,7 @@ class PitchContourPainter extends CustomPainter {
         minPitch - padding,
         maxPitch + padding,
         maxTime,
-        Colors.blue,
+        ModernGriotColors.primary,
         2.0,
       );
     }

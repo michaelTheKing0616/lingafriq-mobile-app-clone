@@ -13,9 +13,9 @@ import 'package:lingafriq/screens/lesson/widgets/lesson_complete_widget.dart';
 import 'package:lingafriq/screens/learning/lesson_recap_screen.dart';
 import 'package:lingafriq/services/audio/tts_prefetch_service.dart';
 import 'package:lingafriq/services/content/bundled_lesson_content_service.dart';
-import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/content/vocab_audio_controls.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Blueprint §39 — ten-stage authentic lesson flow from bundled curriculum.
 class AuthenticLessonFlowScreen extends HookConsumerWidget {
@@ -126,7 +126,7 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
                   'Stage ${stageIndex.value + 1}/${_stages.length}: ${_stages[stageIndex.value]}',
                   style: TextStyle(
                     fontSize: 12.sp,
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                   ),
                 ),
                 SizedBox(height: 6.h),
@@ -134,7 +134,7 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
                   value: (stageIndex.value + 1) / _stages.length,
                   backgroundColor: isDark ? Colors.grey[800] : Colors.grey[300],
                   valueColor: const AlwaysStoppedAnimation(
-                    PanAfricanColors.primary,
+                    ModernGriotColors.primary,
                   ),
                 ),
               ],
@@ -197,7 +197,7 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
                 child: FilledButton(
                   onPressed: next,
                   style: FilledButton.styleFrom(
-                    backgroundColor: PanAfricanColors.primary,
+                    backgroundColor: ModernGriotColors.primary,
                     minimumSize: Size(double.infinity, 48.h),
                   ),
                   child: Text(

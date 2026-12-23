@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import '../models/lesson_content.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Lesson progress indicator: a single row of equal-width segments, one per
 /// section (Duolingo-style exercise bar). Using [Expanded] for every segment
@@ -63,7 +64,7 @@ class LessonProgressBar extends StatelessWidget {
                     gradient: isCurrent
                         ? LinearGradient(
                             colors: [
-                              PanAfricanColors.primary,
+                              ModernGriotColors.primary,
                               context.panSecondary,
                             ],
                           )
@@ -71,7 +72,7 @@ class LessonProgressBar extends StatelessWidget {
                     color: isCurrent
                         ? null
                         : isPastOrDone
-                        ? PanAfricanColors.primary
+                        ? ModernGriotColors.primary
                         : Colors.transparent,
                     border: isCurrent || isPastOrDone
                         ? null

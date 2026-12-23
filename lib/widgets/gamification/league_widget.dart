@@ -6,6 +6,7 @@ import '../../models/league_model.dart';
 import '../../providers/league_provider.dart';
 import '../../utils/pan_african_design_system.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// League/Division Widget showing user's tier and leaderboard position
 class LeagueWidget extends ConsumerStatefulWidget {
@@ -163,12 +164,12 @@ class _LeagueWidgetState extends ConsumerState<LeagueWidget> {
             padding: EdgeInsets.all(PanAfricanSpacing.sm),
             decoration: BoxDecoration(
               color: state.willPromote
-                  ? PanAfricanColors.primary.withValues(alpha: 0.1)
+                  ? ModernGriotColors.primary.withValues(alpha: 0.1)
                   : (state.willDemote ? context.panTertiary.withValues(alpha: 0.1) : (isDark ? Theme.of(context).colorScheme.surface.withValues(alpha: 0.05) : PanAfricanColors.surface)),
               borderRadius: PanAfricanRadius.mdBR,
               border: Border.all(
                 color: state.willPromote
-                    ? PanAfricanColors.primary.withValues(alpha: 0.3)
+                    ? ModernGriotColors.primary.withValues(alpha: 0.3)
                     : (state.willDemote ? context.panTertiary.withValues(alpha: 0.3) : Colors.transparent),
               ),
             ),
@@ -176,7 +177,7 @@ class _LeagueWidgetState extends ConsumerState<LeagueWidget> {
               children: [
                 Icon(
                   state.willPromote ? Icons.arrow_upward_rounded : (state.willDemote ? Icons.arrow_downward_rounded : Icons.info_outline_rounded),
-                  color: state.willPromote ? PanAfricanColors.primary : (state.willDemote ? context.panTertiary : (isDark ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7) : PanAfricanColors.textSecondary)),
+                  color: state.willPromote ? ModernGriotColors.primary : (state.willDemote ? context.panTertiary : (isDark ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7) : PanAfricanColors.textSecondary)),
                   size: 20.sp,
                 ),
                 SizedBox(width: PanAfricanSpacing.xs),
@@ -240,12 +241,12 @@ class _LeagueWidgetState extends ConsumerState<LeagueWidget> {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
                   decoration: BoxDecoration(
-                    color: PanAfricanColors.primary.withValues(alpha: 0.1),
+                    color: ModernGriotColors.primary.withValues(alpha: 0.1),
                     borderRadius: PanAfricanRadius.roundBR,
                   ),
                   child: Text(
                     'Top ${config.promoteCount} promote ↑',
-                    style: TextStyle(fontSize: 10.sp, color: PanAfricanColors.primary, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 10.sp, color: ModernGriotColors.primary, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -265,10 +266,10 @@ class _LeagueWidgetState extends ConsumerState<LeagueWidget> {
       padding: EdgeInsets.all(PanAfricanSpacing.sm),
       decoration: BoxDecoration(
         color: isCurrentUser
-            ? PanAfricanColors.primary.withValues(alpha: 0.15)
-            : (pos.willPromote ? PanAfricanColors.primary.withValues(alpha: 0.05) : (pos.willDemote ? context.panTertiary.withValues(alpha: 0.05) : Colors.transparent)),
+            ? ModernGriotColors.primary.withValues(alpha: 0.15)
+            : (pos.willPromote ? ModernGriotColors.primary.withValues(alpha: 0.05) : (pos.willDemote ? context.panTertiary.withValues(alpha: 0.05) : Colors.transparent)),
         borderRadius: PanAfricanRadius.smBR,
-        border: isCurrentUser ? Border.all(color: PanAfricanColors.primary, width: 2) : null,
+        border: isCurrentUser ? Border.all(color: ModernGriotColors.primary, width: 2) : null,
       ),
       child: Row(
         children: [
@@ -303,7 +304,7 @@ class _LeagueWidgetState extends ConsumerState<LeagueWidget> {
             ),
           ),
           if (pos.willPromote)
-            Icon(Icons.arrow_upward_rounded, color: PanAfricanColors.primary, size: 16.sp),
+            Icon(Icons.arrow_upward_rounded, color: ModernGriotColors.primary, size: 16.sp),
           if (pos.willDemote)
             Icon(Icons.arrow_downward_rounded, color: context.panTertiary, size: 16.sp),
           SizedBox(width: PanAfricanSpacing.xs),
@@ -343,7 +344,7 @@ class _LeagueWidgetState extends ConsumerState<LeagueWidget> {
             onPressed: () => ref.read(leagueProvider.notifier).refreshLeaderboard(),
             icon: Icon(Icons.refresh_rounded, size: 16.sp),
             label: const Text('Refresh'),
-            style: TextButton.styleFrom(foregroundColor: PanAfricanColors.primary),
+            style: TextButton.styleFrom(foregroundColor: ModernGriotColors.primary),
           ),
         ],
       ),

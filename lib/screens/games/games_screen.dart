@@ -21,6 +21,7 @@ import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
 import 'package:lingafriq/games/gamekit/all_games_registry.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 final languagesForGamesProvider = FutureProvider.autoDispose((ref) {
   return ref.read(apiProvider.notifier).getLanguages();
@@ -240,7 +241,7 @@ class _GameLanguageCard extends StatelessWidget {
     PanAfricanColors.ankaraPurple,
     PanAfricanColors.kitengeTeal,
     LingAfriqTokens.hexFF9E3D00,
-    PanAfricanColors.primary,
+    ModernGriotColors.primary,
   ];
 
   @override
@@ -395,7 +396,7 @@ class GameTypesScreen extends StatelessWidget {
                 icon: Icons.quiz_rounded,
                 title: 'Word Match',
                 description: 'Match words with their translations',
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   Navigator.push(
@@ -551,7 +552,7 @@ class ArcadeHeadlinerTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    final accent = PanAfricanColors.primary;
+    final accent = ModernGriotColors.primary;
     final label = comingSoon
         ? '$title, ${l10n.gamesArcadeHeadlinersComingSoon}'
         : '$title${featured ? ', ${l10n.gamesArcadeHeadlinersFeatured}' : ''}';

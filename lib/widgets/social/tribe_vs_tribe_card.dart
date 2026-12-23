@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Stunning card for Tribe vs Tribe events
 class TribeVsTribeCard extends StatelessWidget {
@@ -52,13 +53,13 @@ class TribeVsTribeCard extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                PanAfricanColors.primary.withValues(alpha: 0.15),
+                ModernGriotColors.primary.withValues(alpha: 0.15),
                 context.panSecondary.withValues(alpha: 0.1),
               ],
             ),
             border: Border.all(
               color: isActive 
-                  ? PanAfricanColors.primary.withValues(alpha: 0.5)
+                  ? ModernGriotColors.primary.withValues(alpha: 0.5)
                   : Colors.grey.withValues(alpha: 0.3),
               width: 2,
             ),
@@ -74,7 +75,7 @@ class TribeVsTribeCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          PanAfricanColors.primary,
+                          ModernGriotColors.primary,
                           context.panSecondary,
                         ],
                       ),
@@ -112,7 +113,7 @@ class TribeVsTribeCard extends StatelessWidget {
                               Icons.access_time_rounded,
                               size: 14.sp,
                               color: isActive 
-                                  ? PanAfricanColors.primary
+                                  ? ModernGriotColors.primary
                                   : Colors.grey,
                             ),
                             SizedBox(width: 4.w),
@@ -123,7 +124,7 @@ class TribeVsTribeCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 color: isActive 
-                                    ? PanAfricanColors.primary
+                                    ? ModernGriotColors.primary
                                     : Colors.grey,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -139,10 +140,10 @@ class TribeVsTribeCard extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                       decoration: BoxDecoration(
-                        color: PanAfricanColors.primary.withValues(alpha: 0.1),
+                        color: ModernGriotColors.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(PanAfricanRadius.round),
                         border: Border.all(
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                           width: 1,
                         ),
                       ),
@@ -150,7 +151,7 @@ class TribeVsTribeCard extends StatelessWidget {
                         'LIVE',
                         style: TextStyle(
                           fontSize: 10.sp,
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1,
                         ),
@@ -233,7 +234,7 @@ class TribeVsTribeCard extends StatelessWidget {
                                   valueColor: AlwaysStoppedAnimation<Color>(
                                     isWinning
                                         ? context.panSecondary
-                                        : PanAfricanColors.primary,
+                                        : ModernGriotColors.primary,
                                   ),
                                   minHeight: 6.h,
                                 ),
@@ -250,7 +251,7 @@ class TribeVsTribeCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: isWinning
                                 ? context.panSecondary
-                                : PanAfricanColors.primary,
+                                : ModernGriotColors.primary,
                             borderRadius:
                                 BorderRadius.circular(PanAfricanRadius.round),
                           ),
@@ -282,14 +283,14 @@ class TribeVsTribeCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        PanAfricanColors.primary,
+                        ModernGriotColors.primary,
                         context.panSecondary,
                       ],
                     ),
                     borderRadius: BorderRadius.circular(PanAfricanRadius.round),
                     boxShadow: [
                       BoxShadow(
-                        color: PanAfricanColors.primary.withValues(alpha: 0.3),
+                        color: ModernGriotColors.primary.withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 4),
                       ),

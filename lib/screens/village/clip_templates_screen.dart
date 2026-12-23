@@ -9,6 +9,7 @@ import 'package:lingafriq/services/capability_gate.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Clip starters — reference: Instagram Reels templates row + TikTok create flows.
 class ClipTemplatesScreen extends StatefulWidget {
@@ -292,7 +293,7 @@ class _TemplateTile extends StatelessWidget {
                       Icons.format_quote_outlined,
                     ClipTemplateKind.tongueTwister => Icons.record_voice_over,
                   },
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                   size: 28.sp,
                 ),
                 SizedBox(width: 16.w),
@@ -317,7 +318,7 @@ class _TemplateTile extends StatelessWidget {
                   ),
                 ),
                 if (selected)
-                  const Icon(Icons.check_circle, color: PanAfricanColors.primary),
+                  const Icon(Icons.check_circle, color: ModernGriotColors.primary),
               ],
             ),
           ),

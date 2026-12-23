@@ -15,6 +15,7 @@ import 'package:lingafriq/design/text/target_text.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/design/typography.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Logical size of every catalogue screen. Width is the screen-frame spec.
 const Size catalogueSurface = Size(390, 640);
@@ -38,10 +39,10 @@ const String catalogueTargetSample = 'Ẹ kú àárọ̀';
 const String catalogueNoLayoutMessage =
     'No diacritic layout for this language.';
 
-/// Theme for one brightness. The seed is [LingAfriqTokens.navy].
+/// Theme for one brightness. The seed is [ModernGriotColors.primary].
 ThemeData catalogueTheme(Brightness brightness) {
   final ColorScheme scheme = ColorScheme.fromSeed(
-    seedColor: LingAfriqTokens.navy,
+    seedColor: ModernGriotColors.primary,
     brightness: brightness,
   );
   return ThemeData(

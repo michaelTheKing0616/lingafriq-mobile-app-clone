@@ -7,6 +7,7 @@ import '../../models/daily_challenge_model.dart';
 import '../../providers/daily_challenges_provider.dart';
 import '../../services/sound_effects_service.dart';
 import '../../utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Daily Challenges Card Widget
 /// 
@@ -76,7 +77,7 @@ class _DailyChallengesWidgetState extends ConsumerState<DailyChallengesWidget> {
         borderRadius: PanAfricanRadius.lgBR,
         border: Border.all(
           color: isDark 
-              ? PanAfricanColors.primaryLight.withValues(alpha: 0.2)
+              ? ModernGriotColorsDark.primary.withValues(alpha: 0.2)
               : PanAfricanColors.outline.withValues(alpha: 0.3),
         ),
         boxShadow: PanAfricanShadows.md,
@@ -106,7 +107,7 @@ class _DailyChallengesWidgetState extends ConsumerState<DailyChallengesWidget> {
       ),
       child: const Center(
         child: CircularProgressIndicator(
-          color: PanAfricanColors.primary,
+          color: ModernGriotColors.primary,
         ),
       ),
     );
@@ -124,7 +125,7 @@ class _DailyChallengesWidgetState extends ConsumerState<DailyChallengesWidget> {
           Icon(
             Icons.check_circle_rounded,
             size: 48.sp,
-            color: PanAfricanColors.primary,
+            color: ModernGriotColors.primary,
           ),
           SizedBox(height: PanAfricanSpacing.sm),
           Text(
@@ -229,7 +230,7 @@ class _DailyChallengesWidgetState extends ConsumerState<DailyChallengesWidget> {
             decoration: BoxDecoration(
               gradient: PanAfricanGradients.forest,
               borderRadius: PanAfricanRadius.mdBR,
-              boxShadow: PanAfricanShadows.glow(PanAfricanColors.primary),
+              boxShadow: PanAfricanShadows.glow(ModernGriotColors.primary),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -268,11 +269,11 @@ class _DailyChallengesWidgetState extends ConsumerState<DailyChallengesWidget> {
       decoration: BoxDecoration(
         color: isDark 
             ? PanAfricanColors.cardDark 
-            : (isCompleted ? PanAfricanColors.primaryLight.withValues(alpha: 0.1) : Theme.of(context).colorScheme.surface),
+            : (isCompleted ? ModernGriotColorsDark.primary.withValues(alpha: 0.1) : Theme.of(context).colorScheme.surface),
         borderRadius: PanAfricanRadius.mdBR,
         border: Border.all(
           color: isCompleted 
-              ? PanAfricanColors.primary.withValues(alpha: 0.5)
+              ? ModernGriotColors.primary.withValues(alpha: 0.5)
               : (isDark ? Theme.of(context).colorScheme.surface.withValues(alpha: 0.12) : PanAfricanColors.outline.withValues(alpha: 0.2)),
           width: isCompleted ? 2 : 1,
         ),
@@ -339,10 +340,10 @@ class _DailyChallengesWidgetState extends ConsumerState<DailyChallengesWidget> {
                     value: challenge.progressPercent,
                     backgroundColor: isDark 
                         ? Theme.of(context).colorScheme.surface.withValues(alpha: 0.12)
-                        : PanAfricanColors.primary.withValues(alpha: 0.1),
+                        : ModernGriotColors.primary.withValues(alpha: 0.1),
                     valueColor: AlwaysStoppedAnimation<Color>(
                       isCompleted 
-                          ? PanAfricanColors.primary 
+                          ? ModernGriotColors.primary 
                           : _getDifficultyColor(challenge.difficulty),
                     ),
                     minHeight: 8.h,
@@ -375,7 +376,7 @@ class _DailyChallengesWidgetState extends ConsumerState<DailyChallengesWidget> {
                 _buildRewardChip(
                   Icons.monetization_on_rounded,
                   '+${challenge.cowriesReward}',
-                  PanAfricanColors.primary,
+                  ModernGriotColors.primary,
                 ),
               const Spacer(),
               // Claim button
@@ -479,7 +480,7 @@ class _DailyChallengesWidgetState extends ConsumerState<DailyChallengesWidget> {
         vertical: PanAfricanSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: PanAfricanColors.primary.withValues(alpha: 0.1),
+        color: ModernGriotColors.primary.withValues(alpha: 0.1),
         borderRadius: PanAfricanRadius.roundBR,
       ),
       child: Row(
@@ -488,7 +489,7 @@ class _DailyChallengesWidgetState extends ConsumerState<DailyChallengesWidget> {
           Icon(
             Icons.check_circle_rounded,
             size: 14.sp,
-            color: PanAfricanColors.primary,
+            color: ModernGriotColors.primary,
           ),
           SizedBox(width: 4.w),
           Text(
@@ -496,7 +497,7 @@ class _DailyChallengesWidgetState extends ConsumerState<DailyChallengesWidget> {
             style: TextStyle(
               fontSize: 12.sp,
               fontWeight: FontWeight.bold,
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               letterSpacing: 1,
             ),
           ),
@@ -545,7 +546,7 @@ class _DailyChallengesWidgetState extends ConsumerState<DailyChallengesWidget> {
         child: Text(
           'View All Challenges →',
           style: PanAfricanTypography.labelMedium(context).copyWith(
-            color: PanAfricanColors.primary,
+            color: ModernGriotColors.primary,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -556,7 +557,7 @@ class _DailyChallengesWidgetState extends ConsumerState<DailyChallengesWidget> {
   Color _getDifficultyColor(ChallengeDifficulty difficulty) {
     switch (difficulty) {
       case ChallengeDifficulty.easy:
-        return PanAfricanColors.primary;
+        return ModernGriotColors.primary;
       case ChallengeDifficulty.medium:
         return context.panSecondary;
       case ChallengeDifficulty.hard:

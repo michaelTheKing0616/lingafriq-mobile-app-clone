@@ -9,6 +9,7 @@ import '../../models/quest_model.dart';
 import '../../screens/loading/dynamic_loading_screen.dart';
 import '../../services/connectivity_service.dart';
 import '../../widgets/animations/smooth_transitions.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// "The Great Journey" Quest/Story Mode Screen
 class QuestScreen extends ConsumerStatefulWidget {
@@ -112,7 +113,7 @@ class _QuestScreenState extends ConsumerState<QuestScreen> {
                         'Got it',
                         style: PanAfricanTypography.labelLarge(
                           context,
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                         ),
                       ),
                     ),
@@ -249,7 +250,7 @@ class _ChapterCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: chapter.isCompleted
                             ? context.panSuccess.withValues(alpha: 0.15)
-                            : PanAfricanColors.primaryContainer,
+                            : ModernGriotColors.primaryContainer,
                         borderRadius: PanAfricanRadius.mdBR,
                       ),
                       child: Center(
@@ -619,7 +620,7 @@ class _ChapterDetailScreenState extends ConsumerState<_ChapterDetailScreen> {
                 decoration: BoxDecoration(
                   color: lesson.isCompleted
                       ? context.panSuccess
-                      : PanAfricanColors.primary,
+                      : ModernGriotColors.primary,
                   shape: BoxShape.circle,
                 ),
                 child: Center(

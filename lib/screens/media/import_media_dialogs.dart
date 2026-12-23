@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Edit Transcription Dialog
 class EditTranscriptionDialog extends StatefulWidget {
@@ -102,7 +103,7 @@ class _CustomizeTranscriptionDialogState extends State<CustomizeTranscriptionDia
     return AlertDialog(
       title: Row(
         children: [
-          const Icon(Icons.tune, color: PanAfricanColors.primary),
+          const Icon(Icons.tune, color: ModernGriotColors.primary),
           SizedBox(width: PanAfricanSpacing.sm),
           const Text('Customize Transcription'),
         ],
@@ -209,7 +210,7 @@ class _CustomizeTranscriptionDialogState extends State<CustomizeTranscriptionDia
           icon: const Icon(Icons.check),
           label: const Text('Apply'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: PanAfricanColors.primary,
+            backgroundColor: ModernGriotColors.primary,
             foregroundColor: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
@@ -351,7 +352,7 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
                           icon: Icon(Icons.add, size: 18.sp),
                           label: const Text('Add Section'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: PanAfricanColors.primary,
+                            backgroundColor: ModernGriotColors.primary,
                             foregroundColor: Theme.of(context).colorScheme.onPrimary,
                             padding: EdgeInsets.symmetric(
                               horizontal: PanAfricanSpacing.md,
@@ -455,7 +456,7 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
                     icon: const Icon(Icons.save),
                     label: const Text('Save Lesson'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: PanAfricanColors.primary,
+                      backgroundColor: ModernGriotColors.primary,
                       foregroundColor: Theme.of(context).colorScheme.onPrimary,
                     ),
                   ),

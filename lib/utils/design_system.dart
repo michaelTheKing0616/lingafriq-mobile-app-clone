@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/utils.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Modern Design System for LingAfriq
 /// Based on Material Design 3 principles and modern UI best practices
@@ -58,14 +59,14 @@ class DesignSystem {
   static const LinearGradient accentGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [PanAfricanColors.primary, LingAfriqTokens.hexFF735C00],
+    colors: [ModernGriotColors.primary, LingAfriqTokens.hexFF735C00],
   );
 
   // Pan-African Design Gradients
   static const LinearGradient stitchPrimaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [PanAfricanColors.primary, LingAfriqTokens.hexFF22C55E],
+    colors: [ModernGriotColors.primary, LingAfriqTokens.hexFF22C55E],
   );
 
   static const LinearGradient successGradient = LinearGradient(
@@ -132,7 +133,7 @@ class ModernCardV2 extends StatelessWidget {
     final isDark = context.isDarkMode;
     final cardColor = color ?? (isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight);
     final border = isSelected 
-        ? Border.all(color: PanAfricanColors.primary, width: 2)
+        ? Border.all(color: ModernGriotColors.primary, width: 2)
         : Border.all(
             color: borderColor ?? (isDark ? PanAfricanColors.borderDark : PanAfricanColors.borderLight),
             width: 2,
@@ -143,7 +144,7 @@ class ModernCardV2 extends StatelessWidget {
       padding: padding ?? const EdgeInsets.all(DesignSystem.spacingM),
       decoration: BoxDecoration(
         color: isSelected 
-            ? PanAfricanColors.primary.withValues(alpha: 0.2)
+            ? ModernGriotColors.primary.withValues(alpha: 0.2)
             : cardColor,
         borderRadius: BorderRadius.circular(borderRadius),
         border: border,
@@ -188,10 +189,10 @@ class ModernLanguageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
     final cardColor = isSelected
-        ? PanAfricanColors.primary.withValues(alpha: 0.2)
+        ? ModernGriotColors.primary.withValues(alpha: 0.2)
         : (isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight);
     final borderColor = isSelected
-        ? PanAfricanColors.primary
+        ? ModernGriotColors.primary
         : (isDark ? PanAfricanColors.borderDark : PanAfricanColors.borderLight);
 
     return Container(

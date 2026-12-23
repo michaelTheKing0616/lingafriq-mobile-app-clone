@@ -6,6 +6,7 @@ import 'package:lingafriq/services/content/native_review_checklist_service.dart'
 import 'package:lingafriq/utils/curriculum_languages.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// In-app native reviewer sign-off for bundled curriculum content.
 class NativeContentReviewScreen extends ConsumerStatefulWidget {
@@ -203,7 +204,7 @@ class _NativeContentReviewScreenState
                         Icon(
                           Icons.check_circle_outline,
                           size: 18.sp,
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                         ),
                         SizedBox(width: 8.w),
                         Expanded(

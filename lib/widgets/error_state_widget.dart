@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// A clean, standardized error state widget with optional retry.
 class AppErrorState extends StatelessWidget {
@@ -63,9 +64,9 @@ class AppErrorState extends StatelessWidget {
                 icon: Icon(Icons.refresh_rounded, size: 18.sp),
                 label: const Text('Try Again'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: PanAfricanColors.primary,
+                  foregroundColor: ModernGriotColors.primary,
                   side: BorderSide(
-                      color: PanAfricanColors.primary.withValues(alpha: 0.3)),
+                      color: ModernGriotColors.primary.withValues(alpha: 0.3)),
                   padding: EdgeInsets.symmetric(
                     horizontal: PanAfricanSpacing.lg,
                     vertical: PanAfricanSpacing.sm,

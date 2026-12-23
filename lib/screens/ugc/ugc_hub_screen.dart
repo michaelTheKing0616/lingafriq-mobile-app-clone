@@ -8,6 +8,7 @@ import 'package:lingafriq/utils/integration_helpers.dart';
 import 'package:lingafriq/screens/ugc/create_lesson_screen.dart';
 import 'package:lingafriq/screens/ugc/create_quiz_screen.dart';
 import 'package:lingafriq/screens/ugc/create_story_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Hub screen for User-Generated Content
 class UGCHubScreen extends ConsumerStatefulWidget {
@@ -229,7 +230,7 @@ class _UGCHubScreenState extends ConsumerState<UGCHubScreen> {
               future: _contentFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator(color: PanAfricanColors.primary));
+                  return const Center(child: CircularProgressIndicator(color: ModernGriotColors.primary));
                 }
 
                 if (snapshot.hasError) {

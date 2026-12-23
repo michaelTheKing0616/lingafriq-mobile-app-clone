@@ -7,6 +7,7 @@ import 'package:lingafriq/avatars/customisation/slot_binding.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Server-verified mastery ids (ADR-032). Client never invents unlocks.
 class AvatarEditorEntitlements {
@@ -310,7 +311,7 @@ class _SkinToneRow extends StatelessWidget {
                           color: tone.color,
                           border: Border.all(
                             color: selected
-                                ? PanAfricanColors.primary
+                                ? ModernGriotColors.primary
                                 : Theme.of(context).dividerColor,
                             width: selected ? 3 : 1,
                           ),
@@ -499,7 +500,7 @@ class AvatarEditorItemTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(PanAfricanRadius.md),
               border: Border.all(
                 color: selected
-                    ? PanAfricanColors.primary
+                    ? ModernGriotColors.primary
                     : Theme.of(context).dividerColor.withValues(alpha: 0.4),
                 width: selected ? 2 : 1,
               ),
@@ -520,7 +521,7 @@ class AvatarEditorItemTile extends StatelessWidget {
                           : const Icon(
                               Icons.checkroom_outlined,
                               size: 28,
-                              color: PanAfricanColors.primary,
+                              color: ModernGriotColors.primary,
                             ),
                     ),
                   ),

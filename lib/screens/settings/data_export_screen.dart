@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 const String dataSubjectExportApiPath = '/api/v2/data-subject/export';
 const String dataSubjectDeletionApiPath = '/api/v2/data-subject/deletion';
@@ -246,7 +247,7 @@ class DataExportScreen extends HookConsumerWidget {
           style: PanAfricanTypography.titleLarge(context)
               .copyWith(color: colorScheme.onPrimary),
         ),
-        backgroundColor: PanAfricanColors.primary,
+        backgroundColor: ModernGriotColors.primary,
       ),
       body: ResponsiveSafeArea(
         child: SingleChildScrollView(

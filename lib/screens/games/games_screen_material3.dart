@@ -18,6 +18,7 @@ import 'game_catalog.dart';
 import 'game_catalog_l10n.dart';
 import 'game_onboarding_overlay.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Server catalog merged over the bundled one; throws when offline.
 final gamesRemoteCatalogProvider =
@@ -36,7 +37,7 @@ final gamesHubLanguageProvider = FutureProvider.autoDispose<String>(
 
 const _ink = LingAfriqTokens.hexFF1F2340;
 const _muted = LingAfriqTokens.hexFF5B607A;
-const _navy = LingAfriqTokens.navy;
+const _navy = ModernGriotColors.primary;
 const _line = LingAfriqTokens.hexFFE3E5EF;
 
 /// Tile colours (NYT Games hub pattern, recoloured to the LingAfriq

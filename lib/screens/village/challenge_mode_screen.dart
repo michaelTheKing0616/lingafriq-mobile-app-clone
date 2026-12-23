@@ -7,6 +7,7 @@ import 'package:lingafriq/providers/hearts_provider.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/gamification/hearts_widget.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Challenge Mode hub — reference: Duolingo optional “hard mode” (hearts only inside runs).
 class ChallengeModeScreen extends ConsumerStatefulWidget {
@@ -93,7 +94,7 @@ class _ChallengeModeScreenState extends ConsumerState<ChallengeModeScreen> {
                   label: const Text('Start Challenge run'),
                   style: FilledButton.styleFrom(
                     minimumSize: Size.fromHeight(48.h),
-                    backgroundColor: PanAfricanColors.primary,
+                    backgroundColor: ModernGriotColors.primary,
                   ),
                 ),
             ],
@@ -122,7 +123,7 @@ class _ChallengeModeScreenState extends ConsumerState<ChallengeModeScreen> {
                       onPressed: () => _answer(correct: true),
                       style: FilledButton.styleFrom(
                         minimumSize: Size.fromHeight(48.h),
-                        backgroundColor: PanAfricanColors.primary,
+                        backgroundColor: ModernGriotColors.primary,
                       ),
                       child: const Text('Got it'),
                     ),
@@ -136,7 +137,7 @@ class _ChallengeModeScreenState extends ConsumerState<ChallengeModeScreen> {
                     ? Icons.favorite_border_rounded
                     : Icons.emoji_events_rounded,
                 size: 56.sp,
-                color: _ranOutOfHearts ? context.panTertiary : PanAfricanColors.primary,
+                color: _ranOutOfHearts ? context.panTertiary : ModernGriotColors.primary,
               ),
               SizedBox(height: PanAfricanSpacing.md),
               Text(

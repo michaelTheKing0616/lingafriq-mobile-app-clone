@@ -11,6 +11,7 @@ import '../../services/ai_gateway_client.dart';
 import '../../utils/pan_african_design_system.dart';
 import 'story_chain_game.dart';
 import 'story_playback.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 enum StoryChainPhase {
   loading,
@@ -463,7 +464,7 @@ class _StoryChainScreenState extends ConsumerState<StoryChainScreen> {
             Semantics(
               label: 'Playback beat ${_playbackIndex + 1}',
               child: Card(
-                color: PanAfricanColors.primaryContainer,
+                color: ModernGriotColors.primaryContainer,
                 child: Padding(
                   padding: EdgeInsets.all(PanAfricanSpacing.lg),
                   child: Text(

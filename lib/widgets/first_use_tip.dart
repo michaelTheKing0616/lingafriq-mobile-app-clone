@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Copy keys and one-sentence tips revived from preloader intro text.
 abstract final class FirstUseTipIds {
@@ -175,7 +176,7 @@ class FirstUseTip extends StatelessWidget {
 
     return Material(
       key: const ValueKey('phase-shown'),
-      color: PanAfricanColors.primary.withValues(alpha: 0.08),
+      color: ModernGriotColors.primary.withValues(alpha: 0.08),
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: PanAfricanSpacing.md,
@@ -205,7 +206,7 @@ class FirstUseTip extends StatelessWidget {
                     onDismiss?.call();
                   },
                   style: TextButton.styleFrom(
-                    foregroundColor: PanAfricanColors.primary,
+                    foregroundColor: ModernGriotColors.primary,
                     padding: EdgeInsets.zero,
                     minimumSize: Size(PanAfricanSpacing.xxl, PanAfricanSpacing.xxl),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,

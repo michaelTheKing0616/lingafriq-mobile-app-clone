@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Full-screen celebration overlay shown after completing a lesson
 class LessonCompleteAnimation extends StatefulWidget {
@@ -127,7 +128,7 @@ class _LessonCompleteAnimationState extends State<LessonCompleteAnimation>
     final colors = [
       context.panSecondary,
       context.panTertiary,
-      PanAfricanColors.primaryLight,
+      ModernGriotColorsDark.primary,
       PanAfricanColors.kenteBlue,
       Colors.orange,
       Colors.red,
@@ -333,7 +334,7 @@ class _LessonCompleteAnimationState extends State<LessonCompleteAnimation>
                         child: ElevatedButton(
                           onPressed: widget.onContinue,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: PanAfricanColors.primary,
+                            backgroundColor: ModernGriotColors.primary,
                             foregroundColor: Colors.white,
                             padding: EdgeInsets.symmetric(
                               horizontal: 48.w,

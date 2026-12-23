@@ -13,6 +13,7 @@ import '../../widgets/skeleton_loader.dart';
 import '../../providers/tribe_vs_tribe_provider.dart';
 import '../../providers/gamification_provider.dart';
 import '../../models/user_gamification_model.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Tribe vs Tribe Events Screen
 class TribeVsTribeScreen extends ConsumerStatefulWidget {
@@ -367,7 +368,7 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.favorite, color: PanAfricanColors.primary, size: 20.sp),
+                        Icon(Icons.favorite, color: ModernGriotColors.primary, size: 20.sp),
                         SizedBox(width: PanAfricanSpacing.sm),
                         Text(
                           'Contribute to Your Tribe',
@@ -388,7 +389,7 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
                       width: double.infinity,
                       child: FilledButton(
                         style: FilledButton.styleFrom(
-                          backgroundColor: PanAfricanColors.primary,
+                          backgroundColor: ModernGriotColors.primary,
                           padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.sm),
                           shape: RoundedRectangleBorder(
                             borderRadius: PanAfricanRadius.lgBR,
@@ -589,7 +590,7 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
     if (rank == 0) return Colors.amber;
     if (rank == 1) return Colors.grey;
     if (rank == 2) return Colors.brown;
-    return Colors.blue;
+    return ModernGriotColors.primary;
   }
 
   Widget _buildTribeCard(
@@ -606,12 +607,12 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
       margin: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
       decoration: BoxDecoration(
         color: isUserTribe
-            ? PanAfricanColors.primary.withValues(alpha: 0.1)
+            ? ModernGriotColors.primary.withValues(alpha: 0.1)
             : (isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight),
         borderRadius: PanAfricanRadius.lgBR,
         boxShadow: isUserTribe ? PanAfricanShadows.md : PanAfricanShadows.sm,
         border: isUserTribe
-            ? Border.all(color: PanAfricanColors.primary, width: 2)
+            ? Border.all(color: ModernGriotColors.primary, width: 2)
             : null,
       ),
       child: ListTile(
@@ -654,7 +655,7 @@ class _TribeVsTribeScreenState extends ConsumerState<TribeVsTribeScreen> {
             ? Text(
                 'Your Tribe',
                 style: PanAfricanTypography.labelLarge(context).copyWith(
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                 ),
               )
             : null,

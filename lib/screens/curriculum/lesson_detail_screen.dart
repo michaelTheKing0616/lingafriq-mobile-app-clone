@@ -13,6 +13,7 @@ import 'package:lingafriq/services/deep_link_service.dart';
 import 'package:lingafriq/providers/offline_download_provider.dart';
 import 'package:lingafriq/widgets/performance/optimized_list_view.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Hero language/level line from stored values. Missing or blank fields stay unlabeled.
 String? storedLessonDetailHeroLabel(String language, String level) {
@@ -484,7 +485,7 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen>
                     children: [
                       PanAfricanBadge(
                         label: '$vocabCount vocab',
-                        color: PanAfricanColors.primary,
+                        color: ModernGriotColors.primary,
                         icon: Icons.translate_rounded,
                       ),
                       SizedBox(width: PanAfricanSpacing.sm),
@@ -542,7 +543,7 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen>
               icon: const Icon(Icons.refresh),
               label: const Text('Retry'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: PanAfricanColors.primary,
+                backgroundColor: ModernGriotColors.primary,
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 padding: EdgeInsets.symmetric(horizontal: 32.sp, vertical: 16.sp),
                 shape: RoundedRectangleBorder(
@@ -608,7 +609,7 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen>
                   SizedBox(height: 4.sp),
                   Chip(
                     label: Text(word.pos!),
-                    backgroundColor: PanAfricanColors.primary.withValues(alpha: 0.2),
+                    backgroundColor: ModernGriotColors.primary.withValues(alpha: 0.2),
                   ),
                 ],
                 if (word.example != null) ...[
@@ -698,7 +699,7 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen>
           padding: EdgeInsets.all(16.sp),
           decoration: BoxDecoration(
             color: speaker == 'A'
-                ? PanAfricanColors.primary.withValues(alpha: 0.2)
+                ? ModernGriotColors.primary.withValues(alpha: 0.2)
                 : (isDark ? LingAfriqTokens.hexFF2A4A35 : Colors.grey[100]),
             borderRadius: BorderRadius.circular(12),
           ),
@@ -706,7 +707,7 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CircleAvatar(
-                backgroundColor: PanAfricanColors.primary,
+                backgroundColor: ModernGriotColors.primary,
                 child: Text(speaker),
               ),
               SizedBox(width: 12.sp),
@@ -756,7 +757,7 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen>
                     style: TextStyle(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.bold,
-                      color: PanAfricanColors.primary,
+                      color: ModernGriotColors.primary,
                     ),
                   ),
                   SizedBox(height: 8.sp),

@@ -23,6 +23,7 @@ import 'package:lingafriq/utils/utils.dart';
 import 'package:lingafriq/widgets/gamification/combo_display_widget.dart';
 import 'package:lingafriq/widgets/gamification/combo_tracker.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Minimum due or reviewed pairs needed to start a real match round.
 const int kWordMatchMinPairs = 2;
@@ -637,7 +638,7 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                PanAfricanColors.primary,
+                ModernGriotColors.primary,
                 context.panSecondary,
               ],
             ),
@@ -764,7 +765,7 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
           children: [
             Icon(
               Icons.check_circle,
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               size: 24.sp,
               semanticLabel: label,
             ),
@@ -816,14 +817,14 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
                   color: card.isMatched
                       ? context.panSuccess.withValues(alpha: 0.2)
                       : isSelected
-                          ? PanAfricanColors.primary.withValues(alpha: 0.2)
+                          ? ModernGriotColors.primary.withValues(alpha: 0.2)
                           : null,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: card.isMatched
                         ? context.panSuccess
                         : isSelected
-                            ? PanAfricanColors.primary
+                            ? ModernGriotColors.primary
                             : Colors.transparent,
                     width: 2,
                   ),

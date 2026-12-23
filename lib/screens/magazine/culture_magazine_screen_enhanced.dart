@@ -17,6 +17,7 @@ import 'package:lingafriq/providers/onboarding_provider.dart';
 import 'package:lingafriq/services/curriculum_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'culture_magazine_enhanced_features.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Returns a stored magazine field, or an empty string when it is missing or blank.
 String storedMagazineLabel(dynamic value) {
@@ -322,7 +323,7 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
                 height: 24.w,
                 child: const CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                 ),
               ),
             )
@@ -376,7 +377,7 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const CircularProgressIndicator(
-                            color: PanAfricanColors.primary,
+                            color: ModernGriotColors.primary,
                           ),
                           SizedBox(height: PanAfricanSpacing.md),
                           Text(
@@ -409,13 +410,13 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
                               icon: const Icon(
                                 Icons.refresh_rounded,
                                 size: 20,
-                                color: PanAfricanColors.primary,
+                                color: ModernGriotColors.primary,
                               ),
                               label: Text(
                                 l10nOf(context).shellRetry,
                                 style: PanAfricanTypography.labelLarge(
                                   context,
-                                ).copyWith(color: PanAfricanColors.primary),
+                                ).copyWith(color: ModernGriotColors.primary),
                               ),
                             ),
                           ],
@@ -464,13 +465,13 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
                               icon: const Icon(
                                 Icons.refresh_rounded,
                                 size: 20,
-                                color: PanAfricanColors.primary,
+                                color: ModernGriotColors.primary,
                               ),
                               label: Text(
                                 l10nOf(context).shellRetry,
                                 style: PanAfricanTypography.labelLarge(
                                   context,
-                                ).copyWith(color: PanAfricanColors.primary),
+                                ).copyWith(color: ModernGriotColors.primary),
                               ),
                             ),
                           ],
@@ -547,7 +548,7 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
                               bottom: PanAfricanSpacing.md,
                             ),
                             child: const CircularProgressIndicator(
-                              color: PanAfricanColors.primary,
+                              color: ModernGriotColors.primary,
                             ),
                           )
                         else if (hasMore.value)
@@ -561,7 +562,7 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
                                 'Load more articles',
                                 style: PanAfricanTypography.labelLarge(
                                   context,
-                                ).copyWith(color: PanAfricanColors.primary),
+                                ).copyWith(color: ModernGriotColors.primary),
                               ),
                             ),
                           ),
@@ -618,8 +619,8 @@ class CultureMagazineScreenEnhanced extends HookConsumerWidget {
                   selected && category != 'All' ? category.toLowerCase() : null,
                 );
               },
-              selectedColor: PanAfricanColors.primaryContainer,
-              checkmarkColor: PanAfricanColors.primary,
+              selectedColor: ModernGriotColors.primaryContainer,
+              checkmarkColor: ModernGriotColors.primary,
               backgroundColor: isDark
                   ? PanAfricanColors.surfaceContainerDark
                   : PanAfricanColors.surfaceContainerLight,
@@ -779,7 +780,7 @@ class _ArticleCard extends StatelessWidget {
                           Icon(
                             Icons.translate,
                             size: 16.sp,
-                            color: PanAfricanColors.primary,
+                            color: ModernGriotColors.primary,
                           ),
                       ],
                     ),

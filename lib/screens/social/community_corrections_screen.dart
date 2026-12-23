@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// P9-951 — verified-native correction feed (ref: Babbel community Q&A + Duolingo sentence discussions).
 class CommunityCorrectionsScreen extends HookConsumerWidget {
@@ -336,7 +337,7 @@ class _CorrectionCard extends StatelessWidget {
                 Text(
                   'Native correction',
                   style: PanAfricanTypography.labelSmall(context).copyWith(
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -393,13 +394,13 @@ class _LanguageChip extends StatelessWidget {
         vertical: PanAfricanSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: PanAfricanColors.primary.withValues(alpha: 0.12),
+        color: ModernGriotColors.primary.withValues(alpha: 0.12),
         borderRadius: PanAfricanRadius.roundBR,
       ),
       child: Text(
         language.toUpperCase(),
         style: PanAfricanTypography.labelSmall(context).copyWith(
-          color: PanAfricanColors.primary,
+          color: ModernGriotColors.primary,
           fontWeight: FontWeight.bold,
         ),
       ),

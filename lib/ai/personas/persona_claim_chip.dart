@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// P11-003 claim support levels (parity with server `ClaimSupport`).
 enum PersonaClaimSupport {
@@ -25,8 +26,8 @@ PersonaClaimSupport? personaClaimSupportFromString(String raw) {
 
 /// Design tokens: chip.surface | chip.text (P11-005).
 abstract final class PersonaClaimChipColors {
-  static const documentedSurface = PanAfricanColors.primaryContainer;
-  static const documentedText = PanAfricanColors.onPrimaryContainer;
+  static const documentedSurface = ModernGriotColors.primaryContainer;
+  static const documentedText = ModernGriotColors.onPrimaryContainer;
   static const inferredSurface = LingAfriqTokens.hexFFE3F2FD;
   static const inferredText = LingAfriqTokens.hexFF1565C0;
   static const legendSurface = PanAfricanColors.tertiaryContainer;

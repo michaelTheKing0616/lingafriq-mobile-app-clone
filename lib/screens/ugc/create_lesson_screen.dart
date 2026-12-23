@@ -14,6 +14,7 @@ import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/integration_helpers.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Screen for creating user-generated lessons
 class CreateLessonScreen extends HookConsumerWidget {
@@ -170,7 +171,7 @@ class CreateLessonScreen extends HookConsumerWidget {
               ),
             )
           : !languageReady.value
-              ? const Center(child: CircularProgressIndicator(color: PanAfricanColors.primary))
+              ? const Center(child: CircularProgressIndicator(color: ModernGriotColors.primary))
               : SingleChildScrollView(
         padding: EdgeInsets.all(PanAfricanSpacing.md),
         child: Column(
@@ -375,7 +376,7 @@ class CreateLessonScreen extends HookConsumerWidget {
                 }
               },
               style: FilledButton.styleFrom(
-                backgroundColor: PanAfricanColors.primary,
+                backgroundColor: ModernGriotColors.primary,
                 padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.md),
                 shape: RoundedRectangleBorder(borderRadius: PanAfricanRadius.lgBR),
               ),

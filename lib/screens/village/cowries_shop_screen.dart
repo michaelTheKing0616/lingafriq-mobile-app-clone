@@ -7,6 +7,7 @@ import 'package:lingafriq/services/capability_gate.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/gamification/gamification_widgets.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Cowries shop — reference: Duolingo gems shop (clear list, confirm sheet, honest labels).
 class CowriesShopScreen extends ConsumerStatefulWidget {
@@ -141,7 +142,7 @@ class _CowriesShopScreenState extends ConsumerState<CowriesShopScreen> {
                       child: Text(
                         _statusMessage!,
                         style: PanAfricanTypography.bodySmall(context).copyWith(
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                         ),
                       ),
                     ),
@@ -203,7 +204,7 @@ class _CowriesShopScreenState extends ConsumerState<CowriesShopScreen> {
                                       ],
                                     ),
                                     owned
-                                        ? const Icon(Icons.check_circle, color: PanAfricanColors.primary)
+                                        ? const Icon(Icons.check_circle, color: ModernGriotColors.primary)
                                         : FilledButton(
                                             onPressed: disabled
                                                 ? null

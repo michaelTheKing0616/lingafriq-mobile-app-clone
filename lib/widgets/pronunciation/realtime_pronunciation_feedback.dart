@@ -18,6 +18,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import '../../services/voice/advanced_pronunciation_service.dart';
 import '../../utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Real-time Pronunciation Feedback Widget
 class RealtimePronunciationFeedback extends HookConsumerWidget {
@@ -362,9 +363,9 @@ class _FeedbackIndicators extends StatelessWidget {
       case 'pronunciation':
         return Colors.orange;
       case 'tone':
-        return Colors.purple;
+        return ModernGriotColors.brandOrange;
       case 'fluency':
-        return Colors.blue;
+        return ModernGriotColors.primary;
       case 'volume':
         return Colors.red;
       default:

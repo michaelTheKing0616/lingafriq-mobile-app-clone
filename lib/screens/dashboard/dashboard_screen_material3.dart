@@ -30,6 +30,7 @@ import 'package:lingafriq/widgets/adaptive_progress_indicator.dart';
 import 'package:lingafriq/widgets/error_widet.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Progress used by Continue Learning. Prefers completed/total, then score.
 double continueLearningProgress(Language language) {
@@ -340,7 +341,7 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
               label: 'Level',
               value: '$level',
               icon: Icons.trending_up,
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               isDark: isDark,
             ),
           ).animate(delay: 300.ms).fadeIn(duration: 300.ms).slideX(begin: 0.2),
@@ -607,7 +608,7 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
                   value: progress,
                   backgroundColor: PanAfricanColors.neutralLight,
                   valueColor: const AlwaysStoppedAnimation<Color>(
-                    PanAfricanColors.primary,
+                    ModernGriotColors.primary,
                   ),
                   minHeight: 6.h,
                 ),
@@ -792,7 +793,7 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
                                   backgroundColor:
                                       PanAfricanColors.neutralLight,
                                   valueColor: const AlwaysStoppedAnimation<Color>(
-                                    PanAfricanColors.primary,
+                                    ModernGriotColors.primary,
                                   ),
                                   minHeight: 6,
                                 )
@@ -905,7 +906,7 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
                       ),
                       PanAfricanBadge(
                         label: 'Level $level',
-                        color: PanAfricanColors.primary,
+                        color: ModernGriotColors.primary,
                         icon: Icons.trending_up,
                       ),
                     ],
@@ -925,7 +926,7 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
                           ),
                         );
                       },
-                      backgroundColor: PanAfricanColors.primary,
+                      backgroundColor: ModernGriotColors.primary,
                       foregroundColor: Theme.of(context).colorScheme.onPrimary,
                     ),
                   ),
@@ -956,7 +957,7 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
           children: [
             Icon(
               Icons.check_circle_outline,
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               size: 24.sp,
             ),
             SizedBox(width: PanAfricanSpacing.sm),
@@ -1026,7 +1027,7 @@ class _ProgressRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final ringColor = isDark
         ? context.panSecondary
-        : PanAfricanColors.primary;
+        : ModernGriotColors.primary;
     final bgColor = isDark
         ? PanAfricanColors.surfaceContainerDark
         : PanAfricanColors.surfaceContainerLight;
@@ -1153,7 +1154,7 @@ class _GoalMeta {
         return const _GoalMeta(
           label: 'Lessons',
           icon: Icons.menu_book_rounded,
-          color: PanAfricanColors.primary,
+          color: ModernGriotColors.primary,
         );
       case 'quizzes':
         return const _GoalMeta(
@@ -1183,7 +1184,7 @@ class _GoalMeta {
         return const _GoalMeta(
           label: 'Goal',
           icon: Icons.check_circle_rounded,
-          color: PanAfricanColors.primary,
+          color: ModernGriotColors.primary,
         );
     }
   }
@@ -1268,7 +1269,7 @@ class _QuickActionCard extends StatelessWidget {
             children: [
               Icon(
                 icon,
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
                 size: 24.sp,
                 semanticLabel: title,
               ),

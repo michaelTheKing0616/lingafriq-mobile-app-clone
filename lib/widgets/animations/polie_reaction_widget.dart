@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Character reaction states for Polie
 enum PolieReactionState {
@@ -164,7 +165,7 @@ class _PolieReactionWidgetState extends State<PolieReactionWidget>
       case PolieReactionState.sleeping:
         return PanAfricanColors.neutralMedium;
       case PolieReactionState.idle:
-        return PanAfricanColors.primary;
+        return ModernGriotColors.primary;
     }
   }
 

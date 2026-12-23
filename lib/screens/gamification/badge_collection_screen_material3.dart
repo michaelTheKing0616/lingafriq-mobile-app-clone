@@ -12,6 +12,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/performance_utils.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Beautiful Material 3 Badge Collection Screen
 class BadgeCollectionScreenMaterial3 extends HookConsumerWidget {
@@ -142,8 +143,8 @@ class BadgeCollectionScreenMaterial3 extends HookConsumerWidget {
                             HapticFeedback.lightImpact();
                             selectedCategory.value = selected && category != 'All' ? category : null;
                           },
-                          selectedColor: PanAfricanColors.primaryContainer,
-                          checkmarkColor: PanAfricanColors.primary,
+                          selectedColor: ModernGriotColors.primaryContainer,
+                          checkmarkColor: ModernGriotColors.primary,
                         ),
                       ),
                     );
@@ -375,7 +376,7 @@ class _BadgeCard extends StatelessWidget {
       case 'rare':
         return PanAfricanColors.kenteBlue;
       case 'uncommon':
-        return PanAfricanColors.primary;
+        return ModernGriotColors.primary;
       default:
         return PanAfricanColors.neutralMedium;
     }

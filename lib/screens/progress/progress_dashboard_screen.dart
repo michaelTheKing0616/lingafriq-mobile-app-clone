@@ -10,6 +10,7 @@ import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/utils.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Gold used for active days and bars (text-safe dark variant for labels).
 const kProgressGold = LingAfriqTokens.hexFFFFC53D;
@@ -145,7 +146,7 @@ class _Body extends ConsumerWidget {
             if (m.hasKnownWords)
               _Tile(
                 Icons.lightbulb_rounded,
-                PanAfricanColors.primary,
+                ModernGriotColors.primary,
                 '${m.knownWords}',
                 l.pgKnownWords,
               ),
@@ -250,7 +251,7 @@ class _WeekHero extends StatelessWidget {
                     ? Icons.trending_down_rounded
                     : Icons.trending_flat_rounded,
                 color: diff >= 0
-                    ? PanAfricanColors.primary
+                    ? ModernGriotColors.primary
                     : scheme.onSurfaceVariant,
                 size: 20.sp,
               ),
@@ -260,7 +261,7 @@ class _WeekHero extends StatelessWidget {
                   trend,
                   style: PanAfricanTypography.bodyMedium(context).copyWith(
                     color: diff >= 0
-                        ? PanAfricanColors.primary
+                        ? ModernGriotColors.primary
                         : scheme.onSurfaceVariant,
                     fontWeight: FontWeight.w700,
                   ),
@@ -303,7 +304,7 @@ class _WeekHero extends StatelessWidget {
                                         color: v == 0
                                             ? scheme.outlineVariant
                                             : isToday
-                                            ? PanAfricanColors.primary
+                                            ? ModernGriotColors.primary
                                             : kProgressGold,
                                         borderRadius: BorderRadius.circular(6),
                                       ),
@@ -320,7 +321,7 @@ class _WeekHero extends StatelessWidget {
                                         context,
                                       ).copyWith(
                                         color: isToday
-                                            ? PanAfricanColors.primary
+                                            ? ModernGriotColors.primary
                                             : scheme.onSurfaceVariant,
                                         fontWeight: isToday
                                             ? FontWeight.w900
@@ -409,7 +410,7 @@ class _Dot extends StatelessWidget {
         shape: BoxShape.circle,
         color: active ? kProgressGold : scheme.surfaceContainerHighest,
         border: today
-            ? Border.all(color: PanAfricanColors.primary, width: 3)
+            ? Border.all(color: ModernGriotColors.primary, width: 3)
             : null,
       ),
       child: active
@@ -569,7 +570,7 @@ class _Activities extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: e.value / top,
                       minHeight: 8,
-                      color: i == 0 ? PanAfricanColors.primary : kProgressGold,
+                      color: i == 0 ? ModernGriotColors.primary : kProgressGold,
                       backgroundColor: scheme.surfaceContainerHighest,
                     ),
                   ),
@@ -595,7 +596,7 @@ class _EmptyCard extends StatelessWidget {
       padding: EdgeInsets.all(PanAfricanSpacing.md),
       child: Row(
         children: [
-          Icon(Icons.eco_rounded, color: PanAfricanColors.primary, size: 40.sp),
+          Icon(Icons.eco_rounded, color: ModernGriotColors.primary, size: 40.sp),
           SizedBox(width: PanAfricanSpacing.sm),
           Expanded(
             child: Column(
@@ -705,7 +706,7 @@ class _StreakHeroState extends State<StreakHero>
         : hit != null
         ? l.pgMilestoneHit(hit)
         : l.pgNextGoal(goal - s.streak, goal);
-    const navy = LingAfriqTokens.navy;
+    const navy = ModernGriotColors.primary;
     return Semantics(
       key: const Key('pg-streak'),
       container: true,
@@ -910,7 +911,7 @@ class _ErrorPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ColoredBox(
-                    color: LingAfriqTokens.navy,
+                    color: ModernGriotColors.primary,
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         vertical: PanAfricanSpacing.lg,
@@ -1039,7 +1040,7 @@ class _SkeletonState extends State<_Skeleton>
           height: 120,
           padding: EdgeInsets.all(PanAfricanSpacing.md),
           decoration: BoxDecoration(
-            color: LingAfriqTokens.navy,
+            color: ModernGriotColors.primary,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Row(

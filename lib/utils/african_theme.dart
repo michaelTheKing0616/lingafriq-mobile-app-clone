@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Pan-African Theme Colors and Design Elements
 /// Inspired by African cultures, landscapes, and traditions
@@ -8,7 +9,7 @@ import 'package:lingafriq/design/tokens.g.dart';
 @Deprecated('Use LingAfriqTokens. This file is a retired design system.')
 class AfricanTheme {
   // Pan-African Color Palette
-  static const Color primaryGreen = PanAfricanColors.primary; // Legacy alias
+  static const Color primaryGreen = ModernGriotColors.primary; // Legacy alias
   static const Color accentGold = LingAfriqTokens.hexFF735C00;
   static const Color earthBrown = PanAfricanColors.neutralDark;
   static const Color sunsetOrange = LingAfriqTokens.hexFF9E3D00;

@@ -10,6 +10,7 @@ import 'package:loading_overlay_pro/loading_overlay_pro.dart';
 
 import '../widgets/points_and_profile_image_builder.dart';
 import 'quiz_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class QuizAnswersScreen extends ConsumerWidget {
   final List<QuizModel> quiz;
@@ -129,7 +130,7 @@ class QuizAnswersScreen extends ConsumerWidget {
                         label: allCorrect ? "Continue" : "Try Again",
                         backgroundColor: allCorrect
                             ? context.panSuccess
-                            : PanAfricanColors.primary,
+                            : ModernGriotColors.primary,
                         foregroundColor: Theme.of(context).colorScheme.onPrimary,
                       ).pOnly(bottom: 24, top: 16),
                     ],

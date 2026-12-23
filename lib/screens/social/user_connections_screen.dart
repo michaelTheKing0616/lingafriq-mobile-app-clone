@@ -18,6 +18,7 @@ import 'package:lingafriq/models/private_chat_contact.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/widgets/error_state_widget.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class UserConnectionsScreen extends ConsumerStatefulWidget {
   const UserConnectionsScreen({super.key});
@@ -338,7 +339,7 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
           children: [
             CircleAvatar(
               radius: 24.w,
-              backgroundColor: PanAfricanColors.primary,
+              backgroundColor: ModernGriotColors.primary,
               child: Text(
                 username[0].toUpperCase(),
                 style: TextStyle(
@@ -385,7 +386,7 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
           label: 'Start private chat with $username',
           button: true,
           child: IconButton(
-          icon: const Icon(Icons.chat_bubble_outline_rounded, color: PanAfricanColors.primary, semanticLabel: 'Message'),
+          icon: const Icon(Icons.chat_bubble_outline_rounded, color: ModernGriotColors.primary, semanticLabel: 'Message'),
           onPressed: () {
             HapticFeedback.lightImpact();
             final contactMap = Map<String, dynamic>.from(userData);

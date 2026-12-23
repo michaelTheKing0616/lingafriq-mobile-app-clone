@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/services/quiz/can_do_grader.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Short conversation task. Finish runs [gradeConversation] and shows each
 /// can-do as met, not met, or unsure. An unavailable scorer stores nothing.
@@ -89,7 +90,7 @@ class _ConversationTaskItemState extends State<ConversationTaskItem> {
                 turn.text,
                 style: TextStyle(
                   color: _phase == 'in-progress'
-                      ? PanAfricanColors.primary
+                      ? ModernGriotColors.primary
                       : PanAfricanColors.textSecondary,
                 ),
               ),

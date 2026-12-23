@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/utils.dart';
-import 'package:lingafriq/utils/pan_african_design_system.dart';
 
 import 'greegins_builder.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class LangguageTypeHeaderBuilder extends StatelessWidget {
   final String title;
@@ -66,7 +66,7 @@ class LangguageTypeHeaderBuilder extends StatelessWidget {
           child: LinearProgressIndicator(
             value: count == 0 ? 1 : completed / count,
             color: Theme.of(context).colorScheme.onPrimary,
-            backgroundColor: PanAfricanColors.primary,
+            backgroundColor: ModernGriotColors.primary,
           ),
         ).px16(),
         12.heightBox,

@@ -10,6 +10,7 @@ import '../../utils/api_service.dart';
 import '../../config/api_contract.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Seasonal Events Screen
 class SeasonalEventsScreen extends HookConsumerWidget {
@@ -542,14 +543,14 @@ class _EventDetailScreen extends StatelessWidget {
                               vertical: PanAfricanSpacing.xs,
                             ),
                             decoration: BoxDecoration(
-                              color: PanAfricanColors.primaryContainer,
+                              color: ModernGriotColors.primaryContainer,
                               borderRadius: PanAfricanRadius.roundBR,
                             ),
                             child: Text(
                               lang,
                               style: PanAfricanTypography.labelMedium(
                                 context,
-                                color: PanAfricanColors.onPrimaryContainer,
+                                color: ModernGriotColors.onPrimaryContainer,
                               ),
                             ),
                           )).toList(),

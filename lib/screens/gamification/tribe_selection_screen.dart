@@ -20,6 +20,7 @@ import '../../screens/chat/tribe_chat_screen_material3.dart';
 import '../../screens/classroom/class_code_join_sheet.dart';
 import '../../screens/classroom/live_classroom_screen.dart';
 import '../../screens/gamification/leaderboard_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Loads live tribe selection rows from an injected payload or the tribes API.
 typedef TribeSelectionLoader = Future<List<Map<String, dynamic>>?> Function();
@@ -247,7 +248,7 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
       decoration: BoxDecoration(
         color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
         borderRadius: PanAfricanRadius.lgBR,
-        border: Border.all(color: PanAfricanColors.primary, width: 2),
+        border: Border.all(color: ModernGriotColors.primary, width: 2),
         boxShadow: PanAfricanShadows.md,
       ),
       padding: EdgeInsets.all(PanAfricanSpacing.md),
@@ -256,7 +257,7 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.shield_rounded, color: PanAfricanColors.primary, size: 28.sp),
+              Icon(Icons.shield_rounded, color: ModernGriotColors.primary, size: 28.sp),
               SizedBox(width: PanAfricanSpacing.sm),
               Expanded(
                 child: Column(
@@ -274,17 +275,17 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
                     vertical: PanAfricanSpacing.xxs,
                   ),
                   decoration: BoxDecoration(
-                    color: PanAfricanColors.primaryContainer,
+                    color: ModernGriotColors.primaryContainer,
                     borderRadius: PanAfricanRadius.roundBR,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.people_rounded, size: 14.sp, color: PanAfricanColors.onPrimaryContainer),
+                      Icon(Icons.people_rounded, size: 14.sp, color: ModernGriotColors.onPrimaryContainer),
                       SizedBox(width: PanAfricanSpacing.xxs),
                       Text(
                         '$memberCount',
-                        style: PanAfricanTypography.labelSmall(context, color: PanAfricanColors.onPrimaryContainer),
+                        style: PanAfricanTypography.labelSmall(context, color: ModernGriotColors.onPrimaryContainer),
                       ),
                     ],
                   ),
@@ -314,8 +315,8 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
                     icon: Icon(Icons.chat_bubble_outline_rounded, size: 18.sp),
                     label: const Text('Tribe Chat'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: PanAfricanColors.primary,
-                      side: const BorderSide(color: PanAfricanColors.primary),
+                      foregroundColor: ModernGriotColors.primary,
+                      side: const BorderSide(color: ModernGriotColors.primary),
                       shape: RoundedRectangleBorder(borderRadius: PanAfricanRadius.mdBR),
                     ),
                   ),
@@ -615,7 +616,7 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? context.panSuccess.withValues(alpha: 0.15)
-                                : PanAfricanColors.primaryContainer,
+                                : ModernGriotColors.primaryContainer,
                             shape: BoxShape.circle,
                           ),
                           child: Center(
@@ -676,7 +677,7 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
                             height: 24.w,
                             child: const CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: PanAfricanColors.primary,
+                              color: ModernGriotColors.primary,
                             ),
                           )
                         else

@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../services/translation_quality_service.dart';
 import '../utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Translation feedback bottom sheet
 class TranslationFeedbackSheet extends StatefulWidget {
@@ -272,7 +273,7 @@ class _TranslationFeedbackSheetState extends State<TranslationFeedbackSheet> {
               ElevatedButton(
                 onPressed: _isSubmitting ? null : _submitFeedback,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: PanAfricanColors.primary,
+                  backgroundColor: ModernGriotColors.primary,
                   foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.md),
                   shape: RoundedRectangleBorder(

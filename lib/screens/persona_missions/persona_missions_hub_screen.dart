@@ -10,6 +10,7 @@ import 'package:lingafriq/utils/games_prefetch_language.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/ai/ai_disclosure.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Test hook: stored learner language without reading profile or prefs.
 typedef PersonaMissionsLanguageLoader = Future<String?> Function();
@@ -103,7 +104,7 @@ class _PersonaMissionsHubScreenState
     return Scaffold(
       appBar: AppBar(
         title: const Text('Persona Missions'),
-        backgroundColor: PanAfricanColors.primary,
+        backgroundColor: ModernGriotColors.primary,
         foregroundColor: Colors.white,
       ),
       body: Column(
@@ -212,7 +213,7 @@ class _PersonaMissionsHubScreenState
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
                 side: BorderSide(
-                  color: PanAfricanColors.primary.withValues(alpha: 0.2),
+                  color: ModernGriotColors.primary.withValues(alpha: 0.2),
                 ),
               ),
               child: ListTile(

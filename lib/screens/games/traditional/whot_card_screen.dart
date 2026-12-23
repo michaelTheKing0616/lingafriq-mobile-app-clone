@@ -20,6 +20,7 @@ import 'package:lingafriq/games/traditional/whot_engine.dart';
 import 'package:lingafriq/models/game/game_session_model.dart';
 import 'package:lingafriq/screens/games/base_game_screen.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Review markers that count as expert-reviewed learner content.
 const Set<String> kWhotReviewedMarkers = {
@@ -1049,9 +1050,9 @@ class _TableArea extends StatelessWidget {
                 width: 76,
                 height: 110,
                 decoration: BoxDecoration(
-                  color: PanAfricanColors.primary.withValues(alpha: 0.18),
+                  color: ModernGriotColors.primary.withValues(alpha: 0.18),
                   border: Border.all(
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                     width: 1.4,
                   ),
                   borderRadius: BorderRadius.circular(14),

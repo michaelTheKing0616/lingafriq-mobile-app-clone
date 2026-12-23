@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Stored LiveKit / classroom participant name.
 /// Missing, null, or blank stays unlabeled.
@@ -121,7 +122,7 @@ class LiveKitVideoTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
           border: Border.all(
-            color: PanAfricanColors.primary.withValues(alpha: 0.35),
+            color: ModernGriotColors.primary.withValues(alpha: 0.35),
             width: 1.5,
           ),
         ),
@@ -200,7 +201,7 @@ class LiveKitVideoTile extends StatelessWidget {
       child: Center(
         child: CircleAvatar(
           radius: 28.r,
-          backgroundColor: PanAfricanColors.primary,
+          backgroundColor: ModernGriotColors.primary,
           child: Text(
             storedLiveKitParticipantInitial(participant['name']),
             style: PanAfricanTypography.titleLarge(context).copyWith(

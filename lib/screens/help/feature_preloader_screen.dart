@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/first_use_tip.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Informative pre-loader screen that explains new features and terminologies
 /// Shown when users first encounter new features
@@ -107,7 +108,7 @@ class _FeaturePreloaderScreenState extends State<FeaturePreloaderScreen> {
               value: totalPages == 0 ? 0 : (_currentPage + 1) / totalPages,
               backgroundColor: Colors.grey[300],
               valueColor: const AlwaysStoppedAnimation<Color>(
-                PanAfricanColors.primary,
+                ModernGriotColors.primary,
               ),
             ),
             Expanded(
@@ -133,7 +134,7 @@ class _FeaturePreloaderScreenState extends State<FeaturePreloaderScreen> {
                   height: 8.h,
                   decoration: BoxDecoration(
                     color: _currentPage == index
-                        ? PanAfricanColors.primary
+                        ? ModernGriotColors.primary
                         : Colors.grey[300],
                     borderRadius: BorderRadius.circular(4.r),
                   ),
@@ -163,7 +164,7 @@ class _FeaturePreloaderScreenState extends State<FeaturePreloaderScreen> {
                       }
                     },
                     style: FilledButton.styleFrom(
-                      backgroundColor: PanAfricanColors.primary,
+                      backgroundColor: ModernGriotColors.primary,
                       foregroundColor: Theme.of(context).colorScheme.onPrimary,
                       padding: EdgeInsets.symmetric(
                         horizontal: 32.w,
@@ -272,12 +273,12 @@ class _FeaturePreloaderScreenState extends State<FeaturePreloaderScreen> {
                 Container(
                   padding: EdgeInsets.all(8.w),
                   decoration: BoxDecoration(
-                    color: PanAfricanColors.primary.withValues(alpha: 0.1),
+                    color: ModernGriotColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: Icon(
                     Icons.info_outline_rounded,
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                     size: 24.sp,
                   ),
                 ),
@@ -288,7 +289,7 @@ class _FeaturePreloaderScreenState extends State<FeaturePreloaderScreen> {
                     style: TextStyle(
                       fontSize: 20.sp,
                       fontWeight: FontWeight.bold,
-                      color: PanAfricanColors.primary,
+                      color: ModernGriotColors.primary,
                     ),
                   ),
                 ),
@@ -301,10 +302,10 @@ class _FeaturePreloaderScreenState extends State<FeaturePreloaderScreen> {
               Container(
                 padding: EdgeInsets.all(12.w),
                 decoration: BoxDecoration(
-                  color: PanAfricanColors.primary.withValues(alpha: 0.05),
+                  color: ModernGriotColors.primary.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(8.r),
                   border: Border.all(
-                    color: PanAfricanColors.primary.withValues(alpha: 0.2),
+                    color: ModernGriotColors.primary.withValues(alpha: 0.2),
                   ),
                 ),
                 child: Row(

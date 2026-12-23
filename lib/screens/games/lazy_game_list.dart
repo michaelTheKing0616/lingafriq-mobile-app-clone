@@ -8,6 +8,7 @@ import 'language_games_screen_components.dart';
 import 'game_catalog.dart';
 import 'cultural_games.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Lazy-loaded game list with pagination
 class LazyGameList extends HookConsumerWidget {
@@ -94,8 +95,8 @@ class LazyGameList extends HookConsumerWidget {
                     : const Icon(Icons.expand_more),
                 label: const Text('Load More Core Games'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: Colors.blue.withValues(alpha: 0.1),
-                  foregroundColor: Colors.blue,
+                  backgroundColor: ModernGriotColors.primary.withValues(alpha: 0.1),
+                  foregroundColor: ModernGriotColors.primary,
                 ),
               ),
             ),

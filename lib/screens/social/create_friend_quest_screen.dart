@@ -8,6 +8,7 @@ import '../../providers/dio_provider.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/pan_african_design_system.dart';
 import '../../config/api_contract.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class CreateFriendQuestScreen extends HookConsumerWidget {
   const CreateFriendQuestScreen({super.key});
@@ -158,7 +159,7 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
               child: ElevatedButton(
                 onPressed: isCreating.value ? null : createQuest,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: PanAfricanColors.primary,
+                  backgroundColor: ModernGriotColors.primary,
                   foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.md),
                   shape: RoundedRectangleBorder(
@@ -238,7 +239,7 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
                 borderRadius: PanAfricanRadius.lgBR,
                 border: Border.all(
                   color: selectedType.value == type['type']
-                      ? PanAfricanColors.primary
+                      ? ModernGriotColors.primary
                       : Colors.transparent,
                   width: 2,
                 ),
@@ -257,12 +258,12 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
                       Container(
                         padding: EdgeInsets.all(PanAfricanSpacing.sm),
                         decoration: BoxDecoration(
-                          color: PanAfricanColors.primary.withValues(alpha: 0.1),
+                          color: ModernGriotColors.primary.withValues(alpha: 0.1),
                           borderRadius: PanAfricanRadius.mdBR,
                         ),
                         child: Icon(
                           type['icon'] as IconData,
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                           size: 24.sp,
                         ),
                       ),
@@ -290,7 +291,7 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
                       if (selectedType.value == type['type'])
                         Icon(
                           Icons.check_circle,
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                           size: 24.sp,
                         ),
                     ],
@@ -387,11 +388,11 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
                 ),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? PanAfricanColors.primary
+                      ? ModernGriotColors.primary
                       : (isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight),
                   borderRadius: PanAfricanRadius.lgBR,
                   border: Border.all(
-                    color: isSelected ? PanAfricanColors.primary : Colors.transparent,
+                    color: isSelected ? ModernGriotColors.primary : Colors.transparent,
                     width: 2,
                   ),
                   boxShadow: PanAfricanShadows.sm,
@@ -447,7 +448,7 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
               Text(
                 '${selectedFriends.value.length} selected',
                 style: PanAfricanTypography.bodySmall(context).copyWith(
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -458,7 +459,7 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
           Center(
             child: Padding(
               padding: EdgeInsets.all(PanAfricanSpacing.xl),
-              child: const CircularProgressIndicator(color: PanAfricanColors.primary),
+              child: const CircularProgressIndicator(color: ModernGriotColors.primary),
             ),
           )
         else if (loadFailed)
@@ -510,7 +511,7 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
                 color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
                 borderRadius: PanAfricanRadius.lgBR,
                 border: Border.all(
-                  color: isSelected ? PanAfricanColors.primary : Colors.transparent,
+                  color: isSelected ? ModernGriotColors.primary : Colors.transparent,
                   width: 2,
                 ),
                 boxShadow: PanAfricanShadows.sm,
@@ -533,7 +534,7 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
                     children: [
                       CircleAvatar(
                         radius: 24.w,
-                        backgroundColor: PanAfricanColors.primary,
+                        backgroundColor: ModernGriotColors.primary,
                         child: Text(
                           display[0].toUpperCase(),
                           style: TextStyle(
@@ -567,7 +568,7 @@ class CreateFriendQuestScreen extends HookConsumerWidget {
                       if (isSelected)
                         Icon(
                           Icons.check_circle,
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                           size: 24.sp,
                         ),
                     ],

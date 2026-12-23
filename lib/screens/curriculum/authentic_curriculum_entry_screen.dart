@@ -7,6 +7,7 @@ import 'package:lingafriq/utils/curriculum_languages.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Entry hub for the bundled A1–C2 authentic curriculum (14 languages).
 /// Separate from the original API lessons map ([LearningPathScreen]).
@@ -131,7 +132,7 @@ class AuthenticCurriculumEntryScreen extends StatelessWidget {
                           langLabel != null ? 'Open $langLabel track' : 'Open bundled track',
                         ),
                         style: FilledButton.styleFrom(
-                          backgroundColor: PanAfricanColors.primary,
+                          backgroundColor: ModernGriotColors.primary,
                           minimumSize: Size(double.infinity, 52.h),
                         ),
                       ),
@@ -163,7 +164,7 @@ class _FeatureRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: PanAfricanColors.primary, size: 28.sp),
+        Icon(icon, color: ModernGriotColors.primary, size: 28.sp),
         SizedBox(width: PanAfricanSpacing.sm),
         Expanded(
           child: Column(

@@ -9,6 +9,7 @@ import 'package:lingafriq/services/content/polie_conversation_service.dart';
 import 'package:lingafriq/utils/connectivity_helper.dart';
 import 'package:lingafriq/widgets/content/vocab_audio_controls.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 enum _MissionSendState { idle, sending, error }
 
@@ -153,7 +154,7 @@ class _PersonaMissionSessionScreenState
     return Scaffold(
       appBar: AppBar(
         title: Text(_session.mission.personaTitle),
-        backgroundColor: PanAfricanColors.primary,
+        backgroundColor: ModernGriotColors.primary,
         foregroundColor: Colors.white,
       ),
       body: Column(
@@ -254,7 +255,7 @@ class _PersonaMissionSessionScreenState
                     ),
                     decoration: BoxDecoration(
                       color: t.isUser
-                          ? PanAfricanColors.primary.withValues(alpha: 0.12)
+                          ? ModernGriotColors.primary.withValues(alpha: 0.12)
                           : PanAfricanColors.surfaceLight,
                       borderRadius: BorderRadius.circular(12),
                     ),

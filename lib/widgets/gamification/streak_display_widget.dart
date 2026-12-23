@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../providers/gamification_provider.dart';
 import '../../models/game_streak.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Displays user's streak with fire animation
 class StreakDisplayWidget extends ConsumerStatefulWidget {
@@ -237,18 +238,18 @@ class _StreakDisplayWidgetState extends ConsumerState<StreakDisplayWidget>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
+                  color: ModernGriotColors.primaryContainer,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.shield, color: Colors.blue, size: 16),
+                    const Icon(Icons.shield, color: ModernGriotColors.primary, size: 16),
                     const SizedBox(width: 4),
                     Text(
                       '${gamification.freezeLeft} Freeze${gamification.freezeLeft > 1 ? 's' : ''} Left',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.blue.shade700,
+                            color: ModernGriotColors.primary,
                             fontWeight: FontWeight.bold,
                           ),
                     ),

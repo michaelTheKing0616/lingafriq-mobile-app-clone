@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class CompletionModal extends StatelessWidget {
   final String title;
@@ -119,9 +120,9 @@ class _StatChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: PanAfricanColors.primary.withValues(alpha: 0.1),
+        color: ModernGriotColors.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: PanAfricanColors.primary.withValues(alpha: 0.35)),
+        border: Border.all(color: ModernGriotColors.primary.withValues(alpha: 0.35)),
       ),
       child: Text(
         '$label: $value',

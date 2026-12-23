@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../providers/gamification_provider.dart';
 import '../../utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Ubuntu Streak card
 /// -------------------
@@ -28,7 +29,7 @@ class UbuntuCardWidget extends ConsumerWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            PanAfricanColors.primary.withValues(alpha: 0.25),
+            ModernGriotColors.primary.withValues(alpha: 0.25),
             context.panSecondary.withValues(alpha: 0.15),
           ],
         ),
@@ -42,7 +43,7 @@ class UbuntuCardWidget extends ConsumerWidget {
                 Container(
                   padding: EdgeInsets.all(PanAfricanSpacing.xs),
                   decoration: BoxDecoration(
-                    color: PanAfricanColors.primary.withValues(alpha: 0.15),
+                    color: ModernGriotColors.primary.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -56,13 +57,13 @@ class UbuntuCardWidget extends ConsumerWidget {
                   'Ubuntu Streak',
                   style: PanAfricanTypography.bodyMedium(context).copyWith(
                     fontWeight: FontWeight.w700,
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                   ),
                 ),
                 const Spacer(),
                 Switch.adaptive(
                   value: isUbuntuOn,
-                  activeColor: PanAfricanColors.primary,
+                  activeColor: ModernGriotColors.primary,
                   onChanged: (value) async {
                     final notifier = ref.read(gamificationProvider.notifier);
                     if (!value) {

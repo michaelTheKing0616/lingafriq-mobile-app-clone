@@ -31,6 +31,7 @@ export '../../games/gamekit/game_result.dart'
 import '../../games/gamekit/harvested_frame.dart';
 import 'game_mastery_results_screen.dart';
 import 'templates/game_template_shell.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Base class for all game screens - handles common functionality
 abstract class BaseGameScreen extends ConsumerStatefulWidget {
@@ -391,7 +392,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
                         'Hearts refilled! Continue playing.',
                         style: PanAfricanTypography.bodyMedium(ctx, color: Theme.of(ctx).colorScheme.onPrimary),
                       ),
-                      backgroundColor: PanAfricanColors.primary,
+                      backgroundColor: ModernGriotColors.primary,
                     ),
                   );
                 } else {
@@ -753,7 +754,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
               icon: Icon(Icons.refresh_rounded, size: 20.sp),
               label: Text('Retry', style: PanAfricanTypography.labelLarge(context, color: Theme.of(context).colorScheme.onPrimary)),
               style: FilledButton.styleFrom(
-                backgroundColor: PanAfricanColors.primary,
+                backgroundColor: ModernGriotColors.primary,
                 shape: RoundedRectangleBorder(borderRadius: PanAfricanRadius.mdBR),
               ),
             ),
@@ -846,7 +847,7 @@ class _GameHud extends StatelessWidget {
           children: [
             Semantics(label: 'Level $level', child: PanAfricanBadge(
               label: 'Lv $level',
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               icon: Icons.trending_up_rounded,
             )),
             SizedBox(width: PanAfricanSpacing.sm),

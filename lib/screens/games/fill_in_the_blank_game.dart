@@ -19,6 +19,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/utils.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Blank marker used in reviewed cloze sentences.
 const String kFillInTheBlankMarker = '_____';
@@ -339,7 +340,7 @@ class _FillInTheBlankGameState extends ConsumerState<FillInTheBlankGame> {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                PanAfricanColors.primary,
+                ModernGriotColors.primary,
                 context.panSecondary,
               ],
             ),
@@ -361,7 +362,7 @@ class _FillInTheBlankGameState extends ConsumerState<FillInTheBlankGame> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    PanAfricanColors.primary.withValues(alpha: 0.1),
+                    ModernGriotColors.primary.withValues(alpha: 0.1),
                     context.panSecondary.withValues(alpha: 0.1),
                   ],
                 ),
@@ -445,7 +446,7 @@ class _FillInTheBlankGameState extends ConsumerState<FillInTheBlankGame> {
             value: (_currentIndex + 1) / _items.length,
             backgroundColor: Colors.grey[300],
             valueColor: const AlwaysStoppedAnimation<Color>(
-              PanAfricanColors.primary,
+              ModernGriotColors.primary,
             ),
           ),
           if (_audioNotice != null) ...[
@@ -518,7 +519,7 @@ class _FillInTheBlankGameState extends ConsumerState<FillInTheBlankGame> {
               key: FillInTheBlankGame.checkKey,
               label: l10n.fillBlank059Check,
               onPressed: _checkAnswer,
-              backgroundColor: PanAfricanColors.primary,
+              backgroundColor: ModernGriotColors.primary,
               foregroundColor: colorScheme.onPrimary,
             ),
             SizedBox(height: 12.h),
@@ -533,7 +534,7 @@ class _FillInTheBlankGameState extends ConsumerState<FillInTheBlankGame> {
             PanAfricanButton(
               label: l10n.fillBlank059Next,
               onPressed: _nextItem,
-              backgroundColor: PanAfricanColors.primary,
+              backgroundColor: ModernGriotColors.primary,
               foregroundColor: colorScheme.onPrimary,
             ),
           ],

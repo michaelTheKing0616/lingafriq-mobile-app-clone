@@ -8,6 +8,7 @@ import 'package:lingafriq/widgets/error_boundary.dart';
 import 'package:lingafriq/screens/loading/dynamic_loading_screen.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/utils/supported_languages.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class GlobalProgressScreen extends ConsumerStatefulWidget {
   const GlobalProgressScreen({super.key});
@@ -67,13 +68,13 @@ class _GlobalProgressScreenState extends ConsumerState<GlobalProgressScreen> {
     }
 
     final palette = <Color>[
-      PanAfricanColors.primary,
+      ModernGriotColors.primary,
       context.panTertiary,
-      Colors.blue,
-      Colors.purple,
-      Colors.pink,
-      Colors.teal,
-      Colors.indigo,
+      ModernGriotColors.brandOrange,
+      ModernGriotColors.onPrimaryContainer,
+      ModernGriotColors.primary,
+      context.panTertiary,
+      ModernGriotColors.brandOrange,
     ];
 
     final topLanguages = languageCounts.entries.toList()
@@ -249,7 +250,7 @@ class _GlobalProgressScreenState extends ConsumerState<GlobalProgressScreen> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            PanAfricanColors.primary.withValues(alpha: 0.8),
+            ModernGriotColors.primary.withValues(alpha: 0.8),
             context.panTertiary.withValues(alpha: 0.6),
           ],
           begin: Alignment.topLeft,
@@ -400,7 +401,7 @@ class _GlobalProgressScreenState extends ConsumerState<GlobalProgressScreen> {
               onPressed: () {
                 ref.read(leaderboardProvider.notifier).getProfiles();
               },
-              backgroundColor: PanAfricanColors.primary,
+              backgroundColor: ModernGriotColors.primary,
             ),
           ],
         ),
@@ -473,7 +474,7 @@ class _GlobalProgressScreenState extends ConsumerState<GlobalProgressScreen> {
                   height: 40.sp,
                   decoration: BoxDecoration(
                     color: isTopThree
-                        ? PanAfricanColors.primary.withValues(alpha: 0.2)
+                        ? ModernGriotColors.primary.withValues(alpha: 0.2)
                         : Colors.transparent,
                     shape: BoxShape.circle,
                   ),
@@ -483,7 +484,7 @@ class _GlobalProgressScreenState extends ConsumerState<GlobalProgressScreen> {
                       style: PanAfricanTypography.titleMedium(context).copyWith(
                         fontSize: isTopThree ? 20.sp : 16.sp,
                         color: isTopThree
-                            ? PanAfricanColors.primary
+                            ? ModernGriotColors.primary
                             : (isDark ? Colors.grey[400] : Colors.grey[600]),
                       ),
                     ),
@@ -509,7 +510,7 @@ class _GlobalProgressScreenState extends ConsumerState<GlobalProgressScreen> {
                 Text(
                   '${leader['points']} pts',
                   style: PanAfricanTypography.labelLarge(context).copyWith(
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

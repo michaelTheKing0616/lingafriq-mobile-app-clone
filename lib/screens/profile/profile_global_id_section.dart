@@ -10,6 +10,7 @@ import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/screens/profile/global_handle_edit_screen.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Global ID Display and Edit Section for Profile
 /// Shows user's unique handle and allows editing with uniqueness validation
@@ -130,7 +131,7 @@ class ProfileGlobalIdSection extends HookConsumerWidget {
                 children: [
                   Icon(
                     Icons.alternate_email,
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                     size: 20.sp,
                   ),
                   SizedBox(width: PanAfricanSpacing.sm),
@@ -153,7 +154,7 @@ class ProfileGlobalIdSection extends HookConsumerWidget {
                   icon: Icon(Icons.edit, size: 16.sp),
                   label: const Text('Edit'),
                   style: TextButton.styleFrom(
-                    foregroundColor: PanAfricanColors.primary,
+                    foregroundColor: ModernGriotColors.primary,
                   ),
                 ),
             ],
@@ -164,10 +165,10 @@ class ProfileGlobalIdSection extends HookConsumerWidget {
             Container(
               padding: EdgeInsets.all(PanAfricanSpacing.md),
               decoration: BoxDecoration(
-                color: PanAfricanColors.primaryContainer.withValues(alpha: 0.3),
+                color: ModernGriotColors.primaryContainer.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(PanAfricanRadius.md),
                 border: Border.all(
-                  color: PanAfricanColors.primary.withValues(alpha: 0.3),
+                  color: ModernGriotColors.primary.withValues(alpha: 0.3),
                   width: 1,
                 ),
               ),
@@ -177,7 +178,7 @@ class ProfileGlobalIdSection extends HookConsumerWidget {
                     child: Text(
                       displayHandle,
                       style: PanAfricanTypography.titleLarge(context).copyWith(
-                        color: PanAfricanColors.primary,
+                        color: ModernGriotColors.primary,
                         fontWeight: FontWeight.bold,
                         fontFamily: 'monospace',
                       ),
@@ -186,7 +187,7 @@ class ProfileGlobalIdSection extends HookConsumerWidget {
                   Icon(
                     Icons.copy,
                     size: 18.sp,
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                   ),
                 ],
               ),
@@ -230,7 +231,7 @@ class ProfileGlobalIdSection extends HookConsumerWidget {
                       child: ElevatedButton(
                         onPressed: isUpdating.value ? null : updateGlobalId,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: PanAfricanColors.primary,
+                          backgroundColor: ModernGriotColors.primary,
                           foregroundColor: colorScheme.onPrimary,
                         ),
                         child: isUpdating.value

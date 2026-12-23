@@ -5,6 +5,7 @@ import '../l10n/generated/app_localizations.dart';
 import '../models/game/game_session_model.dart';
 import '../screens/games/game_catalog.dart';
 import '../utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// One-time per [GameType] tutorial overlay driven by [GameCatalog] rules.
 class GameTutorialHelper {
@@ -37,7 +38,7 @@ class GameTutorialHelper {
           backgroundColor: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
           title: Row(
             children: [
-              const Icon(Icons.school_rounded, color: PanAfricanColors.primary, size: 28),
+              const Icon(Icons.school_rounded, color: ModernGriotColors.primary, size: 28),
               SizedBox(width: PanAfricanSpacing.sm),
               Expanded(
                 child: Text(
@@ -55,7 +56,7 @@ class GameTutorialHelper {
                 Text(
                   catalogEntry.name,
                   style: PanAfricanTypography.titleMedium(ctx).copyWith(
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                   ),
                 ),
                 SizedBox(height: PanAfricanSpacing.sm),

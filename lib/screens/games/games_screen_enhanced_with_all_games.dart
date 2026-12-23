@@ -24,6 +24,7 @@ import 'package:lingafriq/games/word_forge/word_forge_screen.dart';
 import 'package:lingafriq/games/minimal_pair_duel/minimal_pair_duel_screen.dart';
 import 'package:lingafriq/games/gamekit/all_games_registry.dart';
 import 'package:lingafriq/screens/games/games_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Enhanced Games Screen with ALL 35+ Games Properly Categorized
 class GamesScreenEnhanced extends HookConsumerWidget {
@@ -316,7 +317,7 @@ class ArcadeGameShelfTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final accent = PanAfricanColors.primary;
+    final accent = ModernGriotColors.primary;
 
     return Semantics(
       button: true,

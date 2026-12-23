@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lingafriq/providers/theme_mode_provider.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Easy-to-find dark mode toggle button
 /// Can be placed in app bar, drawer, or as a floating action button
@@ -28,7 +29,7 @@ class ThemeToggleButton extends ConsumerWidget {
         mini: true,
         onPressed: () => _toggleTheme(context, ref),
         backgroundColor:
-            isDark ? PanAfricanColors.primary : context.panSecondary,
+            isDark ? ModernGriotColors.primary : context.panSecondary,
         child: Icon(
           isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
           color: Theme.of(context).colorScheme.onPrimary,
@@ -50,12 +51,12 @@ class ThemeToggleButton extends ConsumerWidget {
             ),
         decoration: BoxDecoration(
           color: isDark
-              ? PanAfricanColors.primary.withValues(alpha: 0.1)
+              ? ModernGriotColors.primary.withValues(alpha: 0.1)
               : context.panSecondary.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(PanAfricanRadius.round),
           border: Border.all(
             color: isDark
-                ? PanAfricanColors.primary.withValues(alpha: 0.3)
+                ? ModernGriotColors.primary.withValues(alpha: 0.3)
                 : context.panSecondary.withValues(alpha: 0.3),
             width: 1,
           ),
@@ -67,7 +68,7 @@ class ThemeToggleButton extends ConsumerWidget {
               isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
               size: 20.sp,
               color:
-                  isDark ? PanAfricanColors.primary : context.panSecondary,
+                  isDark ? ModernGriotColors.primary : context.panSecondary,
             ),
             if (showLabel) ...[
               SizedBox(width: PanAfricanSpacing.xs),
@@ -76,7 +77,7 @@ class ThemeToggleButton extends ConsumerWidget {
                 style: PanAfricanTypography.bodyMedium(context).copyWith(
                   fontWeight: FontWeight.w600,
                   color: isDark
-                      ? PanAfricanColors.primary
+                      ? ModernGriotColors.primary
                       : context.panSecondary,
                 ),
               ),

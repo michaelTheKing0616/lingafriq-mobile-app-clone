@@ -15,6 +15,7 @@ import '../../utils/pan_african_design_system.dart';
 import 'morphology_slots.dart';
 import 'word_forge_game.dart';
 import 'yoruba_serial_verbs.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 enum WordForgePhase {
   loading,
@@ -401,7 +402,7 @@ class _PlayingPane extends StatelessWidget {
             width: double.infinity,
             padding: EdgeInsets.all(PanAfricanSpacing.md),
             decoration: BoxDecoration(
-              color: PanAfricanColors.primaryContainer.withValues(alpha: 0.35),
+              color: ModernGriotColors.primaryContainer.withValues(alpha: 0.35),
               borderRadius: PanAfricanRadius.mdBR,
             ),
             child: Column(
@@ -545,7 +546,7 @@ class _FeedbackPane extends StatelessWidget {
                   isCorrect ? Icons.check_circle_rounded : Icons.info_outline_rounded,
                   size: 48.sp,
                   color: isCorrect
-                      ? PanAfricanColors.primary
+                      ? ModernGriotColors.primary
                       : context.panError,
                   semanticLabel: isCorrect ? 'Correct' : 'Incorrect',
                 ),

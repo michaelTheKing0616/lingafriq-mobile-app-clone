@@ -20,6 +20,7 @@ import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:lingafriq/widgets/skeleton_loader.dart';
 import 'package:lingafriq/widgets/error_state_widget.dart';
 import 'package:lingafriq/screens/tabs_view/profile/profile_tab.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Beautiful Material 3 Profile Screen with Pan-African Design
 class ProfileScreenMaterial3 extends HookConsumerWidget {
@@ -223,7 +224,7 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
                 ),
                 child: CircleAvatar(
                   radius: 50.w,
-                  backgroundColor: PanAfricanColors.primary,
+                  backgroundColor: ModernGriotColors.primary,
                   backgroundImage: avatar != null && avatar.isNotEmpty
                       ? NetworkImage(avatar)
                       : null,
@@ -242,7 +243,7 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
                 child: Container(
                   padding: EdgeInsets.all(PanAfricanSpacing.xxs),
                   decoration: BoxDecoration(
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: isDark
@@ -274,13 +275,13 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
               Icon(
                 Icons.alternate_email_rounded,
                 size: 14.sp,
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
               ),
               SizedBox(width: PanAfricanSpacing.xxs),
               Text(
                 '@$globalId',
                 style: PanAfricanTypography.bodyMedium(context).copyWith(
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -352,7 +353,7 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
             label: 'Level',
             value: '$level',
             icon: Icons.trending_up_rounded,
-            color: PanAfricanColors.primary,
+            color: ModernGriotColors.primary,
             isDark: isDark,
           ).animate(delay: 300.ms).fadeIn(duration: 300.ms).slideX(begin: 0.1),
         ),
@@ -376,7 +377,7 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
   }
 
   Widget _buildMenuItems(BuildContext context, bool isDark) {
-    final iconColor = PanAfricanColors.primary;
+    final iconColor = ModernGriotColors.primary;
     final menuItems = [
       _MenuItem(
         title: 'Badges',

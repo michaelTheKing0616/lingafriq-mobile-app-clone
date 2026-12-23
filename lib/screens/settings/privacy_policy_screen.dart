@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 const String kPrivacyPolicyAsset = 'docs/privacy/PRIVACY_POLICY.md';
 const String kPrivacyPolicyAckPref = 'privacy_policy_ack_version';
@@ -95,7 +96,7 @@ class PrivacyPolicyScreen extends HookConsumerWidget {
                 .copyWith(color: colorScheme.onPrimary),
           ),
         ),
-        backgroundColor: PanAfricanColors.primary,
+        backgroundColor: ModernGriotColors.primary,
       ),
       body: ResponsiveSafeArea(
         child: switch (loadState.value) {

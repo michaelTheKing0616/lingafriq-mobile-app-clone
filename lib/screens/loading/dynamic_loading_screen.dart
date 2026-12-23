@@ -9,6 +9,7 @@ import 'package:lingafriq/utils/images.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Minimum time to show loading screen so users can read facts
 /// Intelligently configured to allow users to read facts comfortably
@@ -296,7 +297,7 @@ class _DynamicLoadingScreenState
                 colors: [
                   context.panSecondary.withValues(alpha: 0.8),
                   context.panTertiary.withValues(alpha: 0.6),
-                  PanAfricanColors.primary.withValues(alpha: 0.4),
+                  ModernGriotColors.primary.withValues(alpha: 0.4),
                 ],
               ),
               boxShadow: [
@@ -306,7 +307,7 @@ class _DynamicLoadingScreenState
                   spreadRadius: 5,
                 ),
                 BoxShadow(
-                  color: PanAfricanColors.primary.withValues(alpha: 0.2),
+                  color: ModernGriotColors.primary.withValues(alpha: 0.2),
                   blurRadius: 50,
                   spreadRadius: 10,
                 ),
@@ -367,7 +368,7 @@ class _DynamicLoadingScreenState
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            PanAfricanColors.primary.withValues(alpha: 0.3),
+            ModernGriotColors.primary.withValues(alpha: 0.3),
             context.panSecondary.withValues(alpha: 0.2),
           ],
         ),
@@ -522,7 +523,7 @@ class _DynamicLoadingScreenState
                       colors: [
                         context.panSecondary,
                         context.panTertiary,
-                        PanAfricanColors.primary,
+                        ModernGriotColors.primary,
                       ],
                     ),
                     borderRadius: BorderRadius.circular(10),

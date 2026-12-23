@@ -6,6 +6,7 @@ import 'package:lingafriq/utils/utils.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class DeleteAccountDialog extends StatelessWidget {
   const DeleteAccountDialog({super.key});
@@ -37,8 +38,8 @@ class DeleteAccountDialog extends StatelessWidget {
             width: 0.5.sw,
             label: l10nOf(context).shellNo,
             isOutlined: true,
-            backgroundColor: PanAfricanColors.primary,
-            foregroundColor: PanAfricanColors.primary,
+            backgroundColor: ModernGriotColors.primary,
+            foregroundColor: ModernGriotColors.primary,
             onPressed: () {
               Navigator.of(context).pop(false);
             },

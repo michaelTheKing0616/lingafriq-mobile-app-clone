@@ -11,6 +11,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'handwriting_recognizer.dart';
 import 'script_sets.dart';
 import 'script_sprint_game.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 enum ScriptSprintPhase {
   loading,
@@ -321,7 +322,7 @@ class _PlayingPane extends StatelessWidget {
           child: Container(
             height: laneHeight,
             decoration: BoxDecoration(
-              color: PanAfricanColors.primaryContainer.withValues(alpha: 0.25),
+              color: ModernGriotColors.primaryContainer.withValues(alpha: 0.25),
               borderRadius: PanAfricanRadius.mdBR,
             ),
             child: Stack(
@@ -475,7 +476,7 @@ class _CloudLanePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = PanAfricanColors.primary.withValues(alpha: 0.12)
+      ..color = ModernGriotColors.primary.withValues(alpha: 0.12)
       ..style = PaintingStyle.fill;
     for (var i = 0; i < 4; i++) {
       final x = ((phase + i * 0.25) % 1.0) * size.width;
@@ -505,7 +506,7 @@ class _TracePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (points.length < 2) return;
     final paint = Paint()
-      ..color = PanAfricanColors.primary
+      ..color = ModernGriotColors.primary
       ..strokeWidth = 3
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
@@ -541,7 +542,7 @@ class _StateMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 40.sp, color: PanAfricanColors.primary),
+            Icon(icon, size: 40.sp, color: ModernGriotColors.primary),
             if (title != null) ...[
               SizedBox(height: PanAfricanSpacing.sm),
               Text(title!, style: PanAfricanTypography.titleMedium(context)),

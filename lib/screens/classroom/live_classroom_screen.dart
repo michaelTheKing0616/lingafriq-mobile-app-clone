@@ -1435,7 +1435,7 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen>
                   ),
                 )
               : RefreshIndicator(
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                   onRefresh: _loadSessions,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),

@@ -44,6 +44,7 @@ import 'package:lingafriq/screens/staff/micro_mentor_reports_screen.dart';
 import 'package:lingafriq/services/auth/biometric_preference_service.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/screens/help/features_guide_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 List<Widget> _helpTourTiles(BuildContext context, bool isDark) {
   final links = settingsHelpLinks();
@@ -179,7 +180,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                             );
                           }
                         },
-                        activeThumbColor: PanAfricanColors.primary,
+                        activeThumbColor: ModernGriotColors.primary,
                       ),
                       isDark: isDark.value,
                     ),
@@ -205,7 +206,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                           HapticFeedback.selectionClick();
                           notificationsEnabled.value = value;
                         },
-                        activeThumbColor: PanAfricanColors.primary,
+                        activeThumbColor: ModernGriotColors.primary,
                       ),
                       isDark: isDark.value,
                     ),
@@ -221,7 +222,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                           HapticFeedback.selectionClick();
                           dailyRemindersEnabled.value = value;
                         },
-                        activeThumbColor: PanAfricanColors.primary,
+                        activeThumbColor: ModernGriotColors.primary,
                       ),
                       isDark: isDark.value,
                     ),
@@ -247,7 +248,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                           HapticFeedback.selectionClick();
                           soundEffectsEnabled.value = value;
                         },
-                        activeThumbColor: PanAfricanColors.primary,
+                        activeThumbColor: ModernGriotColors.primary,
                       ),
                       isDark: isDark.value,
                     ),
@@ -380,7 +381,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                               biometricEnabled.value = false;
                             }
                           },
-                          activeThumbColor: PanAfricanColors.primary,
+                          activeThumbColor: ModernGriotColors.primary,
                         ),
                         isDark: isDark.value,
                       ),
@@ -408,7 +409,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                             );
                           }
                         },
-                        activeThumbColor: PanAfricanColors.primary,
+                        activeThumbColor: ModernGriotColors.primary,
                       ),
                       isDark: isDark.value,
                     ),
@@ -864,7 +865,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                           style: PanAfricanTypography.bodyLarge(context),
                         ),
                         value: lang,
-                        activeColor: PanAfricanColors.primary,
+                        activeColor: ModernGriotColors.primary,
                       );
                     },
                   ),
@@ -969,7 +970,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                     style: PanAfricanTypography.bodySmall(context),
                   ),
                   value: entry.value.enabled,
-                  activeThumbColor: PanAfricanColors.primary,
+                  activeThumbColor: ModernGriotColors.primary,
                   onChanged: (value) async {
                     HapticFeedback.selectionClick();
                     await selectiveSync.setPreference(
@@ -1151,7 +1152,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                           style: PanAfricanTypography.bodySmall(context),
                         ),
                         value: dailyEnabled,
-                        activeThumbColor: PanAfricanColors.primary,
+                        activeThumbColor: ModernGriotColors.primary,
                         onChanged: (v) {
                           HapticFeedback.selectionClick();
                           setState(() => dailyEnabled = v);
@@ -1168,7 +1169,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                           style: PanAfricanTypography.bodySmall(context),
                         ),
                         value: streakEnabled,
-                        activeThumbColor: PanAfricanColors.primary,
+                        activeThumbColor: ModernGriotColors.primary,
                         onChanged: (v) {
                           HapticFeedback.selectionClick();
                           setState(() => streakEnabled = v);
@@ -1178,7 +1179,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                       ListTile(
                         leading: const Icon(
                           Icons.schedule_rounded,
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                         ),
                         title: Text(
                           'Reminder time',
@@ -1343,7 +1344,7 @@ class _SettingsTile extends StatelessWidget {
             children: [
               Icon(
                 icon,
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
                 size: 24.sp,
                 semanticLabel: title,
               ),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'pan_african_design_system.dart';
 import 'polie_design_tokens.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// LingAfriq UI Consistency System
 /// 
@@ -410,7 +411,7 @@ class LingAfriqPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = backgroundColor ?? PanAfricanColors.primary;
+    final bgColor = backgroundColor ?? ModernGriotColors.primary;
     final fgColor = foregroundColor ?? Theme.of(context).colorScheme.onPrimary;
     
     return SizedBox(
@@ -489,7 +490,7 @@ class LingAfriqSecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bColor = borderColor ?? PanAfricanColors.primary;
+    final bColor = borderColor ?? ModernGriotColors.primary;
     final fgColor = foregroundColor ?? bColor;
     
     return SizedBox(
@@ -556,7 +557,7 @@ class LingAfriqTextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fgColor = foregroundColor ?? PanAfricanColors.primary;
+    final fgColor = foregroundColor ?? ModernGriotColors.primary;
     
     return TextButton(
       onPressed: () {
@@ -741,7 +742,7 @@ class LingAfriqTextField extends StatelessWidget {
             focusedBorder: OutlineInputBorder(
               borderRadius: PanAfricanRadius.mdBR,
               borderSide: const BorderSide(
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
                 width: 2,
               ),
             ),
@@ -1079,7 +1080,7 @@ class LingAfriqLoadingIndicator extends StatelessWidget {
             child: CircularProgressIndicator(
               strokeWidth: 3,
               valueColor: AlwaysStoppedAnimation(
-                color ?? PanAfricanColors.primary,
+                color ?? ModernGriotColors.primary,
               ),
             ),
           ),
@@ -1122,7 +1123,7 @@ class LingAfriqAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = backgroundColor ?? PanAfricanColors.primary;
+    final bgColor = backgroundColor ?? ModernGriotColors.primary;
     final fgColor = foregroundColor ?? Theme.of(context).colorScheme.onPrimary;
     final initials = _getInitials(name);
 
@@ -1199,8 +1200,8 @@ class LingAfriqBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = backgroundColor ?? PanAfricanColors.primaryContainer;
-    final fgColor = foregroundColor ?? PanAfricanColors.primary;
+    final bgColor = backgroundColor ?? ModernGriotColors.primaryContainer;
+    final fgColor = foregroundColor ?? ModernGriotColors.primary;
 
     return Container(
       padding: EdgeInsets.symmetric(

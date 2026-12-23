@@ -10,6 +10,7 @@ import 'package:lingafriq/screens/ugc/ugc_quality_badges_widget.dart';
 import 'package:lingafriq/services/user_generated_content_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/integration_helpers.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Screen for creating user-generated quizzes
 class CreateQuizScreen extends HookConsumerWidget {
@@ -97,7 +98,7 @@ class CreateQuizScreen extends HookConsumerWidget {
               ),
             )
           : !languageReady.value
-              ? const Center(child: CircularProgressIndicator(color: PanAfricanColors.primary))
+              ? const Center(child: CircularProgressIndicator(color: ModernGriotColors.primary))
               : SingleChildScrollView(
         padding: EdgeInsets.all(PanAfricanSpacing.md),
         child: Column(
@@ -294,7 +295,7 @@ class CreateQuizScreen extends HookConsumerWidget {
                       }
                     },
               style: FilledButton.styleFrom(
-                backgroundColor: PanAfricanColors.primary,
+                backgroundColor: ModernGriotColors.primary,
                 padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.md),
                 shape: RoundedRectangleBorder(borderRadius: PanAfricanRadius.lgBR),
               ),
@@ -373,7 +374,7 @@ class _QuestionEditor extends HookConsumerWidget {
                     Radio<int>(
                       value: index,
                       groupValue: correctAnswer.value,
-                      activeColor: PanAfricanColors.primary,
+                      activeColor: ModernGriotColors.primary,
                       onChanged: (value) {
                         HapticFeedback.selectionClick();
                         correctAnswer.value = value!;
@@ -407,9 +408,9 @@ class _QuestionEditor extends HookConsumerWidget {
                     style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.sm),
                       shape: RoundedRectangleBorder(borderRadius: PanAfricanRadius.mdBR),
-                      side: const BorderSide(color: PanAfricanColors.primary),
+                      side: const BorderSide(color: ModernGriotColors.primary),
                     ),
-                    child: Text('Cancel', style: PanAfricanTypography.labelLarge(context, color: PanAfricanColors.primary)),
+                    child: Text('Cancel', style: PanAfricanTypography.labelLarge(context, color: ModernGriotColors.primary)),
                   ),
                 ),
                 SizedBox(width: PanAfricanSpacing.xs),
@@ -424,7 +425,7 @@ class _QuestionEditor extends HookConsumerWidget {
                       });
                     },
                     style: FilledButton.styleFrom(
-                      backgroundColor: PanAfricanColors.primary,
+                      backgroundColor: ModernGriotColors.primary,
                       padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.sm),
                       shape: RoundedRectangleBorder(borderRadius: PanAfricanRadius.mdBR),
                     ),

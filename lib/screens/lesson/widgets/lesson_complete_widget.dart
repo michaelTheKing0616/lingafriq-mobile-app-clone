@@ -8,11 +8,12 @@ import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Header-band colours for the three result tiles. All carry white labels at
 /// >= 4.5:1 (checked in lesson_complete_widget_test.dart).
 const kLessonResultXp = LingAfriqTokens.hexFF8C5A00;
-const kLessonResultAccuracy = PanAfricanColors.primary;
+const kLessonResultAccuracy = ModernGriotColors.primary;
 const kLessonResultTime = LingAfriqTokens.hexFFA3322B;
 
 /// Cast who celebrate the learner (bundled stills shared with the tutorial).
@@ -258,7 +259,7 @@ class LessonCompleteWidget extends StatelessWidget {
                       // Material arrows auto-mirror in RTL.
                       icon: Icons.arrow_forward_rounded,
                       iconScalesWithText: true,
-                      backgroundColor: PanAfricanColors.primary,
+                      backgroundColor: ModernGriotColors.primary,
                       foregroundColor: Colors.white,
                     ),
                   ),
@@ -340,7 +341,7 @@ class SunburstPainter extends CustomPainter {
 
   static const rays = [
     LingAfriqTokens.hexFFF2B705,
-    PanAfricanColors.primary,
+    ModernGriotColors.primary,
     LingAfriqTokens.hexFFC0392B,
   ];
 
@@ -517,7 +518,7 @@ class _ShareButton extends StatelessWidget {
     final style = OutlinedButton.styleFrom(
       minimumSize: Size(AdaptiveLayout.minTouchTarget, 48.h),
       padding: EdgeInsets.symmetric(horizontal: PanAfricanSpacing.sm),
-      foregroundColor: PanAfricanColors.primary,
+      foregroundColor: ModernGriotColors.primary,
       side: BorderSide(color: scheme.outline),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     );

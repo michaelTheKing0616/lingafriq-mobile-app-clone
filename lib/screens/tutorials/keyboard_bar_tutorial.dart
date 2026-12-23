@@ -4,10 +4,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../services/quiz/diacritic_grader.dart';
-import '../../utils/pan_african_design_system.dart';
 import '../../widgets/diacritic_keyboard_bar.dart';
 import '../../widgets/lingafriq_keyboard_bar.dart';
 import '../../widgets/pan_african_components.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Copy key: `tutorial.kbd.try`
 const String kTutorialKbdTry =
@@ -289,7 +289,7 @@ class _KeyboardBarTutorialScreenState extends State<KeyboardBarTutorialScreen> {
         Text(
           kTutorialKbdTry,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
               ),
         ),
         SizedBox(height: 12.h),
@@ -359,7 +359,7 @@ class _KeyboardBarTutorialScreenState extends State<KeyboardBarTutorialScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       key: const ValueKey('kbd-tutorial-correct'),
       children: [
-        Icon(Icons.check_circle, color: PanAfricanColors.primary, size: 56.sp),
+        Icon(Icons.check_circle, color: ModernGriotColors.primary, size: 56.sp),
         SizedBox(height: 16.h),
         Text(
           _prompt.successBody,

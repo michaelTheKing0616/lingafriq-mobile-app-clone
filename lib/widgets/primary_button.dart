@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/utils/utils.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
@@ -38,7 +39,7 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = color ?? PanAfricanColors.primary;
+    final effectiveColor = color ?? ModernGriotColors.primary;
     final effectiveTextColor = textColor ?? (isOutline ? effectiveColor : Theme.of(context).colorScheme.onPrimary);
     final disabledColor = effectiveColor.withValues(alpha: 0.4);
     

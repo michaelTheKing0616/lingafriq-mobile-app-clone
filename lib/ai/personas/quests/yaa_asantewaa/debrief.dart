@@ -11,6 +11,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/ai/personas/quest_runner.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// copy_keys: quest.debrief.note, quest.quiz.title, quest.primary.source
 abstract final class QuestDebriefCopy {
@@ -465,7 +466,7 @@ class _MissingHistorianNotePanel extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.history_edu, size: 40.sp, color: PanAfricanColors.primary),
+              Icon(Icons.history_edu, size: 40.sp, color: ModernGriotColors.primary),
               SizedBox(height: 12.h),
               Text(
                 QuestDebriefCopy.missingNoteTitle,
@@ -632,7 +633,7 @@ class QuestPrimarySourceDisplay extends StatelessWidget {
           color: PanAfricanColors.neutralLight,
           borderRadius: BorderRadius.circular(12.r),
         ),
-        child: Icon(Icons.museum, size: 48.sp, color: PanAfricanColors.primary),
+        child: Icon(Icons.museum, size: 48.sp, color: ModernGriotColors.primary),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/providers/leaderboard_provider.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Weekly leagues hub — reference: Duolingo leagues (opt-in, learning XP only).
 class LeaguesScreen extends ConsumerStatefulWidget {
@@ -72,7 +73,7 @@ class _LeaguesScreenState extends ConsumerState<LeaguesScreen> {
                       : null,
                   style: FilledButton.styleFrom(
                     minimumSize: Size.fromHeight(48.h),
-                    backgroundColor: PanAfricanColors.primary,
+                    backgroundColor: ModernGriotColors.primary,
                   ),
                   child: Text(canPublic ? 'Join leagues' : 'Circle leagues only'),
                 ),

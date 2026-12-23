@@ -6,6 +6,7 @@ import 'package:lingafriq/models/tutor_progress_model.dart';
 import 'package:lingafriq/services/tutor_progress_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Storage key for tutor progress. Blank stays blank.
 /// Stored `yo` or `Yoruba` loads Yoruba progress.
@@ -259,7 +260,7 @@ class _CefrProgressCard extends StatelessWidget {
                       height: 50.w,
                       decoration: BoxDecoration(
                         color: isCurrent
-                            ? PanAfricanColors.primary
+                            ? ModernGriotColors.primary
                             : isCompleted
                                 ? context.panSuccess
                                 : isNext
@@ -284,7 +285,7 @@ class _CefrProgressCard extends StatelessWidget {
                       Text(
                         '${progress.cefrScore.toStringAsFixed(0)}%',
                         style: PanAfricanTypography.bodySmall(context).copyWith(
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -298,7 +299,7 @@ class _CefrProgressCard extends StatelessWidget {
             LinearProgressIndicator(
               value: progress.cefrScore / 100.0,
               backgroundColor: PanAfricanColors.neutralLight,
-              valueColor: const AlwaysStoppedAnimation<Color>(PanAfricanColors.primary),
+              valueColor: const AlwaysStoppedAnimation<Color>(ModernGriotColors.primary),
               minHeight: 8.h,
             ),
             SizedBox(height: PanAfricanSpacing.sm),
@@ -354,7 +355,7 @@ class _SkillLevelsCard extends StatelessWidget {
           'name': 'Grammar',
           'score': progress.skillLevels['grammar']!,
           'icon': Icons.menu_book,
-          'color': PanAfricanColors.primary,
+          'color': ModernGriotColors.primary,
         },
       if (progress.skillLevels.containsKey('pronunciation'))
         {
@@ -533,9 +534,9 @@ class _AdaptiveRecommendationsCard extends StatelessWidget {
                 children: recommendedTopics.map((topic) {
                   return Chip(
                     label: Text(topic),
-                    backgroundColor: PanAfricanColors.primary.withValues(alpha: 0.1),
+                    backgroundColor: ModernGriotColors.primary.withValues(alpha: 0.1),
                     labelStyle: PanAfricanTypography.labelSmall(context).copyWith(
-                      color: PanAfricanColors.primary,
+                      color: ModernGriotColors.primary,
                     ),
                   );
                 }).toList(),
@@ -580,7 +581,7 @@ class _StatisticsCard extends StatelessWidget {
                   label: 'Sessions',
                   value: '${progress.totalSessions}',
                   icon: Icons.school,
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                 ),
                 _StatItem(
                   label: 'Avg Score',
@@ -612,7 +613,7 @@ class _StatisticsCard extends StatelessWidget {
                   label: 'Grammar',
                   value: '${progress.grammarPointsMastered.length}',
                   icon: Icons.menu_book,
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                 ),
                 _StatItem(
                   label: 'Topics',

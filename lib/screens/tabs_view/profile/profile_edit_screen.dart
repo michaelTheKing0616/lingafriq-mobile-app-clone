@@ -19,6 +19,7 @@ import 'package:lingafriq/services/account_service.dart';
 import 'package:lingafriq/widgets/country_flag.dart';
 
 import '../../../widgets/delete_account_dialogue.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Sends a profile update; returns false on failure. Swappable in tests.
 final profileSaveProvider =
@@ -34,7 +35,7 @@ final profileDeleteProvider =
               AccountService(widgetRef).deleteAccount(password),
     );
 
-const _navy = LingAfriqTokens.navy;
+const _navy = ModernGriotColors.primary;
 const _ink = LingAfriqTokens.hexFF1F2340;
 const _muted = LingAfriqTokens.hexFF5B607A;
 const _line = LingAfriqTokens.hexFFE3E5EF;

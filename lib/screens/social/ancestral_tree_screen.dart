@@ -7,6 +7,7 @@ import '../../utils/pan_african_design_system.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/error_state_widget.dart';
 import '../../widgets/skeleton_loader.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Ancestral Tree - Visualize everyone you've helped
 class AncestralTreeScreen extends ConsumerWidget {
@@ -126,7 +127,7 @@ class AncestralTreeScreen extends ConsumerWidget {
                       onPressed: () => Navigator.pop(context),
                       child: const Text(
                         'Got it',
-                        style: TextStyle(color: PanAfricanColors.primary),
+                        style: TextStyle(color: ModernGriotColors.primary),
                       ),
                     ),
                   ],
@@ -190,7 +191,7 @@ class AncestralTreeScreen extends ConsumerWidget {
               if (data.mentors.isNotEmpty) ...[
                 Row(
                   children: [
-                    Icon(Icons.school, size: 18.sp, color: PanAfricanColors.primary),
+                    Icon(Icons.school, size: 18.sp, color: ModernGriotColors.primary),
                     SizedBox(width: PanAfricanSpacing.sm),
                     Text(
                       'Mentors',
@@ -207,7 +208,7 @@ class AncestralTreeScreen extends ConsumerWidget {
               if (data.mentees.isNotEmpty) ...[
                 Row(
                   children: [
-                    Icon(Icons.people, size: 18.sp, color: PanAfricanColors.primary),
+                    Icon(Icons.people, size: 18.sp, color: ModernGriotColors.primary),
                     SizedBox(width: PanAfricanSpacing.sm),
                     Text(
                       'Mentees',
@@ -420,7 +421,7 @@ class _TreeNodeCard extends StatelessWidget {
             ? null
             : CircleAvatar(
                 radius: 24.w,
-                backgroundColor: PanAfricanColors.primary,
+                backgroundColor: ModernGriotColors.primary,
                 backgroundImage: NetworkImage(person.avatar!),
                 onBackgroundImageError: (_, __) {},
               ),
@@ -444,13 +445,13 @@ class _TreeNodeCard extends StatelessWidget {
                     vertical: PanAfricanSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: PanAfricanColors.primary.withValues(alpha: 0.1),
+                    color: ModernGriotColors.primary.withValues(alpha: 0.1),
                     borderRadius: PanAfricanRadius.roundBR,
                   ),
                   child: Text(
                     person.kind,
                     style: PanAfricanTypography.labelLarge(context).copyWith(
-                      color: PanAfricanColors.primary,
+                      color: ModernGriotColors.primary,
                     ),
                   ),
                 ),

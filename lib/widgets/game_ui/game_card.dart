@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 enum GameCardState { normal, selected, correct, incorrect, disabled }
 
@@ -26,8 +27,8 @@ class GameCard extends StatelessWidget {
     Color bg = baseBg;
     switch (state) {
       case GameCardState.selected:
-        borderColor = PanAfricanColors.primary;
-        bg = PanAfricanColors.primary.withValues(alpha: 0.08);
+        borderColor = ModernGriotColors.primary;
+        bg = ModernGriotColors.primary.withValues(alpha: 0.08);
         break;
       case GameCardState.correct:
         borderColor = context.panSuccess;

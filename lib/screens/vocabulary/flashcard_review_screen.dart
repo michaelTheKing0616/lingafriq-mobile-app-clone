@@ -11,6 +11,7 @@ import 'package:lingafriq/design/states/error_state.dart';
 import 'package:lingafriq/design/states/offline_state.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/screens/media/media_clip_player_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class FlashcardReviewScreen extends ConsumerStatefulWidget {
   final List<LocalVocabulary> words;
@@ -233,7 +234,7 @@ class _FlashcardReviewScreenState extends ConsumerState<FlashcardReviewScreen> {
                     value: progress,
                     minHeight: 8,
                     backgroundColor: isDark ? PanAfricanColors.surfaceContainerDark : PanAfricanColors.surfaceContainerLight,
-                    valueColor: const AlwaysStoppedAnimation<Color>(PanAfricanColors.primary),
+                    valueColor: const AlwaysStoppedAnimation<Color>(ModernGriotColors.primary),
                   ),
                 ),
               ],
@@ -381,7 +382,7 @@ class _FlashcardReviewScreenState extends ConsumerState<FlashcardReviewScreen> {
                         context,
                         'Good',
                         3,
-                        Colors.blue,
+                        ModernGriotColors.primary,
                         isDark,
                       ),
                       _buildRatingButton(

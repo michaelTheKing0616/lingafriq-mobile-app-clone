@@ -7,6 +7,7 @@ import '../../providers/hearts_provider.dart';
 import '../../services/sound_effects_service.dart';
 import '../../utils/pan_african_design_system.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Hearts/Lives Display Widget
 /// 
@@ -261,12 +262,12 @@ class _HeartsWidgetState extends ConsumerState<HeartsWidget>
               Container(
                 padding: EdgeInsets.all(PanAfricanSpacing.sm),
                 decoration: BoxDecoration(
-                  color: PanAfricanColors.primary.withValues(alpha: 0.1),
+                  color: ModernGriotColors.primary.withValues(alpha: 0.1),
                   borderRadius: PanAfricanRadius.mdBR,
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline_rounded, color: PanAfricanColors.primary, size: 20.sp),
+                    Icon(Icons.info_outline_rounded, color: ModernGriotColors.primary, size: 20.sp),
                     SizedBox(width: PanAfricanSpacing.xs),
                     Expanded(
                       child: Text(
@@ -289,7 +290,7 @@ class _HeartsWidgetState extends ConsumerState<HeartsWidget>
                     icon: const Icon(Icons.monetization_on_rounded),
                     label: const Text('Refill (${HeartsConfig.cowriesCostPerRefill} Cowries)'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: PanAfricanColors.primary,
+                      backgroundColor: ModernGriotColors.primary,
                       foregroundColor: Theme.of(context).colorScheme.onPrimary,
                       padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.md),
                       shape: RoundedRectangleBorder(borderRadius: PanAfricanRadius.roundBR),

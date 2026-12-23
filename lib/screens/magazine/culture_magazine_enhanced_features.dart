@@ -11,6 +11,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
 import 'package:lingafriq/widgets/portrait_video_player.dart';
 import 'package:lingafriq/utils/api_service.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Enhanced Features for Cultural Magazine
 /// Polie Translation, Cultural Context, Vocabulary Extraction, Share/Favorite, Progress Tracking, Related Articles
@@ -174,12 +175,12 @@ class _MagazineArticleStructuredSections extends StatelessWidget {
         if (hasReading) ...[
           Row(
             children: [
-              Icon(Icons.schedule_rounded, size: 18.sp, color: PanAfricanColors.primary),
+              Icon(Icons.schedule_rounded, size: 18.sp, color: ModernGriotColors.primary),
               SizedBox(width: PanAfricanSpacing.xs),
               Text(
                 l10n.magazineReadingTime(minutes),
                 style: PanAfricanTypography.labelLarge(context).copyWith(
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                 ),
               ),
             ],
@@ -433,7 +434,7 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
                                 : 'Translate to $storedUserLanguage'),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: PanAfricanColors.primary,
+                        backgroundColor: ModernGriotColors.primary,
                         foregroundColor: Theme.of(context).colorScheme.onPrimary,
                       ),
                     ),
@@ -526,9 +527,9 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
     bool isDark,
   ) {
     return Card(
-      color: PanAfricanColors.primaryContainer.withValues(alpha: 0.3),
+      color: ModernGriotColors.primaryContainer.withValues(alpha: 0.3),
       child: ListTile(
-        leading: const Icon(Icons.public, color: PanAfricanColors.primary),
+        leading: const Icon(Icons.public, color: ModernGriotColors.primary),
         title: const Text('Cultural Context'),
         subtitle: Text(contextData['explanation'] ?? ''),
         trailing: Icon(Icons.arrow_forward_ios, size: 16.sp),
@@ -573,7 +574,7 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
             LinearProgressIndicator(
               value: progress,
               backgroundColor: PanAfricanColors.neutralLight,
-              valueColor: const AlwaysStoppedAnimation<Color>(PanAfricanColors.primary),
+              valueColor: const AlwaysStoppedAnimation<Color>(ModernGriotColors.primary),
             ),
             SizedBox(height: PanAfricanSpacing.xs),
             Text(
@@ -751,7 +752,7 @@ class _ArticleInlineAudioState extends State<_ArticleInlineAudio> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          const Icon(Icons.audiotrack_rounded, color: PanAfricanColors.primary),
+          const Icon(Icons.audiotrack_rounded, color: ModernGriotColors.primary),
           SizedBox(width: PanAfricanSpacing.sm),
           Expanded(
             child: Text(

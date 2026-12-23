@@ -13,6 +13,7 @@ import 'package:lingafriq/design/states/empty_state.dart';
 import 'package:lingafriq/design/states/error_state.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/utils/structured_logger.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 String _wordMeaningForLabel(WordMastery word) {
   if (word.metadata != null && word.metadata!['meaning'] != null) {
@@ -70,7 +71,7 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
             },
           ),
         ),
-        body: const Center(child: CircularProgressIndicator(color: PanAfricanColors.primary)),
+        body: const Center(child: CircularProgressIndicator(color: ModernGriotColors.primary)),
       );
     }
 
@@ -195,7 +196,7 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
                     LinearProgressIndicator(
                       value: progress,
                       backgroundColor: PanAfricanColors.neutralLight,
-                      valueColor: const AlwaysStoppedAnimation<Color>(PanAfricanColors.primary),
+                      valueColor: const AlwaysStoppedAnimation<Color>(ModernGriotColors.primary),
                       minHeight: 4.h,
                     ),
                   ],
@@ -255,7 +256,7 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
                     _ActionButton(
                       icon: Icons.flip,
                       label: 'Flip',
-                      color: PanAfricanColors.primary,
+                      color: ModernGriotColors.primary,
                       onPressed: () {
                         isFlipped.value = !isFlipped.value;
                         showAnswer.value = !showAnswer.value;
@@ -415,7 +416,7 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
               SizedBox(height: PanAfricanSpacing.md),
               ListTile(
                 title: Text('All Categories', style: PanAfricanTypography.bodyLarge(context)),
-                leading: const Icon(Icons.all_inclusive, color: PanAfricanColors.primary),
+                leading: const Icon(Icons.all_inclusive, color: ModernGriotColors.primary),
                 onTap: () {
                   HapticFeedback.lightImpact();
                   Navigator.pop(context, null);
@@ -424,7 +425,7 @@ class VocabularyFlashcardScreen extends HookConsumerWidget {
               const Divider(),
               ...categories.map((cat) => ListTile(
                 title: Text(cat, style: PanAfricanTypography.bodyLarge(context)),
-                leading: const Icon(Icons.category, color: PanAfricanColors.primary),
+                leading: const Icon(Icons.category, color: ModernGriotColors.primary),
                 onTap: () {
                   HapticFeedback.lightImpact();
                   Navigator.pop(context, cat);
@@ -551,9 +552,9 @@ class _Flashcard extends StatelessWidget {
               if (storedVocabularyProgressCategory(word.category) != null)
                 Chip(
                   label: Text(storedVocabularyProgressCategory(word.category)!),
-                  backgroundColor: PanAfricanColors.primary.withValues(alpha: 0.1),
+                  backgroundColor: ModernGriotColors.primary.withValues(alpha: 0.1),
                   labelStyle: PanAfricanTypography.labelSmall(context).copyWith(
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                   ),
                 ),
               SizedBox(height: PanAfricanSpacing.lg),
@@ -565,7 +566,7 @@ class _Flashcard extends StatelessWidget {
                   word.word,
                   style: PanAfricanTypography.displayMedium(context).copyWith(
                     fontWeight: FontWeight.bold,
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                   ),
                   textAlign: TextAlign.center,
                 ),

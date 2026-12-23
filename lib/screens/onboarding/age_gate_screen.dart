@@ -9,6 +9,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Copy keys: age_gate.title, age_gate.body, age_gate.blocked (P9-912).
 ///
@@ -230,7 +231,7 @@ class AgeGateScreen extends HookConsumerWidget {
                     child: FilledButton(
                       onPressed: submitting.value ? null : submit,
                       style: FilledButton.styleFrom(
-                        backgroundColor: PanAfricanColors.primary,
+                        backgroundColor: ModernGriotColors.primary,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: PanAfricanRadius.xxlBR,

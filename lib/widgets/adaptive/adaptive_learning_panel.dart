@@ -11,6 +11,7 @@ import '../../screens/ai_chat/ai_chat_language_setup_screen.dart';
 import '../../screens/games/language_games_screen.dart';
 import '../../screens/progress/progress_dashboard_screen.dart';
 import '../../providers/experiments_provider.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Pan-African adaptive learning panel for the dashboard/home.
 /// Shows CEFR, SRS status, and smart recommendations powered by Polie + gamification.
@@ -36,7 +37,7 @@ class AdaptiveLearningPanel extends ConsumerWidget {
           end: Alignment.bottomRight,
           colors: isDark
               ? [PanAfricanColors.surfaceDark, PanAfricanColors.surfaceContainerDark]
-              : [PanAfricanColors.primary, PanAfricanColors.kenteBlue],
+              : [ModernGriotColors.primary, PanAfricanColors.kenteBlue],
         ),
         borderRadius: BorderRadius.circular(PanAfricanRadius.xl),
         boxShadow: PanAfricanShadows.lg,

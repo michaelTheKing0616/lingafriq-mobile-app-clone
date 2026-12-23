@@ -6,6 +6,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 
 import '../../../models/language_response.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Pan-African styled search delegate for languages
 class SearchLanguageDelegate extends SearchDelegate<Language?> {
@@ -233,13 +234,13 @@ class _SearchLanguageCard extends StatelessWidget {
                       vertical: PanAfricanSpacing.xxs,
                     ),
                     decoration: BoxDecoration(
-                      color: PanAfricanColors.primary.withValues(alpha: 0.1),
+                      color: ModernGriotColors.primary.withValues(alpha: 0.1),
                       borderRadius: PanAfricanRadius.roundBR,
                     ),
                     child: Text(
                       l10nOf(context).shellValuePts('${language.total_score}'),
                       style: PanAfricanTypography.labelMedium(context).copyWith(
-                        color: PanAfricanColors.primary,
+                        color: ModernGriotColors.primary,
                       ),
                     ),
                   )

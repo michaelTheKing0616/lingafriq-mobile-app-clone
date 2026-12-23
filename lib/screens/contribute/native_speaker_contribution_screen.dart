@@ -19,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../services/voice/audio_recording_service.dart';
 import '../../widgets/voice/pronunciation_feedback_widget.dart';
 import '../../providers/user_provider.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Recording Prompt Model
 class RecordingPrompt {
@@ -608,14 +609,14 @@ class _NativeSpeakerContributionScreenState
               children: [
                 Container(
                   padding: EdgeInsets.all(20.sp),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
+                  decoration: const BoxDecoration(
+                    color: ModernGriotColors.primaryContainer,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.record_voice_over,
                     size: 48.sp,
-                    color: Colors.blue,
+                    color: ModernGriotColors.primary,
                   ),
                 ),
                 SizedBox(height: 16.h),
@@ -676,7 +677,7 @@ class _NativeSpeakerContributionScreenState
               'Licensed under Creative Commons (CC-BY)',
             ],
             Icons.security,
-            Colors.blue,
+            ModernGriotColors.primary,
           ),
           SizedBox(height: 32.h),
 
@@ -969,7 +970,7 @@ class _NativeSpeakerContributionScreenState
                     Container(
                       padding: EdgeInsets.all(12.sp),
                       decoration: BoxDecoration(
-                        color: Colors.blue.shade50,
+                        color: ModernGriotColors.primaryContainer,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -977,7 +978,7 @@ class _NativeSpeakerContributionScreenState
                         children: [
                           Icon(
                             Icons.info_outline,
-                            color: Colors.blue,
+                            color: ModernGriotColors.primary,
                             size: 20.sp,
                           ),
                           SizedBox(width: 8.w),
@@ -986,7 +987,7 @@ class _NativeSpeakerContributionScreenState
                               prompt.instructions,
                               style: TextStyle(
                                 fontSize: 14.sp,
-                                color: Colors.blue.shade700,
+                                color: ModernGriotColors.primary,
                               ),
                             ),
                           ),
@@ -1086,7 +1087,7 @@ class _NativeSpeakerContributionScreenState
               icon: const Icon(Icons.add),
               label: const Text('Generate More Prompts'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
+                backgroundColor: ModernGriotColors.primary,
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
               ),

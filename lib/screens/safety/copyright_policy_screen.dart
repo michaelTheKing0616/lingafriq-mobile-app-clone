@@ -4,6 +4,7 @@ import 'package:lingafriq/config/copyright_agent.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 typedef CopyrightSubmit = Future<String?> Function(Map<String, dynamic> body);
 
@@ -113,8 +114,8 @@ class _CopyrightPolicyScreenState extends State<CopyrightPolicyScreen> {
                   children: [
                     _Callout(
                       icon: Icons.copyright_rounded,
-                      color: PanAfricanColors.primaryContainer,
-                      onColor: PanAfricanColors.onPrimaryContainer,
+                      color: ModernGriotColors.primaryContainer,
+                      onColor: ModernGriotColors.onPrimaryContainer,
                       body: l.cpIntro,
                     ),
                     const SizedBox(height: 24),
@@ -158,7 +159,7 @@ class _CopyrightPolicyScreenState extends State<CopyrightPolicyScreen> {
                       key: const ValueKey('copyright-send'),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
-                        backgroundColor: PanAfricanColors.primary,
+                        backgroundColor: ModernGriotColors.primary,
                       ),
                       onPressed: _state == _SendState.sending ? null : _send,
                       child: _state == _SendState.sending
@@ -385,7 +386,7 @@ class _Step extends StatelessWidget {
           ExcludeSemantics(
             child: CircleAvatar(
               radius: 14,
-              backgroundColor: PanAfricanColors.primary,
+              backgroundColor: ModernGriotColors.primary,
               child: Text(
                 '$number',
                 style: const TextStyle(
@@ -584,11 +585,11 @@ class _SuccessPanel extends StatelessWidget {
           const Center(
             child: CircleAvatar(
               radius: 36,
-              backgroundColor: PanAfricanColors.primaryContainer,
+              backgroundColor: ModernGriotColors.primaryContainer,
               child: Icon(
                 Icons.check_rounded,
                 size: 40,
-                color: PanAfricanColors.onPrimaryContainer,
+                color: ModernGriotColors.onPrimaryContainer,
               ),
             ),
           ),
@@ -608,7 +609,7 @@ class _SuccessPanel extends StatelessWidget {
           FilledButton(
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
-              backgroundColor: PanAfricanColors.primary,
+              backgroundColor: ModernGriotColors.primary,
             ),
             onPressed: () => Navigator.of(context).maybePop(),
             child: Text(l.cpDone),

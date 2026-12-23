@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lingafriq/screens/vocabulary/lexicon_entry_screen.dart';
 import 'package:lingafriq/services/word_of_the_day_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Today-tab word-of-the-day card (P7-926). Embed on the learner Today/home surface.
 class WordOfTheDayCard extends StatelessWidget {
@@ -28,8 +29,8 @@ class WordOfTheDayCard extends StatelessWidget {
         : word.lexeme.lemma.trim();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accent = isDark
-        ? PanAfricanColors.primaryLight
-        : PanAfricanColors.primary;
+        ? ModernGriotColorsDark.primary
+        : ModernGriotColors.primary;
 
     void openEntry() {
       if (onOpenEntry != null) {

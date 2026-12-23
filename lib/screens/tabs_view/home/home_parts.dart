@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Bundled illustrations for languages that ship with their own art.
 const Map<String, String> kLanguageArtAssets = {
@@ -58,8 +59,8 @@ Map<String, LanguageIdentity> kLanguageIdentities() => {
     greeting: 'Habari',
   ),
   'yoruba': LanguageIdentity(
-    base: LingAfriqTokens.navy,
-    accent: LingAfriqTokens.hexFF9FB0FF,
+    base: ModernGriotColors.primary,
+    accent: ModernGriotColors.brandOrange,
     motif: LanguageMotif.circles,
     native: 'Yorùbá',
     greeting: l10nEn().shellKB,

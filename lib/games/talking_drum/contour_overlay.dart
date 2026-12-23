@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n_of.dart';
-import '../../utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Native drum contour with optional learner F0 overlay (P8-920 AC3).
 class TalkingDrumContourOverlay extends StatelessWidget {
@@ -21,7 +21,7 @@ class TalkingDrumContourOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final nativeColor = PanAfricanColors.primary;
+    final nativeColor = ModernGriotColors.primary;
     final learnerColor = cs.secondary;
     final l10n = l10nOf(context);
     return Semantics(

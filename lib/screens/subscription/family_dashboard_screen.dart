@@ -8,6 +8,7 @@ import 'package:lingafriq/services/polie_content_generator.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/utils/utils.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class FamilyDashboardScreen extends ConsumerStatefulWidget {
   const FamilyDashboardScreen({super.key});
@@ -96,7 +97,7 @@ class _FamilyDashboardScreenState
                     size: 64.sp,
                     color: isDark
                         ? PanAfricanColors.textSecondaryDark
-                        : PanAfricanColors.primary),
+                        : ModernGriotColors.primary),
                 SizedBox(height: PanAfricanSpacing.md),
                 Text(
                   'Family Dashboard is available on the Family plan.',
@@ -129,7 +130,7 @@ class _FamilyDashboardScreenState
           ),
         ),
         body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: PanAfricanColors.primary))
+          ? const Center(child: CircularProgressIndicator(color: ModernGriotColors.primary))
               : _error != null
               ? Center(
                   child: Column(
@@ -305,7 +306,7 @@ class _FamilyDashboardScreenState
             children: [
               CircleAvatar(
                 radius: 22,
-                backgroundColor: PanAfricanColors.primary,
+                backgroundColor: ModernGriotColors.primary,
                 child: username == null
                     ? const SizedBox.shrink()
                     : Text(
@@ -414,7 +415,7 @@ class _FamilyDashboardScreenState
           if (value != null)
             Text(
               value,
-              style: PanAfricanTypography.titleSmall(context, color: isDark ? PanAfricanColors.textPrimaryDark : PanAfricanColors.primary),
+              style: PanAfricanTypography.titleSmall(context, color: isDark ? PanAfricanColors.textPrimaryDark : ModernGriotColors.primary),
             ),
           Text(
             label,
@@ -450,7 +451,7 @@ class _FamilyDashboardScreenState
         children: [
           Row(
             children: [
-              const Icon(Icons.forum_outlined, color: PanAfricanColors.primary),
+              const Icon(Icons.forum_outlined, color: ModernGriotColors.primary),
               SizedBox(width: PanAfricanSpacing.sm),
               Text(
                 'Polie: Family Insights',
@@ -470,7 +471,7 @@ class _FamilyDashboardScreenState
               width: double.infinity,
               padding: EdgeInsets.all(PanAfricanSpacing.sm),
               decoration: BoxDecoration(
-                color: isDark ? PanAfricanColors.primaryDark.withValues(alpha: 0.3) : PanAfricanColors.primaryContainer,
+                color: isDark ? ModernGriotColorsDark.primaryContainer.withValues(alpha: 0.3) : ModernGriotColors.primaryContainer,
                 borderRadius: PanAfricanRadius.lgBR,
               ),
               child: Text(
@@ -547,7 +548,7 @@ class _FamilyDashboardScreenState
                       }
                     },
               style: FilledButton.styleFrom(
-                backgroundColor: PanAfricanColors.primary,
+                backgroundColor: ModernGriotColors.primary,
                 shape: RoundedRectangleBorder(borderRadius: PanAfricanRadius.lgBR),
               ),
               icon: _isAskingPolie

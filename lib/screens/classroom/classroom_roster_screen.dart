@@ -8,6 +8,7 @@ import 'package:lingafriq/providers/gamification_services_provider.dart';
 import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/roster_import_feedback.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class ClassroomRosterScreen extends ConsumerStatefulWidget {
   final String tribeId;
@@ -205,7 +206,7 @@ class _ClassroomRosterScreenState extends ConsumerState<ClassroomRosterScreen> {
               ),
             )
           : RefreshIndicator(
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               onRefresh: _load,
               child: ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -342,7 +343,7 @@ class _ImportBanner extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(PanAfricanSpacing.md),
         decoration: BoxDecoration(
-          color: PanAfricanColors.primaryContainer.withValues(alpha: 0.35),
+          color: ModernGriotColors.primaryContainer.withValues(alpha: 0.35),
           borderRadius: PanAfricanRadius.lgBR,
         ),
         child: Text(message, style: PanAfricanTypography.bodyMedium(context)),
@@ -428,7 +429,7 @@ class _RosterCard extends StatelessWidget {
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: PanAfricanColors.primary,
+            backgroundColor: ModernGriotColors.primary,
             child: username.isNotEmpty
                 ? Text(
                     username[0].toUpperCase(),
@@ -463,14 +464,14 @@ class _RosterCard extends StatelessWidget {
                 vertical: PanAfricanSpacing.xxxs,
               ),
               decoration: BoxDecoration(
-                color: PanAfricanColors.primaryContainer,
+                color: ModernGriotColors.primaryContainer,
                 borderRadius: PanAfricanRadius.roundBR,
               ),
               child: Text(
                 role,
                 style: PanAfricanTypography.labelSmall(
                   context,
-                  color: PanAfricanColors.onPrimaryContainer,
+                  color: ModernGriotColors.onPrimaryContainer,
                 ),
               ),
             ),

@@ -19,6 +19,7 @@ import 'package:lingafriq/utils/performance_utils.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lingafriq/screens/tabs_view/profile/profile_tab.dart';
 import 'package:lingafriq/widgets/error_state_widget.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// User Profile Screen - Pan-African Design System
 class UserProfileScreen extends HookConsumerWidget {
@@ -304,7 +305,7 @@ class UserProfileScreen extends HookConsumerWidget {
                         if (preferredLanguage != null)
                           _InfoRow(
                             icon: Icons.language_rounded,
-                            iconColor: PanAfricanColors.primary,
+                            iconColor: ModernGriotColors.primary,
                             label: 'Learning',
                             value: preferredLanguage.toUpperCase(),
                             isDark: isDark,
@@ -585,14 +586,14 @@ class _ActionButton extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isDestructive
                       ? context.panError.withValues(alpha: 0.1)
-                      : PanAfricanColors.primary.withValues(alpha: 0.1),
+                      : ModernGriotColors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(PanAfricanRadius.md),
                 ),
                 child: Icon(
                   icon,
                   color: isDestructive
                       ? context.panError
-                      : PanAfricanColors.primary,
+                      : ModernGriotColors.primary,
                   size: 24.sp,
                 ),
               ),

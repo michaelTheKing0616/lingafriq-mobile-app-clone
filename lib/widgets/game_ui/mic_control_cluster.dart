@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class MicControlCluster extends StatelessWidget {
   final bool isRecording;
@@ -49,7 +50,7 @@ class MicControlCluster extends StatelessWidget {
                   : Icon(isRecording ? Icons.stop_rounded : Icons.mic_rounded),
               label: Text(isRecording ? 'Stop' : 'Record'),
               style: FilledButton.styleFrom(
-                backgroundColor: isRecording ? context.panError : PanAfricanColors.primary,
+                backgroundColor: isRecording ? context.panError : ModernGriotColors.primary,
                 foregroundColor: Colors.white,
               ),
             ),

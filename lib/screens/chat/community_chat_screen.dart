@@ -14,6 +14,7 @@ import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/providers/chat_socket_provider.dart';
 import 'package:lingafriq/services/polie_social_chat_helper.dart';
 import 'package:lingafriq/screens/feed/x_profile_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 int? _numericSenderIdFromCommunityMessage(Map<String, dynamic> message) {
   final s = message['sender_id'];
@@ -324,7 +325,7 @@ class CommunityChatScreen extends HookConsumerWidget {
                         focusedBorder: OutlineInputBorder(
                           borderRadius: PanAfricanRadius.lgBR,
                           borderSide: const BorderSide(
-                            color: PanAfricanColors.primary,
+                            color: ModernGriotColors.primary,
                             width: 2,
                           ),
                         ),
@@ -363,7 +364,7 @@ class CommunityChatScreen extends HookConsumerWidget {
                               HapticFeedback.lightImpact();
                               sendMessage();
                             },
-                      color: PanAfricanColors.primary,
+                      color: ModernGriotColors.primary,
                     ),
                   ),
                 ],
@@ -396,7 +397,7 @@ class _CommunityMessageBubble extends StatelessWidget {
     final senderName = storedCommunityChatPersonName(sender);
     final timestamp = message['createdAt'] ?? message['timestamp'];
     final bubbleColor = isFromCurrentUser
-        ? PanAfricanColors.primary
+        ? ModernGriotColors.primary
         : (isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight);
 
     return Container(
@@ -437,7 +438,7 @@ class _CommunityMessageBubble extends StatelessWidget {
                         child: Text(
                           senderName ?? '',
                           style: PanAfricanTypography.labelMedium(context)
-                              .copyWith(color: PanAfricanColors.primary),
+                              .copyWith(color: ModernGriotColors.primary),
                         ),
                       ),
                     if (timestamp != null) ...[

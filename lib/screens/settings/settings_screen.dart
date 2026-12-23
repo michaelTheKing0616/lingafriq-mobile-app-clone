@@ -8,6 +8,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/error_boundary.dart';
 import 'package:lingafriq/providers/offline_download_provider.dart';
 import 'package:lingafriq/screens/help/features_guide_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Settings Screen - Pan-African Design System
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -439,7 +440,7 @@ class _SettingsSection extends StatelessWidget {
           child: Text(
             title,
             style: PanAfricanTypography.titleMedium(context).copyWith(
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -491,12 +492,12 @@ class _SettingsSwitchTile extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(PanAfricanSpacing.sm),
             decoration: BoxDecoration(
-              color: PanAfricanColors.primary.withValues(alpha: 0.1),
+              color: ModernGriotColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(PanAfricanRadius.md),
             ),
             child: Icon(
               icon,
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               size: 24.sp,
             ),
           ),
@@ -520,7 +521,7 @@ class _SettingsSwitchTile extends StatelessWidget {
           Switch.adaptive(
             value: value,
             onChanged: onChanged,
-            activeThumbColor: PanAfricanColors.primary,
+            activeThumbColor: ModernGriotColors.primary,
           ),
         ],
       ),
@@ -557,12 +558,12 @@ class _SettingsDropdownTile extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(PanAfricanSpacing.sm),
             decoration: BoxDecoration(
-              color: PanAfricanColors.primary.withValues(alpha: 0.1),
+              color: ModernGriotColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(PanAfricanRadius.md),
             ),
             child: Icon(
               icon,
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               size: 24.sp,
             ),
           ),
@@ -579,7 +580,7 @@ class _SettingsDropdownTile extends StatelessWidget {
               vertical: PanAfricanSpacing.xs,
             ),
             decoration: BoxDecoration(
-              color: PanAfricanColors.primary.withValues(alpha: 0.1),
+              color: ModernGriotColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(PanAfricanRadius.sm),
             ),
             child: DropdownButton<String>(
@@ -588,10 +589,10 @@ class _SettingsDropdownTile extends StatelessWidget {
               isDense: true,
               icon: const Icon(
                 Icons.arrow_drop_down_rounded,
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
               ),
               style: PanAfricanTypography.bodyMedium(context).copyWith(
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
                 fontWeight: FontWeight.w600,
               ),
               items: options.map((opt) {
@@ -651,12 +652,12 @@ class _SettingsInfoTile extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(PanAfricanSpacing.sm),
             decoration: BoxDecoration(
-              color: PanAfricanColors.primary.withValues(alpha: 0.1),
+              color: ModernGriotColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(PanAfricanRadius.md),
             ),
             child: Icon(
               icon,
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               size: 24.sp,
             ),
           ),
@@ -675,7 +676,7 @@ class _SettingsInfoTile extends StatelessWidget {
           Text(
             value,
             style: PanAfricanTypography.bodyMedium(context).copyWith(
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -704,7 +705,7 @@ class _SettingsActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isDestructive ? Colors.red : PanAfricanColors.primary;
+    final color = isDestructive ? Colors.red : ModernGriotColors.primary;
     
     return InkWell(
       onTap: () {

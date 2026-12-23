@@ -46,6 +46,7 @@ import '../../../providers/dialog_provider.dart';
 import '../../../utils/constants.dart';
 import '../../../utils/pan_african_design_system.dart';
 import 'delete_account_dialogue.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Wallet balances shown on the profile (overridable in tests).
 final profileWalletProvider = Provider.autoDispose<(int, int, int)>((ref) {
@@ -199,7 +200,7 @@ class _ProfileBody extends ConsumerWidget {
       else if (user.rank != null)
         _Stat(
           Icons.emoji_events_rounded,
-          PanAfricanColors.primary,
+          ModernGriotColors.primary,
           l.profRankValue(user.rank!),
           l.profRankLabel,
           onTap: () => ref.read(tabIndexProvider.notifier).setIndex(2),
@@ -452,7 +453,7 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = languageIdentity(slug ?? 'lingafriq');
-    final base = slug == null ? PanAfricanColors.primary : id.base;
+    final base = slug == null ? ModernGriotColors.primary : id.base;
     final avatar = (MediaQuery.sizeOf(context).width * 0.30).clamp(96.0, 148.0);
     return DecoratedBox(
       key: const Key('profile-header'),
@@ -756,7 +757,7 @@ class _Group extends StatelessWidget {
               minTileHeight: 56,
               leading: Icon(
                 r.icon,
-                color: r.danger ? scheme.error : PanAfricanColors.primary,
+                color: r.danger ? scheme.error : ModernGriotColors.primary,
               ),
               title: Text(
                 r.title,
@@ -863,8 +864,8 @@ class _StateBar extends ConsumerWidget {
   }
 }
 
-/// Brand navy used behind the profile header in loading/default states.
-const kProfileNavy = LingAfriqTokens.navy;
+/// Brand primary (restored LingAfriq red) used behind the profile header in loading/default states.
+const kProfileNavy = ModernGriotColors.primary;
 
 BoxDecoration _cardDeco(ColorScheme scheme) => BoxDecoration(
   color: scheme.surface,
@@ -938,7 +939,7 @@ class _WeekStrip extends StatelessWidget {
                                     : scheme.surfaceContainerHighest,
                                 border: i == 6
                                     ? Border.all(
-                                        color: PanAfricanColors.primary,
+                                        color: ModernGriotColors.primary,
                                         width: 3,
                                       )
                                     : null,
@@ -969,7 +970,7 @@ class _WeekStrip extends StatelessWidget {
                   AdaptiveLayout.minTouchTarget,
                   AdaptiveLayout.minTouchTarget,
                 ),
-                foregroundColor: PanAfricanColors.primary,
+                foregroundColor: ModernGriotColors.primary,
               ),
               child: Text(
                 l.profSeeProgress,
@@ -1076,7 +1077,7 @@ class _LangRow extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: pct / 100,
                     minHeight: 6,
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                     backgroundColor: scheme.surfaceContainerHighest,
                   ),
                 ),
@@ -1151,7 +1152,7 @@ class _Badges extends StatelessWidget {
                   AdaptiveLayout.minTouchTarget,
                   AdaptiveLayout.minTouchTarget,
                 ),
-                foregroundColor: PanAfricanColors.primary,
+                foregroundColor: ModernGriotColors.primary,
               ),
               child: Text(
                 l.profViewAll,
@@ -1227,7 +1228,7 @@ class _ShareCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = l10nOf(context);
     final id = languageIdentity(slug ?? 'lingafriq');
-    final base = slug == null ? PanAfricanColors.primary : id.base;
+    final base = slug == null ? ModernGriotColors.primary : id.base;
     return ClipRRect(
       key: const Key('profile-share'),
       borderRadius: BorderRadius.circular(16),

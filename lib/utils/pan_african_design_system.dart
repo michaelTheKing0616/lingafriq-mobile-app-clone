@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// LingAfriq Pan-African Design System
 ///
@@ -599,10 +600,10 @@ class PanAfricanColorScheme {
 
   static ColorScheme get light => const ColorScheme(
     brightness: Brightness.light,
-    primary: PanAfricanColors.primary,
+    primary: ModernGriotColors.primary,
     onPrimary: LingAfriqTokens.hexFFFFFFFF,
-    primaryContainer: PanAfricanColors.primaryContainer,
-    onPrimaryContainer: PanAfricanColors.onPrimaryContainer,
+    primaryContainer: ModernGriotColors.primaryContainer,
+    onPrimaryContainer: ModernGriotColors.onPrimaryContainer,
     // Gold on a light surface is 1.55:1. Ochre meets 4.5:1 as text and as a fill.
     secondary: LingAfriqTokens.hexFF735C00,
     onSecondary: LingAfriqTokens.hexFFFFFFFF,
@@ -631,16 +632,16 @@ class PanAfricanColorScheme {
     scrim: Colors.black,
     inverseSurface: PanAfricanColors.neutralDark,
     onInverseSurface: PanAfricanColors.textPrimaryDark,
-    inversePrimary: PanAfricanColors.primaryLight,
-    surfaceTint: PanAfricanColors.primary,
+    inversePrimary: ModernGriotColorsDark.primary,
+    surfaceTint: ModernGriotColors.primary,
   );
 
   static ColorScheme get dark => const ColorScheme(
     brightness: Brightness.dark,
-    primary: PanAfricanColors.primaryLight,
-    onPrimary: PanAfricanColors.primaryDark,
-    primaryContainer: PanAfricanColors.primaryDark,
-    onPrimaryContainer: PanAfricanColors.primaryContainer,
+    primary: ModernGriotColorsDark.primary,
+    onPrimary: ModernGriotColorsDark.primaryContainer,
+    primaryContainer: ModernGriotColorsDark.primaryContainer,
+    onPrimaryContainer: ModernGriotColors.primaryContainer,
     secondary: PanAfricanColors.secondary,
     onSecondary: PanAfricanColors.neutralDarkest,
     secondaryContainer: LingAfriqTokens.hexFF735C00,
@@ -667,8 +668,8 @@ class PanAfricanColorScheme {
     scrim: Colors.black,
     inverseSurface: PanAfricanColors.neutralLightest,
     onInverseSurface: PanAfricanColors.textPrimaryLight,
-    inversePrimary: PanAfricanColors.primary,
-    surfaceTint: PanAfricanColors.primaryLight,
+    inversePrimary: ModernGriotColors.primary,
+    surfaceTint: ModernGriotColorsDark.primary,
   );
 }
 
@@ -677,7 +678,7 @@ extension PanAfricanContext on BuildContext {
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
 
   Color get panPrimary =>
-      isDark ? PanAfricanColors.primaryLight : PanAfricanColors.primary;
+      isDark ? ModernGriotColorsDark.primary : ModernGriotColors.primary;
   Color get panSecondary => isDark
       ? PanAfricanColors.secondary
       : LingAfriqTokens.hexFF735C00;

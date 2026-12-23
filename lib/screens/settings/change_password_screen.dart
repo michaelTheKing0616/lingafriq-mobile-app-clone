@@ -8,6 +8,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/widgets/lingafriq_ui_helpers.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Change Password Screen - Pan-African Design System
 class ChangePasswordScreen extends HookConsumerWidget {
@@ -85,7 +86,7 @@ class ChangePasswordScreen extends HookConsumerWidget {
           style: PanAfricanTypography.titleLarge(context)
               .copyWith(color: colorScheme.onPrimary),
         ),
-        backgroundColor: PanAfricanColors.primary,
+        backgroundColor: ModernGriotColors.primary,
         elevation: 0,
       ),
       body: Container(
@@ -96,7 +97,7 @@ class ChangePasswordScreen extends HookConsumerWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    PanAfricanColors.primary.withValues(alpha: 0.05),
+                    ModernGriotColors.primary.withValues(alpha: 0.05),
                     PanAfricanColors.surfaceLight,
                   ],
                 ),
@@ -115,10 +116,10 @@ class ChangePasswordScreen extends HookConsumerWidget {
                   Container(
                     padding: EdgeInsets.all(PanAfricanSpacing.md),
                     decoration: BoxDecoration(
-                      color: PanAfricanColors.primary.withValues(alpha: 0.1),
+                      color: ModernGriotColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
                       border: Border.all(
-                        color: PanAfricanColors.primary.withValues(alpha: 0.3),
+                        color: ModernGriotColors.primary.withValues(alpha: 0.3),
                       ),
                     ),
                     child: Row(
@@ -126,13 +127,13 @@ class ChangePasswordScreen extends HookConsumerWidget {
                         Container(
                           padding: EdgeInsets.all(PanAfricanSpacing.sm),
                           decoration: BoxDecoration(
-                            color: PanAfricanColors.primary.withValues(alpha: 0.1),
+                            color: ModernGriotColors.primary.withValues(alpha: 0.1),
                             borderRadius:
                                 BorderRadius.circular(PanAfricanRadius.md),
                           ),
                           child: Icon(
                             Icons.info_outline_rounded,
-                            color: PanAfricanColors.primary,
+                            color: ModernGriotColors.primary,
                             size: 24.sp,
                           ),
                         ),
@@ -268,12 +269,12 @@ class _PasswordTextField extends StatelessWidget {
           margin: EdgeInsets.all(PanAfricanSpacing.sm),
           padding: EdgeInsets.all(PanAfricanSpacing.sm),
           decoration: BoxDecoration(
-            color: PanAfricanColors.primary.withValues(alpha: 0.1),
+            color: ModernGriotColors.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(PanAfricanRadius.sm),
           ),
           child: Icon(
             icon,
-            color: PanAfricanColors.primary,
+            color: ModernGriotColors.primary,
             size: 20.sp,
           ),
         ),
@@ -308,7 +309,7 @@ class _PasswordTextField extends StatelessWidget {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
           borderSide: const BorderSide(
-            color: PanAfricanColors.primary,
+            color: ModernGriotColors.primary,
             width: 2,
           ),
         ),
@@ -346,7 +347,7 @@ class _ChangePasswordButton extends StatelessWidget {
       label: 'Change password',
       button: true,
       child: Material(
-        color: PanAfricanColors.primary,
+        color: ModernGriotColors.primary,
         borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
         child: InkWell(
         onTap: isLoading ? null : onPressed,

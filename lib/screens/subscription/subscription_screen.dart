@@ -14,6 +14,7 @@ import 'package:lingafriq/services/connectivity_service.dart';
 import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Connectivity for the paywall (purchases need a connection; learning never).
 final subscriptionOnlineProvider = FutureProvider.autoDispose<bool>(
@@ -23,7 +24,7 @@ final subscriptionOnlineProvider = FutureProvider.autoDispose<bool>(
 /// Keeps Latin prices like "\$4.99" in one LTR run inside RTL sentences.
 String _ltr(String s) => '\u2066$s\u2069';
 
-const _navy = LingAfriqTokens.navy;
+const _navy = ModernGriotColors.primary;
 const _gold = LingAfriqTokens.hexFFFFC53D;
 const _goldText = LingAfriqTokens.hexFF8C5A00;
 
@@ -270,7 +271,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                   key: const Key('sub-cta'),
                   label: cta,
                   onPressed: online ? _buy : null,
-                  backgroundColor: PanAfricanColors.primary,
+                  backgroundColor: ModernGriotColors.primary,
                   foregroundColor: Colors.white,
                 ),
                 SizedBox(height: PanAfricanSpacing.xs),
@@ -504,14 +505,14 @@ class _FreePromise extends StatelessWidget {
     decoration: BoxDecoration(
       color: LingAfriqTokens.hexFFE6F4EA,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: PanAfricanColors.primary, width: 2),
+      border: Border.all(color: ModernGriotColors.primary, width: 2),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Icon(
           Icons.favorite_border_rounded,
-          color: PanAfricanColors.primary,
+          color: ModernGriotColors.primary,
         ),
         SizedBox(width: PanAfricanSpacing.xs),
         Expanded(
@@ -587,7 +588,7 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final border = selected ? PanAfricanColors.primary : scheme.outlineVariant;
+    final border = selected ? ModernGriotColors.primary : scheme.outlineVariant;
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,
@@ -612,7 +613,7 @@ class _PlanCard extends StatelessWidget {
                       ? Icons.radio_button_checked_rounded
                       : Icons.radio_button_unchecked_rounded,
                   color: selected
-                      ? PanAfricanColors.primary
+                      ? ModernGriotColors.primary
                       : scheme.onSurfaceVariant,
                 ),
                 SizedBox(width: PanAfricanSpacing.sm),

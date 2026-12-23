@@ -20,6 +20,7 @@ import 'package:lingafriq/services/sound_effects_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/utils.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Minimum due or reviewed words needed to deal a real Speed Challenge round.
 const int kSpeedChallengeMinWords = 2;
@@ -409,7 +410,7 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
           flexibleSpace: Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [_accentColor, PanAfricanColors.primary],
+                colors: [_accentColor, ModernGriotColors.primary],
               ),
             ),
           ),

@@ -3,6 +3,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/utils.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Modern profile card component
 class ProfileCard extends StatelessWidget {
@@ -29,7 +30,7 @@ class ProfileCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       margin: EdgeInsets.zero,
       hasGradientBorder: true,
-      gradientStart: PanAfricanColors.primary,
+      gradientStart: ModernGriotColors.primary,
       gradientEnd: context.panSecondary,
       child: Container(
         decoration: BoxDecoration(
@@ -37,7 +38,7 @@ class ProfileCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              PanAfricanColors.primary,
+              ModernGriotColors.primary,
               context.panSecondary,
               context.panTertiary,
             ],
@@ -88,7 +89,7 @@ class ProfileCard extends StatelessWidget {
                         ),
                         child: Icon(
                           Icons.edit_rounded,
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                           size: 20.sp,
                         ),
                       ),
@@ -204,7 +205,7 @@ class ProfileMenuItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
     final defaultIconColor = iconColor ?? 
-        (isDark ? context.panSecondary : PanAfricanColors.primary);
+        (isDark ? context.panSecondary : ModernGriotColors.primary);
 
     return PanAfricanCard(
       onTap: onTap,

@@ -6,6 +6,7 @@ import '../../widgets/pan_african_components.dart';
 import 'game_catalog.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Language Selector Widget
 class LanguageSelector extends StatelessWidget {
@@ -49,7 +50,7 @@ class LanguageSelector extends StatelessWidget {
                 selected: isSelected,
                 onSelected: () => onLanguageChanged(lang),
                 backgroundColor: isSelected
-                    ? PanAfricanColors.primaryContainer
+                    ? ModernGriotColors.primaryContainer
                     : (isDark
                         ? PanAfricanColors.surfaceContainerHighDark
                         : PanAfricanColors.surfaceContainerHighLight),

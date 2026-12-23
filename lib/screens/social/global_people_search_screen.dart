@@ -15,6 +15,7 @@ import 'package:lingafriq/utils/performance_utils.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/utils.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class GlobalPeopleSearchScreen extends ConsumerStatefulWidget {
   const GlobalPeopleSearchScreen({super.key});
@@ -166,7 +167,7 @@ class _GlobalPeopleSearchScreenState
                   hintStyle: PanAfricanTypography.bodyMedium(context).copyWith(
                     color: PanAfricanColors.textSecondary,
                   ),
-                  prefixIcon: const Icon(Icons.alternate_email_rounded, color: PanAfricanColors.primary),
+                  prefixIcon: const Icon(Icons.alternate_email_rounded, color: ModernGriotColors.primary),
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: PanAfricanSpacing.md,
@@ -234,7 +235,7 @@ class _GlobalPeopleSearchScreenState
         contentPadding: EdgeInsets.all(PanAfricanSpacing.md),
         leading: CircleAvatar(
           radius: 24.w,
-          backgroundColor: PanAfricanColors.primary,
+          backgroundColor: ModernGriotColors.primary,
           child: Text(
             contact.username.isNotEmpty
                 ? contact.username[0].toUpperCase()
@@ -263,7 +264,7 @@ class _GlobalPeopleSearchScreenState
         ),
         trailing: const Icon(
           Icons.chat_bubble_outline_rounded,
-          color: PanAfricanColors.primary,
+          color: ModernGriotColors.primary,
         ),
         onTap: () {
           HapticFeedback.lightImpact();

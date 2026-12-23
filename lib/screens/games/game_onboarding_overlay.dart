@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../l10n/l10n_of.dart';
 import '../../utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class GameOnboardingOverlay extends StatelessWidget {
   final String gameType;
@@ -52,7 +53,7 @@ class GameOnboardingOverlay extends StatelessWidget {
               Icon(
                 Icons.sports_esports_rounded,
                 size: 40.sp,
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
               ),
               SizedBox(height: PanAfricanSpacing.sm),
               Text(
@@ -68,7 +69,7 @@ class GameOnboardingOverlay extends StatelessWidget {
                       children: [
                         Text('•  ',
                             style: PanAfricanTypography.bodyMedium(context,
-                                color: PanAfricanColors.primary)),
+                                color: ModernGriotColors.primary)),
                         Expanded(
                           child: Text(
                             rule,
@@ -94,7 +95,7 @@ class GameOnboardingOverlay extends StatelessWidget {
                     onDismiss();
                   },
                   style: FilledButton.styleFrom(
-                    backgroundColor: PanAfricanColors.primary,
+                    backgroundColor: ModernGriotColors.primary,
                     padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.sm),
                     shape: RoundedRectangleBorder(
                       borderRadius: PanAfricanRadius.mdBR,

@@ -19,6 +19,7 @@ import 'package:lingafriq/screens/tabs_view/home/home_tab_material3.dart' show l
 import 'package:lingafriq/providers/tab_scaffold_provider.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Beautiful Material 3 Courses Tab with Pan-African Design
 class CoursesTabMaterial3 extends HookConsumerWidget {
@@ -127,7 +128,7 @@ class CoursesTabMaterial3 extends HookConsumerWidget {
                                 HapticFeedback.mediumImpact();
                                 ref.invalidate(languagesProvider);
                               },
-                              color: PanAfricanColors.primary,
+                              color: ModernGriotColors.primary,
                               child: OptimizedListView.builder(
                                 padding: EdgeInsets.symmetric(
                                   horizontal: PanAfricanSpacing.md,
@@ -309,7 +310,7 @@ class _ProgressCard extends StatelessWidget {
                         Text(
                           l10nOf(context).shellValue('${(progress * 100).toInt()}'),
                           style: PanAfricanTypography.labelMedium(context).copyWith(
-                            color: PanAfricanColors.primary,
+                            color: ModernGriotColors.primary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -322,7 +323,7 @@ class _ProgressCard extends StatelessWidget {
                         value: progress,
                         backgroundColor: PanAfricanColors.neutralLight,
                         valueColor: const AlwaysStoppedAnimation<Color>(
-                          PanAfricanColors.primary,
+                          ModernGriotColors.primary,
                         ),
                         minHeight: 8.h,
                       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class PrimaryActionButton extends StatelessWidget {
   final String label;
@@ -32,7 +33,7 @@ class PrimaryActionButton extends StatelessWidget {
       ),
       style: FilledButton.styleFrom(
         minimumSize: const Size(double.infinity, 48),
-        backgroundColor: PanAfricanColors.primary,
+        backgroundColor: ModernGriotColors.primary,
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(PanAfricanRadius.md),

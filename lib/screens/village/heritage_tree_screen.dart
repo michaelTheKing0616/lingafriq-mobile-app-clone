@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/providers/gamification_provider.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Heritage Tree — reference: Duolingo Friends Quest tree / family progress motifs.
 class HeritageTreeScreen extends ConsumerStatefulWidget {
@@ -102,7 +103,7 @@ class _HeritageTreeScreenState extends ConsumerState<HeritageTreeScreen> {
                       Icon(
                         _stageIcon(tree.stage),
                         size: 96.sp,
-                        color: PanAfricanColors.primary,
+                        color: ModernGriotColors.primary,
                       ),
                       SizedBox(height: PanAfricanSpacing.md),
                       Text(

@@ -21,6 +21,7 @@ import 'package:lingafriq/screens/auth/world_class_login_screen.dart';
 import 'package:lingafriq/screens/auth/email_verification_screen.dart';
 import 'package:lingafriq/providers/api_provider.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class WorldClassSignupScreen extends HookConsumerWidget {
   const WorldClassSignupScreen({super.key});
@@ -66,11 +67,11 @@ class WorldClassSignupScreen extends HookConsumerWidget {
               end: Alignment.bottomRight,
               colors: isDark
                   ? [
-                      PanAfricanColors.primaryDark,
+                      ModernGriotColorsDark.primaryContainer,
                       PanAfricanColors.secondaryDark,
                     ]
                   : [
-                      PanAfricanColors.primaryLight.withValues(alpha: 0.1),
+                      ModernGriotColorsDark.primary.withValues(alpha: 0.1),
                       PanAfricanColors.secondaryLight.withValues(alpha: 0.1),
                     ],
             ),
@@ -232,7 +233,7 @@ class WorldClassSignupScreen extends HookConsumerWidget {
               margin: EdgeInsets.symmetric(horizontal: PanAfricanSpacing.xxs),
               decoration: BoxDecoration(
                 color: isActive
-                    ? PanAfricanColors.primary
+                    ? ModernGriotColors.primary
                     : (isDark ? PanAfricanColors.borderDark : PanAfricanColors.borderLight),
                 borderRadius: PanAfricanRadius.xsBR,
               ),
@@ -255,13 +256,13 @@ class WorldClassSignupScreen extends HookConsumerWidget {
           shape: BoxShape.circle,
           gradient: const LinearGradient(
             colors: [
-              PanAfricanColors.primaryLight,
+              ModernGriotColorsDark.primary,
               PanAfricanColors.secondaryLight,
             ],
           ),
           boxShadow: [
             BoxShadow(
-              color: PanAfricanColors.primaryLight.withValues(alpha: 0.3),
+              color: ModernGriotColorsDark.primary.withValues(alpha: 0.3),
               blurRadius: 20,
               spreadRadius: 5,
             ),
@@ -403,7 +404,7 @@ class WorldClassSignupScreen extends HookConsumerWidget {
               prefixIcon: Semantics(
                 label: 'Password lock icon',
                 excludeSemantics: true,
-                child: const Icon(Icons.lock_outline, color: PanAfricanColors.primary),
+                child: const Icon(Icons.lock_outline, color: ModernGriotColors.primary),
               ),
               suffixIcon: Semantics(
                 label: showPassword.value ? 'Hide password' : 'Show password',
@@ -436,7 +437,7 @@ class WorldClassSignupScreen extends HookConsumerWidget {
             focusedBorder: OutlineInputBorder(
               borderRadius: PanAfricanRadius.lgBR,
               borderSide: const BorderSide(
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
                 width: 2,
               ),
             ),
@@ -513,7 +514,7 @@ class WorldClassSignupScreen extends HookConsumerWidget {
             hintText: 'Select your country',
             prefixIcon: Semantics(
               excludeSemantics: true,
-              child: const Icon(Icons.public, color: PanAfricanColors.primary),
+              child: const Icon(Icons.public, color: ModernGriotColors.primary),
             ),
             filled: true,
             fillColor: isDark
@@ -532,7 +533,7 @@ class WorldClassSignupScreen extends HookConsumerWidget {
             focusedBorder: OutlineInputBorder(
               borderRadius: PanAfricanRadius.lgBR,
               borderSide: const BorderSide(
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
                 width: 2,
               ),
             ),
@@ -572,7 +573,7 @@ class WorldClassSignupScreen extends HookConsumerWidget {
       context.panWarning,
       context.panSecondary,
       context.panSuccess,
-      PanAfricanColors.primary,
+      ModernGriotColors.primary,
     ];
 
     final labels = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
@@ -649,7 +650,7 @@ class WorldClassSignupScreen extends HookConsumerWidget {
               prefixIcon: Semantics(
                 label: '$label icon',
                 excludeSemantics: true,
-                child: Icon(icon, color: PanAfricanColors.primary),
+                child: Icon(icon, color: ModernGriotColors.primary),
               ),
               suffixIcon: suffixIcon,
             filled: true,
@@ -669,7 +670,7 @@ class WorldClassSignupScreen extends HookConsumerWidget {
             focusedBorder: OutlineInputBorder(
               borderRadius: PanAfricanRadius.lgBR,
               borderSide: const BorderSide(
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
                 width: 2,
               ),
             ),
@@ -866,7 +867,7 @@ class WorldClassSignupScreen extends HookConsumerWidget {
             child: Text(
               'Sign In',
               style: PanAfricanTypography.bodyMedium(context).copyWith(
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
                 fontWeight: FontWeight.bold,
               ),
             ),

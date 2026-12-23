@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lingafriq/providers/gamification_services_provider.dart';
 import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// P9-953 — parse server grade envelope for display/tests.
 bool assignmentGradeIsUnsure(Map<String, dynamic>? gradeMap) {
@@ -156,7 +157,7 @@ class _ClassroomAssignmentsScreenState extends ConsumerState<ClassroomAssignment
                   ),
                 )
               : RefreshIndicator(
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                   onRefresh: _load,
                   child: ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -256,14 +257,14 @@ class _AssignmentCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: PanAfricanSpacing.sm, vertical: PanAfricanSpacing.xxxs),
                 decoration: BoxDecoration(
-                  color: PanAfricanColors.primaryContainer,
+                  color: ModernGriotColors.primaryContainer,
                   borderRadius: PanAfricanRadius.roundBR,
                 ),
                 child: Text(
                   type,
                   style: PanAfricanTypography.labelSmall(
                     context,
-                    color: PanAfricanColors.onPrimaryContainer,
+                    color: ModernGriotColors.onPrimaryContainer,
                   ),
                 ),
               ),

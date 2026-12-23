@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'game_ui_tokens.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class GameTopBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -51,7 +52,7 @@ class GameTopBar extends StatelessWidget implements PreferredSizeWidget {
               style: PanAfricanTypography.titleMedium(context),
             ),
           ),
-          if (languageLabel != null) _Chip(label: languageLabel!, color: PanAfricanColors.primary),
+          if (languageLabel != null) _Chip(label: languageLabel!, color: ModernGriotColors.primary),
           if (progressLabel != null) _Chip(label: progressLabel!, color: warningState ? context.panWarning : PanAfricanColors.kenteBlue),
           if (scoreLabel != null) _Chip(label: scoreLabel!, color: GameUiTokens.score(context)),
         ],

@@ -28,6 +28,7 @@ import '../tone_forge/tone_forge_models.dart';
 import 'contour_overlay.dart';
 import 'drum_timbre_synth.dart';
 import 'talking_drum_game.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 enum _TalkingDrumPhase {
   loading,
@@ -549,7 +550,7 @@ class _TalkingDrumScreenState extends ConsumerState<TalkingDrumScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(Icons.hearing_rounded, size: 40.sp, color: PanAfricanColors.primary),
+        Icon(Icons.hearing_rounded, size: 40.sp, color: ModernGriotColors.primary),
         SizedBox(height: PanAfricanSpacing.sm),
         Text(
           l10n.talkingDrum920DrumAskedFor,

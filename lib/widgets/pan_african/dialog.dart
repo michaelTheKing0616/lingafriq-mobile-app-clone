@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Pan-African styled dialog with consistent design
 /// 
@@ -89,7 +90,7 @@ class PanAfricanDialog extends StatelessWidget {
       title: title,
       message: message,
       icon: isDestructive ? Icons.warning_rounded : Icons.help_outline_rounded,
-      iconColor: isDestructive ? context.panError : PanAfricanColors.primary,
+      iconColor: isDestructive ? context.panError : ModernGriotColors.primary,
       primaryButtonText: confirmText,
       secondaryButtonText: cancelText,
       isDestructive: isDestructive,
@@ -208,12 +209,12 @@ class PanAfricanDialog extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(PanAfricanSpacing.md),
             decoration: BoxDecoration(
-              color: (iconColor ?? PanAfricanColors.primary).withValues(alpha: 0.1),
+              color: (iconColor ?? ModernGriotColors.primary).withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(
               icon,
-              color: iconColor ?? PanAfricanColors.primary,
+              color: iconColor ?? ModernGriotColors.primary,
               size: 32.sp,
             ),
           ),
@@ -258,7 +259,7 @@ class PanAfricanDialog extends StatelessWidget {
             child: ElevatedButton(
               onPressed: onPrimaryPressed ?? () => Navigator.of(context).pop(),
               style: ElevatedButton.styleFrom(
-                backgroundColor: isDestructive ? context.panError : PanAfricanColors.primary,
+                backgroundColor: isDestructive ? context.panError : ModernGriotColors.primary,
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.md),
                 shape: RoundedRectangleBorder(

@@ -22,6 +22,7 @@ import 'package:lingafriq/games/traditional/ludo_engine.dart';
 import 'package:lingafriq/models/game/game_session_model.dart';
 import 'package:lingafriq/screens/games/base_game_screen.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Review markers that count as expert-reviewed learner content.
 const Set<String> kLanguageLudoReviewedMarkers = {
@@ -838,11 +839,11 @@ class _LanguageLudoGameState extends BaseGameScreenState<LanguageLudoGame> {
       margin: const EdgeInsets.symmetric(horizontal: 2),
       decoration: BoxDecoration(
         color: isSafe
-            ? PanAfricanColors.primary.withValues(alpha: 0.12)
+            ? ModernGriotColors.primary.withValues(alpha: 0.12)
             : Colors.white.withValues(alpha: 0.86),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: isSafe ? PanAfricanColors.primary : PanAfricanColors.kenteGold,
+          color: isSafe ? ModernGriotColors.primary : PanAfricanColors.kenteGold,
           width: isSafe ? 1.4 : 0.8,
         ),
       ),

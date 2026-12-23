@@ -20,6 +20,7 @@ import '../providers/gamification_provider.dart';
 import '../widgets/gamification/xp_gain_overlay.dart';
 import 'package:lingafriq/widgets/content/vocab_audio_controls.dart';
 import 'quiz_answers_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class QuizIndexNotifier extends Notifier<int> {
   @override
@@ -152,7 +153,7 @@ class QuizScreen extends HookConsumerWidget {
                       ),
                       child: PanAfricanProgressBar(
                         progress: progress,
-                        color: PanAfricanColors.primary,
+                        color: ModernGriotColors.primary,
                         height: 6.h,
                       ),
                     );
@@ -304,7 +305,7 @@ class QuizScreen extends HookConsumerWidget {
                           label: quiz.length == (index + 1) ? "Submit" : "Next",
                           icon: Icons.arrow_circle_right,
                           isLoading: isLoading,
-                          backgroundColor: PanAfricanColors.primary,
+                          backgroundColor: ModernGriotColors.primary,
                           foregroundColor: Theme.of(context).colorScheme.onPrimary,
                         );
                       }),
@@ -392,7 +393,7 @@ class QuizScreen extends HookConsumerWidget {
                   SizedBox(height: 8.h),
                   PanAfricanProgressBar(
                     progress: ((index + 1) / quiz.length).clamp(0.0, 1.0),
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                     height: 6.h,
                   ),
                 ],
@@ -462,7 +463,7 @@ class QuizItem extends HookWidget {
       if (isReview && selectedValue == option && option != quiz.answer) {
         return context.panError;
       }
-      if (!isReview && selectedValue == option) return PanAfricanColors.primary;
+      if (!isReview && selectedValue == option) return ModernGriotColors.primary;
       return isDark ? PanAfricanColors.borderDark : PanAfricanColors.borderLight;
     }
 
@@ -474,7 +475,7 @@ class QuizItem extends HookWidget {
         return context.panError.withValues(alpha: 0.12);
       }
       if (!isReview && selectedValue == option) {
-        return PanAfricanColors.primary.withValues(alpha: 0.12);
+        return ModernGriotColors.primary.withValues(alpha: 0.12);
       }
       return surfaceColor;
     }

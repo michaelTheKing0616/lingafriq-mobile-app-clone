@@ -11,6 +11,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/title_logo.dart';
 import 'package:lingafriq/screens/auth/email_verification_screen.dart';
 import 'package:loading_overlay_pro/loading_overlay_pro.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class SignupScreen extends HookConsumerWidget {
   const SignupScreen({super.key});
@@ -320,7 +321,7 @@ class SignupScreen extends HookConsumerWidget {
   }) {
     return InputDecoration(
       hintText: hintText,
-      prefixIcon: Icon(prefixIcon, color: PanAfricanColors.primary),
+      prefixIcon: Icon(prefixIcon, color: ModernGriotColors.primary),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: isDark
@@ -339,7 +340,7 @@ class SignupScreen extends HookConsumerWidget {
       focusedBorder: OutlineInputBorder(
         borderRadius: PanAfricanRadius.lgBR,
         borderSide: const BorderSide(
-          color: PanAfricanColors.primary,
+          color: ModernGriotColors.primary,
           width: 2,
         ),
       ),

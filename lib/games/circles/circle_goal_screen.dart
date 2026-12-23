@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../utils/pan_african_design_system.dart';
 import '../../widgets/responsive_safe_area.dart';
 import 'circle_goal_service.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Circle co-op word goal — reference: Duolingo friend quests (collective bar, no in-circle ranks).
 class CircleGoalScreen extends StatefulWidget {
@@ -165,7 +166,7 @@ class _CircleGoalScreenState extends State<CircleGoalScreen> {
                 value: snap.progressFraction,
                 minHeight: 14.h,
                 backgroundColor: PanAfricanColors.neutralLight.withValues(alpha: 0.35),
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
               ),
             ),
           ),

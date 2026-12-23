@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Production-ready interactive whiteboard widget
 /// Supports drawing, erasing, color selection, and real-time collaboration
@@ -29,7 +30,7 @@ class InteractiveWhiteboard extends StatefulWidget {
 
 class _InteractiveWhiteboardState extends State<InteractiveWhiteboard> {
   final List<DrawingPoint> _points = [];
-  Color _currentColor = PanAfricanColors.primary;
+  Color _currentColor = ModernGriotColors.primary;
   double _strokeWidth = 3.0;
   bool _isErasing = false;
   int _strokeStartIndex = 0;
@@ -161,7 +162,7 @@ class _InteractiveWhiteboardState extends State<InteractiveWhiteboard> {
                 // Color picker
                 _buildColorButton(Theme.of(context).colorScheme.onSurface, isDark),
                 SizedBox(width: PanAfricanSpacing.xs),
-                _buildColorButton(PanAfricanColors.primary, isDark),
+                _buildColorButton(ModernGriotColors.primary, isDark),
                 SizedBox(width: PanAfricanSpacing.xs),
                 _buildColorButton(PanAfricanColors.kenteRed, isDark),
                 SizedBox(width: PanAfricanSpacing.xs),
@@ -179,7 +180,7 @@ class _InteractiveWhiteboardState extends State<InteractiveWhiteboard> {
                 IconButton(
                   icon: Icon(
                     _isErasing ? Icons.auto_fix_high : Icons.auto_fix_off,
-                    color: _isErasing ? PanAfricanColors.primary : null,
+                    color: _isErasing ? ModernGriotColors.primary : null,
                   ),
                   onPressed: () {
                     setState(() {
@@ -240,7 +241,7 @@ class _InteractiveWhiteboardState extends State<InteractiveWhiteboard> {
           shape: BoxShape.circle,
           border: Border.all(
             color: isSelected 
-                ? PanAfricanColors.primary 
+                ? ModernGriotColors.primary 
                 : (isDark ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.24) : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12)),
             width: isSelected ? 3 : 1,
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Best-in-class LingAfriq UI helpers: SnackBars, empty states, and feedback.
 /// Use these app-wide for consistent branding and UX.
@@ -103,7 +104,7 @@ class LingAfriqEmptyState extends StatelessWidget {
                 icon: Icon(Icons.add, size: 20.sp),
                 label: Text(actionLabel!),
                 style: FilledButton.styleFrom(
-                  backgroundColor: PanAfricanColors.primary,
+                  backgroundColor: ModernGriotColors.primary,
                   foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   padding: EdgeInsets.symmetric(horizontal: PanAfricanSpacing.lg, vertical: PanAfricanSpacing.md),
                 ),

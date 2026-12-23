@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/utils.dart';
 import 'package:lingafriq/screens/curriculum/lesson_detail_screen.dart';
 import 'package:lingafriq/models/curriculum_model.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Stored curriculum language or level. Missing, null, or blank stays unlabeled.
 String? storedCurriculumViewerField(Object? value) {
@@ -55,7 +55,7 @@ class CurriculumViewerScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
-        backgroundColor: PanAfricanColors.primary,
+        backgroundColor: ModernGriotColors.primary,
       ),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),
@@ -129,7 +129,7 @@ class CurriculumViewerScreen extends StatelessWidget {
                               'Vocabulary: ${(lessonMap['vocab'] as List?)?.length ?? 0} words',
                               style: TextStyle(
                                 fontSize: 12.sp,
-                                color: PanAfricanColors.primary,
+                                color: ModernGriotColors.primary,
                               ),
                             ),
                           ],
@@ -138,7 +138,7 @@ class CurriculumViewerScreen extends StatelessWidget {
                       trailing: const Icon(
                         Icons.arrow_forward_ios,
                         size: 16,
-                        color: PanAfricanColors.primary,
+                        color: ModernGriotColors.primary,
                       ),
                       onTap: () {
                         // Convert lesson map to CurriculumLesson object

@@ -6,6 +6,7 @@ import 'package:lingafriq/utils/utils.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/media_url_resolver.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class AudioPlayerWidget extends StatefulWidget {
   final String audioUrl;
@@ -162,12 +163,12 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> with WidgetsBindi
                       height: 24,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: PanAfricanColors.primary,
+                        color: ModernGriotColors.primary,
                       ),
                     )
                   : Icon(
                       playing ? Icons.pause_circle_rounded : Icons.play_circle_rounded,
-                      color: PanAfricanColors.primary,
+                      color: ModernGriotColors.primary,
                       size: 32,
                     ),
             ).px16();
@@ -330,7 +331,7 @@ class SeekBarState extends State<SeekBar> {
         SliderTheme(
           data: _sliderThemeData.copyWith(
             thumbShape: HiddenThumbComponentShape(),
-            activeTrackColor: Colors.blue.shade100,
+            activeTrackColor: ModernGriotColors.primaryContainer,
             inactiveTrackColor: Colors.grey.shade300,
           ),
           child: ExcludeSemantics(

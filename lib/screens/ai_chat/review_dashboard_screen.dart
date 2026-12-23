@@ -14,6 +14,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/models/review_progress_model.dart';
 import 'package:lingafriq/services/review_progress_service.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// What a review load returned. [ready] is the only status that carries stats.
 enum ReviewDashboardStatus { loading, ready, empty, error, offline }
@@ -386,7 +387,7 @@ class _OverallStatsCard extends StatelessWidget {
                     label: 'Reviews',
                     value: '${statistics.totalReviews}',
                     icon: Icons.refresh,
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                   ),
                 ),
                 Expanded(

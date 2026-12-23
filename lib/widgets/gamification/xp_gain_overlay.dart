@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../utils/pan_african_design_system.dart';
 import '../../services/sound_effects_service.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Global XP Gain data for overlay display
 class XPGainEvent {
@@ -244,7 +245,7 @@ class _XPGainAnimationState extends State<_XPGainAnimation>
     final colors = [
       context.panSecondary,
       context.panTertiary,
-      PanAfricanColors.primaryLight,
+      ModernGriotColorsDark.primary,
       PanAfricanColors.kenteBlue,
     ];
     return colors[index % colors.length];
@@ -331,7 +332,7 @@ class _XPGainAnimationState extends State<_XPGainAnimation>
         borderRadius: PanAfricanRadius.xlBR,
         boxShadow: [
           BoxShadow(
-            color: (isLevelUp ? PanAfricanColors.primaryLight : context.panSecondary)
+            color: (isLevelUp ? ModernGriotColorsDark.primary : context.panSecondary)
                 .withValues(alpha: 0.4),
             blurRadius: 20,
             spreadRadius: 5,

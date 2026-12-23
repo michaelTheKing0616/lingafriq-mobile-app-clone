@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/utils.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class InfoWidget extends StatelessWidget {
   final String text;
@@ -25,7 +26,7 @@ class InfoWidget extends StatelessWidget {
             children: <Widget>[
               Icon(
                 Icons.info_outline,
-                color: Colors.blue,
+                color: ModernGriotColors.primary,
                 size: 75.sp,
               ),
               const SizedBox(height: 20),

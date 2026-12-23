@@ -24,6 +24,7 @@ import 'package:lingafriq/screens/games/game_catalog.dart';
 import 'package:lingafriq/screens/games/game_catalog_l10n.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Games per page on the Cultural Games shelf.
 const int kCulturalGamesCollectionPageSize = 6;
@@ -173,8 +174,8 @@ class CulturalGamesCollection extends HookConsumerWidget {
               icon: const Icon(Icons.expand_more),
               label: Text(l10n.culturalGames082LoadMore),
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.purple.withValues(alpha: 0.1),
-                foregroundColor: Colors.purple,
+                backgroundColor: ModernGriotColors.brandOrange.withValues(alpha: 0.1),
+                foregroundColor: ModernGriotColors.brandOrange,
               ),
             ),
           ),

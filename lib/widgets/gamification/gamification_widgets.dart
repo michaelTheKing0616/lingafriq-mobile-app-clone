@@ -7,6 +7,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 export 'xp_progress_widget.dart';
 export 'badge_gallery_widget.dart';
@@ -49,13 +50,13 @@ class CowriesBalanceChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.waves, size: compact ? 18 : 22, color: PanAfricanColors.primary),
+                Icon(Icons.waves, size: compact ? 18 : 22, color: ModernGriotColors.primary),
                 SizedBox(width: PanAfricanSpacing.xs),
                 Text(
                   _format(amount),
                   style: PanAfricanTypography.labelLarge(context).copyWith(
                         fontWeight: FontWeight.w700,
-                        color: PanAfricanColors.primary,
+                        color: ModernGriotColors.primary,
                       ),
                 ),
                 if (!compact) ...[
@@ -92,7 +93,7 @@ class VerifiedCanDoStatusBanner extends StatelessWidget {
         width: double.infinity,
         padding: EdgeInsets.all(PanAfricanSpacing.md),
         decoration: BoxDecoration(
-          color: PanAfricanColors.primary.withValues(alpha: 0.08),
+          color: ModernGriotColors.primary.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(

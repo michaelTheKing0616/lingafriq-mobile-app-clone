@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../providers/gamification_provider.dart';
 import '../../utils/pan_african_design_system.dart';
 import '../../utils/utils.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Material 3 compliant XP progress widget
 /// Shows current XP, level, and progress to next level
@@ -39,7 +40,7 @@ class XPProgressWidget extends ConsumerWidget {
         : 1.0;
 
     final effectiveProgressColor = progressColor ?? 
-        (isDark ? context.panSecondary : PanAfricanColors.primary);
+        (isDark ? context.panSecondary : ModernGriotColors.primary);
     final effectiveBackgroundColor = backgroundColor ?? 
         (isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight);
 

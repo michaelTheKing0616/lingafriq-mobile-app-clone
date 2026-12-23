@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Animated floating score popup (e.g. "+5 XP", "+10").
 ///
@@ -102,7 +103,7 @@ class _GameScorePopupState extends State<GameScorePopup>
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = widget.color ?? PanAfricanColors.primary;
+    final effectiveColor = widget.color ?? ModernGriotColors.primary;
 
     return AnimatedBuilder(
       animation: _controller,

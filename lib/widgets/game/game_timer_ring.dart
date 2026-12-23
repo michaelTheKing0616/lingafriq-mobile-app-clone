@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Circular countdown timer with a gradient ring drawn via [CustomPainter].
 ///
@@ -115,7 +116,7 @@ class _GameTimerRingState extends State<GameTimerRing>
           trackColor: cs.surfaceContainerHighest,
           ringGradientColors: ringColor != null
               ? [ringColor, ringColor.withValues(alpha: 0.7)]
-              : [PanAfricanColors.primary, context.panTertiary],
+              : [ModernGriotColors.primary, context.panTertiary],
           strokeWidth: 5.w,
         ),
         child: Center(

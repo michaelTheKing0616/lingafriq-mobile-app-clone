@@ -20,6 +20,7 @@ import 'package:lingafriq/screens/persona_missions/persona_missions_hub_screen.d
 import 'package:lingafriq/services/curriculum_service.dart';
 import 'package:lingafriq/utils/curriculum_languages.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Copy key `content.coming_soon` (ARB: `content_coming_soon`); also keys the empty-state widget.
 const _comingSoonCopyKey = 'content.coming_soon';
@@ -509,14 +510,14 @@ class _UnitCard extends StatelessWidget {
                   width: 36.sp,
                   height: 36.sp,
                   decoration: BoxDecoration(
-                    color: PanAfricanColors.primary.withValues(alpha: 0.15),
+                    color: ModernGriotColors.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(PanAfricanRadius.md),
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     '${unitIndex + 1}',
                     style: PanAfricanTypography.titleMedium(context).copyWith(
-                      color: PanAfricanColors.primary,
+                      color: ModernGriotColors.primary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -545,7 +546,7 @@ class _UnitCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: progress,
                 backgroundColor: isDark ? Colors.grey[800] : Colors.grey[300],
-                  valueColor: const AlwaysStoppedAnimation<Color>(PanAfricanColors.primary),
+                  valueColor: const AlwaysStoppedAnimation<Color>(ModernGriotColors.primary),
                 minHeight: 6.h,
               ),
             ),

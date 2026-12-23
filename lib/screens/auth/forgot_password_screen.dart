@@ -12,6 +12,7 @@ import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/title_logo.dart';
 import 'package:loading_overlay_pro/loading_overlay_pro.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class ForgotPasswordScreen extends HookConsumerWidget {
   const ForgotPasswordScreen({super.key});
@@ -109,7 +110,7 @@ class ForgotPasswordScreen extends HookConsumerWidget {
                         prefixIcon: Semantics(
                           label: 'Email icon',
                           excludeSemantics: true,
-                          child: const Icon(Icons.email_outlined, color: PanAfricanColors.primary),
+                          child: const Icon(Icons.email_outlined, color: ModernGriotColors.primary),
                         ),
                       filled: true,
                       fillColor: isDark
@@ -128,7 +129,7 @@ class ForgotPasswordScreen extends HookConsumerWidget {
                       focusedBorder: OutlineInputBorder(
                         borderRadius: PanAfricanRadius.lgBR,
                         borderSide: const BorderSide(
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                           width: 2,
                         ),
                       ),

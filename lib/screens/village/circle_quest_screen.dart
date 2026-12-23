@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/providers/gamification_provider.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Circle / class quest hub — reference: Duolingo friend quests (group goal, learning XP only).
 class CircleQuestScreen extends ConsumerStatefulWidget {
@@ -103,7 +104,7 @@ class _CircleQuestScreenState extends ConsumerState<CircleQuestScreen> {
                         : 0,
                     minHeight: 12.h,
                     backgroundColor: PanAfricanColors.neutralLight,
-                    color: PanAfricanColors.primary,
+                    color: ModernGriotColors.primary,
                   ),
                 ),
               if (quest.progressXp != null && quest.goalXp != null) ...[

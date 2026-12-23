@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../providers/gamification_provider.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Displays the three currencies: Ngwenya, Cowries, and Ancestral Beads
 class CurrencyDisplayWidget extends ConsumerWidget {
@@ -51,7 +52,7 @@ class CurrencyDisplayWidget extends ConsumerWidget {
           icon: '💎',
           amount: gamification.ancestralBeads,
           label: 'Beads',
-          color: Colors.purple,
+          color: ModernGriotColors.brandOrange,
           compact: true,
         ),
       ],
@@ -96,7 +97,7 @@ class CurrencyDisplayWidget extends ConsumerWidget {
               icon: '💎',
               amount: gamification.ancestralBeads,
               label: 'Beads',
-              color: Colors.purple,
+              color: ModernGriotColors.brandOrange,
             ),
           ],
         ),

@@ -52,6 +52,7 @@ import 'package:lingafriq/screens/personalities/personality_selection_screen.dar
 import 'package:lingafriq/screens/persona_missions/persona_missions_hub_screen.dart';
 import 'package:lingafriq/services/offline/vocabulary_store.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 String _storedDrawerUsername(String? username) => username?.trim() ?? '';
 
@@ -801,9 +802,9 @@ class AppDrawer extends HookConsumerWidget {
                         ),
                         secondary: Icon(
                           isDark.value ? Icons.dark_mode : Icons.light_mode,
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                         ),
-                        activeThumbColor: PanAfricanColors.primary,
+                        activeThumbColor: ModernGriotColors.primary,
                       ),
                     ],
                   ),
@@ -930,10 +931,10 @@ class _DrawerItem extends StatelessWidget {
       leading: Container(
         padding: EdgeInsets.all(PanAfricanSpacing.sm),
         decoration: BoxDecoration(
-          color: PanAfricanColors.primary.withValues(alpha: 0.1),
+          color: ModernGriotColors.primary.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(PanAfricanRadius.sm),
         ),
-        child: Icon(icon, color: PanAfricanColors.primary, size: 20.sp),
+        child: Icon(icon, color: ModernGriotColors.primary, size: 20.sp),
       ),
       title: Text(label, style: PanAfricanTypography.bodyLarge(context)),
       onTap: () {

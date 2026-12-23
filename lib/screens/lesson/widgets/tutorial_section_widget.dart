@@ -10,6 +10,7 @@ import 'package:lingafriq/widgets/bidi_text.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/widgets/portrait_video_player.dart';
 import '../models/lesson_content.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Speakers who present new phrases (bundled cast stills), picked per
 /// section so a lesson feels like meeting people, not reading cards.
@@ -237,7 +238,7 @@ class _TutorialSectionWidgetState extends ConsumerState<TutorialSectionWidget> {
                     icon: Icons.arrow_forward_rounded,
                     // White on the deep brand green clears 4.5:1 in both
                     // themes; colorScheme.onPrimary can resolve dark.
-                    backgroundColor: PanAfricanColors.primary,
+                    backgroundColor: ModernGriotColors.primary,
                     foregroundColor: Colors.white,
                   ),
                 ),
@@ -311,7 +312,7 @@ class _Stage extends StatelessWidget {
           end: Alignment.bottomCenter,
           colors: [
             context.panSecondary.withValues(alpha: dark ? 0.08 : 0.16),
-            PanAfricanColors.primary.withValues(alpha: dark ? 0.10 : 0.08),
+            ModernGriotColors.primary.withValues(alpha: dark ? 0.10 : 0.08),
           ],
         ),
       ),

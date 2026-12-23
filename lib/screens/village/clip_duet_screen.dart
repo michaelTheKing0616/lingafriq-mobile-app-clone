@@ -11,6 +11,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Split-screen duet recorder — reference: TikTok duet layout + Instagram Reels remix.
 enum _DuetFlowState { loading, recording, uploading, linked, blocked, error }
@@ -275,7 +276,7 @@ class _ClipDuetScreenState extends State<ClipDuetScreen> {
           border: Border.all(color: Colors.white24),
           gradient: LinearGradient(
             colors: [
-              PanAfricanColors.primary.withValues(alpha: 0.45),
+              ModernGriotColors.primary.withValues(alpha: 0.45),
               Colors.black87,
             ],
           ),
@@ -390,7 +391,7 @@ class _ClipDuetScreenState extends State<ClipDuetScreen> {
               onPressed: _submitDuet,
               style: FilledButton.styleFrom(
                 minimumSize: const Size(double.infinity, 48),
-                backgroundColor: PanAfricanColors.primary,
+                backgroundColor: ModernGriotColors.primary,
               ),
               child: Text(duetStartLabel),
             ),

@@ -15,13 +15,14 @@ import 'package:lingafriq/screens/tabs_view/home/home_tab_material3.dart'
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/services/connectivity_service.dart';
 import 'package:lingafriq/widgets/bidi_text.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Device reachability; turns a fetch failure into the offline panel.
 final leaderboardOnlineProvider = FutureProvider.autoDispose<bool>(
   (ref) => ConnectivityService.hasInternet(),
 );
 
-const _navy = LingAfriqTokens.navy;
+const _navy = ModernGriotColors.primary;
 const _navyDeep = LingAfriqTokens.hexFF1F2766;
 const _gold = LingAfriqTokens.hexFFFFC53D;
 const _ink = LingAfriqTokens.hexFF1F2340;
@@ -36,7 +37,7 @@ const _discs = [
   LingAfriqTokens.hexFF0B6E99,
   LingAfriqTokens.hexFFB4462B,
   LingAfriqTokens.hexFF6B5B00,
-  LingAfriqTokens.navy,
+  ModernGriotColors.primary,
 ];
 
 /// Weekly leaderboard (social-circles 08/09/13, profile-progress 04):

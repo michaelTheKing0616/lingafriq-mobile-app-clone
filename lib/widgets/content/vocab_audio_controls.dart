@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/services/content/curriculum_audio_service.dart';
-import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Slow + native playback for curriculum/game vocabulary (manifest + TTS).
 class VocabAudioControls extends ConsumerWidget {
@@ -23,7 +23,7 @@ class VocabAudioControls extends ConsumerWidget {
     final style = compact
         ? IconButton.styleFrom(
             visualDensity: VisualDensity.compact,
-            foregroundColor: PanAfricanColors.primary,
+            foregroundColor: ModernGriotColors.primary,
           )
         : null;
 
@@ -75,7 +75,7 @@ class VocabAudioControls extends ConsumerWidget {
             slow: false,
           ),
           style: FilledButton.styleFrom(
-            backgroundColor: PanAfricanColors.primary,
+            backgroundColor: ModernGriotColors.primary,
           ),
           icon: const Icon(Icons.volume_up_outlined, size: 18),
           label: const Text('Native'),

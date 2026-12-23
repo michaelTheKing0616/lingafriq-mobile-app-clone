@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Stunning card for Language Villages
 class LanguageVillageCard extends StatelessWidget {
@@ -26,7 +27,7 @@ class LanguageVillageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = accentColor ?? PanAfricanColors.primary;
+    final color = accentColor ?? ModernGriotColors.primary;
     final isFull = activeUsers >= maxUsers;
     final percentage = (activeUsers / maxUsers).clamp(0.0, 1.0);
 

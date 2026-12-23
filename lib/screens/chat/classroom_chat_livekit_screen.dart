@@ -11,6 +11,7 @@ import 'package:livekit_client/livekit_client.dart';
 import '../../widgets/whiteboard/interactive_whiteboard.dart';
 import 'package:lingafriq/avatars/avatars.dart';
 import 'package:lingafriq/widgets/livekit/livekit_video_widgets.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Avatar for a classroom LiveKit participant. A nameless avatar stays unlabeled.
 Widget classroomChatLiveKitParticipantAvatar({
@@ -25,7 +26,7 @@ Widget classroomChatLiveKitParticipantAvatar({
       child: const DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: PanAfricanColors.primary,
+          color: ModernGriotColors.primary,
         ),
       ),
     );
@@ -321,7 +322,7 @@ class ClassroomChatLiveKitScreen extends HookConsumerWidget {
               }
               HapticFeedback.mediumImpact();
             },
-            color: isVideoEnabled ? PanAfricanColors.primary : context.panError,
+            color: isVideoEnabled ? ModernGriotColors.primary : context.panError,
             iconSize: 32.sp,
           ),
           IconButton(
@@ -334,7 +335,7 @@ class ClassroomChatLiveKitScreen extends HookConsumerWidget {
               }
               HapticFeedback.mediumImpact();
             },
-            color: isAudioEnabled ? PanAfricanColors.primary : context.panError,
+            color: isAudioEnabled ? ModernGriotColors.primary : context.panError,
             iconSize: 32.sp,
           ),
           IconButton(
@@ -342,7 +343,7 @@ class ClassroomChatLiveKitScreen extends HookConsumerWidget {
             onPressed: () {
               // Screen sharing
             },
-            color: PanAfricanColors.primary,
+            color: ModernGriotColors.primary,
             iconSize: 32.sp,
           ),
           ElevatedButton.icon(
@@ -390,7 +391,7 @@ class ClassroomChatLiveKitVideoTile extends StatelessWidget {
         color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
         borderRadius: BorderRadius.circular(PanAfricanRadius.md),
         border: Border.all(
-          color: PanAfricanColors.primary.withValues(alpha: 0.3),
+          color: ModernGriotColors.primary.withValues(alpha: 0.3),
           width: 2,
         ),
       ),

@@ -20,6 +20,7 @@ import 'package:lingafriq/utils/structured_logger.dart';
 import 'package:lingafriq/utils/text_sanitizer.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Keys used by placement widget tests.
 abstract final class PlacementTestKeys {
@@ -302,7 +303,7 @@ class PlacementTestScreen extends HookConsumerWidget {
         key: PlacementTestKeys.retry,
         onPressed: () => reloadToken.value++,
         style: ElevatedButton.styleFrom(
-          backgroundColor: PanAfricanColors.primary,
+          backgroundColor: ModernGriotColors.primary,
           foregroundColor: Theme.of(context).colorScheme.onPrimary,
           minimumSize: Size(double.infinity, 48.h),
         ),
@@ -613,7 +614,7 @@ class _PlacementItemView extends HookWidget {
                   for (var i = 0; i < item.options.length; i++)
                     Card(
                       color: selected.value == i
-                          ? PanAfricanColors.primary
+                          ? ModernGriotColors.primary
                           : (isDark
                               ? PanAfricanColors.cardDark
                               : PanAfricanColors.cardLight),
@@ -633,7 +634,7 @@ class _PlacementItemView extends HookWidget {
                     : () => onAnswer(selected.value == item.correctIndex),
                 style: ElevatedButton.styleFrom(
                   minimumSize: Size(double.infinity, 48.h),
-                  backgroundColor: PanAfricanColors.primary,
+                  backgroundColor: ModernGriotColors.primary,
                   foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 ),
                 child: Text(l10n.learnF012Continue),

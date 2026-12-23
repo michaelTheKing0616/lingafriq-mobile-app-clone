@@ -12,6 +12,7 @@ import 'package:lingafriq/utils/utils.dart';
 import 'country_tab.dart';
 import 'global_tab.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class StandingsTabIndexNotifier extends Notifier<int> {
   @override
@@ -106,7 +107,7 @@ class StandingsTabMaterial3 extends HookConsumerWidget {
                                 newSelection.first;
                           },
                           style: SegmentedButton.styleFrom(
-                            selectedBackgroundColor: PanAfricanColors.primary,
+                            selectedBackgroundColor: ModernGriotColors.primary,
                             selectedForegroundColor: Theme.of(context).colorScheme.onPrimary,
                             backgroundColor: isDark
                                 ? PanAfricanColors.surfaceContainerDark

@@ -11,6 +11,7 @@ import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/services/connectivity_service.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:timezone/timezone.dart' as tz;
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Whether the OS lets us post notifications (null = unknown platform).
 final reminderPermissionProvider = FutureProvider.autoDispose<bool>(
@@ -36,7 +37,7 @@ final reminderRequestPermissionProvider = Provider<Future<bool> Function()>(
       ref.read(firebaseMessagingProvider).requestNotificationPermission(),
 );
 
-const _navy = LingAfriqTokens.navy;
+const _navy = ModernGriotColors.primary;
 const _gold = LingAfriqTokens.hexFFFFC53D;
 const _ink = LingAfriqTokens.hexFF1F2340;
 const _muted = LingAfriqTokens.hexFF5B607A;
@@ -412,7 +413,7 @@ class _Preview extends StatelessWidget {
                           ),
                           child: const Icon(
                             Icons.record_voice_over_rounded,
-                            color: _navy,
+                            color: ModernGriotColors.onBrandOrange,
                             size: 22,
                           ),
                         ),
@@ -476,7 +477,7 @@ class _Preview extends StatelessWidget {
                 children: [
                   const Icon(
                     Icons.notifications_paused_rounded,
-                    color: _gold,
+                    color: Colors.white,
                     size: 32,
                   ),
                   const SizedBox(width: 12),
@@ -550,7 +551,7 @@ class _TimeChip extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       color: selected
-                          ? (enabled ? _gold : Colors.white)
+                          ? Colors.white
                           : _muted,
                       fontWeight: FontWeight.w700,
                     ),

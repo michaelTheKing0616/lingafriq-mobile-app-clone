@@ -8,6 +8,7 @@ import '../providers/loading_screen_provider.dart';
 import '../models/loading_screen_content.dart';
 import '../utils/pan_african_design_system.dart';
 import '../utils/images.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Minimum time to show loading screen so users can read facts
 const Duration kMinLoadingDuration = Duration(seconds: 4);
@@ -377,7 +378,7 @@ class _AfricanLoadingOverlayState extends ConsumerState<AfricanLoadingOverlay>
                 colors: [
                   context.panSecondary.withValues(alpha: 0.8),
                   context.panTertiary.withValues(alpha: 0.6),
-                  PanAfricanColors.primary.withValues(alpha: 0.4),
+                  ModernGriotColors.primary.withValues(alpha: 0.4),
                 ],
               ),
               boxShadow: [
@@ -387,7 +388,7 @@ class _AfricanLoadingOverlayState extends ConsumerState<AfricanLoadingOverlay>
                   spreadRadius: 5,
                 ),
                 BoxShadow(
-                  color: PanAfricanColors.primary.withValues(alpha: 0.2),
+                  color: ModernGriotColors.primary.withValues(alpha: 0.2),
                   blurRadius: 50,
                   spreadRadius: 10,
                 ),
@@ -585,7 +586,7 @@ class _AfricanLoadingOverlayState extends ConsumerState<AfricanLoadingOverlay>
                             colors: [
                               context.panSecondary,
                               context.panTertiary,
-                              PanAfricanColors.primary,
+                              ModernGriotColors.primary,
                             ],
                           ),
                           borderRadius: BorderRadius.circular(10),

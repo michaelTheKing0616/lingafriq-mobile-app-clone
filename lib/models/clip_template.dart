@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/services/word_of_the_day_service.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// P9-949 — clip starter templates bound to verified content only.
 enum ClipTemplatesAccessGate {
@@ -306,7 +306,7 @@ class ClipTemplateDetailPanel extends StatelessWidget {
     final statusLabel = content.verificationStatus.replaceAll('_', ' ');
     return Card(
       elevation: 0,
-      color: PanAfricanColors.primaryContainer.withValues(alpha: 0.35),
+      color: ModernGriotColors.primaryContainer.withValues(alpha: 0.35),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -324,9 +324,9 @@ class ClipTemplateDetailPanel extends StatelessWidget {
                 ),
                 Chip(
                   label: Text(statusLabel),
-                  backgroundColor: PanAfricanColors.primaryContainer,
+                  backgroundColor: ModernGriotColors.primaryContainer,
                   labelStyle: const TextStyle(
-                    color: PanAfricanColors.onPrimaryContainer,
+                    color: ModernGriotColors.onPrimaryContainer,
                   ),
                 ),
               ],

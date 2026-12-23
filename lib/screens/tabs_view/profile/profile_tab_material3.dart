@@ -26,6 +26,7 @@ import 'package:lingafriq/avatars/avatars.dart';
 import 'delete_account_dialogue.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/screens/tabs_view/profile/profile_tab.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Beautiful Material 3 Profile Tab with Pan-African Design
 class ProfileTabMaterial3 extends HookConsumerWidget {
@@ -232,7 +233,7 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                                     if (storedLevel != null)
                                       PanAfricanBadge(
                                         label: l10nOf(context).shellLevelValue(storedLevel),
-                                        color: PanAfricanColors.primary,
+                                        color: ModernGriotColors.primary,
                                         icon: Icons.trending_up_rounded,
                                       ),
                                     if (storedStreak != null)
@@ -286,7 +287,7 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                           // Achievements Summary
                           PanAfricanCard(
                             hasGradientBorder: true,
-                            gradientStart: PanAfricanColors.primary,
+                            gradientStart: ModernGriotColors.primary,
                             gradientEnd: context.panSecondary,
                             padding: EdgeInsets.all(PanAfricanSpacing.lg),
                             child: Column(
@@ -332,7 +333,7 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                                     if (storedXp != null)
                                       PanAfricanBadge(
                                         label: l10nOf(context).shellValueXp('$storedXp'),
-                                        color: PanAfricanColors.primary,
+                                        color: ModernGriotColors.primary,
                                         icon: Icons.stars_rounded,
                                       ),
                                     if (levelTitleStored != null)
@@ -378,7 +379,7 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                                     label: l10nOf(context).shellGlobalRankValue('$storedRank'),
                                     child: PanAfricanBadge(
                                       label: l10nOf(context).shellValue12bd('$storedRank'),
-                                      color: PanAfricanColors.primary,
+                                      color: ModernGriotColors.primary,
                                       icon: Icons.trending_up_rounded,
                                     ),
                                   ),
@@ -401,7 +402,7 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                               subtitle: l10nOf(context).shellUpdateYourCredentialsSecurely,
                               leading: const Icon(
                                 Icons.lock_outline,
-                                color: PanAfricanColors.primary,
+                                color: ModernGriotColors.primary,
                               ),
                               trailing: const Icon(
                                 Icons.chevron_right,
@@ -422,7 +423,7 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                               subtitle: l10nOf(context).shellHelpUsImproveLingafriq,
                               leading: const Icon(
                                 Icons.feedback_outlined,
-                                color: PanAfricanColors.primary,
+                                color: ModernGriotColors.primary,
                               ),
                               trailing: const Icon(
                                 Icons.chevron_right,
@@ -443,7 +444,7 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                               subtitle: l10nOf(context).shellLearnAboutTheLingafriqMission,
                               leading: const Icon(
                                 Icons.info_outline,
-                                color: PanAfricanColors.primary,
+                                color: ModernGriotColors.primary,
                               ),
                               trailing: const Icon(
                                 Icons.chevron_right,
@@ -462,7 +463,7 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                               subtitle: l10nOf(context).shellReadHowYourDataIsProtected,
                               leading: const Icon(
                                 Icons.privacy_tip_outlined,
-                                color: PanAfricanColors.primary,
+                                color: ModernGriotColors.primary,
                               ),
                               trailing: const Icon(
                                 Icons.chevron_right,

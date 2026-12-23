@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../services/coaching/feedback_engine.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Visual pronunciation score display with animated ring
 class PronunciationScoreRing extends StatelessWidget {
@@ -210,7 +211,7 @@ class WaveformVisualizer extends StatefulWidget {
   const WaveformVisualizer({
     super.key,
     required this.amplitudes,
-    this.color = Colors.blue,
+    this.color = ModernGriotColors.primary,
     this.height = 60,
   });
   
@@ -330,7 +331,7 @@ class _PitchContourPainter extends CustomPainter {
     
     // Draw learner pitch
     if (learnerPitch.isNotEmpty) {
-      _drawPitchLine(canvas, size, learnerPitch, Colors.blue, 2);
+      _drawPitchLine(canvas, size, learnerPitch, ModernGriotColors.primary, 2);
     }
     
     // Draw tone markers (H, M, L)
@@ -486,19 +487,19 @@ class FeedbackCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(12.sp),
                 decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
+                  color: ModernGriotColors.primaryContainer,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.lightbulb, color: Colors.blue, size: 20.sp),
+                    Icon(Icons.lightbulb, color: ModernGriotColors.primary, size: 20.sp),
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Text(
                         response.nextStep!,
                         style: TextStyle(
                           fontSize: 14.sp,
-                          color: Colors.blue.shade700,
+                          color: ModernGriotColors.primary,
                         ),
                       ),
                     ),
@@ -587,7 +588,7 @@ class FeedbackCard extends StatelessWidget {
         break;
       case FeedbackSeverity.neutral:
         icon = Icons.info;
-        color = Colors.blue;
+        color = ModernGriotColors.primary;
         break;
       case FeedbackSeverity.constructive:
         icon = Icons.tips_and_updates;
@@ -686,10 +687,10 @@ class _RecordingButtonState extends State<RecordingButton>
               height: 80.sp,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: widget.isRecording ? Colors.red : Colors.blue,
+                color: widget.isRecording ? Colors.red : ModernGriotColors.primary,
                 boxShadow: [
                   BoxShadow(
-                    color: (widget.isRecording ? Colors.red : Colors.blue)
+                    color: (widget.isRecording ? Colors.red : ModernGriotColors.primary)
                         .withValues(alpha: 0.3),
                     blurRadius: 20,
                     spreadRadius: widget.isRecording ? 10 * _currentAmplitude : 0,

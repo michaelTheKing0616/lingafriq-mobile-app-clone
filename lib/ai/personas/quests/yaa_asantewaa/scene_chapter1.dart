@@ -16,6 +16,7 @@ import 'package:lingafriq/services/tutorials/speaking_try_client.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// copy_keys: quest.scene.alt, quest.tonelens.unsure
 abstract final class QuestChapter1Copy {
@@ -432,7 +433,7 @@ class _KumasiCourtyardPainter extends CustomPainter {
       ground,
     );
 
-    final porch = Paint()..color = PanAfricanColors.primaryDark;
+    final porch = Paint()..color = ModernGriotColorsDark.primaryContainer;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(size.width * 0.55, size.height * 0.18, size.width * 0.38, size.height * 0.35),
@@ -467,7 +468,7 @@ class _KumasiCourtyardPainter extends CustomPainter {
     }
 
     final learnerY = learnerKneeling ? size.height * 0.62 : size.height * 0.55;
-    final learner = Paint()..color = PanAfricanColors.primary;
+    final learner = Paint()..color = ModernGriotColors.primary;
     canvas.drawCircle(Offset(size.width * 0.72, learnerY), size.width * 0.04, learner);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -512,14 +513,14 @@ class _RespectOptionTile extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12.r),
           side: BorderSide(
-            color: selected ? PanAfricanColors.primary : PanAfricanColors.neutralLight,
+            color: selected ? ModernGriotColors.primary : PanAfricanColors.neutralLight,
             width: selected ? 2 : 1,
           ),
         ),
         title: Text(label),
         trailing: Icon(
           selected ? Icons.radio_button_checked : Icons.radio_button_off,
-          color: selected ? PanAfricanColors.primary : null,
+          color: selected ? ModernGriotColors.primary : null,
         ),
         onTap: onTap,
       ),

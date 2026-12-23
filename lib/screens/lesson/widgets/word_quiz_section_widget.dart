@@ -5,6 +5,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/content/vocab_audio_controls.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import '../models/lesson_content.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Word quiz section widget with fill-in-the-blank functionality
 class WordQuizSectionWidget extends StatefulWidget {
@@ -339,7 +340,7 @@ class _WordQuizSectionWidgetState extends State<WordQuizSectionWidget>
                             horizontal: 16.w,
                             vertical: 12.h,
                           ),
-                          backgroundColor: PanAfricanColors.primary.withValues(
+                          backgroundColor: ModernGriotColors.primary.withValues(
                             alpha: 0.1,
                           ),
                           child: Center(
@@ -347,7 +348,7 @@ class _WordQuizSectionWidgetState extends State<WordQuizSectionWidget>
                               choice,
                               style: PanAfricanTypography.bodyMedium(context)
                                   .copyWith(
-                                    color: PanAfricanColors.primary,
+                                    color: ModernGriotColors.primary,
                                     fontWeight: FontWeight.w600,
                                   ),
                             ),
@@ -379,7 +380,7 @@ class _WordQuizSectionWidgetState extends State<WordQuizSectionWidget>
                     : Icons.check_rounded,
                 // Brand primary (not flat "success") so the white label text
                 // clears WCAG AA against the fill.
-                backgroundColor: PanAfricanColors.primary,
+                backgroundColor: ModernGriotColors.primary,
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
               ),
             ),

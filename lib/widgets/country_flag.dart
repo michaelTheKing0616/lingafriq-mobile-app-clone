@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/constants.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// ISO 3166 alpha-2 code decoded from a regional-indicator flag emoji
 /// ("🇳🇬" -> "NG"), or null.
@@ -72,7 +73,7 @@ class CountryFlag extends StatelessWidget {
           : Row(textDirection: TextDirection.ltr, children: cells);
     } else {
       body = ColoredBox(
-        color: LingAfriqTokens.navy,
+        color: ModernGriotColors.primary,
         child: Center(
           child: Text(
             code ?? '—',

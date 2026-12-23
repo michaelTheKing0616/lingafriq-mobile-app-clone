@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class GameUiTokens {
   GameUiTokens._();
@@ -14,5 +15,5 @@ class GameUiTokens {
   static Color warning(BuildContext context) => context.panWarning;
   static Color danger(BuildContext context) => context.panError;
   static Color score(BuildContext context) => context.panSecondary;
-  static Color timer(BuildContext context) => PanAfricanColors.primary;
+  static Color timer(BuildContext context) => ModernGriotColors.primary;
 }

@@ -14,6 +14,7 @@ import 'package:lingafriq/widgets/loading/loading_overlay.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:lingafriq/widgets/lingafriq_ui_helpers.dart';
 import 'package:lingafriq/providers/user_provider.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Redesigned Private Chat with Material 3
 class PrivateChatScreenMaterial3 extends HookConsumerWidget {
@@ -127,7 +128,7 @@ class PrivateChatScreenMaterial3 extends HookConsumerWidget {
                 excludeSemantics: true,
                 child: CircleAvatar(
                   radius: 18.r,
-                  backgroundColor: PanAfricanColors.primary,
+                  backgroundColor: ModernGriotColors.primary,
                   child: Text(
                     otherUserName[0].toUpperCase(),
                     style: PanAfricanTypography.labelSmall(context)
@@ -259,7 +260,7 @@ class PrivateChatScreenMaterial3 extends HookConsumerWidget {
                           focusedBorder: OutlineInputBorder(
                             borderRadius: PanAfricanRadius.lgBR,
                             borderSide: const BorderSide(
-                              color: PanAfricanColors.primary,
+                              color: ModernGriotColors.primary,
                               width: 2,
                             ),
                           ),
@@ -298,7 +299,7 @@ class PrivateChatScreenMaterial3 extends HookConsumerWidget {
                               HapticFeedback.lightImpact();
                               sendMessage();
                             },
-                      color: PanAfricanColors.primary,
+                      color: ModernGriotColors.primary,
                     ),
                   ),
                 ],
@@ -343,7 +344,7 @@ class _PrivateMessageBubble extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: isMe
-              ? PanAfricanColors.primary
+              ? ModernGriotColors.primary
               : (isDark
                   ? PanAfricanColors.cardDark
                   : PanAfricanColors.cardLight),

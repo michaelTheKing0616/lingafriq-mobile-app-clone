@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/design/typography.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Catalogue frame width. The 200 percent surface uses this or [textScaleNarrowWidth].
 const double textScaleCatalogueWidth = 390;
@@ -57,7 +57,7 @@ class LingTextScale extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = ColorScheme.fromSeed(
-      seedColor: LingAfriqTokens.navy,
+      seedColor: ModernGriotColors.primary,
       brightness: Brightness.light,
     );
     final ThemeData theme = ThemeData(

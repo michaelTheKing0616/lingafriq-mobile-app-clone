@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'user_avatar_customizer.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Tribe information for avatars
 class TribeInfo {
@@ -359,7 +360,7 @@ class _BattleAvatarWidgetState extends State<BattleAvatarWidget>
         break;
       case BattleState.defending:
         icon = Icons.shield;
-        color = Colors.blue;
+        color = ModernGriotColors.primary;
         label = 'Defending';
         break;
       case BattleState.victory:

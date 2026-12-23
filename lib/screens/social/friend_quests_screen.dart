@@ -10,6 +10,7 @@ import '../../utils/pan_african_design_system.dart';
 import '../../config/api_contract.dart';
 import '../../services/deep_link_service.dart';
 import 'create_friend_quest_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class FriendQuestsScreen extends HookConsumerWidget {
   const FriendQuestsScreen({super.key});
@@ -81,14 +82,14 @@ class FriendQuestsScreen extends HookConsumerWidget {
           _buildTabBar(context, selectedTab, loadQuests),
           Expanded(
             child: isLoading.value
-                ? const Center(child: CircularProgressIndicator(color: PanAfricanColors.primary))
+                ? const Center(child: CircularProgressIndicator(color: ModernGriotColors.primary))
                 : loadFailed.value
                     ? _buildLoadError(context, loadQuests)
                     : quests.value.isEmpty
                         ? _buildEmptyState(context, isDark)
                         : RefreshIndicator(
                             onRefresh: loadQuests,
-                            color: PanAfricanColors.primary,
+                            color: ModernGriotColors.primary,
                             child: ListView.builder(
                               padding: EdgeInsets.all(PanAfricanSpacing.md),
                               itemCount: quests.value.length,
@@ -118,7 +119,7 @@ class FriendQuestsScreen extends HookConsumerWidget {
               ),
             ).then((_) => loadQuests());
           },
-          backgroundColor: PanAfricanColors.primary,
+          backgroundColor: ModernGriotColors.primary,
           icon: const Icon(Icons.add, semanticLabel: 'Add'),
           label: const Text('Create Quest'),
         ),
@@ -218,7 +219,7 @@ class FriendQuestsScreen extends HookConsumerWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: isSelected ? PanAfricanColors.primary : Colors.transparent,
+              color: isSelected ? ModernGriotColors.primary : Colors.transparent,
               width: 2,
             ),
           ),
@@ -228,7 +229,7 @@ class FriendQuestsScreen extends HookConsumerWidget {
           textAlign: TextAlign.center,
           style: PanAfricanTypography.titleMedium(context).copyWith(
             color: isSelected
-                ? PanAfricanColors.primary
+                ? ModernGriotColors.primary
                 : (isDark ? PanAfricanColors.textSecondaryDark : PanAfricanColors.textSecondary),
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           ),
@@ -332,12 +333,12 @@ class FriendQuestsScreen extends HookConsumerWidget {
                     Container(
                       padding: EdgeInsets.all(PanAfricanSpacing.sm),
                       decoration: BoxDecoration(
-                        color: PanAfricanColors.primary.withValues(alpha: 0.1),
+                        color: ModernGriotColors.primary.withValues(alpha: 0.1),
                         borderRadius: PanAfricanRadius.mdBR,
                       ),
                       child: Icon(
                         _getQuestTypeIcon(questType),
-                        color: PanAfricanColors.primary,
+                        color: ModernGriotColors.primary,
                         size: 24.sp,
                         semanticLabel: questTitle,
                       ),
@@ -404,7 +405,7 @@ class FriendQuestsScreen extends HookConsumerWidget {
                       value: progressPercent,
                       backgroundColor: isDark ? PanAfricanColors.surfaceContainerDark : PanAfricanColors.surfaceContainerLight,
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        isCompleted ? context.panSuccess : PanAfricanColors.primary,
+                        isCompleted ? context.panSuccess : ModernGriotColors.primary,
                       ),
                       minHeight: 8.h,
                     ),
@@ -452,7 +453,7 @@ class FriendQuestsScreen extends HookConsumerWidget {
                         padding: EdgeInsets.only(right: PanAfricanSpacing.xs),
                         child: CircleAvatar(
                           radius: 12.w,
-                          backgroundColor: PanAfricanColors.primary,
+                          backgroundColor: ModernGriotColors.primary,
                           child: Text(
                             display[0].toUpperCase(),
                             style: TextStyle(
@@ -478,7 +479,7 @@ class FriendQuestsScreen extends HookConsumerWidget {
                   Text(
                     'Your progress: $userCurrent / $target',
                     style: PanAfricanTypography.bodySmall(context).copyWith(
-                      color: PanAfricanColors.primary,
+                      color: ModernGriotColors.primary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

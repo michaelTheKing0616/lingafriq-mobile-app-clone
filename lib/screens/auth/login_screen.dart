@@ -14,6 +14,7 @@ import 'package:lingafriq/widgets/title_logo.dart';
 import 'package:loading_overlay_pro/loading_overlay_pro.dart';
 
 import 'forgot_password_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class LoginScreen extends HookConsumerWidget {
   const LoginScreen({super.key});
@@ -118,7 +119,7 @@ class LoginScreen extends HookConsumerWidget {
                       child: Text(
                         'Forgot password?',
                         style: PanAfricanTypography.bodyMedium(context).copyWith(
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -182,10 +183,10 @@ class LoginScreen extends HookConsumerWidget {
                         child: Text(
                           'Sign up',
                           style: PanAfricanTypography.bodyMedium(context).copyWith(
-                            color: PanAfricanColors.primary,
+                            color: ModernGriotColors.primary,
                             fontWeight: FontWeight.bold,
                             decoration: TextDecoration.underline,
-                            decorationColor: PanAfricanColors.primary,
+                            decorationColor: ModernGriotColors.primary,
                           ),
                         ),
                       ),
@@ -209,7 +210,7 @@ class LoginScreen extends HookConsumerWidget {
   }) {
     return InputDecoration(
       hintText: hintText,
-      prefixIcon: Icon(prefixIcon, color: PanAfricanColors.primary),
+      prefixIcon: Icon(prefixIcon, color: ModernGriotColors.primary),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: isDark
@@ -228,7 +229,7 @@ class LoginScreen extends HookConsumerWidget {
       focusedBorder: OutlineInputBorder(
         borderRadius: PanAfricanRadius.lgBR,
         borderSide: const BorderSide(
-          color: PanAfricanColors.primary,
+          color: ModernGriotColors.primary,
           width: 2,
         ),
       ),

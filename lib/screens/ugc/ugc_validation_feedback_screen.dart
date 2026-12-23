@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// UGC Validation Feedback UI
 class UGCValidationFeedbackScreen extends HookConsumerWidget {
@@ -99,7 +100,7 @@ class UGCValidationFeedbackScreen extends HookConsumerWidget {
                             context,
                             'Grammar Check',
                             validationResult.value!['grammarCheck'],
-                            PanAfricanColors.primary,
+                            ModernGriotColors.primary,
                             isDark,
                           ),
                         SizedBox(height: PanAfricanSpacing.md),
@@ -290,7 +291,7 @@ class UGCValidationFeedbackScreen extends HookConsumerWidget {
     bool isDark,
   ) {
     return Card(
-      color: PanAfricanColors.primaryContainer.withValues(alpha: 0.3),
+      color: ModernGriotColors.primaryContainer.withValues(alpha: 0.3),
       child: Padding(
         padding: EdgeInsets.all(PanAfricanSpacing.lg),
         child: Column(
@@ -298,7 +299,7 @@ class UGCValidationFeedbackScreen extends HookConsumerWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.recommend, color: PanAfricanColors.primary),
+                const Icon(Icons.recommend, color: ModernGriotColors.primary),
                 SizedBox(width: PanAfricanSpacing.sm),
                 Text(
                   'Recommendations',
@@ -313,7 +314,7 @@ class UGCValidationFeedbackScreen extends HookConsumerWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.check_circle_outline, color: PanAfricanColors.primary),
+                    const Icon(Icons.check_circle_outline, color: ModernGriotColors.primary),
                     SizedBox(width: PanAfricanSpacing.sm),
                     Expanded(
                       child: Text(

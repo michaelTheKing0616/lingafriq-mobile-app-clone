@@ -13,6 +13,7 @@ import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:lingafriq/widgets/lingafriq_ui_helpers.dart';
 import 'package:lingafriq/widgets/error_state_widget.dart';
 import 'dart:convert';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Edit Profile Screen - Pan-African Design System
 class EditProfileScreen extends HookConsumerWidget {
@@ -208,7 +209,7 @@ class EditProfileScreen extends HookConsumerWidget {
       return Scaffold(
         appBar: AppBar(
           title: const Text('Edit Profile'),
-          backgroundColor: PanAfricanColors.primary,
+          backgroundColor: ModernGriotColors.primary,
         ),
         body: AppErrorState(
           message: 'Failed to load profile stats.',
@@ -237,7 +238,7 @@ class EditProfileScreen extends HookConsumerWidget {
           style: PanAfricanTypography.titleLarge(context)
               .copyWith(color: colorScheme.onPrimary),
         ),
-        backgroundColor: PanAfricanColors.primary,
+        backgroundColor: ModernGriotColors.primary,
         elevation: 0,
       ),
       body: Container(
@@ -248,7 +249,7 @@ class EditProfileScreen extends HookConsumerWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    PanAfricanColors.primary.withValues(alpha: 0.05),
+                    ModernGriotColors.primary.withValues(alpha: 0.05),
                     PanAfricanColors.surfaceLight,
                   ],
                 ),
@@ -274,7 +275,7 @@ class EditProfileScreen extends HookConsumerWidget {
                           ),
                           child: CircleAvatar(
                             radius: 50.w,
-                            backgroundColor: PanAfricanColors.primary,
+                            backgroundColor: ModernGriotColors.primary,
                             backgroundImage: selectedImage.value != null
                                 ? FileImage(File(selectedImage.value!.path))
                                 : (user.avatar != null
@@ -451,12 +452,12 @@ class _ProfileTextField extends StatelessWidget {
           margin: EdgeInsets.all(PanAfricanSpacing.sm),
           padding: EdgeInsets.all(PanAfricanSpacing.sm),
           decoration: BoxDecoration(
-            color: PanAfricanColors.primary.withValues(alpha: 0.1),
+            color: ModernGriotColors.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(PanAfricanRadius.sm),
           ),
           child: Icon(
             icon,
-            color: PanAfricanColors.primary,
+            color: ModernGriotColors.primary,
             size: 20.sp,
           ),
         ),
@@ -481,7 +482,7 @@ class _ProfileTextField extends StatelessWidget {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
           borderSide: const BorderSide(
-            color: PanAfricanColors.primary,
+            color: ModernGriotColors.primary,
             width: 2,
           ),
         ),
@@ -532,12 +533,12 @@ class _ImagePickerOption extends StatelessWidget {
           decoration: BoxDecoration(
             color: isDestructive
                 ? context.panError.withValues(alpha: 0.1)
-                : PanAfricanColors.primary.withValues(alpha: 0.1),
+                : ModernGriotColors.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(PanAfricanRadius.md),
           ),
           child: Icon(
             icon,
-            color: isDestructive ? context.panError : PanAfricanColors.primary,
+            color: isDestructive ? context.panError : ModernGriotColors.primary,
             size: 24.sp,
           ),
         ),
@@ -573,7 +574,7 @@ class _SaveButton extends StatelessWidget {
       label: 'Save changes',
       button: true,
       child: Material(
-        color: PanAfricanColors.primary,
+        color: ModernGriotColors.primary,
         borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
         child: InkWell(
           onTap: isLoading ? null : onPressed,

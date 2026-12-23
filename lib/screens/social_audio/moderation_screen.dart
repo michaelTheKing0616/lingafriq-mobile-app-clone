@@ -5,6 +5,7 @@ import '../../models/social_audio/social_audio_room_model.dart';
 import '../../providers/social_audio_provider.dart';
 import '../../utils/pan_african_design_system.dart';
 import '../../widgets/loading/loading_overlay.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Moderation Screen - Manage room participants and moderation
 class ModerationScreen extends ConsumerStatefulWidget {
@@ -264,9 +265,9 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
   Color _getRoleColor(ParticipantRole role) {
     switch (role) {
       case ParticipantRole.host:
-        return Colors.purple;
+        return ModernGriotColors.brandOrange;
       case ParticipantRole.moderator:
-        return Colors.blue;
+        return ModernGriotColors.primary;
       case ParticipantRole.speaker:
         return Colors.green;
       case ParticipantRole.listener:

@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../utils/pan_african_design_system.dart';
 import '../../services/sound_effects_service.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Data class for a streak milestone celebration event.
 class StreakMilestoneEvent {
@@ -239,7 +240,7 @@ class _StreakMilestoneAnimationState extends State<_StreakMilestoneAnimation>
     final colors = [
       context.panSecondary,
       context.panTertiary,
-      PanAfricanColors.primaryLight,
+      ModernGriotColorsDark.primary,
       PanAfricanColors.kenteBlue,
       LingAfriqTokens.hexFFFF6B35, // Fire orange
       LingAfriqTokens.hexFFFFD700, // Gold
@@ -321,7 +322,7 @@ class _StreakMilestoneAnimationState extends State<_StreakMilestoneAnimation>
         borderRadius: PanAfricanRadius.xlBR,
         boxShadow: [
           BoxShadow(
-            color: PanAfricanColors.primaryLight.withValues(alpha: 0.5),
+            color: ModernGriotColorsDark.primary.withValues(alpha: 0.5),
             blurRadius: 24,
             spreadRadius: 6,
           ),

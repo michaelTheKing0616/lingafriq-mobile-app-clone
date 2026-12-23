@@ -12,6 +12,7 @@ import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/widgets/portrait_video_player.dart';
 import '../models/lesson_content.dart';
 import 'package:lingafriq/models/quiz_model.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Quiz section widget with multiple choice questions
 class QuizSectionWidget extends StatefulWidget {
@@ -209,7 +210,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                   Text(
                     '${((_currentQuestionIndex + 1) / questions.length * 100).toInt()}%',
                     style: PanAfricanTypography.labelMedium(context).copyWith(
-                      color: PanAfricanColors.primary,
+                      color: ModernGriotColors.primary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -323,7 +324,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                                 rtl: Icons.arrow_back_rounded,
                               )
                             : Icons.check_rounded,
-                        backgroundColor: PanAfricanColors.primary,
+                        backgroundColor: ModernGriotColors.primary,
                         foregroundColor: Theme.of(
                           context,
                         ).colorScheme.onPrimary,
@@ -365,7 +366,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                     color: PanAfricanColors.cardDark,
                     child: const Center(
                       child: CircularProgressIndicator(
-                        color: PanAfricanColors.primary,
+                        color: ModernGriotColors.primary,
                       ),
                     ),
                   ),
@@ -482,7 +483,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                             : showIncorrect
                             ? context.panError.withValues(alpha: 0.15)
                             : isSelected
-                            ? PanAfricanColors.primary.withValues(alpha: 0.15)
+                            ? ModernGriotColors.primary.withValues(alpha: 0.15)
                             : null,
                         padding: EdgeInsets.all(16.w),
                         child: Row(
@@ -503,7 +504,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                                     : showIncorrect
                                     ? context.panError
                                     : isSelected
-                                    ? PanAfricanColors.primary
+                                    ? ModernGriotColors.primary
                                     : PanAfricanColors.borderLight,
                               ),
                               child: Center(
@@ -682,13 +683,13 @@ class LessonFeedbackPanel extends StatelessWidget {
     if (!checked) return child;
     final l = l10nOf(context);
     final bg = correct
-        ? PanAfricanColors.primaryContainer
+        ? ModernGriotColors.primaryContainer
         : PanAfricanColors.tertiaryContainer;
     final fg = correct
-        ? PanAfricanColors.onPrimaryContainer
+        ? ModernGriotColors.onPrimaryContainer
         : PanAfricanColors.onTertiaryContainer;
     final accent = correct
-        ? PanAfricanColors.primary
+        ? ModernGriotColors.primary
         : PanAfricanColors.kenteRed;
     final title = correct ? l.lessonCorrectTitle : l.lessonIncorrectTitle;
     final body = correct

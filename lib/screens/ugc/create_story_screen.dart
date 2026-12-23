@@ -10,6 +10,7 @@ import 'package:lingafriq/screens/ugc/ugc_quality_badges_widget.dart';
 import 'package:lingafriq/services/user_generated_content_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/integration_helpers.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Screen for creating user-generated stories
 class CreateStoryScreen extends HookConsumerWidget {
@@ -83,7 +84,7 @@ class CreateStoryScreen extends HookConsumerWidget {
               ),
             )
           : !languageReady.value
-              ? const Center(child: CircularProgressIndicator(color: PanAfricanColors.primary))
+              ? const Center(child: CircularProgressIndicator(color: ModernGriotColors.primary))
               : SingleChildScrollView(
         padding: EdgeInsets.all(PanAfricanSpacing.md),
         child: Column(
@@ -283,7 +284,7 @@ class CreateStoryScreen extends HookConsumerWidget {
                 }
               },
               style: FilledButton.styleFrom(
-                backgroundColor: PanAfricanColors.primary,
+                backgroundColor: ModernGriotColors.primary,
                 padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.md),
                 shape: RoundedRectangleBorder(borderRadius: PanAfricanRadius.lgBR),
               ),

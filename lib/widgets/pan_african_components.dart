@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Pan-African Design System Components
 /// Reusable, culturally-inspired UI components
@@ -79,7 +80,7 @@ class _PanAfricanButtonState extends State<PanAfricanButton>
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = widget.backgroundColor ?? PanAfricanColors.primary;
+    final bgColor = widget.backgroundColor ?? ModernGriotColors.primary;
     final fgColor = widget.foregroundColor ?? Theme.of(context).colorScheme.onPrimary;
 
     Widget button;
@@ -360,7 +361,7 @@ class _PanAfricanCardState extends State<PanAfricanCard>
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              widget.gradientStart ?? PanAfricanColors.primary,
+              widget.gradientStart ?? ModernGriotColors.primary,
               widget.gradientEnd ?? context.panSecondary,
             ],
             begin: Alignment.topLeft,
@@ -909,7 +910,7 @@ class PanAfricanEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final iconColor = isDark ? PanAfricanColors.primaryLight : PanAfricanColors.primary;
+    final iconColor = isDark ? ModernGriotColorsDark.primary : ModernGriotColors.primary;
     return Center(
       child: Padding(
         padding: EdgeInsets.all(PanAfricanSpacing.lg),
@@ -1004,7 +1005,7 @@ class PanAfricanLoadingState extends StatelessWidget {
             child: CircularProgressIndicator(
               strokeWidth: 3,
               valueColor: AlwaysStoppedAnimation<Color>(
-                isDark ? context.panSecondary : PanAfricanColors.primary,
+                isDark ? context.panSecondary : ModernGriotColors.primary,
               ),
             ),
           ),
@@ -1162,7 +1163,7 @@ class PanAfricanTextField extends StatelessWidget {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(PanAfricanRadius.md),
           borderSide: const BorderSide(
-            color: PanAfricanColors.primary,
+            color: ModernGriotColors.primary,
             width: 2,
           ),
         ),
@@ -1213,8 +1214,8 @@ class PanAfricanChip extends StatelessWidget {
       ),
       selected: selected,
       onSelected: onSelected != null ? (_) => onSelected!() : null,
-      selectedColor: backgroundColor ?? PanAfricanColors.primaryContainer,
-      checkmarkColor: PanAfricanColors.primary,
+      selectedColor: backgroundColor ?? ModernGriotColors.primaryContainer,
+      checkmarkColor: ModernGriotColors.primary,
       backgroundColor: Theme.of(context).brightness == Brightness.dark
           ? PanAfricanColors.surfaceContainerDark
           : PanAfricanColors.surfaceContainerLight,
@@ -1241,7 +1242,7 @@ class PanAfricanBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badgeColor = color ?? PanAfricanColors.primary;
+    final badgeColor = color ?? ModernGriotColors.primary;
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -1293,7 +1294,7 @@ class PanAfricanProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final progressColor = color ?? PanAfricanColors.primary;
+    final progressColor = color ?? ModernGriotColors.primary;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(PanAfricanRadius.sm),
@@ -1335,7 +1336,7 @@ class PanAfricanDivider extends StatelessWidget {
           gradient: LinearGradient(
             colors: [
               Colors.transparent,
-              PanAfricanColors.primary,
+              ModernGriotColors.primary,
               Colors.transparent,
             ],
           ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import '../../utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// A beautiful achievement celebration modal with confetti effect
 /// Shows when user unlocks badges, completes milestones, or achieves special goals
@@ -125,10 +126,10 @@ class _AchievementCelebrationModalState
     final colors = [
       context.panSecondary,
       context.panTertiary,
-      PanAfricanColors.primary,
+      ModernGriotColors.primary,
       Colors.red,
-      Colors.blue,
-      Colors.purple,
+      ModernGriotColors.primary,
+      ModernGriotColors.brandOrange,
     ];
     return colors[_random.nextInt(colors.length)];
   }
@@ -463,7 +464,7 @@ void showLevelUpCelebration(
     iconEmoji: '🌟',
     xpReward: bonusXP,
     currencyReward: bonusCurrency,
-    accentColor: PanAfricanColors.primary,
+    accentColor: ModernGriotColors.primary,
   );
 }
 

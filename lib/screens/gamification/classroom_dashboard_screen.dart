@@ -17,6 +17,7 @@ import 'package:lingafriq/screens/classroom/classroom_assignments_screen.dart';
 import 'package:lingafriq/screens/classroom/classroom_privacy_screen.dart';
 import 'package:lingafriq/screens/classroom/classroom_roster_screen.dart';
 import 'package:lingafriq/screens/classroom/live_classroom_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 String? _storedLabel(Object? value) {
   if (value == null) return null;
@@ -196,7 +197,7 @@ class _ClassroomDashboardScreenState
                 SizedBox(height: PanAfricanSpacing.sm),
                 Text(
                   attendanceLine,
-                  style: PanAfricanTypography.displaySmall(context, color: PanAfricanColors.primary),
+                  style: PanAfricanTypography.displaySmall(context, color: ModernGriotColors.primary),
                 ),
               ],
               if (status != null) ...[
@@ -438,7 +439,7 @@ class _ClassroomDashboardScreenState
       body: _isLoading
           ? const Center(
               child: CircularProgressIndicator(
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
               ),
             )
           : _error != null
@@ -482,7 +483,7 @@ class _ClassroomDashboardScreenState
     final aggregate = _asStringKeyedMap(_data?['aggregate']);
 
     return RefreshIndicator(
-      color: PanAfricanColors.primary,
+      color: ModernGriotColors.primary,
       onRefresh: _load,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -709,7 +710,7 @@ class _ClassroomDashboardScreenState
                 width: 44.w,
                 height: 44.w,
                 decoration: const BoxDecoration(
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                   shape: BoxShape.circle,
                 ),
                 child: Center(
@@ -783,14 +784,14 @@ class _ClassroomDashboardScreenState
                           vertical: PanAfricanSpacing.xxxs,
                         ),
                         decoration: BoxDecoration(
-                          color: PanAfricanColors.primaryContainer,
+                          color: ModernGriotColors.primaryContainer,
                           borderRadius: PanAfricanRadius.roundBR,
                         ),
                         child: Text(
                           label,
                           style: PanAfricanTypography.labelSmall(
                             context,
-                            color: PanAfricanColors.onPrimaryContainer,
+                            color: ModernGriotColors.onPrimaryContainer,
                           ),
                         ),
                       ))

@@ -22,6 +22,7 @@ import 'package:lingafriq/models/game/game_session_model.dart';
 import 'package:lingafriq/screens/games/base_game_screen.dart';
 import 'package:lingafriq/services/audio/african_tts_service.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Review markers that count as expert-reviewed learner content.
 const Set<String> kSnakesLaddersReviewedMarkers = {
@@ -906,7 +907,7 @@ class _BoardGrid extends StatelessWidget {
                         width: 8,
                         height: 8,
                         decoration: const BoxDecoration(
-                          color: Colors.blue,
+                          color: ModernGriotColors.primary,
                           shape: BoxShape.circle,
                         ),
                       ),

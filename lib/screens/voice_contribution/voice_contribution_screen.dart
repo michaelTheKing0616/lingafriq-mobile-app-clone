@@ -15,6 +15,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'dart:io';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 const List<String> kVoiceContributionLanguages = <String>[
   'yoruba',
@@ -475,7 +476,7 @@ class VoiceContributionScreen extends HookConsumerWidget {
                                 const PanAfricanBadge(
                                   label: 'Preserve Heritage',
                                   icon: Icons.public,
-                                  color: PanAfricanColors.primary,
+                                  color: ModernGriotColors.primary,
                                 ),
                               ],
                             ),
@@ -737,7 +738,7 @@ class VoiceContributionScreen extends HookConsumerWidget {
                                     if (isSelected)
                                       const Icon(
                                         Icons.check_circle,
-                                        color: PanAfricanColors.primary,
+                                        color: ModernGriotColors.primary,
                                       ),
                                   ],
                                 ),
@@ -789,7 +790,7 @@ class VoiceContributionScreen extends HookConsumerWidget {
                                         label: const Text('Preview'),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor:
-                                              PanAfricanColors.primary,
+                                              ModernGriotColors.primary,
                                           foregroundColor: Theme.of(
                                             context,
                                           ).colorScheme.onPrimary,

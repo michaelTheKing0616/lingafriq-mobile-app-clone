@@ -8,6 +8,7 @@ import 'package:lingafriq/providers/gamification_provider.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/gamification/gamification_widgets.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 enum _FundPhase { loading, idle, donating, success, error, offline }
 
@@ -304,7 +305,7 @@ class _PreservationFundScreenState extends ConsumerState<PreservationFundScreen>
                       child: Text(
                         'Thank you — your Cowries reached the fund.',
                         style: PanAfricanTypography.bodyLarge(context).copyWith(
-                          color: PanAfricanColors.primary,
+                          color: ModernGriotColors.primary,
                         ),
                       ),
                     ),

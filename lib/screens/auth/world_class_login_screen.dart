@@ -23,6 +23,7 @@ import 'package:lingafriq/utils/validators.dart';
 import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/screens/auth/world_class_signup_screen.dart';
 import 'package:lingafriq/screens/auth/forgot_password_screen.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class WorldClassLoginScreen extends HookConsumerWidget {
   const WorldClassLoginScreen({super.key});
@@ -70,11 +71,11 @@ class WorldClassLoginScreen extends HookConsumerWidget {
               end: Alignment.bottomRight,
               colors: isDark
                   ? [
-                      PanAfricanColors.primaryDark,
+                      ModernGriotColorsDark.primaryContainer,
                       PanAfricanColors.secondaryDark,
                     ]
                   : [
-                      PanAfricanColors.primaryLight.withValues(alpha: 0.1),
+                      ModernGriotColorsDark.primary.withValues(alpha: 0.1),
                       PanAfricanColors.secondaryLight.withValues(alpha: 0.1),
                     ],
             ),
@@ -236,13 +237,13 @@ class WorldClassLoginScreen extends HookConsumerWidget {
           shape: BoxShape.circle,
           gradient: const LinearGradient(
             colors: [
-              PanAfricanColors.primaryLight,
+              ModernGriotColorsDark.primary,
               PanAfricanColors.secondaryLight,
             ],
           ),
           boxShadow: [
             BoxShadow(
-              color: PanAfricanColors.primaryLight.withValues(alpha: 0.3),
+              color: ModernGriotColorsDark.primary.withValues(alpha: 0.3),
               blurRadius: 20,
               spreadRadius: 5,
             ),
@@ -319,7 +320,7 @@ class WorldClassLoginScreen extends HookConsumerWidget {
                 excludeSemantics: true,
                 child: const Icon(
                   Icons.email_outlined,
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                 ),
               ),
               suffixIcon: controller.text.isNotEmpty
@@ -355,7 +356,7 @@ class WorldClassLoginScreen extends HookConsumerWidget {
               focusedBorder: OutlineInputBorder(
                 borderRadius: PanAfricanRadius.lgBR,
                 borderSide: const BorderSide(
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                   width: 2,
                 ),
               ),
@@ -411,7 +412,7 @@ class WorldClassLoginScreen extends HookConsumerWidget {
                 excludeSemantics: true,
                 child: const Icon(
                   Icons.lock_outline,
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                 ),
               ),
               suffixIcon: Semantics(
@@ -449,7 +450,7 @@ class WorldClassLoginScreen extends HookConsumerWidget {
               focusedBorder: OutlineInputBorder(
                 borderRadius: PanAfricanRadius.lgBR,
                 borderSide: const BorderSide(
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                   width: 2,
                 ),
               ),
@@ -485,7 +486,7 @@ class WorldClassLoginScreen extends HookConsumerWidget {
           child: Text(
             'Forgot Password?',
             style: PanAfricanTypography.bodyMedium(context).copyWith(
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -677,7 +678,7 @@ class WorldClassLoginScreen extends HookConsumerWidget {
                     excludeSemantics: true,
                     child: Icon(
                       icon,
-                      color: PanAfricanColors.primary,
+                      color: ModernGriotColors.primary,
                       size: 24.sp,
                     ),
                   ),
@@ -757,7 +758,7 @@ class WorldClassLoginScreen extends HookConsumerWidget {
             child: Text(
               'Sign Up',
               style: PanAfricanTypography.bodyMedium(context).copyWith(
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
                 fontWeight: FontWeight.bold,
               ),
             ),

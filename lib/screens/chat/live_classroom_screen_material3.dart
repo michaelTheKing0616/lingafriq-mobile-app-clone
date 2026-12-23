@@ -31,6 +31,7 @@ import '../../widgets/whiteboard/interactive_whiteboard.dart';
 import 'package:lingafriq/content/lingafriq_ux_voice.dart';
 import '../ai_chat/polie_workspace_screen.dart';
 import '../../providers/ai_chat_provider_groq.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Trimmed language key, or null when the learner has not chosen one.
 String? liveClassroomChosenLanguage(String? raw) {
@@ -231,7 +232,7 @@ class _RoomSelectionScreen extends HookConsumerWidget {
                     decoration: InputDecoration(
                       labelText: 'Room Name',
                       hintText: 'Enter classroom name',
-                      prefixIcon: const Icon(Icons.school, color: PanAfricanColors.primary),
+                      prefixIcon: const Icon(Icons.school, color: ModernGriotColors.primary),
                       filled: true,
                       fillColor: colorScheme.surface,
                       border: OutlineInputBorder(
@@ -251,7 +252,7 @@ class _RoomSelectionScreen extends HookConsumerWidget {
                   style: PanAfricanTypography.bodyLarge(context),
                   decoration: InputDecoration(
                     labelText: 'Language (optional)',
-                    prefixIcon: const Icon(Icons.language, color: PanAfricanColors.primary),
+                    prefixIcon: const Icon(Icons.language, color: ModernGriotColors.primary),
                     filled: true,
                     fillColor: colorScheme.surface,
                     border: OutlineInputBorder(
@@ -619,7 +620,7 @@ class _ClassroomView extends HookConsumerWidget {
         child: isLoading.value
             ? const Center(
                 child: CircularProgressIndicator(
-                  color: PanAfricanColors.primary,
+                  color: ModernGriotColors.primary,
                 ),
               )
             : roomState.value == null && joinError.value != null
@@ -850,7 +851,7 @@ void showLiveClassroomMaterial3ParticipantsDialog(
               final participant = participants[index];
               return ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: PanAfricanColors.primary,
+                  backgroundColor: ModernGriotColors.primary,
                   child: Text(
                     storedLiveKitParticipantInitial(participant['name']),
                     style: TextStyle(color: dialogColorScheme.onPrimary),
@@ -864,7 +865,7 @@ void showLiveClassroomMaterial3ParticipantsDialog(
                         participant['isLocal'] == true
                     ? Chip(
                         label: const Text('You'),
-                        backgroundColor: PanAfricanColors.primary,
+                        backgroundColor: ModernGriotColors.primary,
                         labelStyle: TextStyle(color: dialogColorScheme.onPrimary),
                       )
                     : null,
@@ -1079,7 +1080,7 @@ class _ControlButton extends StatelessWidget {
         IconButton(
           icon: Icon(icon),
           onPressed: onPressed,
-          color: isActive ? PanAfricanColors.primary : context.panError,
+          color: isActive ? ModernGriotColors.primary : context.panError,
           iconSize: 32.sp,
         ),
         Text(
@@ -1113,7 +1114,7 @@ class LiveClassroomMaterial3VideoTile extends StatelessWidget {
         color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
         borderRadius: BorderRadius.circular(PanAfricanRadius.md),
         border: Border.all(
-          color: PanAfricanColors.primary.withValues(alpha: 0.3),
+          color: ModernGriotColors.primary.withValues(alpha: 0.3),
           width: 2,
         ),
       ),
@@ -1176,7 +1177,7 @@ class LiveClassroomMaterial3VideoTile extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 40.r,
-            backgroundColor: PanAfricanColors.primary,
+            backgroundColor: ModernGriotColors.primary,
             child: Text(
               storedLiveKitParticipantInitial(participant['name']),
               style: PanAfricanTypography.headlineSmall(context)

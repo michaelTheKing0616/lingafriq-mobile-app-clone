@@ -4,8 +4,8 @@ import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/services/content/persona_mission_service.dart';
 import 'package:lingafriq/screens/persona_missions/persona_mission_session_screen.dart';
 import 'package:lingafriq/utils/connectivity_helper.dart';
-import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/ai/ai_disclosure.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// User selects setting intensity and optional custom plot (blueprint §42).
 class PersonaMissionSetupScreen extends ConsumerStatefulWidget {
@@ -52,7 +52,7 @@ class _PersonaMissionSetupScreenState
     return Scaffold(
       appBar: AppBar(
         title: Text(m.personaTitle),
-        backgroundColor: PanAfricanColors.primary,
+        backgroundColor: ModernGriotColors.primary,
         foregroundColor: Colors.white,
       ),
       body: ListView(
@@ -121,7 +121,7 @@ class _PersonaMissionSetupScreenState
               );
             },
             style: FilledButton.styleFrom(
-              backgroundColor: PanAfricanColors.primary,
+              backgroundColor: ModernGriotColors.primary,
               minimumSize: const Size.fromHeight(48),
             ),
             child: const Text('Begin mission'),

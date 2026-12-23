@@ -8,6 +8,7 @@ import '../../providers/user_provider.dart';
 import '../../utils/pan_african_design_system.dart';
 import '../../utils/api_service.dart';
 import '../../config/api_contract.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Social Gifting Screen — send a stored gift type using stored Cowrie cost.
 class SocialGiftingScreen extends HookConsumerWidget {
@@ -128,10 +129,10 @@ class SocialGiftingScreen extends HookConsumerWidget {
                     Container(
                       padding: EdgeInsets.all(PanAfricanSpacing.sm),
                       decoration: BoxDecoration(
-                        color: PanAfricanColors.primary.withValues(alpha: 0.1),
+                        color: ModernGriotColors.primary.withValues(alpha: 0.1),
                         borderRadius: PanAfricanRadius.mdBR,
                       ),
-                      child: Icon(Icons.card_giftcard, color: PanAfricanColors.primary, size: 24.sp),
+                      child: Icon(Icons.card_giftcard, color: ModernGriotColors.primary, size: 24.sp),
                     ),
                     SizedBox(width: PanAfricanSpacing.sm),
                     Expanded(
@@ -234,7 +235,7 @@ class SocialGiftingScreen extends HookConsumerWidget {
                   decoration: InputDecoration(
                     labelText: 'Friend\'s Username or Email',
                     hintText: 'Enter username or email',
-                    prefixIcon: const Icon(Icons.person, color: PanAfricanColors.primary),
+                    prefixIcon: const Icon(Icons.person, color: ModernGriotColors.primary),
                     border: OutlineInputBorder(
                       borderRadius: PanAfricanRadius.mdBR,
                     ),
@@ -274,7 +275,7 @@ class SocialGiftingScreen extends HookConsumerWidget {
                     initialValue: selectedGiftType.value,
                     decoration: InputDecoration(
                       labelText: 'Gift Type',
-                      prefixIcon: const Icon(Icons.school, color: PanAfricanColors.primary),
+                      prefixIcon: const Icon(Icons.school, color: ModernGriotColors.primary),
                       border: OutlineInputBorder(
                         borderRadius: PanAfricanRadius.mdBR,
                       ),
@@ -301,7 +302,7 @@ class SocialGiftingScreen extends HookConsumerWidget {
                     enabled: canSend,
                     child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: PanAfricanColors.primary,
+                      backgroundColor: ModernGriotColors.primary,
                       padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.md),
                       shape: RoundedRectangleBorder(
                         borderRadius: PanAfricanRadius.lgBR,
@@ -628,10 +629,10 @@ class _BenefitItem extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(PanAfricanSpacing.xs),
             decoration: BoxDecoration(
-              color: PanAfricanColors.primary.withValues(alpha: 0.1),
+              color: ModernGriotColors.primary.withValues(alpha: 0.1),
               borderRadius: PanAfricanRadius.smBR,
             ),
-            child: Icon(icon, size: 18.sp, color: PanAfricanColors.primary),
+            child: Icon(icon, size: 18.sp, color: ModernGriotColors.primary),
           ),
           SizedBox(width: PanAfricanSpacing.sm),
           Expanded(

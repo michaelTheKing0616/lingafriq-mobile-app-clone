@@ -8,6 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../utils/pan_african_design_system.dart';
 import '../../widgets/pan_african_components.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Copy key: `tutorial.pair.title`
 const String kTutorialPairTitleKey = 'tutorial.pair.title';
@@ -351,7 +352,7 @@ class _MinimalPairDemoScreenState extends State<MinimalPairDemoScreen> {
         Text(
           'Same letters — different tone, different meaning.',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
               ),
         ),
         SizedBox(height: 16.h),
@@ -390,7 +391,7 @@ class _MinimalPairDemoScreenState extends State<MinimalPairDemoScreen> {
   }) {
     final playing = _playingOptionId == word.optionId;
     return Material(
-      color: PanAfricanColors.primaryContainer.withValues(alpha: 0.35),
+      color: ModernGriotColors.primaryContainer.withValues(alpha: 0.35),
       borderRadius: BorderRadius.circular(16.r),
       child: Padding(
         padding: EdgeInsets.all(16.w),

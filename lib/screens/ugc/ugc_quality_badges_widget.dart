@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Widget to Display Quality Badges on UGC Content
 class UGCQualityBadgesWidget extends StatelessWidget {
@@ -89,7 +90,7 @@ class _QualityBadge extends StatelessWidget {
         return {
           'label': 'Grammar Perfect',
           'icon': Icons.check_circle,
-          'color': PanAfricanColors.primary,
+          'color': ModernGriotColors.primary,
         };
       case 'culturally_authentic':
         return {

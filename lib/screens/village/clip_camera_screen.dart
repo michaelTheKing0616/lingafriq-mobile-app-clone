@@ -11,6 +11,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Village clip capture — reference: Instagram Reels record flow + WhatsApp status compose.
 enum _ClipFlowState {
@@ -282,7 +283,7 @@ class _ClipCameraScreenState extends State<ClipCameraScreen> {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.black,
-                    PanAfricanColors.primary.withValues(alpha: 0.35),
+                    ModernGriotColors.primary.withValues(alpha: 0.35),
                     Colors.black,
                   ],
                 ),
@@ -498,7 +499,7 @@ class _ClipCameraScreenState extends State<ClipCameraScreen> {
                           shape: BoxShape.circle,
                           color: _audioRecording
                               ? cs.error
-                              : PanAfricanColors.primary,
+                              : ModernGriotColors.primary,
                         ),
                       ),
                     ),

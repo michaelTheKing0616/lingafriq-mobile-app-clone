@@ -9,6 +9,7 @@ import 'package:lingafriq/ai/personas/quests/yaa_asantewaa/sentence_builder.dart
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/ai/personas/persona_claim_chip.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// copy_keys: quest.subtitles.toggle, quest.checkpoint.replay
 abstract final class QuestChapter3Copy {
@@ -527,7 +528,7 @@ class _DialogueBubble extends StatelessWidget {
             Text(
               speaker,
               style: theme.textTheme.labelLarge?.copyWith(
-                color: PanAfricanColors.primary,
+                color: ModernGriotColors.primary,
                 fontWeight: FontWeight.w600,
               ),
             ),

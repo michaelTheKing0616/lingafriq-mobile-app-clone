@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 const String kCommunityGuidelinesMdAsset = 'docs/safety/community_guidelines.md';
 const int kCommunityGuidelineRuleCount = 6;
@@ -144,7 +145,7 @@ class CommunityGuidelinesScreen extends HookConsumerWidget {
                 .copyWith(color: colorScheme.onPrimary),
           ),
         ),
-        backgroundColor: PanAfricanColors.primary,
+        backgroundColor: ModernGriotColors.primary,
       ),
       body: ResponsiveSafeArea(
         child: switch (snapshot.connectionState) {

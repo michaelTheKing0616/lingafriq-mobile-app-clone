@@ -8,6 +8,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Shareable can-do badge — reference: Duolingo achievement share sheet.
 class CanDoBadgeScreen extends ConsumerStatefulWidget {
@@ -143,7 +144,7 @@ class _LockedState extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.lock_rounded, size: 48.sp, color: PanAfricanColors.primary.withValues(alpha: 0.6)),
+        Icon(Icons.lock_rounded, size: 48.sp, color: ModernGriotColors.primary.withValues(alpha: 0.6)),
         SizedBox(height: PanAfricanSpacing.md),
         Text(
           'Finish the checkpoint first',
@@ -256,7 +257,7 @@ class _EarnedShareBody extends StatelessWidget {
             label: const Text('Share badge'),
             style: FilledButton.styleFrom(
               minimumSize: Size.fromHeight(48.h),
-              backgroundColor: PanAfricanColors.primary,
+              backgroundColor: ModernGriotColors.primary,
             ),
           ),
         ),

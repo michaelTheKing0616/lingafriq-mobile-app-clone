@@ -21,6 +21,7 @@ import 'package:lingafriq/utils/structured_logger.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/screens/media/media_clip_player_screen.dart';
 import 'package:lingafriq/services/connectivity_service.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Extracts an ID string from a map, checking both '_id' and 'id' keys.
 String? _extractId(Map<String, dynamic>? m) {
@@ -479,14 +480,14 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
                       backgroundColor: isDark
                           ? PanAfricanColors.surfaceContainerDark
                           : PanAfricanColors.surfaceContainerLight,
-                      valueColor: const AlwaysStoppedAnimation<Color>(PanAfricanColors.primary),
+                      valueColor: const AlwaysStoppedAnimation<Color>(ModernGriotColors.primary),
                     ),
                   ),
                   SizedBox(height: PanAfricanSpacing.xs),
                   Text(
                     '${(uploadProgress.value * 100).toInt()}% uploaded',
                     style: PanAfricanTypography.labelSmall(context).copyWith(
-                      color: PanAfricanColors.primary,
+                      color: ModernGriotColors.primary,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -577,7 +578,7 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
           color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
           borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
           border: Border.all(
-            color: PanAfricanColors.primary.withValues(alpha: 0.3),
+            color: ModernGriotColors.primary.withValues(alpha: 0.3),
             width: 2,
             style: BorderStyle.solid,
           ),
@@ -588,7 +589,7 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
             Icon(
               Icons.cloud_upload_outlined,
               size: 64.sp,
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
             ),
             SizedBox(height: PanAfricanSpacing.md),
             Text(

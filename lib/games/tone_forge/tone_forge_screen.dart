@@ -30,6 +30,7 @@ import '../../utils/pan_african_design_system.dart';
 import 'tone_forge_feedback.dart';
 import 'tone_forge_models.dart';
 import 'tone_forge_scoring.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 typedef ToneForgeCatalogLoader = Future<ToneModelsCatalog> Function();
 
@@ -1146,7 +1147,7 @@ class ToneForgeArcadeShelfStrip extends StatelessWidget {
             child: Material(
               elevation: 2,
               borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
-              color: PanAfricanColors.primaryContainer,
+              color: ModernGriotColors.primaryContainer,
               child: InkWell(
                 onTap: onOpenToneForge,
                 borderRadius: BorderRadius.circular(PanAfricanRadius.lg),

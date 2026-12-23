@@ -14,6 +14,7 @@ import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// User Search by Global ID Screen
 /// Allows users to find other users by their global_id (handle) in chat modes
@@ -345,13 +346,13 @@ class _UserResultCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: PanAfricanColors.primary.withValues(alpha: 0.1),
+                          color: ModernGriotColors.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(PanAfricanRadius.xs),
                         ),
                         child: Text(
                           '@$globalId',
                           style: PanAfricanTypography.labelSmall(context)
-                              .copyWith(color: PanAfricanColors.primary),
+                              .copyWith(color: ModernGriotColors.primary),
                         ),
                       ),
                   ],

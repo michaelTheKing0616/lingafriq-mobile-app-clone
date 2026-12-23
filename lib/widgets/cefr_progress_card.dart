@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lingafriq/providers/ai_chat_provider_groq.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/utils.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class CEFRProgressCard extends StatelessWidget {
   final CEFRInfo cefr;
@@ -38,7 +39,7 @@ class CEFRProgressCard extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [PanAfricanColors.primary, context.panSecondary],
+                      colors: [ModernGriotColors.primary, context.panSecondary],
                     ),
                     borderRadius: BorderRadius.circular(20),
                   ),
@@ -70,7 +71,7 @@ class CEFRProgressCard extends StatelessWidget {
                   minHeight: 12,
                   backgroundColor: isDark ? Colors.grey[700] : Colors.grey[200],
                   valueColor: const AlwaysStoppedAnimation<Color>(
-                    PanAfricanColors.primary,
+                    ModernGriotColors.primary,
                   ),
                 ),
               ),
@@ -147,13 +148,13 @@ class CEFRProgressCard extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: isCurrent
-                ? PanAfricanColors.primary
+                ? ModernGriotColors.primary
                 : (isReached
                     ? context.panSecondary
                     : Colors.grey.withValues(alpha: 0.3)),
             border: Border.all(
               color: isCurrent
-                  ? PanAfricanColors.primary
+                  ? ModernGriotColors.primary
                   : (isReached ? context.panSecondary : Colors.grey),
               width: 2,
             ),
@@ -171,7 +172,7 @@ class CEFRProgressCard extends StatelessWidget {
             fontSize: 10.sp,
             fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
             color: isCurrent
-                ? PanAfricanColors.primary
+                ? ModernGriotColors.primary
                 : (isReached ? context.panSecondary : Colors.grey),
           ),
         ),

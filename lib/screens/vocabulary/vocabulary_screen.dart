@@ -12,6 +12,7 @@ import '../../widgets/error_state_widget.dart';
 import '../../widgets/skeleton_loader.dart';
 import 'flashcard_review_screen.dart';
 import '../../providers/tts_provider.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Stored vocabulary speak language. Missing, null, or blank stays unlabeled.
 String? storedVocabularySpeakLanguage(Object? value) {
@@ -272,7 +273,7 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Theme.of(context).colorScheme.onPrimary,
-                        foregroundColor: PanAfricanColors.primary,
+                        foregroundColor: ModernGriotColors.primary,
                       ),
                       child: Text('Review', style: PanAfricanTypography.labelMedium(context)),
                     ),
@@ -415,7 +416,7 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
       child: FilterChip(
         label: Text(label, style: PanAfricanTypography.labelMedium(context, color: isSelected ? Theme.of(context).colorScheme.onPrimary : (isDark ? PanAfricanColors.textPrimaryDark : PanAfricanColors.textPrimaryLight))),
         selected: isSelected,
-        selectedColor: PanAfricanColors.primary,
+        selectedColor: ModernGriotColors.primary,
         checkmarkColor: Theme.of(context).colorScheme.onPrimary,
       backgroundColor: isDark ? PanAfricanColors.surfaceContainerDark : PanAfricanColors.surfaceContainerLight,
         onSelected: (selected) {

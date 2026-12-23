@@ -10,6 +10,7 @@ import '../../utils/pan_african_design_system.dart';
 import '../../screens/chat/live_classroom_screen_material3.dart';
 import 'moderation_screen.dart';
 import 'package:intl/intl.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Room Detail Screen - View room details and join
 class RoomDetailScreen extends ConsumerStatefulWidget {
@@ -285,7 +286,7 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                           decoration: BoxDecoration(
                             color: room.isLive
                                 ? Colors.green
-                                : (room.isScheduled ? Colors.blue : Colors.grey),
+                                : (room.isScheduled ? ModernGriotColors.primary : Colors.grey),
                             borderRadius: BorderRadius.circular(PanAfricanRadius.sm),
                           ),
                           child: Text(
@@ -312,7 +313,7 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                       if (storedLanguage.isNotEmpty)
                         Chip(
                           label: Text(storedLanguage),
-                          backgroundColor: PanAfricanColors.primary.withValues(alpha: 0.1),
+                          backgroundColor: ModernGriotColors.primary.withValues(alpha: 0.1),
                         ),
                     ],
                   ),
@@ -335,7 +336,7 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                       children: [
                         CircleAvatar(
                           radius: 16.r,
-                          backgroundColor: PanAfricanColors.primary,
+                          backgroundColor: ModernGriotColors.primary,
                           backgroundImage: _room!.hostAvatar != null
                               ? NetworkImage(_room!.hostAvatar!)
                               : null,
@@ -373,7 +374,7 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                     SizedBox(height: 2.h),
                     Card(
                       elevation: 0,
-                      color: PanAfricanColors.primary.withValues(alpha: 0.08),
+                      color: ModernGriotColors.primary.withValues(alpha: 0.08),
                       child: Padding(
                         padding: EdgeInsets.all(PanAfricanSpacing.md),
                         child: Column(
@@ -384,7 +385,7 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                               style: TextStyle(
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.w600,
-                                color: PanAfricanColors.primary,
+                                color: ModernGriotColors.primary,
                               ),
                             ),
                             if (_room!.practiceTopic != null)
@@ -425,16 +426,16 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                     Container(
                       padding: EdgeInsets.all(4.w),
                       decoration: BoxDecoration(
-                        color: Colors.blue.withValues(alpha: 0.1),
+                        color: ModernGriotColors.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(PanAfricanRadius.md),
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.schedule, color: Colors.blue, size: 20.sp),
+                          Icon(Icons.schedule, color: ModernGriotColors.primary, size: 20.sp),
                           SizedBox(width: 2.w),
                           Text(
                             'Starts: ${DateFormat('MMM d, y • h:mm a').format(_room!.scheduledStartTime!)}',
-                            style: TextStyle(fontSize: 14.sp, color: Colors.blue),
+                            style: TextStyle(fontSize: 14.sp, color: ModernGriotColors.primary),
                           ),
                         ],
                       ),
@@ -481,7 +482,7 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                           padding: EdgeInsets.symmetric(vertical: 3.h),
                           backgroundColor: room.isLive
                               ? Colors.green
-                              : (room.isScheduled ? Colors.blue : Colors.grey),
+                              : (room.isScheduled ? ModernGriotColors.primary : Colors.grey),
                         ),
                       ),
                       ),

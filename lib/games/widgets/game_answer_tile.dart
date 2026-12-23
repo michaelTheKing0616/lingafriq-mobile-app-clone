@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_vibrate/flutter_vibrate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Animated answer tile - replaces static Card + ListTile
 /// This is what makes the UI feel premium
@@ -80,9 +81,9 @@ class _GameAnswerTileState extends State<GameAnswerTile> {
         textColor = Colors.grey.shade700;
       }
     } else if (widget.isSelected) {
-      backgroundColor = Colors.blue.withValues(alpha: 0.2);
-      borderColor = Colors.blue;
-      textColor = Colors.blue.shade900;
+      backgroundColor = ModernGriotColors.primary.withValues(alpha: 0.2);
+      borderColor = ModernGriotColors.primary;
+      textColor = ModernGriotColors.primary;
     } else {
       backgroundColor = Theme.of(context).colorScheme.surface;
       borderColor = Colors.grey.shade300;
@@ -160,7 +161,7 @@ class _GameAnswerTileState extends State<GameAnswerTile> {
           .shimmer(
             delay: 100.ms,
             duration: 500.ms,
-            color: widget.isCorrect ? Colors.green.withValues(alpha: 0.3) : Colors.blue.withValues(alpha: 0.3),
+            color: widget.isCorrect ? Colors.green.withValues(alpha: 0.3) : ModernGriotColors.primary.withValues(alpha: 0.3),
           ),
     ),
     );

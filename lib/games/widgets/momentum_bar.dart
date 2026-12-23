@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Momentum bar - shows learning momentum
 class MomentumBar extends StatelessWidget {
@@ -18,13 +19,13 @@ class MomentumBar extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(2.w),
       decoration: BoxDecoration(
-        color: Colors.blue.shade50,
+        color: ModernGriotColors.primaryContainer,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.blue.shade200),
+        border: Border.all(color: ModernGriotColors.brandOrange),
       ),
       child: Row(
         children: [
-          Icon(Icons.trending_up, color: Colors.blue.shade700, size: 20.sp),
+          Icon(Icons.trending_up, color: ModernGriotColors.primary, size: 20.sp),
           SizedBox(width: 2.w),
           Expanded(
             child: Stack(
@@ -32,7 +33,7 @@ class MomentumBar extends StatelessWidget {
                 Container(
                   height: 6,
                   decoration: BoxDecoration(
-                    color: Colors.blue.shade100,
+                    color: ModernGriotColors.primaryContainer,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -41,12 +42,7 @@ class MomentumBar extends StatelessWidget {
                   child: Container(
                     height: 6,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.blue.shade400,
-                          Colors.purple.shade400,
-                        ],
-                      ),
+                      color: ModernGriotColors.primary,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   )
@@ -65,7 +61,7 @@ class MomentumBar extends StatelessWidget {
             style: TextStyle(
               fontSize: 12.sp,
               fontWeight: FontWeight.bold,
-              color: Colors.blue.shade700,
+              color: ModernGriotColors.primary,
             ),
           ),
         ],

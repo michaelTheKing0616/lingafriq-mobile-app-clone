@@ -12,6 +12,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/widgets/loading/loading_overlay.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class EmailVerificationScreen extends HookConsumerWidget {
   final String email;
@@ -123,11 +124,11 @@ class EmailVerificationScreen extends HookConsumerWidget {
               end: Alignment.bottomRight,
               colors: isDark
                   ? [
-                      PanAfricanColors.primaryDark,
+                      ModernGriotColorsDark.primaryContainer,
                       PanAfricanColors.secondaryDark,
                     ]
                   : [
-                      PanAfricanColors.primaryLight.withValues(alpha: 0.1),
+                      ModernGriotColorsDark.primary.withValues(alpha: 0.1),
                       PanAfricanColors.secondaryLight.withValues(alpha: 0.1),
                     ],
             ),
@@ -168,13 +169,13 @@ class EmailVerificationScreen extends HookConsumerWidget {
                         shape: BoxShape.circle,
                         gradient: const LinearGradient(
                           colors: [
-                            PanAfricanColors.primaryLight,
+                            ModernGriotColorsDark.primary,
                             PanAfricanColors.secondaryLight,
                           ],
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: PanAfricanColors.primaryLight.withValues(alpha: 0.3),
+                            color: ModernGriotColorsDark.primary.withValues(alpha: 0.3),
                             blurRadius: 20,
                             spreadRadius: 5,
                           ),
@@ -228,7 +229,7 @@ class EmailVerificationScreen extends HookConsumerWidget {
                     maskEmail(email),
                     style: PanAfricanTypography.titleMedium(context).copyWith(
                       fontWeight: FontWeight.bold,
-                      color: PanAfricanColors.primary,
+                      color: ModernGriotColors.primary,
                     ),
                     textAlign: TextAlign.center,
                   )
@@ -316,7 +317,7 @@ class EmailVerificationScreen extends HookConsumerWidget {
                             focusedBorder: OutlineInputBorder(
                               borderRadius: PanAfricanRadius.mdBR,
                               borderSide: const BorderSide(
-                                color: PanAfricanColors.primary,
+                                color: ModernGriotColors.primary,
                                 width: 2,
                               ),
                             ),
@@ -386,7 +387,7 @@ class EmailVerificationScreen extends HookConsumerWidget {
                                 ? (isDark
                                     ? PanAfricanColors.textSecondaryDark
                                     : PanAfricanColors.textSecondaryLight)
-                                : PanAfricanColors.primary,
+                                : ModernGriotColors.primary,
                             size: 20.sp,
                           ),
                           SizedBox(width: PanAfricanSpacing.xs),
@@ -399,7 +400,7 @@ class EmailVerificationScreen extends HookConsumerWidget {
                                   ? (isDark
                                       ? PanAfricanColors.textSecondaryDark
                                       : PanAfricanColors.textSecondaryLight)
-                                  : PanAfricanColors.primary,
+                                  : ModernGriotColors.primary,
                               fontWeight: FontWeight.w600,
                             ),
                           ),

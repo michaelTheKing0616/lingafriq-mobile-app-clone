@@ -16,6 +16,7 @@ import 'package:lingafriq/screens/curriculum/lesson_detail_screen.dart';
 import 'package:lingafriq/services/deep_link_service.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Empty while bundled languages lack native-speaker sign-off.
 const Set<String> _verifiedCurriculumLanguages = <String>{};
@@ -227,7 +228,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
                       onSelected: (selected) {
                         ref.read(curriculumProvider.notifier).setSelectedLanguage(lang);
                       },
-                      selectedColor: PanAfricanColors.primary,
+                      selectedColor: ModernGriotColors.primary,
                       checkmarkColor: Theme.of(context).colorScheme.onPrimary,
                       labelStyle: TextStyle(
                         color: isSelected ? Theme.of(context).colorScheme.onPrimary : (isDark ? Theme.of(context).colorScheme.onSurface : Theme.of(context).colorScheme.onSurface),
@@ -297,7 +298,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
         leading: Container(
           padding: EdgeInsets.all(12.sp),
           decoration: BoxDecoration(
-            color: PanAfricanColors.primary.withValues(alpha: 0.2),
+            color: ModernGriotColors.primary.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
@@ -305,7 +306,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
             style: TextStyle(
               fontSize: 18.sp,
               fontWeight: FontWeight.bold,
-              color: PanAfricanColors.primary,
+              color: ModernGriotColors.primary,
             ),
           ),
         ),
@@ -330,7 +331,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
                   value: level.calculatedProgress,
                   minHeight: 8,
                   backgroundColor: isDark ? LingAfriqTokens.hexFF2A4A35 : Colors.grey[200],
-                  valueColor: const AlwaysStoppedAnimation<Color>(PanAfricanColors.primary),
+                  valueColor: const AlwaysStoppedAnimation<Color>(ModernGriotColors.primary),
                 ),
               ),
             ),
@@ -386,7 +387,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
               ),
               SizedBox(width: 8.sp),
               if (unit.isCompleted)
-                Icon(Icons.check_circle, color: PanAfricanColors.primary, size: 20.sp),
+                Icon(Icons.check_circle, color: ModernGriotColors.primary, size: 20.sp),
             ],
           ),
           SizedBox(height: 4.sp),
@@ -407,7 +408,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
                 value: unit.calculatedProgress,
                 minHeight: 6,
                 backgroundColor: isDark ? LingAfriqTokens.hexFF3A5A45 : Colors.grey[300],
-                valueColor: const AlwaysStoppedAnimation<Color>(PanAfricanColors.primary),
+                valueColor: const AlwaysStoppedAnimation<Color>(ModernGriotColors.primary),
               ),
             ),
           ),
@@ -437,13 +438,13 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
           height: 40.sp,
           decoration: BoxDecoration(
             color: lesson.isCompleted
-                ? PanAfricanColors.primary.withValues(alpha: 0.2)
+                ? ModernGriotColors.primary.withValues(alpha: 0.2)
                 : (isDark ? LingAfriqTokens.hexFF3A5A45 : Colors.grey[200]),
             shape: BoxShape.circle,
           ),
           child: Center(
             child: lesson.isCompleted
-                ? Icon(Icons.check, color: PanAfricanColors.primary, size: 20.sp)
+                ? Icon(Icons.check, color: ModernGriotColors.primary, size: 20.sp)
                 : Text(
                     '${lesson.vocab.length}',
                     style: TextStyle(
@@ -515,7 +516,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
           icon: Icon(
             lesson.isCompleted ? Icons.undo : Icons.play_circle_outline,
             color: lesson.isCompleted
-                ? PanAfricanColors.primary
+                ? ModernGriotColors.primary
                 : (isDark ? Colors.grey[400] : Colors.grey[600]),
           ),
           onPressed: () {

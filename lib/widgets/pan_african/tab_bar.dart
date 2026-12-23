@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Pan-African styled tab bar with consistent design
 /// 
@@ -59,7 +60,7 @@ class PanAfricanTabBar extends StatelessWidget {
         labelStyle: PanAfricanTypography.labelLarge(context),
         unselectedLabelStyle: PanAfricanTypography.labelMedium(context),
         indicator: BoxDecoration(
-          color: indicatorColor ?? PanAfricanColors.primary,
+          color: indicatorColor ?? ModernGriotColors.primary,
           borderRadius: PanAfricanRadius.smBR,
         ),
         indicatorSize: TabBarIndicatorSize.tab,
@@ -166,7 +167,7 @@ class PanAfricanSegmentedControl<T> extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? PanAfricanColors.primary
+                      ? ModernGriotColors.primary
                       : Colors.transparent,
                   borderRadius: PanAfricanRadius.smBR,
                   boxShadow: isSelected ? PanAfricanShadows.sm : null,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Pan-African styled list tile with consistent design
 /// 
@@ -185,7 +186,7 @@ class PanAfricanListTile extends StatelessWidget {
       ),
       child: Icon(
         leadingIcon,
-        color: leadingIconColor ?? PanAfricanColors.primary,
+        color: leadingIconColor ?? ModernGriotColors.primary,
         size: 20.sp,
       ),
     );
