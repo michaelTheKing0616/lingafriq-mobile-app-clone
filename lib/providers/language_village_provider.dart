@@ -25,6 +25,45 @@ VillageParticipant villageParticipantFromLiveKitRemote({
   );
 }
 
+/// Stored village name. Missing, null, or blank stays unlabeled.
+String? storedLanguageVillageName(dynamic raw) {
+  if (raw == null) return null;
+  final stored = raw.toString().trim();
+  if (stored.isEmpty) return null;
+  return stored;
+}
+
+/// Stored participant count. Missing values stay unlabeled. Stored 0 is kept.
+int? storedLanguageVillageParticipantCount(dynamic raw) {
+  if (raw == null) return null;
+  if (raw is int) return raw;
+  if (raw is num) return raw.toInt();
+  if (raw is String) return int.tryParse(raw.trim());
+  return null;
+}
+
+/// Maps a stored village list record. Missing name stays unlabeled.
+/// Missing participant counts stay unlabeled, not 0 or 50.
+LanguageVillage languageVillageFromListRecord(Map<String, dynamic> v) {
+  return LanguageVillage(
+    id: v['_id']?.toString() ?? v['id']?.toString() ?? '',
+    name: storedLanguageVillageName(v['name']) ?? '',
+    language: v['lang']?.toString() ?? v['language']?.toString() ?? '',
+    description: v['description']?.toString() ?? '',
+    currentParticipants: storedLanguageVillageParticipantCount(
+      v['current_participants'] ?? v['currentParticipants'],
+    ),
+    maxParticipants: storedLanguageVillageParticipantCount(
+      v['max_participants'] ?? v['maxParticipants'],
+    ),
+    rules: v['community_rules'] != null
+        ? (v['community_rules'] is String
+            ? [v['community_rules'] as String]
+            : List<String>.from(v['community_rules'] ?? []))
+        : [],
+  );
+}
+
 final languageVillageProvider =
     NotifierProvider<LanguageVillageProvider, BaseProviderState>(() {
   return LanguageVillageProvider();
@@ -79,22 +118,7 @@ class LanguageVillageProvider extends Notifier<BaseProviderState>
         final villagesData =
             List<Map<String, dynamic>>.from(data is List ? data : [data]);
         _villages.clear();
-        _villages.addAll(villagesData.map((v) => LanguageVillage(
-              id: v['_id']?.toString() ?? v['id']?.toString() ?? '',
-              name: v['name']?.toString() ?? 'Unknown Village',
-              language: v['lang']?.toString() ?? v['language']?.toString() ?? '',
-              description: v['description']?.toString() ?? '',
-              currentParticipants:
-                  (v['current_participants'] ?? v['currentParticipants'] ?? 0)
-                      as int,
-              maxParticipants:
-                  (v['max_participants'] ?? v['maxParticipants'] ?? 50) as int,
-              rules: v['community_rules'] != null
-                  ? (v['community_rules'] is String
-                      ? [v['community_rules'] as String]
-                      : List<String>.from(v['community_rules'] ?? []))
-                  : [],
-            )));
+        _villages.addAll(villagesData.map(languageVillageFromListRecord));
       } else {
         _villages.clear();
       }
@@ -111,7 +135,9 @@ class LanguageVillageProvider extends Notifier<BaseProviderState>
   Future<bool> joinVillage(String villageId) async {
     try {
       final village = _villages.firstWhere((v) => v.id == villageId);
-      if (village.currentParticipants >= village.maxParticipants) {
+      final current = village.currentParticipants;
+      final max = village.maxParticipants;
+      if (current != null && max != null && current >= max) {
         return false;
       }
 
@@ -325,11 +351,12 @@ class LanguageVillageProvider extends Notifier<BaseProviderState>
           name: raw['name']?.toString() ?? name,
           language: raw['lang']?.toString() ?? language,
           description: raw['description']?.toString() ?? description,
-          currentParticipants:
-              (raw['current_participants'] ?? raw['currentParticipants'] ?? 0)
-                  as int,
-          maxParticipants:
-              (raw['max_participants'] ?? raw['maxParticipants'] ?? 50) as int,
+          currentParticipants: storedLanguageVillageParticipantCount(
+            raw['current_participants'] ?? raw['currentParticipants'],
+          ),
+          maxParticipants: storedLanguageVillageParticipantCount(
+            raw['max_participants'] ?? raw['maxParticipants'],
+          ),
           hostId: user.id.toString(),
         );
 
