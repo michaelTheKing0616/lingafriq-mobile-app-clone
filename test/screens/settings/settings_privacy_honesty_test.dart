@@ -11,6 +11,7 @@ import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/screens/settings/change_password_screen.dart'
     as settings_password;
 import 'package:lingafriq/screens/settings/data_export_screen.dart';
+import 'package:lingafriq/screens/safety/community_guidelines_screen.dart';
 import 'package:lingafriq/screens/settings/privacy_settings_screen.dart';
 import 'package:lingafriq/screens/tabs_view/profile/change_password_screen.dart'
     as profile_password;
@@ -437,5 +438,18 @@ void main() {
     for (final TextField field in fields) {
       expect(field.controller?.text ?? '', isEmpty);
     }
+  });
+
+  testWidgets('privacy settings offer a community guidelines revisit link',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(_host(const PrivacySettingsScreen()));
+    await tester.pumpAndSettle();
+
+    final Finder link = find.byKey(const Key('privacy-community-guidelines'));
+    expect(link, findsOneWidget);
+    expect(find.text('Community guidelines'), findsOneWidget);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.byType(CommunityGuidelinesScreen), findsOneWidget);
   });
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/screens/safety/community_guidelines_screen.dart';
 import 'package:lingafriq/widgets/privacy/voice_retention_tile.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -609,6 +611,14 @@ class PrivacySettingsScreen extends HookConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(height: PanAfricanSpacing.sm),
+                // F-116 AC2: revisit the community guidelines from Me > Settings > Privacy.
+                ListTile(
+                  key: const Key('privacy-community-guidelines'),
+                  title: Text(AppLocalizations.of(context)?.gcGuidelines ?? 'Community guidelines'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => CommunityGuidelinesScreen.open(context),
+                ),
+
                 ListTile(
                   title: const Text('Passkeys'),
                   subtitle: const Text('Add or remove a passkey for this account'),
