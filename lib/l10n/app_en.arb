@@ -413,7 +413,7 @@
   "@gamesMasteryMapPracticeLabel": {
     "description": "P8-932 practice session row"
   },
-  "gamesMasteryMapError": "We could not load your mastery map. Finish a scored arcade round and try again.",
+  "gamesMasteryMapError": "We could not load your mastery map. Finish a scored arcade round and Retry.",
   "@gamesMasteryMapError": {
     "description": "P8-932 load failure"
   },
@@ -537,7 +537,7 @@
   "@liveTranslateMicPermissionRequired": {
     "description": "Error when microphone permission is missing"
   },
-  "liveTranslateInvalidSession": "Could not start live translate. The server sent an invalid session. Tap Reconnect and try again.",
+  "liveTranslateInvalidSession": "Could not start live translate. The server sent an invalid session. Tap Reconnect and Retry.",
   "@liveTranslateInvalidSession": {
     "description": "Error when backend returns invalid session payload"
   },
@@ -545,7 +545,7 @@
   "@liveTranslateStartSessionFirst": {
     "description": "Error shown when user tries to listen before starting a session"
   },
-  "liveTranslateConnectionLost": "Connection lost. Your network cut out. Tap reconnect to try again.",
+  "liveTranslateConnectionLost": "Connection lost. Your network cut out. Tap reconnect to Retry.",
   "@liveTranslateConnectionLost": {
     "description": "Error shown when socket disconnects"
   },
@@ -556,7 +556,7 @@
       "error": {}
     }
   },
-  "liveTranslateSessionFailed": "Could not start a live translate session. The server rejected the request. Wait a moment and try again.",
+  "liveTranslateSessionFailed": "Could not start a live translate session. The server rejected the request. Wait a moment and Retry.",
   "@liveTranslateSessionFailed": {
     "description": "Fallback error shown when session creation fails"
   },
@@ -1140,7 +1140,7 @@
   "@cpErrorTitle": {
     "description": "Compliance batch 1 UI"
   },
-  "cpErrorBody": "Check your connection and try again. Nothing you typed was lost.",
+  "cpErrorBody": "Check your connection and Retry. Nothing you typed was lost.",
   "@cpErrorBody": {
     "description": "Compliance batch 1 UI"
   },
@@ -1705,7 +1705,7 @@
   "@homeErrorTitle": {
     "description": "homeErrorTitle"
   },
-  "homeErrorBody": "That one's on us. Your progress is safe, so try again in a moment.",
+  "homeErrorBody": "That one's on us. Your progress is safe, so Retry in a moment.",
   "@homeErrorBody": {
     "description": "homeErrorBody"
   },
@@ -1875,7 +1875,7 @@
   "@lessonNotReadyBody": {
     "description": "lessonNotReadyBody"
   },
-  "lessonLoadFailedBody": "Check your connection and try again. Your progress is saved.",
+  "lessonLoadFailedBody": "Check your connection and Retry. Your progress is saved.",
   "@lessonLoadFailedBody": {
     "description": "lessonLoadFailedBody"
   },
@@ -2131,7 +2131,7 @@
   "@profErrorTitle": {
     "description": "profErrorTitle"
   },
-  "profErrorBody": "Check your connection and try again. Nothing you've learned is lost.",
+  "profErrorBody": "Check your connection and Retry. Nothing you've learned is lost.",
   "@profErrorBody": {
     "description": "profErrorBody"
   },
@@ -2584,7 +2584,7 @@
   "@subChoosePlan": {
     "description": "Plans header"
   },
-  "subPriceError": "We couldn't load store prices. Retry to try again.",
+  "subPriceError": "We couldn't load store prices. Retry.",
   "@subPriceError": {
     "description": "Price error"
   },
@@ -3383,7 +3383,7 @@
   "@peSaved": {
     "description": "peSaved"
   },
-  "peSaveError": "We couldn't save. Your changes are still here, so try again.",
+  "peSaveError": "We couldn't save. Your changes are still here, so Retry.",
   "@peSaveError": {
     "description": "peSaveError"
   },
@@ -3403,7 +3403,7 @@
   "@peDeleteSub": {
     "description": "peDeleteSub"
   },
-  "peDeleteError": "We couldn't delete your account. Please try again.",
+  "peDeleteError": "We couldn't delete your account. Retry.",
   "@peDeleteError": {
     "description": "peDeleteError"
   },
@@ -3959,7 +3959,7 @@
   "@gcErrorTitle": {
     "description": "gcErrorTitle"
   },
-  "gcErrorBody": "Check your connection and try again.",
+  "gcErrorBody": "Check your connection and Retry.",
   "@gcErrorBody": {
     "description": "gcErrorBody"
   },
@@ -4650,7 +4650,7 @@
   "@gmeTradeoff": {
     "description": "gmeTradeoff"
   },
-  "gmeLoadError": "We could not load this guide right now. Pull to refresh or try again when you are online.",
+  "gmeLoadError": "We could not load this guide right now. Pull to refresh or Retry when you are online.",
   "@gmeLoadError": {
     "description": "gmeLoadError"
   },
@@ -4802,7 +4802,7 @@
       }
     }
   },
-  "gapActionFailed": "That did not go through. Please try again.",
+  "gapActionFailed": "That did not go through. Retry.",
   "@gapActionFailed": {
     "description": "gapActionFailed"
   },
@@ -4814,7 +4814,7 @@
   "@gapDecided": {
     "description": "gapDecided"
   },
-  "gapLoadError": "Approvals could not load. Check your connection and try again.",
+  "gapLoadError": "Approvals could not load. Check your connection and Retry.",
   "@gapLoadError": {
     "description": "gapLoadError"
   },
@@ -7126,7 +7126,7 @@
   "@onboardingRetry": {
     "description": "onboarding. Retry"
   },
-  "onboardingYouReOfflineYourAnswersAre": "You're offline. Your answers are saved on this phone. Connect, then try again.",
+  "onboardingYouReOfflineYourAnswersAre": "You're offline. Your answers are saved on this phone. Connect, then Retry.",
   "@onboardingYouReOfflineYourAnswersAre": {
     "description": "onboarding. You're offline. Your answers are saved on this phone. Connect, then try again."
   },
@@ -8138,7 +8138,7 @@
   "@shellRetry": {
     "description": "shell. Retry"
   },
-  "shellFailedToLoadQuizzesPleaseTry": "Failed to load quizzes. Please try again.",
+  "shellFailedToLoadQuizzesPleaseTry": "Failed to load quizzes. Retry.",
   "@shellFailedToLoadQuizzesPleaseTry": {
     "description": "shell. Failed to load quizzes. Please try again."
   },
@@ -8700,7 +8700,7 @@
   "@shellOfflineWhy": {
     "description": "shell. Why the shell is offline"
   },
-  "shellOfflineNext": "Connect, then try again.",
+  "shellOfflineNext": "Connect, then Retry.",
   "@shellOfflineNext": {
     "description": "shell. What to do while offline"
   },
@@ -8965,7 +8965,7 @@
   "@hubTodayOfflineWhy": {
     "description": "hub.h_today.offline_why"
   },
-  "hubTodayOfflineNext": "Connect, then try again.",
+  "hubTodayOfflineNext": "Connect, then Retry.",
   "@hubTodayOfflineNext": {
     "description": "hub.h_today.offline_next"
   },
@@ -9134,7 +9134,7 @@
   "@hubLearnOfflineWhy": {
     "description": "hub.h_learn. Why Learn is offline"
   },
-  "hubLearnOfflineNext": "Connect, then try again.",
+  "hubLearnOfflineNext": "Connect, then Retry.",
   "@hubLearnOfflineNext": {
     "description": "hub.h_learn. What to do when Learn is offline"
   },
@@ -11253,7 +11253,7 @@
   "@magazineNoReviewedArticles": {
     "description": "Culture magazine empty state when no reviewed articles loaded"
   },
-  "magazineLoadFailed": "Unable to load cultural magazine. Please check your connection and try again.",
+  "magazineLoadFailed": "Unable to load cultural magazine. Please check your connection and Retry.",
   "@magazineLoadFailed": {
     "description": "Culture magazine load error"
   },
@@ -11329,7 +11329,7 @@
   "@learnF012OfflineWhy": {
     "description": "Placement offline why line"
   },
-  "learnF012OfflineNext": "Connect, then try again. You can also skip to start at A1.",
+  "learnF012OfflineNext": "Connect, then Retry. You can also skip to start at A1.",
   "@learnF012OfflineNext": {
     "description": "Placement offline next-step line"
   },
@@ -12110,7 +12110,7 @@
   "@marketBargaining068Retry": {
     "description": "Market Bargaining retry action on the unavailable state"
   },
-  "marketBargaining068LoadError": "We could not load this market round. Check your connection and try again.",
+  "marketBargaining068LoadError": "We could not load this market round. Check your connection and Retry.",
   "@marketBargaining068LoadError": {
     "description": "Market Bargaining load error when register phrases fail to open"
   },
@@ -12635,7 +12635,7 @@
   "@echoKaraoke075Practice": {
     "description": "Honest practice copy when Echo Karaoke scoring is not ranked"
   },
-  "echoKaraoke075Error": "We could not load songs for this language yet. Check your connection and try again.",
+  "echoKaraoke075Error": "We could not load songs for this language yet. Check your connection and Retry.",
   "@echoKaraoke075Error": {
     "description": "Echo Karaoke load error"
   },

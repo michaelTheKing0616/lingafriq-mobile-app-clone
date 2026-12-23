@@ -67,6 +67,46 @@ const _retryBodyValues = <String, String>{
   'storyBuilder064UnavailableNext': 'Retry to reload reviewed story items.',
   'grammarDetective065UnavailableNext':
       'Retry to reload reviewed grammar cases.',
+  'gamesMasteryMapError':
+      'We could not load your mastery map. Finish a scored arcade round and Retry.',
+  'liveTranslateInvalidSession':
+      'Could not start live translate. The server sent an invalid session. Tap Reconnect and Retry.',
+  'liveTranslateConnectionLost':
+      'Connection lost. Your network cut out. Tap reconnect to Retry.',
+  'liveTranslateSessionFailed':
+      'Could not start a live translate session. The server rejected the request. Wait a moment and Retry.',
+  'cpErrorBody':
+      'Check your connection and Retry. Nothing you typed was lost.',
+  'homeErrorBody':
+      'That one\'s on us. Your progress is safe, so Retry in a moment.',
+  'lessonLoadFailedBody':
+      'Check your connection and Retry. Your progress is saved.',
+  'profErrorBody':
+      'Check your connection and Retry. Nothing you\'ve learned is lost.',
+  'subPriceError': 'We couldn\'t load store prices. Retry.',
+  'peSaveError':
+      'We couldn\'t save. Your changes are still here, so Retry.',
+  'peDeleteError': 'We couldn\'t delete your account. Retry.',
+  'gcErrorBody': 'Check your connection and Retry.',
+  'gmeLoadError':
+      'We could not load this guide right now. Pull to refresh or Retry when you are online.',
+  'gapActionFailed': 'That did not go through. Retry.',
+  'gapLoadError':
+      'Approvals could not load. Check your connection and Retry.',
+  'onboardingYouReOfflineYourAnswersAre':
+      'You\'re offline. Your answers are saved on this phone. Connect, then Retry.',
+  'shellFailedToLoadQuizzesPleaseTry': 'Failed to load quizzes. Retry.',
+  'shellOfflineNext': 'Connect, then Retry.',
+  'hubTodayOfflineNext': 'Connect, then Retry.',
+  'hubLearnOfflineNext': 'Connect, then Retry.',
+  'magazineLoadFailed':
+      'Unable to load cultural magazine. Please check your connection and Retry.',
+  'learnF012OfflineNext':
+      'Connect, then Retry. You can also skip to start at A1.',
+  'marketBargaining068LoadError':
+      'We could not load this market round. Check your connection and Retry.',
+  'echoKaraoke075Error':
+      'We could not load songs for this language yet. Check your connection and Retry.',
 };
 
 const _unchangedCoachingAndLater = <String, String>{
@@ -142,6 +182,31 @@ String _generated(AppLocalizationsEn en, String key) {
     'storyBuilder064UnavailableNext' => en.storyBuilder064UnavailableNext,
     'grammarDetective065UnavailableNext' =>
       en.grammarDetective065UnavailableNext,
+    'gamesMasteryMapError' => en.gamesMasteryMapError,
+    'liveTranslateInvalidSession' => en.liveTranslateInvalidSession,
+    'liveTranslateConnectionLost' => en.liveTranslateConnectionLost,
+    'liveTranslateSessionFailed' => en.liveTranslateSessionFailed,
+    'cpErrorBody' => en.cpErrorBody,
+    'homeErrorBody' => en.homeErrorBody,
+    'lessonLoadFailedBody' => en.lessonLoadFailedBody,
+    'profErrorBody' => en.profErrorBody,
+    'subPriceError' => en.subPriceError,
+    'peSaveError' => en.peSaveError,
+    'peDeleteError' => en.peDeleteError,
+    'gcErrorBody' => en.gcErrorBody,
+    'gmeLoadError' => en.gmeLoadError,
+    'gapActionFailed' => en.gapActionFailed,
+    'gapLoadError' => en.gapLoadError,
+    'onboardingYouReOfflineYourAnswersAre' =>
+      en.onboardingYouReOfflineYourAnswersAre,
+    'shellFailedToLoadQuizzesPleaseTry' => en.shellFailedToLoadQuizzesPleaseTry,
+    'shellOfflineNext' => en.shellOfflineNext,
+    'hubTodayOfflineNext' => en.hubTodayOfflineNext,
+    'hubLearnOfflineNext' => en.hubLearnOfflineNext,
+    'magazineLoadFailed' => en.magazineLoadFailed,
+    'learnF012OfflineNext' => en.learnF012OfflineNext,
+    'marketBargaining068LoadError' => en.marketBargaining068LoadError,
+    'echoKaraoke075Error' => en.echoKaraoke075Error,
     'subGateWrong' => en.subGateWrong,
     'writingAnswerNotQuite' => en.writingAnswerNotQuite,
     'hubLearnPathEmptyNext' => en.hubLearnPathEmptyNext,
