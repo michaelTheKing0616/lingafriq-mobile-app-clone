@@ -951,6 +951,56 @@ void main() {
   );
 
   testWidgets(
+    'own profile shows a stored unread notification count',
+    (WidgetTester tester) async {
+      _adapter.profile = const _RouteResponse(
+        statusCode: 200,
+        body: '''
+{
+  "data": {
+    "username": "kofi",
+    "display_name": "Kofi Mensah",
+    "unread_notifications": 3
+  }
+}
+''',
+      );
+
+      await _setSurface(tester);
+      await tester.pumpWidget(_host(const XProfileScreen()));
+      await _pumpUntil(tester, find.text('Kofi Mensah'));
+
+      expect(find.text('Unread notifications'), findsOneWidget);
+      expect(find.text('3'), findsOneWidget);
+      await _dispose(tester);
+    },
+  );
+
+  testWidgets(
+    'profile without a stored unread count shows no unread metric',
+    (WidgetTester tester) async {
+      _adapter.profile = const _RouteResponse(
+        statusCode: 200,
+        body: '''
+{
+  "data": {
+    "username": "kofi",
+    "display_name": "Kofi Mensah"
+  }
+}
+''',
+      );
+
+      await _setSurface(tester);
+      await tester.pumpWidget(_host(const XProfileScreen()));
+      await _pumpUntil(tester, find.text('Kofi Mensah'));
+
+      expect(find.text('Unread notifications'), findsNothing);
+      await _dispose(tester);
+    },
+  );
+
+  testWidgets(
     'failed profile load shows Retry',
     (WidgetTester tester) async {
       _adapter.profile = const _RouteResponse(

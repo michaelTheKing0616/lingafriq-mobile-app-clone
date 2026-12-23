@@ -133,6 +133,20 @@ class _XProfileScreenState extends ConsumerState<XProfileScreen> {
               ),
             ],
           ),
+          if (widget.viewUserId == null &&
+              profile.unreadNotifications != null) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                _MetricCard(
+                  label: 'Unread notifications',
+                  value: profile.unreadNotifications.toString(),
+                  cardBg: card,
+                  isDark: isDark,
+                ),
+              ],
+            ),
+          ],
         ],
       );
     } else if (state.profileLoading) {
