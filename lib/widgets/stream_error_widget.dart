@@ -46,7 +46,7 @@ class StreamErrorWidget extends StatelessWidget {
                   return 'No internet Connection';
                 }
                 if (kDebugMode) return error.toString();
-                return "Oops, an error occurred. Try again";
+                return "Oops, an error occurred. Retry";
               }.call(),
               textAlign: TextAlign.center,
               maxLines: 4,
@@ -59,7 +59,7 @@ class StreamErrorWidget extends StatelessWidget {
             if (onTryAgain != null)
               PrimaryButton(
                 onTap: onTryAgain!,
-                text: "Try Again",
+                text: "Retry",
               ).w(0.5.sw),
           ],
         ),
