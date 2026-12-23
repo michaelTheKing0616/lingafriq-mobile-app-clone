@@ -53,10 +53,12 @@ class NotificationNotifier extends Notifier<NotificationState> {
 
   Future<void> _initializeNotifications() async {
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    // P-061 (COMPLIANCE #10): initializing local notifications must not ask
+    // for permission. Reminder settings asks only when reminders are turned on.
     const iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
     );
     const initSettings = InitializationSettings(
       android: androidSettings,
