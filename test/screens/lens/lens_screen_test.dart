@@ -57,8 +57,8 @@ void main() {
       );
     });
 
-    test('falls back to yoruba when empty', () {
-      expect(lensProfileLanguageCodes(), ['yoruba']);
+    test('missing language stays empty', () {
+      expect(lensProfileLanguageCodes(), isEmpty);
     });
   });
 
