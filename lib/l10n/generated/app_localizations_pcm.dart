@@ -6771,6 +6771,12 @@ class AppLocalizationsPcm extends AppLocalizations {
   String get hubLearnMannerisms => 'Mannerisms';
 
   @override
+  String get culturalHub025Proverbs => 'Proverbs';
+
+  @override
+  String get culturalHub025Music => 'Music';
+
+  @override
   String get hubLearnCulturalHub => 'Cultural Hub';
 
   @override

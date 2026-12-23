@@ -9039,6 +9039,8 @@
     "description": "hub.h_learn. History"
   },
   "hubLearnMannerisms": "Mannerisms",
+  "culturalHub025Proverbs": "Proverbs",
+  "culturalHub025Music": "Music",
   "@hubLearnMannerisms": {
     "description": "hub.h_learn. Mannerisms"
   },

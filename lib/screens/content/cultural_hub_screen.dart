@@ -408,6 +408,16 @@ class _CulturalHubScreenBodyState extends ConsumerState<_CulturalHubScreenBody>
             label: l10nOf(context).hubLearnMannerisms,
             onTap: () => _openLanguageCultureScreen(history: false),
           ),
+          _CultureShelfChip(
+            key: const Key('culture-shelf-proverbs'),
+            label: l10nOf(context).culturalHub025Proverbs,
+            onTap: () => _tabController.animateTo(1),
+          ),
+          _CultureShelfChip(
+            key: const Key('culture-shelf-music'),
+            label: l10nOf(context).culturalHub025Music,
+            onTap: () => _tabController.animateTo(2),
+          ),
         ],
       ),
     );

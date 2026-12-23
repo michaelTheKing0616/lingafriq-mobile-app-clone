@@ -11648,6 +11648,18 @@ abstract class AppLocalizations {
   /// **'Mannerisms'**
   String get hubLearnMannerisms;
 
+  /// No description provided for @culturalHub025Proverbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Proverbs'**
+  String get culturalHub025Proverbs;
+
+  /// No description provided for @culturalHub025Music.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get culturalHub025Music;
+
   /// hub.h_learn. Cultural Hub
   ///
   /// In en, this message translates to:
