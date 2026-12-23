@@ -35,11 +35,31 @@ class _XFeedHomeScreenState extends ConsumerState<XFeedHomeScreen> {
 
   String _selectedLabel = 'All';
 
+  // P-200 (F-131): unread notification count from GET /api/feed/notifications/unread-count.
+  // Null when missing, unreadable, or the load failed, so no badge is shown.
+  int? _unreadNotifications;
+
+  Future<void> _loadUnreadNotifications() async {
+    int? count;
+    try {
+      final res = await ApiService.get(ApiContract.feed.notificationsUnreadCount);
+      final data = res.data;
+      final inner = data is Map ? data['data'] : null;
+      final raw = inner is Map ? inner['unreadCount'] : null;
+      if (raw is num && raw >= 0) count = raw.toInt();
+    } catch (_) {
+      count = null;
+    }
+    if (!mounted) return;
+    setState(() => _unreadNotifications = count);
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _reload();
+      _loadUnreadNotifications();
     });
   }
 
@@ -86,8 +106,20 @@ class _XFeedHomeScreenState extends ConsumerState<XFeedHomeScreen> {
               ),
               actions: [
                 IconButton(
-                  onPressed: () => Navigator.pushNamed(context, '/x-notifications'),
-                  icon: Icon(Icons.notifications_none_rounded, color: cs.onSurface),
+                  key: const ValueKey<String>('feed-notifications-button'),
+                  tooltip: (_unreadNotifications ?? 0) > 0
+                      ? 'Notifications, $_unreadNotifications unread'
+                      : 'Notifications',
+                  onPressed: () async {
+                    await Navigator.pushNamed(context, '/x-notifications');
+                    await _loadUnreadNotifications();
+                  },
+                  icon: Badge(
+                    key: const ValueKey<String>('feed-unread-badge'),
+                    isLabelVisible: (_unreadNotifications ?? 0) > 0,
+                    label: Text('${_unreadNotifications ?? ''}'),
+                    child: Icon(Icons.notifications_none_rounded, color: cs.onSurface),
+                  ),
                 ),
               ],
               bottom: PreferredSize(
