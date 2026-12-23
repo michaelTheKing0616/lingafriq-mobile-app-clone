@@ -31,13 +31,15 @@ List<DailyGoal> mergeStoredBackendDailyGoals({
   required List<DailyGoal> localGoals,
   required List<dynamic> backendGoalsList,
   required DateTime today,
-  required int streakForGoals,
+  required int? streakForGoals,
 }) {
   final todayStart = DateTime(today.year, today.month, today.day);
   final merged = List<DailyGoal>.from(localGoals);
-  var nextId = merged.isEmpty
-      ? 1
-      : merged.map((g) => g.id).reduce((a, b) => a > b ? a : b) + 1;
+  var nextId = 1;
+  for (final g in merged) {
+    final id = g.id;
+    if (id != null && id >= nextId) nextId = id + 1;
+  }
 
   bool sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
@@ -111,12 +113,15 @@ List<DailyGoal> mergeStoredBackendDailyGoals({
 
 class DailyGoalsProvider extends Notifier<BaseProviderState> with BaseProviderMixin {
   final List<DailyGoal> _goals = [];
-  int _currentStreak = 0;
+  int? _currentStreak;
   DateTime? _lastActivityDate;
 
   List<DailyGoal> get goals => List.unmodifiable(_goals);
-  int get currentStreak => _currentStreak;
-  bool get hasActiveStreak => _currentStreak > 0;
+  int? get currentStreak => _currentStreak;
+  bool get hasActiveStreak {
+    final streak = _currentStreak;
+    return streak != null && streak > 0;
+  }
 
   @override
   BaseProviderState build() {
@@ -170,36 +175,44 @@ class DailyGoalsProvider extends Notifier<BaseProviderState> with BaseProviderMi
 
   void updateGoalProgress(String type, int increment) {
     final today = DateTime.now();
-    final goal = _goals.firstWhere(
+    final existingIndex = _goals.indexWhere(
       (g) => g.type == type && g.isToday,
-      orElse: () => DailyGoal(
-        id: _goals.length + 1,
-        type: type,
-        target: _getDefaultTarget(type),
-        current: increment,
-        date: today,
-        completed: false,
-        streak: _currentStreak,
-      ),
     );
 
-    final index = _goals.indexWhere((g) => g.id == goal.id && g.isToday);
+    if (existingIndex < 0) {
+      final inventedTarget = _getDefaultTarget(type);
+      _goals.add(
+        DailyGoal(
+          id: _goals.length + 1,
+          type: type,
+          target: inventedTarget,
+          current: increment,
+          date: today,
+          completed: increment >= inventedTarget,
+          streak: _currentStreak,
+        ),
+      );
+      _saveGoals();
+      state = state.copyWith();
+      return;
+    }
+
+    final goal = _goals[existingIndex];
+    final current = (goal.current ?? 0) + increment;
+    final target = goal.target;
+    final completed = target != null && current >= target;
     final updatedGoal = DailyGoal(
       id: goal.id,
       type: goal.type,
-      target: goal.target,
-      current: goal.current + increment,
+      target: target,
+      current: current,
       date: goal.date,
-      completed: (goal.current + increment) >= goal.target,
+      completed: completed,
       streak: goal.streak,
-      lastCompletedDate: (goal.current + increment) >= goal.target ? DateTime.now() : goal.lastCompletedDate,
+      lastCompletedDate: completed ? DateTime.now() : goal.lastCompletedDate,
     );
 
-    if (index >= 0) {
-      _goals[index] = updatedGoal;
-    } else {
-      _goals.add(updatedGoal);
-    }
+    _goals[existingIndex] = updatedGoal;
 
     _saveGoals();
     state = state.copyWith();
@@ -247,7 +260,10 @@ class DailyGoalsProvider extends Notifier<BaseProviderState> with BaseProviderMi
   Future<void> _saveStreak() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('current_streak', _currentStreak);
+      final streak = _currentStreak;
+      if (streak != null) {
+        await prefs.setInt('current_streak', streak);
+      }
       if (_lastActivityDate != null) {
         await prefs.setString('last_activity_date', _lastActivityDate!.toIso8601String());
       }
@@ -259,7 +275,7 @@ class DailyGoalsProvider extends Notifier<BaseProviderState> with BaseProviderMi
   Future<void> _loadStreak() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      _currentStreak = prefs.getInt('current_streak') ?? 0;
+      _currentStreak = storedDailyGoalInt(prefs.getInt('current_streak'));
       final lastDateStr = prefs.getString('last_activity_date');
       if (lastDateStr != null) {
         _lastActivityDate = DateTime.parse(lastDateStr);

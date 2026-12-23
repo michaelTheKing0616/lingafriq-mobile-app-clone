@@ -29,7 +29,7 @@ class DailyGoalsView {
     this.error,
   });
   final List<DailyGoal> goals;
-  final int streak;
+  final int? streak;
   final bool loading;
   final String? error;
 }
@@ -272,7 +272,7 @@ class _DailyGoalsScreenState extends ConsumerState<DailyGoalsScreen> {
 
 class _Hero extends StatelessWidget {
   const _Hero({required this.streak, required this.done, required this.total});
-  final int streak;
+  final int? streak;
   final int done;
   final int total;
 
@@ -324,34 +324,37 @@ class _Hero extends StatelessWidget {
               ),
             ),
           );
+    final storedStreak = streak;
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Icon(
-              Icons.local_fire_department_rounded,
-              color: context.panSecondary,
-              size: 28,
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                l.dgStreak(streak),
-                key: const Key('dg-streak'),
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: on,
-                  fontWeight: FontWeight.w800,
+        if (storedStreak != null) ...[
+          Row(
+            children: [
+              Icon(
+                Icons.local_fire_department_rounded,
+                color: context.panSecondary,
+                size: 28,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  l.dgStreak(storedStreak),
+                  key: const Key('dg-streak'),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: on,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(
-          streak > 0 ? l.dgStreakOn : l.dgStreakZero,
-          style: TextStyle(color: on.withValues(alpha: 0.92)),
-        ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            storedStreak > 0 ? l.dgStreakOn : l.dgStreakZero,
+            style: TextStyle(color: on.withValues(alpha: 0.92)),
+          ),
+        ],
         if (total > 0) const SizedBox(height: 6),
         if (total > 0)
           Text(
@@ -510,11 +513,20 @@ class _GoalCard extends StatelessWidget {
       'words_learned' => l.dgWords,
       _ => l.dgGoal,
     };
-    final cur = goal.current.clamp(0, goal.target);
-    final progress = goal.type == 'chat_minutes'
-        ? l.dgMinutes(cur, goal.target)
-        : l.dgCount(cur, goal.target);
-    final value = goal.target == 0 ? 0.0 : cur / goal.target;
+    final current = goal.current;
+    final target = goal.target;
+    final String? progress;
+    final double? value;
+    if (current != null && target != null) {
+      final cur = current.clamp(0, target);
+      progress = goal.type == 'chat_minutes'
+          ? l.dgMinutes(cur, target)
+          : l.dgCount(cur, target);
+      value = target == 0 ? 0.0 : cur / target;
+    } else {
+      progress = null;
+      value = null;
+    }
     final status = goal.completed ? l.dgDone : l.dgStart;
 
     final badge = goal.completed
@@ -545,7 +557,9 @@ class _GoalCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Semantics(
         button: true,
-        label: l.dgGoalA11y(title, progress, status),
+        label: progress == null
+            ? '$title, $status'
+            : l.dgGoalA11y(title, progress, status),
         excludeSemantics: true,
         child: Material(
           color: cs.surfaceContainerLow,
@@ -581,28 +595,31 @@ class _GoalCard extends StatelessWidget {
                                 style: Theme.of(context).textTheme.titleMedium
                                     ?.copyWith(fontWeight: FontWeight.w700),
                               ),
-                              Text(
-                                progress,
-                                style: TextStyle(color: cs.onSurfaceVariant),
-                              ),
+                              if (progress != null)
+                                Text(
+                                  progress,
+                                  style: TextStyle(color: cs.onSurfaceVariant),
+                                ),
                             ],
                           ),
                         ),
                         if (!compact) badge,
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: LinearProgressIndicator(
-                        value: value,
-                        minHeight: 10,
-                        backgroundColor: cs.surfaceContainerHighest,
-                        valueColor: AlwaysStoppedAnimation(
-                          goal.completed ? cs.primary : tint,
+                    if (value != null) ...[
+                      const SizedBox(height: 12),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: value,
+                          minHeight: 10,
+                          backgroundColor: cs.surfaceContainerHighest,
+                          valueColor: AlwaysStoppedAnimation(
+                            goal.completed ? cs.primary : tint,
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                     if (compact) ...[
                       const SizedBox(height: 8),
                       Align(

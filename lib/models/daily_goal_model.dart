@@ -1,52 +1,68 @@
 import 'dart:convert';
 
+/// Missing stored ints stay unlabeled. Stored 0 is kept.
+int? storedDailyGoalInt(Object? raw) {
+  if (raw is int) return raw;
+  if (raw is num) return raw.toInt();
+  return null;
+}
+
 class DailyGoal {
-  final int id;
+  final int? id;
   final String type; // 'lessons', 'quizzes', 'games', 'chat_minutes', 'words_learned'
-  final int target;
-  final int current;
+  final int? target;
+  final int? current;
   final DateTime date;
   final bool completed;
-  final int streak;
+  final int? streak;
   final DateTime? lastCompletedDate;
 
   DailyGoal({
-    required this.id,
+    this.id,
     required this.type,
-    required this.target,
-    required this.current,
+    this.target,
+    this.current,
     required this.date,
     required this.completed,
-    required this.streak,
+    this.streak,
     this.lastCompletedDate,
   });
 
-  double get progress => target > 0 ? (current / target).clamp(0.0, 1.0) : 0.0;
-  bool get isToday => date.year == DateTime.now().year && 
-                      date.month == DateTime.now().month && 
+  double get progress {
+    final t = target;
+    final c = current;
+    if (t == null || c == null || t <= 0) return 0.0;
+    return (c / t).clamp(0.0, 1.0);
+  }
+
+  bool get isToday => date.year == DateTime.now().year &&
+                      date.month == DateTime.now().month &&
                       date.day == DateTime.now().day;
 
-  Map<String, dynamic> toMap() => {
-    'id': id,
-    'type': type,
-    'target': target,
-    'current': current,
-    'date': date.toIso8601String(),
-    'completed': completed,
-    'streak': streak,
-    'lastCompletedDate': lastCompletedDate?.toIso8601String(),
-  };
+  Map<String, dynamic> toMap() {
+    final map = <String, dynamic>{
+      'type': type,
+      'date': date.toIso8601String(),
+      'completed': completed,
+      'lastCompletedDate': lastCompletedDate?.toIso8601String(),
+    };
+    if (id != null) map['id'] = id;
+    if (target != null) map['target'] = target;
+    if (current != null) map['current'] = current;
+    if (streak != null) map['streak'] = streak;
+    return map;
+  }
 
   factory DailyGoal.fromMap(Map<String, dynamic> map) => DailyGoal(
-    id: map['id'] ?? 0,
+    id: storedDailyGoalInt(map['id']),
     type: map['type'] ?? '',
-    target: map['target'] ?? 0,
-    current: map['current'] ?? 0,
+    target: storedDailyGoalInt(map['target']),
+    current: storedDailyGoalInt(map['current']),
     date: DateTime.parse(map['date']),
     completed: map['completed'] ?? false,
-    streak: map['streak'] ?? 0,
-    lastCompletedDate: map['lastCompletedDate'] != null 
-        ? DateTime.parse(map['lastCompletedDate']) 
+    streak: storedDailyGoalInt(map['streak']),
+    lastCompletedDate: map['lastCompletedDate'] != null
+        ? DateTime.parse(map['lastCompletedDate'])
         : null,
   );
 
@@ -75,4 +91,3 @@ class DailyGoal {
     );
   }
 }
-
