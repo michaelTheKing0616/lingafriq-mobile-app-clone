@@ -38,7 +38,7 @@ class _StatusAdapter implements HttpClientAdapter {
 }
 
 class _FailingRepo extends FakeRepo {
-  _FailingRepo({super.server});
+  _FailingRepo({super.server, super.last});
 
   @override
   Future<String> report(String messageId, String reason) async {
@@ -61,7 +61,7 @@ Future<(ProviderContainer, FakeRepo, FakeLive)> _start({
   FakeRepo? repo,
   FakeLive? live,
 }) async {
-  final r = repo ?? FakeRepo();
+  final r = repo ?? FakeRepo(last: 'general');
   final l = live ?? FakeLive();
   final c = ProviderContainer(
     overrides: [
@@ -121,6 +121,7 @@ void main() {
     () async {
       final (c, _, _) = await _start(
         repo: FakeRepo(
+          last: 'general',
           server: {
             'general': [
               msg('ok', 'u1', 'Ada', 'hello'),
@@ -178,6 +179,7 @@ void main() {
   test('a failed block does not mark the user blocked', () async {
     final (c, _, live) = await _start(
       repo: _FailingRepo(
+        last: 'general',
         server: {
           'general': [msg('1', 'u1', 'Ada', 'hello')],
         },
@@ -222,6 +224,7 @@ void main() {
     () async {
       final (c, repo, _) = await _start(
         repo: FakeRepo(
+          last: 'general',
           server: {
             'general': [msg('1', 'u1', 'Ada', 'hello')],
           },

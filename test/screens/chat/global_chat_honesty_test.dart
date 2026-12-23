@@ -41,7 +41,7 @@ Future<void> _acceptPledge() async {
 }
 
 class _FailingRepo extends FakeRepo {
-  _FailingRepo({super.server});
+  _FailingRepo({super.server, super.last});
 
   @override
   Future<String> report(String messageId, String reason) async {
@@ -64,6 +64,7 @@ List<Override> _o({
   globalChatRepositoryProvider.overrideWithValue(
     repo ??
         FakeRepo(
+          last: 'general',
           server: {
             'general': [msg('1', 'u1', 'Adaeze', 'Ẹ káàárọ̀ everyone!')],
           },
@@ -89,6 +90,7 @@ void main() {
       const GlobalChatScreenMaterial3(),
       overrides: _o(
         repo: FakeRepo(
+          last: 'general',
           server: {
             'general': [
               msg('1', 'u1', 'Adaeze', 'visible hello'),
@@ -110,6 +112,7 @@ void main() {
 
   testWidgets('a failed report does not return a fake reference', (t) async {
     final repo = _FailingRepo(
+      last: 'general',
       server: {
         'general': [msg('1', 'u1', 'Adaeze', 'please review')],
       },
@@ -136,6 +139,7 @@ void main() {
 
   testWidgets('a failed block does not mark the user blocked', (t) async {
     final repo = _FailingRepo(
+      last: 'general',
       server: {
         'general': [msg('1', 'u1', 'Adaeze', 'still here')],
       },
@@ -188,6 +192,7 @@ void main() {
   ]) {
     testWidgets('${access.name} stays denied', (t) async {
       final repo = FakeRepo(
+        last: 'general',
         server: {
           'general': [msg('1', 'u1', 'Adaeze', 'secret adult chat')],
         },
@@ -215,7 +220,7 @@ void main() {
       t,
       base,
       const GlobalChatScreenMaterial3(),
-      overrides: _o(repo: FakeRepo()..fetchFails = true),
+      overrides: _o(repo: FakeRepo(last: 'general')..fetchFails = true),
     );
     expect(find.byKey(const Key('gc-error')), findsOneWidget);
     expect(find.text("Global chat didn't load"), findsOneWidget);

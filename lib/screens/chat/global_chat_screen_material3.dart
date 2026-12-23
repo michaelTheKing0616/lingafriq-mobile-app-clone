@@ -26,9 +26,11 @@ bool _compact(BuildContext c) => MediaQuery.textScalerOf(c).scale(10) > 15;
 /// Wraps Latin/user text so it keeps its own direction inside RTL copy.
 String _iso(String s) => '\u2068$s\u2069';
 
-String channelLabel(AppLocalizations l, String id) => id == 'general'
-    ? l.gcChannelGeneral
-    : '${id[0].toUpperCase()}${id.substring(1)}';
+String channelLabel(AppLocalizations l, String id) {
+  if (id == 'general') return l.gcChannelGeneral;
+  if (!isKnownGlobalChatChannel(id)) return '';
+  return '${id[0].toUpperCase()}${id.substring(1)}';
+}
 
 /// Channel identity: accent colour and a native greeting (content, not UI copy).
 const _channelLook = <String, (Color, String)>{
@@ -40,8 +42,9 @@ const _channelLook = <String, (Color, String)>{
   'swahili': (LingAfriqTokens.hexFFB0372B, 'Habari'),
   'zulu': (LingAfriqTokens.hexFF4A5A12, 'Sawubona'),
 };
-(Color, String) channelLook(String id) =>
-    _channelLook[id] ?? _channelLook['general']!;
+
+/// Missing or unknown channels stay unlabeled. Do not borrow the general look.
+(Color, String) channelLook(String id) => _channelLook[id] ?? (_muted, '');
 
 /// Content column cap so tablets read as a centred conversation.
 const double kGlobalChatMaxWidth = 640;
@@ -277,7 +280,10 @@ class _LockedBody extends StatelessWidget {
               shaderCallback: (r) => LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: const [LingAfriqTokens.hexFF000000, LingAfriqTokens.hex00000000],
+                colors: const [
+                  LingAfriqTokens.hexFF000000,
+                  LingAfriqTokens.hex00000000,
+                ],
                 stops: [
                   r.height <= 0 ? 1 : (1 - 40 / r.height).clamp(0.0, 1.0),
                   1,
@@ -472,7 +478,10 @@ class _ChatViewState extends ConsumerState<_ChatView> {
               ),
               ListTile(
                 key: const Key('gc-act-block'),
-                leading: const Icon(Icons.block, color: LingAfriqTokens.hexFFB3261E),
+                leading: const Icon(
+                  Icons.block,
+                  color: LingAfriqTokens.hexFFB3261E,
+                ),
                 title: Text(
                   l.gcBlock,
                   style: const TextStyle(color: LingAfriqTokens.hexFFB3261E),
@@ -753,7 +762,8 @@ class _ChatViewState extends ConsumerState<_ChatView> {
             controller: _input,
             sending: s.sending,
             // No sending into a chat that failed to load.
-            enabled: s.load != ChatLoad.error,
+            enabled:
+                s.load != ChatLoad.error && isKnownGlobalChatChannel(s.channel),
             onSend: () => _send(),
             l: l,
           ),
@@ -768,6 +778,42 @@ class _ChatViewState extends ConsumerState<_ChatView> {
     List<ChatMessage> visible,
     ChatMe? me,
   ) {
+    if (s.load == ChatLoad.loading &&
+        s.messages.isEmpty &&
+        !isKnownGlobalChatChannel(s.channel)) {
+      return ListView(
+        key: const Key('gc-loading'),
+        padding: const EdgeInsets.all(16),
+        children: [for (var i = 0; i < 5; i++) _Skeleton(mine: i.isOdd)],
+      );
+    }
+    if (!isKnownGlobalChatChannel(s.channel)) {
+      return ListView(
+        key: const Key('gc-pick-channel'),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+        children: [
+          Text(
+            l.gcChannels,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: _ink,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final id in kGlobalChatChannels)
+            ListTile(
+              key: Key('gc-pick-$id'),
+              leading: const Icon(Icons.tag_rounded, color: _navy),
+              title: Text(
+                channelLabel(l, id),
+                style: const TextStyle(color: _ink),
+              ),
+              onTap: () => _c.selectChannel(id),
+            ),
+        ],
+      );
+    }
     if (s.load == ChatLoad.loading && s.messages.isEmpty) {
       return ListView(
         key: const Key('gc-loading'),
@@ -828,7 +874,10 @@ class _ChatViewState extends ConsumerState<_ChatView> {
           shaderCallback: (r) => LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: const [LingAfriqTokens.hex00000000, LingAfriqTokens.hexFF000000],
+            colors: const [
+              LingAfriqTokens.hex00000000,
+              LingAfriqTokens.hexFF000000,
+            ],
             stops: [0, r.height <= 0 ? 0 : (24 / r.height).clamp(0.0, 1.0)],
           ).createShader(r),
           blendMode: BlendMode.dstIn,
@@ -1143,7 +1192,10 @@ class _Banner extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(color: LingAfriqTokens.hexFF4A3600, fontSize: 13),
+            style: const TextStyle(
+              color: LingAfriqTokens.hexFF4A3600,
+              fontSize: 13,
+            ),
           ),
         ),
         TextButton(
@@ -1235,9 +1287,8 @@ String _ago(BuildContext context, DateTime? t) {
   if (d.inMinutes < 1) return l.gcNow;
   if (d.inHours < 1) return l.gcMinAgo(d.inMinutes);
   if (d.inDays < 1) return l.gcHourAgo(d.inHours);
-  return intl.DateFormat.MMMd(
-    Localizations.localeOf(context).toLanguageTag(),
-  ).format(t.toLocal());
+  return intl.DateFormat.MMMd(Localizations.localeOf(context).toLanguageTag())
+      .format(t.toLocal());
 }
 
 class _Avatar extends StatelessWidget {

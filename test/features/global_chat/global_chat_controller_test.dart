@@ -12,7 +12,7 @@ Future<(ProviderContainer, FakeRepo, FakeLive)> _start({
   FakeLive? live,
   ChatMe? who = me,
 }) async {
-  final r = repo ?? FakeRepo();
+  final r = repo ?? FakeRepo(last: 'general');
   final l = live ?? FakeLive();
   final c = ProviderContainer(
     overrides: [
@@ -55,12 +55,15 @@ void main() {
   });
 
   test('ignores an unknown saved channel', () async {
-    final (c, _, _) = await _start(repo: FakeRepo(last: 'hacked'));
-    expect(_s(c).channel, 'general');
+    final (c, _, live) = await _start(repo: FakeRepo(last: 'hacked'));
+    expect(_s(c).channel, isEmpty);
+    expect(_s(c).channel, isNot('general'));
+    expect(live.joined, isEmpty);
   });
 
   test('network failure shows saved messages, flagged as cache', () async {
     final repo = FakeRepo(
+      last: 'general',
       cache: {
         'general': [msg('c1', 'u1', 'Ada', 'saved')],
       },
@@ -73,6 +76,7 @@ void main() {
 
   test('network failure with no cache is an error; retry recovers', () async {
     final repo = FakeRepo(
+      last: 'general',
       server: {
         'general': [msg('1', 'u1', 'Ada', 'hi')],
       },
@@ -155,6 +159,7 @@ void main() {
   test('mute hides a sender, persists, and unmute restores', () async {
     final (c, repo, _) = await _start(
       repo: FakeRepo(
+        last: 'general',
         server: {
           'general': [msg('1', 'u1', 'Ada', 'a'), msg('2', 'u2', 'Bayo', 'b')],
         },
@@ -172,6 +177,7 @@ void main() {
   test('mutes survive a restart', () async {
     final (c, _, _) = await _start(
       repo: FakeRepo(
+        last: 'general',
         muted: {'u1'},
         server: {
           'general': [msg('1', 'u1', 'Ada', 'a')],
@@ -184,6 +190,7 @@ void main() {
   test('block goes to server and socket and hides the sender', () async {
     final (c, repo, live) = await _start(
       repo: FakeRepo(
+        last: 'general',
         server: {
           'general': [msg('1', 'u1', 'Ada', 'a')],
         },
@@ -208,6 +215,7 @@ void main() {
   test('switching channel leaves, saves, joins and reloads', () async {
     final (c, repo, live) = await _start(
       repo: FakeRepo(
+        last: 'general',
         server: {
           'hausa': [msg('h', 'u1', 'Musa', 'Sannu')],
         },
@@ -222,6 +230,7 @@ void main() {
 
   test('a slow response for an old channel is discarded', () async {
     final repo = FakeRepo(
+      last: 'general',
       server: {
         'igbo': [msg('i', 'u1', 'Ngozi', 'Ndewo')],
       },
