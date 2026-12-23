@@ -30,6 +30,13 @@ int? _numericSenderIdFromTribeMessage(Map<String, dynamic> message) {
   return int.tryParse(message['userId']?.toString() ?? '');
 }
 
+/// Stored tribe sender or member name. Missing, null, or blank stays unlabeled.
+String? storedTribeChatPersonName(Map<String, dynamic>? person) {
+  if (person == null) return null;
+  return storedAvatarUsername(person['username']) ??
+      storedAvatarUsername(person['first_name']);
+}
+
 /// Tribe Chat Screen with Material 3 Design
 class TribeChatScreen extends HookConsumerWidget {
   final String tribeId;
@@ -437,20 +444,22 @@ class TribeChatScreen extends HookConsumerWidget {
                       itemCount: members.value.length,
                       itemBuilder: (context, index) {
                         final member = members.value[index];
-                        final name =
-                            member['username'] ?? member['first_name'] ?? 'Unknown';
+                        final name = storedTribeChatPersonName(member);
                         final globalId = member['global_id'] ?? member['globalId'];
+                        final memberLabel = name == null
+                            ? 'Tribe member'
+                            : 'Tribe member $name';
                         return Semantics(
-                          label: 'Tribe member $name${globalId != null ? ', @${globalId.toString()}' : ''}',
+                          label: '$memberLabel${globalId != null ? ', @${globalId.toString()}' : ''}',
                           button: true,
                           child: PanAfricanListTile(
-                            title: name,
+                            title: name ?? '',
                             subtitle: globalId != null ? '@${globalId.toString()}' : null,
                             leading: Semantics(
-                              label: 'Avatar for $name',
+                              label: name == null ? 'Avatar' : 'Avatar for $name',
                               excludeSemantics: true,
                               child: LingAfriqAvatar.fromInitials(
-                                username: name.toString().isNotEmpty ? name.toString() : 'U',
+                                username: name,
                                 size: 36.w,
                               ),
                             ),
@@ -484,8 +493,7 @@ class _TribeMessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sender = message['sender_id'] as Map<String, dynamic>?;
-    final raw = sender?['username'] ?? sender?['first_name'] ?? 'Unknown';
-    final senderName = raw != null && raw.toString().trim().isNotEmpty ? raw.toString() : 'Unknown';
+    final senderName = storedTribeChatPersonName(sender);
     final timestamp = message['createdAt'] ?? message['timestamp'];
     final globalId = sender?['global_id'] ?? message['global_id'];
     final messageText = message['message'] ?? message['body'] ?? message['text'] ?? '';
@@ -494,21 +502,23 @@ class _TribeMessageBubble extends StatelessWidget {
         : PanAfricanColors.surfaceContainerLight;
 
     return Semantics(
-      label: 'Message from $senderName: $messageText',
+      label: senderName == null
+          ? 'Message: $messageText'
+          : 'Message from $senderName: $messageText',
       child: Container(
         margin: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Semantics(
-              label: 'Avatar for $senderName',
+              label: senderName == null ? 'Avatar' : 'Avatar for $senderName',
               button: onOpenSenderProfile != null,
               child: InkWell(
                 onTap: onOpenSenderProfile,
                 borderRadius: BorderRadius.circular(20.w),
                 child: ExcludeSemantics(
                   child: LingAfriqAvatar.fromInitials(
-                    username: senderName.isNotEmpty ? senderName : '?',
+                    username: senderName,
                     size: 40.w,
                   ),
                 ),
@@ -528,7 +538,7 @@ class _TribeMessageBubble extends StatelessWidget {
                               onTap: onOpenSenderProfile,
                               borderRadius: BorderRadius.circular(6),
                               child: Text(
-                                senderName,
+                                senderName ?? '',
                                 style: PanAfricanTypography.labelMedium(context)
                                     .copyWith(color: context.panSecondary),
                               ),

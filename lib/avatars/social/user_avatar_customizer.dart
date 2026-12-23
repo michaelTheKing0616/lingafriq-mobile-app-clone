@@ -646,6 +646,21 @@ class UserAvatarDisplay extends StatelessWidget {
   }
 }
 
+/// Stored avatar username. Missing, null, or blank stays unlabeled.
+String? storedAvatarUsername(dynamic raw) {
+  if (raw == null) return null;
+  final stored = raw.toString().trim();
+  if (stored.isEmpty) return null;
+  return stored;
+}
+
+/// First letter of a stored avatar username. Nameless stays unlabeled.
+String storedAvatarInitial(dynamic raw) {
+  final stored = storedAvatarUsername(raw);
+  if (stored == null) return '';
+  return stored[0].toUpperCase();
+}
+
 /// Drop-in avatar widget that auto-reads from Riverpod provider.
 /// Use this anywhere you would use CircleAvatar for the current user.
 /// 
@@ -664,15 +679,16 @@ class LingAfriqAvatar extends ConsumerWidget {
   });
   
   /// Fallback avatar for other users (when we don't have their config).
-  /// Shows initials with a color derived from their username.
+  /// Shows a stored initial. Missing, null, or blank usernames stay unlabeled.
   static Widget fromInitials({
-    required String username,
+    String? username,
     double size = 40,
     Color? backgroundColor,
   }) {
-    final initial = username.isNotEmpty ? username[0].toUpperCase() : 'U';
-    // Deterministic color from username
-    final hash = username.codeUnits.fold<int>(0, (sum, c) => sum + c);
+    final stored = storedAvatarUsername(username);
+    final initial = storedAvatarInitial(username);
+    // Deterministic color from the stored username. Nameless uses an empty seed.
+    final hash = (stored ?? '').codeUnits.fold<int>(0, (sum, c) => sum + c);
     final colors = [
       LingAfriqTokens.hexFF2D5F2D, // forest
       LingAfriqTokens.hexFFD4AF37, // gold
@@ -700,14 +716,16 @@ class LingAfriqAvatar extends ConsumerWidget {
           ],
         ),
         child: Center(
-          child: Text(
-            initial,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onPrimary,
-              fontSize: size * 0.4,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          child: initial.isEmpty
+              ? const SizedBox.shrink()
+              : Text(
+                  initial,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onPrimary,
+                    fontSize: size * 0.4,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
         ),
       ),
     );

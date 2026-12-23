@@ -25,6 +25,13 @@ int? _numericSenderIdFromCommunityMessage(Map<String, dynamic> message) {
   return int.tryParse(message['userId']?.toString() ?? '');
 }
 
+/// Stored community sender name. Missing, null, or blank stays unlabeled.
+String? storedCommunityChatPersonName(Map<String, dynamic>? person) {
+  if (person == null) return null;
+  return storedAvatarUsername(person['username']) ??
+      storedAvatarUsername(person['first_name']);
+}
+
 /// Community Chat (Language Villages) with Material 3 Design
 class CommunityChatScreen extends HookConsumerWidget {
   final String villageId;
@@ -386,8 +393,7 @@ class _CommunityMessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sender = message['sender_id'] as Map<String, dynamic>?;
-    final rawName = sender?['username'] ?? sender?['first_name'] ?? 'Unknown';
-    final senderName = rawName is String && rawName.isNotEmpty ? rawName : 'Unknown';
+    final senderName = storedCommunityChatPersonName(sender);
     final timestamp = message['createdAt'] ?? message['timestamp'];
     final bubbleColor = isFromCurrentUser
         ? PanAfricanColors.primary
@@ -400,13 +406,13 @@ class _CommunityMessageBubble extends StatelessWidget {
         children: [
           if (!isFromCurrentUser)
             Semantics(
-              label: 'Avatar for $senderName',
+              label: senderName == null ? 'Avatar' : 'Avatar for $senderName',
               button: onOpenSenderProfile != null,
               child: InkWell(
                 onTap: onOpenSenderProfile,
                 borderRadius: BorderRadius.circular(20.w),
                 child: LingAfriqAvatar.fromInitials(
-                  username: senderName.isNotEmpty ? senderName : '?',
+                  username: senderName,
                   size: 40.w,
                 ),
               ),
@@ -414,7 +420,9 @@ class _CommunityMessageBubble extends StatelessWidget {
           if (!isFromCurrentUser) SizedBox(width: PanAfricanSpacing.sm),
           Expanded(
             child: Semantics(
-              label: 'Message from $senderName: ${message['message'] ?? ''}',
+              label: senderName == null
+                  ? 'Message: ${message['message'] ?? ''}'
+                  : 'Message from $senderName: ${message['message'] ?? ''}',
               child: Column(
                 crossAxisAlignment:
                     isFromCurrentUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
@@ -427,7 +435,7 @@ class _CommunityMessageBubble extends StatelessWidget {
                         onTap: isFromCurrentUser ? null : onOpenSenderProfile,
                         borderRadius: BorderRadius.circular(6),
                         child: Text(
-                          senderName,
+                          senderName ?? '',
                           style: PanAfricanTypography.labelMedium(context)
                               .copyWith(color: PanAfricanColors.primary),
                         ),
@@ -471,7 +479,7 @@ class _CommunityMessageBubble extends StatelessWidget {
               label: 'Your avatar',
               excludeSemantics: true,
               child: LingAfriqAvatar.fromInitials(
-                username: senderName.isNotEmpty ? senderName : '?',
+                username: senderName,
                 size: 40.w,
               ),
             ),
