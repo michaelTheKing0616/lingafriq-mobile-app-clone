@@ -68,7 +68,10 @@ class UserProvider extends Notifier<ProfileModel?> {
       if (prev == next) return;
 
       await prefs.setString('learning_language', raw);
-      scheduleGamesPreloadWithLoader(ref.read(lazyGameLoaderProvider));
+      scheduleGamesPreloadWithLoader(
+        ref.read(lazyGameLoaderProvider),
+        level: profile.level,
+      );
     } catch (e) {
       debugPrint('UserProvider._syncLearningLanguagePrefsFromProfile: $e');
     }

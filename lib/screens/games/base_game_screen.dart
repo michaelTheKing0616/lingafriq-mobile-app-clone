@@ -184,6 +184,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
         await lazyLoader.loadGameOnDemand(
           widget.getGameType(),
           language: widget.language,
+          level: user?.level,
         );
       } catch (_) {
         // Preload is non-critical; continue to game

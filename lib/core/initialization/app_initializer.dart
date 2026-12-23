@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/errors/app_exceptions.dart';
+import '../../providers/user_provider.dart';
 import '../../services/audio/african_tts_bootstrap.dart';
 import '../../services/audio/african_tts_service.dart';
 import '../../services/backend_health_service.dart';
@@ -83,11 +84,17 @@ class AppInitializer {
         final prefs = await SharedPreferences.getInstance();
         final gamesLang = resolveGamesPrefetchLanguageSync(prefs);
         final gameLoader = _ref.read(lazyGameLoaderProvider);
+        final storedLevel = LazyGameLoader.labeledLevel(
+          _ref.read(userProvider)?.level,
+        );
         if (gamesLang.isEmpty) {
           results['game_preload'] = true;
           debugPrint('Game preloading skipped: learning language is missing');
         } else {
-          await gameLoader.preloadCommonGames(language: gamesLang);
+          await gameLoader.preloadCommonGames(
+            language: gamesLang,
+            level: storedLevel,
+          );
           results['game_preload'] = true;
           debugPrint('✅ Game preloading complete');
         }
@@ -134,7 +141,12 @@ class AppInitializer {
 
       // Preload games in background
       final gameLoader = _ref.read(lazyGameLoaderProvider);
-      gameLoader.preloadCommonGames(language: gamesLang).catchError((e) {
+      final storedLevel = LazyGameLoader.labeledLevel(
+        _ref.read(userProvider)?.level,
+      );
+      gameLoader
+          .preloadCommonGames(language: gamesLang, level: storedLevel)
+          .catchError((e) {
         debugPrint('Background game preload failed: $e');
         return <GameLoadResult>[];
       });

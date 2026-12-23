@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lingafriq/models/game/game_session_model.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/services/lazy_game_loader.dart';
 import 'language_games_screen_components.dart';
 import 'game_catalog.dart';
@@ -38,12 +39,21 @@ class LazyGameList extends HookConsumerWidget {
     useEffect(() {
       final loader = ref.read(lazyGameLoaderProvider);
       final lang = selectedLanguage;
+      final storedLevel = ref.read(userProvider)?.level;
       Future.microtask(() async {
         for (final game in visibleCoreGames) {
-          await loader.loadGameOnDemand(game, language: lang);
+          await loader.loadGameOnDemand(
+            game,
+            language: lang,
+            level: storedLevel,
+          );
         }
         for (final game in allCulturalGames) {
-          await loader.loadGameOnDemand(game, language: lang);
+          await loader.loadGameOnDemand(
+            game,
+            language: lang,
+            level: storedLevel,
+          );
         }
       });
       return null;

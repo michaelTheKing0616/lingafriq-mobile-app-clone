@@ -53,6 +53,36 @@ class LazyGameLoader {
     return trimmed;
   }
 
+  /// Returns a trimmed stored level, or `null` when none is stored.
+  /// Does not invent A1 or any other default level.
+  static String? labeledLevel(String? level) {
+    final trimmed = level?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return trimmed;
+  }
+
+  /// Query for GET `/api/games/cards`.
+  ///
+  /// Missing, null, or blank [level] omits `difficulty`. A stored A1 or B1 is
+  /// sent as that level. Does not invent A1.
+  static Map<String, dynamic> buildCardsPrefetchQuery({
+    required String language,
+    required String gameId,
+    String? level,
+    int count = 3,
+  }) {
+    final query = <String, dynamic>{
+      'language': language,
+      'game_id': gameId,
+      'count': count,
+    };
+    final storedLevel = labeledLevel(level);
+    if (storedLevel != null) {
+      query['difficulty'] = storedLevel;
+    }
+    return query;
+  }
+
   LazyGameLoader(
     this._ref, {
     PrefetchGameCardsFn? prefetchCards,
@@ -70,12 +100,17 @@ class LazyGameLoader {
   /// Preload commonly used games.
   ///
   /// A missing or blank [language] skips the request. The loader does not
-  /// invent a default language.
-  Future<List<GameLoadResult>> preloadCommonGames({String? language}) async {
+  /// invent a default language. A missing or blank [level] omits difficulty
+  /// and does not invent A1.
+  Future<List<GameLoadResult>> preloadCommonGames({
+    String? language,
+    String? level,
+  }) async {
     final labeled = labeledLanguage(language);
     if (labeled == null) {
       return const <GameLoadResult>[];
     }
+    final storedLevel = labeledLevel(level);
 
     final commonGames = [
       GameType.wordMatchAudio,
@@ -89,7 +124,7 @@ class LazyGameLoader {
     for (final gameType in commonGames) {
       if (_loadedGames[gameType] != true) {
         try {
-          await _preloadGame(gameType, language: labeled);
+          await _preloadGame(gameType, language: labeled, level: storedLevel);
           _loadedGames[gameType] = true;
           _loadTimes[gameType] = DateTime.now();
           _loadErrors.remove(gameType); // Clear any previous error
@@ -109,9 +144,17 @@ class LazyGameLoader {
   }
 
   /// Preload a specific game
-  Future<void> _preloadGame(GameType gameType, {required String language}) async {
+  Future<void> _preloadGame(
+    GameType gameType, {
+    required String language,
+    String? level,
+  }) async {
     try {
-      await _prefetchCardsFromBackend(gameType, language: language);
+      await _prefetchCardsFromBackend(
+        gameType,
+        language: language,
+        level: level,
+      );
       debugPrint('Successfully preloaded game: ${gameType.displayName}');
     } catch (e) {
       debugPrint('Error preloading game ${gameType.displayName}: $e');
@@ -121,18 +164,23 @@ class LazyGameLoader {
 
   /// Warms Polie-backed card payloads via the legacy GET `/api/games/cards` route
   /// (see `node-backend-safe-push` `getGameCards`).
-  Future<void> _prefetchCardsFromBackend(GameType gameType, {required String language}) async {
+  ///
+  /// A missing or blank [level] omits `difficulty`. Does not invent A1.
+  Future<void> _prefetchCardsFromBackend(
+    GameType gameType, {
+    required String language,
+    String? level,
+  }) async {
     if (_prefetchCardsOverride != null) {
       return _prefetchCardsOverride(gameType, language: language);
     }
     final res = await ApiService.get(
       ApiContract.url(ApiContract.games.cards),
-      queryParameters: <String, dynamic>{
-        'language': language,
-        'game_id': gameType.name,
-        'difficulty': 'A1',
-        'count': 3,
-      },
+      queryParameters: buildCardsPrefetchQuery(
+        language: language,
+        gameId: gameType.name,
+        level: level,
+      ),
     );
     if (res.statusCode != 200) {
       throw Exception('Game prefetch HTTP ${res.statusCode}');
@@ -147,15 +195,18 @@ class LazyGameLoader {
   /// Load game on demand - returns result with success/failure status.
   ///
   /// A missing or blank [language] skips the request and leaves the game
-  /// unloaded. The loader does not invent a default language.
+  /// unloaded. The loader does not invent a default language. A missing or
+  /// blank [level] omits difficulty and does not invent A1.
   Future<GameLoadResult> loadGameOnDemand(
     GameType gameType, {
     String? language,
+    String? level,
   }) async {
     final labeled = labeledLanguage(language);
     if (labeled == null) {
       return GameLoadResult.failure(gameType, 'Missing language');
     }
+    final storedLevel = labeledLevel(level);
 
     if (_loadedGames[gameType] ?? false) {
       // Check if still fresh
@@ -166,7 +217,7 @@ class LazyGameLoader {
     }
 
     try {
-      await _preloadGame(gameType, language: labeled);
+      await _preloadGame(gameType, language: labeled, level: storedLevel);
       _loadedGames[gameType] = true;
       _loadTimes[gameType] = DateTime.now();
       _loadErrors.remove(gameType); // Clear any previous error
@@ -182,14 +233,16 @@ class LazyGameLoader {
   /// Retry loading a game that previously failed.
   ///
   /// A missing or blank [language] skips the request. The loader does not
-  /// invent a default language.
+  /// invent a default language. A missing or blank [level] omits difficulty
+  /// and does not invent A1.
   Future<GameLoadResult> retryGameLoad(
     GameType gameType, {
     String? language,
+    String? level,
   }) async {
     clearError(gameType);
     _loadedGames.remove(gameType);
-    return loadGameOnDemand(gameType, language: language);
+    return loadGameOnDemand(gameType, language: language, level: level);
   }
 
   /// Clear loaded games (memory management)
