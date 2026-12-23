@@ -381,7 +381,7 @@ class PolieWorkspaceBuildHost extends HookConsumerWidget {
       return null;
     }, [pendingVoiceConversationText.value]);
 
-    final modeTheme = polieThemeForMode(activeMode.value);
+    final modeTheme = polieThemeForMode(activeMode.value, colorScheme: Theme.of(context).colorScheme);
 
     return polieWorkspaceBuildHostScaffold(host, modeTheme);
   }

@@ -1,57 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:lingafriq/utils/polie_design_tokens.dart';
-import 'package:lingafriq/widgets/polie/polie_components.dart';
-import 'package:lingafriq/screens/ai_chat/ai_chat_language_setup_screen.dart';
 import 'package:lingafriq/providers/ai_chat_provider_groq.dart';
 import 'package:lingafriq/providers/tab_scaffold_provider.dart';
-import 'package:lingafriq/widgets/error_boundary.dart';
+import 'package:lingafriq/screens/ai_chat/ai_chat_language_setup_screen.dart';
+import 'package:lingafriq/theme/lingafriq_fonts.dart';
+import 'package:lingafriq/widgets/ai/ai_disclosure.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
+import 'package:lingafriq/widgets/error_boundary.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 
-/// Leading control: back when this route can pop / [onBack]; otherwise opens main drawer (tab shell).
 Widget _polieLeadingControl(
   BuildContext context,
   WidgetRef ref,
   Color textPrimary,
-  VoidCallback? onBackCallback,
+  VoidCallback? onBack,
 ) {
-  if (onBackCallback != null) {
-    return Semantics(
-      label: 'Back',
-      button: true,
-      child: IconButton(
-        icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
-        tooltip: 'Back',
-        onPressed: () {
-          HapticFeedback.lightImpact();
-          onBackCallback();
-        },
-      ),
-    );
-  }
   final canPop = Navigator.of(context).canPop();
-  if (canPop) {
+  if (canPop || onBack != null) {
     return Semantics(
       label: 'Back',
       button: true,
       child: IconButton(
         icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
-        tooltip: 'Back',
         onPressed: () {
           HapticFeedback.lightImpact();
-          Navigator.of(context).maybePop();
+          if (onBack != null) {
+            onBack();
+          } else {
+            Navigator.of(context).maybePop();
+          }
         },
       ),
     );
   }
   return Semantics(
-    label: 'Open menu',
+    label: 'Open navigation menu',
     button: true,
     child: IconButton(
       icon: Icon(Icons.menu_rounded, color: textPrimary),
-      tooltip: 'Menu',
       onPressed: () {
         HapticFeedback.lightImpact();
         ref.read(scaffoldKeyProvider).currentState?.openDrawer();
@@ -60,8 +47,8 @@ Widget _polieLeadingControl(
   );
 }
 
-/// Polie Tutor — vertical mode carousel. Afro-futurist, cinematic.
-/// Each mode opens into a full-bleed immersive workspace.
+/// LingAI mode picker — unified calm surface with all 6 modes including
+/// Conversation.
 class PolieModeSelectionScreen extends ConsumerWidget {
   final VoidCallback? onBack;
 
@@ -70,218 +57,215 @@ class PolieModeSelectionScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ErrorBoundary(
-      errorMessage: 'Unable to load mode selection. Please try again.',
+      errorMessage: 'LingAI could not load. Please try again.',
       onRetry: () {},
-      child: _buildContent(context, ref, onBack),
+      child: _buildContent(context, ref),
     );
   }
 
-  Widget _buildContent(BuildContext context, WidgetRef ref, VoidCallback? onBack) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary =
-        isDark ? PolieColors.textPrimary : PolieColors.textPrimaryLight;
-    final textSecondary =
-        isDark ? PolieColors.textSecondary : PolieColors.textSecondaryLight;
-
-    final modes = [
-      _ModeData(
+  Widget _buildContent(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
+    final modes = <_ModeCardData>[
+      const _ModeCardData(
+        title: 'Conversation',
+        description: 'Chat freely with LingAI in your chosen languages.',
+        icon: Icons.forum_outlined,
+        mode: PolieMode.conversation,
+      ),
+      const _ModeCardData(
         title: 'Translation',
-        description: 'Meaning-first, culturally fluent. Or literal word-by-word.',
+        description: 'Translate phrases with cultural notes and tone.',
         icon: Icons.translate_rounded,
-        accentColor: PolieColors.electricTeal,
         mode: PolieMode.translation,
       ),
-      _ModeData(
+      const _ModeCardData(
         title: 'Tutor',
-        description: 'Adaptive lessons, grammar, and exercises with feedback.',
-        icon: Icons.school_rounded,
-        accentColor: PolieColors.goldEmber,
+        description: 'Guided lessons with examples and practice checks.',
+        icon: Icons.menu_book_rounded,
         mode: PolieMode.tutor,
       ),
-      _ModeData(
+      const _ModeCardData(
         title: 'Roleplay',
-        description: 'Real scenarios: market, taxi, elder. Practice with character.',
-        icon: Icons.theater_comedy_rounded,
-        accentColor: PolieColors.royalAmethyst,
+        description: 'Practise real scenes with local cast characters.',
+        icon: Icons.record_voice_over_rounded,
         mode: PolieMode.roleplay,
       ),
-      _ModeData(
+      const _ModeCardData(
         title: 'Vocabulary',
-        description: 'New words, usage, and spaced repetition.',
-        icon: Icons.book_rounded,
-        accentColor: PolieColors.goldEmberLight,
+        description: 'Build recall and save learned words to your dictionary.',
+        icon: Icons.style_outlined,
         mode: PolieMode.vocab,
       ),
-      _ModeData(
+      const _ModeCardData(
         title: 'Review',
-        description: 'Strengthen memory. Review learned words and phrases.',
-        icon: Icons.refresh_rounded,
-        accentColor: PolieColors.success,
+        description: 'Practise due cards and check honest progress insights.',
+        icon: Icons.replay_rounded,
         mode: PolieMode.review,
       ),
     ];
 
     return Scaffold(
-      backgroundColor: isDark ? PolieColors.obsidian : PolieColors.surfaceContainerLight,
+      backgroundColor: cs.surface,
+      appBar: AppBar(
+        backgroundColor: cs.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        leading: _polieLeadingControl(context, ref, cs.onSurface, onBack),
+        title: Text(
+          'LingAI',
+          style: TextStyle(
+            fontFamily: LingAfriqFonts.display,
+            fontWeight: FontWeight.w700,
+            color: cs.onSurface,
+          ),
+        ),
+        actions: [AiDisclosureInfoButton(color: cs.onSurfaceVariant)],
+      ),
       body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: PolieSpacing.md, vertical: PolieSpacing.sm),
-                child: Row(
-                  children: [
-                    _polieLeadingControl(context, ref, textPrimary, onBack),
-                    Expanded(
-                      child: Text(
-                        'Polie Tutor',
-                        style: PolieTypography.h2(context).copyWith(color: textPrimary),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    const SizedBox(width: 48),
-                  ],
-                ),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerLowest,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: cs.outlineVariant),
               ),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: PolieSpacing.md),
-                child: PolieGlassCard(
-                  padding: EdgeInsets.all(PolieSpacing.lg),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          color: isDark ? PolieColors.royalAmethyst : PolieColors.primary,
-                          shape: BoxShape.circle,
-                          boxShadow: PolieElevation.level1(context),
-                        ),
-                        child: Icon(Icons.auto_awesome, color: Theme.of(context).colorScheme.onPrimary, size: 28),
-                      ),
-                      SizedBox(width: PolieSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Choose your learning mode',
-                              style: PolieTypography.h2(context).copyWith(
-                                color: textPrimary,
-                              ),
-                            ),
-                            SizedBox(height: PolieSpacing.xs),
-                            Text(
-                              'Translate, chat, tutor, roleplay, or review with Polie.',
-                              style: PolieTypography.bodySmall(context).copyWith(
-                                color: textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(height: PolieSpacing.lg),
-              Expanded(
-                child: ListView.builder(
-                  padding: EdgeInsets.symmetric(horizontal: PolieSpacing.md),
-                  itemCount: modes.length,
-                  itemBuilder: (context, index) {
-                    final data = modes[index];
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: PolieSpacing.md),
-                      child: PolieGlassCard(
-                        padding: EdgeInsets.zero,
-                        child: InkWell(
-                          onTap: () {
-                            HapticFeedback.mediumImpact();
-                            _navigateToMode(context, ref, data.mode);
-                          },
-                          borderRadius: BorderRadius.circular(PolieRadius.lg),
-                          child: Padding(
-                            padding: EdgeInsets.all(PolieSpacing.lg),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: EdgeInsets.all(PolieSpacing.md),
-                                  decoration: BoxDecoration(
-                                    color: data.accentColor.withValues(alpha: 0.25),
-                                    borderRadius: BorderRadius.circular(PolieRadius.md),
-                                  ),
-                                  child: Icon(data.icon, color: data.accentColor, size: 28),
-                                ),
-                                SizedBox(width: PolieSpacing.md),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        data.title,
-                                        style: PolieTypography.h2(context).copyWith(
-                                          color: textPrimary,
-                                        ),
-                                      ),
-                                      SizedBox(height: PolieSpacing.xs),
-                                      Text(
-                                        data.description,
-                                        style: PolieTypography.bodySmall(context).copyWith(
-                                          color: textSecondary,
-                                        ),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  size: 16,
-                                  color: textSecondary,
-                                ),
-                              ],
-                            ),
+              child: Row(
+                children: [
+                  const LingAiGuideAvatar(size: 48),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Choose a mode',
+                          style: TextStyle(
+                            fontFamily: LingAfriqFonts.display,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 17,
+                            color: cs.onSurface,
                           ),
                         ),
-                      ),
-                    ).animate().fadeIn(delay: (50 * index).ms).slideX(begin: 0.05, end: 0, duration: 300.ms);
-                  },
-                ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Practise speaking, translating, reading, and reviewing with LingAI.',
+                          style: LingAfriqFonts.roleStyle(
+                            color: cs.onSurfaceVariant,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
+            ),
+            const SizedBox(height: 16),
+            for (final data in modes) ...[
+              _ModeTile(
+                data: data,
+                onTap: () => _navigateToMode(context, ref, data.mode),
+              ),
+              const SizedBox(height: 10),
             ],
-          ),
+          ],
+        ),
       ),
     );
   }
 
   void _navigateToMode(BuildContext context, WidgetRef ref, PolieMode mode) {
-    // NOTE: Do NOT call setMode() here. The language setup screen will call
-    // setModeAndLanguage() atomically once the user picks a language.
-    // Calling setMode() prematurely triggers save/load with (new mode × old language),
-    // which is the wrong history key and causes unnecessary state churn.
-
+    HapticFeedback.selectionClick();
     Navigator.push(
       context,
-      SmoothPageRoute.platform(
+      SmoothPageRoute(
         child: AiChatLanguageSetupScreen(initialMode: mode),
       ),
     );
   }
 }
 
-class _ModeData {
+class _ModeTile extends StatelessWidget {
+  const _ModeTile({required this.data, required this.onTap});
+  final _ModeCardData data;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: cs.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: cs.outlineVariant),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: cs.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(data.icon, color: cs.onPrimaryContainer, size: 22),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      data.title,
+                      style: TextStyle(
+                        fontFamily: LingAfriqFonts.display,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      data.description,
+                      style: LingAfriqFonts.roleStyle(
+                        color: cs.onSurfaceVariant,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: cs.onSurfaceVariant,
+                size: 22,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ModeCardData {
   final String title;
   final String description;
   final IconData icon;
-  final Color accentColor;
   final PolieMode mode;
 
-  _ModeData({
+  const _ModeCardData({
     required this.title,
     required this.description,
     required this.icon,
-    required this.accentColor,
     required this.mode,
   });
 }

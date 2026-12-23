@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/theme/lingafriq_fonts.dart';
 import 'package:flutter/services.dart';
 import '../../utils/polie_design_tokens.dart';
 import 'package:lingafriq/design/tokens.g.dart';
@@ -266,22 +267,8 @@ class PoliePrimaryButton extends StatelessWidget {
               vertical: PolieSpacing.md,
             ),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  PolieColors.royalAmethyst,
-                  PolieColors.royalAmethystLight.withValues(alpha: 0.9),
-                ],
-              ),
+              color: Theme.of(context).colorScheme.primary,
               borderRadius: BorderRadius.circular(PolieRadius.md),
-              boxShadow: [
-                BoxShadow(
-                  color: PolieColors.royalAmethyst.withValues(alpha: 0.4),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ],
             ),
             child: loading
                 ? SizedBox(
@@ -437,92 +424,182 @@ class PolieFloatingLanguagePill extends StatelessWidget {
 class PolieModeSwitcherItem<T> {
   final T value;
   final String icon;
+  final IconData? iconData;
   final String label;
   const PolieModeSwitcherItem({
     required this.value,
     required this.icon,
     required this.label,
+    this.iconData,
   });
 }
 
-class PolieModeSwitcherRail<T> extends StatelessWidget {
+class PolieModeSwitcherRail<T> extends StatefulWidget {
   final T selected;
   final List<PolieModeSwitcherItem<T>> items;
   final ValueChanged<T> onChanged;
-  final Color accent;
-  final Color activeTextColor;
+  final Color? accent;
+  final Color? activeTextColor;
 
   const PolieModeSwitcherRail({
     super.key,
     required this.selected,
     required this.items,
     required this.onChanged,
-    this.accent = LingAfriqTokens.hexFFD4822A,
-    this.activeTextColor = LingAfriqTokens.hexFFFAF3E0,
+    this.accent,
+    this.activeTextColor,
   });
 
   @override
+  State<PolieModeSwitcherRail<T>> createState() =>
+      _PolieModeSwitcherRailState<T>();
+}
+
+class _PolieModeSwitcherRailState<T> extends State<PolieModeSwitcherRail<T>> {
+  final ScrollController _scroll = ScrollController();
+  List<GlobalKey> _keys = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _syncKeys();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToSelected());
+  }
+
+  @override
+  void didUpdateWidget(covariant PolieModeSwitcherRail<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.items.length != widget.items.length) {
+      _syncKeys();
+    }
+    if (oldWidget.selected != widget.selected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToSelected());
+    }
+  }
+
+  void _syncKeys() {
+    _keys = List<GlobalKey>.generate(
+      widget.items.length,
+      (_) => GlobalKey(),
+      growable: false,
+    );
+  }
+
+  void _scrollToSelected() {
+    if (!mounted || !_scroll.hasClients) return;
+    final idx = widget.items.indexWhere((e) => e.value == widget.selected);
+    if (idx < 0 || idx >= _keys.length) return;
+    final ctx = _keys[idx].currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(
+        ctx,
+        alignment: 0.4,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final compact = width < 360;
+    final cs = Theme.of(context).colorScheme;
+    final activeBg = widget.accent ?? cs.primary;
+    final activeFg = widget.activeTextColor ?? cs.onPrimary;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+
     return SizedBox(
-      height: compact ? 44 : 48,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: items.length,
-        separatorBuilder: (_, __) => SizedBox(width: compact ? 8 : 10),
-        itemBuilder: (context, index) {
-          final item = items[index];
-          final active = item.value == selected;
-          return Tooltip(
-            message: item.label,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(100),
-              onTap: () {
-                HapticFeedback.selectionClick();
-                onChanged(item.value);
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                padding: EdgeInsets.symmetric(
-                  horizontal: compact ? (active ? 12 : 8) : (active ? 16 : 10),
-                  vertical: compact ? 7 : 8,
-                ),
-                decoration: BoxDecoration(
-                  color: active ? accent : Colors.white,
-                  borderRadius: BorderRadius.circular(100),
-                  border: Border.all(
-                    color: active ? accent : LingAfriqTokens.hexFFD8D4CC,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 8,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Text(item.icon, style: TextStyle(fontSize: compact ? 14 : (active ? 16 : 15))),
-                    if (active) ...[
-                      SizedBox(width: compact ? 4 : 6),
-                      Text(
-                        item.label,
-                        style: PolieTypography.label(context).copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: activeTextColor.withValues(alpha: 0.98),
-                          fontSize: compact ? 12 : null,
-                        ),
+      height: 44,
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            Colors.black,
+            Colors.black,
+            Color(0x00000000),
+          ],
+          stops: [0.0, 0.93, 1.0],
+        ).createShader(bounds),
+        child: ListView.separated(
+          controller: _scroll,
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.only(right: 20),
+          itemCount: widget.items.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (context, index) {
+            final item = widget.items[index];
+            final active = item.value == widget.selected;
+            return Semantics(
+              key: _keys[index],
+              button: true,
+              selected: active,
+              label: item.label,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  widget.onChanged(item.value);
+                },
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: reduceMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 180),
+                    curve: Curves.easeOutCubic,
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: active ? activeBg : cs.surfaceContainerLowest,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: active ? activeBg : cs.outlineVariant,
                       ),
-                    ],
-                  ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (item.iconData != null)
+                          Icon(
+                            item.iconData,
+                            size: 16,
+                            color: active ? activeFg : cs.onSurfaceVariant,
+                          )
+                        else
+                          Text(
+                            item.icon,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: active ? activeFg : cs.onSurfaceVariant,
+                            ),
+                          ),
+                        const SizedBox(width: 6),
+                        Text(
+                          item.label,
+                          maxLines: 1,
+                          style: LingAfriqFonts.roleStyle(
+                            fontWeight:
+                                active ? FontWeight.w700 : FontWeight.w500,
+                            color: active ? activeFg : cs.onSurface,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

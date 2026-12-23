@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:lingafriq/theme/lingafriq_fonts.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_providers.dart';
 import 'package:lingafriq/screens/ai_chat/polie_workspace_shared.dart';
-import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/theme/lingafriq_fonts.dart';
 
 Widget polieBuildAnimatedWordFlow(String text, TextStyle style) {
+  final reduceMotion = false;
   final words = text
       .split(RegExp(r'\s+'))
       .where((w) => w.trim().isNotEmpty)
@@ -15,25 +15,27 @@ Widget polieBuildAnimatedWordFlow(String text, TextStyle style) {
     runSpacing: 2,
     children: [
       for (var i = 0; i < words.length; i++)
-        TweenAnimationBuilder<double>(
-          key: ValueKey('${words[i]}-$i-$text'),
-          tween: Tween(begin: 0, end: 1),
-          duration: Duration(milliseconds: 120 + (i * 20).clamp(0, 500)),
-          builder: (context, value, child) =>
-              Opacity(opacity: value, child: child),
-          child: Text(words[i], style: style),
-        ),
+        reduceMotion
+            ? Text(words[i], style: style)
+            : TweenAnimationBuilder<double>(
+                key: ValueKey('${words[i]}-$i-$text'),
+                tween: Tween(begin: 0, end: 1),
+                duration: Duration(milliseconds: 100 + (i * 15).clamp(0, 320)),
+                builder: (context, value, child) =>
+                    Opacity(opacity: value, child: child),
+                child: Text(words[i], style: style),
+              ),
     ],
   );
 }
 
 InputDecoration polieInputDecoration(ModeTheme theme, String hint) {
-  final isDark = theme.background.computeLuminance() < 0.2;
   return InputDecoration(
     hintText: hint,
-    hintStyle: isDark ? const TextStyle(color: LingAfriqTokens.hexFFD8C9B7) : null,
+    hintStyle: TextStyle(color: theme.body.withValues(alpha: 0.7)),
     filled: true,
     fillColor: theme.card,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
       borderSide: BorderSide(color: theme.border),
@@ -44,7 +46,7 @@ InputDecoration polieInputDecoration(ModeTheme theme, String hint) {
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: theme.accent, width: 1.3),
+      borderSide: BorderSide(color: theme.accent, width: 1.5),
     ),
   );
 }
@@ -55,119 +57,133 @@ Widget poliePeriodChip({
   required bool selected,
   required VoidCallback onTap,
 }) {
+  final cs = Theme.of(context).colorScheme;
   final compact = MediaQuery.sizeOf(context).width < 360;
-  return InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(12),
-    child: Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 10 : 14,
-        vertical: compact ? 8 : 10,
-      ),
-      decoration: BoxDecoration(
-        color: selected ? LingAfriqTokens.hexFFD4822A : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: LingAfriqTokens.hexFFD9CBB6),
-      ),
-      child: Text(
-        label,
-        style: LingAfriqFonts.roleStyle(
-          color: selected ? Colors.white : LingAfriqTokens.hexFF2D1B0E,
-          fontWeight: FontWeight.w700,
-          fontSize: compact ? 12 : 14,
+  return Semantics(
+    button: true,
+    selected: selected,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 40),
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 12 : 16,
+            vertical: compact ? 8 : 10,
+          ),
+          decoration: BoxDecoration(
+            color: selected ? cs.primary : cs.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: selected ? cs.primary : cs.outlineVariant,
+            ),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: LingAfriqFonts.roleStyle(
+              color: selected ? cs.onPrimary : cs.onSurface,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              fontSize: compact ? 12.5 : 13.5,
+            ),
+          ),
         ),
       ),
     ),
   );
 }
 
-ModeTheme polieThemeForMode(PolieMode mode) {
-  switch (mode) {
-    case PolieMode.translation:
-      return const ModeTheme(
-        background: LingAfriqTokens.hexFFFAF3E0,
-        card: Colors.white,
-        title: LingAfriqTokens.hexFF2D1B0E,
-        body: LingAfriqTokens.hexFF3F2A1A,
-        border: LingAfriqTokens.hexFFD9CBB6,
-        accent: LingAfriqTokens.hexFFD4822A,
-      );
-    case PolieMode.tutor:
-      return const ModeTheme(
-        background: LingAfriqTokens.hexFFFAF3E0,
-        card: Colors.white,
-        title: LingAfriqTokens.hexFF2D1B0E,
-        body: LingAfriqTokens.hexFF3F2A1A,
-        border: LingAfriqTokens.hexFFD9CBB6,
-        accent: LingAfriqTokens.hexFFD4822A,
-      );
-    case PolieMode.roleplay:
-      return const ModeTheme(
-        background: LingAfriqTokens.hexFF0F0A04,
-        card: LingAfriqTokens.hexFF1A130C,
-        title: LingAfriqTokens.hexFFFAF3E0,
-        body: LingAfriqTokens.hexFFE8DAC5,
-        border: LingAfriqTokens.hexFF3A2A1C,
-        accent: LingAfriqTokens.hexFFC4663A,
-      );
-    case PolieMode.conversation:
-      return const ModeTheme(
-        background: LingAfriqTokens.hexFFF5F0E8,
-        card: Colors.white,
-        title: LingAfriqTokens.hexFF2D1B0E,
-        body: LingAfriqTokens.hexFF3F2A1A,
-        border: LingAfriqTokens.hexFFE0D5C4,
-        accent: LingAfriqTokens.hexFFD4822A,
-      );
-    case PolieMode.vocab:
-      return const ModeTheme(
-        background: LingAfriqTokens.hexFF0F0A04,
-        card: LingAfriqTokens.hexFF1A130C,
-        title: LingAfriqTokens.hexFFFAF3E0,
-        body: LingAfriqTokens.hexFFE8DAC5,
-        border: LingAfriqTokens.hexFF3A2A1C,
-        accent: LingAfriqTokens.hexFFF2C14E,
-      );
-    case PolieMode.review:
-    case PolieMode.pronunciation:
-    case PolieMode.grammar:
-      return const ModeTheme(
-        background: LingAfriqTokens.hexFFFAF3E0,
-        card: Colors.white,
-        title: LingAfriqTokens.hexFF2D1B0E,
-        body: LingAfriqTokens.hexFF3F2A1A,
-        border: LingAfriqTokens.hexFFD9CBB6,
-        accent: LingAfriqTokens.hexFFD4822A,
-      );
+/// Returns ONE unified calm neutral + single brand accent theme across all
+/// LingAI modes (no per-mode dark screens, cream/orange splits, or textile
+/// accent palettes).
+ModeTheme polieThemeForMode(PolieMode mode, {ColorScheme? colorScheme}) {
+  if (colorScheme != null) {
+    return ModeTheme(
+      background: colorScheme.surface,
+      card: colorScheme.surfaceContainerLowest,
+      title: colorScheme.onSurface,
+      body: colorScheme.onSurfaceVariant,
+      border: colorScheme.outlineVariant,
+      accent: colorScheme.primary,
+    );
   }
+  return const ModeTheme(
+    background: LingAfriqTokens.hexFFF5F7FA,
+    card: LingAfriqTokens.hexFFFFFFFF,
+    title: LingAfriqTokens.hexFF1A1C24,
+    body: LingAfriqTokens.hexFF5C5C5C,
+    border: LingAfriqTokens.hexFFDADDEB,
+    accent: LingAfriqTokens.navy,
+  );
 }
 
 Widget polieSrsButton(
   BuildContext context,
   String label,
   Color color,
-  VoidCallback? onTap,
-) {
+  VoidCallback? onTap, {
+  String? intervalLabel,
+  Color? foregroundColor,
+}) {
+  final cs = Theme.of(context).colorScheme;
   final compact = MediaQuery.sizeOf(context).width < 360;
   final disabled = onTap == null;
-  return InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(10),
-    child: Opacity(
-      opacity: disabled ? 0.45 : 1.0,
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: compact ? 9 : 10),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: LingAfriqFonts.roleStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-            fontSize: compact ? 12 : 14,
+  final fg = foregroundColor ??
+      (color.computeLuminance() > 0.45 ? cs.onSurface : LingAfriqTokens.hexFFFFFFFF);
+  return Semantics(
+    button: true,
+    enabled: !disabled,
+    label: intervalLabel == null ? label : '$label, $intervalLabel',
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Opacity(
+        opacity: disabled ? 0.45 : 1.0,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              vertical: compact ? 8 : 10,
+              horizontal: 6,
+            ),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: color == cs.surfaceContainerLowest
+                    ? cs.outlineVariant
+                    : color,
+              ),
+            ),
+            alignment: Alignment.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LingAfriqFonts.roleStyle(
+                    color: fg,
+                    fontWeight: FontWeight.w700,
+                    fontSize: compact ? 12 : 13,
+                  ),
+                ),
+                if (intervalLabel != null && intervalLabel.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    intervalLabel,
+                    maxLines: 1,
+                    style: LingAfriqFonts.roleStyle(
+                      color: fg.withValues(alpha: 0.82),
+                      fontWeight: FontWeight.w500,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
@@ -181,44 +197,48 @@ Widget polieStatCard(
   String value,
   Color stripe,
 ) {
+  final cs = Theme.of(context).colorScheme;
   final compact = MediaQuery.sizeOf(context).width < 360;
   return Container(
-    padding: const EdgeInsets.all(10),
+    padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: LingAfriqTokens.hexFFD9CBB6),
+      color: cs.surfaceContainerLowest,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: cs.outlineVariant),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          height: 4,
-          decoration: BoxDecoration(
-            color: stripe,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          label,
-          style: LingAfriqFonts.roleStyle(fontSize: compact ? 11 : 12),
-        ),
         Row(
           children: [
-            Icon(polieStatIcon(label), size: 16, color: stripe),
+            Icon(polieStatIcon(label), size: 16, color: cs.onSurfaceVariant),
             const SizedBox(width: 6),
-            Flexible(
+            Expanded(
               child: Text(
-                value,
+                label,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.playfairDisplay(
-                  fontSize: compact ? 17 : 20,
-                  fontWeight: FontWeight.w700,
+                style: LingAfriqFonts.roleStyle(
+                  fontSize: compact ? 11.5 : 12.5,
+                  color: cs.onSurfaceVariant,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontFamily: LingAfriqFonts.display,
+            fontSize: compact ? 20 : 22,
+            fontWeight: FontWeight.w700,
+            color: cs.onSurface,
+          ),
         ),
       ],
     ),
@@ -228,19 +248,13 @@ Widget polieStatCard(
 IconData polieStatIcon(String label) {
   final normalized = label.toLowerCase();
   if (normalized.contains('word')) return Icons.menu_book_rounded;
-  if (normalized.contains('accuracy')) return Icons.trending_up_rounded;
-  if (normalized.contains('streak')) {
-    return Icons.local_fire_department_rounded;
-  }
-  if (normalized.contains('lesson')) return Icons.chat_bubble_outline_rounded;
+  if (normalized.contains('accuracy')) return Icons.track_changes_rounded;
+  if (normalized.contains('streak')) return Icons.local_fire_department_rounded;
+  if (normalized.contains('lesson')) return Icons.school_outlined;
+  if (normalized.contains('review')) return Icons.replay_rounded;
   return Icons.insights_rounded;
 }
 
 Color polieSkillColor(String skill) {
-  final s = skill.toLowerCase();
-  if (s.contains('vocab')) return LingAfriqTokens.hexFFD4822A;
-  if (s.contains('grammar')) return LingAfriqTokens.hexFF4A7C59;
-  if (s.contains('pronunciation')) return LingAfriqTokens.hexFFE2B93B;
-  if (s.contains('conversation')) return LingAfriqTokens.hexFFC4663A;
-  return LingAfriqTokens.hexFFD4822A;
+  return LingAfriqTokens.navy;
 }
