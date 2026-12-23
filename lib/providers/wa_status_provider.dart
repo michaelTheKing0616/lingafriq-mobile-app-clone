@@ -211,14 +211,19 @@ class WaStatusNotifier extends Notifier<WaStatusState> {
   }
 
   Future<bool> deleteStatus(String statusId) async {
-    final before = state.mine;
-    state = state.copyWith(mine: before.where((item) => item.id != statusId).toList());
+    // P-197: remove the row only after the server confirms the deletion.
     try {
-      await ApiService.delete(ApiContract.url(ApiContract.wa.statusDelete(statusId)));
+      final response = await ApiService.delete(
+        ApiContract.url(ApiContract.wa.statusDelete(statusId)),
+      );
+      _ensureSuccessStatus(response.statusCode);
+      state = state.copyWith(
+        mine: state.mine.where((item) => item.id != statusId).toList(),
+      );
       return true;
     } catch (error) {
       logger.error('Failed deleting status', tag: 'wa-status', error: error);
-      state = state.copyWith(mine: before, errorMessage: 'Could not delete status.');
+      state = state.copyWith(errorMessage: 'Could not delete status.');
       return false;
     }
   }
