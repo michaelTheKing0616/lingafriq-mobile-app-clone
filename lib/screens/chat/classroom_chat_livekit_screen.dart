@@ -10,6 +10,31 @@ import 'package:lingafriq/utils/api_service.dart';
 import 'package:livekit_client/livekit_client.dart';
 import '../../widgets/whiteboard/interactive_whiteboard.dart';
 import 'package:lingafriq/avatars/avatars.dart';
+import 'package:lingafriq/widgets/livekit/livekit_video_widgets.dart';
+
+/// Avatar for a classroom LiveKit participant. A nameless avatar stays unlabeled.
+Widget classroomChatLiveKitParticipantAvatar({
+  required dynamic name,
+  required double size,
+}) {
+  final stored = storedLiveKitParticipantName(name);
+  if (stored == null) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: const DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: PanAfricanColors.primary,
+        ),
+      ),
+    );
+  }
+  return LingAfriqAvatar.fromInitials(
+    username: stored,
+    size: size,
+  );
+}
 
 /// LiveKit Classroom Chat with Video/Audio and Whiteboard
 class ClassroomChatLiveKitScreen extends HookConsumerWidget {
@@ -66,7 +91,7 @@ class ClassroomChatLiveKitScreen extends HookConsumerWidget {
           // Track participants
           participants.value = [
             {
-              'name': localP?.name ?? 'You',
+              'name': storedLiveKitParticipantName(localP?.name),
               'id': localP?.sid ?? 'local',
               'isLocal': true,
             },
@@ -78,7 +103,7 @@ class ClassroomChatLiveKitScreen extends HookConsumerWidget {
                 Map<String, RemoteParticipant>.from(room.remoteParticipants);
             final participantList = <Map<String, dynamic>>[
               {
-                'name': localP?.name ?? 'You',
+                'name': storedLiveKitParticipantName(localP?.name),
                 'id': localP?.sid ?? 'local',
                 'isLocal': true,
               },
@@ -86,7 +111,7 @@ class ClassroomChatLiveKitScreen extends HookConsumerWidget {
             for (final entry in remotePartsMap.entries) {
               final remote = entry.value;
               participantList.add({
-                'name': remote.name.isNotEmpty ? remote.name : 'Participant',
+                'name': storedLiveKitParticipantName(remote.name),
                 'id': entry.key,
                 'isLocal': false,
               });
@@ -130,7 +155,7 @@ class ClassroomChatLiveKitScreen extends HookConsumerWidget {
           IconButton(
             icon: const Icon(Icons.people),
             onPressed: () {
-              _showParticipantsList(
+              showClassroomChatLiveKitParticipantsList(
                 context,
                 participants.value,
                 localParticipant.value,
@@ -245,7 +270,7 @@ class ClassroomChatLiveKitScreen extends HookConsumerWidget {
           liveParticipant = remoteParticipants[participantId];
         }
         
-        return _VideoTile(
+        return ClassroomChatLiveKitVideoTile(
           participant: participant,
           liveParticipant: liveParticipant,
           isDark: isDark,
@@ -343,12 +368,15 @@ class ClassroomChatLiveKitScreen extends HookConsumerWidget {
   }
 }
 
-class _VideoTile extends StatelessWidget {
+/// Classroom LiveKit video tile. Missing participant names stay unlabeled.
+@visibleForTesting
+class ClassroomChatLiveKitVideoTile extends StatelessWidget {
   final Map<String, dynamic> participant;
   final Participant? liveParticipant;
   final bool isDark;
 
-  const _VideoTile({
+  const ClassroomChatLiveKitVideoTile({
+    super.key,
     required this.participant,
     this.liveParticipant,
     required this.isDark,
@@ -384,7 +412,7 @@ class _VideoTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(PanAfricanRadius.sm),
               ),
               child: Text(
-                participant['name'] ?? 'Participant',
+                storedLiveKitParticipantName(participant['name']) ?? '',
                 style: PanAfricanTypography.labelSmall(context)
                     .copyWith(color: colorScheme.onSurface),
               ),
@@ -422,13 +450,13 @@ class _VideoTile extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          LingAfriqAvatar.fromInitials(
-            username: participant['name'] ?? 'U',
+          classroomChatLiveKitParticipantAvatar(
+            name: participant['name'],
             size: 80.r,
           ),
           SizedBox(height: PanAfricanSpacing.sm),
           Text(
-            participant['name'] ?? 'Participant',
+            storedLiveKitParticipantName(participant['name']) ?? '',
             style: PanAfricanTypography.titleMedium(context),
           ),
         ],
@@ -438,8 +466,10 @@ class _VideoTile extends StatelessWidget {
 
 }
 
-/// Top-level function so both [ClassroomChatLiveKitScreen] and [_VideoTile] can call it.
-void _showParticipantsList(
+/// Top-level function so both [ClassroomChatLiveKitScreen] and
+/// [ClassroomChatLiveKitVideoTile] can call it.
+@visibleForTesting
+void showClassroomChatLiveKitParticipantsList(
   BuildContext context,
   List<Map<String, dynamic>> participants,
   LocalParticipant? localParticipant,
@@ -471,18 +501,20 @@ void _showParticipantsList(
                 final remoteParticipant = remoteParticipants[participantId];
                 
                 return ListTile(
-                  leading: LingAfriqAvatar.fromInitials(
-                    username: participant['name'] ?? 'U',
+                  leading: classroomChatLiveKitParticipantAvatar(
+                    name: participant['name'],
                     size: 40,
                   ),
                   title: Text(
-                    participant['name'] ?? 'Unknown',
+                    storedLiveKitParticipantName(participant['name']) ?? '',
                     style: PanAfricanTypography.bodyLarge(context),
                   ),
-                  subtitle: Text(
-                    isLocal ? 'You' : 'Participant',
-                    style: PanAfricanTypography.bodySmall(context),
-                  ),
+                  subtitle: isLocal
+                      ? Text(
+                          'You',
+                          style: PanAfricanTypography.bodySmall(context),
+                        )
+                      : null,
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
