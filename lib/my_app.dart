@@ -649,8 +649,11 @@ Route<dynamic>? generateAppRoute(RouteSettings settings) {
     },
     'share-progress': (_) {
       final args = settings.arguments as Map<String, dynamic>?;
-      return ShareProgressScreen(
-        cardType: args?['cardType'] as String? ?? 'daily_streak',
+      // F-120 AC2: under-18 and unknown-age learners cannot share publicly.
+      return AgePolicyRouteShell(
+        child: ShareProgressScreen(
+          cardType: args?['cardType'] as String? ?? 'daily_streak',
+        ),
       );
     },
     // Content
