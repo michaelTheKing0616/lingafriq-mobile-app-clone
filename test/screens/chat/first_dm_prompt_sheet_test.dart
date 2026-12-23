@@ -55,4 +55,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(sent, 'Hi Bayo, it is Tunde from class.');
   });
+
+  testWidgets('P9-929 failed action shows Retry not Try again', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        FirstDmPromptSheet(
+          mode: FirstDmSheetMode.inboundRequest,
+          peerDisplayName: 'Amara',
+          onAccept: () async {
+            throw Exception('network');
+          },
+          onReport: () async {},
+          onBlock: () async {},
+          onDecline: () async {},
+        ),
+      ),
+    );
+
+    await tester.tap(find.text(FirstDmCopy.acceptLabel));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Something went wrong. Retry.'), findsOneWidget);
+    expect(find.textContaining('Try again'), findsNothing);
+    expect(find.textContaining('Try Again'), findsNothing);
+  });
 }

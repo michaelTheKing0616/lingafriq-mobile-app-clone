@@ -68,7 +68,7 @@ class _FirstDmPromptSheetState extends State<FirstDmPromptSheet> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = 'Something went wrong. Try again.';
+        _error = 'Something went wrong. Retry.';
         _busy = false;
       });
       return;
