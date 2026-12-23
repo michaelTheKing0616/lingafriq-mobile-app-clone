@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lingafriq/features/polie_workspace/lingai_conversation_prefs.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_models.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_parsing.dart';
 import 'package:lingafriq/services/ai/conversation_persistence_service.dart';
@@ -116,6 +117,9 @@ Future<void> sendConversation([String? prefilledText]) async {
       conversationId: conversationId.value,
       responseStyle: conversationResponseStyle.value,
       wantsEnglish: wantsEnglish,
+      replyLanguage: LingAiConversationPrefs.replyLanguage.value,
+      translationLanguages: LingAiConversationPrefs.translationLanguages.value,
+      learnerLevel: LingAiConversationPrefs.learnerLevel.value,
       history: streamHistory,
     )) {
       if (evt is PolieConversationStreamMetaEvent) {
@@ -123,6 +127,8 @@ Future<void> sendConversation([String? prefilledText]) async {
       } else if (evt is PolieConversationStreamDeltaEvent) {
         conversationStreamingTarget.value =
             '${conversationStreamingTarget.value}${evt.text}';
+      } else if (evt is PolieConversationStreamReplaceEvent) {
+        conversationStreamingTarget.value = evt.text;
       } else if (evt is PolieConversationStreamFinalEvent) {
         finalEvent = evt;
       } else if (evt is PolieConversationStreamErrorEvent) {
@@ -143,6 +149,13 @@ Future<void> sendConversation([String? prefilledText]) async {
         ConversationPayload(
           messageTarget: finalEvent.messageTarget,
           englishTranslation: finalEvent.englishTranslation,
+          translations: finalEvent.translations
+              .map((t) => ConversationTranslation(
+                    lang: t.lang,
+                    label: t.label,
+                    text: t.text,
+                  ))
+              .toList(),
           correction: ConversationCorrection(
             tier: finalEvent.correction.tier,
             hasCorrection: finalEvent.correction.hasCorrection,

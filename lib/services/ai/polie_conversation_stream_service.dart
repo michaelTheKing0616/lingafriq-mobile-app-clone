@@ -75,6 +75,7 @@ class PolieConversationStreamFinalEvent extends PolieConversationStreamEvent {
   final String conversationId;
   final String messageTarget;
   final String? englishTranslation;
+  final List<PolieConversationStreamTranslation> translations;
   final PolieConversationStreamCorrection correction;
   final List<String> suggestedReplies;
   final List<PolieConversationStreamVocab> newVocab;
@@ -85,6 +86,7 @@ class PolieConversationStreamFinalEvent extends PolieConversationStreamEvent {
     required this.conversationId,
     required this.messageTarget,
     required this.englishTranslation,
+    this.translations = const [],
     required this.correction,
     required this.suggestedReplies,
     required this.newVocab,
@@ -135,6 +137,29 @@ class PolieConversationStreamCorrection {
       note: (json['note'] ?? '').toString(),
     );
   }
+}
+
+class PolieConversationStreamTranslation {
+  final String lang;
+  final String label;
+  final String text;
+  const PolieConversationStreamTranslation({
+    required this.lang,
+    required this.label,
+    required this.text,
+  });
+  factory PolieConversationStreamTranslation.fromJson(Map<String, dynamic> json) =>
+      PolieConversationStreamTranslation(
+        lang: (json['lang'] ?? '').toString().trim().toLowerCase(),
+        label: (json['label'] ?? '').toString().trim(),
+        text: (json['text'] ?? '').toString().trim(),
+      );
+}
+
+class PolieConversationStreamReplaceEvent extends PolieConversationStreamEvent {
+  final String text;
+  final String reason;
+  const PolieConversationStreamReplaceEvent({required this.text, this.reason = ''});
 }
 
 class PolieConversationStreamVocab {
@@ -191,6 +216,9 @@ class PolieConversationStreamService {
     String? conversationId,
     String responseStyle = 'witty',
     bool wantsEnglish = true,
+    String replyLanguage = 'target',
+    List<String> translationLanguages = const [],
+    String learnerLevel = '',
     String persona = 'encouraging_mentor',
     List<PolieConversationTurnInput> history = const [],
   }) async* {
@@ -207,6 +235,9 @@ class PolieConversationStreamService {
       'userMessage': userMessage,
       'responseStyle': responseStyle,
       'wantsEnglish': wantsEnglish,
+      'replyLanguage': replyLanguage,
+      if (translationLanguages.isNotEmpty) 'translationLanguages': translationLanguages,
+      if (learnerLevel.isNotEmpty) 'learnerLevel': learnerLevel,
       'persona': persona,
       'history': history.map((t) => t.toJson()).toList(),
     });
@@ -413,6 +444,13 @@ class _SseParser {
         final text = (json['text'] ?? '').toString();
         if (text.isNotEmpty) onEvent(PolieConversationStreamDeltaEvent(text));
         break;
+      case 'replace':
+        if (json == null) return;
+        final text = (json['text'] ?? '').toString();
+        if (text.isNotEmpty) {
+          onEvent(PolieConversationStreamReplaceEvent(text: text, reason: (json['reason'] ?? '').toString()));
+        }
+        break;
       case 'final':
         if (json == null) return;
         final replies = (json['suggestedReplies'] is List)
@@ -420,6 +458,14 @@ class _SseParser {
                 .map((e) => e.toString())
                 .toList()
             : <String>[];
+        final translations = (json['translations'] is List)
+            ? (json['translations'] as List)
+                .whereType<Map>()
+                .map((e) => PolieConversationStreamTranslation.fromJson(
+                    Map<String, dynamic>.from(e)))
+                .where((t) => t.lang.isNotEmpty && t.text.isNotEmpty)
+                .toList()
+            : <PolieConversationStreamTranslation>[];
         final vocab = (json['newVocab'] is List)
             ? (json['newVocab'] as List)
                 .whereType<Map>()
@@ -441,6 +487,7 @@ class _SseParser {
         onEvent(PolieConversationStreamFinalEvent(
           conversationId: (json['conversationId'] ?? '').toString(),
           messageTarget: (json['messageTarget'] ?? '').toString(),
+          translations: translations,
           englishTranslation: (json['englishTranslation'] is String &&
                   (json['englishTranslation'] as String).trim().isNotEmpty)
               ? json['englishTranslation'] as String

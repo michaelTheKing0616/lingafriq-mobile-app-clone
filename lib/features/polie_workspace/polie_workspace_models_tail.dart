@@ -3,9 +3,21 @@ import 'package:lingafriq/models/correction_result.dart';
 import 'package:lingafriq/models/vocabulary_progress_model.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_parsing.dart';
 
+class ConversationTranslation {
+  final String lang;
+  final String label;
+  final String text;
+  const ConversationTranslation({
+    required this.lang,
+    required this.label,
+    required this.text,
+  });
+}
+
 class ConversationPayload {
   final String messageTarget;
   final String? englishTranslation;
+  final List<ConversationTranslation> translations;
   final ConversationCorrection correction;
   final List<String> suggestedReplies;
   final List<ConversationVocab> newVocab;
@@ -16,6 +28,7 @@ class ConversationPayload {
   const ConversationPayload({
     required this.messageTarget,
     required this.englishTranslation,
+    this.translations = const [],
     required this.correction,
     required this.suggestedReplies,
     required this.newVocab,

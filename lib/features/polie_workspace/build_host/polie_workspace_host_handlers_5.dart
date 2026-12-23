@@ -63,6 +63,12 @@ try {
       const greetingPhrases = <String>{
         // Yoruba
         'bawo',
+        'ó ṣé',
+        'o se',
+        'ẹ ṣé',
+        'e se',
+        'thank you',
+        'thanks',
         'báwo',
         'bawo ni',
         'báwo ni',
