@@ -193,10 +193,13 @@ class _Snap {
   String openMessage(String id) => '/api/snap/messages/$id/open';
   String replayMessage(String id) => '/api/snap/messages/$id/replay';
   String screenshotMessage(String id) => '/api/snap/messages/$id/screenshot';
+  String likeMessage(String id) => '/api/snap/messages/$id/like';
+  String replyMessage(String id) => '/api/snap/messages/$id/reply';
   String deleteMessage(String id) => '/api/snap/messages/$id';
   String get stories => '/api/snap/stories';
   String viewStory(String id) => '/api/snap/stories/$id/view';
   String storyViewers(String id) => '/api/snap/stories/$id/viewers';
+  String likeStory(String id) => '/api/snap/stories/$id/like';
   String replyStory(String id) => '/api/snap/stories/$id/reply';
   String deleteStory(String id) => '/api/snap/stories/$id';
   String get streaks => '/api/snap/streaks';

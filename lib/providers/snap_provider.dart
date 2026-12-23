@@ -158,23 +158,138 @@ class SnapNotifier extends Notifier<SnapState> {
     required String storyId,
     required String text,
   }) async {
+    return _replyToSnapTarget(
+      targetId: storyId,
+      text: text,
+      path: ApiContract.snap.replyStory(storyId),
+      failureMessage: 'Could not send story reply.',
+      logLabel: 'Failed sending snap story reply',
+    );
+  }
+
+  /// Posts a reply to a snap message via `POST /api/snap/messages/{id}/reply`.
+  /// Succeeds only after a 2xx. Returns false on failure.
+  Future<bool> replyToMessage({
+    required String messageId,
+    required String text,
+  }) async {
+    return _replyToSnapTarget(
+      targetId: messageId,
+      text: text,
+      path: ApiContract.snap.replyMessage(messageId),
+      failureMessage: 'Could not send snap reply.',
+      logLabel: 'Failed sending snap message reply',
+    );
+  }
+
+  /// Toggles a like on a snap message via `POST /api/snap/messages/{id}/like`.
+  /// Returns the stored `liked` value, and `like_count` only when present.
+  Future<SnapLikeResult?> likeMessage(String messageId) async {
+    return _likeSnapTarget(
+      targetId: messageId,
+      path: ApiContract.snap.likeMessage(messageId),
+      logLabel: 'Failed liking snap message',
+    );
+  }
+
+  /// Toggles a like on a story via `POST /api/snap/stories/{storyId}/like`.
+  /// Returns the stored `liked` value, and `like_count` only when present.
+  Future<SnapLikeResult?> likeStory(String storyId) async {
+    return _likeSnapTarget(
+      targetId: storyId,
+      path: ApiContract.snap.likeStory(storyId),
+      logLabel: 'Failed liking snap story',
+    );
+  }
+
+  Future<bool> _replyToSnapTarget({
+    required String targetId,
+    required String text,
+    required String path,
+    required String failureMessage,
+    required String logLabel,
+  }) async {
     final String trimmed = text.trim();
-    if (storyId.isEmpty || trimmed.isEmpty) return false;
+    if (targetId.isEmpty || trimmed.isEmpty) return false;
     try {
-      await ApiService.post(
-        ApiContract.url(ApiContract.snap.replyStory(storyId)),
+      final Response<dynamic> res = await ApiService.post(
+        ApiContract.url(path),
         data: <String, String>{
           'text': trimmed,
           'message': trimmed,
         },
       );
+      if (!_isSuccessStatus(res.statusCode)) {
+        throw Exception('Snap reply was not accepted.');
+      }
       state = state.copyWith(errorMessage: null);
       return true;
     } catch (error) {
-      logger.error('Failed sending snap story reply', tag: 'snap', error: error);
-      state = state.copyWith(errorMessage: 'Could not send story reply.');
+      logger.error(logLabel, tag: 'snap', error: error);
+      state = state.copyWith(errorMessage: failureMessage);
       return false;
     }
+  }
+
+  Future<SnapLikeResult?> _likeSnapTarget({
+    required String targetId,
+    required String path,
+    required String logLabel,
+  }) async {
+    if (targetId.isEmpty) return null;
+    try {
+      final Response<dynamic> res = await ApiService.post(ApiContract.url(path));
+      if (!_isSuccessStatus(res.statusCode)) {
+        throw Exception('Snap like was not accepted.');
+      }
+      final SnapLikeResult? stored = _readStoredLike(res.data);
+      if (stored == null) {
+        throw Exception('Snap like did not return a stored liked value.');
+      }
+      state = state.copyWith(errorMessage: null);
+      return stored;
+    } catch (error) {
+      logger.error(logLabel, tag: 'snap', error: error);
+      state = state.copyWith(errorMessage: 'Could not update this like.');
+      return null;
+    }
+  }
+
+  SnapLikeResult? _readStoredLike(dynamic raw) {
+    final Map<String, dynamic> body = _extractMap(raw);
+    if (body.isEmpty) return null;
+    final Map<String, dynamic> nested = body['data'] is Map
+        ? Map<String, dynamic>.from(body['data'] as Map)
+        : const <String, dynamic>{};
+    if (body['success'] == false || nested['success'] == false) {
+      return null;
+    }
+    final bool? liked = _readStoredLiked(nested['liked'] ?? body['liked']);
+    if (liked == null) return null;
+    final bool hasLikeCount = nested.containsKey('like_count') ||
+        nested.containsKey('likeCount') ||
+        body.containsKey('like_count') ||
+        body.containsKey('likeCount');
+    final int? likeCount = hasLikeCount
+        ? _readOptionalCount(
+            nested['like_count'] ??
+                nested['likeCount'] ??
+                body['like_count'] ??
+                body['likeCount'],
+          )
+        : null;
+    return SnapLikeResult(liked: liked, likeCount: likeCount);
+  }
+
+  bool? _readStoredLiked(dynamic raw) {
+    if (raw is bool) return raw;
+    return null;
+  }
+
+  int? _readOptionalCount(dynamic raw) {
+    if (raw is int) return raw;
+    if (raw is num) return raw.toInt();
+    return null;
   }
 
   Future<bool> replayMessage(String messageId) async {
@@ -287,6 +402,18 @@ class SnapNotifier extends Notifier<SnapState> {
     }
     return null;
   }
+}
+
+/// Stored like result from a snap like route. [likeCount] is null when the
+/// server omitted `like_count`.
+class SnapLikeResult {
+  const SnapLikeResult({
+    required this.liked,
+    this.likeCount,
+  });
+
+  final bool liked;
+  final int? likeCount;
 }
 
 final snapProvider = NotifierProvider<SnapNotifier, SnapState>(SnapNotifier.new);
