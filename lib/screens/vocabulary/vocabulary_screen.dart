@@ -13,6 +13,18 @@ import '../../widgets/skeleton_loader.dart';
 import 'flashcard_review_screen.dart';
 import '../../providers/tts_provider.dart';
 
+/// Stored vocabulary speak language. Missing, null, or blank stays unlabeled.
+String? storedVocabularySpeakLanguage(Object? value) {
+  if (value is! String) {
+    return null;
+  }
+  final String stored = value.trim();
+  if (stored.isEmpty) {
+    return null;
+  }
+  return stored;
+}
+
 /// Vocabulary Screen - View and manage learned words
 class VocabularyScreen extends ConsumerStatefulWidget {
   final String? language;
@@ -113,6 +125,22 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
     return filtered;
   }
 
+  String? _storedSpeakLanguage(String? language) {
+    return storedVocabularySpeakLanguage(language) ??
+        storedVocabularySpeakLanguage(widget.language);
+  }
+
+  Future<void> _speakFallback(String fallbackText, String? language) async {
+    final String? storedLanguage = _storedSpeakLanguage(language);
+    if (storedLanguage == null) {
+      return;
+    }
+    await ref.read(ttsProvider.notifier).speak(
+      fallbackText,
+      languageName: storedLanguage,
+    );
+  }
+
   Future<void> _playAudio(
     String? audioUrl, {
     String? fallbackText,
@@ -121,10 +149,7 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
     final resolvedUrl = resolveMediaUrl(audioUrl);
     if (resolvedUrl == null || resolvedUrl.isEmpty) {
       if (fallbackText != null && fallbackText.trim().isNotEmpty) {
-        await ref.read(ttsProvider.notifier).speak(
-          fallbackText,
-          languageName: language ?? widget.language ?? 'english',
-        );
+        await _speakFallback(fallbackText, language);
       }
       return;
     }
@@ -134,10 +159,7 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
     } catch (e) {
       debugPrint('Error playing audio: $e');
       if (fallbackText != null && fallbackText.trim().isNotEmpty) {
-        await ref.read(ttsProvider.notifier).speak(
-          fallbackText,
-          languageName: language ?? widget.language ?? 'english',
-        );
+        await _speakFallback(fallbackText, language);
       }
     }
   }
