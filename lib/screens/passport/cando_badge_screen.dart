@@ -181,7 +181,7 @@ class _ErrorState extends StatelessWidget {
         FilledButton(
           onPressed: onRetry,
           style: FilledButton.styleFrom(minimumSize: Size.fromHeight(48.h)),
-          child: const Text('Try again'),
+          child: const Text('Retry'),
         ),
       ],
     );
