@@ -92,7 +92,7 @@ class _ReportItemButtonState extends State<ReportItemButton> {
         case ItemReportSubmitState.queuedOffline:
           _statusMessage = 'Report saved offline. It will send when you are back online.';
         case ItemReportSubmitState.error:
-          _statusMessage = 'Could not send report. Try again.';
+          _statusMessage = 'Could not send report. Retry.';
         case ItemReportSubmitState.submitting:
         case ItemReportSubmitState.idle:
           _statusMessage = null;
