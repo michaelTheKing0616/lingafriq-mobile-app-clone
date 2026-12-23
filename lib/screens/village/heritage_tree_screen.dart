@@ -24,7 +24,7 @@ class _HeritageTreeScreenState extends ConsumerState<HeritageTreeScreen> {
     );
   }
 
-  IconData _stageIcon(String stage) {
+  IconData _stageIcon(String? stage) {
     switch (stage) {
       case 'seed':
         return Icons.grain;
@@ -59,8 +59,7 @@ class _HeritageTreeScreenState extends ConsumerState<HeritageTreeScreen> {
               Text('Growing your tree…', style: PanAfricanTypography.bodyMedium(context))
             else ...[
               Semantics(
-                label:
-                    'Heritage tree stage ${tree.stage}, ${tree.canDoCount} verified can-dos',
+                label: _heritageSemanticsLabel(tree),
                 child: AnimatedContainer(
                   duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 400),
                   curve: Curves.easeOutCubic,
@@ -83,12 +82,14 @@ class _HeritageTreeScreenState extends ConsumerState<HeritageTreeScreen> {
                         'Heritage Tree',
                         style: PanAfricanTypography.headlineSmall(context),
                       ),
-                      SizedBox(height: PanAfricanSpacing.sm),
-                      Text(
-                        '${tree.canDoCount} verified can-dos across your circle',
-                        textAlign: TextAlign.center,
-                        style: PanAfricanTypography.bodyLarge(context),
-                      ),
+                      if (tree.canDoCount != null) ...[
+                        SizedBox(height: PanAfricanSpacing.sm),
+                        Text(
+                          '${tree.canDoCount} verified can-dos across your circle',
+                          textAlign: TextAlign.center,
+                          style: PanAfricanTypography.bodyLarge(context),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -103,7 +104,7 @@ class _HeritageTreeScreenState extends ConsumerState<HeritageTreeScreen> {
               ...tree.members.map(
                 (m) => ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(m.slot),
+                  title: m.slot == null ? null : Text(m.slot!),
                   trailing: m.isViewer ? const Icon(Icons.person_outline) : null,
                 ),
               ),
@@ -113,4 +114,13 @@ class _HeritageTreeScreenState extends ConsumerState<HeritageTreeScreen> {
       ),
     );
   }
+}
+
+String _heritageSemanticsLabel(HeritageTreeSnapshot tree) {
+  final parts = <String>[
+    if (tree.stage != null) 'Heritage tree stage ${tree.stage}',
+    if (tree.canDoCount != null) '${tree.canDoCount} verified can-dos',
+  ];
+  if (parts.isEmpty) return 'Heritage Tree';
+  return parts.join(', ');
 }
