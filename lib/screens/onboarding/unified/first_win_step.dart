@@ -20,6 +20,47 @@ class _FirstWinStep extends HookConsumerWidget {
     final spoke = useState(false);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final copy = _lessonCopyFor(learningLanguage);
+    // Reviewed lesson greetings exist only for yo/ha/ig/sw/am/zu.
+    if (copy.hear.isEmpty) {
+      return _StepScaffold(
+        bottom: _PrimaryCta(
+          label: 'Continue',
+          enabled: true,
+          onPressed: () {
+            onNext(const {});
+          },
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _bidi(context, l10nOf(context).onboardingYourFirstWin),
+              style: ModernGriotTypography.headlineSmall(
+                context: context,
+                color: ModernGriotColors.onSurface,
+              ),
+            ),
+            SizedBox(height: ModernGriotSpacing.xxs.h),
+            Text(
+              _bidi(context, copy.name),
+              style: ModernGriotTypography.bodyMedium(
+                context: context,
+                color: _captionInk,
+              ),
+            ),
+            SizedBox(height: ModernGriotSpacing.lg.h),
+            Text(
+              _bidi(context, 'The greeting is unavailable.'),
+              style: ModernGriotTypography.bodyLarge(
+                context: context,
+                color: ModernGriotColors.onSurface,
+              ),
+            ),
+            SizedBox(height: ModernGriotSpacing.lg.h),
+          ],
+        ),
+      );
+    }
     final decoy = switch (learningLanguage) {
       'sw' => 'Jambo',
       'ha' => l10nOf(context).onboardingInaKwana,

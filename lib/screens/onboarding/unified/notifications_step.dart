@@ -23,10 +23,13 @@ class _NotificationsStep extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedTime = useState<String?>('sunrise');
     final lesson = _lessonCopyFor(learningLanguage);
-    final reminderLine = lesson.reminder.replaceFirst(
-      l10nOf(context).onboardingText5Minutes,
-      l10nOf(context).onboardingDailyminutesMinutes(dailyMinutes.toString()),
-    );
+    // No reviewed reminder greeting: keep the picker name, do not invent Yoruba.
+    final reminderLine = lesson.reminder.isEmpty
+        ? lesson.name
+        : lesson.reminder.replaceFirst(
+            l10nOf(context).onboardingText5Minutes,
+            l10nOf(context).onboardingDailyminutesMinutes(dailyMinutes.toString()),
+          );
 
     Future<void> finish({required bool enable}) async {
       try {

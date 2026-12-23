@@ -17,24 +17,7 @@ class _LevelPlacementStep extends HookConsumerWidget {
     {'id': 'fluent', 'label': l10nOf(context).onboardingICanHoldAConversation, 'bars': 4},
   ];
 
-  String get _langName {
-    switch (learningLanguage) {
-      case 'yo':
-        return 'Yoruba';
-      case 'sw':
-        return 'Swahili';
-      case 'ha':
-        return 'Hausa';
-      case 'ig':
-        return 'Igbo';
-      case 'zu':
-        return 'Zulu';
-      case 'am':
-        return 'Amharic';
-      default:
-        return l10nEn().onboardingThisLanguage;
-    }
-  }
+  String get _langName => _lessonCopyFor(learningLanguage).name;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -112,41 +95,51 @@ class _LevelPlacementStep extends HookConsumerWidget {
           ),
           if (showQuickCheck.value) ...[
             SizedBox(height: ModernGriotSpacing.xs.h),
-            Text(
-              _bidi(context, l10nOf(context).onboardingQuickCheckTapEachWordYou),
-              style: ModernGriotTypography.bodyMedium(
-                context: context,
-                color: _captionInk,
+            if (_quickCheckWords(learningLanguage).isEmpty)
+              Text(
+                _bidi(context, 'Quick-check words are unavailable.'),
+                style: ModernGriotTypography.bodyMedium(
+                  context: context,
+                  color: _captionInk,
+                ),
+              )
+            else ...[
+              Text(
+                _bidi(context, l10nOf(context).onboardingQuickCheckTapEachWordYou),
+                style: ModernGriotTypography.bodyMedium(
+                  context: context,
+                  color: _captionInk,
+                ),
               ),
-            ),
-            SizedBox(height: ModernGriotSpacing.xs.h),
-            Wrap(
-              spacing: ModernGriotSpacing.xs.w,
-              children: [
-                for (final word in _quickCheckWords(learningLanguage))
-                  FilterChip(
-                    label: Text(_bidi(context, word)),
-                    selected: recognizedWords.value.contains(word),
-                    onSelected: (isOn) {
-                      HapticFeedback.selectionClick();
-                      final next = Set<String>.from(recognizedWords.value);
-                      if (isOn) {
-                        next.add(word);
-                      } else {
-                        next.remove(word);
-                      }
-                      recognizedWords.value = next;
-                      if (next.isEmpty) {
-                        selected.value = 'unsure';
-                      } else if (next.length >= 2) {
-                        selected.value = 'words';
-                      } else {
-                        selected.value = 'new';
-                      }
-                    },
-                  ),
-              ],
-            ),
+              SizedBox(height: ModernGriotSpacing.xs.h),
+              Wrap(
+                spacing: ModernGriotSpacing.xs.w,
+                children: [
+                  for (final word in _quickCheckWords(learningLanguage))
+                    FilterChip(
+                      label: Text(_bidi(context, word)),
+                      selected: recognizedWords.value.contains(word),
+                      onSelected: (isOn) {
+                        HapticFeedback.selectionClick();
+                        final next = Set<String>.from(recognizedWords.value);
+                        if (isOn) {
+                          next.add(word);
+                        } else {
+                          next.remove(word);
+                        }
+                        recognizedWords.value = next;
+                        if (next.isEmpty) {
+                          selected.value = 'unsure';
+                        } else if (next.length >= 2) {
+                          selected.value = 'words';
+                        } else {
+                          selected.value = 'new';
+                        }
+                      },
+                    ),
+                ],
+              ),
+            ],
           ],
           SizedBox(height: ModernGriotSpacing.lg.h),
         ],
@@ -168,8 +161,10 @@ List<String> _quickCheckWords(String code) {
       return [copy.hear, 'አመሰግናለሁ', 'እንደምን'];
     case 'zu':
       return [copy.hear, 'Ngiyabonga', 'Unjani'];
-    default:
+    case 'yo':
       return [copy.hear, l10nEn().onboardingKR, 'Oúnjẹ'];
+    default:
+      return const [];
   }
 }
 
