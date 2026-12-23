@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lingafriq/utils/error_handler.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/providers/api_provider.dart';
 import 'package:lingafriq/utils/utils.dart';
@@ -53,6 +52,7 @@ class _ChatSearchScreenState extends ConsumerState<ChatSearchScreen> {
     setState(() {
       _isLoading = true;
       _error = null;
+      _results = const [];
     });
 
     try {
@@ -63,18 +63,18 @@ class _ChatSearchScreenState extends ConsumerState<ChatSearchScreen> {
         type: widget.type,
         limit: 100,
       );
+      if (!mounted) return;
       setState(() {
         _results = data;
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _error = null;
+        _results = const [];
+        _error = 'Could not search messages.';
       });
-      if (mounted) {
-        ErrorHandler.showError(context, e);
-      }
     }
   }
 
@@ -138,18 +138,34 @@ class _ChatSearchScreenState extends ConsumerState<ChatSearchScreen> {
           ),
           if (_isLoading)
             const LinearProgressIndicator(minHeight: 2),
-          if (_error != null)
-            Padding(
-              padding: EdgeInsets.all(PanAfricanSpacing.md),
-              child: Text(
-                _error!,
-                style: PanAfricanTypography.bodyMedium(context).copyWith(
-                  color: context.panError,
-                ),
-              ),
-            ),
           Expanded(
-            child: _results.isEmpty && !_isLoading
+            child: _error != null && !_isLoading
+                ? Semantics(
+                    label: '${_error!} Retry',
+                    child: Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(PanAfricanSpacing.lg),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              _error!,
+                              textAlign: TextAlign.center,
+                              style: PanAfricanTypography.bodyMedium(context).copyWith(
+                                color: context.panError,
+                              ),
+                            ),
+                            SizedBox(height: PanAfricanSpacing.md),
+                            FilledButton(
+                              onPressed: () => _search(_queryController.text),
+                              child: const Text('Retry'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                : _results.isEmpty && !_isLoading
                 ? Semantics(
                     label: 'No messages found. Try a different word or phrase.',
                     child: Center(
