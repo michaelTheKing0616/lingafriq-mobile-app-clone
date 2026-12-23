@@ -5,7 +5,6 @@ import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/navigation/app_shell.dart';
 import 'package:lingafriq/navigation/lens_entry.dart';
 import 'package:lingafriq/navigation/stored_learner_language.dart';
-import 'package:lingafriq/navigation/tab_routes.dart';
 import 'package:lingafriq/screens/ar/point_and_say_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
