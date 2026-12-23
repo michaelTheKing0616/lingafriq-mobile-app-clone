@@ -21,12 +21,12 @@ const signInErrorCodes = [
 const _copy = <String, Map<String, String>>{
   'en': {
     'provider_invalid':
-        "We couldn't finish signing you in with that account. Try again, or use an email link.",
+        "We couldn't finish signing you in with that account. Retry, or use an email link.",
     'provider_cancelled': 'Sign-in was cancelled. Pick a way to continue.',
     'sign_in_invalid':
-        "Something went wrong on our side. Your progress is safe. Try again.",
-    'network': "You're offline. Connect to the internet and try again.",
-    'timeout': 'That took too long. Check your connection and try again.',
+        "Something went wrong on our side. Your progress is safe. Retry.",
+    'network': "You're offline. Connect to the internet and Retry.",
+    'timeout': 'That took too long. Check your connection and Retry.',
     'rate_limited': 'Too many tries. Wait a minute, then try again.',
     'link_invalid': "That link didn't work. Ask for a new one.",
     'link_expired': 'That link has expired. Ask for a new one.',
@@ -35,8 +35,8 @@ const _copy = <String, Map<String, String>>{
     'account_exists':
         'This email already has an account. Sign in the way you did before.',
     'server':
-        "Our servers are having trouble. Your progress is safe. Try again soon.",
-    'unknown': "We couldn't sign you in. Try again, or use an email link.",
+        "Our servers are having trouble. Your progress is safe. Retry soon.",
+    'unknown': "We couldn't sign you in. Retry, or use an email link.",
   },
   'ar': {
     'provider_invalid':
