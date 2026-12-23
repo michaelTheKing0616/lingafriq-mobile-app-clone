@@ -163,7 +163,13 @@ return Container(
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  if (a.vocabReveal.value)
+                                  if (a.vocabReveal.value &&
+                                      polieVocabCardMetaLine(
+                                            partOfSpeech:
+                                                a.vocabCard!.partOfSpeech,
+                                            difficulty: a.vocabCard!.difficulty,
+                                          )
+                                          .isNotEmpty)
                                     Text(
                                       polieVocabCardMetaLine(
                                         partOfSpeech: a.vocabCard!.partOfSpeech,
@@ -211,13 +217,15 @@ return Container(
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    a.vocabCard!.pronunciation,
-                                    style: layout.bodyStyle.copyWith(
-                                      color: LingAfriqTokens.hexFFF2C14E,
+                                  if (a.vocabCard!.pronunciation.isNotEmpty) ...[
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      a.vocabCard!.pronunciation,
+                                      style: layout.bodyStyle.copyWith(
+                                        color: LingAfriqTokens.hexFFF2C14E,
+                                      ),
                                     ),
-                                  ),
+                                  ],
                                   const SizedBox(height: 6),
                                   if (!a.vocabReveal.value)
                                     Text(
@@ -227,79 +235,119 @@ return Container(
                                       ),
                                     ),
                                   if (a.vocabReveal.value) ...[
-                                    const SizedBox(height: 10),
-                                    layout.card(
-                                      color: Colors.white.withValues(alpha: 0.06),
-                                      Padding(
-                                        padding: const EdgeInsets.all(10),
-                                        child: Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    a.vocabCard!.english,
-                                                    style: layout.bodyStyle.copyWith(
-                                                      color: const Color(
-                                                        0xFFFAF3E0,
+                                    if (a.vocabCard!.english.isNotEmpty ||
+                                        a.vocabCard!.example.target.isNotEmpty ||
+                                        a.vocabCard!.example.english
+                                            .isNotEmpty) ...[
+                                      const SizedBox(height: 10),
+                                      layout.card(
+                                        color:
+                                            Colors.white.withValues(alpha: 0.06),
+                                        Padding(
+                                          padding: const EdgeInsets.all(10),
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    if (a.vocabCard!
+                                                        .english.isNotEmpty)
+                                                      Text(
+                                                        a.vocabCard!.english,
+                                                        style: layout
+                                                            .bodyStyle
+                                                            .copyWith(
+                                                          color: const Color(
+                                                            0xFFFAF3E0,
+                                                          ),
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                        ),
                                                       ),
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 4),
-                                                  Text(
+                                                    if (a.vocabCard!
+                                                            .english.isNotEmpty &&
+                                                        (a.vocabCard!.example
+                                                                .target
+                                                                .isNotEmpty ||
+                                                            a.vocabCard!
+                                                                .example
+                                                                .english
+                                                                .isNotEmpty))
+                                                      const SizedBox(height: 4),
+                                                    if (a.vocabCard!
+                                                        .example
+                                                        .target
+                                                        .isNotEmpty)
+                                                      Text(
+                                                        a.vocabCard!
+                                                            .example.target,
+                                                        style: layout
+                                                            .bodyStyle
+                                                            .copyWith(
+                                                          color: const Color(
+                                                            0xFFFAF3E0,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    if (a.vocabCard!.example
+                                                        .english.isNotEmpty)
+                                                      Text(
+                                                        a.vocabCard!
+                                                            .example.english,
+                                                        style: layout
+                                                            .bodyStyle
+                                                            .copyWith(
+                                                          color: const Color(
+                                                            0xFFD8C9B7,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+                                              if (a.vocabCard!
+                                                  .example.target.isNotEmpty)
+                                                IconButton(
+                                                  visualDensity:
+                                                      VisualDensity.compact,
+                                                  tooltip: 'Listen to example',
+                                                  onPressed: () =>
+                                                      a.onSpeakText(
                                                     a.vocabCard!.example.target,
-                                                    style: layout.bodyStyle.copyWith(
-                                                      color: const Color(
-                                                        0xFFFAF3E0,
-                                                      ),
-                                                    ),
                                                   ),
-                                                  Text(
-                                                    a.vocabCard!.example.english,
-                                                    style: layout.bodyStyle.copyWith(
-                                                      color: const Color(
-                                                        0xFFD8C9B7,
-                                                      ),
-                                                    ),
+                                                  icon: const Icon(
+                                                    Icons.volume_up_outlined,
+                                                    color: LingAfriqTokens
+                                                        .hexFFF2C14E,
                                                   ),
-                                                ],
-                                              ),
-                                            ),
-                                            IconButton(
-                                              visualDensity:
-                                                  VisualDensity.compact,
-                                              tooltip: 'Listen to example',
-                                              onPressed: () => a.onSpeakText(
-                                                a.vocabCard!.example.target,
-                                              ),
-                                              icon: const Icon(
-                                                Icons.volume_up_outlined,
-                                                color: LingAfriqTokens.hexFFF2C14E,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    layout.card(
-                                      color: Colors.white.withValues(alpha: 0.06),
-                                      Padding(
-                                        padding: const EdgeInsets.all(10),
-                                        child: Text(
-                                          '💡 Memory Peg\n${a.vocabCard!.memoryPeg}',
-                                          style: layout.bodyStyle.copyWith(
-                                            color: LingAfriqTokens.hexFFF2C14E,
+                                                ),
+                                            ],
                                           ),
                                         ),
                                       ),
-                                    ),
+                                      const SizedBox(height: 8),
+                                    ],
+                                    if (a.vocabCard!.memoryPeg.isNotEmpty)
+                                      layout.card(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.06),
+                                        Padding(
+                                          padding: const EdgeInsets.all(10),
+                                          child: Text(
+                                            '💡 Memory Peg\n${a.vocabCard!.memoryPeg}',
+                                            style: layout.bodyStyle.copyWith(
+                                              color:
+                                                  LingAfriqTokens.hexFFF2C14E,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    if (a.vocabCard!.memoryPeg.isNotEmpty)
+                                      const SizedBox(height: 8),
                                     if ((a.vocabCard!.culturalNote ?? '')
                                         .isNotEmpty) ...[
                                       const SizedBox(height: 8),
@@ -370,13 +418,16 @@ return Container(
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Last SRS choice: ${a.vocabSrsChoice ?? '-'}',
-                        style: layout.bodyStyle.copyWith(
-                          color: LingAfriqTokens.hexFFFAF3E0,
+                      if (a.vocabSrsChoice != null &&
+                          a.vocabSrsChoice!.trim().isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          'Last SRS choice: ${a.vocabSrsChoice}',
+                          style: layout.bodyStyle.copyWith(
+                            color: LingAfriqTokens.hexFFFAF3E0,
+                          ),
                         ),
-                      ),
+                      ],
                       const SizedBox(height: 8),
                       FilledButton(
                         onPressed: a.isBusy ? null : a.onLoadVocabCard,
