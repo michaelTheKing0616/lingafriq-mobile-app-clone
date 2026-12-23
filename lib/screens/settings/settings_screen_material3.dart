@@ -21,7 +21,7 @@ import 'package:lingafriq/services/offline/cache_encryption.dart'
     show CacheEncryptionService;
 import 'package:lingafriq/screens/settings/downloads_screen.dart';
 import 'package:lingafriq/services/performance/low_bandwidth_mode.dart';
-import 'package:lingafriq/screens/settings/edit_profile_screen.dart';
+import 'package:lingafriq/screens/tabs_view/profile/profile_edit_screen.dart';
 import 'package:lingafriq/screens/settings/change_password_screen.dart';
 import 'package:lingafriq/screens/settings/privacy_settings_screen.dart';
 import 'package:lingafriq/screens/settings/reminder_settings_screen.dart';
@@ -436,7 +436,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const EditProfileScreen(),
+                            builder: (context) => const ProfileEditScreen(),
                           ),
                         );
                       },
