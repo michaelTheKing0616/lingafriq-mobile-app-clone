@@ -323,10 +323,10 @@ void main() {
     expect(find.byKey(PlayHub.emptyKey), findsOneWidget);
     expect(find.text('The shelves have no games.'), findsOneWidget);
     expect(find.text('No game came back.'), findsOneWidget);
-    expect(find.text('Try again.'), findsOneWidget);
+    expect(find.text('Retry.'), findsOneWidget);
     expect(find.byKey(PlayHub.shelfKey(PlayShelfId.words)), findsNothing);
     expect(find.text('Tone Trainer'), findsNothing);
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.text('Retry'));
     await tester.pump();
     expect(retries, 1);
   });
@@ -339,8 +339,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('The game list did not open.'), findsOneWidget);
     expect(find.text('The list did not come back.'), findsOneWidget);
-    expect(find.text('Try again.'), findsOneWidget);
-    await tester.tap(find.text('Try again'));
+    expect(find.text('Retry.'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
     await tester.pump();
     expect(retries, 1);
 
@@ -353,7 +353,7 @@ void main() {
       find.text('These games are not saved on the phone.'),
       findsOneWidget,
     );
-    expect(find.text('Connect, then try again.'), findsOneWidget);
+    expect(find.text('Connect, then Retry.'), findsOneWidget);
   });
 
   testWidgets('rows stay at least 48 and wrap at 200 percent', (tester) async {

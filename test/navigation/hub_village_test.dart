@@ -302,8 +302,8 @@ void main() {
     expect(find.byKey(VillageHub.emptyKey), findsOneWidget);
     expect(find.text('No places yet.'), findsOneWidget);
     expect(find.text('The place list is empty.'), findsOneWidget);
-    expect(find.text('Try again.'), findsOneWidget);
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Retry.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
     expect(find.byKey(VillageHub.placeKey('circles')), findsNothing);
     expect(find.text('Village map'), findsNothing);
     for (final String banned in _fake) {
@@ -313,7 +313,7 @@ void main() {
       tester.widget<VillageStateMark>(find.byType(VillageStateMark)).kind,
       VillageSurfaceKind.empty,
     );
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.text('Retry'));
     await tester.pump();
     expect(retries, 1);
   });
@@ -418,8 +418,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Village did not open.'), findsOneWidget);
     expect(find.text('The place list did not come back.'), findsOneWidget);
-    expect(find.text('Try again.'), findsOneWidget);
-    await tester.tap(find.text('Try again'));
+    expect(find.text('Retry.'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
     await tester.pump();
     expect(retries, 1);
 
@@ -429,7 +429,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('The phone has no network.'), findsOneWidget);
     expect(find.text('Village is not saved on the phone.'), findsOneWidget);
-    expect(find.text('Connect, then try again.'), findsOneWidget);
+    expect(find.text('Connect, then Retry.'), findsOneWidget);
     expect(find.byKey(VillageHub.placeKey('square')), findsNothing);
   });
 

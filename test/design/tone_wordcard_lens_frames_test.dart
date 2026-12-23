@@ -501,7 +501,7 @@ Widget _tone(_Mode mode, _Roles roles, _TypeScale type) {
         headlineColor: roles.danger,
         happened: 'The tone shapes did not open.',
         why: 'This word has no saved tone on the phone.',
-        todo: 'Try again.',
+        todo: 'Retry.',
         buttons: [
           _primary(roles, type, 'Try again', 'Try again'),
         ],
@@ -517,7 +517,7 @@ Widget _tone(_Mode mode, _Roles roles, _TypeScale type) {
         headlineColor: roles.info,
         happened: 'The phone has no network.',
         why: 'The tone for this word is not saved on the phone.',
-        todo: 'Connect, then try again.',
+        todo: 'Connect, then Retry.',
         buttons: [
           _primary(roles, type, 'Try again', 'Try again'),
         ],
@@ -646,7 +646,7 @@ Widget _wordcard(_Mode mode, _Roles roles, _TypeScale type) {
         headlineColor: roles.danger,
         happened: 'The card did not load.',
         why: 'The meaning did not come back.',
-        todo: 'Try again.',
+        todo: 'Retry.',
         buttons: [
           _primary(roles, type, 'Try again', 'Try again'),
         ],
@@ -662,7 +662,7 @@ Widget _wordcard(_Mode mode, _Roles roles, _TypeScale type) {
         headlineColor: roles.info,
         happened: 'The phone has no network.',
         why: 'This word is not saved on the phone.',
-        todo: 'Connect, then try again.',
+        todo: 'Connect, then Retry.',
         buttons: [
           _primary(roles, type, 'Try again', 'Try again'),
         ],

@@ -204,14 +204,14 @@ void main() {
         GuardianChildMessagesScreen(childUserId: 7, service: f.service),
       );
       expect(
-        find.text('We could not load messages. Try again.'),
+        find.text('We could not load messages. Retry.'),
         findsOneWidget,
       );
       f.routes[_threads] = const GuardedResponse(200, {
         'ok': true,
         'threads': [],
       });
-      await t.tap(find.text('Try again'));
+      await t.tap(find.text('Retry'));
       await t.pumpAndSettle();
       expect(find.text('No direct messages yet'), findsOneWidget);
     });
@@ -429,7 +429,7 @@ void main() {
       ),
       'error': (
         const GuardedResponse(0, {}),
-        'Could not join right now. Try again.',
+        'Could not join right now. Retry.',
       ),
     };
     cases.forEach((name, c) {
@@ -809,7 +809,7 @@ void main() {
         t.widget<SwitchListTile>(find.byKey(const ValueKey('gtp-dm-31'))).value,
         isFalse,
       );
-      expect(find.text('That did not work. Try again.'), findsOneWidget);
+      expect(find.text('That did not work. Retry.'), findsOneWidget);
     });
 
     testWidgets('cancelling the confirmation changes nothing', (t) async {

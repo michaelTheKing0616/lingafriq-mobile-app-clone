@@ -341,7 +341,7 @@ void main() {
     await _pump(t, _overrides(prices: () => Future.error(Exception('store'))));
     expect(find.byKey(const Key('sub-price-error')), findsOneWidget);
     expect(
-      find.text("We couldn't load store prices. Retry to try again."),
+      find.text("We couldn't load store prices. Retry."),
       findsOneWidget,
     );
     expect(find.textContaining('standard prices'), findsNothing);

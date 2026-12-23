@@ -330,7 +330,7 @@ Widget _today(_Mode mode, _Roles roles, _TypeScale type) {
         headlineColor: roles.danger,
         happened: 'The plan did not open.',
         why: 'The lesson list did not come back.',
-        todo: 'Try again.',
+        todo: 'Retry.',
         buttons: [
           _primary(roles, type, 'Try again', 'Try again'),
         ],
@@ -346,7 +346,7 @@ Widget _today(_Mode mode, _Roles roles, _TypeScale type) {
         headlineColor: roles.info,
         happened: 'The phone has no network.',
         why: 'This plan is not saved on the phone.',
-        todo: 'Connect, then try again.',
+        todo: 'Connect, then Retry.',
         buttons: [
           _primary(roles, type, 'Try again', 'Try again'),
         ],
@@ -430,7 +430,7 @@ Widget _path(_Mode mode, _Roles roles, _TypeScale type) {
         headlineColor: roles.danger,
         happened: 'The lesson map did not open.',
         why: 'The lesson list failed to load.',
-        todo: 'Try again.',
+        todo: 'Retry.',
         buttons: [
           _primary(roles, type, 'Try again', 'Try again'),
         ],
@@ -446,7 +446,7 @@ Widget _path(_Mode mode, _Roles roles, _TypeScale type) {
         headlineColor: roles.info,
         happened: 'The phone has no network.',
         why: 'This path is not saved on the phone.',
-        todo: 'Connect, then try again.',
+        todo: 'Connect, then Retry.',
         buttons: [
           _primary(roles, type, 'Try again', 'Try again'),
         ],
@@ -595,7 +595,7 @@ Widget _lesson(_Mode mode, _Roles roles, _TypeScale type) {
         headlineColor: roles.danger,
         happened: 'The lesson stopped before the first word.',
         why: 'The lesson file is missing on this phone.',
-        todo: 'Try again. If it fails, go back to Path and pick another lesson.',
+        todo: 'Retry. If it fails, go back to Path and pick another lesson.',
         buttons: [
           _primary(roles, type, 'Try again', 'Try again'),
           _quiet(roles, type, 'Back to Path', 'Back to Path'),
@@ -612,7 +612,7 @@ Widget _lesson(_Mode mode, _Roles roles, _TypeScale type) {
         headlineColor: roles.info,
         happened: 'The phone has no network.',
         why: 'This lesson is not saved on the phone.',
-        todo: 'Connect, then try again.',
+        todo: 'Connect, then Retry.',
         buttons: [
           _primary(roles, type, 'Try again', 'Try again'),
           _quiet(roles, type, 'Back to Today', 'Back to Today'),

@@ -668,7 +668,7 @@ Widget _profile(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.danger,
       happened: 'The profile did not open.',
       why: 'The profile did not come back.',
-      todo: 'Try again.',
+      todo: 'Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _Mode.offline => _notice(
@@ -682,7 +682,7 @@ Widget _profile(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.info,
       happened: 'The phone has no network.',
       why: 'This profile is not saved on the phone.',
-      todo: 'Connect, then try again.',
+      todo: 'Connect, then Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _ => _column([
@@ -832,7 +832,7 @@ Widget _firstWord(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.onSurface,
       happened: 'There is no greeting to say.',
       why: 'No word came back.',
-      todo: 'Try again.',
+      todo: 'Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _Mode.error => _notice(
@@ -846,7 +846,7 @@ Widget _firstWord(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.danger,
       happened: 'The greeting did not load.',
       why: 'The word did not come back.',
-      todo: 'Try again.',
+      todo: 'Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _Mode.offline => _notice(
@@ -860,7 +860,7 @@ Widget _firstWord(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.info,
       happened: 'The phone has no network.',
       why: 'This greeting is not saved on the phone.',
-      todo: 'Connect, then try again.',
+      todo: 'Connect, then Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _ => _column([
@@ -960,7 +960,7 @@ Widget _levelUp(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.danger,
       happened: 'The celebration did not start.',
       why: 'The next unit did not come back.',
-      todo: 'Try again.',
+      todo: 'Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _Mode.offline => _notice(
@@ -974,7 +974,7 @@ Widget _levelUp(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.info,
       happened: 'The phone has no network.',
       why: 'The next unit is not saved on the phone.',
-      todo: 'Connect, then try again.',
+      todo: 'Connect, then Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _ => _column([

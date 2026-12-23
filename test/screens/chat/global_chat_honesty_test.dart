@@ -134,7 +134,7 @@ void main() {
     expect(find.textContaining('R-42'), findsNothing);
     expect(find.textContaining('FAKE'), findsNothing);
     expect(find.textContaining('Reference'), findsNothing);
-    expect(find.text('Couldn’t send the report. Try again.'), findsOneWidget);
+    expect(find.text('Couldn’t send the report. Retry.'), findsOneWidget);
   });
 
   testWidgets('a failed block does not mark the user blocked', (t) async {
@@ -160,7 +160,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('still here'), findsOneWidget);
     expect(find.textContaining('is blocked'), findsNothing);
-    expect(find.text('Couldn’t block. Try again.'), findsOneWidget);
+    expect(find.text('Couldn’t block. Retry.'), findsOneWidget);
     expect(live.marked, isEmpty);
   });
 

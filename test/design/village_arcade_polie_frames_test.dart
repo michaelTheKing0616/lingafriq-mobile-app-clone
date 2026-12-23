@@ -618,7 +618,7 @@ Widget _village(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.onSurface,
       happened: 'The place list is empty.',
       why: 'No place came back.',
-      todo: 'Try again.',
+      todo: 'Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _Mode.error => _notice(
@@ -632,7 +632,7 @@ Widget _village(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.danger,
       happened: 'The place list did not open.',
       why: 'The list did not come back.',
-      todo: 'Try again.',
+      todo: 'Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _Mode.offline => _notice(
@@ -646,7 +646,7 @@ Widget _village(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.info,
       happened: 'The phone has no network.',
       why: 'This village list is not saved on the phone.',
-      todo: 'Connect, then try again.',
+      todo: 'Connect, then Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _ => _column([
@@ -762,7 +762,7 @@ Widget _arcade(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.onSurface,
       happened: 'The shelves have no games.',
       why: 'No game came back.',
-      todo: 'Try again.',
+      todo: 'Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _Mode.error => _notice(
@@ -776,7 +776,7 @@ Widget _arcade(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.danger,
       happened: 'The game list did not open.',
       why: 'The list did not come back.',
-      todo: 'Try again.',
+      todo: 'Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _Mode.offline => _notice(
@@ -790,7 +790,7 @@ Widget _arcade(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.info,
       happened: 'The phone has no network.',
       why: 'These games are not saved on the phone.',
-      todo: 'Connect, then try again.',
+      todo: 'Connect, then Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _ => _column([
@@ -920,7 +920,7 @@ Widget _polie(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.danger,
       happened: 'The voice screen did not load.',
       why: 'The tutor screen did not come back.',
-      todo: 'Try again.',
+      todo: 'Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _Mode.offline => _notice(
@@ -934,7 +934,7 @@ Widget _polie(_Mode mode, _Roles roles, _TypeScale type) {
       headlineColor: roles.info,
       happened: 'The phone has no network.',
       why: 'Polie needs the network to answer.',
-      todo: 'Connect, then try again.',
+      todo: 'Connect, then Retry.',
       buttons: [_primary(roles, type, 'Try again', 'Try again')],
     ),
     _Mode.listening => _column([

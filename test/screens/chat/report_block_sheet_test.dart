@@ -60,7 +60,7 @@ void main() {
     );
     await tester.tap(find.text('Send report'));
     await tester.pumpAndSettle();
-    expect(find.text('Could not send that. Try again.'), findsOneWidget);
+    expect(find.text('Could not send that. Retry.'), findsOneWidget);
     expect(find.text('Send report'), findsOneWidget);
   });
 

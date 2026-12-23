@@ -272,13 +272,13 @@ void main() {
       find.text('Live Translate needs the network to listen and translate.'),
       findsOneWidget,
     );
-    expect(find.text('Connect, then try again.'), findsOneWidget);
+    expect(find.text('Connect, then Retry.'), findsOneWidget);
     expect(
       ModalRoute.of(tester.element(find.byType(LensOfflinePage)))!.settings.name,
       LensAction.liveTranslate.routeName,
     );
 
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     await _openLens(tester);
     await tester.tap(

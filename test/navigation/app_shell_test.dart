@@ -201,8 +201,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('The phone has no network.'), findsOneWidget);
     expect(find.text('These tabs are not saved offline.'), findsOneWidget);
-    expect(find.text('Connect, then try again.'), findsOneWidget);
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Connect, then Retry.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
   });
 
   testWidgets('reduced motion does not fade to a blank frame', (

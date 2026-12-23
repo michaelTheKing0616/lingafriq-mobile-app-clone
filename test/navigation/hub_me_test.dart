@@ -346,8 +346,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Me did not open.'), findsOneWidget);
     expect(find.text('The list did not come back.'), findsOneWidget);
-    expect(find.text('Try again.'), findsOneWidget);
-    await tester.tap(find.text('Try again'));
+    expect(find.text('Retry.'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
     await tester.pump();
     expect(retries, 1);
 
@@ -355,7 +355,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('The phone has no network.'), findsOneWidget);
     expect(find.text('Me is not saved on the phone.'), findsOneWidget);
-    expect(find.text('Connect, then try again.'), findsOneWidget);
+    expect(find.text('Connect, then Retry.'), findsOneWidget);
     expect(find.byKey(MeHub.placeKey('leagues')), findsNothing);
   });
 
