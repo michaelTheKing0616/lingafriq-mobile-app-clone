@@ -34,6 +34,28 @@ void main() {
     );
   });
 
+  testWidgets('failed passkey verification shows Retry', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: PasskeyPrompt(
+        state: PasskeyPromptState.error,
+        credentials: const [],
+        errorText: 'Verification failed',
+        onSignIn: () {},
+        onRegister: () {},
+        onRemove: (_) {},
+        onGoogle: () {},
+        onApple: () {},
+        onEmailLink: () {},
+        onRetry: () {},
+      ),
+    ));
+
+    expect(find.byKey(const Key('passkey.error')), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.text('Try Again'), findsNothing);
+  });
+
   testWidgets('an unsupported device offers Google, Apple, and email', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: PasskeyPrompt(

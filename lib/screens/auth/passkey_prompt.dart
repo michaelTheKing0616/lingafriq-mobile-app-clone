@@ -65,7 +65,7 @@ class PasskeyPrompt extends StatelessWidget {
             if (state == PasskeyPromptState.error) ...[
               Text(errorText ?? 'The passkey could not be verified', key: const Key('passkey.error')),
               const SizedBox(height: 12),
-              OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
+              OutlinedButton(onPressed: onRetry, child: const Text('Retry')),
             ],
             if (state == PasskeyPromptState.unsupported || state == PasskeyPromptState.cancelled) ...[
               OutlinedButton(onPressed: onGoogle, child: const Text('Continue with Google')),
