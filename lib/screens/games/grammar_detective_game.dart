@@ -17,6 +17,7 @@ import '../../utils/modern_griot_design_system.dart';
 import '../../widgets/griot/griot_widgets.dart';
 import '../../widgets/game/game_widgets.dart';
 import 'base_game_screen.dart';
+import '../../services/learning/pattern_library_store.dart';
 
 /// Minimum reviewed grammar cases needed to start Grammar Detective.
 const int kGrammarDetectiveMinItems = 1;
@@ -572,6 +573,15 @@ class _GrammarDetectiveGameState
           'pattern': grammarCase.grammarPattern,
       }, word: grammarCase.words.join(' '), audioPath: grammarCase.audioPath),
     );
+
+    if (isGood) {
+      // F-065 AC2: a solved case unlocks its stored grammar pattern.
+      await PatternLibraryStore.unlock(
+        pattern: grammarCase.grammarPattern,
+        language: widget.language,
+        caseId: grammarCase.id,
+      );
+    }
 
     if (!isGood) {
       await _replayMistakeAudio(grammarCase);

@@ -12,6 +12,7 @@ import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:lingafriq/utils/api_service.dart';
+import 'package:lingafriq/screens/grammar/pattern_library_section.dart';
 
 class GrammarHubScreen extends HookConsumerWidget {
   const GrammarHubScreen({super.key});
@@ -54,6 +55,7 @@ class GrammarHubScreen extends HookConsumerWidget {
             children: [
               _buildHeader(context, isDark),
               _buildLevelFilter(context, selectedLevel, isDark),
+              const PatternLibrarySection(),
               Expanded(
                 child: isLoading.value ||
                         loadKind.value != PracticeLoadKind.ready
