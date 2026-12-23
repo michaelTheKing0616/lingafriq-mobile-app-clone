@@ -84,13 +84,29 @@ String buildToneOverlayAccessibilitySummary(List<SyllableToneOverlayRow> rows) {
     if (row.correct == true) {
       parts.add('$name: correct, expected ${row.expectedToneLabel}');
     } else if (row.correct == false) {
-      final heard = row.toneLabel ?? 'unknown';
-      parts.add('$name: incorrect, expected ${row.expectedToneLabel}, heard $heard');
+      parts.add(_incorrectSyllableSummary(name, row));
     } else {
       parts.add('$name: ${ToneOverlayCopyKeys.defaultUnsureSyllable}');
     }
   }
   return parts.join('. ');
+}
+
+/// Stored heard-tone labels stay visible. Missing, null, or blank labels stay
+/// unlabeled and are never replaced with an invented default.
+String _incorrectSyllableSummary(String name, SyllableToneOverlayRow row) {
+  final heard = _storedHeardToneLabel(row.toneLabel);
+  if (heard == null) {
+    return '$name: incorrect, expected ${row.expectedToneLabel}';
+  }
+  return '$name: incorrect, expected ${row.expectedToneLabel}, heard $heard';
+}
+
+String? _storedHeardToneLabel(String? toneLabel) {
+  if (toneLabel == null) return null;
+  final stored = toneLabel.trim();
+  if (stored.isEmpty) return null;
+  return stored;
 }
 
 enum ToneOverlayStatus { loading, scored, unsure, error }
