@@ -204,6 +204,24 @@ List<String> kijijiVillageStoryLines(AppLocalizations l10n) => [
   l10n.onboardingLetUsSeeWhereYouStand,
 ];
 
+/// Stored onboarding `learning_language`, or null when the learner has not
+/// chosen one. Blank values stay missing. Does not invent Yoruba (`yo`).
+String? storedOnboardingLearningLanguage(Object? value) {
+  if (value is! String) return null;
+  final trimmed = value.trim();
+  if (trimmed.isEmpty) return null;
+  return trimmed;
+}
+
+/// Page index of the language pick step, or null when that step is not asked.
+int? unifiedOnboardingLanguagePageIndex(List<String> reask) {
+  var index = 0;
+  bool ask(Iterable<String> keys) => reask.isEmpty || keys.any(reask.contains);
+  if (reask.isEmpty) index += 1;
+  if (ask(const ['proficiency_language', 'learning_language'])) return index;
+  return null;
+}
+
 /// How many steps [UnifiedOnboardingScreen] builds for [reask].
 ///
 /// The screen asserts this stays equal to the step list so a saved step
@@ -254,8 +272,20 @@ class UnifiedOnboardingScreen extends HookConsumerWidget {
       OnboardingStateService(prefs).read(),
       stepCount: unifiedOnboardingStepCount(reask),
     );
-    final pageController = usePageController(initialPage: placed.pageIndex);
-    final currentStep = useState(placed.pageIndex);
+    final storedLanguage = storedOnboardingLearningLanguage(
+      placed.answers['learning_language'],
+    );
+    final languagePage = unifiedOnboardingLanguagePageIndex(reask);
+    // Language stays required: a later saved step without a chosen language
+    // reopens the language pick instead of inventing Yoruba.
+    final resumePage =
+        storedLanguage == null &&
+            languagePage != null &&
+            placed.pageIndex > languagePage
+        ? languagePage
+        : placed.pageIndex;
+    final pageController = usePageController(initialPage: resumePage);
+    final currentStep = useState(resumePage);
     final onboardingData = useState<Map<String, dynamic>>(
       Map<String, dynamic>.from(placed.answers),
     );
@@ -301,8 +331,48 @@ class UnifiedOnboardingScreen extends HookConsumerWidget {
       ref: ref,
       savedStateError: savedStateError,
     );
-    String language() =>
-        onboardingData.value['learning_language'] as String? ?? 'yo';
+    String? language() => storedOnboardingLearningLanguage(
+      onboardingData.value['learning_language'],
+    );
+
+    Future<void> rememberChosenLanguage(Map<String, dynamic> data) async {
+      final chosen = storedOnboardingLearningLanguage(
+        data['learning_language'],
+      );
+      if (chosen == null) return;
+      final service = OnboardingStateService(prefs);
+      final current = service.read();
+      final step = currentStep.value + 1;
+      final existing = current.state?.answersByStep[step] ?? const {};
+      final failure = await _saveOnboardingStep(
+        ref,
+        step: step,
+        answer: {
+          for (final entry in existing.entries) entry.key: entry.value,
+          ...data,
+          'learning_language': chosen,
+        },
+        replace: savedStateError.value != null && currentStep.value == 0,
+      );
+      if (!context.mounted) return;
+      if (failure != null) {
+        savedStateError.value = failure;
+        return;
+      }
+      onboardingData.value = {
+        ...onboardingData.value,
+        ...data,
+        'learning_language': chosen,
+      };
+    }
+
+    Widget withLearningLanguage(Widget Function(String code) buildStep) {
+      final code = language();
+      if (code == null) {
+        return _LanguagePickStep(onNext: rememberChosenLanguage);
+      }
+      return buildStep(code);
+    }
 
     // Reference order (pack second pass, Duolingo web 15–26): language →
     // reason → level → daily goal → first win → age → reminders → make it
@@ -341,16 +411,27 @@ class UnifiedOnboardingScreen extends HookConsumerWidget {
       addStep(_LanguagePickStep(onNext: capture), allowSkip: true);
     }
     if (ask(const ['primary_goal', 'learning_reasons'])) {
-      addStep(_ReasonStep(onNext: capture, learningLanguage: language()));
+      addStep(
+        withLearningLanguage(
+          (code) => _ReasonStep(onNext: capture, learningLanguage: code),
+        ),
+      );
     }
     // First useful step: speak one greeting before level, daily goal, or
     // other preference forms (F-148 long forms before value).
     if (reask.isEmpty) {
-      addStep(_FirstWinStep(learningLanguage: language(), onNext: capture));
+      addStep(
+        withLearningLanguage(
+          (code) => _FirstWinStep(learningLanguage: code, onNext: capture),
+        ),
+      );
     }
     if (ask(const ['self_reported_level']) || reask.isEmpty) {
       addStep(
-        _LevelPlacementStep(learningLanguage: language(), onNext: capture),
+        withLearningLanguage(
+          (code) =>
+              _LevelPlacementStep(learningLanguage: code, onNext: capture),
+        ),
       );
     }
     if (ask(const ['daily_duration_minutes'])) {
@@ -361,11 +442,13 @@ class UnifiedOnboardingScreen extends HookConsumerWidget {
     }
     if (ask(const ['preferred_time_of_day', 'reminders_enabled'])) {
       addStep(
-        _NotificationsStep(
-          dailyMinutes:
-              onboardingData.value['daily_duration_minutes'] as int? ?? 10,
-          learningLanguage: language(),
-          onNext: capture,
+        withLearningLanguage(
+          (code) => _NotificationsStep(
+            dailyMinutes:
+                onboardingData.value['daily_duration_minutes'] as int? ?? 10,
+            learningLanguage: code,
+            onNext: capture,
+          ),
         ),
       );
     }
