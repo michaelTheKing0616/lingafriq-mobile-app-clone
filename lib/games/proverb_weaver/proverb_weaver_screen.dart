@@ -224,7 +224,7 @@ class _ProverbWeaverScreenState extends State<ProverbWeaverScreen> {
         return _StateMessage(
           key: const ValueKey('error'),
           message: _loadError ?? errorCopy,
-          actionLabel: 'Try again',
+          actionLabel: 'Retry',
           onAction: () {
             setState(() => _phase = ProverbWeaverPhase.loading);
             unawaited(_bootstrap());

@@ -107,6 +107,45 @@ void main() {
     expect(AllGamesRegistry.headlinerIsPlayable(slot), isTrue);
   });
 
+  testWidgets('failed load shows Retry, not Try again', (tester) async {
+    await pumpWeaverPreview(
+      tester,
+      const ProverbWeaverScreen(
+        language: 'zu',
+        learnerLevel: 'B1',
+        initialPhase: ProverbWeaverPhase.error,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    expect(
+      find.text(
+        'We could not load proverbs for this language yet. Try another language or come back soon.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('offline phase keeps Back action', (tester) async {
+    await pumpWeaverPreview(
+      tester,
+      const ProverbWeaverScreen(
+        language: 'zu',
+        learnerLevel: 'B1',
+        initialPhase: ProverbWeaverPhase.offline,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Back'), findsOneWidget);
+    expect(
+      find.text(
+        'You are offline. We saved your place — reconnect to hear licensed proverb audio.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('locked below B1', (tester) async {
     await pumpWeaverPreview(
       tester,
