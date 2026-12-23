@@ -396,7 +396,7 @@ class _CurriculumScreenMaterial3Body extends HookConsumerWidget {
                                           MediaQuery.of(context).size.height * 0.15),
                                   AppErrorState(
                                     message:
-                                        'Unable to load curriculum data. Please try again.',
+                                        'Unable to load curriculum data. Please Retry.',
                                     onRetry: () {
                                       safeAsync(
                                         context: context,

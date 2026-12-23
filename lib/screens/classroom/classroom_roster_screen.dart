@@ -62,7 +62,7 @@ class _ClassroomRosterScreenState extends ConsumerState<ClassroomRosterScreen> {
       if (mounted) ErrorHandler.showError(context, e);
       setState(() {
         _error =
-            'We couldn\'t load your class list. Pull to refresh or try again.';
+            'We couldn\'t load your class list. Pull to refresh or Retry.';
         _loading = false;
       });
     }

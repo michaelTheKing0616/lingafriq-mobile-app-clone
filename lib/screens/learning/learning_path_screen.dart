@@ -953,7 +953,7 @@ class _LearningPathScreenState extends ConsumerState<LearningPathScreen> {
               ),
               SizedBox(height: 8.h),
               Text(
-                'Your progress is saved — check your connection and try again.',
+                'Your progress is saved — check your connection and Retry.',
                 textAlign: TextAlign.center,
                 style: ModernGriotTypography.bodySmall(context: context),
               ),

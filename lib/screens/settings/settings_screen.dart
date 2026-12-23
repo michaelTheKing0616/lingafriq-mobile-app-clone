@@ -148,7 +148,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     return ErrorBoundary(
       errorMessage:
-          'Unable to load settings. Please check your connection and try again.',
+          'Unable to load settings. Please check your connection and Retry.',
       child: _buildSettings(context),
     );
   }

@@ -115,7 +115,7 @@ class _UserConnectionsScreenState extends ConsumerState<UserConnectionsScreen> {
   @override
   Widget build(BuildContext context) {
     return ErrorBoundary(
-      errorMessage: 'Unable to load user connections. Please check your connection and try again.',
+      errorMessage: 'Unable to load user connections. Please check your connection and Retry.',
       onRetry: () {
         setState(() {});
         _initializeSocket();

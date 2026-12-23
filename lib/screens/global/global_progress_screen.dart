@@ -29,7 +29,7 @@ class _GlobalProgressScreenState extends ConsumerState<GlobalProgressScreen> {
   @override
   Widget build(BuildContext context) {
     return ErrorBoundary(
-      errorMessage: 'Unable to load global progress data. Please check your connection and try again.',
+      errorMessage: 'Unable to load global progress data. Please check your connection and Retry.',
       onRetry: () {
         ref.read(leaderboardProvider.notifier).getProfiles();
       },

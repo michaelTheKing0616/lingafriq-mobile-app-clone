@@ -31,7 +31,7 @@ class UserProfileScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return ErrorBoundary(
       errorMessage:
-          'Unable to load profile. Please check your connection and try again.',
+          'Unable to load profile. Please check your connection and Retry.',
       child: _buildProfile(context, ref),
     );
   }
@@ -121,7 +121,7 @@ class UserProfileScreen extends HookConsumerWidget {
         backgroundColor:
             isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
         body: AppErrorState(
-          message: 'Unable to load profile. Please check your connection and try again.',
+          message: 'Unable to load profile. Please check your connection and Retry.',
           onRetry: load,
         ),
       );
