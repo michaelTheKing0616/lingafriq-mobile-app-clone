@@ -4,6 +4,61 @@ import 'curriculum_service.dart';
 import 'placement/cat_engine.dart';
 import '../utils/text_sanitizer.dart';
 
+/// Stored CEFR for a generated placement exercise.
+/// Missing, null, or blank stays unlabeled. Does not invent A1.
+String storedPlacementExerciseLevel(Object? value) {
+  if (value == null) {
+    return '';
+  }
+  return value.toString().trim();
+}
+
+/// Map one generated exercise into a placement question, or null when unusable.
+/// A missing stored level stays unlabeled.
+PlacementQuestion? placementQuestionFromGeneratedExercise({
+  required Map<dynamic, dynamic> exercise,
+  required String languageCode,
+  required int counter,
+}) {
+  final type = (exercise['type'] ?? '').toString().toLowerCase();
+  final prompt = (exercise['prompt'] ?? '').toString();
+  final options =
+      (exercise['options'] as List?)?.map((e) => e.toString()).toList();
+  final answer = exercise['answer'];
+
+  if (prompt.isEmpty || options == null || options.length < 2) {
+    return null;
+  }
+
+  final correctIndex = options.indexWhere(
+    (o) =>
+        o.toString().trim().toLowerCase() ==
+        answer.toString().trim().toLowerCase(),
+  );
+  if (correctIndex < 0) {
+    return null;
+  }
+
+  final level = storedPlacementExerciseLevel(exercise['level']);
+  final skill = type.contains('grammar')
+      ? 'grammar'
+      : type.contains('listening')
+          ? 'listening'
+          : type.contains('reading')
+              ? 'reading'
+              : 'vocab';
+
+  return PlacementQuestion(
+    id: 'gen_${languageCode}_${level}_$counter',
+    languageCode: languageCode,
+    level: level,
+    skill: skill,
+    prompt: prompt,
+    options: options,
+    correctIndex: correctIndex,
+  );
+}
+
 /// Static placement test content and evaluation logic.
 /// This gives each supported language a small but meaningful set of
 /// questions at different CEFR bands. The structure is easy to extend.
@@ -91,38 +146,13 @@ class PlacementTestService {
       var counter = 0;
       for (final ex in exercises) {
         if (counter >= 8) break; // keep placement test tight
-        final type = (ex['type'] ?? '').toString().toLowerCase();
-        final prompt = (ex['prompt'] ?? '').toString();
-        final options = (ex['options'] as List?)?.map((e) => e.toString()).toList();
-        final answer = ex['answer'];
-
-        if (prompt.isEmpty || options == null || options.length < 2) continue;
-
-        final correctIndex = options.indexWhere(
-          (o) => o.toString().trim().toLowerCase() == answer.toString().trim().toLowerCase(),
+        final question = placementQuestionFromGeneratedExercise(
+          exercise: ex,
+          languageCode: langKey,
+          counter: counter,
         );
-        if (correctIndex < 0) continue;
-
-        final level = ex['level']?.toString() ?? 'A1';
-        final skill = type.contains('grammar')
-            ? 'grammar'
-            : type.contains('listening')
-                ? 'listening'
-                : type.contains('reading')
-                    ? 'reading'
-                    : 'vocab';
-
-        generated.add(
-          PlacementQuestion(
-            id: 'gen_${langKey}_${level}_$counter',
-            languageCode: langKey,
-            level: level,
-            skill: skill,
-            prompt: prompt,
-            options: options,
-            correctIndex: correctIndex,
-          ),
-        );
+        if (question == null) continue;
+        generated.add(question);
         counter++;
       }
 
