@@ -12,7 +12,7 @@ const String kTutorialTrySkipLabel = 'Skip speaking';
 const String kTutorialTryUnsureCopy =
     'We could not score this clearly. No score is shown — please try again.';
 const String kTutorialTryErrorCopy =
-    'Pronunciation scoring is unavailable. Try again when you are back online.';
+    'Pronunciation scoring is unavailable. Retry when you are back online.';
 
 enum SpeakingTryPhase {
   idle,

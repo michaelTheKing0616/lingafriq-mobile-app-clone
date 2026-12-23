@@ -5,6 +5,20 @@ import 'package:lingafriq/services/lens/lens_scoring_client.dart';
 import 'package:lingafriq/services/tutorials/speaking_try_client.dart';
 
 void main() {
+  group('tutorial try copy contract', () {
+    test('unavailable scoring uses Retry; unsure coaching keeps try again', () {
+      expect(
+        kTutorialTryErrorCopy,
+        'Pronunciation scoring is unavailable. Retry when you are back online.',
+      );
+      expect(kTutorialTryErrorCopy, isNot(contains('Try again')));
+      expect(
+        kTutorialTryUnsureCopy,
+        'We could not score this clearly. No score is shown — please try again.',
+      );
+    });
+  });
+
   group('unsure gate', () {
     test('low confidence maps to unsure without numeric score', () {
       final lens = parseSpeakingTryScoreBody({
