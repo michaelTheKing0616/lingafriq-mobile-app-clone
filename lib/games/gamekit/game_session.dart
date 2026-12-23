@@ -9,12 +9,6 @@ String? storedGameKitLevel(String? level) {
   return stored;
 }
 
-/// Difficulty argument for Polie client methods that require a String.
-/// Unlabeled levels stay empty and are not replaced with A2.
-String gameKitRequiredClientDifficulty(String? level) {
-  return storedGameKitLevel(level) ?? '';
-}
-
 /// Extended game session with performance tracking
 class GameSession {
   final String sessionId;
