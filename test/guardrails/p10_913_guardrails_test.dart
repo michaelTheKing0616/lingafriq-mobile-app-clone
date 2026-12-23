@@ -30,8 +30,8 @@ void main() {
       isTrue,
     );
     expect(
-      flashcardRosterFromApi({'ok': false}).peers,
-      isEmpty,
+      () => flashcardRosterFromApi({'ok': false}),
+      throwsA(isA<FlashcardRosterLoadException>()),
     );
   });
 }
