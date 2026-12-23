@@ -11,6 +11,9 @@ String liveTranslateLanguageLabel(String code) {
 }
 
 /// Closed language list. Learners cannot type a language code.
+///
+/// A missing [value] stays unlabeled. The picker does not invent English
+/// or Yoruba for a blank selection.
 class LiveTranslateLanguagePicker extends StatelessWidget {
   const LiveTranslateLanguagePicker({
     super.key,
@@ -21,15 +24,16 @@ class LiveTranslateLanguagePicker extends StatelessWidget {
   });
 
   final String label;
-  final String value;
+  final String? value;
   final bool enabled;
   final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final choices = liveTranslateLanguageChoices();
-    final selected = choices.contains(value) ? value : choices.first;
+    final selected = (value != null && choices.contains(value)) ? value : null;
     return DropdownButtonFormField<String>(
+      key: ValueKey<String>('$label-${selected ?? ''}'),
       initialValue: selected,
       decoration: InputDecoration(labelText: label),
       items: [

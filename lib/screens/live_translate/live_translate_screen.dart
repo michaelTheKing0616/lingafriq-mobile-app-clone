@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/screens/live_translate/enhanced_translation_parse.dart';
 import 'package:lingafriq/screens/live_translate/enhanced_translation_sections.dart';
@@ -31,11 +32,15 @@ class LiveTranslateScreen extends ConsumerStatefulWidget {
     this.sourceLanguage,
     this.targetLanguage,
     this.initialText,
+    this.loadStoredLanguage,
   });
 
   final String? sourceLanguage;
   final String? targetLanguage;
   final String? initialText;
+
+  /// Test hook: stored learner language without reading device prefs.
+  final Future<String?> Function()? loadStoredLanguage;
 
   @override
   ConsumerState<LiveTranslateScreen> createState() =>
@@ -48,8 +53,10 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
   final AudioPlayer _ttsPlayer = AudioPlayer();
   final Uuid _uuid = const Uuid();
 
-  String _sourceLang = 'english';
-  String _targetLang = 'yoruba';
+  String? _sourceLang;
+  String? _targetLang;
+  bool _languageLoading = false;
+  bool _languageLoadFailed = false;
 
   bool _speechReady = false;
   bool _offline = false;
@@ -69,16 +76,18 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
   @override
   void initState() {
     super.initState();
-    _sourceLang =
-        normalizeLiveTranslateLanguage(widget.sourceLanguage) ?? 'english';
-    _targetLang =
-        normalizeLiveTranslateLanguage(widget.targetLanguage) ?? 'yoruba';
+    _sourceLang = normalizeLiveTranslateLanguage(widget.sourceLanguage);
+    _targetLang = normalizeLiveTranslateLanguage(widget.targetLanguage);
     final initial = widget.initialText?.trim();
     if (initial != null && initial.isNotEmpty) {
       _sourceCaption = initial;
       if (enhancedTranslationTooLong(initial)) {
         _error = enhancedTranslationTooLongMessage();
       }
+    }
+    if (_targetLang == null) {
+      _languageLoading = true;
+      _loadStoredTargetLanguage();
     }
     _initSpeech();
     _ttsPlayer.playerStateStream.listen((state) {
@@ -92,6 +101,36 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
         });
       }
     });
+  }
+
+  Future<void> _loadStoredTargetLanguage() async {
+    try {
+      final loader =
+          widget.loadStoredLanguage ?? resolveNamedRouteStoredLearnerLanguage;
+      final stored = normalizeLiveTranslateLanguage(await loader());
+      if (!mounted) return;
+      setState(() {
+        _targetLang = stored;
+        _languageLoading = false;
+        _languageLoadFailed = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _targetLang = null;
+        _languageLoading = false;
+        _languageLoadFailed = true;
+      });
+    }
+  }
+
+  void _retryStoredTargetLanguage() {
+    setState(() {
+      _languageLoading = true;
+      _languageLoadFailed = false;
+      _targetLang = null;
+    });
+    _loadStoredTargetLanguage();
   }
 
   Future<void> _initSpeech() async {
@@ -146,17 +185,25 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
     if (mounted) setState(() => _micDenied = false);
   }
 
-  Map<String, dynamic> _sessionBody() => {
-        'mode': 'interpretation',
-        'sourceLang': _sourceLang,
-        'targetLang': _targetLang,
-        'qualityMode': 'balanced',
-        'output': {'captions': true, 'tts': true},
-      };
+  Map<String, dynamic> _sessionBody({
+    required String sourceLang,
+    required String targetLang,
+  }) => {
+    'mode': 'interpretation',
+    'sourceLang': sourceLang,
+    'targetLang': targetLang,
+    'qualityMode': 'balanced',
+    'output': {'captions': true, 'tts': true},
+  };
 
   Future<void> _startSession() async {
     if (_phase == LiveTranslatePhase.creatingSession ||
         _phase == LiveTranslatePhase.connectingSocket) {
+      return;
+    }
+    final sourceLang = _sourceLang;
+    final targetLang = _targetLang;
+    if (sourceLang == null || targetLang == null) {
       return;
     }
 
@@ -184,14 +231,16 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
       final dio = ref.read(client);
       final session = await LiveTranslateRealtimeClient.createSession(
         dio,
-        body: _sessionBody(),
+        body: _sessionBody(sourceLang: sourceLang, targetLang: targetLang),
       );
 
       if (session.sessionId.isEmpty || session.socketToken.isEmpty) {
         if (!mounted) {
           throw Exception('invalid live translate session');
         }
-        throw Exception(AppLocalizations.of(context)!.liveTranslateInvalidSession);
+        throw Exception(
+          AppLocalizations.of(context)!.liveTranslateInvalidSession,
+        );
       }
 
       _sessionId = session.sessionId;
@@ -220,7 +269,9 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
           setState(() {
             if (_sessionId != null) {
               _phase = LiveTranslatePhase.reconnecting;
-              _error = AppLocalizations.of(context)!.liveTranslateConnectionLost;
+              _error = AppLocalizations.of(
+                context,
+              )!.liveTranslateConnectionLost;
             }
           });
         },
@@ -228,9 +279,9 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
           if (!mounted) return;
           setState(() {
             _phase = LiveTranslatePhase.error;
-            _error = AppLocalizations.of(context)!.liveTranslateSocketError(
-              e?.toString() ?? 'unknown',
-            );
+            _error = AppLocalizations.of(
+              context,
+            )!.liveTranslateSocketError(e?.toString() ?? 'unknown');
           });
         },
         onAnyError: (e) {
@@ -244,7 +295,8 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
       if (!mounted) return;
       setState(() {
         _phase = LiveTranslatePhase.error;
-        _error = e.response?.data?.toString() ??
+        _error =
+            e.response?.data?.toString() ??
             e.message ??
             AppLocalizations.of(context)!.liveTranslateSessionFailed;
       });
@@ -283,9 +335,9 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = AppLocalizations.of(context)!.liveTranslateCouldNotPlayAudio(
-            e.toString(),
-          );
+          _error = AppLocalizations.of(
+            context,
+          )!.liveTranslateCouldNotPlayAudio(e.toString());
         });
       }
     }
@@ -316,7 +368,7 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
         _error = code == 'translation_unavailable'
             ? 'Translation is unavailable'
             : (e['message']?.toString() ??
-                AppLocalizations.of(context)!.liveTranslateSessionError);
+                  AppLocalizations.of(context)!.liveTranslateSessionError);
         _phase = LiveTranslatePhase.error;
       });
       return;
@@ -336,7 +388,8 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
     }
     if (type == 'tts.audio') {
       final b64 = e['audioBase64']?.toString() ?? '';
-      final mime = e['mime']?.toString() ??
+      final mime =
+          e['mime']?.toString() ??
           AppLocalizations.of(context)!.liveTranslateDefaultAudioMime;
       if (b64.isNotEmpty) {
         _playTts(b64, mime);
@@ -368,7 +421,8 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
       return;
     }
 
-    if (!liveTranslateOnDeviceSttSupports(_sourceLang)) {
+    final sourceLang = _sourceLang;
+    if (sourceLang == null || !liveTranslateOnDeviceSttSupports(sourceLang)) {
       setState(() {
         _error = AppLocalizations.of(context)!.liveTranslateSpeechUnavailable;
         _phase = LiveTranslatePhase.error;
@@ -445,15 +499,21 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
     });
   }
 
-  Future<void> _rememberFinal(String text, EnhancedTranslationView parsed) async {
+  Future<void> _rememberFinal(
+    String text,
+    EnhancedTranslationView parsed,
+  ) async {
     if (_savedFinalText == text) return;
     _savedFinalText = text;
     final id = _uuid.v4();
+    final sourceLang = _sourceLang;
+    final targetLang = _targetLang;
+    if (sourceLang == null || targetLang == null) return;
     final entry = enhancedTranslationEntry(
       id: id,
       sourceText: _sourceCaption,
-      sourceLanguage: _sourceLang,
-      targetLanguage: _targetLang,
+      sourceLanguage: sourceLang,
+      targetLanguage: targetLang,
       view: parsed,
     );
     try {
@@ -484,12 +544,50 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final canStart = _phase == LiveTranslatePhase.idle ||
+    final canStart =
+        _phase == LiveTranslatePhase.idle ||
         _phase == LiveTranslatePhase.error ||
         _phase == LiveTranslatePhase.reconnecting;
-    final sessionActive = _sessionId != null &&
+    final sessionActive =
+        _sessionId != null &&
         _phase != LiveTranslatePhase.idle &&
         _phase != LiveTranslatePhase.error;
+
+    if (_languageLoading) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.liveTranslateTitle)),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 12),
+              Text(l10n.loading),
+            ],
+          ),
+        ),
+      );
+    }
+    if (_languageLoadFailed) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.liveTranslateTitle)),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.errorOccurred, textAlign: TextAlign.center),
+                TextButton(
+                  onPressed: _retryStoredTargetLanguage,
+                  child: Text(l10n.lessonRetry),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -544,7 +642,10 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
             ],
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: (!canStart ||
+              onPressed:
+                  (!canStart ||
+                      _sourceLang == null ||
+                      _targetLang == null ||
                       _phase == LiveTranslatePhase.creatingSession ||
                       _phase == LiveTranslatePhase.connectingSocket)
                   ? null
@@ -558,7 +659,8 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
             ),
             const SizedBox(height: 8),
             OutlinedButton(
-              onPressed: (_phase == LiveTranslatePhase.reconnecting ||
+              onPressed:
+                  (_phase == LiveTranslatePhase.reconnecting ||
                       _phase == LiveTranslatePhase.error)
                   ? _reconnect
                   : null,
@@ -566,7 +668,8 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
             ),
             const SizedBox(height: 12),
             FilledButton.tonal(
-              onPressed: sessionActive &&
+              onPressed:
+                  sessionActive &&
                       _phase != LiveTranslatePhase.creatingSession &&
                       _phase != LiveTranslatePhase.connectingSocket
                   ? _toggleListen
@@ -601,8 +704,10 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.liveTranslateSource,
-                        style: theme.textTheme.labelLarge),
+                    Text(
+                      l10n.liveTranslateSource,
+                      style: theme.textTheme.labelLarge,
+                    ),
                     const SizedBox(height: 6),
                     Card(
                       child: Padding(
@@ -616,8 +721,10 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(l10n.liveTranslateTranslation,
-                        style: theme.textTheme.labelLarge),
+                    Text(
+                      l10n.liveTranslateTranslation,
+                      style: theme.textTheme.labelLarge,
+                    ),
                     const SizedBox(height: 6),
                     Card(
                       child: Padding(
@@ -626,8 +733,8 @@ class _LiveTranslateScreenState extends ConsumerState<LiveTranslateScreen> {
                           (_parsed != null && _parsed!.primary.isNotEmpty)
                               ? _parsed!.primary
                               : (_translationCaption.isEmpty
-                                  ? l10n.liveTranslatePlaceholderDash
-                                  : _translationCaption),
+                                    ? l10n.liveTranslatePlaceholderDash
+                                    : _translationCaption),
                           style: theme.textTheme.bodyLarge?.copyWith(
                             color: theme.colorScheme.primary,
                           ),
