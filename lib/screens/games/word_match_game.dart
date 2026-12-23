@@ -14,6 +14,7 @@ import 'package:lingafriq/screens/games/game_mastery_results_screen.dart';
 import 'package:lingafriq/services/offline/local_database_service.dart';
 import 'package:lingafriq/services/offline/vocabulary_store.dart';
 import 'package:lingafriq/services/sound_effects_service.dart';
+import 'package:lingafriq/services/quiz/diacritic_grader.dart';
 import 'package:lingafriq/utils/media_url_resolver.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/utils.dart';
@@ -50,6 +51,11 @@ class WordMatchGame extends ConsumerStatefulWidget {
   static const Key unavailableKey = ValueKey<String>('word-match-unavailable');
   static const Key loadingKey = ValueKey<String>('word-match-loading');
   static const Key audioMissingKey = ValueKey<String>('word-match-audio-missing');
+  static const Key toneTwinStartKey = ValueKey<String>('word-match-tone-twin-start');
+  static const Key toneTwinBoardKey = ValueKey<String>('word-match-tone-twin-board');
+  static const Key toneTwinReplayKey = ValueKey<String>('word-match-tone-twin-replay');
+  static Key toneTwinOptionKey(String word) =>
+      ValueKey<String>('word-match-tone-twin-option-$word');
 
   @override
   ConsumerState<WordMatchGame> createState() => _WordMatchGameState();
@@ -70,6 +76,14 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
   late final ComboTracker _comboTracker;
   AudioPlayer? _audioPlayer;
   DateTime? _roundStartedAt;
+  List<List<WordPair>> _toneTwinGroups = const [];
+  bool _toneTwinMode = false;
+  int _toneTwinIndex = 0;
+  List<WordPair> _toneTwinOptions = const [];
+  WordPair? _toneTwinTarget;
+  WordPair? _toneTwinSelected;
+  final List<GameSessionWord> _toneTwinMistakes = [];
+  final List<GameSessionWord> _toneTwinMatched = [];
 
   @override
   void initState() {
@@ -166,6 +180,8 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
 
   void _startRound(List<WordPair> pairs) {
     _wordPairs = pairs;
+    _toneTwinGroups = wordMatchToneTwinGroups(pairs);
+    _toneTwinMode = false;
     final shuffledPairs = List<WordPair>.from(_wordPairs)..shuffle();
     _leftCards = shuffledPairs
         .map(
@@ -199,7 +215,7 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
   }
 
   Future<void> _selectCard(WordCard card) async {
-    if (!_roundOpen || card.isMatched) return;
+    if (!_roundOpen || card.isMatched || _toneTwinMode) return;
 
     await _announceOrPlayAudio(card);
 
@@ -349,6 +365,176 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
     );
   }
 
+  Future<bool> _playPairAudio(WordPair pair) async {
+    final path = pair.audioPath?.trim();
+    if (path == null || !_wordMatchHasRealAudio(path)) return false;
+    try {
+      final play = widget.playWordAudio;
+      if (play != null) {
+        await play(path);
+      } else {
+        await _playExistingAudio(path);
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _startToneTwinRound() async {
+    if (_toneTwinGroups.isEmpty) return;
+    setState(() {
+      _toneTwinMode = true;
+      _toneTwinIndex = 0;
+      _toneTwinMistakes.clear();
+      _toneTwinMatched.clear();
+      _audioNotice = null;
+    });
+    await _prepareToneTwinTurn();
+  }
+
+  Future<void> _prepareToneTwinTurn() async {
+    final group = _toneTwinGroups[_toneTwinIndex];
+    final options = List<WordPair>.from(group)..shuffle();
+    final target = group[_toneTwinIndex % group.length];
+    setState(() {
+      _toneTwinOptions = options;
+      _toneTwinTarget = target;
+      _toneTwinSelected = null;
+    });
+    final played = await _playPairAudio(target);
+    if (!mounted || played) return;
+    setState(() {
+      _audioNotice = l10nOf(context).wordMatch057AudioMissing;
+    });
+  }
+
+  Future<void> _selectToneTwin(WordPair choice) async {
+    final target = _toneTwinTarget;
+    if (!_toneTwinMode || target == null || _toneTwinSelected != null) return;
+    setState(() => _toneTwinSelected = choice);
+    // F-057 AC2: both minimal-pair words play when the learner selects a card.
+    for (final option in _toneTwinOptions) {
+      if (!mounted) return;
+      await _playPairAudio(option);
+    }
+    if (!mounted) return;
+    final correct =
+        nfc(choice.translation.trim()) == nfc(target.translation.trim());
+    final word = GameSessionWord(
+      cardId: 'tone_twin_${target.translation}',
+      word: target.translation,
+      audioPath: target.audioPath,
+    );
+    setState(() {
+      if (correct) {
+        _toneTwinMatched.add(word);
+      } else {
+        _toneTwinMistakes.add(word);
+      }
+    });
+    final soundEffects = ref.read(soundEffectsProvider);
+    if (correct) {
+      soundEffects.playCorrect();
+    } else {
+      soundEffects.playIncorrect();
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+    if (_toneTwinIndex < _toneTwinGroups.length - 1) {
+      _toneTwinIndex++;
+      await _prepareToneTwinTurn();
+    } else {
+      await _finishToneTwinRound();
+    }
+  }
+
+  Future<void> _finishToneTwinRound() async {
+    if (!_roundOpen) return;
+    _roundOpen = false;
+    if (!mounted) return;
+    final started = _roundStartedAt ?? DateTime.now();
+    final payload = GameMasteryResultsPayload(
+      session: GameSession(
+        sessionId:
+            'word_match_tone_twin_${widget.language.id}_${started.millisecondsSinceEpoch}',
+        userId: 'local',
+        gameId: 'word_match',
+        language: _languageKey,
+        startTime: started,
+        metadata: {
+          'practice_not_scored': true,
+          kSessionMatchedWordsKey: [
+            for (final w in _toneTwinMatched) w.toJson(),
+          ],
+          kSessionMistakeWordsKey: [
+            for (final w in _toneTwinMistakes) w.toJson(),
+          ],
+        },
+      ),
+      skillDeltas: const [],
+      practiceNotScored: true,
+    );
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => GameMasteryResultsScreen(payload: payload),
+      ),
+    );
+  }
+
+  Widget _buildToneTwinBoard() {
+    final target = _toneTwinTarget;
+    final selected = _toneTwinSelected;
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        key: WordMatchGame.toneTwinBoardKey,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Tone twins: listen, then choose the word you heard.',
+            style: TextStyle(fontSize: 16.sp),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Round ${_toneTwinIndex + 1}/${_toneTwinGroups.length}',
+            style: TextStyle(fontSize: 14.sp, color: context.adaptive54),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: WordMatchGame.toneTwinReplayKey,
+            onPressed: target == null ? null : () => _playPairAudio(target),
+            icon: const Icon(Icons.volume_up_rounded),
+            label: const Text('Play again'),
+          ),
+          const SizedBox(height: 16),
+          for (final option in _toneTwinOptions)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: OutlinedButton(
+                key: WordMatchGame.toneTwinOptionKey(option.translation),
+                onPressed:
+                    selected == null ? () => _selectToneTwin(option) : null,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                  backgroundColor: selected == null || target == null
+                      ? null
+                      : nfc(option.translation.trim()) ==
+                              nfc(target.translation.trim())
+                          ? Colors.green.withValues(alpha: 0.18)
+                          : option == selected
+                              ? Colors.red.withValues(alpha: 0.18)
+                              : null,
+                ),
+                child:
+                    Text(option.translation, style: TextStyle(fontSize: 20.sp)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = l10nOf(context);
@@ -416,7 +602,20 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
       case _WordMatchLoadStatus.ready:
         return Column(
           children: [
+            if (_toneTwinMode)
+              Expanded(child: _buildToneTwinBoard())
+            else ...[
             _buildProgressBar(),
+            if (_toneTwinGroups.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: OutlinedButton.icon(
+                  key: WordMatchGame.toneTwinStartKey,
+                  onPressed: _startToneTwinRound,
+                  icon: const Icon(Icons.graphic_eq_rounded),
+                  label: const Text('Tone twins'),
+                ),
+              ),
             if (_audioNotice != null)
               Padding(
                 key: WordMatchGame.audioMissingKey,
@@ -445,6 +644,7 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
                 ],
               ),
             ),
+            ],
           ],
         );
     }
@@ -567,6 +767,55 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
       },
     );
   }
+}
+
+
+const Map<String, String> _kToneBaseLetters = {
+  'à': 'a', 'á': 'a', 'ā': 'a', 'À': 'A', 'Á': 'A',
+  'è': 'e', 'é': 'e', 'ē': 'e', 'É': 'E',
+  'ì': 'i', 'í': 'i', 'ī': 'i',
+  'ò': 'o', 'ó': 'o', 'ō': 'o',
+  'ù': 'u', 'ú': 'u', 'ū': 'u',
+  'ń': 'n', 'ǹ': 'n',
+};
+
+final RegExp _kCombiningToneMarks = RegExp('[\\u0300\\u0301\\u0304]');
+
+/// Letters of [word] with tone marks (grave, acute, macron) removed.
+/// Dot-below and other letter distinctions are kept.
+String wordMatchToneBase(String word) {
+  final buffer = StringBuffer();
+  for (final rune in nfc(word.trim()).runes) {
+    final ch = String.fromCharCode(rune);
+    if (_kCombiningToneMarks.hasMatch(ch)) continue;
+    buffer.write(_kToneBaseLetters[ch] ?? ch);
+  }
+  return buffer.toString().toLowerCase();
+}
+
+bool _wordMatchHasRealAudio(String? path) {
+  final resolved = resolveMediaUrl(path);
+  return resolved != null && resolved.isNotEmpty;
+}
+
+/// Tone-twin groups among [pairs]: same letters, different tone marks, and a
+/// real stored recording for every member. Groups keep stored order.
+List<List<WordPair>> wordMatchToneTwinGroups(List<WordPair> pairs) {
+  final byBase = <String, List<WordPair>>{};
+  for (final pair in pairs) {
+    if (!_wordMatchHasRealAudio(pair.audioPath)) continue;
+    final group =
+        byBase.putIfAbsent(wordMatchToneBase(pair.translation), () => []);
+    final form = nfc(pair.translation.trim());
+    if (group.any((p) => nfc(p.translation.trim()) == form)) continue;
+    group.add(pair);
+  }
+  return [
+    for (final group in byBase.values)
+      if (group.map((p) => nfc(p.translation.trim())).toSet().length >= 2 &&
+          group.map((p) => wordMatchToneBase(p.translation)).first.isNotEmpty)
+        group,
+  ];
 }
 
 class WordPair {

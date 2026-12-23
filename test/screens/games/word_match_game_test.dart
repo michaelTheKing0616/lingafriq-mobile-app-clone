@@ -142,4 +142,30 @@ void main() {
     expect(find.text('Congratulations!'), findsNothing);
     expect(find.byKey(GameMasteryResultsScreen.scoreKey), findsNothing);
   });
+  toneTwinTests();
+}
+
+void toneTwinTests() {
+  WordPair p(String w, [String? audio]) =>
+      WordPair(english: 'x', translation: w, audioPath: audio);
+
+  test('tone base removes tone marks but keeps dot-below letters', () {
+    expect(wordMatchToneBase('ìgbà'), wordMatchToneBase('igba'));
+    expect(wordMatchToneBase('i\u0300gba'), 'igba');
+    expect(wordMatchToneBase('ọkọ'), isNot(wordMatchToneBase('oko')));
+  });
+
+  test('tone twins need same letters, different tones, and real audio', () {
+    final groups = wordMatchToneTwinGroups([
+      p('igba', 'https://cdn.example/a.mp3'),
+      p('ìgbà', 'https://cdn.example/b.mp3'),
+      p('igba', 'https://cdn.example/dup.mp3'),
+      p('oko', 'https://cdn.example/c.mp3'),
+      p('ọkọ', 'https://cdn.example/d.mp3'),
+      p('owo'),
+      p('owó', 'https://cdn.example/e.mp3'),
+    ]);
+    expect(groups.length, 1);
+    expect(groups.single.map((w) => w.translation), ['igba', 'ìgbà']);
+  });
 }
