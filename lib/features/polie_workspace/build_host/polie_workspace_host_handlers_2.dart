@@ -13,6 +13,7 @@ import 'package:lingafriq/screens/ai_chat/polie_workspace_shared.dart';
 
 import 'package:lingafriq/features/polie_workspace/build_host/polie_workspace_host_state.dart';
 import 'package:lingafriq/features/polie_workspace/build_host/polie_workspace_host_handlers_1.dart';
+import 'package:lingafriq/features/polie_workspace/polie_tutor_difficulty.dart';
 
 mixin PolieWorkspaceHostHandlers2 on PolieWorkspaceHostState, PolieWorkspaceHostHandlers1 {
 Future<void> loadTutorLesson() async {
@@ -22,7 +23,8 @@ Future<void> loadTutorLesson() async {
   tutorFeedback.value = null;
   tutorFlipped.value = false;
   try {
-    final difficultyGuide = switch (tutorDifficulty.value) {
+    final selectedDifficulty = storedPolieTutorDifficulty(tutorDifficulty.value);
+    final difficultyGuide = switch (selectedDifficulty) {
       'beginner' =>
         'Focus on simple vocabulary, basic greetings, common phrases. Include heavy transliteration. Keep explanations simple and encouraging.',
       'intermediate' =>
@@ -48,7 +50,7 @@ Return STRICT JSON only.
  "practice_hint":"a subtle hint to help answer the practice question"
 }
 
-Generate a tutor card for $targetLanguage at ${tutorDifficulty.value} level.
+Generate a tutor card for $targetLanguage${polieTutorDifficultyLevelPhrase(selectedDifficulty)}.
 $difficultyGuide
 $noveltyConstraint
 Use a fresh concept each time. Nonce: $nonce
@@ -73,7 +75,7 @@ Return STRICT JSON only with all fields populated.
  "practice_question":"an instructive question for the learner to practice this concept",
  "practice_hint":"a subtle hint to help answer the practice question"
 }
-Generate a COMPLETE and DIFFERENT tutor card concept for $targetLanguage at ${tutorDifficulty.value} level.
+Generate a COMPLETE and DIFFERENT tutor card concept for $targetLanguage${polieTutorDifficultyLevelPhrase(selectedDifficulty)}.
 Do not use this concept again: ${parsed.concept}
 Do not use any of these prior concepts: ${tutorSeenConcepts.value.take(20).join(', ')}
 Nonce: ${DateTime.now().microsecondsSinceEpoch}
@@ -89,7 +91,7 @@ Nonce: ${DateTime.now().microsecondsSinceEpoch}
             };
             await PolieTutorSavedCardsService.addSeenConceptKey(
               targetLanguage: targetLanguage,
-              difficulty: tutorDifficulty.value,
+              difficulty: selectedDifficulty,
               conceptKey: retryParsed.concept.trim().toLowerCase(),
             );
             tutorLesson.value = retryParsed;
@@ -103,7 +105,7 @@ Nonce: ${DateTime.now().microsecondsSinceEpoch}
         tutorSeenConcepts.value = {...tutorSeenConcepts.value, conceptKey};
         await PolieTutorSavedCardsService.addSeenConceptKey(
           targetLanguage: targetLanguage,
-          difficulty: tutorDifficulty.value,
+          difficulty: selectedDifficulty,
           conceptKey: conceptKey,
         );
         tutorLesson.value = parsed;
@@ -122,7 +124,7 @@ Return STRICT JSON only with all fields populated.
  "practice_hint":"a subtle hint to help answer the practice question"
 }
 Do not leave concept or explanation empty.
-Generate a complete tutor card for $targetLanguage at ${tutorDifficulty.value} level.
+Generate a complete tutor card for $targetLanguage${polieTutorDifficultyLevelPhrase(selectedDifficulty)}.
 ''');
         if (retryJson != null) {
           tutorLesson.value = TutorLessonPayload.fromJson(
@@ -134,7 +136,7 @@ Generate a complete tutor card for $targetLanguage at ${tutorDifficulty.value} l
             tutorSeenConcepts.value = {...tutorSeenConcepts.value, ck};
             await PolieTutorSavedCardsService.addSeenConceptKey(
               targetLanguage: targetLanguage,
-              difficulty: tutorDifficulty.value,
+              difficulty: selectedDifficulty,
               conceptKey: ck,
             );
           }
@@ -160,7 +162,7 @@ Future<void> saveCurrentTutorCard() async {
   await PolieTutorSavedCardsService.saveCard(
     PolieTutorSavedCard(
       targetLanguage: targetLanguage,
-      difficulty: tutorDifficulty.value,
+      difficulty: storedPolieTutorDifficulty(tutorDifficulty.value),
       conceptKey: conceptKey,
       concept: lesson.concept,
       explanation: lesson.explanation,

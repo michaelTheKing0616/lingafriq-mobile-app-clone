@@ -22,6 +22,7 @@ import 'package:lingafriq/features/polie_workspace/polie_workspace_screen_widget
 import 'package:lingafriq/features/polie_workspace/polie_workspace_tx_helpers.dart';
 import 'package:lingafriq/features/polie_workspace/build_host/polie_workspace_host_runtime.dart';
 import 'package:lingafriq/features/polie_workspace/build_host/polie_workspace_build_host_scaffold.dart';
+import 'package:lingafriq/features/polie_workspace/polie_tutor_difficulty.dart';
 
 class PolieWorkspaceBuildHost extends HookConsumerWidget {
   const PolieWorkspaceBuildHost({super.key, required this.screen});
@@ -61,7 +62,8 @@ class PolieWorkspaceBuildHost extends HookConsumerWidget {
 
     final tutorLesson = useState<TutorLessonPayload?>(null);
     final tutorFeedback = useState<TutorFeedbackPayload?>(null);
-    final tutorDifficulty = useState<String>('beginner');
+    final tutorDifficulty = useState<String>('');
+    final tutorDifficultyReady = useState<bool>(false);
     final tutorFlipped = useState<bool>(false);
     final tutorAutoLoadInFlight = useRef<bool>(false);
     final tutorSeenConcepts = useRef<Set<String>>({});
@@ -292,10 +294,16 @@ class PolieWorkspaceBuildHost extends HookConsumerWidget {
       final init = screen.conversationOnly ? PolieMode.conversation : screen.initialMode;
       host.setMode(init);
       host.loadTranslationHistory();
-      if (init == PolieMode.tutor) host.loadTutorLesson();
       if (init == PolieMode.vocab) host.loadVocabCard();
       if (init == PolieMode.review) host.loadReview();
       SharedPreferences.getInstance().then((prefs) {
+        final storedDifficulty = storedPolieTutorDifficulty(
+          prefs.getString(polieTutorDifficultyPrefsKey),
+        );
+        if (storedDifficulty.isNotEmpty) {
+          tutorDifficulty.value = storedDifficulty;
+        }
+        tutorDifficultyReady.value = true;
         final dismissed = <String>{};
         for (final m in PolieMode.values) {
           if (prefs.getBool('polie_mode_intro_${m.name}_dismissed') ?? false) {
@@ -308,6 +316,17 @@ class PolieWorkspaceBuildHost extends HookConsumerWidget {
     }, const []);
 
     useEffect(() {
+      if (!tutorDifficultyReady.value) return null;
+      final storedDifficulty = storedPolieTutorDifficulty(tutorDifficulty.value);
+      if (storedDifficulty.isEmpty) return null;
+      SharedPreferences.getInstance().then((prefs) {
+        prefs.setString(polieTutorDifficultyPrefsKey, storedDifficulty);
+      });
+      return null;
+    }, [tutorDifficulty.value, tutorDifficultyReady.value]);
+
+    useEffect(() {
+      if (!tutorDifficultyReady.value) return null;
       if (activeMode.value == PolieMode.tutor &&
           tutorLesson.value == null &&
           !isBusy.value) {
@@ -319,7 +338,7 @@ class PolieWorkspaceBuildHost extends HookConsumerWidget {
         Future.microtask(host.loadVocabCard);
       }
       return null;
-    }, [activeMode.value]);
+    }, [activeMode.value, tutorDifficultyReady.value]);
 
     useEffect(
       () {
