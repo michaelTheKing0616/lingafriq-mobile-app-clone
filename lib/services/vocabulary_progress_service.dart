@@ -58,7 +58,7 @@ class VocabularyProgressService {
   }
 
   /// Add or update a word
-  Future<void> addWord(VocabularyWord word, {String category = 'general'}) async {
+  Future<void> addWord(VocabularyWord word, {String? category}) async {
     final progress = await loadProgress(word.language);
     
     final existing = progress.words[word.word];
@@ -76,7 +76,7 @@ class VocabularyProgressService {
           firstSeen: now,
           lastSeen: now,
           nextReview: now.add(const Duration(days: 1)),
-          category: category,
+          category: storedVocabularyProgressCategory(category),
         );
 
     final updatedWords = Map<String, WordMastery>.from(progress.words);
