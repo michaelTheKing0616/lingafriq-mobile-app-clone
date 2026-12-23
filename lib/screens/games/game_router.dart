@@ -6,7 +6,7 @@ import '../../services/lazy_game_loader.dart';
 import 'word_match_audio_game.dart';
 import 'pronunciation_duel_game.dart';
 import 'tone_trainer_game.dart';
-import 'speed_round_game.dart';
+import 'speed_challenge_game.dart';
 import 'story_builder_game.dart';
 import 'roleplay_adventure_game.dart';
 import 'grammar_detective_game.dart';
@@ -75,10 +75,10 @@ Widget buildGameScreen({
         onBack: onBack,
       );
     case GameType.speedRoundRemix:
-      return SpeedRoundGame(
-        language: language,
-        level: userLevel,
-        onBack: onBack,
+      // Legacy Speed Round links open Rounds mode inside Speed Challenge (F-063 AC3).
+      return SpeedChallengeGame(
+        languageName: language,
+        initialMode: SpeedChallengeMode.rounds,
       );
     case GameType.storyBuilder:
       return StoryBuilderGame(

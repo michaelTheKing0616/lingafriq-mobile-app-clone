@@ -15662,6 +15662,18 @@ abstract class AppLocalizations {
   /// **'Answer as many reviewed words as you can before the countdown ends.'**
   String get speedChallenge062Intro;
 
+  /// Speed Challenge mode: timed multiple-choice sprint
+  ///
+  /// In en, this message translates to:
+  /// **'Sprint'**
+  String get speedChallenge062ModeSprint;
+
+  /// Speed Challenge mode: Speed Round style rounds
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds'**
+  String get speedChallenge062ModeRounds;
+
   /// Speed Challenge accessibility switch that removes the countdown timer
   ///
   /// In en, this message translates to:

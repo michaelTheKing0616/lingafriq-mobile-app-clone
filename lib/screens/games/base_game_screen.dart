@@ -579,7 +579,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
                 child: RiveGlobalGuide(
                   width: 80.w,
                   height: 80.h,
-                  showInCorner: true,
+                  showInCorner: false,
                 ),
               ),
             ],
@@ -618,7 +618,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
                 child: RiveGlobalGuide(
                   width: 80.w,
                   height: 80.h,
-                  showInCorner: true,
+                  showInCorner: false,
                 ),
               ),
             ],
@@ -679,7 +679,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
               child: RiveGlobalGuide(
                 width: 80.w,
                 height: 80.h,
-                showInCorner: true,
+                showInCorner: false,
               ),
             ),
             ComboDisplayWidget(comboTracker: _comboTracker),

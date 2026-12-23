@@ -7,6 +7,7 @@ import 'package:lingafriq/models/language_response.dart';
 import 'package:lingafriq/models/offline/local_vocabulary.dart';
 import 'package:lingafriq/screens/games/game_mastery_results_screen.dart';
 import 'package:lingafriq/screens/games/speed_challenge_game.dart';
+import 'package:lingafriq/screens/games/speed_round_game.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Language _hausa() {
@@ -202,5 +203,78 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(GameMasteryResultsScreen), findsOneWidget);
+  });
+
+  testWidgets('mode picker offers Sprint and Rounds, and Rounds opens Speed Round', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final words = [
+      _word(id: '1', word: 'Ruwa', translation: 'Water'),
+      _word(id: '2', word: 'Abinci', translation: 'Food'),
+    ];
+    await tester.pumpWidget(
+      _host(
+        SpeedChallengeGame(
+          language: _hausa(),
+          dueWordsResolver: (_) => words,
+          reviewedWordsResolver: (_) => const [],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(SpeedChallengeGame.sprintModeKey), findsOneWidget);
+    expect(find.byKey(SpeedChallengeGame.roundsModeKey), findsOneWidget);
+    expect(find.byType(SpeedRoundGame), findsNothing);
+
+    await tester.tap(find.byKey(SpeedChallengeGame.roundsModeKey));
+    await tester.pump();
+    expect(find.byKey(SpeedChallengeGame.calmModeKey), findsNothing);
+
+    await tester.tap(find.byKey(SpeedChallengeGame.startKey));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(SpeedRoundGame), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('legacy Speed Round entry opens Speed Challenge in Rounds mode', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _host(
+        SpeedChallengeGame(
+          languageName: 'Hausa',
+          initialMode: SpeedChallengeMode.rounds,
+          dueWordsResolver: (_) => [
+            _word(id: '1', word: 'Ruwa', translation: 'Water'),
+            _word(id: '2', word: 'Abinci', translation: 'Food'),
+          ],
+          reviewedWordsResolver: (_) => const [],
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final picker = tester.widget<SegmentedButton<SpeedChallengeMode>>(
+      find.byType(SegmentedButton<SpeedChallengeMode>),
+    );
+    expect(picker.selected, {SpeedChallengeMode.rounds});
   });
 }

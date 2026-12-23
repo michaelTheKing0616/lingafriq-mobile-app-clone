@@ -11,6 +11,7 @@ import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/language_response.dart';
 import 'package:lingafriq/models/offline/local_vocabulary.dart';
 import 'package:lingafriq/screens/games/game_mastery_results_screen.dart';
+import 'package:lingafriq/screens/games/speed_round_game.dart';
 import 'package:lingafriq/services/offline/local_database_service.dart';
 import 'package:lingafriq/services/offline/vocabulary_store.dart';
 import 'package:lingafriq/services/sound_effects_service.dart';
@@ -27,17 +28,29 @@ const int kSpeedChallengeMaxQuestions = 20;
 /// Existing session length. Adaptive pacing is not invented here.
 const int kSpeedChallengeRoundSeconds = 60;
 
+/// Modes inside the single Speed Challenge entry (F-063).
+enum SpeedChallengeMode { sprint, rounds }
+
 /// Speed Challenge. Content comes from due or reviewed learner words only.
 class SpeedChallengeGame extends ConsumerStatefulWidget {
-  final Language language;
+  /// Null when opened from a Play route that only carries the language name.
+  final Language? language;
+
+  /// Play route language name, used when [language] is null.
+  final String? languageName;
   final VocabularyStore? vocabularyStore;
   final Future<void> Function()? ensureLocalStore;
   final List<LocalVocabulary> Function(String language)? dueWordsResolver;
   final List<LocalVocabulary> Function(String language)? reviewedWordsResolver;
 
+  /// Mode selected when the entry opens. Legacy Speed Round links open Rounds.
+  final SpeedChallengeMode initialMode;
+
   const SpeedChallengeGame({
     super.key,
-    required this.language,
+    this.initialMode = SpeedChallengeMode.sprint,
+    this.language,
+    this.languageName,
     this.vocabularyStore,
     this.ensureLocalStore,
     this.dueWordsResolver,
@@ -50,6 +63,8 @@ class SpeedChallengeGame extends ConsumerStatefulWidget {
   static const Key loadingKey = ValueKey<String>('speed-challenge-loading');
   static const Key startKey = ValueKey<String>('speed-challenge-start');
   static const Key countdownKey = ValueKey<String>('speed-challenge-countdown');
+  static const Key sprintModeKey = ValueKey<String>('speed-challenge-mode-sprint');
+  static const Key roundsModeKey = ValueKey<String>('speed-challenge-mode-rounds');
   static const Key calmModeKey = ValueKey<String>('speed-challenge-calm-mode');
 
   @override
@@ -67,6 +82,8 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
   bool _gameStarted = false;
   bool _roundOpen = false;
   bool _calmMode = false;
+  late SpeedChallengeMode _mode = widget.initialMode;
+  bool _roundsOpen = false;
   Timer? _timer;
   DateTime? _roundStartedAt;
   _SpeedChallengeLoadStatus _status = _SpeedChallengeLoadStatus.loading;
@@ -83,7 +100,10 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
     super.dispose();
   }
 
-  String get _languageKey => widget.language.name;
+  String get _languageKey => widget.language?.name ?? widget.languageName ?? '';
+  String get _languageTitle => widget.language?.name ?? widget.languageName ?? '';
+  String get _sessionLanguageId =>
+      widget.language?.id.toString() ?? widget.languageName ?? '';
 
   Future<void> _loadRound() async {
     _timer?.cancel();
@@ -223,7 +243,7 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
     final payload = GameMasteryResultsPayload(
       session: GameSession(
         sessionId:
-            'speed_challenge_${widget.language.id}_${started.millisecondsSinceEpoch}',
+            'speed_challenge_${_sessionLanguageId}_${started.millisecondsSinceEpoch}',
         userId: 'local',
         gameId: 'speed_challenge',
         language: _languageKey,
@@ -273,6 +293,20 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
     final l10n = l10nOf(context);
     final colorScheme = Theme.of(context).colorScheme;
 
+    if (_roundsOpen) {
+      // Rounds mode runs the existing Speed Round inside this entry.
+      return SpeedRoundGame(
+        key: const ValueKey<String>('speed-challenge-rounds'),
+        language: _languageKey,
+        vocabularyStore: widget.vocabularyStore,
+        ensureLocalStore: widget.ensureLocalStore,
+        reviewedWordsResolver: widget.reviewedWordsResolver,
+        onBack: () {
+          if (mounted) setState(() => _roundsOpen = false);
+        },
+      );
+    }
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -296,7 +330,7 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
               ),
             ),
           ),
-          title: Text(l10n.speedChallenge062Title(widget.language.name)),
+          title: Text(l10n.speedChallenge062Title(_languageTitle)),
           flexibleSpace: Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -382,6 +416,29 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
               textAlign: TextAlign.center,
             ),
             SizedBox(height: 16.sp),
+            SegmentedButton<SpeedChallengeMode>(
+              segments: [
+                ButtonSegment<SpeedChallengeMode>(
+                  value: SpeedChallengeMode.sprint,
+                  label: Text(
+                    l10n.speedChallenge062ModeSprint,
+                    key: SpeedChallengeGame.sprintModeKey,
+                  ),
+                ),
+                ButtonSegment<SpeedChallengeMode>(
+                  value: SpeedChallengeMode.rounds,
+                  label: Text(
+                    l10n.speedChallenge062ModeRounds,
+                    key: SpeedChallengeGame.roundsModeKey,
+                  ),
+                ),
+              ],
+              selected: {_mode},
+              onSelectionChanged: (modes) =>
+                  setState(() => _mode = modes.first),
+            ),
+            if (_mode == SpeedChallengeMode.sprint) ...[
+            SizedBox(height: 16.sp),
             SwitchListTile(
               key: SpeedChallengeGame.calmModeKey,
               value: _calmMode,
@@ -389,6 +446,7 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
               title: Text(l10n.speedChallenge062CalmMode),
               activeThumbColor: _accentColor,
             ),
+            ],
             SizedBox(height: 16.sp),
             SafeArea(
               top: false,
@@ -402,7 +460,9 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
                   button: true,
                   child: PanAfricanButton(
                     key: SpeedChallengeGame.startKey,
-                    onPressed: _startGame,
+                    onPressed: _mode == SpeedChallengeMode.rounds
+                        ? () => setState(() => _roundsOpen = true)
+                        : _startGame,
                     label: l10n.speedChallenge062Start,
                     backgroundColor: _accentColor,
                     foregroundColor: colorScheme.onPrimary,

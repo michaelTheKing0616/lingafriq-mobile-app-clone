@@ -11799,6 +11799,14 @@
   "@speedChallenge062Intro": {
     "description": "Speed Challenge intro copy with no sample pool and no score"
   },
+  "speedChallenge062ModeSprint": "Sprint",
+  "@speedChallenge062ModeSprint": {
+    "description": "Speed Challenge mode: timed multiple-choice sprint"
+  },
+  "speedChallenge062ModeRounds": "Rounds",
+  "@speedChallenge062ModeRounds": {
+    "description": "Speed Challenge mode: Speed Round style rounds"
+  },
   "speedChallenge062CalmMode": "Calm mode (no timer)",
   "@speedChallenge062CalmMode": {
     "description": "Speed Challenge accessibility switch that removes the countdown timer"
