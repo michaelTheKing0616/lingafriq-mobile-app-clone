@@ -41,8 +41,8 @@ class PolieAvatar extends StatefulWidget {
   const PolieAvatar({
     super.key,
     this.size = 200,
-    this.showAura = true,
-    this.showParticles = true,
+    this.showAura = false,
+    this.showParticles = false,
     this.interactive = true,
     this.onTap,
     this.controller,

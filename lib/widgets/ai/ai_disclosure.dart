@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
-import 'package:lingafriq/utils/pan_african_design_system.dart';
 
 /// English fallback when no [AppLocalizations] is in scope.
 const String kAiDisclosureFallback =
-    'AI-generated: replies and voice come from an AI tutor and can be wrong.';
+    'AI-generated: LingAI replies and voice come from an AI tutor and can be wrong.';
 
 /// Persistent, non-dismissible AI transparency label (EU AI Act Art. 50).
 ///
 /// The full required sentence always wraps; it is never ellipsized and the
 /// bar grows with text scale. Tapping opens a sheet with the longer
-/// explanation, so the whole bar is a ≥48dp target.
+/// explanation, so the whole bar is a >=48dp target.
 class AiDisclosureBar extends StatelessWidget {
   const AiDisclosureBar({super.key, this.label});
 
@@ -59,9 +58,9 @@ class AiDisclosureBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
     final text = label ?? l?.aiDisclosureLabel ?? kAiDisclosureFallback;
-    const fg = PanAfricanColors.onSecondaryContainer;
-    // Icons grow with text (capped) so they stay legible beside large type.
+    final fg = cs.onSurface;
     final iconSize = MediaQuery.textScalerOf(
       context,
     ).scale(18).clamp(18.0, 30.0);
@@ -73,7 +72,7 @@ class AiDisclosureBar extends StatelessWidget {
       hint: l?.aiDisclosureMoreHint,
       excludeSemantics: true,
       child: Material(
-        color: PanAfricanColors.secondaryContainer,
+        color: cs.surfaceContainerHigh,
         child: InkWell(
           onTap: () => showDetails(context),
           child: ConstrainedBox(
@@ -82,13 +81,13 @@ class AiDisclosureBar extends StatelessWidget {
               padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
               child: Row(
                 children: [
-                  Icon(Icons.auto_awesome, size: iconSize, color: fg),
+                  Icon(Icons.info_outline_rounded, size: iconSize, color: fg),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       text,
                       softWrap: true,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         height: 1.35,
                         color: fg,
@@ -97,11 +96,40 @@ class AiDisclosureBar extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Icon(Icons.info_outline, size: iconSize, color: fg),
+                  Icon(Icons.chevron_right_rounded, size: iconSize, color: fg),
                 ],
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact 44x44 info icon button for headers (keeps AI disclosure reachable
+/// while keeping total header height <=96px).
+class AiDisclosureInfoButton extends StatelessWidget {
+  const AiDisclosureInfoButton({super.key, this.color});
+
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      key: const ValueKey('ai-disclosure'),
+      button: true,
+      label: l?.aiDisclosureSheetTitle ?? 'About AI in LingAfriq',
+      hint: l?.aiDisclosureLabel ?? kAiDisclosureFallback,
+      child: IconButton(
+        tooltip: l?.aiDisclosureSheetTitle ?? 'About AI in LingAfriq',
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        onPressed: () => AiDisclosureBar.showDetails(context),
+        icon: Icon(
+          Icons.info_outline_rounded,
+          color: color ?? cs.onSurfaceVariant,
         ),
       ),
     );
@@ -117,10 +145,11 @@ class AiDisclosed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       children: [
         Material(
-          color: PanAfricanColors.secondaryContainer,
+          color: cs.surfaceContainerHigh,
           child: SafeArea(bottom: false, child: AiDisclosureBar(label: label)),
         ),
         Expanded(

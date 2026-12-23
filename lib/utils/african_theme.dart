@@ -34,21 +34,7 @@ class AfricanTheme {
   
   // African Pattern Decorations
   static BoxDecoration kentePattern(Color baseColor) {
-    return BoxDecoration(
-      color: baseColor,
-      // In a real implementation, you'd use actual Kente pattern images
-      // For now, we'll use gradient patterns
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          baseColor,
-          baseColor.withValues(alpha: 0.8),
-          baseColor.withValues(alpha: 0.6),
-        ],
-        stops: const [0.0, 0.5, 1.0],
-      ),
-    );
+    return BoxDecoration(color: baseColor);
   }
   
   // Adinkra Symbol Colors (Ghanaian symbols)
@@ -110,19 +96,7 @@ class AfricanPatternDecoration extends StatelessWidget {
   
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        child,
-        // Overlay pattern (in production, use actual pattern images)
-        Positioned.fill(
-          child: CustomPaint(
-            painter: _AfricanPatternPainter(
-              color: (patternColor ?? AfricanTheme.primaryGreen).withValues(alpha: opacity),
-            ),
-          ),
-        ),
-      ],
-    );
+    return child;
   }
 }
 

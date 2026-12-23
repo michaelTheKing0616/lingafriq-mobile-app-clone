@@ -37,16 +37,16 @@ class ModernGriotColors {
 
   // ── Primary ──────────────────────────────────────────────────────────────
   /// Earthy ochre / terracotta — brand anchor.
-  static const Color primary = LingAfriqTokens.hexFF9E3D00;
+  static const Color primary = LingAfriqTokens.navy;
 
   /// Sun-glow orange — used for primary containers and vibrant fills.
-  static const Color primaryContainer = LingAfriqTokens.hexFFFF7A35;
+  static const Color primaryContainer = LingAfriqTokens.hexFFE2E5F6;
 
   /// Text/icons on primary surfaces.
-  static const Color onPrimary = LingAfriqTokens.hexFFFFF0EA;
+  static const Color onPrimary = LingAfriqTokens.hexFFFFFFFF;
 
   /// Text/icons on primaryContainer.
-  static const Color onPrimaryContainer = LingAfriqTokens.hexFF3A1500;
+  static const Color onPrimaryContainer = LingAfriqTokens.hexFF151C4F;
 
   /// M3-style aliases for surfaces that pair with [primary] / [onPrimary].
   static const Color primaryFixed = primaryContainer;
@@ -54,76 +54,76 @@ class ModernGriotColors {
 
   // ── Secondary ────────────────────────────────────────────────────────────
   /// Deep forest green — knowledge, growth.
-  static const Color secondary = LingAfriqTokens.hexFF526124;
+  static const Color secondary = LingAfriqTokens.hexFF5C5C5C;
 
   /// Text/icons on secondary surfaces.
-  static const Color onSecondary = LingAfriqTokens.hexFFE8FBAC;
+  static const Color onSecondary = LingAfriqTokens.hexFFFFFFFF;
 
   /// Lighter secondary fill for containers.
-  static const Color secondaryContainer = LingAfriqTokens.hexFFD6ED79;
+  static const Color secondaryContainer = LingAfriqTokens.hexFFE6E8F0;
 
   /// Text/icons on secondaryContainer.
-  static const Color onSecondaryContainer = LingAfriqTokens.hexFF192600;
+  static const Color onSecondaryContainer = LingAfriqTokens.hexFF1A1C24;
 
   // ── Tertiary (accent) ────────────────────────────────────────────────────
-  static const Color tertiary = LingAfriqTokens.hexFF7B5733;
+  static const Color tertiary = LingAfriqTokens.navy;
   static const Color onTertiary = LingAfriqTokens.hexFFFFFFFF;
-  static const Color tertiaryContainer = LingAfriqTokens.hexFFFFDCC4;
-  static const Color onTertiaryContainer = LingAfriqTokens.hexFF2E1500;
+  static const Color tertiaryContainer = LingAfriqTokens.hexFFEDEFF8;
+  static const Color onTertiaryContainer = LingAfriqTokens.hexFF151C4F;
 
   // ── Surface system (tonal layering, lightest → darkest) ──────────────────
   /// Warm parchment — main canvas.
-  static const Color surface = LingAfriqTokens.hexFFFEF6E7;
+  static const Color surface = LingAfriqTokens.hexFFF5F7FA;
 
   /// Default container tint.
-  static const Color surfaceContainer = LingAfriqTokens.hexFFF0E7D6;
+  static const Color surfaceContainer = LingAfriqTokens.hexFFF4F5FA;
 
   /// Cards sitting low (slightly lighter than container).
-  static const Color surfaceContainerLow = LingAfriqTokens.hexFFF8F0E0;
+  static const Color surfaceContainerLow = LingAfriqTokens.hexFFFAFAFA;
 
   /// Elevated cards, modals.
   static const Color surfaceContainerLowest = LingAfriqTokens.hexFFFFFFFF;
 
   /// Between container and highest — subtle layering.
-  static const Color surfaceContainerHigh = LingAfriqTokens.hexFFE8DFD0;
+  static const Color surfaceContainerHigh = LingAfriqTokens.hexFFEDEFF8;
 
   /// Input backgrounds, recessed areas.
-  static const Color surfaceContainerHighest = LingAfriqTokens.hexFFE5DCC9;
+  static const Color surfaceContainerHighest = LingAfriqTokens.hexFFE6E8F0;
 
   /// Dimmed surface for overlays / scrims.
-  static const Color surfaceDim = LingAfriqTokens.hexFFDCD4C0;
+  static const Color surfaceDim = LingAfriqTokens.hexFFE3E5EF;
 
   /// Variant surface — same role as highest, semantic alias.
-  static const Color surfaceVariant = LingAfriqTokens.hexFFE5DCC9;
+  static const Color surfaceVariant = LingAfriqTokens.hexFFE6E8F0;
 
   // ── On-surface ───────────────────────────────────────────────────────────
   /// Warm dark — headings, primary text. NEVER pure black.
-  static const Color onSurface = LingAfriqTokens.hexFF322E25;
+  static const Color onSurface = LingAfriqTokens.hexFF1A1C24;
 
   /// Body text, secondary labels.
-  static const Color onSurfaceVariant = LingAfriqTokens.hexFF605B50;
+  static const Color onSurfaceVariant = LingAfriqTokens.hexFF5C5C5C;
 
   // ── Outline ──────────────────────────────────────────────────────────────
   /// Standard outline.
-  static const Color outline = LingAfriqTokens.hexFF8A8478;
+  static const Color outline = LingAfriqTokens.hexFF71767B;
 
   /// Ghost border for inputs — apply at 15% opacity only.
-  static const Color outlineVariant = LingAfriqTokens.hexFFB3AC9F;
+  static const Color outlineVariant = LingAfriqTokens.hexFFDADDEB;
 
   // ── Error ────────────────────────────────────────────────────────────────
-  static const Color error = LingAfriqTokens.hexFFBA1A1A;
+  static const Color error = LingAfriqTokens.hexFFB3261E;
   static const Color onError = LingAfriqTokens.hexFFFFFFFF;
   static const Color errorContainer = LingAfriqTokens.hexFFFFDAD6;
   static const Color onErrorContainer = LingAfriqTokens.hexFF410002;
 
   // ── Inverse ──────────────────────────────────────────────────────────────
-  static const Color inverseSurface = LingAfriqTokens.hexFF322E25;
-  static const Color onInverseSurface = LingAfriqTokens.hexFFFEF6E7;
-  static const Color inversePrimary = LingAfriqTokens.hexFFFFB68A;
+  static const Color inverseSurface = LingAfriqTokens.hexFF1A1C24;
+  static const Color onInverseSurface = LingAfriqTokens.hexFFF5F7FA;
+  static const Color inversePrimary = LingAfriqTokens.hexFFB9C1F2;
 
   // ── Misc ─────────────────────────────────────────────────────────────────
-  static const Color shadow = LingAfriqTokens.hexFF322E25;
-  static const Color scrim = LingAfriqTokens.hexFF322E25;
+  static const Color shadow = LingAfriqTokens.hexFF1A1C24;
+  static const Color scrim = LingAfriqTokens.hexFF1A1C24;
   static const Color surfaceTint = primary;
 
   // ── Brand kit accents (LingAfriq Gold / Coral) ────────────────────────────
@@ -131,7 +131,7 @@ class ModernGriotColors {
   static const Color brandGold = LingAfriqTokens.hexFFFFC53D;
 
   /// Text/icons on [brandGold].
-  static const Color onBrandGold = LingAfriqTokens.hexFF322E25;
+  static const Color onBrandGold = LingAfriqTokens.hexFF1A1C24;
 
   /// Selection and text accent. Darkened from #E5603B so body text clears 4.5:1
   /// on parchment and on white.
@@ -151,40 +151,40 @@ class ModernGriotColorsDark {
   ModernGriotColorsDark._();
 
   // ── Primary ──────────────────────────────────────────────────────────────
-  static const Color primary = LingAfriqTokens.hexFFFFB68A;
-  static const Color primaryContainer = LingAfriqTokens.hexFF7C2D00;
-  static const Color onPrimary = LingAfriqTokens.hexFF532200;
-  static const Color onPrimaryContainer = LingAfriqTokens.hexFFFFDBC9;
+  static const Color primary = LingAfriqTokens.hexFFB9C1F2;
+  static const Color primaryContainer = LingAfriqTokens.hexFF2A3370;
+  static const Color onPrimary = LingAfriqTokens.hexFF151C4F;
+  static const Color onPrimaryContainer = LingAfriqTokens.hexFFE2E5F6;
 
   // ── Secondary ────────────────────────────────────────────────────────────
-  static const Color secondary = LingAfriqTokens.hexFFBBD15F;
-  static const Color onSecondary = LingAfriqTokens.hexFF2A3400;
-  static const Color secondaryContainer = LingAfriqTokens.hexFF3D4A0E;
-  static const Color onSecondaryContainer = LingAfriqTokens.hexFFD6ED79;
+  static const Color secondary = LingAfriqTokens.hexFFB9C0D1;
+  static const Color onSecondary = LingAfriqTokens.hexFF121318;
+  static const Color secondaryContainer = LingAfriqTokens.hexFF2F3336;
+  static const Color onSecondaryContainer = LingAfriqTokens.hexFFE6E8F0;
 
   // ── Tertiary ─────────────────────────────────────────────────────────────
-  static const Color tertiary = LingAfriqTokens.hexFFE6BF99;
-  static const Color onTertiary = LingAfriqTokens.hexFF462A0D;
-  static const Color tertiaryContainer = LingAfriqTokens.hexFF60401E;
-  static const Color onTertiaryContainer = LingAfriqTokens.hexFFFFDCC4;
+  static const Color tertiary = LingAfriqTokens.hexFFB9C1F2;
+  static const Color onTertiary = LingAfriqTokens.hexFF151C4F;
+  static const Color tertiaryContainer = LingAfriqTokens.hexFF2A3370;
+  static const Color onTertiaryContainer = LingAfriqTokens.hexFFE2E5F6;
 
   // ── Surface system (darkest → lightest) ──────────────────────────────────
-  static const Color surface = LingAfriqTokens.hexFF1C1A15;
-  static const Color surfaceContainer = LingAfriqTokens.hexFF252219;
-  static const Color surfaceContainerLow = LingAfriqTokens.hexFF201E17;
-  static const Color surfaceContainerLowest = LingAfriqTokens.hexFF16140F;
-  static const Color surfaceContainerHigh = LingAfriqTokens.hexFF2E2A22;
-  static const Color surfaceContainerHighest = LingAfriqTokens.hexFF3A352C;
-  static const Color surfaceDim = LingAfriqTokens.hexFF1C1A15;
-  static const Color surfaceVariant = LingAfriqTokens.hexFF4D4639;
+  static const Color surface = LingAfriqTokens.hexFF121318;
+  static const Color surfaceContainer = LingAfriqTokens.hexFF1A1C24;
+  static const Color surfaceContainerLow = LingAfriqTokens.hexFF16181C;
+  static const Color surfaceContainerLowest = LingAfriqTokens.hexFF0A0A0A;
+  static const Color surfaceContainerHigh = LingAfriqTokens.hexFF2F3336;
+  static const Color surfaceContainerHighest = LingAfriqTokens.hexFF2F3336;
+  static const Color surfaceDim = LingAfriqTokens.hexFF121318;
+  static const Color surfaceVariant = LingAfriqTokens.hexFF2F3336;
 
   // ── On-surface ───────────────────────────────────────────────────────────
-  static const Color onSurface = LingAfriqTokens.hexFFEDE0D0;
-  static const Color onSurfaceVariant = LingAfriqTokens.hexFFCFC5B4;
+  static const Color onSurface = LingAfriqTokens.hexFFE6E8F0;
+  static const Color onSurfaceVariant = LingAfriqTokens.hexFFB9C0D1;
 
   // ── Outline ──────────────────────────────────────────────────────────────
-  static const Color outline = LingAfriqTokens.hexFF9A9080;
-  static const Color outlineVariant = LingAfriqTokens.hexFF4D4639;
+  static const Color outline = LingAfriqTokens.hexFF71767B;
+  static const Color outlineVariant = LingAfriqTokens.hexFF2F3336;
 
   // ── Error ────────────────────────────────────────────────────────────────
   static const Color error = LingAfriqTokens.hexFFFFB4AB;
@@ -193,9 +193,9 @@ class ModernGriotColorsDark {
   static const Color onErrorContainer = LingAfriqTokens.hexFFFFDAD6;
 
   // ── Inverse ──────────────────────────────────────────────────────────────
-  static const Color inverseSurface = LingAfriqTokens.hexFFEDE0D0;
-  static const Color onInverseSurface = LingAfriqTokens.hexFF322E25;
-  static const Color inversePrimary = LingAfriqTokens.hexFF9E3D00;
+  static const Color inverseSurface = LingAfriqTokens.hexFFE6E8F0;
+  static const Color onInverseSurface = LingAfriqTokens.hexFF1A1C24;
+  static const Color inversePrimary = LingAfriqTokens.navy;
 
   // ── Misc ─────────────────────────────────────────────────────────────────
   static const Color shadow = LingAfriqTokens.hexFF000000;
