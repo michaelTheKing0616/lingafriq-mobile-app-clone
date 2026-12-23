@@ -12,11 +12,13 @@ import 'package:lingafriq/utils/supported_languages.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lingafriq/config/app_config.dart';
 import 'package:lingafriq/config/api_contract.dart';
-import 'package:lingafriq/navigation/village_navigation.dart';
+import 'package:lingafriq/models/onboarding_answers.dart';
+import 'package:lingafriq/models/onboarding_data_model.dart';
 import 'package:lingafriq/providers/onboarding_provider.dart';
 import 'package:lingafriq/screens/classroom/live_classroom_screen.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/api.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/widgets/lingafriq_ui_helpers.dart';
 import 'package:lingafriq/widgets/primary_button.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
@@ -28,6 +30,76 @@ import '../../widgets/whiteboard/interactive_whiteboard.dart';
 import 'package:lingafriq/content/lingafriq_ux_voice.dart';
 import '../ai_chat/polie_workspace_screen.dart';
 import '../../providers/ai_chat_provider_groq.dart';
+
+/// Trimmed language key, or null when the learner has not chosen one.
+String? liveClassroomChosenLanguage(String? raw) {
+  if (raw == null) return null;
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return null;
+  return trimmed;
+}
+
+/// Display name for a chosen language. Missing or blank stays unlabeled.
+String? liveClassroomLanguageDisplayName(String? raw) {
+  final chosen = liveClassroomChosenLanguage(raw);
+  if (chosen == null) return null;
+  final key = SupportedLanguages.getKeyFromCode(chosen) ??
+      SupportedLanguages.getKeyFromDisplayName(chosen) ??
+      chosen.toLowerCase();
+  final name = SupportedLanguages.getLanguageInfo(key)['name'];
+  if (name is String && name.trim().isNotEmpty) return name.trim();
+  return chosen;
+}
+
+/// Create-classroom body. Omits language_tag when no language was chosen.
+Map<String, dynamic> liveClassroomCreateBody({
+  required String name,
+  String? language,
+}) {
+  final body = <String, dynamic>{'name': name};
+  final chosen = liveClassroomChosenLanguage(language);
+  if (chosen != null) {
+    body['language_tag'] = chosen;
+  }
+  return body;
+}
+
+/// Village LiveKit language code for a stored onboarding language.
+/// Missing, blank, or unknown values stay null so the client does not invent one.
+String? liveClassroomVillageTokenLanguageCode(String? raw) {
+  final chosen = liveClassroomChosenLanguage(raw);
+  if (chosen == null) return null;
+  final lower = chosen.toLowerCase();
+  final key = SupportedLanguages.getKeyFromCode(lower) ??
+      SupportedLanguages.getKeyFromDisplayName(lower) ??
+      lower;
+  final code = SupportedLanguages.getLanguageInfo(key)['code'];
+  if (code is String && code.trim().isNotEmpty) return code.trim();
+  return null;
+}
+
+Future<String?> _storedOnboardingLanguage(WidgetRef ref) async {
+  final fromState = liveClassroomChosenLanguage(
+    ref.read(onboardingProvider).selectedLanguage,
+  );
+  if (fromState != null) return fromState;
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('onboarding_data');
+    if (raw == null || raw.trim().isEmpty) return null;
+    final loaded = OnboardingAnswers.read(raw);
+    if (loaded.legacyProvider) {
+      return liveClassroomChosenLanguage(
+        OnboardingData.fromJson(raw).selectedLanguage,
+      );
+    }
+    return liveClassroomChosenLanguage(
+      loaded.answers.toOnboardingData().selectedLanguage,
+    );
+  } catch (_) {
+    return null;
+  }
+}
 
 /// Extracts a room ID from a backend response map, tolerating multiple response shapes.
 String _extractRoomId(Map<String, dynamic> data) {
@@ -207,26 +279,34 @@ class _RoomSelectionScreen extends HookConsumerWidget {
                     .slideY(begin: 0.2, duration: 400.ms),
                 SizedBox(height: PanAfricanSpacing.md),
                 OutlinedButton.icon(
-                  onPressed: () {
-                    final langKey = selectedLanguage.value ?? 'yoruba';
-                    final info = SupportedLanguages.getLanguageInfo(langKey);
-                    final display = info['name'] as String? ?? langKey;
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => PolieWorkspaceScreen(
-                          sourceLanguage: 'English',
-                          targetLanguage: display,
-                          initialMode: PolieMode.conversation,
-                          initialRoleplayScene:
-                              'Pre-class warm-up for Live Classroom: $display',
-                          conversationOnly: true,
-                        ),
-                      ),
-                    );
-                  },
+                  onPressed: liveClassroomChosenLanguage(selectedLanguage.value) ==
+                          null
+                      ? null
+                      : () {
+                          final display = liveClassroomLanguageDisplayName(
+                            selectedLanguage.value,
+                          );
+                          if (display == null) return;
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PolieWorkspaceScreen(
+                                sourceLanguage: 'English',
+                                targetLanguage: display,
+                                initialMode: PolieMode.conversation,
+                                initialRoleplayScene:
+                                    'Pre-class warm-up for Live Classroom: $display',
+                                conversationOnly: true,
+                              ),
+                            ),
+                          );
+                        },
                   icon: const Icon(Icons.smart_toy_outlined),
-                  label: const Text('Pre-class with Polie'),
+                  label: Text(
+                    liveClassroomChosenLanguage(selectedLanguage.value) == null
+                        ? 'Unavailable'
+                        : 'Pre-class with Polie',
+                  ),
                 ),
                 SizedBox(height: PanAfricanSpacing.lg),
                 Semantics(
@@ -251,13 +331,12 @@ class _RoomSelectionScreen extends HookConsumerWidget {
                               operation: () async {
                                 await ApiService.initialize();
                                 final name = roomNameController.text.trim();
-                                final lang = selectedLanguage.value ?? 'general';
                                 final resp = await ApiService.post(
                                   Api.tribesClassrooms,
-                                  data: {
-                                    'name': name,
-                                    'language_tag': lang,
-                                  },
+                                  data: liveClassroomCreateBody(
+                                    name: name,
+                                    language: selectedLanguage.value,
+                                  ),
                                 );
                                 String roomId;
                                 if (resp.statusCode == 201 && resp.data != null && resp.data is Map) {
@@ -356,19 +435,21 @@ class _ClassroomView extends HookConsumerWidget {
             // Fallback: language-village LiveKit token endpoint.
             // This unblocks classrooms in deployments where the legacy classroom-token
             // endpoint is locked or not configured.
-            final onboarding = ref.read(onboardingProvider);
-            final label = onboarding.selectedLanguage ?? 'swahili';
-            final code = VillageNavigation.isoCodeForLanguageLabel(label);
-            final response = await ApiService.get(
-              ApiContract.url(ApiContract.villages.livekitToken(code)),
-            );
-            if (response.statusCode == 200 && response.data is Map) {
-              final payload = Map<String, dynamic>.from(response.data as Map);
-              final data = payload['data'];
-              if (data is Map) {
-                final d = Map<String, dynamic>.from(data);
-                token = d['token'] as String? ?? token;
-                url = d['url'] as String? ?? url;
+            // A missing onboarding language must not invent a village token.
+            final storedLanguage = await _storedOnboardingLanguage(ref);
+            final code = liveClassroomVillageTokenLanguageCode(storedLanguage);
+            if (code != null) {
+              final response = await ApiService.get(
+                ApiContract.url(ApiContract.villages.livekitToken(code)),
+              );
+              if (response.statusCode == 200 && response.data is Map) {
+                final payload = Map<String, dynamic>.from(response.data as Map);
+                final data = payload['data'];
+                if (data is Map) {
+                  final d = Map<String, dynamic>.from(data);
+                  token = d['token'] as String? ?? token;
+                  url = d['url'] as String? ?? url;
+                }
               }
             }
           }
