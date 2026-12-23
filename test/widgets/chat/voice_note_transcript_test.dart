@@ -4,6 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/widgets/chat/voice_note_transcript.dart';
 
 void main() {
+  test('failed transcription copy uses Retry not Try again', () {
+    expect(
+      VoiceNoteTranscriptCopy.errorGeneric,
+      'We could not transcribe this voice note. Retry when you are online.',
+    );
+    expect(VoiceNoteTranscriptCopy.errorGeneric, isNot(contains('Try again')));
+  });
+
   testWidgets('shows machine transcript with uncertain hint', (tester) async {
     final controller = VoiceNoteTranscriptController(
       messageId: 'm1',

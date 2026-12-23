@@ -19,7 +19,7 @@ abstract final class VoiceNoteTranscriptCopy {
   static const transcribeAction = 'Transcribe';
   static const transcribing = 'Listening…';
   static const errorGeneric =
-      'We could not transcribe this voice note. Try again when you are online.';
+      'We could not transcribe this voice note. Retry when you are online.';
   static const consentTitle = 'Send this voice note to LingAfriq AI?';
   static const consentBody =
       'Only this recording is sent for transcription. It is not kept on our servers after processing.';
