@@ -16,7 +16,7 @@ const pronunciationUnavailable = LingAfriqFailure(
 
 const personaUnavailable = LingAfriqFailure(
   'persona_unavailable',
-  'The persona could not reply. Try again.',
+  'The persona could not reply. Retry.',
 );
 
 const syncNotPersisted = LingAfriqFailure(

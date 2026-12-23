@@ -22,7 +22,7 @@ class PersonaTurnGatewayError implements Exception {
     final status = e.response?.statusCode;
     final data = e.response?.data;
     String code = 'persona_gateway_unavailable';
-    String message = 'The persona could not reply. Try again.';
+    String message = 'The persona could not reply. Retry.';
     if (data is Map) {
       final err = data['error']?.toString();
       if (err != null && err.isNotEmpty) code = err;
@@ -43,7 +43,7 @@ class PersonaTurnGatewayError implements Exception {
     final reason = data?['reason']?.toString();
     return PersonaTurnGatewayError(
       code: code,
-      message: reason ?? 'The persona could not reply. Try again.',
+      message: reason ?? 'The persona could not reply. Retry.',
       statusCode: status,
     );
   }
