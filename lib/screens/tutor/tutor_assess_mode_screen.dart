@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:lingafriq/widgets/ai/ai_disclosure.dart';
@@ -5,14 +6,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/utils/polie_design_tokens.dart';
 import 'package:lingafriq/widgets/polie/polie_components.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/integration_helpers.dart';
 import 'package:lingafriq/widgets/loading/loading_overlay.dart';
 import 'package:lingafriq/services/localization/dynamic_localization_service.dart'
-    show AppLanguage;
+    show AppLanguage, DynamicLocalizationService;
 import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Stored assess CEFR. Missing, null, or blank stays unlabeled. Does not invent A1.
 String? storedTutorAssessCefrLevel(Object? value) {
@@ -31,12 +35,68 @@ String tutorAssessDisplayedProficiency(Object? value) {
   return storedTutorAssessCefrLevel(value) ?? '';
 }
 
+/// Stored assess language. Missing, blank, or unknown stays unlabeled.
+/// Does not invent Yoruba, `yo`, English, or `en`.
+AppLanguage? storedTutorAssessLanguage(String? raw) {
+  return DynamicLocalizationService.languageFromStoredValue(
+    honestLearnerLanguage(raw),
+  );
+}
+
+/// Stored assess source language. Missing or blank stays unlabeled.
+/// Does not invent English or `en`.
+String? storedTutorAssessSourceLanguage(String? raw) {
+  return honestLearnerLanguage(raw);
+}
+
+String? _sourceLanguageFromOnboardingJson(String? raw) {
+  if (raw == null || raw.trim().isEmpty) {
+    return null;
+  }
+  try {
+    final Object? decoded = jsonDecode(raw);
+    if (decoded is! Map) {
+      return null;
+    }
+    final Map<String, dynamic> map = Map<String, dynamic>.from(decoded);
+    return storedTutorAssessSourceLanguage(
+      map['proficiency_language']?.toString(),
+    );
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Stored source language for assess requests.
+///
+/// Reads SharedPreferences `proficiency_language`, then onboarding
+/// `proficiency_language`. Returns null when none is stored.
+/// Does not invent English or `en`.
+Future<String?> resolveTutorAssessStoredSourceLanguage({
+  SharedPreferences? prefs,
+}) async {
+  final SharedPreferences store =
+      prefs ?? await SharedPreferences.getInstance();
+  final String? fromPrefs = storedTutorAssessSourceLanguage(
+    store.getString('proficiency_language'),
+  );
+  if (fromPrefs != null) {
+    return fromPrefs;
+  }
+  return _sourceLanguageFromOnboardingJson(
+        store.getString('onboarding_data'),
+      ) ??
+      _sourceLanguageFromOnboardingJson(store.getString('onboarding_answers'));
+}
+
 /// Assess completion fields. Omits `cefr` when the known level is unlabeled.
+/// Omits `sourceLanguage` when no source language is stored.
 Map<String, dynamic> tutorAssessCompletionRequestData({
   required List<Map<String, String>> messages,
   required String language,
   required String languageCode,
   String? knownCefrLevel,
+  String? sourceLanguage,
 }) {
   final Map<String, dynamic> data = <String, dynamic>{
     'messages': messages,
@@ -46,15 +106,32 @@ Map<String, dynamic> tutorAssessCompletionRequestData({
     'max_tokens': 800,
     'language': language,
     'languageCode': languageCode,
-    'sourceLanguage': 'en',
     'targetLanguage': languageCode,
     'mode': 'assess',
   };
+  final String? source = storedTutorAssessSourceLanguage(sourceLanguage);
+  if (source != null) {
+    data['sourceLanguage'] = source;
+  }
   final String? cefr = storedTutorAssessCefrLevel(knownCefrLevel);
   if (cefr != null) {
     data['cefr'] = cefr;
   }
   return data;
+}
+
+Widget _tutorAssessUnavailable(BuildContext context) {
+  return Scaffold(
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          l10nOf(context).commonStateUnavailable,
+          textAlign: TextAlign.center,
+        ),
+      ),
+    ),
+  );
 }
 
 /// Assessment type options — Placement, Progress, Comprehensive.
@@ -80,12 +157,79 @@ const List<Map<String, dynamic>> kAssessmentTypes = [
 ];
 
 /// Proficiency Assessment — calm ceremonial layout, CEFR reveal animation, radar chart, learning path CTA.
-class TutorAssessModeScreen extends HookConsumerWidget {
-  const TutorAssessModeScreen({super.key});
+///
+/// A missing language stays unlabeled. A stored learner language is loaded
+/// when one exists. Assessment does not run as Yoruba when none is stored.
+class TutorAssessModeScreen extends StatelessWidget {
+  const TutorAssessModeScreen({
+    super.key,
+    this.language,
+    this.sourceLanguage,
+    this.loadStoredLanguage,
+    this.loadStoredSourceLanguage,
+  });
+
+  /// Explicit assess language. Missing or blank loads the stored learner language.
+  final String? language;
+
+  /// Explicit source language. Missing or blank may use a stored source language.
+  final String? sourceLanguage;
+
+  /// Test seam. Production uses [resolveNamedRouteStoredLearnerLanguage].
+  final Future<String?> Function()? loadStoredLanguage;
+
+  /// Test seam. Production uses [resolveTutorAssessStoredSourceLanguage].
+  final Future<String?> Function()? loadStoredSourceLanguage;
+
+  Widget _bodyForLanguage(BuildContext context, String rawLanguage) {
+    final AppLanguage? stored = storedTutorAssessLanguage(rawLanguage);
+    if (stored == null) {
+      return _tutorAssessUnavailable(context);
+    }
+    return _TutorAssessModeBody(
+      language: stored,
+      sourceLanguage: sourceLanguage,
+      loadStoredSourceLanguage: loadStoredSourceLanguage,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final String? explicit = honestLearnerLanguage(language);
+    if (explicit != null) {
+      return _bodyForLanguage(context, explicit);
+    }
+    return NamedRouteStoredLanguageGate(
+      loadLanguage:
+          loadStoredLanguage ?? resolveNamedRouteStoredLearnerLanguage,
+      builder: (String storedLanguage) =>
+          _bodyForLanguage(context, storedLanguage),
+    );
+  }
+}
+
+class _TutorAssessModeBody extends HookConsumerWidget {
+  const _TutorAssessModeBody({
+    required this.language,
+    this.sourceLanguage,
+    this.loadStoredSourceLanguage,
+  });
+
+  final AppLanguage language;
+  final String? sourceLanguage;
+  final Future<String?> Function()? loadStoredSourceLanguage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedLanguage = useState<AppLanguage>(AppLanguage.yoruba);
+    final selectedLanguage = useState<AppLanguage>(language);
+    final storedSourceLanguage = useState<String?>(
+      storedTutorAssessSourceLanguage(sourceLanguage),
+    );
+    final sourceLanguageLoadFailed = useState(false);
+    final sourceLanguageLoading = useState(
+      storedTutorAssessSourceLanguage(sourceLanguage) == null,
+    );
+    final sourceLanguageReloadToken = useState(0);
     final assessmentType = useState<String>('placement');
     final isLoading = useState(false);
     final assessmentResult = useState<Map<String, dynamic>?>(null);
@@ -93,12 +237,68 @@ class TutorAssessModeScreen extends HookConsumerWidget {
     final availableLanguages = AppLanguage.values;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    useEffect(() {
+      selectedLanguage.value = language;
+      return null;
+    }, [language]);
+
+    useEffect(
+      () {
+        final String? explicitSource = storedTutorAssessSourceLanguage(
+          sourceLanguage,
+        );
+        if (explicitSource != null) {
+          storedSourceLanguage.value = explicitSource;
+          sourceLanguageLoading.value = false;
+          sourceLanguageLoadFailed.value = false;
+          return null;
+        }
+
+        var cancelled = false;
+        sourceLanguageLoading.value = true;
+        sourceLanguageLoadFailed.value = false;
+        () async {
+          try {
+            final Future<String?> Function() loader =
+                loadStoredSourceLanguage ??
+                resolveTutorAssessStoredSourceLanguage;
+            final String? stored = storedTutorAssessSourceLanguage(
+              await loader(),
+            );
+            if (cancelled) {
+              return;
+            }
+            storedSourceLanguage.value = stored;
+            sourceLanguageLoading.value = false;
+            sourceLanguageLoadFailed.value = false;
+          } catch (_) {
+            if (cancelled) {
+              return;
+            }
+            storedSourceLanguage.value = null;
+            sourceLanguageLoading.value = false;
+            sourceLanguageLoadFailed.value = true;
+          }
+        }();
+        return () {
+          cancelled = true;
+        };
+      },
+      [
+        sourceLanguage,
+        loadStoredSourceLanguage,
+        sourceLanguageReloadToken.value,
+      ],
+    );
+
     Future<Map<String, dynamic>> generateAssessmentWithGroq({
       required String language,
       required String type,
       String? knownCefrLevel,
     }) async {
-      final String? storedKnownCefr = storedTutorAssessCefrLevel(knownCefrLevel);
+      final String? storedKnownCefr = storedTutorAssessCefrLevel(
+        knownCefrLevel,
+      );
       final prompt =
           '''
 You are Polie, an elite African language tutor. Generate a proficiency assessment summary.
@@ -127,6 +327,7 @@ Keep lists practical. Use culturally appropriate examples.
           language: language,
           languageCode: selectedLanguage.value.code,
           knownCefrLevel: storedKnownCefr,
+          sourceLanguage: storedSourceLanguage.value,
         ),
       );
       if (resp.statusCode != 200 || resp.data == null) {
@@ -141,6 +342,9 @@ Keep lists practical. Use culturally appropriate examples.
     }
 
     Future<void> assessProficiency() async {
+      if (sourceLanguageLoading.value || sourceLanguageLoadFailed.value) {
+        return;
+      }
       isLoading.value = true;
       cefrRevealed.value = false;
       await safeAsync(
@@ -174,6 +378,36 @@ Keep lists practical. Use culturally appropriate examples.
         showError: true,
       );
       isLoading.value = false;
+    }
+
+    if (sourceLanguageLoadFailed.value) {
+      return Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10nOf(context).errorOccurred,
+                  textAlign: TextAlign.center,
+                ),
+                TextButton(
+                  onPressed: () {
+                    sourceLanguageReloadToken.value =
+                        sourceLanguageReloadToken.value + 1;
+                  },
+                  child: Text(l10nOf(context).lessonRetry),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (sourceLanguageLoading.value) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return LoadingOverlay(
@@ -342,7 +576,10 @@ Keep lists practical. Use culturally appropriate examples.
                               label: 'Start Assessment',
                               icon: Icons.assessment_rounded,
                               loading: isLoading.value,
-                              onPressed: isLoading.value
+                              onPressed:
+                                  isLoading.value ||
+                                      sourceLanguageLoading.value ||
+                                      sourceLanguageLoadFailed.value
                                   ? null
                                   : assessProficiency,
                             ),
