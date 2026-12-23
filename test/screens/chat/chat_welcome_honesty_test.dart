@@ -46,6 +46,7 @@ List<Override> _chatOverrides({
   globalChatAccessProvider.overrideWithValue(access),
   globalChatRepositoryProvider.overrideWithValue(
     FakeRepo(
+      last: 'general',
       server: {
         'general': [msg('1', 'u1', 'Adaeze', 'Ẹ káàárọ̀ everyone!')],
       },

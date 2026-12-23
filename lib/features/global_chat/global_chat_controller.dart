@@ -8,9 +8,13 @@ enum ChatLoad { loading, ready, error }
 
 enum SendResult { sent, empty, signedOut, failed, polieBusy, ageRestricted }
 
+/// True when [id] is a stored or chosen public channel. Missing stays unlabeled.
+bool isKnownGlobalChatChannel(String? id) =>
+    id != null && kGlobalChatChannels.contains(id);
+
 class GlobalChatState {
   const GlobalChatState({
-    this.channel = 'general',
+    this.channel = '',
     this.messages = const [],
     this.load = ChatLoad.loading,
     this.fromCache = false,
@@ -79,7 +83,8 @@ class GlobalChatController extends Notifier<GlobalChatState> {
     final live = _socket;
     ref.onDispose(() {
       _live?.cancel();
-      live.leave(_joined ?? 'general');
+      final joined = _joined;
+      if (joined != null) live.leave(joined);
     });
     scheduleMicrotask(_start);
     return const GlobalChatState();
@@ -87,16 +92,29 @@ class GlobalChatController extends Notifier<GlobalChatState> {
 
   Future<void> _start() async {
     final muted = await _repo.muted();
-    final saved = await _repo.lastChannel();
-    final channel = kGlobalChatChannels.contains(saved) ? saved! : 'general';
+    final saved = (await _repo.lastChannel())?.trim();
+    final known = isKnownGlobalChatChannel(saved);
     if (!ref.mounted) return;
-    state = state.copyWith(muted: muted, channel: channel);
+    if (!known) {
+      // Missing, blank, or unknown saved channels stay unlabeled.
+      state = state.copyWith(
+        muted: muted,
+        channel: '',
+        load: ChatLoad.ready,
+        messages: const [],
+      );
+      final me = ref.read(globalChatMeProvider);
+      if (me != null) _socket.connect(me);
+      return;
+    }
+    state = state.copyWith(muted: muted, channel: saved);
     final me = ref.read(globalChatMeProvider);
     if (me != null) _socket.connect(me);
-    await _enter(channel);
+    await _enter(saved!);
   }
 
   Future<void> _enter(String channel) async {
+    if (!isKnownGlobalChatChannel(channel)) return;
     _live?.cancel();
     _socket.join(channel);
     _joined = channel;
@@ -105,10 +123,11 @@ class GlobalChatController extends Notifier<GlobalChatState> {
   }
 
   Future<void> selectChannel(String channel) async {
-    if (channel == state.channel || !kGlobalChatChannels.contains(channel)) {
+    if (channel == state.channel || !isKnownGlobalChatChannel(channel)) {
       return;
     }
-    _socket.leave(state.channel);
+    final joined = _joined;
+    if (joined != null) _socket.leave(joined);
     state = state.copyWith(
       channel: channel,
       messages: const [],
@@ -121,6 +140,16 @@ class GlobalChatController extends Notifier<GlobalChatState> {
 
   Future<void> refresh() async {
     final channel = state.channel;
+    if (!isKnownGlobalChatChannel(channel)) {
+      if (ref.mounted) {
+        state = state.copyWith(
+          load: ChatLoad.ready,
+          messages: const [],
+          fromCache: false,
+        );
+      }
+      return;
+    }
     state = state.copyWith(load: ChatLoad.loading);
     try {
       final list = [
@@ -184,6 +213,7 @@ class GlobalChatController extends Notifier<GlobalChatState> {
   Future<SendResult> send(String raw) async {
     final text = raw.trim();
     if (text.isEmpty || state.sending) return SendResult.empty;
+    if (!isKnownGlobalChatChannel(state.channel)) return SendResult.empty;
     final me = ref.read(globalChatMeProvider);
     if (me == null) return SendResult.signedOut;
     final channel = state.channel;
