@@ -366,7 +366,7 @@ void main() {
 
       expect(
         find.text(
-          'We could not create an invite right now. Try again in a moment.',
+          'We could not create an invite right now. Retry in a moment.',
         ),
         findsOneWidget,
       );
@@ -459,7 +459,7 @@ void main() {
 
     expect(service.acceptInviteCalls, 1);
     expect(
-      find.text('Check the code and your name, then try again.'),
+      find.text('Check the code and your name, then Retry.'),
       findsNothing,
     );
     final tokenField = tester.widget<TextField>(
@@ -508,7 +508,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Check the code and your name, then try again.'),
+      find.text('Check the code and your name, then Retry.'),
       findsOneWidget,
     );
   });

@@ -161,10 +161,10 @@ class GuardianLinkScreen extends HookConsumerWidget {
             : GuardianLinkUiState.loaded;
       } on GuardianApiException catch (e) {
         errorMessage.value =
-            e.message ?? 'We could not load your family hub. Try again.';
+            e.message ?? 'We could not load your family hub. Retry.';
         hubState.value = GuardianLinkUiState.error;
       } catch (_) {
-        errorMessage.value = 'We could not load your family hub. Try again.';
+        errorMessage.value = 'We could not load your family hub. Retry.';
         hubState.value = GuardianLinkUiState.error;
       }
     }

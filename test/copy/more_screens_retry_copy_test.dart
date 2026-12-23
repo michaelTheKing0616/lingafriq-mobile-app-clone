@@ -60,8 +60,11 @@ void main() {
   ),
   (
     path: 'lib/screens/chat/private_chat_screen_material3.dart',
-    expectContains: ['Unable to load messages. Tap Retry to Retry.'],
-    expectExcludes: ['Tap Retry to try again.'],
+    expectContains: ['Unable to load messages. Retry.'],
+    expectExcludes: [
+      'Unable to load messages. Tap Retry to Retry.',
+      'Tap Retry to try again.',
+    ],
   ),
   (
     path: 'lib/screens/ai_chat/polie_mode_selection_screen.dart',

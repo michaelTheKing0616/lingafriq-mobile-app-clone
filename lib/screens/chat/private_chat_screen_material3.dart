@@ -79,7 +79,7 @@ class PrivateChatScreenMaterial3 extends HookConsumerWidget {
       } catch (e) {
         loadError.value = e is DioException
             ? TransportErrorPolicy.toUserMessage(e)
-            : 'Unable to load messages. Tap Retry to Retry.';
+            : 'Unable to load messages. Retry.';
         if (context.mounted) ErrorHandler.showError(context, e);
       }
     }
