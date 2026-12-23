@@ -7,17 +7,31 @@ import 'hybrid_polie/translation_service.dart';
 
 /// Lightweight localization service that uses the existing Hybrid Polie
 /// TranslationService to translate UI copy into the learner's interface
-/// language. English remains the default/fallback.
-/// 
+/// language. A missing onboarding language stays unlabeled. Source English
+/// UI strings may be returned as untranslated copy while the language is
+/// unlabeled; that copy is not recorded as english.
+///
 /// Translation Strategy (Priority Order):
 /// 1. In-memory cache (instant, session-scoped)
 /// 2. Persistent cache (SharedPreferences, survives app restart)
 /// 3. AI Translation via Polie (NLLB-200, most accurate for African languages)
 /// 4. Static ARB fallback (pre-translated common strings)
-/// 5. English fallback (always available)
+/// 5. Source English copy when no translation is available
+///
+/// Returns the stored onboarding language for the interface, or an empty
+/// unlabeled value when the selection is missing, null, or blank.
+String storedLocalizationInterfaceLanguage(String? selectedLanguage) {
+  final stored = selectedLanguage?.trim() ?? '';
+  if (stored.isEmpty) {
+    return '';
+  }
+  return stored.toLowerCase();
+}
+
 final localizationProvider = Provider<LocalizationService>((ref) {
   final onboarding = ref.watch(onboardingProvider);
-  final selectedLang = (onboarding.selectedLanguage ?? 'english').toLowerCase();
+  final selectedLang =
+      storedLocalizationInterfaceLanguage(onboarding.selectedLanguage);
   return LocalizationService(interfaceLanguage: selectedLang);
 });
 
@@ -378,7 +392,7 @@ class LocalizationService {
   /// Call this once when the app initializes and language is known
   Future<void> preTranslateCommonStrings() async {
     if (_hasPreTranslated) return;
-    if (_isEnglish(interfaceLanguage)) {
+    if (_usesSourceEnglishCopy(interfaceLanguage)) {
       _hasPreTranslated = true;
       return;
     }
@@ -482,12 +496,21 @@ class LocalizationService {
     return english;
   }
 
+  bool _isUnlabeledInterfaceLanguage(String lang) {
+    return lang.trim().isEmpty;
+  }
+
   bool _isEnglish(String lang) {
     final normalized = lang.toLowerCase();
-    return normalized.isEmpty ||
-        normalized == 'english' ||
+    return normalized == 'english' ||
         normalized == 'en' ||
         normalized == 'eng';
+  }
+
+  /// Unlabeled language returns source English UI copy without recording
+  /// the interface language as english.
+  bool _usesSourceEnglishCopy(String lang) {
+    return _isUnlabeledInterfaceLanguage(lang) || _isEnglish(lang);
   }
 
   /// Translate an English string into the interface language.
@@ -501,8 +524,9 @@ class LocalizationService {
   }) async {
     final target = interfaceLanguage;
 
-    // If interface language is English (or not set), just return the base text.
-    if (_isEnglish(target)) {
+    // Stored English, or an unlabeled missing language, returns source copy.
+    // Unlabeled stays unlabeled and is not recorded as english.
+    if (_usesSourceEnglishCopy(target)) {
       return english;
     }
 
@@ -520,8 +544,9 @@ class LocalizationService {
   }) {
     final target = interfaceLanguage;
 
-    // If interface language is English (or not set), just return the base text.
-    if (_isEnglish(target)) {
+    // Stored English, or an unlabeled missing language, returns source copy.
+    // Unlabeled stays unlabeled and is not recorded as english.
+    if (_usesSourceEnglishCopy(target)) {
       return english;
     }
 
