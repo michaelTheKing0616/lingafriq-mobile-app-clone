@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/games/gamekit/game_result.dart';
+import 'package:lingafriq/learning/learner_model/learner_model_service.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/design/components/ling_button.dart';
 import 'package:lingafriq/design/components/ling_state.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
@@ -375,10 +379,57 @@ class PlayHubPage extends StatelessWidget {
 }
 
 /// One skill shelf. Its games are the second tap. An empty shelf names a next step.
-class PlayShelfPage extends StatelessWidget {
+class PlayShelfPage extends ConsumerStatefulWidget {
   const PlayShelfPage({required this.shelf, super.key});
 
   final PlayShelfId shelf;
+
+  @override
+  ConsumerState<PlayShelfPage> createState() => _PlayShelfPageState();
+}
+
+class _PlayShelfPageState extends ConsumerState<PlayShelfPage> {
+  Map<String, List<ArcadeMasteryChip>> _chips =
+      const <String, List<ArcadeMasteryChip>>{};
+  bool _wasCurrent = true;
+
+  PlayShelfId get shelf => widget.shelf;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadChips();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reload when the learner comes back from a finished game.
+    final bool current = ModalRoute.of(context)?.isCurrent ?? true;
+    if (current && !_wasCurrent) _loadChips();
+    _wasCurrent = current;
+  }
+
+  Future<void> _loadChips() async {
+    final int? id = ref.read(userProvider)?.id;
+    if (id == null) return;
+    final String learnerId = id.toString();
+    try {
+      await LearnerModelService.instance.initialize();
+      final List<GameMasterySessionRecord> records =
+          await loadMasteryMapSessionRecords(learnerId);
+      if (!mounted) return;
+      setState(() {
+        _chips = arcadeMasteryChipsByGame(
+          learnerId: learnerId,
+          records: records,
+          learnerModel: LearnerModelService.instance,
+        );
+      });
+    } catch (_) {
+      // Chips stay absent; the shelf itself is unaffected.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -446,6 +497,7 @@ class PlayShelfPage extends StatelessWidget {
               rowKey: PlayHub.gameKey(game.key),
               label: playGameLabel(l10n, game.key),
               palette: palette,
+              chips: arcadeMasteryChipsFor(_chips, game.key),
               onTap: () => Navigator.of(context).pushNamed(game.path),
             ),
           ),
@@ -515,10 +567,12 @@ class _PlayRow extends StatelessWidget {
     required this.label,
     required this.palette,
     required this.onTap,
+    this.chips = const <ArcadeMasteryChip>[],
   });
 
   final Key rowKey;
   final String label;
+  final List<ArcadeMasteryChip> chips;
   final LingPalette palette;
   final VoidCallback onTap;
 
@@ -550,16 +604,62 @@ class _PlayRow extends StatelessWidget {
                 horizontal: LingAfriqTokens.spacing16,
                 vertical: LingAfriqTokens.spacing12,
               ),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: ExcludeSemantics(
-                  child: Text(
-                    label,
-                    style: lingBody(palette.onSurface),
-                    softWrap: true,
-                    overflow: TextOverflow.visible,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: ExcludeSemantics(
+                      child: Text(
+                        label,
+                        style: lingBody(palette.onSurface),
+                        softWrap: true,
+                        overflow: TextOverflow.visible,
+                      ),
+                    ),
                   ),
-                ),
+                  if (chips.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        top: LingAfriqTokens.spacing4,
+                      ),
+                      child: Wrap(
+                        spacing: LingAfriqTokens.spacing8,
+                        runSpacing: LingAfriqTokens.spacing4,
+                        children: <Widget>[
+                          for (final ArcadeMasteryChip chip in chips)
+                            Semantics(
+                              label: '${chip.skillLabel} ${chip.percent}%',
+                              child: ExcludeSemantics(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: palette.surface,
+                                    borderRadius: const BorderRadius.all(
+                                      Radius.circular(
+                                        LingAfriqTokens.radiussm,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: LingAfriqTokens.spacing8,
+                                      vertical: LingAfriqTokens.spacing4,
+                                    ),
+                                    child: Text(
+                                      '${chip.skillLabel} ${chip.percent}%',
+                                      style: lingBody(palette.onSurface),
+                                      softWrap: true,
+                                      overflow: TextOverflow.visible,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

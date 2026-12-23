@@ -826,3 +826,68 @@ backend.GameSession withSessionWordsFromTurns(backend.GameSession session) {
   }
   return session.copyWith(metadata: {...session.metadata, ...words});
 }
+
+/// Mastery percent shown on an Arcade game chip (F-055 AC2).
+class ArcadeMasteryChip {
+  const ArcadeMasteryChip({required this.skillId, required this.percent});
+
+  final String skillId;
+  final int percent;
+
+  String get skillLabel => skillId.replaceAll('_', ' ');
+}
+
+String _arcadeGameKey(String id) =>
+    id.toLowerCase().replaceAll('_', '').replaceAll('-', '');
+
+/// Chips per Arcade shelf game key, from archived finished sessions and the
+/// learner model's current mastery.
+///
+/// A skill is shown only when the learner model has recorded attempts for it,
+/// or the archived session stored a measured mastery for it. Games without a
+/// real session write get no chip; nothing is defaulted to 0%.
+Map<String, List<ArcadeMasteryChip>> arcadeMasteryChipsByGame({
+  required String learnerId,
+  required List<GameMasterySessionRecord> records,
+  required LearnerModelService learnerModel,
+}) {
+  final sorted = [...records]
+    ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+  final out = <String, List<ArcadeMasteryChip>>{};
+  for (final record in sorted) {
+    if (record.learnerId != learnerId) continue;
+    final key = _arcadeGameKey(record.gameId);
+    if (out.containsKey(key)) continue;
+    final chips = <ArcadeMasteryChip>[];
+    final skills = <String>{
+      ...record.skillIdsTouched,
+      ...record.skillDeltas.map((d) => d.skillId),
+    }.toList()
+      ..sort();
+    for (final skillId in skills) {
+      final state = learnerModel.getState(learnerId: learnerId, skillId: skillId);
+      double? mastery;
+      if (state.totalAttempts > 0) {
+        mastery = state.mastery;
+      } else {
+        for (final d in record.skillDeltas) {
+          if (d.skillId == skillId) mastery = d.masteryAfter;
+        }
+      }
+      if (mastery == null) continue;
+      chips.add(ArcadeMasteryChip(
+        skillId: skillId,
+        percent: (mastery.clamp(0.0, 1.0) * 100).round(),
+      ));
+    }
+    out[key] = chips;
+  }
+  return out;
+}
+
+/// Looks up chips for a shelf game key.
+List<ArcadeMasteryChip> arcadeMasteryChipsFor(
+  Map<String, List<ArcadeMasteryChip>> byGame,
+  String shelfKey,
+) =>
+    byGame[_arcadeGameKey(shelfKey)] ?? const [];
