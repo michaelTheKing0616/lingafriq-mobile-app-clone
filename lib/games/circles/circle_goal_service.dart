@@ -43,8 +43,8 @@ class CircleGoalService {
     final body = res.data ?? {};
     return CircleWordGoalSnapshot(
       empty: false,
-      goalWords: (body['goalWords'] as num?)?.toInt() ?? goalWords,
-      progressWords: (body['progressWords'] as num?)?.toInt() ?? 0,
+      goalWords: _storedCount(body['goalWords']),
+      progressWords: _storedCount(body['progressWords']),
       members: const [],
       complete: false,
     );
@@ -92,16 +92,16 @@ List<String> newlyLearnedSkillIdsFromSession(GameSession session) {
 
 class CircleWordGoalMemberLabel {
   const CircleWordGoalMemberLabel({
-    required this.slot,
+    this.slot,
     required this.isViewer,
   });
 
-  final String slot;
+  final String? slot;
   final bool isViewer;
 
   factory CircleWordGoalMemberLabel.fromJson(Map<String, dynamic> json) {
     return CircleWordGoalMemberLabel(
-      slot: json['slot']?.toString() ?? 'Circle learner',
+      slot: _storedText(json['slot']),
       isViewer: json['isViewer'] == true,
     );
   }
@@ -110,31 +110,48 @@ class CircleWordGoalMemberLabel {
 class CircleWordGoalSnapshot {
   const CircleWordGoalSnapshot({
     required this.empty,
-    required this.goalWords,
-    required this.progressWords,
+    this.goalWords,
+    this.progressWords,
     required this.members,
     this.complete = false,
   });
 
   final bool empty;
-  final int goalWords;
-  final int progressWords;
+  final int? goalWords;
+  final int? progressWords;
   final List<CircleWordGoalMemberLabel> members;
   final bool complete;
 
-  double get progressFraction =>
-      goalWords > 0 ? (progressWords / goalWords).clamp(0.0, 1.0) : 0.0;
+  double get progressFraction {
+    final int? goal = goalWords;
+    final int? progress = progressWords;
+    if (goal == null || progress == null || goal <= 0) return 0.0;
+    return (progress / goal).clamp(0.0, 1.0);
+  }
 
   factory CircleWordGoalSnapshot.fromJson(Map<String, dynamic> json) {
     final membersRaw = json['members'] as List<dynamic>? ?? [];
     return CircleWordGoalSnapshot(
       empty: json['empty'] == true,
-      goalWords: (json['goalWords'] as num?)?.toInt() ?? 0,
-      progressWords: (json['progressWords'] as num?)?.toInt() ?? 0,
+      goalWords: _storedCount(json['goalWords']),
+      progressWords: _storedCount(json['progressWords']),
       complete: json['complete'] == true,
       members: membersRaw
           .map((e) => CircleWordGoalMemberLabel.fromJson(Map<String, dynamic>.from(e as Map)))
           .toList(),
     );
   }
+}
+
+int? _storedCount(dynamic value) {
+  if (value is int) return value;
+  if (value is num && value.isFinite && value % 1 == 0) return value.toInt();
+  return null;
+}
+
+String? _storedText(dynamic value) {
+  if (value == null) return null;
+  final String text = value.toString().trim();
+  if (text.isEmpty) return null;
+  return text;
 }
