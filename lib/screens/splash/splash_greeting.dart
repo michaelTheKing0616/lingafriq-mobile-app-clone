@@ -19,13 +19,19 @@ class SplashGreeting {
     'am': 'ሰላም',
   };
 
-  static String textFor(String? languageCode) {
-    final code = (languageCode ?? 'yo').toLowerCase();
-    return byLanguage[code] ?? byLanguage['yo']!;
+  /// Greeting for a stored language code, or null when the code is missing,
+  /// blank, or not in [byLanguage]. Does not invent Yoruba.
+  static String? textFor(String? languageCode) {
+    final code = languageCode?.trim().toLowerCase() ?? '';
+    if (code.isEmpty) return null;
+    return byLanguage[code];
   }
 
   /// Reads the last greeting, or builds one from the stored learning language.
-  static Future<SplashGreeting> load(SharedPreferences prefs) async {
+  ///
+  /// Returns null when no greeting can be shown honestly. Missing or blank
+  /// language is not cached as Yoruba.
+  static Future<SplashGreeting?> load(SharedPreferences prefs) async {
     final cached = prefs.getString(cacheKey);
     if (cached != null && cached.contains('|')) {
       final split = cached.split('|');
@@ -33,10 +39,13 @@ class SplashGreeting {
         return SplashGreeting(languageCode: split[0], text: split[1]);
       }
     }
-    final language = prefs.getString(languageKey) ?? 'yo';
+    final language = prefs.getString(languageKey)?.trim() ?? '';
+    if (language.isEmpty) return null;
+    final text = textFor(language);
+    if (text == null || text.isEmpty) return null;
     final greeting = SplashGreeting(
-      languageCode: language,
-      text: textFor(language),
+      languageCode: language.toLowerCase(),
+      text: text,
     );
     await prefs.setString(cacheKey, '${greeting.languageCode}|${greeting.text}');
     return greeting;

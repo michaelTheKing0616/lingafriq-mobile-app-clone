@@ -97,7 +97,7 @@ void main() {
               home: SplashArtwork(
                 showProgress: false,
                 greeting: const SplashGreeting(languageCode: 'yo', text: 'Báwo'),
-                error: 'LingAfriq could not finish starting. Try again.',
+                error: 'LingAfriq could not finish starting. Retry.',
                 onRetry: () {},
               ),
             );
@@ -108,5 +108,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('splash-error')), findsOneWidget);
     expect(find.byKey(const Key('splash-retry')), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+  });
+
+  testWidgets('a failed splash start shows Retry, not Try again', (tester) async {
+    final ready = Completer<void>();
+    await pumpSplash(tester, ready.future);
+    await tester.pump();
+    ready.completeError(Exception('start failed'));
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('splash-error')), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.textContaining('Try again'), findsNothing);
+    expect(find.byKey(SplashReadyGate.surfaceKey), findsNothing);
   });
 }
