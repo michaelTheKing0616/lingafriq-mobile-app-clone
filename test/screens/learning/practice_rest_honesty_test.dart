@@ -103,6 +103,7 @@ void main() {
 
   testWidgets('dialect preference screen loads saved tag', (tester) async {
     SharedPreferences.setMockInitialValues({
+      'learning_language': 'yo',
       'learning_dialect_preferred_tag_v1_yo': 'yo-lagos',
     });
     await tester.binding.setSurfaceSize(const Size(390, 844));
