@@ -3,6 +3,38 @@ import '../../providers/ai_chat_provider_groq.dart';
 import '../../models/quest_model.dart';
 import 'dart:convert';
 
+/// Stored chapter language, or empty when missing, null, blank, or unreadable.
+String storedPolieChapterLanguage(Object? value) {
+  if (value == null) {
+    return '';
+  }
+  try {
+    return value.toString().trim();
+  } catch (_) {
+    return '';
+  }
+}
+
+/// Stored language from chapter metadata. Missing metadata stays unlabeled.
+String storedPolieChapterStoryLanguage(QuestChapter chapter) {
+  try {
+    return storedPolieChapterLanguage(chapter.metadata?['language']);
+  } catch (_) {
+    return '';
+  }
+}
+
+String _honestFallbackStoryLanguage(
+  QuestChapter chapter,
+  String targetLanguage,
+) {
+  final String stored = storedPolieChapterStoryLanguage(chapter);
+  if (stored.isNotEmpty) {
+    return stored;
+  }
+  return storedPolieChapterLanguage(targetLanguage);
+}
+
 /// Polie-powered story generator for "The Great Journey"
 /// Generates dynamic, high-quality stories and lessons for each chapter
 class PolieStoryGenerator {
@@ -39,7 +71,10 @@ class PolieStoryGenerator {
     } catch (e) {
       debugPrint('Error generating story with Polie: $e');
       // Return fallback story
-      return _getFallbackStory(chapter, targetLanguage);
+      return _getFallbackStory(
+        chapter,
+        _honestFallbackStoryLanguage(chapter, targetLanguage),
+      );
     }
   }
   
@@ -160,11 +195,14 @@ Return ONLY valid JSON.''';
         story: story,
         vocabulary: _parseVocabulary(vocabulary),
         culturalNotes: culturalNotes,
-        language: chapter.metadata?['language']?.toString() ?? 'English',
+        language: storedPolieChapterLanguage(chapter.metadata?['language']),
       );
     } catch (e) {
       debugPrint('Error parsing story: $e');
-      return _getFallbackStory(chapter, 'English');
+      return _getFallbackStory(
+        chapter,
+        storedPolieChapterStoryLanguage(chapter),
+      );
     }
   }
   
