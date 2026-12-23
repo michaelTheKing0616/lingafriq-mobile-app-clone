@@ -59,14 +59,14 @@ class UserSearchGlobalIdScreen extends HookConsumerWidget {
             response.statusCode! < 200 ||
             response.statusCode! >= 300) {
           searchResults.value = [];
-          searchError.value = 'Failed to search users. Please try again.';
+          searchError.value = 'Failed to search users. Please Retry.';
           return;
         }
 
         final parsed = _parseSearchHits(response.data);
         if (parsed == null) {
           searchResults.value = [];
-          searchError.value = 'Failed to search users. Please try again.';
+          searchError.value = 'Failed to search users. Please Retry.';
           return;
         }
         final list = parsed.where((user) => _storedPersonLabel(user) != null).toList();
@@ -77,7 +77,7 @@ class UserSearchGlobalIdScreen extends HookConsumerWidget {
         }
       } catch (e) {
         searchResults.value = [];
-        searchError.value = 'Failed to search users. Please try again.';
+        searchError.value = 'Failed to search users. Please Retry.';
       } finally {
         isSearching.value = false;
       }

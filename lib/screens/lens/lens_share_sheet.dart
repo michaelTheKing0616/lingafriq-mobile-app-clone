@@ -107,7 +107,7 @@ class _LensShareSheetState extends State<LensShareSheet> {
       case LensClipShareBlockReason.faceDecodeFailed:
         return lensShareBlockedMessage;
       case LensClipShareBlockReason.uploadFailed:
-        return 'Could not upload your Clip. Check your connection and try again.';
+        return 'Could not upload your Clip. Check your connection and Retry.';
       case null:
         return lensShareBlockedMessage;
     }

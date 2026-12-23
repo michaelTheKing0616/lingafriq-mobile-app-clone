@@ -72,7 +72,7 @@ class _GlobalPeopleSearchScreenState
         setState(() {
           _isLoading = false;
           _results = const [];
-          _error = 'Something went wrong. Please try again.';
+          _error = 'Something went wrong. Please Retry.';
         });
         return;
       }
@@ -81,7 +81,7 @@ class _GlobalPeopleSearchScreenState
         setState(() {
           _isLoading = false;
           _results = const [];
-          _error = 'Something went wrong. Please try again.';
+          _error = 'Something went wrong. Please Retry.';
         });
         return;
       }
@@ -114,7 +114,7 @@ class _GlobalPeopleSearchScreenState
       setState(() {
         _isLoading = false;
         _results = const [];
-        _error = 'Something went wrong. Please try again.';
+        _error = 'Something went wrong. Please Retry.';
       });
     }
   }

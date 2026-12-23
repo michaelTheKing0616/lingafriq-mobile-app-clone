@@ -144,12 +144,12 @@ class DataExportScreen extends HookConsumerWidget {
         case 'requested':
           return 'We are preparing your file (up to 7 days)';
         case 'failed':
-          return 'Something went wrong — try again';
+          return 'Something went wrong — Retry';
         case 'idle':
           return 'Request a copy of your learning data';
         default:
           return loadStatusOnMount && !exportHasStoredReceipt.value
-              ? 'Something went wrong — try again'
+              ? 'Something went wrong — Retry'
               : 'Request a copy of your learning data';
       }
     }

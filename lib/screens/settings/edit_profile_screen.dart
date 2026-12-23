@@ -109,7 +109,7 @@ class EditProfileScreen extends HookConsumerWidget {
           if (stored == null || stored.id <= 0) {
             showLingAfriqError(
               context,
-              'We couldn\'t save. Your changes are still here, so try again.',
+              'We couldn\'t save. Your changes are still here, so Retry.',
             );
             return;
           }
@@ -118,7 +118,7 @@ class EditProfileScreen extends HookConsumerWidget {
         } else if (context.mounted) {
           showLingAfriqError(
             context,
-            'We couldn\'t save. Your changes are still here, so try again.',
+            'We couldn\'t save. Your changes are still here, so Retry.',
           );
         }
       } catch (e) {
