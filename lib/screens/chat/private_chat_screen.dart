@@ -1171,10 +1171,13 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
       return;
     }
 
-    final onboarding = ref.read(onboardingProvider);
+    await _cacheStoredLearningLanguage(me);
+    final String? storedLanguage = storedPolieMentionLanguage(
+      _learningLanguageCode(me),
+    );
     final result = await handler.processMessage(
       message: userMessage,
-      userLanguage: onboarding.selectedLanguage ?? 'english',
+      userLanguage: storedLanguage,
       chatContext: 'Private chat',
     );
     final formatted = handler.formatResponseForChat(result);
