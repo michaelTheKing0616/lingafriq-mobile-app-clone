@@ -111,6 +111,65 @@ List<DailyGoal> mergeStoredBackendDailyGoals({
   return merged;
 }
 
+/// Applies a local progress increment for [type] on [now]'s calendar day.
+///
+/// A new local row does not invent a default target. Missing current is not
+/// treated as 0: a non-zero increment starts current at that increment; a
+/// zero increment leaves current unlabeled. Stored 0 is kept as the base.
+@visibleForTesting
+List<DailyGoal> applyLocalDailyGoalProgress({
+  required List<DailyGoal> goals,
+  required String type,
+  required int increment,
+  required DateTime now,
+  int? streak,
+}) {
+  bool sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  final merged = List<DailyGoal>.from(goals);
+  final existingIndex = merged.indexWhere(
+    (g) => g.type == type && sameDay(g.date, now),
+  );
+
+  int? nextCurrent(int? stored) {
+    if (stored != null) return stored + increment;
+    if (increment != 0) return increment;
+    return null;
+  }
+
+  if (existingIndex < 0) {
+    final current = nextCurrent(null);
+    merged.add(
+      DailyGoal(
+        id: merged.length + 1,
+        type: type,
+        current: current,
+        date: now,
+        completed: false,
+        streak: streak,
+      ),
+    );
+    return merged;
+  }
+
+  final goal = merged[existingIndex];
+  final current = nextCurrent(goal.current);
+  final target = goal.target;
+  final completed = target != null && current != null && current >= target;
+  merged[existingIndex] = DailyGoal(
+    id: goal.id,
+    type: goal.type,
+    target: target,
+    current: current,
+    date: goal.date,
+    completed: completed,
+    streak: goal.streak,
+    lastCompletedDate: completed ? now : goal.lastCompletedDate,
+  );
+  return merged;
+}
+
 class DailyGoalsProvider extends Notifier<BaseProviderState> with BaseProviderMixin {
   final List<DailyGoal> _goals = [];
   int? _currentStreak;
@@ -174,66 +233,18 @@ class DailyGoalsProvider extends Notifier<BaseProviderState> with BaseProviderMi
   }
 
   void updateGoalProgress(String type, int increment) {
-    final today = DateTime.now();
-    final existingIndex = _goals.indexWhere(
-      (g) => g.type == type && g.isToday,
+    final updated = applyLocalDailyGoalProgress(
+      goals: _goals,
+      type: type,
+      increment: increment,
+      now: DateTime.now(),
+      streak: _currentStreak,
     );
-
-    if (existingIndex < 0) {
-      final inventedTarget = _getDefaultTarget(type);
-      _goals.add(
-        DailyGoal(
-          id: _goals.length + 1,
-          type: type,
-          target: inventedTarget,
-          current: increment,
-          date: today,
-          completed: increment >= inventedTarget,
-          streak: _currentStreak,
-        ),
-      );
-      _saveGoals();
-      state = state.copyWith();
-      return;
-    }
-
-    final goal = _goals[existingIndex];
-    final current = (goal.current ?? 0) + increment;
-    final target = goal.target;
-    final completed = target != null && current >= target;
-    final updatedGoal = DailyGoal(
-      id: goal.id,
-      type: goal.type,
-      target: target,
-      current: current,
-      date: goal.date,
-      completed: completed,
-      streak: goal.streak,
-      lastCompletedDate: completed ? DateTime.now() : goal.lastCompletedDate,
-    );
-
-    _goals[existingIndex] = updatedGoal;
-
+    _goals
+      ..clear()
+      ..addAll(updated);
     _saveGoals();
     state = state.copyWith();
-  }
-
-
-  int _getDefaultTarget(String type) {
-    switch (type) {
-      case 'lessons':
-        return 3;
-      case 'quizzes':
-        return 2;
-      case 'games':
-        return 1;
-      case 'chat_minutes':
-        return 10;
-      case 'words_learned':
-        return 20;
-      default:
-        return 1;
-    }
   }
 
   Future<void> _saveGoals() async {

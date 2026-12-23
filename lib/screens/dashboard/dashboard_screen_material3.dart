@@ -863,8 +863,9 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
     required int level,
     required List<DailyGoal> dailyGoals,
   }) {
-    final progress = _calculateDailyGoalProgress(dailyGoals);
-    final progressLabel = '${(progress * 100).toInt()}%';
+    final progress = dailyGoalsAverageProgress(dailyGoals);
+    final progressLabel =
+        progress == null ? '' : '${(progress * 100).toInt()}%';
     final surfaceColor = Theme.of(context).colorScheme.surfaceContainerHighest;
     return Container(
       decoration: BoxDecoration(
@@ -934,7 +935,7 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
             ),
             SizedBox(width: PanAfricanSpacing.md),
             _ProgressRing(
-              progress: progress,
+              progress: progress ?? 0,
               label: progressLabel,
               isDark: isDark,
             ),
@@ -999,16 +1000,6 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
       ],
     );
   }
-
-  double _calculateDailyGoalProgress(List<DailyGoal> goals) {
-    final todayGoals = goals.where((goal) => goal.isToday).toList();
-    if (todayGoals.isEmpty) return 0;
-    final total = todayGoals.fold<double>(
-      0,
-      (sum, goal) => sum + goal.progress,
-    );
-    return (total / todayGoals.length).clamp(0.0, 1.0);
-  }
 }
 
 class _ProgressRing extends StatelessWidget {
@@ -1031,7 +1022,9 @@ class _ProgressRing extends StatelessWidget {
         ? PanAfricanColors.surfaceContainerDark
         : PanAfricanColors.surfaceContainerLight;
     return Semantics(
-      label: 'Daily progress: $label today',
+      label: label.isEmpty
+          ? 'Daily progress today'
+          : 'Daily progress: $label today',
       child: Container(
         padding: EdgeInsets.all(PanAfricanSpacing.sm),
         decoration: BoxDecoration(
@@ -1054,12 +1047,13 @@ class _ProgressRing extends StatelessWidget {
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  label,
-                  style: PanAfricanTypography.titleMedium(
-                    context,
-                  ).copyWith(color: PanAfricanColors.neutralDarkest),
-                ),
+                if (label.isNotEmpty)
+                  Text(
+                    label,
+                    style: PanAfricanTypography.titleMedium(
+                      context,
+                    ).copyWith(color: PanAfricanColors.neutralDarkest),
+                  ),
                 Text(
                   'Today',
                   style: PanAfricanTypography.labelSmall(
@@ -1084,13 +1078,18 @@ class _GoalRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final meta = _GoalMeta.fromType(goal.type);
-    final progressLabel = '${goal.current}/${goal.target}';
+    final progressLabel = dailyGoalRingCountLabel(
+      current: goal.current,
+      target: goal.target,
+    );
     final bgColor = isDark
         ? PanAfricanColors.surfaceContainerDark
         : PanAfricanColors.surfaceContainerLight;
+    final semanticsLabel =
+        progressLabel.isEmpty ? meta.label : '${meta.label}: $progressLabel';
 
     return Semantics(
-      label: '${meta.label}: $progressLabel',
+      label: semanticsLabel,
       child: PanAfricanCard(
         padding: EdgeInsets.all(PanAfricanSpacing.sm),
         child: Column(
@@ -1122,13 +1121,15 @@ class _GoalRing extends StatelessWidget {
               style: PanAfricanTypography.labelSmall(context),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: PanAfricanSpacing.xxs),
-            Text(
-              progressLabel,
-              style: PanAfricanTypography.bodySmall(
-                context,
-              ).copyWith(color: PanAfricanColors.neutralMedium),
-            ),
+            if (progressLabel.isNotEmpty) ...[
+              SizedBox(height: PanAfricanSpacing.xxs),
+              Text(
+                progressLabel,
+                style: PanAfricanTypography.bodySmall(
+                  context,
+                ).copyWith(color: PanAfricanColors.neutralMedium),
+              ),
+            ],
           ],
         ),
       ),

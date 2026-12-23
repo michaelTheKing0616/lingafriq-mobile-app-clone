@@ -7,6 +7,31 @@ int? storedDailyGoalInt(Object? raw) {
   return null;
 }
 
+/// Ring count as `current/target`. Missing sides stay empty (not `null` or
+/// invented `0`). Both missing yields an empty string, not `null/null`.
+/// Stored 0 stays `0`.
+String dailyGoalRingCountLabel({int? current, int? target}) {
+  final currentLabel = current == null ? '' : '$current';
+  final targetLabel = target == null ? '' : '$target';
+  if (currentLabel.isEmpty && targetLabel.isEmpty) return '';
+  return '$currentLabel/$targetLabel';
+}
+
+/// Average progress of today's goals that have stored current and target.
+///
+/// Empty today list stays `0` (no goals yet). When today's goals exist but
+/// current or target is missing, returns null so callers do not paint `0%`.
+double? dailyGoalsAverageProgress(Iterable<DailyGoal> goals) {
+  final todayGoals = goals.where((goal) => goal.isToday).toList();
+  if (todayGoals.isEmpty) return 0;
+  final measurable = todayGoals
+      .where((goal) => goal.current != null && goal.target != null)
+      .toList();
+  if (measurable.isEmpty) return null;
+  final total = measurable.fold<double>(0, (sum, goal) => sum + goal.progress);
+  return (total / measurable.length).clamp(0.0, 1.0);
+}
+
 class DailyGoal {
   final int? id;
   final String type; // 'lessons', 'quizzes', 'games', 'chat_minutes', 'words_learned'

@@ -732,12 +732,7 @@ class _HeroCard extends StatelessWidget {
     required this.word,
   });
 
-  double _progress() {
-    final todayGoals = dailyGoals.where((goal) => goal.isToday).toList();
-    if (todayGoals.isEmpty) return 0;
-    final total = todayGoals.fold<double>(0, (sum, g) => sum + g.progress);
-    return (total / todayGoals.length).clamp(0.0, 1.0);
-  }
+  double? _progress() => dailyGoalsAverageProgress(dailyGoals);
 
   /// Missing streak stays unlabeled. A stored 0 uses the stored-count
   /// string ("0 days"), matching ProfileTab, instead of start-today copy.
@@ -753,7 +748,7 @@ class _HeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = l10nOf(context);
     final progress = _progress();
-    final percent = (progress * 100).toInt();
+    final percent = progress == null ? null : (progress * 100).toInt();
     final language = word.language?.call(l);
 
     final card = Container(
@@ -807,11 +802,13 @@ class _HeroCard extends StatelessWidget {
               ),
               SizedBox(width: PanAfricanSpacing.md),
               _GoalRing(
-                progress: progress,
+                progress: progress ?? 0,
                 percent: percent,
                 reduceMotion: reduceMotion,
                 caption: l.homeGoalCaption,
-                label: l.homeGoalRing(percent),
+                label: percent == null
+                    ? l.homeGoalCaption
+                    : l.homeGoalRing(percent),
               ),
             ],
           ),
@@ -864,7 +861,7 @@ class _GoalRing extends StatelessWidget {
   });
 
   final double progress;
-  final int percent;
+  final int? percent;
   final bool reduceMotion;
   final String caption;
   final String label;
@@ -905,14 +902,15 @@ class _GoalRing extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        l10nOf(context).shellPercent(percent.toString()),
-                        style: PanAfricanTypography.titleSmall(context)
-                            .copyWith(
-                              color: PanAfricanColors.neutralDarkest,
-                              fontWeight: FontWeight.w800,
-                            ),
-                      ),
+                      if (percent != null)
+                        Text(
+                          l10nOf(context).shellPercent(percent.toString()),
+                          style: PanAfricanTypography.titleSmall(context)
+                              .copyWith(
+                                color: PanAfricanColors.neutralDarkest,
+                                fontWeight: FontWeight.w800,
+                              ),
+                        ),
                       Text(
                         caption,
                         style: PanAfricanTypography.labelSmall(
