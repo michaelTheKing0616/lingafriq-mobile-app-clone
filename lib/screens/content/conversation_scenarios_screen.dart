@@ -15,6 +15,7 @@ import 'package:lingafriq/screens/ai_chat/roleplay_completion_summary_screen.dar
 import 'package:lingafriq/screens/ai_chat/roleplay_progress_dashboard_screen.dart';
 import 'package:lingafriq/utils/transport_error_policy.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/screens/content/content_language.dart';
 import 'package:velocity_x/velocity_x.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,21 +23,58 @@ import 'dart:convert';
 
 /// Conversation Practice Scenarios Screen
 /// Curated real-world conversation scenarios with AI roleplay
-class ConversationScenariosScreen extends ConsumerStatefulWidget {
+class ConversationScenariosScreen extends StatelessWidget {
   final String? language;
   final String? languageName;
+
+  /// Test seam. Production uses [resolveNamedRouteStoredLearnerLanguage].
+  final Future<String?> Function()? loadStoredLanguage;
 
   const ConversationScenariosScreen({
     super.key,
     this.language,
     this.languageName,
+    this.loadStoredLanguage,
   });
 
   @override
-  ConsumerState<ConversationScenariosScreen> createState() => _ConversationScenariosScreenState();
+  Widget build(BuildContext context) {
+    final String? explicit = storedContentScreenLanguage(
+      language: language,
+      languageName: languageName,
+    );
+    if (explicit == null) {
+      return NamedRouteStoredLanguageGate(
+        loadLanguage: loadStoredLanguage,
+        builder: (String storedLanguage) => _ConversationScenariosScreenBody(
+          language: storedLanguage,
+          languageName: languageName,
+        ),
+      );
+    }
+    return _ConversationScenariosScreenBody(
+      language: explicit,
+      languageName: languageName,
+    );
+  }
 }
 
-class _ConversationScenariosScreenState extends ConsumerState<ConversationScenariosScreen> {
+class _ConversationScenariosScreenBody extends ConsumerStatefulWidget {
+  final String? language;
+  final String? languageName;
+
+  const _ConversationScenariosScreenBody({
+    this.language,
+    this.languageName,
+  });
+
+  @override
+  ConsumerState<_ConversationScenariosScreenBody> createState() =>
+      _ConversationScenariosScreenBodyState();
+}
+
+class _ConversationScenariosScreenBodyState
+    extends ConsumerState<_ConversationScenariosScreenBody> {
   List<ConversationScenario> _scenarios = [];
   final Map<String, ScenarioProgress> _progressMap = {};
   bool _isLoading = true;

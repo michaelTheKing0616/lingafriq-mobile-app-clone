@@ -425,6 +425,25 @@ void main() {
     }
   });
 
+  test('missing languageName stays unlabeled and is not invented', () {
+    expect(
+      storedContentScreenLanguage(language: null, languageName: null),
+      isNull,
+    );
+    expect(
+      storedContentScreenLanguage(language: '', languageName: '   '),
+      isNull,
+    );
+    expect(
+      storedContentScreenLanguage(language: null, languageName: 'hausa'),
+      'hausa',
+    );
+    expect(
+      storedContentScreenLanguage(language: 'yo', languageName: 'hausa'),
+      'yo',
+    );
+  });
+
   test('content screens do not default a missing language to sw', () {
     for (final String path in _contentScreens) {
       final String source = File(path).readAsStringSync();
@@ -435,6 +454,7 @@ void main() {
       expect(source, isNot(contains("?? 'english'")), reason: path);
       expect(source, isNot(contains("?? 'English'")), reason: path);
       expect(source, contains('storedContentLanguage'), reason: path);
+      expect(source, contains('NamedRouteStoredLanguageGate'), reason: path);
     }
   });
 
@@ -466,7 +486,7 @@ void main() {
       in screens) {
     for (final String? missing in <String?>[null, '', '   ']) {
       testWidgets(
-        '$name missing language ${missing == null ? 'null' : '"$missing"'} stays unlabeled and is not requested as sw',
+        '$name missing language ${missing == null ? 'null' : '"$missing"'} and no stored prefs stays unlabeled and is not requested as sw',
         (WidgetTester tester) async {
           await _setLargeSurface(tester);
           await tester.pumpWidget(_host(build(language: missing)));
@@ -488,6 +508,74 @@ void main() {
         },
       );
     }
+
+    for (final String language in _storedLanguages) {
+      testWidgets(
+        '$name missing widget language with stored prefs $language requests that stored language',
+        (WidgetTester tester) async {
+          SharedPreferences.setMockInitialValues(<String, Object>{
+            'learning_language': language,
+          });
+          await _setLargeSurface(tester);
+          await tester.pumpWidget(_host(build(language: null)));
+          await tester.pump();
+          for (var i = 0; i < 40; i++) {
+            await _flushAsync(tester);
+            if (_requestedLanguages(adapter: _adapter, capture: _capture)
+                .contains(language)) {
+              break;
+            }
+          }
+
+          expect(
+            _requestedLanguages(adapter: _adapter, capture: _capture),
+            contains(language),
+          );
+          expect(
+            _requestedLanguages(adapter: _adapter, capture: _capture)
+                .where((String requested) => requested != language),
+            isEmpty,
+          );
+          expect(find.text('Unavailable'), findsNothing);
+          expect(find.text('Try again'), findsNothing);
+
+          await _dispose(tester);
+        },
+      );
+    }
+
+    testWidgets(
+      '$name missing widget language with onboarding learning_language requests that stored language',
+      (WidgetTester tester) async {
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          'onboarding_data': jsonEncode(<String, String>{
+            'learning_language': 'hausa',
+          }),
+        });
+        await _setLargeSurface(tester);
+        await tester.pumpWidget(_host(build(language: null)));
+        await tester.pump();
+        for (var i = 0; i < 40; i++) {
+          await _flushAsync(tester);
+          if (_requestedLanguages(adapter: _adapter, capture: _capture)
+              .contains('hausa')) {
+            break;
+          }
+        }
+
+        expect(
+          _requestedLanguages(adapter: _adapter, capture: _capture),
+          contains('hausa'),
+        );
+        expect(
+          _requestedInventedDefault(adapter: _adapter, capture: _capture),
+          isFalse,
+        );
+        expect(find.text('Unavailable'), findsNothing);
+
+        await _dispose(tester);
+      },
+    );
 
     for (final String language in _storedLanguages) {
       testWidgets(
@@ -520,6 +608,36 @@ void main() {
       );
     }
 
+    testWidgets(
+      '$name explicit widget language wins over stored prefs',
+      (WidgetTester tester) async {
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          'learning_language': 'sw',
+        });
+        await _setLargeSurface(tester);
+        await tester.pumpWidget(_host(build(language: 'hausa')));
+        await tester.pump();
+        for (var i = 0; i < 40; i++) {
+          await _flushAsync(tester);
+          if (_requestedLanguages(adapter: _adapter, capture: _capture)
+              .contains('hausa')) {
+            break;
+          }
+        }
+
+        expect(
+          _requestedLanguages(adapter: _adapter, capture: _capture),
+          contains('hausa'),
+        );
+        expect(
+          _requestedLanguages(adapter: _adapter, capture: _capture),
+          isNot(contains('sw')),
+        );
+
+        await _dispose(tester);
+      },
+    );
+
     testWidgets('$name failed load shows Retry', (WidgetTester tester) async {
       await _setLargeSurface(tester);
       _adapter.statusCode = 400;
@@ -534,5 +652,137 @@ void main() {
 
       await _dispose(tester);
     });
+  }
+
+  testWidgets(
+    'conversation scenarios missing language uses stored languageName',
+    (WidgetTester tester) async {
+      await _setLargeSurface(tester);
+      await tester.pumpWidget(
+        _host(const ConversationScenariosScreen(languageName: 'hausa')),
+      );
+      await tester.pump();
+      for (var i = 0; i < 40; i++) {
+        await _flushAsync(tester);
+        if (_requestedLanguages(adapter: _adapter, capture: _capture)
+            .contains('hausa')) {
+          break;
+        }
+      }
+
+      expect(
+        _requestedLanguages(adapter: _adapter, capture: _capture),
+        contains('hausa'),
+      );
+      expect(
+        _requestedInventedDefault(adapter: _adapter, capture: _capture),
+        isFalse,
+      );
+
+      await _dispose(tester);
+    },
+  );
+
+  testWidgets(
+    'conversation scenarios missing language and languageName stays unlabeled',
+    (WidgetTester tester) async {
+      await _setLargeSurface(tester);
+      await tester.pumpWidget(
+        _host(const ConversationScenariosScreen(languageName: '   ')),
+      );
+      await tester.pump();
+      await _pumpUntil(tester, find.text('Unavailable'));
+
+      expect(find.text('Unavailable'), findsOneWidget);
+      expect(
+        _requestedLanguages(adapter: _adapter, capture: _capture),
+        isEmpty,
+      );
+
+      await _dispose(tester);
+    },
+  );
+
+  final List<(String, Widget Function({Future<String?> Function()? loadStoredLanguage}))>
+      gatedScreens =
+      <(String, Widget Function({Future<String?> Function()? loadStoredLanguage}))>[
+    (
+      'conversation scenarios',
+      ({Future<String?> Function()? loadStoredLanguage}) =>
+          ConversationScenariosScreen(loadStoredLanguage: loadStoredLanguage),
+    ),
+    (
+      'cultural hub',
+      ({Future<String?> Function()? loadStoredLanguage}) =>
+          CulturalHubScreen(loadStoredLanguage: loadStoredLanguage),
+    ),
+    (
+      'listening practice',
+      ({Future<String?> Function()? loadStoredLanguage}) =>
+          ListeningPracticeScreen(loadStoredLanguage: loadStoredLanguage),
+    ),
+    (
+      'vocabulary builder',
+      ({Future<String?> Function()? loadStoredLanguage}) =>
+          VocabularyBuilderScreen(loadStoredLanguage: loadStoredLanguage),
+    ),
+    (
+      'writing practice',
+      ({Future<String?> Function()? loadStoredLanguage}) =>
+          WritingPracticeScreen(loadStoredLanguage: loadStoredLanguage),
+    ),
+  ];
+
+  for (final (
+        String name,
+        Widget Function({Future<String?> Function()? loadStoredLanguage}) build
+      ) in gatedScreens) {
+    testWidgets(
+      '$name failed stored language load shows Retry',
+      (WidgetTester tester) async {
+        var loads = 0;
+        await _setLargeSurface(tester);
+        await tester.pumpWidget(
+          _host(
+            build(
+              loadStoredLanguage: () async {
+                loads += 1;
+                if (loads == 1) {
+                  throw StateError('language load failed');
+                }
+                return 'hausa';
+              },
+            ),
+          ),
+        );
+        await tester.pump();
+        await _pumpUntil(tester, find.text('Retry'));
+
+        expect(find.text('Retry'), findsOneWidget);
+        expect(find.text('Try again'), findsNothing);
+        _expectNoInventedLanguageLabels();
+        expect(
+          _requestedLanguages(adapter: _adapter, capture: _capture),
+          isEmpty,
+        );
+
+        await tester.tap(find.text('Retry'));
+        await tester.pump();
+        for (var i = 0; i < 40; i++) {
+          await _flushAsync(tester);
+          if (_requestedLanguages(adapter: _adapter, capture: _capture)
+              .contains('hausa')) {
+            break;
+          }
+        }
+        expect(loads, 2);
+        expect(
+          _requestedLanguages(adapter: _adapter, capture: _capture),
+          contains('hausa'),
+        );
+
+        await _dispose(tester);
+      },
+    );
   }
 }
