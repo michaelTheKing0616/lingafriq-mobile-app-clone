@@ -206,6 +206,14 @@ class PersonaChatNotifier extends Notifier<PersonaChatState> {
       state = state.copyWith(error: kPersonaUnavailableCopy);
       return null;
     }
+    // processInput requires a language and learner id. A missing value must
+    // stay missing: do not invent English/`en` or store `anonymous` as a learner.
+    final storedLanguageCode = languageCode?.trim() ?? '';
+    final storedLearnerId = learnerId?.trim() ?? '';
+    if (storedLanguageCode.isEmpty || storedLearnerId.isEmpty) {
+      return null;
+    }
+
     state = state.copyWith(isProcessing: true, clearError: true);
 
     state = state.copyWith(
@@ -224,8 +232,8 @@ class PersonaChatNotifier extends Notifier<PersonaChatState> {
       final result = await engine.processInput(
         personaId: state.activePersonaId!,
         userInput: message,
-        learnerId: learnerId ?? 'anonymous',
-        languageCode: languageCode ?? 'en',
+        learnerId: storedLearnerId,
+        languageCode: storedLanguageCode,
         conversationHistory: state.conversationHistory,
       );
 
