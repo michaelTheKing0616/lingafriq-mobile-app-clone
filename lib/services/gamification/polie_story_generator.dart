@@ -3,6 +3,84 @@ import '../../providers/ai_chat_provider_groq.dart';
 import '../../models/quest_model.dart';
 import 'dart:convert';
 
+/// Stored chapter language, or empty when missing, null, blank, or unreadable.
+String storedPolieChapterLanguage(Object? value) {
+  if (value is! String) {
+    return '';
+  }
+  return value.trim();
+}
+
+/// Stored non-blank language strings from a chapter language field or list.
+List<String> storedPolieChapterLanguages(Object? value) {
+  if (value is String) {
+    final String stored = storedPolieChapterLanguage(value);
+    return stored.isEmpty ? const <String>[] : <String>[stored];
+  }
+  if (value is! List) {
+    return const <String>[];
+  }
+  final List<String> stored = <String>[];
+  for (final Object? entry in value) {
+    final String language = storedPolieChapterLanguage(entry);
+    if (language.isNotEmpty) {
+      stored.add(language);
+    }
+  }
+  return stored;
+}
+
+/// Stored languages from chapter metadata. Missing metadata stays unlabeled.
+///
+/// A stored `language` string wins. Otherwise stored `languages` list values
+/// load as-is, including every entry in a multi-language list.
+List<String> storedPolieChapterStoryLanguages(QuestChapter chapter) {
+  try {
+    return _readChapterStoryLanguages(chapter);
+  } catch (_) {
+    return const <String>[];
+  }
+}
+
+/// Stored chapter language label. Multiple stored languages stay joined.
+String storedPolieChapterStoryLanguage(QuestChapter chapter) {
+  return _storyLanguageLabel(storedPolieChapterStoryLanguages(chapter));
+}
+
+List<String> _readChapterStoryLanguages(QuestChapter chapter) {
+  final Map<String, dynamic>? metadata = chapter.metadata;
+  if (metadata == null) {
+    return const <String>[];
+  }
+  final List<String> fromLanguage =
+      storedPolieChapterLanguages(metadata['language']);
+  if (fromLanguage.isNotEmpty) {
+    return fromLanguage;
+  }
+  return storedPolieChapterLanguages(metadata['languages']);
+}
+
+String _storyLanguageLabel(List<String> stored) {
+  if (stored.isEmpty) {
+    return '';
+  }
+  if (stored.length == 1) {
+    return stored.single;
+  }
+  return stored.join(', ');
+}
+
+List<String> _honestFallbackStoryLanguages(
+  QuestChapter chapter,
+  String targetLanguage,
+) {
+  final List<String> stored = storedPolieChapterStoryLanguages(chapter);
+  if (stored.isNotEmpty) {
+    return stored;
+  }
+  return storedPolieChapterLanguages(targetLanguage);
+}
+
 /// Polie-powered story generator for "The Great Journey"
 /// Generates dynamic, high-quality stories and lessons for each chapter
 class PolieStoryGenerator {
@@ -39,7 +117,10 @@ class PolieStoryGenerator {
     } catch (e) {
       debugPrint('Error generating story with Polie: $e');
       // Return fallback story
-      return _getFallbackStory(chapter, targetLanguage);
+      return _getFallbackStory(
+        chapter,
+        _honestFallbackStoryLanguages(chapter, targetLanguage),
+      );
     }
   }
   
@@ -154,17 +235,22 @@ Return ONLY valid JSON.''';
       final vocabulary = vocabMatch?.group(1)?.trim() ?? '';
       final culturalNotes = culturalMatch?.group(1)?.trim() ?? '';
       
+      final List<String> languages = _readChapterStoryLanguages(chapter);
       return ChapterStory(
         chapterId: chapter.id,
         title: chapter.title,
         story: story,
         vocabulary: _parseVocabulary(vocabulary),
         culturalNotes: culturalNotes,
-        language: chapter.metadata?['language']?.toString() ?? 'English',
+        language: _storyLanguageLabel(languages),
+        languages: languages,
       );
     } catch (e) {
       debugPrint('Error parsing story: $e');
-      return _getFallbackStory(chapter, 'English');
+      return _getFallbackStory(
+        chapter,
+        storedPolieChapterStoryLanguages(chapter),
+      );
     }
   }
   
@@ -245,7 +331,7 @@ Return ONLY valid JSON.''';
     return lessons;
   }
   
-  ChapterStory _getFallbackStory(QuestChapter chapter, String language) {
+  ChapterStory _getFallbackStory(QuestChapter chapter, List<String> languages) {
     return ChapterStory(
       chapterId: chapter.id,
       title: chapter.title,
@@ -254,7 +340,8 @@ Return ONLY valid JSON.''';
           'Complete the lessons to unlock the full story!',
       vocabulary: [],
       culturalNotes: 'This chapter explores the culture and traditions related to ${chapter.title}.',
-      language: language,
+      language: _storyLanguageLabel(languages),
+      languages: languages,
     );
   }
   
@@ -284,6 +371,7 @@ class ChapterStory {
   final List<VocabularyItem> vocabulary;
   final String culturalNotes;
   final String language;
+  final List<String> languages;
   
   ChapterStory({
     required this.chapterId,
@@ -292,6 +380,7 @@ class ChapterStory {
     required this.vocabulary,
     required this.culturalNotes,
     required this.language,
+    this.languages = const <String>[],
   });
 }
 
