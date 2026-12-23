@@ -175,12 +175,19 @@ class _ChatSearchScreenState extends ConsumerState<ChatSearchScreen> {
                     itemBuilder: (context, index) {
                       final m = _results[index];
                       final room = m['room_id']?.toString() ?? '';
-                      final username =
-                          m['sender_username']?.toString() ?? 'User';
+                      final username = _storedSenderUsername(m);
                       final text = m['message']?.toString() ?? '';
                       final ts = m['timestamp']?.toString();
+                      final time = _formatTime(ts);
+                      final subtitle = [
+                        if (username != null) '@$username',
+                        room,
+                        time,
+                      ].join(' • ');
                       return Semantics(
-                        label: 'Message from $username: $text. Room $room, ${_formatTime(ts)}',
+                        label: username == null
+                            ? 'Message: $text. Room $room, $time'
+                            : 'Message from $username: $text. Room $room, $time',
                         button: true,
                         child: ListTile(
                         title: Text(
@@ -189,7 +196,7 @@ class _ChatSearchScreenState extends ConsumerState<ChatSearchScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         subtitle: Text(
-                          '@$username • $room • ${_formatTime(ts)}',
+                          subtitle,
                           style: PanAfricanTypography.labelSmall(context).copyWith(
                             color: isDark
                                 ? PanAfricanColors.textSecondaryDark
@@ -205,6 +212,13 @@ class _ChatSearchScreenState extends ConsumerState<ChatSearchScreen> {
         ],
       ),
     );
+  }
+
+  /// Returns a stored sender username, or null when the field is missing or blank.
+  String? _storedSenderUsername(Map<String, dynamic> message) {
+    final raw = message['sender_username']?.toString().trim();
+    if (raw == null || raw.isEmpty) return null;
+    return raw;
   }
 
   String _formatTime(String? timestamp) {
