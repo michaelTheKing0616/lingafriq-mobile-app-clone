@@ -132,7 +132,7 @@ class EnhancedTTSService {
     if (_ref != null) {
       try {
         final user = _ref.read(userProvider);
-        _userLanguage = user?.learningLanguage;
+        _userLanguage = _presentLanguage(user?.learningLanguage);
       } catch (e) {
         logger.debug('Could not get user language from provider', error: e);
       }
@@ -159,14 +159,31 @@ class EnhancedTTSService {
   bool _requiresStrictNoDevice(String language) =>
       _strictNoDeviceLangs.contains(_hubLanguageId(language));
 
+  /// Returns a trimmed language, or null when the value is missing or blank.
+  /// Does not invent a default language.
+  String? _presentLanguage(String? language) {
+    final trimmed = language?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return trimmed;
+  }
+
+  /// Explicit language wins when present; otherwise the stored user language.
+  /// Missing values stay unlabeled.
+  String? _resolvedLanguage({
+    String? explicitLanguage,
+    String? fallbackLanguage,
+  }) {
+    return _presentLanguage(explicitLanguage) ??
+        _presentLanguage(fallbackLanguage) ??
+        _presentLanguage(_userLanguage);
+  }
+
   Future<EnhancedTtsPlaybackPlan> resolvePlayback(
     EnhancedTtsSpeakRequest request,
   ) async {
     await initialize();
     final trimmed = request.text.trim();
-    final language = request.language.trim().isNotEmpty
-        ? request.language.trim()
-        : (_userLanguage ?? 'English');
+    final language = _resolvedLanguage(explicitLanguage: request.language);
 
     final humanUrl = request.humanAudioUrl?.trim();
     final hasHuman = humanUrl != null && humanUrl.isNotEmpty;
@@ -184,6 +201,13 @@ class EnhancedTTSService {
       return const EnhancedTtsPlaybackPlan(
         kind: EnhancedTtsPlaybackKind.noVoice,
         unavailableCode: 'recorded_audio_required',
+      );
+    }
+
+    if (language == null) {
+      return const EnhancedTtsPlaybackPlan(
+        kind: EnhancedTtsPlaybackKind.noVoice,
+        unavailableCode: 'language_unavailable',
       );
     }
 
@@ -297,7 +321,16 @@ class EnhancedTTSService {
     }
 
     final cfg = request.config ?? const TTSConfig();
-    final effectiveLanguage = cfg.language ?? request.language;
+    final effectiveLanguage = _resolvedLanguage(
+      explicitLanguage: cfg.language,
+      fallbackLanguage: request.language,
+    );
+    if (effectiveLanguage == null) {
+      return EnhancedTtsPlaybackPlan(
+        kind: EnhancedTtsPlaybackKind.noVoice,
+        unavailableCode: plan.unavailableCode ?? 'language_unavailable',
+      );
+    }
     if (_requiresStrictNoDevice(effectiveLanguage)) {
       return EnhancedTtsPlaybackPlan(
         kind: EnhancedTtsPlaybackKind.noVoice,
@@ -325,7 +358,12 @@ class EnhancedTTSService {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
 
-    final effectiveLanguage = config?.language ?? _userLanguage ?? 'English';
+    final effectiveLanguage = _resolvedLanguage(
+      explicitLanguage: config?.language,
+    );
+    if (effectiveLanguage == null) {
+      return;
+    }
     await speakWithPlan(
       EnhancedTtsSpeakRequest(
         text: trimmed,
