@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dio/dio.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/screens/content/content_language.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:velocity_x/velocity_x.dart';
 
@@ -38,6 +39,7 @@ class _WritingPracticeScreenState extends ConsumerState<WritingPracticeScreen>
   List<WritingExercise> _exercises = [];
   WritingExercise? _currentExercise;
   bool _isLoading = true;
+  bool _languageMissing = false;
   PracticeLoadKind _loadKind = PracticeLoadKind.loading;
   String _userAnswer = '';
   bool _isEvaluating = false;
@@ -62,8 +64,21 @@ class _WritingPracticeScreenState extends ConsumerState<WritingPracticeScreen>
   Future<void> _loadExercises() async {
     setState(() {
       _isLoading = true;
+      _languageMissing = false;
       _loadKind = PracticeLoadKind.loading;
     });
+
+    final String? language = storedContentLanguage(widget.language);
+    if (language == null) {
+      if (!mounted) return;
+      setState(() {
+        _exercises = [];
+        _isLoading = false;
+        _languageMissing = true;
+        _loadKind = PracticeLoadKind.empty;
+      });
+      return;
+    }
 
     try {
       final online = await practiceIsOnline();
@@ -76,7 +91,7 @@ class _WritingPracticeScreenState extends ConsumerState<WritingPracticeScreen>
         });
         return;
       }
-      final fromApi = await _fetchExercisesFromApi();
+      final fromApi = await _fetchExercisesFromApi(language);
       if (!mounted) return;
       setState(() {
         _exercises = fromApi;
@@ -95,8 +110,7 @@ class _WritingPracticeScreenState extends ConsumerState<WritingPracticeScreen>
     }
   }
 
-  Future<List<WritingExercise>> _fetchExercisesFromApi() async {
-    final language = widget.language ?? 'sw';
+  Future<List<WritingExercise>> _fetchExercisesFromApi(String language) async {
     final response = await Dio().get(
       '${ApiContract.baseUrl}/api/content/phrase-cards',
       queryParameters: {
@@ -264,10 +278,15 @@ class _WritingPracticeScreenState extends ConsumerState<WritingPracticeScreen>
         _buildHeader(context),
         _buildTabBar(context),
         Expanded(
-          child: _isLoading || _loadKind != PracticeLoadKind.ready
+          child: _languageMissing
+              ? Center(
+                  child: Text(l10nOf(context).commonStateUnavailable),
+                )
+              : _isLoading || _loadKind != PracticeLoadKind.ready
               ? PracticeStatusPanel(
                   kind: _isLoading ? PracticeLoadKind.loading : _loadKind,
                   onRetry: _loadExercises,
+                  retryLabel: l10nOf(context).lessonRetry,
                   emptyTitle: l10nOf(context).practiceWritingEmptyTitle,
                   emptyWhat: l10nOf(context).practiceWritingEmptyWhat,
                   emptyWhy: l10nOf(context).practiceWritingEmptyWhy,

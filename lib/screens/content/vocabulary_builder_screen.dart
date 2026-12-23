@@ -12,6 +12,7 @@ import 'package:dio/dio.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:velocity_x/velocity_x.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/screens/content/content_language.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:lingafriq/utils/media_url_resolver.dart';
 
@@ -37,6 +38,7 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
   VocabularyWord? _wordOfTheDay;
   VocabularyStats _stats = VocabularyStats();
   bool _isLoading = true;
+  bool _languageMissing = false;
   PracticeLoadKind _loadKind = PracticeLoadKind.loading;
   final AudioPlayer _audioPlayer = AudioPlayer();
   String _selectedFamily = 'all';
@@ -60,8 +62,22 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
   Future<void> _loadVocabulary() async {
     setState(() {
       _isLoading = true;
+      _languageMissing = false;
       _loadKind = PracticeLoadKind.loading;
     });
+
+    final String? language = storedContentLanguage(widget.language);
+    if (language == null) {
+      if (!mounted) return;
+      setState(() {
+        _allWords = [];
+        _wordFamilies = {};
+        _isLoading = false;
+        _languageMissing = true;
+        _loadKind = PracticeLoadKind.empty;
+      });
+      return;
+    }
 
     try {
       final online = await practiceIsOnline();
@@ -75,7 +91,7 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
         });
         return;
       }
-      final fromApi = await _fetchVocabularyFromApi();
+      final fromApi = await _fetchVocabularyFromApi(language);
       if (!mounted) return;
       setState(() {
         _allWords = fromApi;
@@ -97,6 +113,9 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
   }
 
   Future<void> _loadWordOfTheDay() async {
+    if (storedContentLanguage(widget.language) == null) {
+      return;
+    }
     final fromApi = await _fetchWordOfTheDay();
     if (fromApi != null) {
       _wordOfTheDay = fromApi;
@@ -126,8 +145,7 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
     setState(() {});
   }
 
-  Future<List<VocabularyWord>> _fetchVocabularyFromApi() async {
-    final language = widget.language ?? 'sw';
+  Future<List<VocabularyWord>> _fetchVocabularyFromApi(String language) async {
     final response = await Dio().get(
       '${ApiContract.baseUrl}/api/content/phrase-cards',
       queryParameters: {
@@ -167,8 +185,9 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
   }
 
   Future<VocabularyWord?> _fetchWordOfTheDay() async {
+    final String? language = storedContentLanguage(widget.language);
+    if (language == null) return null;
     try {
-      final language = widget.language ?? 'sw';
       final response = await Dio().get(
         '${ApiContract.baseUrl}/api/content/vocabulary/word-of-day',
         queryParameters: {'language': language},
@@ -307,10 +326,15 @@ class _VocabularyBuilderScreenState extends ConsumerState<VocabularyBuilderScree
               _buildStatsBar(context),
               _buildTabBar(context),
               Expanded(
-                child: _isLoading || _loadKind != PracticeLoadKind.ready
+                child: _languageMissing
+                    ? Center(
+                        child: Text(l10nOf(context).commonStateUnavailable),
+                      )
+                    : _isLoading || _loadKind != PracticeLoadKind.ready
                     ? PracticeStatusPanel(
                         kind: _isLoading ? PracticeLoadKind.loading : _loadKind,
                         onRetry: _loadVocabulary,
+                        retryLabel: l10nOf(context).lessonRetry,
                         emptyTitle: l10nOf(context).practiceVocabEmptyTitle,
                         emptyWhat: l10nOf(context).practiceVocabEmptyWhat,
                         emptyWhy: l10nOf(context).practiceVocabEmptyWhy,

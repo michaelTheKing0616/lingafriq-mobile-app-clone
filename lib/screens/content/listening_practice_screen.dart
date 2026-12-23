@@ -9,6 +9,7 @@ import 'package:lingafriq/config/api_contract.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/screens/content/content_language.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:velocity_x/velocity_x.dart';
 
@@ -31,6 +32,7 @@ class _ListeningPracticeScreenState extends ConsumerState<ListeningPracticeScree
   ListeningExercise? _currentExercise;
   String _selectedDifficulty = 'normal'; // slow, normal, fast
   bool _isLoading = true;
+  bool _languageMissing = false;
   PracticeLoadKind _loadKind = PracticeLoadKind.loading;
   bool _isPlaying = false;
   final AudioPlayer _audioPlayer = AudioPlayer();
@@ -57,8 +59,21 @@ class _ListeningPracticeScreenState extends ConsumerState<ListeningPracticeScree
   Future<void> _loadExercises() async {
     setState(() {
       _isLoading = true;
+      _languageMissing = false;
       _loadKind = PracticeLoadKind.loading;
     });
+
+    final String? language = storedContentLanguage(widget.language);
+    if (language == null) {
+      if (!mounted) return;
+      setState(() {
+        _exercises = [];
+        _isLoading = false;
+        _languageMissing = true;
+        _loadKind = PracticeLoadKind.empty;
+      });
+      return;
+    }
 
     try {
       final online = await practiceIsOnline();
@@ -71,7 +86,7 @@ class _ListeningPracticeScreenState extends ConsumerState<ListeningPracticeScree
         });
         return;
       }
-      final fromApi = await _fetchExercisesFromApi();
+      final fromApi = await _fetchExercisesFromApi(language);
       if (!mounted) return;
       setState(() {
         _exercises = fromApi;
@@ -90,8 +105,7 @@ class _ListeningPracticeScreenState extends ConsumerState<ListeningPracticeScree
     }
   }
 
-  Future<List<ListeningExercise>> _fetchExercisesFromApi() async {
-    final language = widget.language ?? 'sw';
+  Future<List<ListeningExercise>> _fetchExercisesFromApi(String language) async {
     final response = await Dio().get(
       '${ApiContract.baseUrl}/api/content/listening',
       queryParameters: {
@@ -258,10 +272,15 @@ class _ListeningPracticeScreenState extends ConsumerState<ListeningPracticeScree
         _buildHeader(context),
         _buildDifficultySelector(context),
         Expanded(
-          child: _isLoading || _loadKind != PracticeLoadKind.ready
+          child: _languageMissing
+              ? Center(
+                  child: Text(l10nOf(context).commonStateUnavailable),
+                )
+              : _isLoading || _loadKind != PracticeLoadKind.ready
               ? PracticeStatusPanel(
                   kind: _isLoading ? PracticeLoadKind.loading : _loadKind,
                   onRetry: _loadExercises,
+                  retryLabel: l10nOf(context).lessonRetry,
                   emptyTitle: l10nOf(context).practiceListeningEmptyTitle,
                   emptyWhat: l10nOf(context).practiceListeningEmptyWhat,
                   emptyWhy: l10nOf(context).practiceListeningEmptyWhy,
