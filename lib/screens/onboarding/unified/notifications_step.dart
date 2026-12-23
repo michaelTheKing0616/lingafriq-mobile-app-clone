@@ -13,11 +13,27 @@ class _NotificationsStep extends HookConsumerWidget {
 
   static List<Map<String, String>> _times(BuildContext context) =>
       <Map<String, String>>[
-    {'id': 'sunrise', 'label': l10nOf(context).onboardingSunrise, 'time': l10nOf(context).onboardingText69Am},
-    {'id': 'midday', 'label': l10nOf(context).onboardingMidday, 'time': l10nOf(context).onboardingText122Pm},
-    {'id': 'sunset', 'label': l10nOf(context).onboardingSunset, 'time': l10nOf(context).onboardingText57Pm},
-    {'id': 'night', 'label': l10nOf(context).onboardingNight, 'time': l10nOf(context).onboardingText810Pm},
-  ];
+        {
+          'id': 'sunrise',
+          'label': l10nOf(context).onboardingSunrise,
+          'time': l10nOf(context).onboardingText69Am,
+        },
+        {
+          'id': 'midday',
+          'label': l10nOf(context).onboardingMidday,
+          'time': l10nOf(context).onboardingText122Pm,
+        },
+        {
+          'id': 'sunset',
+          'label': l10nOf(context).onboardingSunset,
+          'time': l10nOf(context).onboardingText57Pm,
+        },
+        {
+          'id': 'night',
+          'label': l10nOf(context).onboardingNight,
+          'time': l10nOf(context).onboardingText810Pm,
+        },
+      ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,10 +44,13 @@ class _NotificationsStep extends HookConsumerWidget {
         ? lesson.name
         : lesson.reminder.replaceFirst(
             l10nOf(context).onboardingText5Minutes,
-            l10nOf(context).onboardingDailyminutesMinutes(dailyMinutes.toString()),
+            l10nOf(
+              context,
+            ).onboardingDailyminutesMinutes(dailyMinutes.toString()),
           );
 
     Future<void> finish({required bool enable}) async {
+      var remindersOn = false;
       try {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setInt('daily_duration', dailyMinutes);
@@ -39,24 +58,22 @@ class _NotificationsStep extends HookConsumerWidget {
           'preferred_time',
           selectedTime.value ?? 'sunrise',
         );
-        await prefs.setBool('reminders_enabled', enable);
+        remindersOn = enable;
         if (enable) {
-          try {
-            await ref
-                .read(firebaseMessagingProvider)
-                .messaging
-                ?.requestPermission();
-          } catch (e) {
-            logger.warn('Notification permission request failed', error: e);
-          }
+          // Ask only when the learner turns reminders on. A denied prompt,
+          // a missing Firebase app, or an error leaves reminders off.
+          remindersOn = await ref
+              .read(firebaseMessagingProvider)
+              .requestNotificationPermission();
         }
+        await prefs.setBool('reminders_enabled', remindersOn);
       } catch (e) {
         logger.error('Error saving reminders', error: e);
       }
       onNext({
         'daily_duration_minutes': dailyMinutes,
         'preferred_time_of_day': selectedTime.value ?? 'sunrise',
-        'reminders_enabled': enable,
+        'reminders_enabled': remindersOn,
       });
     }
 
@@ -90,8 +107,7 @@ class _NotificationsStep extends HookConsumerWidget {
       ),
       header: _QuestionHeader(
         question: l10nOf(context).onboardingASoftNudgeWhenItMatters,
-        hint:
-            l10nOf(context).onboardingSeeTheReminderBelowTurnIt,
+        hint: l10nOf(context).onboardingSeeTheReminderBelowTurnIt,
         step: OnboardingStep.schedule,
       ),
       child: Column(
@@ -145,19 +161,14 @@ class _NotificationsStep extends HookConsumerWidget {
                     borderRadius: BorderRadius.circular(ModernGriotRadius.pill),
                   ),
                   child: Text(
-                    _bidi(
-                      context,
-                      () {
-                        final List<Map<String, String>> times = _times(
-                          context,
-                        );
-                        return times.firstWhere(
-                          (Map<String, String> slot) =>
-                              slot['id'] == selectedTime.value,
-                          orElse: () => times.first,
-                        )['time']!;
-                      }(),
-                    ),
+                    _bidi(context, () {
+                      final List<Map<String, String>> times = _times(context);
+                      return times.firstWhere(
+                        (Map<String, String> slot) =>
+                            slot['id'] == selectedTime.value,
+                        orElse: () => times.first,
+                      )['time']!;
+                    }()),
                     style: ModernGriotTypography.labelLarge(
                       context: context,
                       color: ModernGriotColors.onSurface,

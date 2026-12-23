@@ -145,69 +145,78 @@ void main() {
   });
 
   test('onboarding asks only after the learner turns reminders on', () {
-    final source = _read('lib/screens/onboarding/unified/notifications_step.dart');
+    final source = _read(
+      'lib/screens/onboarding/unified/notifications_step.dart',
+    );
     expect(source, contains('if (enable)'));
-    expect(source, contains('requestPermission()'));
+    expect(source, contains('requestNotificationPermission()'));
+    expect(source, isNot(contains('?.requestPermission()')));
+    expect(source, contains("prefs.setBool('reminders_enabled', remindersOn)"));
     final enableBlockStart = source.indexOf('if (enable)');
-    final requestAt = source.indexOf('requestPermission()');
+    final requestAt = source.indexOf('requestNotificationPermission()');
     expect(requestAt, greaterThan(enableBlockStart));
-    expect(source, contains("prefs.setBool('reminders_enabled', enable)"));
   });
 
-  testWidgets('turning reminders on asks for permission and enables when granted', (
+  testWidgets(
+    'turning reminders on asks for permission and enables when granted',
+    (tester) async {
+      var requests = 0;
+      final notifier = _StubNotificationNotifier();
+      await _pumpReminderSettings(
+        tester,
+        notifier: notifier,
+        requestPermission: () async {
+          requests++;
+          return true;
+        },
+      );
+
+      expect(find.byKey(const Key('rm-preview-time')), findsNothing);
+      await tester.tap(find.byKey(const Key('rm-master')));
+      await tester.pumpAndSettle();
+
+      expect(requests, 1);
+      expect(notifier.masterCalls, <bool>[true]);
+      expect(notifier.state.studyRemindersEnabled, isTrue);
+      expect(find.byKey(const Key('rm-preview-time')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'denied permission leaves reminders off and does not claim they are on',
+    (tester) async {
+      var requests = 0;
+      final notifier = _StubNotificationNotifier();
+      await _pumpReminderSettings(
+        tester,
+        notifier: notifier,
+        permissionStatus: () async => false,
+        requestPermission: () async {
+          requests++;
+          return false;
+        },
+      );
+
+      await tester.tap(find.byKey(const Key('rm-master')));
+      await tester.pumpAndSettle();
+
+      expect(requests, 1);
+      expect(notifier.masterCalls, <bool>[false]);
+      expect(notifier.state.studyRemindersEnabled, isFalse);
+      expect(find.byKey(const Key('rm-preview-time')), findsNothing);
+      expect(
+        find.text(
+          'Reminders are off. Turn them on to get one gentle nudge a day.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('rm-blocked')), findsOneWidget);
+    },
+  );
+
+  testWidgets('turning reminders off does not ask for permission', (
     tester,
   ) async {
-    var requests = 0;
-    final notifier = _StubNotificationNotifier();
-    await _pumpReminderSettings(
-      tester,
-      notifier: notifier,
-      requestPermission: () async {
-        requests++;
-        return true;
-      },
-    );
-
-    expect(find.byKey(const Key('rm-preview-time')), findsNothing);
-    await tester.tap(find.byKey(const Key('rm-master')));
-    await tester.pumpAndSettle();
-
-    expect(requests, 1);
-    expect(notifier.masterCalls, <bool>[true]);
-    expect(notifier.state.studyRemindersEnabled, isTrue);
-    expect(find.byKey(const Key('rm-preview-time')), findsOneWidget);
-  });
-
-  testWidgets('denied permission leaves reminders off and does not claim they are on', (
-    tester,
-  ) async {
-    var requests = 0;
-    final notifier = _StubNotificationNotifier();
-    await _pumpReminderSettings(
-      tester,
-      notifier: notifier,
-      permissionStatus: () async => false,
-      requestPermission: () async {
-        requests++;
-        return false;
-      },
-    );
-
-    await tester.tap(find.byKey(const Key('rm-master')));
-    await tester.pumpAndSettle();
-
-    expect(requests, 1);
-    expect(notifier.masterCalls, <bool>[false]);
-    expect(notifier.state.studyRemindersEnabled, isFalse);
-    expect(find.byKey(const Key('rm-preview-time')), findsNothing);
-    expect(
-      find.text('Reminders are off. Turn them on to get one gentle nudge a day.'),
-      findsOneWidget,
-    );
-    expect(find.byKey(const Key('rm-blocked')), findsOneWidget);
-  });
-
-  testWidgets('turning reminders off does not ask for permission', (tester) async {
     var requests = 0;
     final notifier = _StubNotificationNotifier(initiallyEnabled: true);
     await _pumpReminderSettings(
