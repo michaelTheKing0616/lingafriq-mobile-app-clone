@@ -266,7 +266,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Request a copy of your learning data'), findsNothing);
-    expect(find.text('Something went wrong — try again'), findsOneWidget);
+    expect(find.text('Something went wrong — Retry'), findsOneWidget);
   });
 
   testWidgets('stored export receipt can show requested', (
