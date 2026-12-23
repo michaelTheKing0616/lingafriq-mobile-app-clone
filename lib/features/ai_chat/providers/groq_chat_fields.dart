@@ -23,10 +23,10 @@ mixin GroqChatFieldsMixin on Notifier<BaseProviderState>, BaseProviderMixin {
     {'name': 'Nigerian Pidgin', 'flag': '🇳🇬', 'code': 'pcm'},
   ];
 
-  // Language and System Prompt
-  String _selectedLanguage = 'Yoruba';
-  String _sourceLanguage = 'English';
-  String _targetLanguage = 'Yoruba';
+  // Language and System Prompt. Missing values stay unlabeled.
+  String _selectedLanguage = '';
+  String _sourceLanguage = '';
+  String _targetLanguage = '';
   String? _systemPrompt;
   PolieMode _mode = PolieMode.tutor;
   bool _tutorMode = true;
@@ -77,6 +77,25 @@ mixin GroqChatFieldsMixin on Notifier<BaseProviderState>, BaseProviderMixin {
   };
 
   final Random _random = Random();
-  
+
+  /// Blank, null, or whitespace-only language stays unlabeled.
+  String languageOrUnlabeled(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return '';
+    }
+    return value;
+  }
+
+  bool get hasLearningLanguage =>
+      languageOrUnlabeled(_targetLanguage).isNotEmpty ||
+      languageOrUnlabeled(_selectedLanguage).isNotEmpty;
+
+  /// Fail honestly when a send would otherwise invent a learning language.
+  void ensureLearningLanguageAvailable() {
+    if (!hasLearningLanguage) {
+      throw Exception('Learning language is missing');
+    }
+  }
+
   // ----- Tutor Turn & Adaptive Prompt -----
 }

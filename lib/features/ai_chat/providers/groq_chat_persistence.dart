@@ -1,9 +1,15 @@
 part of 'package:lingafriq/providers/ai_chat_provider_groq.dart';
 
 mixin GroqChatPersistenceMixin on GroqChatFieldsMixin {
+  String get _storedLearningLanguage {
+    final target = languageOrUnlabeled(_targetLanguage);
+    if (target.isNotEmpty) return target;
+    return languageOrUnlabeled(_selectedLanguage);
+  }
+
   String get _chatHistoryKey {
     final modeName = _mode.toString().split('.').last;
-    final language = (_targetLanguage.isNotEmpty ? _targetLanguage : _selectedLanguage)
+    final language = _storedLearningLanguage
         .toLowerCase()
         .replaceAll(' ', '_')
         .replaceAll(RegExp(r'[^a-z0-9_]'), '');
@@ -11,11 +17,10 @@ mixin GroqChatPersistenceMixin on GroqChatFieldsMixin {
   }
 
   String get _languageCodeForBackend {
-    final language = (_targetLanguage.isNotEmpty ? _targetLanguage : _selectedLanguage)
+    return _storedLearningLanguage
         .toLowerCase()
         .replaceAll(' ', '_')
         .replaceAll(RegExp(r'[^a-z0-9_]'), '');
-    return language;
   }
 
   String get _modeNameForBackend {
@@ -73,6 +78,7 @@ mixin GroqChatPersistenceMixin on GroqChatFieldsMixin {
     try {
       final user = ref.read(userProvider);
       if (user == null) return;
+      if (_languageCodeForBackend.isEmpty) return;
 
       // Debounce: only sync if last sync was more than 3 seconds ago
       final now = DateTime.now();
@@ -116,7 +122,7 @@ mixin GroqChatPersistenceMixin on GroqChatFieldsMixin {
       // Try loading from backend first
       try {
         final user = ref.read(userProvider);
-        if (user != null) {
+        if (user != null && _languageCodeForBackend.isNotEmpty) {
           final apiNotifier = ref.read(apiProvider.notifier);
           final backendHistory = await apiNotifier.getAiChatHistory(
             mode: _modeNameForBackend,

@@ -1,7 +1,20 @@
 part of 'package:lingafriq/providers/ai_chat_provider_groq.dart';
 
 mixin GroqChatProviderMixin3 on GroqChatProviderMixin2 {
+  @override
+  Stream<String> sendMessageStream(
+    String userMessage, {
+    String? systemPromptOverride,
+  }) async* {
+    ensureLearningLanguageAvailable();
+    yield* super.sendMessageStream(
+      userMessage,
+      systemPromptOverride: systemPromptOverride,
+    );
+  }
+
   Future<String> sendMessage(String userMessage, {String? systemPromptOverride}) async {
+    ensureLearningLanguageAvailable();
     String fullResponse = '';
     await for (final chunk in sendMessageStream(userMessage, systemPromptOverride: systemPromptOverride)) {
       fullResponse += chunk;
@@ -21,6 +34,7 @@ mixin GroqChatProviderMixin3 on GroqChatProviderMixin2 {
     String userMessage, {
     String? groqModelOverride,
   }) async {
+    ensureLearningLanguageAvailable();
     try {
       return await _gateway.completePolieJson(
         polieModeName: _mode.name,

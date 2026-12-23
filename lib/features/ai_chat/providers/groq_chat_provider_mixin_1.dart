@@ -80,6 +80,7 @@ mixin GroqChatProviderMixin1 on GroqChatPersistenceMixin {
   }
 
   bool _historyLoaded = false;
+  Future<void>? _sessionReady;
 
   @override
   BaseProviderState build() {
@@ -87,10 +88,10 @@ mixin GroqChatProviderMixin1 on GroqChatPersistenceMixin {
     if (!_historyLoaded) {
       // Load mode and language FIRST before loading history
       // This ensures the correct mode×language scoped history is loaded
-      _loadModeAndLanguage().then((_) {
-        _loadChatHistory();
-        _loadSRSMemory();
-        _loadCEFRInfo();
+      _sessionReady = _loadModeAndLanguage().then((_) async {
+        await _loadChatHistory();
+        await _loadSRSMemory();
+        await _loadCEFRInfo();
         _initializeRoleplayDataset();
         _historyLoaded = true;
       });
@@ -98,6 +99,9 @@ mixin GroqChatProviderMixin1 on GroqChatPersistenceMixin {
     _initializeSystemPrompt();
     return BaseProviderState();
   }
+
+  @visibleForTesting
+  Future<void> get sessionReady => _sessionReady ?? Future<void>.value();
   
   /// Load last used mode and language from preferences
   Future<void> _loadModeAndLanguage() async {
@@ -113,9 +117,11 @@ mixin GroqChatProviderMixin1 on GroqChatPersistenceMixin {
         );
       }
       
-      // Load last language
-      final savedLanguage = prefs.getString('polie_last_language');
-      if (savedLanguage != null && savedLanguage.isNotEmpty) {
+      // Load last language. Missing or blank stays unlabeled.
+      final savedLanguage = languageOrUnlabeled(
+        prefs.getString('polie_last_language'),
+      );
+      if (savedLanguage.isNotEmpty) {
         _targetLanguage = savedLanguage;
         _selectedLanguage = savedLanguage;
       }
@@ -131,7 +137,12 @@ mixin GroqChatProviderMixin1 on GroqChatPersistenceMixin {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('polie_last_mode', _mode.toString().split('.').last);
-      await prefs.setString('polie_last_language', _targetLanguage);
+      final language = languageOrUnlabeled(_targetLanguage);
+      if (language.isEmpty) {
+        await prefs.remove('polie_last_language');
+      } else {
+        await prefs.setString('polie_last_language', language);
+      }
     } catch (e) {
       logger.error('Error saving mode/language preferences', tag: 'ai-chat', error: e);
     }
@@ -205,14 +216,18 @@ mixin GroqChatProviderMixin1 on GroqChatPersistenceMixin {
   String get _gatewayMode =>
       AiGatewayClient.gatewayModeForPolie(_mode.name);
 
+  @visibleForTesting
+  Future<void> reloadModeAndLanguage() => _loadModeAndLanguage();
+
   Future<void> setLanguage(String language) async {
+    final resolved = languageOrUnlabeled(language);
     // Save current chat history before switching languages
-    if (_targetLanguage != language) {
+    if (_targetLanguage != resolved) {
       await _saveChatHistory();
     }
     
-    _selectedLanguage = language;
-    _targetLanguage = language;
+    _selectedLanguage = resolved;
+    _targetLanguage = resolved;
     
     // Clear current messages and load history for new language
     _messages.clear();
@@ -225,14 +240,16 @@ mixin GroqChatProviderMixin1 on GroqChatPersistenceMixin {
   /// Set language direction and load scoped chat history (mode × language)
   /// This ensures each mode × language combination has its own conversation history
   Future<void> setLanguageDirection(String sourceLanguage, String targetLanguage) async {
+    final resolvedSource = languageOrUnlabeled(sourceLanguage);
+    final resolvedTarget = languageOrUnlabeled(targetLanguage);
     // Save current chat history before switching languages (if language changed)
-    if (_sourceLanguage != sourceLanguage || _targetLanguage != targetLanguage) {
+    if (_sourceLanguage != resolvedSource || _targetLanguage != resolvedTarget) {
       await _saveChatHistory();
     }
     
-    _sourceLanguage = sourceLanguage;
-    _targetLanguage = targetLanguage;
-    _selectedLanguage = targetLanguage;
+    _sourceLanguage = resolvedSource;
+    _targetLanguage = resolvedTarget;
+    _selectedLanguage = resolvedTarget;
     _initializeSystemPrompt();
     
     // Clear current messages and load history for new mode × language combination
@@ -300,17 +317,19 @@ mixin GroqChatProviderMixin1 on GroqChatPersistenceMixin {
   Future<void> setModeAndLanguage({
     required PolieMode mode,
     required String targetLanguage,
-    String sourceLanguage = 'English',
+    String sourceLanguage = '',
   }) async {
+    final resolvedSource = languageOrUnlabeled(sourceLanguage);
+    final resolvedTarget = languageOrUnlabeled(targetLanguage);
     // 1. Save current history under the CURRENT key before switching anything
     await _saveChatHistory();
 
     // 2. Update all fields at once (no intermediate save/load)
     _mode = mode;
     _tutorMode = mode == PolieMode.tutor;
-    _sourceLanguage = sourceLanguage;
-    _targetLanguage = targetLanguage;
-    _selectedLanguage = targetLanguage;
+    _sourceLanguage = resolvedSource;
+    _targetLanguage = resolvedTarget;
+    _selectedLanguage = resolvedTarget;
 
     if (mode != PolieMode.roleplay) {
       _currentRoleplayScenario = null;
@@ -334,7 +353,7 @@ mixin GroqChatProviderMixin1 on GroqChatPersistenceMixin {
     final modeName = _mode.toString().split('.').last;
     logger.info('Switched mode+language atomically', tag: 'ai-chat', context: {
       'mode': modeName,
-      'language': targetLanguage,
+      'language': resolvedTarget,
       'messagesCount': _messages.length,
     });
   }
