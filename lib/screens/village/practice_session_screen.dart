@@ -8,7 +8,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
-import 'package:lingafriq/navigation/village_navigation.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,6 +30,101 @@ String? storedPracticeParticipantId(dynamic raw) {
   final id = raw.toString().trim();
   if (id.isEmpty) return null;
   return id;
+}
+
+/// Stored non-blank label. Missing or blank stays unlabeled.
+String? storedPracticeSessionLabel(dynamic raw) {
+  if (raw == null) return null;
+  final value = raw.toString().trim();
+  if (value.isEmpty) return null;
+  return value;
+}
+
+const _kPracticeGoalTitles = <String>[
+  'Pronunciation Lab',
+  'Vocab Drill',
+  'Casual Conversation',
+];
+
+/// Stored goal title, or the title for a stored setup goal index.
+/// Missing title and missing index stay unlabeled.
+String? storedPracticeSessionGoalTitle({
+  dynamic title,
+  dynamic index,
+}) {
+  final storedTitle = storedPracticeSessionLabel(title);
+  if (storedTitle != null) return storedTitle;
+  final parsedIndex =
+      index is int ? index : int.tryParse(index?.toString() ?? '');
+  if (parsedIndex == null ||
+      parsedIndex < 0 ||
+      parsedIndex >= _kPracticeGoalTitles.length) {
+    return null;
+  }
+  return _kPracticeGoalTitles[parsedIndex];
+}
+
+/// Vocab labels present on a stored list. Missing or blank items are skipped.
+List<String> storedPracticeSessionVocab(dynamic raw) {
+  if (raw is! List) return const [];
+  final out = <String>[];
+  for (final item in raw) {
+    if (item is String) {
+      final word = item.trim();
+      if (word.isEmpty) continue;
+      out.add(word);
+      continue;
+    }
+    if (item is! Map) continue;
+    final map = Map<String, dynamic>.from(item);
+    final word = storedPracticeSessionLabel(
+      map['word'] ??
+          map['term'] ??
+          map['text'] ??
+          map['label'] ??
+          map['target'] ??
+          map['vocab'],
+    );
+    if (word == null) continue;
+    out.add(word);
+  }
+  return out;
+}
+
+/// Vocab items stored on a session payload. Empty when none are present.
+List<String> storedPracticeSessionVocabFrom(Map<String, dynamic>? source) {
+  if (source == null) return const [];
+  for (final key in const [
+    'vocab',
+    'vocabulary',
+    'words',
+    'summaryVocab',
+    'summary_vocab',
+    'vocabCovered',
+    'vocab_covered',
+  ]) {
+    final items = storedPracticeSessionVocab(source[key]);
+    if (items.isNotEmpty) return items;
+  }
+  return const [];
+}
+
+String? storedPracticeSessionLanguageFrom(Map<String, dynamic>? source) {
+  if (source == null) return null;
+  return storedPracticeSessionLabel(
+    source['language'] ??
+        source['languageTag'] ??
+        source['language_tag'] ??
+        source['lang'],
+  );
+}
+
+String? storedPracticeSessionGoalFrom(Map<String, dynamic>? source) {
+  if (source == null) return null;
+  return storedPracticeSessionGoalTitle(
+    title: source['goalTitle'] ?? source['goal_title'] ?? source['goal'],
+    index: source['goalIndex'] ?? source['goal_index'],
+  );
 }
 
 bool _isSuccessStatus(int? statusCode) =>
@@ -136,9 +230,8 @@ Future<Map<String, dynamic>?> _loadParticipantsFromRoomApi(String roomId) async 
   final payload = Map<String, dynamic>.from(data);
   final list = payload['data'] ?? payload['participants'] ?? payload;
   return practiceSessionPayloadFromMap(<String, dynamic>{
+    ...payload,
     'participants': list is List ? list : const [],
-    if (payload['focusPhrase'] != null) 'focusPhrase': payload['focusPhrase'],
-    if (payload['focus_phrase'] != null) 'focus_phrase': payload['focus_phrase'],
   });
 }
 
@@ -203,10 +296,12 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
   bool _cameraOn = true;
   bool _focusToolOpen = false;
   int _secondsElapsed = 0;
-  String _sessionLanguage = 'Yoruba';
-  String _sessionGoalTitle = 'Practice';
+  String _sessionLanguage = '';
+  String _sessionGoalTitle = '';
+  List<String> _summaryVocab = const [];
   bool _loading = true;
   bool _sessionAvailable = false;
+  bool _showingSummary = false;
   List<_SessionParticipant> _participants = const [];
   _PronunciationFocus? _focusPhrase;
   final Set<String> _reportBusyIds = <String>{};
@@ -246,29 +341,33 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
     setState(() {
       _loading = true;
       _sessionAvailable = false;
+      _showingSummary = false;
+      _sessionLanguage = '';
+      _sessionGoalTitle = '';
+      _summaryVocab = const [];
     });
+
+    String? language;
+    String? goalTitle;
+    var vocab = const <String>[];
 
     final route = ModalRoute.of(context)?.settings.arguments;
     Map<String, dynamic>? routeArgs;
     if (route is Map) {
       routeArgs = Map<String, dynamic>.from(route);
-      final lang = routeArgs['language']?.toString();
-      final goal = routeArgs['goalTitle']?.toString();
-      if (lang != null && lang.isNotEmpty) _sessionLanguage = lang;
-      if (goal != null && goal.isNotEmpty) _sessionGoalTitle = goal;
-    } else {
-      final prefs = await SharedPreferences.getInstance();
-      final lang = prefs.getString('practice_room_language');
-      final goalIdx = prefs.getInt('practice_room_goal_index');
-      const goalTitles = [
-        'Pronunciation Lab',
-        'Vocab Drill',
-        'Casual Conversation',
-      ];
-      if (lang != null && lang.isNotEmpty) _sessionLanguage = lang;
-      if (goalIdx != null && goalIdx >= 0 && goalIdx < goalTitles.length) {
-        _sessionGoalTitle = goalTitles[goalIdx];
-      }
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    language = storedPracticeSessionLabel(prefs.getString('practice_room_language'));
+    goalTitle = storedPracticeSessionGoalTitle(
+      index: prefs.getInt('practice_room_goal_index'),
+    );
+
+    if (routeArgs != null) {
+      language = storedPracticeSessionLanguageFrom(routeArgs) ?? language;
+      goalTitle = storedPracticeSessionGoalFrom(routeArgs) ?? goalTitle;
+      final routeVocab = storedPracticeSessionVocabFrom(routeArgs);
+      if (routeVocab.isNotEmpty) vocab = routeVocab;
     }
 
     Map<String, dynamic>? payload;
@@ -290,9 +389,23 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
         _sessionAvailable = false;
         _participants = const [];
         _focusPhrase = null;
+        _summaryVocab = const [];
+        _showingSummary = false;
         _clearSafetyState();
       });
       return;
+    }
+
+    language = storedPracticeSessionLanguageFrom(parsed) ?? language;
+    goalTitle = storedPracticeSessionGoalFrom(parsed) ??
+        storedPracticeSessionGoalFrom(payload) ??
+        goalTitle;
+    final payloadVocab = storedPracticeSessionVocabFrom(parsed);
+    if (payloadVocab.isNotEmpty) {
+      vocab = payloadVocab;
+    } else {
+      final rawVocab = storedPracticeSessionVocabFrom(payload);
+      if (rawVocab.isNotEmpty) vocab = rawVocab;
     }
 
     final participants = (parsed['participants'] as List)
@@ -317,6 +430,8 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
         _sessionAvailable = false;
         _participants = const [];
         _focusPhrase = null;
+        _summaryVocab = const [];
+        _showingSummary = false;
         _clearSafetyState();
       });
       return;
@@ -345,6 +460,10 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
     setState(() {
       _loading = false;
       _sessionAvailable = true;
+      _sessionLanguage = language ?? '';
+      _sessionGoalTitle = goalTitle ?? '';
+      _summaryVocab = vocab;
+      _showingSummary = false;
       _participants = participants;
       _focusPhrase = focus;
       _clearSafetyState();
@@ -492,7 +611,9 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
             ? const Center(child: CircularProgressIndicator())
             : !_sessionAvailable
                 ? _buildUnavailable(cs, l10n)
-                : Column(
+                : _showingSummary
+                    ? _buildSessionSummary(cs)
+                    : Column(
                     children: [
                       SizedBox(height: 8.h),
                       _buildTopBar(cs),
@@ -568,24 +689,26 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  _sessionLanguage,
-                  style: ModernGriotTypography.titleSmall(
-                    context: context,
-                    color: cs.onSurface,
+                if (_sessionLanguage.isNotEmpty)
+                  Text(
+                    _sessionLanguage,
+                    style: ModernGriotTypography.titleSmall(
+                      context: context,
+                      color: cs.onSurface,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  _sessionGoalTitle,
-                  style: ModernGriotTypography.labelSmall(
-                    context: context,
-                    color: cs.onSurfaceVariant,
+                if (_sessionGoalTitle.isNotEmpty)
+                  Text(
+                    _sessionGoalTitle,
+                    style: ModernGriotTypography.labelSmall(
+                      context: context,
+                      color: cs.onSurfaceVariant,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
               ],
             ),
           ),
@@ -997,13 +1120,66 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
     );
   }
 
+  Widget _buildSessionSummary(ColorScheme cs) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(height: 8.h),
+          GestureDetector(
+            onTap: () => Navigator.of(context).pop(),
+            child: Icon(Icons.arrow_back_rounded,
+                size: 24.sp, color: cs.onSurface),
+          ),
+          SizedBox(height: 16.h),
+          if (_sessionLanguage.isNotEmpty)
+            Text(
+              _sessionLanguage,
+              style: ModernGriotTypography.titleSmall(
+                context: context,
+                color: cs.onSurface,
+              ),
+            ),
+          if (_sessionGoalTitle.isNotEmpty)
+            Text(
+              _sessionGoalTitle,
+              style: ModernGriotTypography.labelSmall(
+                context: context,
+                color: cs.onSurfaceVariant,
+              ),
+            ),
+          SizedBox(height: 16.h),
+          if (_summaryVocab.isNotEmpty)
+            Expanded(
+              child: ListView.builder(
+                itemCount: _summaryVocab.length,
+                itemBuilder: (context, index) {
+                  return Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8.h),
+                    child: Text(
+                      _summaryVocab[index],
+                      key: Key('practice-session-summary-vocab-$index'),
+                      style: ModernGriotTypography.bodyMedium(context: context),
+                    ),
+                  );
+                },
+              ),
+            )
+          else
+            const Spacer(),
+        ],
+      ),
+    );
+  }
+
   Widget _endButton(ColorScheme cs) {
     return GestureDetector(
       onTap: () {
         HapticFeedback.heavyImpact();
-        Navigator.of(context).pushReplacementNamed(
-          '/${VillageRouteNames.sessionSummary}',
-        );
+        _sessionTimer?.cancel();
+        _pulseController.stop();
+        setState(() => _showingSummary = true);
       },
       child: Column(
         mainAxisSize: MainAxisSize.min,
