@@ -9041,6 +9041,11 @@
   "hubLearnMannerisms": "Mannerisms",
   "culturalHub025Proverbs": "Proverbs",
   "culturalHub025Music": "Music",
+  "stewardMute": "Mute sender",
+  "stewardTimeoutHour": "Time out sender for 1 hour",
+  "stewardSlowMode30": "Slow mode: 30 seconds",
+  "stewardActionSaved": "Saved on the server.",
+  "stewardActionFailed": "The action was not saved. Try again.",
   "@hubLearnMannerisms": {
     "description": "hub.h_learn. Mannerisms"
   },

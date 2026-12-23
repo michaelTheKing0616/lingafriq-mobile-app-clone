@@ -251,4 +251,75 @@ void main() {
     expect(posts, 0);
     expect(find.byKey(RevivedPlusScreen.entitledKey), findsNothing);
   });
+
+  testWidgets('steward queue offers mute, timeout and slow mode and reports only server-confirmed saves', (
+    tester,
+  ) async {
+    final List<String> posted = <String>[];
+    final RevivedSocialClient client = RevivedSocialClient(
+      get: (String path) async => <String, dynamic>{
+        'ok': true,
+        'moderator': true,
+        'queue': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'id': 'm1',
+            'text': 'reported text',
+            'sender_id': 'u7',
+            'room_id': 'global',
+          },
+        ],
+      },
+      post: (String path, Map<String, dynamic> body) async {
+        posted.add(path);
+        if (path == '/chat/moderation/mute') {
+          return <String, dynamic>{
+            'ok': true,
+            'sanction': <String, dynamic>{'id': 's1'},
+          };
+        }
+        return <String, dynamic>{'ok': false};
+      },
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: RevivedModerationScreen(client: client)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('moderation-mute-m1')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('moderation-mute-m1')));
+    await tester.pumpAndSettle();
+    expect(posted, <String>['/chat/moderation/mute']);
+    expect(find.text('Saved on the server.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('moderation-slow-m1')));
+    await tester.pumpAndSettle();
+    expect(posted.last, '/chat/moderation/slow-mode');
+    expect(find.text('The action was not saved. Try again.'), findsOneWidget);
+    expect(find.text('Saved on the server.'), findsNothing);
+  });
+
+  testWidgets('a non-steward sees no queue and no steward actions', (
+    tester,
+  ) async {
+    final RevivedSocialClient client = RevivedSocialClient(
+      get: (String path) async => <String, dynamic>{'ok': true, 'moderator': false},
+      post: (String path, Map<String, dynamic> body) async =>
+          <String, dynamic>{'ok': false},
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: RevivedModerationScreen(client: client)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(RevivedModerationScreen.deniedKey), findsOneWidget);
+    expect(find.text('Mute sender'), findsNothing);
+  });
 }

@@ -11660,6 +11660,21 @@ abstract class AppLocalizations {
   /// **'Music'**
   String get culturalHub025Music;
 
+  /// No description provided for @stewardMute.
+  String get stewardMute;
+
+  /// No description provided for @stewardTimeoutHour.
+  String get stewardTimeoutHour;
+
+  /// No description provided for @stewardSlowMode30.
+  String get stewardSlowMode30;
+
+  /// No description provided for @stewardActionSaved.
+  String get stewardActionSaved;
+
+  /// No description provided for @stewardActionFailed.
+  String get stewardActionFailed;
+
   /// hub.h_learn. Cultural Hub
   ///
   /// In en, this message translates to:

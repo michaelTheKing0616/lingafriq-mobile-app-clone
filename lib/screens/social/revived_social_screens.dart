@@ -318,6 +318,29 @@ class RevivedModerationScreen extends StatefulWidget {
 class _RevivedModerationScreenState extends State<RevivedModerationScreen> {
   ModerationAccess? _access;
   Object? _error;
+  final Map<String, String> _actionStatus = <String, String>{};
+  final Set<String> _busy = <String>{};
+
+  Future<void> _act(
+    String rowId,
+    Future<bool> Function() action, {
+    required String done,
+    required String failed,
+  }) async {
+    if (_busy.contains(rowId)) return;
+    setState(() => _busy.add(rowId));
+    bool ok = false;
+    try {
+      ok = await action();
+    } catch (_) {
+      ok = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy.remove(rowId);
+      _actionStatus[rowId] = ok ? done : failed;
+    });
+  }
 
   @override
   void initState() {
@@ -389,6 +412,59 @@ class _RevivedModerationScreenState extends State<RevivedModerationScreen> {
               children: <Widget>[
                 if (item.senderName != null) Text(item.senderName!),
                 Text(item.text),
+                if (item.senderId != null || item.roomId != null)
+                  Wrap(
+                    spacing: 8,
+                    children: <Widget>[
+                      if (item.senderId != null) ...<Widget>[
+                        TextButton(
+                          key: ValueKey<String>('moderation-mute-${item.id}'),
+                          onPressed: _busy.contains(item.id)
+                              ? null
+                              : () => _act(
+                                  item.id,
+                                  () => widget.client.stewardMute(item.senderId!),
+                                  done: l10n.stewardActionSaved,
+                                  failed: l10n.stewardActionFailed,
+                                ),
+                          child: Text(l10n.stewardMute),
+                        ),
+                        TextButton(
+                          key: ValueKey<String>('moderation-timeout-${item.id}'),
+                          onPressed: _busy.contains(item.id)
+                              ? null
+                              : () => _act(
+                                  item.id,
+                                  () => widget.client.stewardTimeout(item.senderId!),
+                                  done: l10n.stewardActionSaved,
+                                  failed: l10n.stewardActionFailed,
+                                ),
+                          child: Text(l10n.stewardTimeoutHour),
+                        ),
+                      ],
+                      if (item.roomId != null)
+                        TextButton(
+                          key: ValueKey<String>('moderation-slow-${item.id}'),
+                          onPressed: _busy.contains(item.id)
+                              ? null
+                              : () => _act(
+                                  item.id,
+                                  () => widget.client.stewardSlowMode(
+                                    item.roomId!,
+                                    30,
+                                  ),
+                                  done: l10n.stewardActionSaved,
+                                  failed: l10n.stewardActionFailed,
+                                ),
+                          child: Text(l10n.stewardSlowMode30),
+                        ),
+                    ],
+                  ),
+                if (_actionStatus[item.id] != null)
+                  Text(
+                    _actionStatus[item.id]!,
+                    key: ValueKey<String>('moderation-status-${item.id}'),
+                  ),
               ],
             ),
           ),

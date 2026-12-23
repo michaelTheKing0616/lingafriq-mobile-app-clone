@@ -6777,6 +6777,21 @@ class AppLocalizationsHa extends AppLocalizations {
   String get culturalHub025Music => 'Music';
 
   @override
+  String get stewardMute => 'Mute sender';
+
+  @override
+  String get stewardTimeoutHour => 'Time out sender for 1 hour';
+
+  @override
+  String get stewardSlowMode30 => 'Slow mode: 30 seconds';
+
+  @override
+  String get stewardActionSaved => 'Saved on the server.';
+
+  @override
+  String get stewardActionFailed => 'The action was not saved. Try again.';
+
+  @override
   String get hubLearnCulturalHub => 'Cultural Hub';
 
   @override

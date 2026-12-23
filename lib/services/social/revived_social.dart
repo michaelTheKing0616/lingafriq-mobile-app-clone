@@ -68,11 +68,19 @@ class ModerationQueueItem {
     required this.id,
     required this.text,
     this.senderName,
+    this.senderId,
+    this.roomId,
   });
 
   final String id;
   final String text;
   final String? senderName;
+
+  /// Stored sender id. Steward mute and timeout act on it; null hides them.
+  final String? senderId;
+
+  /// Stored room id, used for room slow mode.
+  final String? roomId;
 }
 
 class ModerationAccess {
@@ -323,6 +331,8 @@ List<ModerationQueueItem>? moderationQueueFromJson(Map<String, dynamic> json) {
         id: id,
         text: text,
         senderName: _storedSenderName(row),
+        senderId: _storedModerationText(row['sender_id'] ?? row['senderId']),
+        roomId: _storedModerationText(row['room_id'] ?? row['roomId']),
       ),
     );
   }
@@ -509,6 +519,37 @@ class RevivedSocialClient {
       successMessage: successMessage,
       failureMessage: failureMessage,
     );
+  }
+
+  /// Steward mute of the stored sender. True only when the server confirms.
+  Future<bool> stewardMute(String targetUserId) async {
+    final Map<String, dynamic> json = await post(
+      '/chat/moderation/mute',
+      <String, dynamic>{'target_user_id': targetUserId},
+    );
+    return json['ok'] == true && json['sanction'] is Map;
+  }
+
+  /// Steward timeout of the stored sender for [minutes]. True only when confirmed.
+  Future<bool> stewardTimeout(String targetUserId, {int minutes = 60}) async {
+    final Map<String, dynamic> json = await post(
+      '/chat/moderation/timeout',
+      <String, dynamic>{
+        'target_user_id': targetUserId,
+        'duration_minutes': minutes,
+      },
+    );
+    return json['ok'] == true && json['sanction'] is Map;
+  }
+
+  /// Sets room slow mode to [seconds] (0 turns it off). True only when the
+  /// server echoes the stored value.
+  Future<bool> stewardSlowMode(String roomId, int seconds) async {
+    final Map<String, dynamic> json = await post(
+      '/chat/moderation/slow-mode',
+      <String, dynamic>{'room_id': roomId, 'seconds': seconds},
+    );
+    return json['ok'] == true && json['seconds'] == seconds;
   }
 
   Future<ModerationAccess> readModeration({required String denial}) async {
