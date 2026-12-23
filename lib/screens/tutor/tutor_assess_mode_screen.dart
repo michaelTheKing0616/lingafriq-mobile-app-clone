@@ -14,6 +14,49 @@ import 'package:lingafriq/services/localization/dynamic_localization_service.dar
     show AppLanguage;
 import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
 
+/// Stored assess CEFR. Missing, null, or blank stays unlabeled. Does not invent A1.
+String? storedTutorAssessCefrLevel(Object? value) {
+  if (value == null) {
+    return null;
+  }
+  final String stored = value.toString().trim();
+  if (stored.isEmpty) {
+    return null;
+  }
+  return stored;
+}
+
+/// Displayed assess proficiency. Missing, null, or blank stays unlabeled.
+String tutorAssessDisplayedProficiency(Object? value) {
+  return storedTutorAssessCefrLevel(value) ?? '';
+}
+
+/// Assess completion fields. Omits `cefr` when the known level is unlabeled.
+Map<String, dynamic> tutorAssessCompletionRequestData({
+  required List<Map<String, String>> messages,
+  required String language,
+  required String languageCode,
+  String? knownCefrLevel,
+}) {
+  final Map<String, dynamic> data = <String, dynamic>{
+    'messages': messages,
+    'systemPrompt':
+        'You output only valid JSON. Never include markdown or commentary.',
+    'temperature': 0.2,
+    'max_tokens': 800,
+    'language': language,
+    'languageCode': languageCode,
+    'sourceLanguage': 'en',
+    'targetLanguage': languageCode,
+    'mode': 'assess',
+  };
+  final String? cefr = storedTutorAssessCefrLevel(knownCefrLevel);
+  if (cefr != null) {
+    data['cefr'] = cefr;
+  }
+  return data;
+}
+
 /// Assessment type options — Placement, Progress, Comprehensive.
 const List<Map<String, dynamic>> kAssessmentTypes = [
   {
@@ -55,12 +98,13 @@ class TutorAssessModeScreen extends HookConsumerWidget {
       required String type,
       String? knownCefrLevel,
     }) async {
+      final String? storedKnownCefr = storedTutorAssessCefrLevel(knownCefrLevel);
       final prompt =
           '''
 You are Polie, an elite African language tutor. Generate a proficiency assessment summary.
 TARGET_LANGUAGE: $language
 ASSESSMENT_TYPE: $type
-${knownCefrLevel != null ? 'KNOWN_CEFR_LEVEL: $knownCefrLevel' : ''}
+${storedKnownCefr != null ? 'KNOWN_CEFR_LEVEL: $storedKnownCefr' : ''}
 
 Return STRICT JSON ONLY (no markdown):
 {
@@ -76,21 +120,14 @@ Keep lists practical. Use culturally appropriate examples.
 
       final resp = await ApiService.post(
         '/api/ai/chat/completion',
-        data: {
-          'messages': [
-            {'role': 'user', 'content': prompt},
+        data: tutorAssessCompletionRequestData(
+          messages: <Map<String, String>>[
+            <String, String>{'role': 'user', 'content': prompt},
           ],
-          'systemPrompt':
-              'You output only valid JSON. Never include markdown or commentary.',
-          'temperature': 0.2,
-          'max_tokens': 800,
-          'language': language,
-          'languageCode': selectedLanguage.value.code,
-          'sourceLanguage': 'en',
-          'targetLanguage': selectedLanguage.value.code,
-          'cefr': knownCefrLevel ?? 'A1',
-          'mode': 'assess',
-        },
+          language: language,
+          languageCode: selectedLanguage.value.code,
+          knownCefrLevel: storedKnownCefr,
+        ),
       );
       if (resp.statusCode != 200 || resp.data == null) {
         throw Exception('AI request failed. Please try again.');
@@ -117,8 +154,9 @@ Keep lists practical. Use culturally appropriate examples.
             );
             if (resp.statusCode == 200 && resp.data is Map) {
               final data = (resp.data as Map)['data'];
-              if (data is Map && data['cefr_level'] != null)
-                knownCefr = data['cefr_level']?.toString();
+              if (data is Map) {
+                knownCefr = storedTutorAssessCefrLevel(data['cefr_level']);
+              }
             }
           } catch (_) {}
           final result = await generateAssessmentWithGroq(
@@ -345,7 +383,7 @@ class _AssessmentResultsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final level = result['proficiencyLevel']?.toString() ?? 'A1';
+    final level = tutorAssessDisplayedProficiency(result['proficiencyLevel']);
     final dimensions = result['dimensions'] is Map
         ? result['dimensions'] as Map<String, dynamic>
         : null;
