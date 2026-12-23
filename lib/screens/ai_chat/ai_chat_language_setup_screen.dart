@@ -87,7 +87,7 @@ class _AiChatLanguageSetupScreenState
     final languages = ref.read(groqChatProvider.notifier).supportedLanguageOptions;
 
     return ErrorBoundary(
-      errorMessage: 'Unable to load AI Chat setup. Please check your connection and try again.',
+      errorMessage: 'Unable to load AI Chat setup. Please check your connection and Retry.',
       onRetry: () => setState(() {}),
       child: Scaffold(
         backgroundColor:

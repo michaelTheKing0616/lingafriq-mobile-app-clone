@@ -141,7 +141,7 @@ class BiometricAuth {
       } else {
         return BiometricAuthResult.failure(
           BiometricAuthError.failed,
-          'Authentication failed. Please try again.',
+          'Authentication failed. Please Retry.',
         );
       }
     } on PlatformException catch (e) {

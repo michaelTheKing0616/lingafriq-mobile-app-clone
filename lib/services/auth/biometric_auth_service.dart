@@ -73,13 +73,13 @@ class BiometricAuthService {
       case BiometricAuthError.permanentlyLockedOut:
         return 'Biometric authentication is locked. Please unlock your device with PIN/password.';
       case BiometricAuthError.failed:
-        return 'Authentication failed. Please try again.';
+        return 'Authentication failed. Please Retry.';
       case BiometricAuthError.osVersionNotSupported:
         return 'Your device does not support this feature.';
       case BiometricAuthError.passcodeNotSet:
         return 'Please set up a device passcode to use biometric authentication.';
       case BiometricAuthError.unknown:
-        return 'An unexpected error occurred. Please try again.';
+        return 'An unexpected error occurred. Please Retry.';
     }
   }
 

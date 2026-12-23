@@ -207,7 +207,7 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
           if (e.toString().contains('Transcription failed')) rethrow;
         }
       }
-      throw Exception('Transcription timed out after ${maxAttempts * 2} seconds. Please try again.');
+      throw Exception('Transcription timed out after ${maxAttempts * 2} seconds. Please Retry.');
     }
 
     Future<void> uploadAndTranscribe() async {
@@ -274,7 +274,7 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
       } catch (e, stack) {
         logError('Import media upload error', tag: 'import_media', error: e, stackTrace: stack);
         final msg = e.toString().toLowerCase();
-        String friendly = 'Upload or transcription failed. Please check your connection and try again.';
+        String friendly = 'Upload or transcription failed. Please check your connection and Retry.';
         if (msg.contains('offline')) {
           friendly = context.mounted
               ? l10nOf(context).lensOfflineTranslateWhy
@@ -282,7 +282,7 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
         } else if (msg.contains('unsupported language')) {
           friendly = 'Please select a supported language.';
         } else if (msg.contains('timeout') || msg.contains('socket')) {
-          friendly = 'Connection timed out. Please try again.';
+          friendly = 'Connection timed out. Please Retry.';
         } else if (msg.contains('too large') || msg.contains('size')) {
           friendly = 'File is too large. Try a file under 100 MB.';
         }
@@ -324,7 +324,7 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
         }
       } catch (e) {
         if (context.mounted) {
-          showLingAfriqError(context, 'Lesson generation failed. You can try again or use the transcription only.');
+          showLingAfriqError(context, 'Lesson generation failed. You can Retry or use the transcription only.');
         }
       } finally {
         isGeneratingLesson.value = false;
@@ -850,7 +850,7 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
                           }
                         } catch (e) {
                           if (context.mounted) {
-                            showLingAfriqError(context, 'Failed to save lesson. Please try again.');
+                            showLingAfriqError(context, 'Failed to save lesson. Please Retry.');
                           }
                         }
                       },

@@ -351,7 +351,7 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                                   showLingAfriqError(
                                     context,
                                     result.errorMessage ??
-                                        'Biometric authentication failed. Please try again or check your device settings.',
+                                        'Biometric authentication failed. Please Retry or check your device settings.',
                                   );
                                 }
                               } catch (e) {
