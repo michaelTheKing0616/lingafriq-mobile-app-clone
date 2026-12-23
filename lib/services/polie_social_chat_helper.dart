@@ -80,7 +80,7 @@ Future<PolieSocialDelivery?> deliverPolieAfterSendWith({
   }
 
   final onboarding = read(onboardingProvider);
-  final lang = onboarding.selectedLanguage ?? 'english';
+  final String? lang = storedPolieMentionLanguage(onboarding.selectedLanguage);
 
   final connected = useSocket && read(chatSocketProvider).isConnected;
   final socket = read(chatSocketProvider.notifier);

@@ -66,6 +66,14 @@ enum PolieAssistanceType {
   pronunciation,
 }
 
+/// Stored learner language for @Polie. Missing or blank stays null.
+/// Does not invent english.
+String? storedPolieMentionLanguage(String? language) {
+  final String trimmed = language?.trim() ?? '';
+  if (trimmed.isEmpty) return null;
+  return trimmed;
+}
+
 /// Handler for @Polie mentions in chat messages
 class PolieMentionHandler {
   final Ref _ref;
@@ -187,13 +195,25 @@ class PolieMentionHandler {
     
     // Detect assistance type
     final assistanceType = detectAssistanceType(query);
+
+    final String? storedLanguage = storedPolieMentionLanguage(userLanguage);
+    if (storedLanguage == null) {
+      return PolieMentionResult(
+        hasMention: true,
+        query: query,
+        error:
+            'Your learning language is missing. Polie cannot reply until a language is stored.',
+        assistanceType: assistanceType,
+        processingTimeMs: DateTime.now().difference(startTime).inMilliseconds,
+      );
+    }
     
     try {
       // Get AI response based on assistance type
       final response = await _getAIResponse(
         query: query,
         assistanceType: assistanceType,
-        userLanguage: userLanguage ?? 'english',
+        userLanguage: storedLanguage,
         chatContext: chatContext,
       );
       final trimmed = response.trim();
