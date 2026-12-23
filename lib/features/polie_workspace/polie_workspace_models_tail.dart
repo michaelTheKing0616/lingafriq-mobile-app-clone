@@ -144,6 +144,29 @@ class ConversationTurn {
       );
 }
 
+/// Stored Polie vocab difficulty. Missing, null, or blank stays unlabeled.
+/// Does not invent beginner.
+String storedPolieVocabDifficulty(Object? value) {
+  if (value == null) return '';
+  return cleanAiText(value.toString());
+}
+
+/// Vocab card meta line. Omits the difficulty segment when difficulty is missing.
+String polieVocabCardMetaLine({
+  required String partOfSpeech,
+  required String difficulty,
+}) {
+  final String pos = partOfSpeech.trim();
+  final String storedDifficulty = storedPolieVocabDifficulty(difficulty);
+  if (storedDifficulty.isEmpty) {
+    return pos.toUpperCase();
+  }
+  if (pos.isEmpty) {
+    return storedDifficulty.toUpperCase();
+  }
+  return '${pos.toUpperCase()} · ${storedDifficulty.toUpperCase()}';
+}
+
 class VocabPayload {
   final String word;
   final String pronunciation;
@@ -199,10 +222,7 @@ class VocabPayload {
           )
           .where((e) => e.word.trim().isNotEmpty)
           .toList(),
-      difficulty: cleanAiText(
-        (polieJsonField(json, 'difficulty', 'beginner') as String),
-        fallback: 'beginner',
-      ),
+      difficulty: storedPolieVocabDifficulty(json['difficulty']),
     );
   }
 }
@@ -337,6 +357,11 @@ class ReviewNextStep {
 }
 
 dynamic buildVocabularyWord(VocabPayload card, String language) {
+  final String storedDifficulty = storedPolieVocabDifficulty(card.difficulty);
+  final Map<String, dynamic> metadata = <String, dynamic>{
+    if (storedDifficulty.isNotEmpty) 'difficulty': storedDifficulty,
+    if (card.culturalNote != null) 'cultural_note': card.culturalNote,
+  };
   return VocabularyWord(
     word: card.word,
     meaning: card.english,
@@ -344,10 +369,7 @@ dynamic buildVocabularyWord(VocabPayload card, String language) {
     pronunciation: card.pronunciation,
     partOfSpeech: card.partOfSpeech,
     examples: ['${card.example.target} - ${card.example.english}'],
-    metadata: {
-      'difficulty': card.difficulty,
-      if (card.culturalNote != null) 'cultural_note': card.culturalNote,
-    },
+    metadata: metadata.isEmpty ? null : metadata,
   );
 }
 
@@ -375,7 +397,7 @@ VocabPayload fallbackVocabPayload(String language) {
       memoryPeg: 'Think of EKO as learning in action.',
       culturalNote: null,
       relatedWords: [VocabRelatedWord(word: 'kọ́', relationship: 'related')],
-      difficulty: 'beginner',
+      difficulty: '',
     );
   }
   if (lang.contains('igbo')) {
@@ -391,7 +413,7 @@ VocabPayload fallbackVocabPayload(String language) {
       memoryPeg: 'Learning grows step by step.',
       culturalNote: null,
       relatedWords: [VocabRelatedWord(word: 'mụ', relationship: 'related')],
-      difficulty: 'beginner',
+      difficulty: '',
     );
   }
   if (lang.contains('swahili')) {
@@ -407,7 +429,7 @@ VocabPayload fallbackVocabPayload(String language) {
       memoryPeg: 'Learning is a daily journey.',
       culturalNote: null,
       relatedWords: [VocabRelatedWord(word: 'soma', relationship: 'related')],
-      difficulty: 'beginner',
+      difficulty: '',
     );
   }
   return const VocabPayload(
@@ -422,6 +444,6 @@ VocabPayload fallbackVocabPayload(String language) {
     memoryPeg: 'Keep one new word every day.',
     culturalNote: null,
     relatedWords: [VocabRelatedWord(word: 'study', relationship: 'related')],
-    difficulty: 'beginner',
+    difficulty: '',
   );
 }
