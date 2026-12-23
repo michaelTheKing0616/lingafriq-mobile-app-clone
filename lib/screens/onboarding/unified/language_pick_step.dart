@@ -1,5 +1,43 @@
 part of '../unified_onboarding_screen.dart';
 
+/// Stored onboarding `proficiency_language`, or null when missing.
+/// Blank values stay missing. Does not invent English (`en`).
+String? storedOnboardingHomeLanguage(Object? value) {
+  if (value is! String) return null;
+  final trimmed = value.trim();
+  if (trimmed.isEmpty) return null;
+  return trimmed;
+}
+
+/// Home language detected from [deviceLanguageCode] when that code is one of
+/// [supportedHomeCodes]. Unsupported or missing codes stay unlabeled.
+/// Does not invent English (`en`).
+String? detectedOnboardingHomeLanguage({
+  required String? deviceLanguageCode,
+  required Iterable<String> supportedHomeCodes,
+}) {
+  final code = deviceLanguageCode?.trim().toLowerCase() ?? '';
+  if (code.isEmpty) return null;
+  for (final supported in supportedHomeCodes) {
+    if (supported.toLowerCase() == code) return supported;
+  }
+  return null;
+}
+
+/// Prefs `proficiency_language`, then the saved onboarding answer.
+/// Missing or blank values stay unlabeled.
+String? loadedOnboardingHomeLanguage(SharedPreferences prefs) {
+  final fromPrefs = storedOnboardingHomeLanguage(
+    prefs.getString('proficiency_language'),
+  );
+  if (fromPrefs != null) return fromPrefs;
+  final saved = OnboardingStateService(prefs).read().state;
+  if (saved == null) return null;
+  return storedOnboardingHomeLanguage(
+    saved.mergedAnswers()['proficiency_language'],
+  );
+}
+
 class _LanguagePickStep extends HookConsumerWidget {
   const _LanguagePickStep({required this.onNext});
 
@@ -76,18 +114,23 @@ class _LanguagePickStep extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedLearn = useState<String?>(null);
-    // Null until the learner overrides — defaults from device locale in build.
+    // Null until the learner overrides a stored or detected home language.
     final selectedHomeOverride = useState<String?>(null);
     final query = useState('');
     final searchController = useTextEditingController();
 
+    final prefs = ref.read(sharedPreferencesProvider).prefs;
+    final storedHome = loadedOnboardingHomeLanguage(prefs);
     final deviceLang = Localizations.localeOf(
       context,
     ).languageCode.toLowerCase();
-    final deviceHome = _homeLanguages(context).any((h) => h['code'] == deviceLang)
-        ? deviceLang
-        : 'en';
-    final selectedHome = selectedHomeOverride.value ?? deviceHome;
+    final deviceHome = detectedOnboardingHomeLanguage(
+      deviceLanguageCode: deviceLang,
+      supportedHomeCodes: [
+        for (final home in _homeLanguages(context)) home['code']!,
+      ],
+    );
+    final selectedHome = selectedHomeOverride.value ?? storedHome ?? deviceHome;
 
     final filtered = _learnLanguages(context).where((lang) {
       final q = query.value.trim().toLowerCase();
@@ -108,21 +151,26 @@ class _LanguagePickStep extends HookConsumerWidget {
         label: 'Continue',
         enabled: selectedLearn.value != null,
         onPressed: () async {
-          try {
-            await DynamicLocalizationService.setLanguage(selectedHome);
-          } catch (e) {
-            logger.error('Error setting language', error: e);
+          final home = selectedHome;
+          if (home != null) {
+            try {
+              await DynamicLocalizationService.setLanguage(home);
+            } catch (e) {
+              logger.error('Error setting language', error: e);
+            }
           }
           try {
             final prefs = await SharedPreferences.getInstance();
-            await prefs.setString('proficiency_language', selectedHome);
+            if (home != null) {
+              await prefs.setString('proficiency_language', home);
+            }
             await prefs.setString('learning_language', selectedLearn.value!);
             scheduleGamesPreloadAfterLearningLanguageSaved(ref);
           } catch (e) {
             logger.error('Error saving languages', error: e);
           }
           onNext({
-            'proficiency_language': selectedHome,
+            if (home != null) 'proficiency_language': home,
             'learning_language': selectedLearn.value,
           });
         },
