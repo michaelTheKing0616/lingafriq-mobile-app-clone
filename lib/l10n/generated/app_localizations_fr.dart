@@ -3789,6 +3789,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gcirPillSoon => 'Bientôt';
 
   @override
+  String get gcirJoined => 'Joined';
+
+  @override
+  String get gcirSuggested => 'Suggested';
+
+  @override
+  String gcirMemberCount(int count) {
+    return '$count members';
+  }
+
+  @override
   String get gdmLoading => 'Chargement des contacts';
 
   @override

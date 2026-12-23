@@ -4686,7 +4686,7 @@
   "@gcirOffline": {
     "description": "gcirOffline"
   },
-  "gcirRetry": "Try again",
+  "gcirRetry": "Retry",
   "@gcirRetry": {
     "description": "gcirRetry"
   },
@@ -4968,6 +4968,23 @@
   "gcirPillSoon": "Starting soon",
   "@gcirPillSoon": {
     "description": "gcirPillSoon"
+  },
+  "gcirJoined": "Joined",
+  "@gcirJoined": {
+    "description": "Circles list section header for circles the learner already joined."
+  },
+  "gcirSuggested": "Suggested",
+  "@gcirSuggested": {
+    "description": "Circles list section header for circles suggested to the learner."
+  },
+  "gcirMemberCount": "{count} members",
+  "@gcirMemberCount": {
+    "description": "Circles list count subtitle when only a stored member_count is available.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "gdmLoading": "Loading contacts",
   "@gdmLoading": {

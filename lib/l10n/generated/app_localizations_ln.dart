@@ -3549,7 +3549,7 @@ class AppLocalizationsLn extends AppLocalizations {
       'You are offline. Your circles will appear when you reconnect.';
 
   @override
-  String get gcirRetry => 'Try again';
+  String get gcirRetry => 'Retry';
 
   @override
   String get gcirEmpty =>
@@ -3742,6 +3742,17 @@ class AppLocalizationsLn extends AppLocalizations {
 
   @override
   String get gcirPillSoon => 'Starting soon';
+
+  @override
+  String get gcirJoined => 'Joined';
+
+  @override
+  String get gcirSuggested => 'Suggested';
+
+  @override
+  String gcirMemberCount(int count) {
+    return '$count members';
+  }
 
   @override
   String get gdmLoading => 'Loading contacts';
