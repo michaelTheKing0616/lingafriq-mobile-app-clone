@@ -531,11 +531,11 @@ class _AccentPuzzleGameState extends BaseGameScreenState<AccentPuzzleGame> {
       result: correct ? GameResult.correct : GameResult.incorrect,
       durationMs: durationMs,
       confidence: correct ? 1.0 : 0.0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'phrase': item.targetPhrase,
         'selected': region,
         'correct': item.correctRegion,
-      },
+      }, word: item.targetPhrase, audioPath: item.audioPath),
     );
   }
 

@@ -420,11 +420,11 @@ class _PhraseSniperGameState extends BaseGameScreenState<PhraseSniperGame> {
       result: matchesStored ? GameResult.correct : GameResult.incorrect,
       durationMs: durationMs,
       confidence: matchesStored ? 1.0 : 0.0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'phrase': item.phrase,
         'translation': translation,
         'correctTranslation': item.correctTranslation,
-      },
+      }, word: item.phrase),
     );
   }
 

@@ -525,11 +525,11 @@ class _RoleplayAdventureGameState
       result: correct ? GameResult.correct : GameResult.incorrect,
       durationMs: durationMs,
       confidence: correct ? 1.0 : 0.0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'scene': scene.prompt,
         'selected': answer,
         'correct': scene.correctChoice,
-      },
+      }, word: scene.correctChoice, audioPath: scene.audioPath),
     );
   }
 

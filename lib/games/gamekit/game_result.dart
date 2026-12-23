@@ -13,6 +13,7 @@ import '../../learning/learner_model/learner_skill_state.dart';
 import '../../learning/learner_model/error_taxonomy.dart';
 import '../../services/learning/spaced_repetition_service.dart';
 import '../../config/api_contract.dart';
+import '../../utils/media_url_resolver.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -891,3 +892,26 @@ List<ArcadeMasteryChip> arcadeMasteryChipsFor(
   String shelfKey,
 ) =>
     byGame[_arcadeGameKey(shelfKey)] ?? const [];
+
+/// Returns [feedback] with the stored target-language [word] (and [audioPath]
+/// when it resolves to a real recording) so shared mastery results can list
+/// the turn's word and play its stored audio (F-056 AC2). A blank word adds
+/// nothing.
+Map<String, dynamic> turnFeedbackWithWord(
+  Map<String, dynamic>? feedback, {
+  required String? word,
+  String? audioPath,
+}) {
+  final out = <String, dynamic>{...?feedback};
+  final w = word?.trim() ?? '';
+  if (w.isEmpty) return out;
+  out[kTurnWordKey] = w;
+  final audio = audioPath?.trim();
+  if (audio != null && audio.isNotEmpty) {
+    final resolved = resolveMediaUrl(audio);
+    if (resolved != null && resolved.isNotEmpty) {
+      out[kTurnAudioPathKey] = audio;
+    }
+  }
+  return out;
+}

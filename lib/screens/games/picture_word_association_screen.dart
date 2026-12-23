@@ -297,11 +297,11 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
       result: correct ? GameResult.correct : GameResult.incorrect,
       durationMs: ms,
       confidence: correct ? 1.0 : 0.0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'selected': _options[_selectedOption!].cardId,
         'correct': _cards[_currentIndex].cardId,
         'round': _currentIndex + 1,
-      },
+      }, word: _cards[_currentIndex].text, audioPath: _cards[_currentIndex].audioNativeUrl),
     );
     if (!canContinue) {
       return;

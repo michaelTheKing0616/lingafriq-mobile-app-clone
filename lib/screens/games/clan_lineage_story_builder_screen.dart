@@ -495,10 +495,10 @@ class _ClanStoryGameState extends BaseGameScreenState<ClanStoryGame> {
       durationMs: started != null
           ? DateTime.now().difference(started).inMilliseconds
           : 0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'choice': choice,
         'correct': correct,
-      },
+      }, word: item.correctChoice, audioPath: item.audioPath),
     );
   }
 

@@ -618,7 +618,7 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
         cardId: cardId,
         result: GameResult.correct,
         durationMs: durationMs,
-        feedback: {'game': 'ayo', 'event': 'capture_confirmed'},
+        feedback: turnFeedbackWithWord({'game': 'ayo', 'event': 'capture_confirmed'}, word: captured.word),
       );
     } else {
       _missedCaptureConfirmations++;
@@ -628,7 +628,7 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
         cardId: cardId,
         result: GameResult.incorrect,
         durationMs: durationMs,
-        feedback: {'game': 'ayo', 'event': 'capture_forfeited'},
+        feedback: turnFeedbackWithWord({'game': 'ayo', 'event': 'capture_forfeited'}, word: captured.word),
       );
     }
   }

@@ -459,12 +459,12 @@ class _VillageQuestGameState extends BaseGameScreenState<VillageQuestGame> {
       result: matchesStored ? GameResult.correct : GameResult.incorrect,
       durationMs: durationMs,
       confidence: matchesStored ? 1.0 : 0.0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'npc_name': item.npcName,
         'npc_line': item.npcLine,
         'selected': response,
         'correct': item.correctResponse,
-      },
+      }, word: item.npcLine),
     );
   }
 

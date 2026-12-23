@@ -390,11 +390,15 @@ class _ListenSketchGameState extends BaseGameScreenState<ListenSketchGame> {
       cardId: _currentCard!.cardId,
       result: isCorrect ? GameResult.correct : GameResult.incorrect,
       durationMs: duration,
-      feedback: {
-        'selected_option_index': index,
-        'correct_option_index': _correctOptionIndex,
-        'audio_text': _audioText,
-      },
+      feedback: turnFeedbackWithWord(
+        {
+          'selected_option_index': index,
+          'correct_option_index': _correctOptionIndex,
+          'audio_text': _audioText,
+        },
+        word: _currentCard!.text,
+        audioPath: _currentCard!.audioNativeUrl,
+      ),
     );
 
     if (_currentIndex < _cards.length - 1) {

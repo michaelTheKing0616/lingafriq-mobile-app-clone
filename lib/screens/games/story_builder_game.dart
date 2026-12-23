@@ -463,7 +463,7 @@ class _StoryBuilderGameState extends BaseGameScreenState<StoryBuilderGame> {
       cardId: _items[_currentChapter].id,
       result: choice.isCorrect ? GameResult.correct : GameResult.incorrect,
       durationMs: duration,
-      feedback: {'chapter': _currentChapter, 'selected': choice.letter},
+      feedback: turnFeedbackWithWord({'chapter': _currentChapter, 'selected': choice.letter}, word: _items[_currentChapter].expectedResponse, audioPath: _items[_currentChapter].audioPath),
     );
 
     await Future<void>.delayed(const Duration(milliseconds: 1500));

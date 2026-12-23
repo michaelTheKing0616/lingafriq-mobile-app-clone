@@ -413,7 +413,7 @@ class _EmojiTranslatorGameState
       durationMs: startTime != null
           ? DateTime.now().difference(startTime!).inMilliseconds
           : 0,
-      feedback: {'emojis': item.emojis, 'userAnswer': userAnswer},
+      feedback: turnFeedbackWithWord({'emojis': item.emojis, 'userAnswer': userAnswer}, word: item.target, audioPath: item.audioPath),
     );
 
     if (!reduceMotion) {

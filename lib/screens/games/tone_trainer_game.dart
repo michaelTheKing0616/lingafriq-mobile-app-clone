@@ -296,6 +296,7 @@ class _ToneTrainerGameState extends BaseGameScreenState<ToneTrainerGame> {
       durationMs: duration,
       confidence: correct ? 1.0 : 0.0,
       userAction: 'tone_selected_$_selectedTone',
+      feedback: turnFeedbackWithWord(null, word: q.card.text, audioPath: q.audioUri ?? q.card.audioNativeUrl),
     );
 
     setState(() => _answered = true);

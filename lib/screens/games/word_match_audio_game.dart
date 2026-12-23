@@ -375,6 +375,20 @@ class _WordMatchAudioGameState
     await player.play();
   }
 
+  /// Stored target word and recording of the left tile [id], if present.
+  Map<String, dynamic> _turnWordFeedback(String id) {
+    for (final tile in _leftTiles) {
+      if (tile.id == id) {
+        return turnFeedbackWithWord(
+          null,
+          word: tile.label,
+          audioPath: tile.audioUrl,
+        );
+      }
+    }
+    return const <String, dynamic>{};
+  }
+
   void _checkPairs() {
     if (_selectedLeft == null || _selectedRight == null) return;
     HapticFeedback.mediumImpact();
@@ -390,6 +404,7 @@ class _WordMatchAudioGameState
       durationMs: duration,
       confidence: correct ? 1.0 : 0.0,
       userAction: 'matched_pair',
+      feedback: _turnWordFeedback(_selectedLeft!),
     );
 
     setState(() {

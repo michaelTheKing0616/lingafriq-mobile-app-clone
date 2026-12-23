@@ -528,7 +528,7 @@ class _SuweHopscotchGameState extends BaseGameScreenState<SuweHopscotchGame> {
         cardId: cardId,
         result: GameResult.correct,
         durationMs: durationMs,
-        feedback: {'game': 'suwe', 'round': _round, 'square': square},
+        feedback: turnFeedbackWithWord({'game': 'suwe', 'round': _round, 'square': square}, word: item.text, audioPath: item.audioPath),
       );
       return;
     }
@@ -538,7 +538,7 @@ class _SuweHopscotchGameState extends BaseGameScreenState<SuweHopscotchGame> {
         cardId: cardId,
         result: GameResult.incorrect,
         durationMs: durationMs,
-        feedback: {'game': 'suwe', 'round': _round, 'square': square},
+        feedback: turnFeedbackWithWord({'game': 'suwe', 'round': _round, 'square': square}, word: item.text, audioPath: item.audioPath),
       );
       _flashSnack(l10n.suwe099LostBalance(_round));
       _resetRound(advance: false);

@@ -570,12 +570,12 @@ class _CulturalEtiquetteGameState
       result: matchesStored ? GameResult.correct : GameResult.incorrect,
       durationMs: durationMs,
       confidence: matchesStored ? 1.0 : 0.0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'scenario': item.scenario,
         'selected': response,
         'correct': item.correctResponse,
         'kind_consequence': item.kindConsequence,
-      },
+      }, word: item.correctResponse, audioPath: item.audioPath),
     );
   }
 

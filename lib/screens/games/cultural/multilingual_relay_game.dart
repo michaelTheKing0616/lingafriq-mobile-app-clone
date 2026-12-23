@@ -438,12 +438,12 @@ class _MultilingualRelayGameState
       result: matchesStored ? GameResult.correct : GameResult.incorrect,
       durationMs: durationMs,
       confidence: matchesStored ? 1.0 : 0.0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'source': item.sourcePhrase,
         'intermediate': item.intermediatePhrase,
         'target': target,
         'correctTarget': item.correctTarget,
-      },
+      }, word: item.correctTarget),
     );
   }
 

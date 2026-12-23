@@ -565,12 +565,12 @@ class _GrammarDetectiveGameState
       cardId: grammarCase.id,
       result: isGood ? GameResult.correct : GameResult.incorrect,
       durationMs: duration,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'marked': _markedWords.toList(),
         'errors': grammarCase.errorIndices.toList(),
         if (grammarCase.grammarPattern != null)
           'pattern': grammarCase.grammarPattern,
-      },
+      }, word: grammarCase.words.join(' '), audioPath: grammarCase.audioPath),
     );
 
     if (!isGood) {

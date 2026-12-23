@@ -337,11 +337,11 @@ class _UniversalGameScreenState extends BaseGameScreenState<UniversalGameScreen>
           result: result.score.isCorrect ? GameResult.correct : GameResult.incorrect,
           durationMs: 5000,
           confidence: result.score.accuracy,
-          feedback: {
+          feedback: turnFeedbackWithWord({
             'selected': answer ?? textInput ?? '',
             'correct': _currentContent!.correctAnswer ?? '',
             'accuracy': result.score.accuracy,
-          },
+          }, word: _currentContent!.text),
         );
       }
 

@@ -611,7 +611,7 @@ class _WhotCardGameState extends BaseGameScreenState<WhotCardGame> {
         cardId: cardId,
         result: GameResult.incorrect,
         durationMs: durationMs,
-        feedback: {'game': 'whot', 'event': 'mcq_failed'},
+        feedback: turnFeedbackWithWord({'game': 'whot', 'event': 'mcq_failed'}, word: item.text, audioPath: item.audioPath),
       );
       _flash(l10n.whot100WrongGloss);
       setState(() => _state = _engine.marketDraw(_state, _humanPlayer));
@@ -624,7 +624,7 @@ class _WhotCardGameState extends BaseGameScreenState<WhotCardGame> {
         cardId: cardId,
         result: GameResult.correct,
         durationMs: durationMs,
-        feedback: {'game': 'whot', 'event': 'mcq_passed'},
+        feedback: turnFeedbackWithWord({'game': 'whot', 'event': 'mcq_passed'}, word: item.text, audioPath: item.audioPath),
       );
     }
     // Missing stored options: authentic Whot card play, no language credit.

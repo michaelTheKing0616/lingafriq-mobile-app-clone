@@ -252,6 +252,9 @@ class _DrumRhythmScreenState extends BaseGameScreenState<DrumRhythmScreen> {
           'pattern': content.pattern,
           'selected': word,
           'correct': content.correctWord,
+        'word': content.correctWord,
+        if (drumRhythmHasRealAudio(content.audioPath))
+          'audio_path': content.audioPath,
         },
       );
     } catch (_) {

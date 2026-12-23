@@ -486,11 +486,11 @@ class _QuizChefGameState extends BaseGameScreenState<QuizChefGame> {
       result: correct ? GameResult.correct : GameResult.incorrect,
       durationMs: durationMs,
       confidence: correct ? 1.0 : 0.0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'step': item.stepText,
         'selected': answer,
         'correct': item.correctChoice,
-      },
+      }, word: item.stepText, audioPath: item.audioPath),
     );
   }
 

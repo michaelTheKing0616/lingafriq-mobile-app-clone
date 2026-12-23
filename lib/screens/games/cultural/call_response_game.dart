@@ -562,11 +562,11 @@ class _CallResponseGameState extends BaseGameScreenState<CallResponseGame> {
       result: matchesStored ? GameResult.correct : GameResult.incorrect,
       durationMs: durationMs,
       confidence: matchesStored ? 1.0 : 0.0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'call': item.call,
         'selected': response,
         'correct': item.correctResponse,
-      },
+      }, word: item.call, audioPath: item.audioPath),
     );
   }
 

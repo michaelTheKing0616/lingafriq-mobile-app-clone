@@ -564,6 +564,8 @@ class _FlashcardSafariGameState
         'word': item.word,
         'selected': translation,
         'correct': item.correctTranslation,
+        if (flashcardSafariHasRealAudio(item.audioPath))
+          'audio_path': item.audioPath,
       },
     );
   }

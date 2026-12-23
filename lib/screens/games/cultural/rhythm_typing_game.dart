@@ -394,11 +394,11 @@ class _RhythmTypingGameState extends BaseGameScreenState<RhythmTypingGame> {
       result: matchesStored ? GameResult.correct : GameResult.incorrect,
       durationMs: durationMs,
       confidence: matchesStored ? 1.0 : 0.0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'targetText': item.targetText,
         'rhythmPattern': item.rhythmPattern,
         'input': input,
-      },
+      }, word: item.targetText),
     );
   }
 

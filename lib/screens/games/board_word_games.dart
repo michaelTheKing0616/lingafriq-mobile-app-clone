@@ -631,11 +631,11 @@ class _MarketMonopolyChallengeGameState
       durationMs: started != null
           ? DateTime.now().difference(started).inMilliseconds
           : 0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'market_event': item.marketEvent,
         'target_bid': item.targetBid,
         'player_bid': bid,
-      },
+      }, word: item.marketEvent, audioPath: item.audioPath),
       userAction: 'set_bid_$bid',
     );
 
@@ -977,11 +977,11 @@ class _ScrabbleSprintArenaGameState
       durationMs: started != null
           ? DateTime.now().difference(started).inMilliseconds
           : 0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'letters': item.letters,
         'target': item.word,
         'answer': answer,
-      },
+      }, word: item.word, audioPath: item.audioPath),
       userAction: 'submit_word',
     );
 

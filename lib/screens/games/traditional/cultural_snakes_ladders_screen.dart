@@ -536,7 +536,7 @@ class _CulturalSnakesLaddersGameState
           cardId: 'snakes_ladder_$target',
           result: GameResult.correct,
           durationMs: _elapsed(),
-          feedback: {'game': 'snakes_ladders', 'event': 'ladder_climbed'},
+          feedback: turnFeedbackWithWord({'game': 'snakes_ladders', 'event': 'ladder_climbed'}, word: _lastCheckItem?.text),
         );
       } else if (check == false) {
         setState(() {
@@ -548,7 +548,7 @@ class _CulturalSnakesLaddersGameState
           cardId: 'snakes_ladder_$target',
           result: GameResult.incorrect,
           durationMs: _elapsed(),
-          feedback: {'game': 'snakes_ladders', 'event': 'ladder_missed'},
+          feedback: turnFeedbackWithWord({'game': 'snakes_ladders', 'event': 'ladder_missed'}, word: _lastCheckItem?.text),
         );
       } else {
         // Missing stored options: authentic ladder climb, no language credit.
@@ -574,7 +574,7 @@ class _CulturalSnakesLaddersGameState
           cardId: 'snakes_snake_$target',
           result: GameResult.correct,
           durationMs: _elapsed(),
-          feedback: {'game': 'snakes_ladders', 'event': 'snake_dodged'},
+          feedback: turnFeedbackWithWord({'game': 'snakes_ladders', 'event': 'snake_dodged'}, word: _lastCheckItem?.text),
         );
       } else if (check == false) {
         setState(() {
@@ -586,7 +586,7 @@ class _CulturalSnakesLaddersGameState
           cardId: 'snakes_snake_$target',
           result: GameResult.incorrect,
           durationMs: _elapsed(),
-          feedback: {'game': 'snakes_ladders', 'event': 'snake_bit'},
+          feedback: turnFeedbackWithWord({'game': 'snakes_ladders', 'event': 'snake_bit'}, word: _lastCheckItem?.text),
         );
       } else {
         // Missing stored options: authentic snake slide, not a language pass.
@@ -641,6 +641,9 @@ class _CulturalSnakesLaddersGameState
   /// Language checks use stored options only. Missing stored options return
   /// null so the authentic board move can proceed without counting as correct
   /// language knowledge. Distractors are never invented.
+  /// Reviewed item shown by the latest language check, if any.
+  SnakesLaddersReviewedItem? _lastCheckItem;
+
   Future<bool?> _askLanguageCheck({
     required bool preferProverb,
     required Key challengeKey,
@@ -648,6 +651,7 @@ class _CulturalSnakesLaddersGameState
     required String Function(String text) promptFor,
   }) async {
     final item = _nextReviewedItem(preferProverb: preferProverb);
+    _lastCheckItem = item;
     if (item == null || !item.hasStoredCheckOptions) return null;
     unawaited(
       AfricanTtsService().speak(

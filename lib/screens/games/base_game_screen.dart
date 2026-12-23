@@ -26,6 +26,8 @@ import '../../widgets/rive_global_guide.dart';
 import '../../widgets/error_state_widget.dart';
 import '../../widgets/skeleton_loader.dart';
 import '../../games/gamekit/game_result.dart';
+export '../../games/gamekit/game_result.dart'
+    show turnFeedbackWithWord, kTurnWordKey, kTurnAudioPathKey;
 import '../../games/gamekit/harvested_frame.dart';
 import 'game_mastery_results_screen.dart';
 import 'templates/game_template_shell.dart';

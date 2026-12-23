@@ -326,6 +326,11 @@ class _SpeedRoundGameState extends BaseGameScreenState<SpeedRoundGame>
       durationMs: duration,
       confidence: claimedCorrect ? 1.0 : 0.0,
       userAction: claimedCorrect ? 'correct_tap' : 'incorrect_tap',
+      feedback: turnFeedbackWithWord(
+        null,
+        word: item.target,
+        audioPath: item.audioPath,
+      ),
     );
 
     if (!mounted) return;

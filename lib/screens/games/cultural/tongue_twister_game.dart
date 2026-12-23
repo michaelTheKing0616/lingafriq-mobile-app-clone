@@ -381,10 +381,10 @@ class _TongueTwisterGameState extends BaseGameScreenState<TongueTwisterGame> {
       cardId: item.id,
       result: GameResult.correct,
       durationMs: durationMs,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'twister': item.twister,
         'pronunciationGuide': item.pronunciationGuide,
-      },
+      }, word: item.twister),
       userAction: 'marked_complete',
     );
   }

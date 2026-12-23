@@ -633,10 +633,10 @@ class _FolktaleGameState extends BaseGameScreenState<FolktaleGame> {
       durationMs: started != null
           ? DateTime.now().difference(started).inMilliseconds
           : 0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'order': _timelineSlots.map((s) => s?.sceneId ?? '').toList(),
         'correct': correct,
-      },
+      }, word: _tales[_taleIndex].title),
     );
   }
 

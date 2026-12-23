@@ -457,12 +457,12 @@ class _FoodQuestGameState extends BaseGameScreenState<FoodQuestGame> {
       result: matchesStored ? GameResult.correct : GameResult.incorrect,
       durationMs: durationMs,
       confidence: matchesStored ? 1.0 : 0.0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'food_name': item.foodName,
         'description': item.description,
         'selected': food,
         'correct': item.correctAnswer,
-      },
+      }, word: item.foodName),
     );
   }
 

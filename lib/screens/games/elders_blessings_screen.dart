@@ -524,11 +524,11 @@ class _EldersBlessingsGameState
       result: correct ? GameResult.correct : GameResult.incorrect,
       durationMs: durationMs,
       confidence: correct ? 1.0 : 0.0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'scenario': scenario.prompt,
         'selected': answer,
         'correct': scenario.correctChoice,
-      },
+      }, word: scenario.correctChoice, audioPath: scenario.audioPath),
     );
   }
 

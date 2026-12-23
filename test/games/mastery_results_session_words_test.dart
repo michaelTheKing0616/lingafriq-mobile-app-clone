@@ -113,4 +113,51 @@ void main() {
     expect(find.byKey(GameMasteryResultsScreen.matchedWordsKey), findsNothing);
     expect(find.byKey(GameMasteryResultsScreen.mistakesKey), findsNothing);
   });
+  turnWordHelperTests();
+}
+
+void turnWordHelperTests() {
+  group('turnFeedbackWithWord', () {
+    test('keeps existing feedback and stores the trimmed word', () {
+      final fb = turnFeedbackWithWord({'event': 'x'}, word: '  ọjà ');
+      expect(fb['event'], 'x');
+      expect(fb['word'], 'ọjà');
+      expect(fb.containsKey('audio_path'), isFalse);
+    });
+
+    test('stores a resolvable recording and drops a missing one', () {
+      final withAudio = turnFeedbackWithWord(
+        null,
+        word: 'ilé',
+        audioPath: 'https://cdn.example.com/ile.mp3',
+      );
+      expect(withAudio['audio_path'], 'https://cdn.example.com/ile.mp3');
+      final noAudio = turnFeedbackWithWord(null, word: 'ilé', audioPath: '  ');
+      expect(noAudio.containsKey('audio_path'), isFalse);
+    });
+
+    test('a blank word adds nothing', () {
+      final fb = turnFeedbackWithWord({'a': 1}, word: ' ');
+      expect(fb, {'a': 1});
+    });
+
+    test('stored words from other games reach the session metadata', () {
+      final turns = [
+        backend.GameTurn(
+          cardId: 'ludo_1',
+          result: backend.GameResult.incorrect,
+          durationMs: 10,
+          feedback: turnFeedbackWithWord(
+            {'game': 'ludo', 'event': 'mcq_failed'},
+            word: 'ilé',
+          ),
+        ),
+      ];
+      final words = sessionWordsFromBackendTurns(turns);
+      expect(
+        words[kSessionMistakeWordsKey]!.map((w) => w['word']),
+        ['ilé'],
+      );
+    });
+  });
 }

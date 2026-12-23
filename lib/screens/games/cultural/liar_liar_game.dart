@@ -405,12 +405,12 @@ class _LiarLiarGameState extends BaseGameScreenState<LiarLiarGame> {
       result: matchesStored ? GameResult.correct : GameResult.incorrect,
       durationMs: durationMs,
       confidence: matchesStored ? 1.0 : 0.0,
-      feedback: {
+      feedback: turnFeedbackWithWord({
         'sentence': item.sentence,
         'hasError': item.hasError,
         'selected': selectedHasError,
         'explanation': item.explanation,
-      },
+      }, word: item.sentence),
     );
   }
 

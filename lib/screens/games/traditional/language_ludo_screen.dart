@@ -551,7 +551,7 @@ class _LanguageLudoGameState extends BaseGameScreenState<LanguageLudoGame> {
           cardId: 'ludo_${item.id}',
           result: GameResult.incorrect,
           durationMs: _elapsed(),
-          feedback: {'game': 'ludo', 'event': 'mcq_failed'},
+          feedback: turnFeedbackWithWord({'game': 'ludo', 'event': 'mcq_failed'}, word: item.text, audioPath: item.audioPath),
         );
         _flash(l10n.languageLudo098WrongGloss);
         setState(() {
@@ -568,7 +568,7 @@ class _LanguageLudoGameState extends BaseGameScreenState<LanguageLudoGame> {
           cardId: 'ludo_${item.id}',
           result: GameResult.correct,
           durationMs: _elapsed(),
-          feedback: {'game': 'ludo', 'event': 'mcq_passed'},
+          feedback: turnFeedbackWithWord({'game': 'ludo', 'event': 'mcq_passed'}, word: item.text, audioPath: item.audioPath),
         );
       }
       // Missing stored options: authentic Ludo movement, no language credit.
