@@ -200,6 +200,8 @@ flutter:
     - lib/l10n/guidelines/community_guidelines_yo.arb
     - lib/l10n/guidelines/community_guidelines_zu.arb
     - assets/images/
+    - assets/images/mascots/
+    - assets/rive/lingafriq/silhouettes/
     - assets/alphabets/
     - assets/fonts/
     - assets/fonts/lingafriq/licenses/

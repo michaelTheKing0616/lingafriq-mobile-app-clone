@@ -129,6 +129,8 @@ class _LingAiReviewSurfaceState extends State<_LingAiReviewSurface> {
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size.fromHeight(44),
+                              side: BorderSide(color: cs.outline),
+                              foregroundColor: cs.primary,
                             ),
                             onPressed: a.isBusy ? null : a.onLoadReview,
                             icon: const Icon(Icons.replay_rounded, size: 18),

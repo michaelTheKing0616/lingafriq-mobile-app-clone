@@ -132,22 +132,26 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                 ],
                 const SizedBox(height: 12),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: cs.primary,
                         foregroundColor: cs.onPrimary,
                         minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        textStyle: LingAfriqFonts.roleStyle(fontSize: 13, fontWeight: FontWeight.w600),
                       ),
                       onPressed: a.isBusy ? null : a.onLoadTutorLesson,
-                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      icon: const Icon(Icons.refresh_rounded, size: 16),
                       label: Text(lesson == null ? 'Load lesson' : 'New lesson'),
                     ),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        textStyle: LingAfriqFonts.roleStyle(fontSize: 13, fontWeight: FontWeight.w600),
                       ),
                       onPressed: lesson == null
                           ? null
@@ -180,9 +184,11 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                     TextButton.icon(
                       style: TextButton.styleFrom(
                         minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        textStyle: LingAfriqFonts.roleStyle(fontSize: 13, fontWeight: FontWeight.w600),
                       ),
                       onPressed: a.onOpenTutorSavedCards,
-                      icon: const Icon(Icons.bookmarks_outlined, size: 18),
+                      icon: const Icon(Icons.bookmarks_outlined, size: 16),
                       label: const Text('Saved cards'),
                     ),
                   ],

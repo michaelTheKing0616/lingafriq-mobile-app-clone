@@ -61,8 +61,8 @@ class LingAiMascot extends StatelessWidget {
   }
 }
 
-/// Calm neutral avatar for the LingAI guide (uses the Rive cast silhouette or
-/// live Rive guide without neon glows or particles).
+/// Calm neutral avatar for the LingAI guide using Tope's full-color bean
+/// mascot (or live Rive guide when requested) without glows or particles.
 class LingAiGuideAvatar extends StatelessWidget {
   const LingAiGuideAvatar({
     super.key,
@@ -74,9 +74,6 @@ class LingAiGuideAvatar extends StatelessWidget {
   final double size;
   final bool useRive;
   final String semanticLabel;
-
-  static const String guideSilhouetteAsset =
-      'assets/rive/lingafriq/silhouettes/Polie_chip_64.png';
 
   @override
   Widget build(BuildContext context) {
@@ -104,23 +101,23 @@ class LingAiGuideAvatar extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: cs.primaryContainer,
+          color: cs.surfaceContainerLow,
           shape: BoxShape.circle,
           border: Border.all(color: cs.outlineVariant),
         ),
+        padding: EdgeInsets.all(size * 0.08),
         clipBehavior: Clip.antiAlias,
         child: Image.asset(
-          guideSilhouetteAsset,
-          fit: BoxFit.cover,
+          LingAiMascotPose.idle.assetPath,
+          fit: BoxFit.contain,
           gaplessPlayback: true,
-          color: cs.primary,
-          colorBlendMode: BlendMode.srcIn,
+          filterQuality: FilterQuality.medium,
           errorBuilder: (_, __, ___) => Center(
             child: Text(
               'LA',
               style: TextStyle(
-                color: cs.onPrimaryContainer,
-                fontWeight: FontWeight.w700,
+                color: cs.primary,
+                fontWeight: FontWeight.w800,
                 fontSize: size * 0.36,
               ),
             ),
@@ -131,7 +128,6 @@ class LingAiGuideAvatar extends StatelessWidget {
   }
 }
 
-/// A cast character assigned to a Roleplay scene based on language and context.
 class LingAiRoleplayCharacter {
   const LingAiRoleplayCharacter({
     required this.preset,
@@ -314,7 +310,7 @@ class LingAiRoleplayCharacter {
   }
 }
 
-/// Circular portrait for a [LingAiRoleplayCharacter] using its cast silhouette.
+/// Clean editorial monogram portrait for a [LingAiRoleplayCharacter].
 class LingAiCharacterPortrait extends StatelessWidget {
   const LingAiCharacterPortrait({
     super.key,
@@ -335,26 +331,18 @@ class LingAiCharacterPortrait extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: cs.surfaceContainerHigh,
+          color: cs.primaryContainer,
           shape: BoxShape.circle,
           border: Border.all(color: cs.outlineVariant),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: Image.asset(
-          character.chipAssetPath,
-          fit: BoxFit.cover,
-          gaplessPlayback: true,
-          color: cs.onSurface,
-          colorBlendMode: BlendMode.srcIn,
-          errorBuilder: (_, __, ___) => Center(
-            child: Text(
-              character.initials,
-              style: TextStyle(
-                color: cs.onSurface,
-                fontWeight: FontWeight.w700,
-                fontSize: size * 0.34,
-              ),
-            ),
+        alignment: Alignment.center,
+        child: Text(
+          character.initials,
+          style: TextStyle(
+            color: cs.onPrimaryContainer,
+            fontWeight: FontWeight.w700,
+            fontSize: size * 0.35,
+            letterSpacing: 0.4,
           ),
         ),
       ),
