@@ -82,7 +82,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-056 Circles UI_PASS | partial | Empty primary stays fully visible at 320dp, 200%, and RTL. Joined and Suggested wait for an API section field. Tope approved the one matching golden update |
 | P-163 Rhythm Typing | partial | No expert-reviewed Rhythm Typing pack exists, so live play shows content under review with Retry. SpeedRound words, Polie content, fallback phrases, default rhythms, scores, and accuracy percents stay out. Reviewed packs, audio, and learner-model writeback remain |
 | P-179 Flashcard Focus | partial | Co-learners come only from the roster API. Empty, missing, failed, and solo rosters show empty copy. Online avatar status, the mock deck, and remaining F-109 ACs remain |
-| P-178 Practice session | partial | Live session shows only real named participants and payload speakers. Missing data shows Unavailable with Retry. Matching claim, invented room ids, Guest, and You stay out. Safety controls, summary vocab, and collaborative flashcards remain |
+| P-178 Practice session | partial | Live session shows only real named participants and payload speakers. Missing data shows Unavailable with Retry. Matching claim, invented room ids, Guest, and You stay out. A missing collaborative-room language does not become yo. Failed live loads show Retry. Safety controls, summary vocab, and collaborative flashcards remain |
 | P-164 Tongue Twister | partial | No expert-reviewed Tongue Twister pack exists, so live play shows content under review with Retry. Bundled proverb rows, Polie content, fallback twisters, fallback guides, scores, and accuracy percents stay out. Reviewed packs, native audio, Scorer fluency, and learner-model writeback remain |
 | P-180 Matching Pairs | partial | No expert-reviewed Matching Pairs pack exists, so live play shows content under review with Retry. Hardcoded pairs and point scores stay out. Reviewed packs, launch language, and multiplayer value remain |
 | P-176 Village Café | partial | No-argument Café stays Unavailable with Retry. Fake names, counts, lines, and waveforms stay out. Default loader does not call village feed or voice-messages. Open tables and live room counts remain |
@@ -138,7 +138,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-044 Home language tiles | partial | Native name shows. Four languages use bundled art. Other tiles still use a coloured monogram motif |
 | P-220 Staff reports | partial | Non-staff cannot open the queue. Search and stitch-hub hide the staff entry. Missing fields stay unlabeled. Admin console and mentor-session open remain |
 | P-061 Streak notification timing | partial | Main tabs start FCM without a permission prompt. Reminder settings asks when reminders are turned on. iOS local-notification setup, onboarding save after a denied prompt, and server streak truth remain |
-| P-057 Private chat | partial | Report or block is on the live chat. The client does not offer a DM to an unknown or under-18 peer. Chat search keeps a missing sender unlabeled. A failed chat search still looks empty. Device reconfirm and the server age band remain. Missing contact names still fall back to Learner or User |
+| P-057 Private chat | partial | Report or block is on the live chat. The client does not offer a DM to an unknown or under-18 peer. Chat search keeps a missing sender unlabeled. A failed chat search still looks empty. Private chat keeps a missing contact name unlabeled. Failed list loads show Retry. A failed voice-note send still says Try again. Device reconfirm and the server age band remain |
 | P-068 Theme tokens | done | Former Color(0x) literals now use exact design tokens. Rendered colours are unchanged. No Color(0x) literals remain under lib/ except the generated token file |
 | onboarding goldens | done | Tope approved all 10 images. unified_steps_golden_test passed. No other golden was kept |
 
@@ -185,7 +185,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 - F-005 Seasonal Events: Partial (API-only events; reviewed calendar, Today banner, activity bundles, and review labels remain)
 - F-092 Proverb Unlocker: Partial (honest empty state; GameKit and dealProverbUnlocker no longer deal harvested proverbs by default; reviewed packs and learner-model writeback remain)
 - F-093 Rhythm Typing: Partial (honest empty state; reviewed packs, audio, and learner-model writeback remain)
-- F-108 Practice Rooms and Sessions: Partial (real participants only; safety controls, summary vocab, and collaborative flashcards remain)
+- F-108 Practice Rooms and Sessions: Partial (real participants only; missing collaborative-room language stays unlabeled; safety controls, summary vocab, and collaborative flashcards remain)
 - F-109 Flashcard Focus: Partial (roster-only co-learners; online avatar status, mock deck, and remaining ACs remain)
 - F-094 Tongue Twister: Partial (honest empty state; reviewed packs, native audio, Scorer fluency, and learner-model writeback remain)
 - F-110 Matching Pairs: Partial (honest empty state; reviewed packs, launch language, and multiplayer value remain)
