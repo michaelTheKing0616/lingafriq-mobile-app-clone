@@ -3,7 +3,13 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../learning/learner_model/learner_model_service.dart';
+import '../../providers/user_provider.dart';
+import '../../screens/games/word_match_game.dart'
+    show wordMatchVocabularyWritebackMetadata;
 
 import '../../utils/pan_african_design_system.dart';
 import 'morphology_slots.dart';
@@ -32,6 +38,8 @@ class WordForgeScreen extends StatefulWidget {
     this.onBack,
     this.initialRound,
     this.initialPhase,
+    this.learnerIdResolver,
+    this.learnerModel,
   });
 
   static const errorCopy = YorubaSerialVerbsCopy.error;
@@ -41,6 +49,10 @@ class WordForgeScreen extends StatefulWidget {
 
   final WordForgeRound? initialRound;
   final WordForgePhase? initialPhase;
+
+  /// Test hooks. Production reads the signed-in learner from userProvider.
+  final String? Function()? learnerIdResolver;
+  final LearnerModelService? learnerModel;
 
   @override
   State<WordForgeScreen> createState() => _WordForgeScreenState();
@@ -75,6 +87,46 @@ class _WordForgeScreenState extends State<WordForgeScreen> {
   int _correctCount = 0;
   String? _lastInvalidRule;
   final Random _rng = Random();
+  final Map<int, ({String vocabId, bool correct})> _firstOutcomes = {};
+  bool _writebackStarted = false;
+  final String _sessionId =
+      'word_forge_${DateTime.now().millisecondsSinceEpoch}';
+
+  /// F-066 AC3: stored grammar skill for a round. Uses the stored pattern or
+  /// serial-verb record reference, else the stored template id. Never invented.
+  static String? _skillFor(WordForgeTemplate template) {
+    final pattern = template.patternRef.trim();
+    if (pattern.isNotEmpty) return pattern;
+    final id = template.templateId.trim();
+    return id.isEmpty ? null : id;
+  }
+
+  String? _storedLearnerId() {
+    final resolver = widget.learnerIdResolver;
+    if (resolver != null) return resolver();
+    try {
+      final container = ProviderScope.containerOf(context, listen: false);
+      return container.read(userProvider)?.id.toString();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _writeGrammarSkills() async {
+    if (_writebackStarted) return;
+    _writebackStarted = true;
+    final outcomes = [
+      for (final key in _firstOutcomes.keys.toList()..sort())
+        _firstOutcomes[key]!,
+    ];
+    await wordMatchVocabularyWritebackMetadata(
+      sessionId: _sessionId,
+      learnerId: _storedLearnerId(),
+      outcomes: outcomes,
+      base: const {'practice_not_scored': true},
+      learnerModel: widget.learnerModel,
+    );
+  }
 
   WordForgeRound? get _activeRound {
     final plan = _plan;
@@ -148,6 +200,13 @@ class _WordForgeScreenState extends State<WordForgeScreen> {
       template: round.template,
       selection: round.selection,
     );
+    final skill = _skillFor(round.template);
+    if (skill != null &&
+        !_firstOutcomes.containsKey(_roundCursor) &&
+        !(validation.invalidRule?.contains('every slot') ?? false)) {
+      _firstOutcomes[_roundCursor] =
+          (vocabId: skill, correct: validation.isCorrect);
+    }
     if (validation.isCorrect) {
       _correctCount++;
       setState(() => _phase = WordForgePhase.correct);
@@ -171,6 +230,7 @@ class _WordForgeScreenState extends State<WordForgeScreen> {
     final plan = _plan;
     if (plan == null) return;
     if (_roundCursor + 1 >= plan.rounds.length) {
+      unawaited(_writeGrammarSkills());
       setState(() => _phase = WordForgePhase.results);
       return;
     }
