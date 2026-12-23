@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/screens/wa/wa_media_gallery_screen.dart';
+import 'package:lingafriq/services/offline/local_database_service.dart';
 import 'package:lingafriq/screens/wa/wa_starred_messages_screen.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -123,6 +127,15 @@ void main() {
   late _HonestyAdapter adapter;
 
   setUp(() async {
+    const MethodChannel channel =
+        MethodChannel('plugins.flutter.io/path_provider');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
+      if (methodCall.method == 'getApplicationDocumentsDirectory') {
+        return Directory.systemTemp.path;
+      }
+      return null;
+    });
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await SharedPreferences.getInstance();
     adapter = _HonestyAdapter();
@@ -193,6 +206,91 @@ void main() {
       _expectNoStarredSamples();
       expect(find.text('Retry'), findsNothing);
       expect(_requestedVoiceMessages(adapter), isFalse);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    },
+  );
+
+  testWidgets(
+    'starred item without a stored learning language is not saved to My Words',
+    (tester) async {
+      adapter.starredBody = '''
+{
+  "data": [
+    {
+      "message": "Stored greeting from chat",
+      "message_type": "text",
+      "timestamp": "2026-12-01T18:00:00.000Z"
+    }
+  ]
+}
+''';
+      await _setSurface(tester);
+      await tester.pumpWidget(_host(const WaStarredMessagesScreen()));
+      await _pumpUntil(tester, find.text('Stored greeting from chat'));
+
+      final save = find.byKey(
+        const ValueKey<String>(
+          'starred-save-my-words-Stored greeting from chat',
+        ),
+      );
+      expect(save, findsOneWidget);
+      await tester.tap(save);
+      await _pumpUntil(
+        tester,
+        find.text('Choose a learning language before saving to My Words.'),
+      );
+      expect(
+        find.text('Choose a learning language before saving to My Words.'),
+        findsOneWidget,
+      );
+      expect(find.text('Saved to My Words.'), findsNothing);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    },
+  );
+
+  testWidgets(
+    'starred item saves stored text to My Words in the stored language',
+    (tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'learning_language': 'yoruba',
+      });
+      await tester.runAsync(() async {
+        await LocalDatabaseService().init();
+      });
+      adapter.starredBody = '''
+{
+  "data": [
+    {
+      "message": "Ẹ kú àárọ̀",
+      "message_type": "text",
+      "timestamp": "2026-12-01T18:00:00.000Z"
+    }
+  ]
+}
+''';
+      await _setSurface(tester);
+      await tester.pumpWidget(_host(const WaStarredMessagesScreen()));
+      await _pumpUntil(tester, find.text('Ẹ kú àárọ̀'));
+
+      await tester.runAsync(() async {
+        await tester.tap(
+          find.byKey(
+            const ValueKey<String>('starred-save-my-words-Ẹ kú àárọ̀'),
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await _pumpUntil(tester, find.text('Saved to My Words.'));
+      expect(find.text('Saved to My Words.'), findsOneWidget);
+      final saved = LocalDatabaseService().getAllVocabulary().where(
+            (v) => v.word == 'Ẹ kú àárọ̀',
+          );
+      expect(saved, isNotEmpty);
+      expect(saved.first.language, 'yoruba');
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();

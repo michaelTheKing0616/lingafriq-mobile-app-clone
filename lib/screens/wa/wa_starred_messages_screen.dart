@@ -3,7 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../config/api_contract.dart';
+import '../../models/offline/local_vocabulary.dart';
+import '../../services/offline/vocabulary_store.dart';
 import '../../utils/api_service.dart';
 import '../../utils/modern_griot_design_system.dart';
 import '../../utils/pan_african_design_system.dart' show PanAfricanSpacing;
@@ -36,6 +40,42 @@ class _WaStarredMessagesScreenState extends State<WaStarredMessagesScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  final Set<String> _savedToMyWords = <String>{};
+
+  /// P-198: saves the stored starred text to My Words under the stored
+  /// learning language. Without a stored learning language nothing is saved.
+  Future<void> _saveStarredToMyWords(_StarredItem item) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String language =
+          prefs.getString('learning_language')?.trim() ?? '';
+      if (language.isEmpty) {
+        messenger.showSnackBar(const SnackBar(
+          content: Text(
+            'Choose a learning language before saving to My Words.',
+          ),
+        ));
+        return;
+      }
+      await VocabularyStore().addWord(LocalVocabulary(
+        id: 'starred_${language.toLowerCase()}_${item.text}',
+        word: item.text,
+        translation: '',
+        language: language,
+      ));
+      if (!mounted) return;
+      setState(() => _savedToMyWords.add(item.text));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Saved to My Words.')),
+      );
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(
+        content: Text('Could not save to My Words. Try again.'),
+      ));
+    }
   }
 
   Future<void> _load() async {
@@ -326,6 +366,29 @@ class _WaStarredMessagesScreenState extends State<WaStarredMessagesScreen> {
                   ),
                 ),
               const Spacer(),
+              Semantics(
+                button: true,
+                label: _savedToMyWords.contains(item.text)
+                    ? 'Saved to My Words'
+                    : 'Save to My Words',
+                child: GestureDetector(
+                  key: ValueKey<String>('starred-save-my-words-${item.text}'),
+                  onTap: _savedToMyWords.contains(item.text)
+                      ? null
+                      : () {
+                          HapticFeedback.selectionClick();
+                          _saveStarredToMyWords(item);
+                        },
+                  child: Icon(
+                    _savedToMyWords.contains(item.text)
+                        ? Icons.bookmark_added_rounded
+                        : Icons.bookmark_add_outlined,
+                    size: 18.sp,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              SizedBox(width: PanAfricanSpacing.sm),
               GestureDetector(
                 onTap: () => HapticFeedback.selectionClick(),
                 child: Icon(
