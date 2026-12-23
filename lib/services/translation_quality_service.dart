@@ -21,6 +21,17 @@ enum TranslationRating {
   wrong,      // 1 star
 }
 
+/// Stored translation-feedback language. Missing or blank stays unlabeled.
+///
+/// Does not invent `en`, `yo`, English, or Yoruba. A stored value such as
+/// yo, yoruba, hausa, ha, or en is returned unchanged.
+String storedTranslationFeedbackLanguage(Object? value) {
+  if (value == null) return '';
+  final language = value.toString();
+  if (language.trim().isEmpty) return '';
+  return language;
+}
+
 /// Translation quality feedback
 class TranslationFeedback {
   final String id;
@@ -80,8 +91,8 @@ class TranslationFeedback {
       id: json['id'],
       sourceText: json['sourceText'] ?? '',
       translatedText: json['translatedText'] ?? '',
-      sourceLang: json['sourceLang'] ?? 'en',
-      targetLang: json['targetLang'] ?? 'yo',
+      sourceLang: storedTranslationFeedbackLanguage(json['sourceLang']),
+      targetLang: storedTranslationFeedbackLanguage(json['targetLang']),
       model: json['model'] ?? 'unknown',
       rating: TranslationRating.values.firstWhere(
         (r) => r.name == json['rating'],
