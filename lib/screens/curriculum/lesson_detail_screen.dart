@@ -14,6 +14,19 @@ import 'package:lingafriq/providers/offline_download_provider.dart';
 import 'package:lingafriq/widgets/performance/optimized_list_view.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 
+/// Hero language/level line from stored values. Missing or blank fields stay unlabeled.
+String? storedLessonDetailHeroLabel(String language, String level) {
+  final String storedLanguage = language.trim();
+  final String storedLevel = level.trim();
+  final String? languageLabel =
+      storedLanguage.isEmpty ? null : storedLanguage.toUpperCase();
+  final String? levelLabel = storedLevel.isEmpty ? null : storedLevel;
+  if (languageLabel != null && levelLabel != null) {
+    return '$languageLabel • $levelLabel';
+  }
+  return languageLabel ?? levelLabel;
+}
+
 /// Detailed lesson screen with AI-generated content
 class LessonDetailScreen extends ConsumerStatefulWidget {
   final CurriculumLesson lesson;
@@ -416,6 +429,10 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen>
     final lessonTitle = widget.lesson.title;
     final vocabCount = widget.lesson.vocabObjects.length;
     final grammarCount = (widget.lesson.grammar ?? const <String>[]).length;
+    final String? heroLabel = storedLessonDetailHeroLabel(
+      widget.language,
+      widget.level,
+    );
     return Padding(
       padding: EdgeInsets.fromLTRB(
         PanAfricanSpacing.md,
@@ -451,15 +468,17 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen>
                     lessonTitle,
                     style: PanAfricanTypography.titleLarge(context),
                   ),
-                  SizedBox(height: PanAfricanSpacing.xxs),
-                  Text(
-                    '${widget.language.toUpperCase()} • ${widget.level}',
-                    style: PanAfricanTypography.labelMedium(context).copyWith(
-                      color: isDark
-                          ? PanAfricanColors.textSecondaryDark
-                          : PanAfricanColors.textSecondaryLight,
+                  if (heroLabel != null) ...[
+                    SizedBox(height: PanAfricanSpacing.xxs),
+                    Text(
+                      heroLabel,
+                      style: PanAfricanTypography.labelMedium(context).copyWith(
+                        color: isDark
+                            ? PanAfricanColors.textSecondaryDark
+                            : PanAfricanColors.textSecondaryLight,
+                      ),
                     ),
-                  ),
+                  ],
                   SizedBox(height: PanAfricanSpacing.sm),
                   Row(
                     children: [
@@ -521,7 +540,7 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen>
                 _generateContent();
               },
               icon: const Icon(Icons.refresh),
-              label: const Text('Try Again'),
+              label: const Text('Retry'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: PanAfricanColors.primary,
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
