@@ -516,7 +516,7 @@ class FeedbackCard extends StatelessWidget {
                   TextButton.icon(
                     onPressed: onRetry,
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Try Again'),
+                    label: const Text('Retry'),
                   ),
                 SizedBox(width: 8.w),
                 if (onContinue != null)
