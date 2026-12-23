@@ -30,9 +30,9 @@ class _PreservationFundScreenState extends ConsumerState<PreservationFundScreen>
   int _selectedAmount = 50;
   String? _errorMessage;
   String? _errorCode;
-  int _fundReceived = 0;
-  int _fundDisbursed = 0;
-  int _yourDonations = 0;
+  int? _fundReceived;
+  int? _fundDisbursed;
+  int? _yourDonations;
   bool _impactRecorded = false;
   List<Map<String, dynamic>> _disbursements = [];
 
@@ -68,7 +68,7 @@ class _PreservationFundScreenState extends ConsumerState<PreservationFundScreen>
       }
       setState(() {
         _phase = _FundPhase.error;
-        _errorMessage = 'We could not load the fund page. Try again.';
+        _errorMessage = 'We could not load the fund page. Retry.';
       });
     } on DioException catch (e) {
       if (!mounted) return;
@@ -77,22 +77,28 @@ class _PreservationFundScreenState extends ConsumerState<PreservationFundScreen>
         _phase = offline ? _FundPhase.offline : _FundPhase.error;
         _errorMessage = offline
             ? 'You are offline. Connect to see fund totals and donate.'
-            : 'We could not load the fund page. Try again.';
+            : 'We could not load the fund page. Retry.';
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _phase = _FundPhase.error;
-        _errorMessage = 'We could not load the fund page. Try again.';
+        _errorMessage = 'We could not load the fund page. Retry.';
       });
     }
   }
 
   void _applySummary(Map<String, dynamic>? data) {
     if (data == null) return;
-    _fundReceived = (data['total_cowries_received'] as num?)?.toInt() ?? 0;
-    _fundDisbursed = (data['total_cowries_disbursed'] as num?)?.toInt() ?? 0;
-    _yourDonations = (data['your_donations_count'] as num?)?.toInt() ?? 0;
+    _fundReceived = data.containsKey('total_cowries_received')
+        ? (data['total_cowries_received'] as num?)?.toInt()
+        : null;
+    _fundDisbursed = data.containsKey('total_cowries_disbursed')
+        ? (data['total_cowries_disbursed'] as num?)?.toInt()
+        : null;
+    _yourDonations = data.containsKey('your_donations_count')
+        ? (data['your_donations_count'] as num?)?.toInt()
+        : null;
     _impactRecorded = data['impact_recorded'] == true;
     final raw = data['disbursements'] as List<dynamic>? ?? [];
     _disbursements = raw.map((e) => Map<String, dynamic>.from(e as Map)).toList();
@@ -178,7 +184,7 @@ class _PreservationFundScreenState extends ConsumerState<PreservationFundScreen>
       setState(() {
         _phase = _FundPhase.error;
         _errorCode = body['code']?.toString();
-        _errorMessage = body['error']?.toString() ?? 'Your gift did not go through. Try again.';
+        _errorMessage = body['error']?.toString() ?? 'Your gift did not go through. Retry.';
       });
     } on DioException catch (e) {
       if (!mounted) return;
@@ -189,14 +195,14 @@ class _PreservationFundScreenState extends ConsumerState<PreservationFundScreen>
         _errorCode = body['code']?.toString();
         _errorMessage = offline
             ? 'You are offline. Your Cowries were not spent.'
-            : body['error']?.toString() ?? 'Your gift did not go through. Try again.';
+            : body['error']?.toString() ?? 'Your gift did not go through. Retry.';
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _phase = _FundPhase.error;
         _errorCode = 'DONATION_FAILED';
-        _errorMessage = 'Your gift did not go through. Try again.';
+        _errorMessage = 'Your gift did not go through. Retry.';
       });
     }
   }
@@ -235,15 +241,25 @@ class _PreservationFundScreenState extends ConsumerState<PreservationFundScreen>
       );
     }
 
+    final totalParts = <String>[];
+    if (_fundDisbursed != null) {
+      totalParts.add('$_fundDisbursed Cowries disbursed');
+    }
+    if (_fundReceived != null) {
+      totalParts.add('$_fundReceived Cowries received from learners');
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Funded from the ledger', style: PanAfricanTypography.titleMedium(context)),
-        SizedBox(height: PanAfricanSpacing.sm),
-        Text(
-          '$_fundDisbursed Cowries disbursed · $_fundReceived Cowries received from learners',
-          style: PanAfricanTypography.bodySmall(context),
-        ),
+        if (totalParts.isNotEmpty) ...[
+          SizedBox(height: PanAfricanSpacing.sm),
+          Text(
+            totalParts.join(' · '),
+            style: PanAfricanTypography.bodySmall(context),
+          ),
+        ],
         SizedBox(height: PanAfricanSpacing.sm),
         ..._disbursements.map((row) {
           final title = row['title']?.toString() ?? '';
@@ -290,7 +306,7 @@ class _PreservationFundScreenState extends ConsumerState<PreservationFundScreen>
                     'Gift Cowries to language-preservation work across Africa. Every figure on this page comes from our server ledger—never estimates.',
                     style: PanAfricanTypography.bodyMedium(context),
                   ),
-                  if (_yourDonations > 0) ...[
+                  if (_yourDonations != null && _yourDonations! > 0) ...[
                     SizedBox(height: PanAfricanSpacing.sm),
                     Text(
                       'You have made $_yourDonations gift${_yourDonations == 1 ? '' : 's'} so far. Thank you.',
