@@ -277,7 +277,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gamesGreetingGauntletError =>
-      'We could not load greeting scenarios for this language yet. Try again when you are online.';
+      'We could not load greeting scenarios for this language yet. Retry when you are online.';
 
   @override
   String get gamesGameMasteryResultsTitle => 'Round complete';
@@ -332,7 +332,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'We could not load your mastery map. Finish a scored arcade round and try again.';
 
   @override
-  String get gamekitFeedbackError => 'We could not score that turn. Try again.';
+  String get gamekitFeedbackError => 'We could not score that turn. Retry.';
 
   @override
   String gamekitFeedbackStreak(int count) {
@@ -481,7 +481,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pron_unavailable =>
-      'We could not score your speech. The scorer is temporarily unavailable. Try again in a moment; no score is shown.';
+      'We could not score your speech. The scorer is temporarily unavailable. Retry in a moment; no score is shown.';
 
   @override
   String get contentPublishAction => 'Publish';
@@ -575,7 +575,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get avatarEditorLoadError =>
-      'We could not load avatar styles. Try again shortly.';
+      'We could not load avatar styles. Retry shortly.';
 
   @override
   String get avatarEditorSkinTone => 'Skin tone';
@@ -4108,7 +4108,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingWeCouldNotSaveThatYear =>
-      'We could not save that year. Try again.';
+      'We could not save that year. Retry.';
 
   @override
   String get onboardingChooseTheYearYouWereBorn =>
@@ -6755,7 +6755,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubTodayErrorWhy => 'The lesson list did not come back.';
 
   @override
-  String get hubTodayErrorNext => 'Try again.';
+  String get hubTodayErrorNext => 'Retry.';
 
   @override
   String get hubTodayOfflineWhat => 'The phone has no network.';
@@ -6883,7 +6883,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubLearnErrorWhy => 'The lesson list did not come back.';
 
   @override
-  String get hubLearnErrorNext => 'Try again.';
+  String get hubLearnErrorNext => 'Retry.';
 
   @override
   String get hubLearnOfflineWhy => 'This path is not saved on the phone.';
@@ -6951,7 +6951,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubHSpeakErrorWhy => 'The list did not come back.';
 
   @override
-  String get hubHSpeakErrorNext => 'Try again.';
+  String get hubHSpeakErrorNext => 'Retry.';
 
   @override
   String get hubHSpeakOfflineWhy => 'Speak is not saved on the phone.';
@@ -7081,7 +7081,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubHPlayEmptyWhy => 'No game came back.';
 
   @override
-  String get hubHPlayEmptyNext => 'Try again.';
+  String get hubHPlayEmptyNext => 'Retry.';
 
   @override
   String get hubHPlayErrorWhat => 'The game list did not open.';
@@ -7090,7 +7090,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubHPlayErrorWhy => 'The list did not come back.';
 
   @override
-  String get hubHPlayErrorNext => 'Try again.';
+  String get hubHPlayErrorNext => 'Retry.';
 
   @override
   String get hubHPlayOfflineWhy => 'These games are not saved on the phone.';
@@ -7193,7 +7193,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubHVillageEmptyWhy => 'The place list is empty.';
 
   @override
-  String get hubHVillageEmptyNext => 'Try again.';
+  String get hubHVillageEmptyNext => 'Retry.';
 
   @override
   String get hubHVillageErrorWhat => 'Village did not open.';
@@ -7202,7 +7202,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubHVillageErrorWhy => 'The place list did not come back.';
 
   @override
-  String get hubHVillageErrorNext => 'Try again.';
+  String get hubHVillageErrorNext => 'Retry.';
 
   @override
   String get hubHVillageOfflineWhy => 'Village is not saved on the phone.';
@@ -7273,7 +7273,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubHMeErrorWhy => 'The list did not come back.';
 
   @override
-  String get hubHMeErrorNext => 'Try again.';
+  String get hubHMeErrorNext => 'Retry.';
 
   @override
   String get hubHMeOfflineWhy => 'Me is not saved on the phone.';
@@ -7347,7 +7347,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get practiceGameSaveFailedNext =>
-      'Try again. This round is not marked saved.';
+      'Retry. This round is not marked saved.';
 
   @override
   String get practiceGameRetry => 'Retry';
@@ -7435,7 +7435,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revRvMeHandleErrorWhy => 'The saved handle did not come back.';
 
   @override
-  String get revRvMeHandleErrorNext => 'Try again.';
+  String get revRvMeHandleErrorNext => 'Retry.';
 
   @override
   String get revRvMeHandleOfflineWhy => 'The handle is not saved on the phone.';
@@ -7473,7 +7473,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Uniqueness and profanity could not be checked.';
 
   @override
-  String get revRvMeHandleCheckNext => 'Try again. Nothing was saved.';
+  String get revRvMeHandleCheckNext => 'Retry. Nothing was saved.';
 
   @override
   String get revRvMeHandleSaveWhat => 'The handle was not saved.';
@@ -7482,7 +7482,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revRvMeHandleSaveWhy => 'The server did not keep this handle.';
 
   @override
-  String get revRvMeHandleSaveNext => 'Try again. Nothing was saved.';
+  String get revRvMeHandleSaveNext => 'Retry. Nothing was saved.';
 
   @override
   String get revRvMeAboutEmptyWhat => 'No story is saved.';
@@ -7500,7 +7500,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revRvMeAboutErrorWhy => 'The story did not come back.';
 
   @override
-  String get revRvMeAboutErrorNext => 'Try again.';
+  String get revRvMeAboutErrorNext => 'Retry.';
 
   @override
   String get revRvMeAboutOfflineWhy => 'About is not saved on the phone.';
@@ -7522,7 +7522,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'The challenge list did not come back.';
 
   @override
-  String get revRvTodayChallengesErrorNext => 'Try again.';
+  String get revRvTodayChallengesErrorNext => 'Retry.';
 
   @override
   String get revRvTodayChallengesOfflineWhy =>
@@ -7552,7 +7552,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revRvLearnReviewFailWhy => 'The review list did not come back.';
 
   @override
-  String get revRvLearnReviewFailNext => 'Try again.';
+  String get revRvLearnReviewFailNext => 'Retry.';
 
   @override
   String get revRvLearnReviewOfflineWhy =>
@@ -7578,7 +7578,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revRvLearnVocabFailWhy => 'The saved words did not come back.';
 
   @override
-  String get revRvLearnVocabFailNext => 'Try again.';
+  String get revRvLearnVocabFailNext => 'Retry.';
 
   @override
   String get revRvLearnVocabOfflineWhy =>
@@ -7603,7 +7603,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revRvLearnRecapFailWhy => 'The lesson recap did not come back.';
 
   @override
-  String get revRvLearnRecapFailNext => 'Try again.';
+  String get revRvLearnRecapFailNext => 'Retry.';
 
   @override
   String get revRvLearnRecapOfflineWhy =>
@@ -7632,7 +7632,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revRvLearnDownloadsFailWhy => 'The lesson pack did not come back.';
 
   @override
-  String get revRvLearnDownloadsFailNext => 'Try again.';
+  String get revRvLearnDownloadsFailNext => 'Retry.';
 
   @override
   String get revRvLearnDownloadsStorageUnknown => 'Storage use is unknown.';
@@ -7680,7 +7680,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nothing from that attempt is still on screen.';
 
   @override
-  String get revRvShadowErrorNext => 'Try again.';
+  String get revRvShadowErrorNext => 'Retry.';
 
   @override
   String get revRvShadowPractice =>
@@ -7735,7 +7735,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revRvAudioFollowingFailWhy => 'The list did not come back.';
 
   @override
-  String get revRvAudioFollowingFailNext => 'Try again.';
+  String get revRvAudioFollowingFailNext => 'Retry.';
 
   @override
   String get revRvAudioFollowingOfflineWhy =>
@@ -7758,7 +7758,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'The session list did not come back.';
 
   @override
-  String get revRvAudioScheduledFailNext => 'Try again.';
+  String get revRvAudioScheduledFailNext => 'Retry.';
 
   @override
   String get revRvAudioScheduledOfflineWhy =>
@@ -7947,7 +7947,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'The conversation story did not come back.';
 
   @override
-  String get revRvSpeakCoachErrorNext => 'Try again.';
+  String get revRvSpeakCoachErrorNext => 'Retry.';
 
   @override
   String get revRvSpeakCoachOfflineWhy =>
@@ -7970,7 +7970,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nothing from that scenario is still on screen.';
 
   @override
-  String get revRvSpeakSummaryErrorNext => 'Try again.';
+  String get revRvSpeakSummaryErrorNext => 'Retry.';
 
   @override
   String get revRvSpeakSummaryOfflineWhy =>
@@ -7993,7 +7993,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'The scenario list did not come back.';
 
   @override
-  String get revRvSpeakProgressErrorNext => 'Try again.';
+  String get revRvSpeakProgressErrorNext => 'Retry.';
 
   @override
   String get revRvSpeakProgressOfflineWhy =>
@@ -8109,7 +8109,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revRvPlayErrorWhy => 'The word did not come back.';
 
   @override
-  String get revRvPlayErrorNext => 'Try again.';
+  String get revRvPlayErrorNext => 'Retry.';
 
   @override
   String get revRvPlayScoreErrorWhat => 'The attempt was not scored.';
@@ -8207,7 +8207,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revRvContribVerifyFailWhy => 'The lesson items did not come back.';
 
   @override
-  String get revRvContribVerifyFailNext => 'Try again.';
+  String get revRvContribVerifyFailNext => 'Retry.';
 
   @override
   String get revRvContribVerifyOfflineWhy =>
@@ -8240,7 +8240,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revRvContribFailWhy => 'The prompt list did not come back.';
 
   @override
-  String get revRvContribFailNext => 'Try again.';
+  String get revRvContribFailNext => 'Retry.';
 
   @override
   String get revRvContribOfflineWhy =>
@@ -8335,7 +8335,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revChatErrorWhy => 'The server did not return a result.';
 
   @override
-  String get revChatErrorDo => 'Try again.';
+  String get revChatErrorDo => 'Retry.';
 
   @override
   String get revChatErrorAction => 'Retry';
@@ -8363,7 +8363,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get revChatActionFailed =>
-      'The server did not accept that. Try again.';
+      'The server did not accept that. Retry.';
 
   @override
   String get revChatModerationTitle => 'Moderation';
@@ -8646,11 +8646,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Mannerisms need a selected language. No language list came back.';
 
   @override
-  String get cultureHistoryOpenFailed => 'History could not open. Try again.';
+  String get cultureHistoryOpenFailed => 'History could not open. Retry.';
 
   @override
   String get cultureMannerismsOpenFailed =>
-      'Mannerisms could not open. Try again.';
+      'Mannerisms could not open. Retry.';
 
   @override
   String get magazineCheckBackSoon => 'Check back soon for cultural content.';
@@ -8684,7 +8684,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'The request failed before a reviewed item list arrived.';
 
   @override
-  String get learnF012LoadFailedNext => 'Try again, or skip to start at A1.';
+  String get learnF012LoadFailedNext => 'Retry, or skip to start at A1.';
 
   @override
   String get learnF012OfflineTitle => 'You are offline';
@@ -8770,7 +8770,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'The local vocabulary store did not open.';
 
   @override
-  String get wordMatch057UnavailableNext => 'Try again to reload your words.';
+  String get wordMatch057UnavailableNext => 'Retry to reload your words.';
 
   @override
   String get wordMatch057AudioMissing => 'Audio is unavailable for this word.';
@@ -8814,7 +8814,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'The local vocabulary store did not open.';
 
   @override
-  String get wordMatch058UnavailableNext => 'Try again to reload your words.';
+  String get wordMatch058UnavailableNext => 'Retry to reload your words.';
 
   @override
   String get wordMatch058AudioUnavailableWhat =>
@@ -8866,7 +8866,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fillBlank059UnavailableNext =>
-      'Try again to reload reviewed cloze items.';
+      'Retry to reload reviewed cloze items.';
 
   @override
   String get fillBlank059Prompt => 'Complete the sentence:';
@@ -8941,7 +8941,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pictureWord060UnavailableNext =>
-      'Try again to reload reviewed illustrations.';
+      'Retry to reload reviewed illustrations.';
 
   @override
   String get pictureWord060Check => 'Check selection';
@@ -8981,7 +8981,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'The local vocabulary store did not open.';
 
   @override
-  String get memoryMap061UnavailableNext => 'Try again to reload your words.';
+  String get memoryMap061UnavailableNext => 'Retry to reload your words.';
 
   @override
   String get memoryMap061FamilyUnavailableTitle => 'Family deck unavailable';
@@ -9054,7 +9054,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get speedChallenge062UnavailableNext =>
-      'Try again to reload your words.';
+      'Retry to reload your words.';
 
   @override
   String get speedChallenge062Intro =>
@@ -9125,7 +9125,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'The local vocabulary store did not open.';
 
   @override
-  String get speedRound063UnavailableNext => 'Try again to reload your words.';
+  String get speedRound063UnavailableNext => 'Retry to reload your words.';
 
   @override
   String get speedRound063AudioMissing => 'Audio is unavailable for this word.';
@@ -9180,7 +9180,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyBuilder064UnavailableNext =>
-      'Try again to reload reviewed story items.';
+      'Retry to reload reviewed story items.';
 
   @override
   String get storyBuilder064AudioMissing =>
@@ -9241,7 +9241,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get grammarDetective065UnavailableNext =>
-      'Try again to reload reviewed grammar cases.';
+      'Retry to reload reviewed grammar cases.';
 
   @override
   String get grammarDetective065AudioMissing =>
