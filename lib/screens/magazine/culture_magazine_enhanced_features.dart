@@ -30,7 +30,7 @@ class MagazineEnhancedFeatures {
     String articleId,
     String topic, {
     required WidgetRef ref,
-    String language = 'yoruba',
+    String? language,
     String userLevel = 'A1',
   }) async {
     return null;
@@ -41,7 +41,7 @@ class MagazineEnhancedFeatures {
     String articleId,
     String content, {
     required WidgetRef ref,
-    String language = 'yoruba',
+    String? language,
   }) async {
     return const [];
   }
@@ -293,6 +293,8 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
     final contentTranslation = useState<String?>(null);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final storedTitle =
+        _readMagazineSingleField(article, const ['title']) ?? '';
 
     useEffect(() {
       // Load related articles
@@ -323,7 +325,7 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(article['title'] ?? 'Article'),
+        title: Text(storedTitle),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
@@ -348,7 +350,7 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
             onPressed: () {
               MagazineEnhancedFeatures.shareArticle(
                 article['_id'] ?? '',
-                article['title'] ?? '',
+                storedTitle,
               );
             },
           ),
