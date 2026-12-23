@@ -54,6 +54,25 @@ void main() {
     );
   });
 
+  test('offline continue learning failure uses Retry action label', () {
+    final source = File(
+      'lib/screens/dashboard/dashboard_screen_material3.dart',
+    ).readAsStringSync();
+    expect(
+      source,
+      contains('You are offline. Continue Learning needs a connection.'),
+    );
+    final failureStart = source.indexOf('Widget _continueLearningFailure');
+    expect(failureStart, greaterThan(-1));
+    final failureBody = source.substring(
+      failureStart,
+      failureStart + 900,
+    );
+    expect(failureBody, contains("const Text('Retry')"));
+    expect(failureBody, isNot(contains("const Text('Try again')")));
+    expect(failureBody, contains('StreamErrorWidget'));
+  });
+
   test('dashboard source no longer uses the continue placeholder', () {
     final source = File(
       'lib/screens/dashboard/dashboard_screen_material3.dart',

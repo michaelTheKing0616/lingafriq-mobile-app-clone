@@ -681,7 +681,7 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
                       const Text('You are offline. Continue Learning needs a connection.'),
                       TextButton(
                         onPressed: () => ref.invalidate(languagesProvider),
-                        child: const Text('Try again'),
+                        child: const Text('Retry'),
                       ),
                     ],
                   )
