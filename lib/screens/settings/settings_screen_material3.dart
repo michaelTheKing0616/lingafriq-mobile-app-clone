@@ -25,6 +25,7 @@ import 'package:lingafriq/screens/settings/edit_profile_screen.dart';
 import 'package:lingafriq/screens/settings/change_password_screen.dart';
 import 'package:lingafriq/screens/settings/privacy_settings_screen.dart';
 import 'package:lingafriq/screens/settings/reminder_settings_screen.dart';
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/screens/settings/synthetic_voice_styles_screen.dart';
 import 'package:lingafriq/providers/theme_mode_provider.dart';
 import 'package:lingafriq/providers/notification_provider.dart';
@@ -263,8 +264,11 @@ class SettingsScreenMaterial3 extends HookConsumerWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute<void>(
-                            builder: (_) => const SyntheticVoiceStylesScreen(
-                              language: 'yoruba',
+                            builder: (_) => NamedRouteStoredLanguageGate(
+                              builder: (String language) =>
+                                  SyntheticVoiceStylesScreen(
+                                language: language,
+                              ),
                             ),
                           ),
                         );

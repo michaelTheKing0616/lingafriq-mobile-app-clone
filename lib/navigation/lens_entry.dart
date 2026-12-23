@@ -10,6 +10,7 @@ import 'package:lingafriq/design/states/offline_state.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/screens/ar/point_and_say_screen.dart';
 import 'package:lingafriq/screens/media/import_media_screen.dart';
 import 'package:lingafriq/screens/translate/live_translate_screen.dart';
@@ -87,17 +88,20 @@ Widget lensDestination({
   required LensAction action,
   required bool offline,
   required bool recognizerPresent,
-  String pointSayLanguage = 'yoruba',
+  String? pointSayLanguage,
 }) {
   switch (action) {
     case LensAction.pointSay:
       if (offline && !recognizerPresent) {
         return const LensRecognizerMissingPage();
       }
-      return PointAndSayScreen(
-        language: pointSayLanguage,
+      final String? language = honestLearnerLanguage(pointSayLanguage);
+      Widget pointSay(String storedLanguage) => PointAndSayScreen(
+        language: storedLanguage,
         hasInternet: offline ? _noNetwork : null,
       );
+      if (language != null) return pointSay(language);
+      return NamedRouteStoredLanguageGate(builder: pointSay);
     case LensAction.liveTranslate:
     case LensAction.conversationBridge:
       if (offline) return LensOfflinePage(action: action);
