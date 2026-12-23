@@ -9,6 +9,7 @@ import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/navigation/village_navigation.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/modern_griot_design_system.dart';
@@ -20,6 +21,20 @@ typedef PracticeSessionLoader = Future<Map<String, dynamic>?> Function({
 });
 
 const _kPracticeSessionPayloadKey = 'practice_session_payload';
+
+/// Existing safety report path from the generated OpenAPI client.
+const kPracticeSessionReportPath = '/api/safety/reports';
+
+/// Stored participant user id. Blank or missing stays unavailable.
+String? storedPracticeParticipantId(dynamic raw) {
+  if (raw == null) return null;
+  final id = raw.toString().trim();
+  if (id.isEmpty) return null;
+  return id;
+}
+
+bool _isSuccessStatus(int? statusCode) =>
+    statusCode != null && statusCode >= 200 && statusCode < 300;
 
 /// Reads participants and optional focus phrase from a stored or server payload.
 /// Returns null when the payload has no named participants.
@@ -61,10 +76,16 @@ List<Map<String, dynamic>> _namedParticipants(dynamic raw) {
     if (name == null || name.isEmpty) continue;
     out.add(<String, dynamic>{
       'name': name,
-      'id': (map['id'] ?? map['user_id'] ?? map['userId'])?.toString(),
+      'id': storedPracticeParticipantId(
+        map['id'] ?? map['user_id'] ?? map['userId'],
+      ),
       'isSpeaking': map['isSpeaking'] == true ||
           map['is_speaking'] == true ||
           map['speaking'] == true,
+      'isCurrentUser': map['is_current_user'] == true ||
+          map['isCurrentUser'] == true ||
+          map['isSelf'] == true ||
+          map['is_self'] == true,
     });
   }
   return out;
@@ -188,6 +209,12 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
   bool _sessionAvailable = false;
   List<_SessionParticipant> _participants = const [];
   _PronunciationFocus? _focusPhrase;
+  final Set<String> _reportBusyIds = <String>{};
+  final Set<String> _blockBusyIds = <String>{};
+  final Set<String> _reportFailedIds = <String>{};
+  final Set<String> _blockFailedIds = <String>{};
+  final Set<String> _reportedIds = <String>{};
+  final Set<String> _blockedIds = <String>{};
   late final AnimationController _pulseController;
   late final AnimationController _slideController;
   late final Animation<Offset> _slideAnimation;
@@ -263,6 +290,7 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
         _sessionAvailable = false;
         _participants = const [];
         _focusPhrase = null;
+        _clearSafetyState();
       });
       return;
     }
@@ -273,7 +301,9 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
           final map = Map<String, dynamic>.from(item);
           return _SessionParticipant(
             name: map['name']?.toString() ?? '',
+            id: storedPracticeParticipantId(map['id']),
             isSpeaking: map['isSpeaking'] == true,
+            isCurrentUser: map['isCurrentUser'] == true,
           );
         })
         .where((p) => p.name.isNotEmpty)
@@ -287,6 +317,7 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
         _sessionAvailable = false;
         _participants = const [];
         _focusPhrase = null;
+        _clearSafetyState();
       });
       return;
     }
@@ -316,6 +347,103 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
       _sessionAvailable = true;
       _participants = participants;
       _focusPhrase = focus;
+      _clearSafetyState();
+    });
+  }
+
+  void _clearSafetyState() {
+    _reportBusyIds.clear();
+    _blockBusyIds.clear();
+    _reportFailedIds.clear();
+    _blockFailedIds.clear();
+    _reportedIds.clear();
+    _blockedIds.clear();
+  }
+
+  String? _currentLearnerId() {
+    final me = ref.read(userProvider);
+    if (me == null) return null;
+    if (me.id > 0) return me.id.toString();
+    return storedPracticeParticipantId(me.global_id);
+  }
+
+  bool _isCurrentLearner(_SessionParticipant participant) {
+    if (participant.isCurrentUser) return true;
+    final currentId = _currentLearnerId();
+    final participantId = participant.id;
+    if (currentId == null || participantId == null) return false;
+    if (participantId == currentId) return true;
+    final globalId = storedPracticeParticipantId(ref.read(userProvider)?.global_id);
+    return globalId != null && participantId == globalId;
+  }
+
+  bool _canModerate(_SessionParticipant participant) {
+    return participant.id != null && !_isCurrentLearner(participant);
+  }
+
+  Future<void> _reportParticipant(String userId) async {
+    if (_reportBusyIds.contains(userId) || _reportedIds.contains(userId)) {
+      return;
+    }
+    setState(() {
+      _reportBusyIds.add(userId);
+      _reportFailedIds.remove(userId);
+    });
+    var confirmed = false;
+    try {
+      await ApiService.initialize();
+      final response = await ApiService.post(
+        kPracticeSessionReportPath,
+        data: <String, dynamic>{
+          'targetType': 'user',
+          'targetId': userId,
+          'reason': 'other',
+        },
+      );
+      confirmed = _isSuccessStatus(response.statusCode);
+    } catch (_) {
+      confirmed = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _reportBusyIds.remove(userId);
+      if (confirmed) {
+        _reportedIds.add(userId);
+        _reportFailedIds.remove(userId);
+      } else {
+        _reportFailedIds.add(userId);
+      }
+    });
+  }
+
+  Future<void> _blockParticipant(String userId) async {
+    if (_blockBusyIds.contains(userId) || _blockedIds.contains(userId)) {
+      return;
+    }
+    setState(() {
+      _blockBusyIds.add(userId);
+      _blockFailedIds.remove(userId);
+    });
+    var confirmed = false;
+    try {
+      await ApiService.initialize();
+      final response = await ApiService.post(
+        ApiContract.url(ApiContract.social.connectionBlock),
+        data: <String, dynamic>{'targetUserId': userId},
+      );
+      confirmed = _isSuccessStatus(response.statusCode);
+    } catch (_) {
+      confirmed = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _blockBusyIds.remove(userId);
+      if (confirmed) {
+        _blockedIds.add(userId);
+        _blockFailedIds.remove(userId);
+      } else {
+        _blockFailedIds.add(userId);
+      }
     });
   }
 
@@ -356,6 +484,7 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
+    ref.watch(userProvider);
 
     return GriotScaffold(
       body: SafeArea(
@@ -618,7 +747,105 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
                     size: 14.sp, color: glowColor),
               ),
             ),
+          if (_canModerate(p))
+            Positioned(
+              left: 8.w,
+              right: 8.w,
+              top: 8.h,
+              child: _buildParticipantSafety(p, cs),
+            ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildParticipantSafety(_SessionParticipant participant, ColorScheme cs) {
+    final userId = participant.id;
+    if (userId == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final reportBusy = _reportBusyIds.contains(userId);
+    final blockBusy = _blockBusyIds.contains(userId);
+    final reportFailed = _reportFailedIds.contains(userId);
+    final blockFailed = _blockFailedIds.contains(userId);
+    final reported = _reportedIds.contains(userId);
+    final blocked = _blockedIds.contains(userId);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Wrap(
+          spacing: 4.w,
+          runSpacing: 4.h,
+          children: [
+            if (!reported)
+              _safetyActionChip(
+                key: Key('practice-session-report-$userId'),
+                label: l10n?.gcReport ?? '',
+                onTap: reportBusy ? null : () => _reportParticipant(userId),
+                cs: cs,
+              ),
+            if (!blocked)
+              _safetyActionChip(
+                key: Key('practice-session-block-$userId'),
+                label: l10n?.gcBlock ?? '',
+                onTap: blockBusy ? null : () => _blockParticipant(userId),
+                cs: cs,
+              ),
+          ],
+        ),
+        if (reported)
+          Text(
+            l10n?.revChatReported ?? '',
+            key: Key('practice-session-reported-$userId'),
+            style: TextStyle(fontSize: 10.sp, color: cs.onSurface),
+          ),
+        if (blocked)
+          Text(
+            l10n?.revChatBlocked ?? '',
+            key: Key('practice-session-blocked-$userId'),
+            style: TextStyle(fontSize: 10.sp, color: cs.onSurface),
+          ),
+        if (reportFailed)
+          TextButton(
+            key: Key('practice-session-report-retry-$userId'),
+            onPressed: reportBusy ? null : () => _reportParticipant(userId),
+            child: Text(l10n?.lessonRetry ?? ''),
+          ),
+        if (blockFailed)
+          TextButton(
+            key: Key('practice-session-block-retry-$userId'),
+            onPressed: blockBusy ? null : () => _blockParticipant(userId),
+            child: Text(l10n?.lessonRetry ?? ''),
+          ),
+      ],
+    );
+  }
+
+  Widget _safetyActionChip({
+    required Key key,
+    required String label,
+    required VoidCallback? onTap,
+    required ColorScheme cs,
+  }) {
+    return Material(
+      color: cs.surface.withAlpha(220),
+      borderRadius: ModernGriotRadius.borderPill,
+      child: InkWell(
+        key: key,
+        onTap: onTap,
+        borderRadius: ModernGriotRadius.borderPill,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 10.sp,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurface,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -802,9 +1029,16 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
 }
 
 class _SessionParticipant {
-  const _SessionParticipant({required this.name, required this.isSpeaking});
+  const _SessionParticipant({
+    required this.name,
+    required this.isSpeaking,
+    this.id,
+    this.isCurrentUser = false,
+  });
   final String name;
+  final String? id;
   final bool isSpeaking;
+  final bool isCurrentUser;
 }
 
 class _PronunciationFocus {
