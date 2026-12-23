@@ -12,6 +12,18 @@ import 'package:lingafriq/widgets/gamification/combo_display_widget.dart';
 import 'package:lingafriq/services/sound_effects_service.dart';
 import 'package:lingafriq/providers/gamification_provider.dart';
 
+/// Stored passage language. Missing, null, or blank stays unlabeled.
+String? storedListeningQuizPassageLanguage(Object? value) {
+  if (value is! String) {
+    return null;
+  }
+  final String stored = value.trim();
+  if (stored.isEmpty) {
+    return null;
+  }
+  return stored;
+}
+
 class ListeningQuizScreen extends ConsumerStatefulWidget {
   final Map<String, dynamic> passageData;
 
@@ -27,17 +39,19 @@ class _ListeningQuizScreenState extends ConsumerState<ListeningQuizScreen> {
   final Map<int, String?> _selectedAnswers = {};
   final Map<int, TextEditingController> _textControllers = {};
   late final ComboTracker _comboTracker;
+  late final TTSProvider _tts;
 
   @override
   void initState() {
     super.initState();
     _comboTracker = ComboTracker();
+    _tts = ref.read(ttsProvider.notifier);
   }
   
   @override
   void dispose() {
     _comboTracker.dispose();
-    ref.read(ttsProvider.notifier).stop();
+    _tts.stop();
     for (var controller in _textControllers.values) {
       controller.dispose();
     }
@@ -50,7 +64,12 @@ class _ListeningQuizScreenState extends ConsumerState<ListeningQuizScreen> {
       context: context,
       operation: () async {
         final passage = widget.passageData['passage'] as String? ?? '';
-        final languageName = (widget.passageData['language'] as String?) ?? 'english';
+        final String? languageName = storedListeningQuizPassageLanguage(
+          widget.passageData['language'],
+        );
+        if (languageName == null) {
+          return;
+        }
         await ref.read(ttsProvider.notifier).speak(
               passage,
               languageName: languageName,
