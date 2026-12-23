@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +52,17 @@ GuardianMessagingExplainer _payload(String body) => GuardianMessagingExplainer(
 );
 
 void main() {
+  test('failed-load retry button fallback is Retry', () {
+    const path = 'lib/screens/guardian/messaging_explainer_screen.dart';
+    final source = File(path).readAsStringSync();
+    expect(
+      source,
+      contains("AppLocalizations.of(context)?.gmeRetry ?? 'Retry'"),
+      reason: 'Error panel must use Retry when gmeRetry is absent',
+    );
+    expect(source, isNot(contains("?? 'Try again'")));
+  });
+
   testWidgets('online shows the bundled guide with every section', (
     tester,
   ) async {

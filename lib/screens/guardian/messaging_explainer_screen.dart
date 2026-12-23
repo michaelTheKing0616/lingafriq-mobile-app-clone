@@ -464,7 +464,7 @@ class _ErrorPanel extends StatelessWidget {
             child: FilledButton(
               onPressed: onRetry,
               child: Text(
-                AppLocalizations.of(context)?.gmeRetry ?? 'Try again',
+                AppLocalizations.of(context)?.gmeRetry ?? 'Retry',
               ),
             ),
           ),
