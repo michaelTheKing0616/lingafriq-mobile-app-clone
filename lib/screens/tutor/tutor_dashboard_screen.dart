@@ -227,7 +227,7 @@ class _TutorDashboardScreenState extends State<TutorDashboardScreen>
             const Text('Skill scores could not be read because the phone is offline.'),
             TextButton(
               onPressed: _loadRecommendation,
-              child: const Text('Try again'),
+              child: const Text('Retry'),
             ),
           ],
         ),
@@ -241,7 +241,7 @@ class _TutorDashboardScreenState extends State<TutorDashboardScreen>
             const Text('Saved skill scores did not load.'),
             TextButton(
               onPressed: _loadRecommendation,
-              child: const Text('Try again'),
+              child: const Text('Retry'),
             ),
           ],
         ),
