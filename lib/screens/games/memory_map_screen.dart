@@ -427,6 +427,24 @@ class _MemoryMapGameState extends BaseGameScreenState<MemoryMapGame> {
     await player.play();
   }
 
+  /// Target-language text of [tile]'s pair (the foreign side).
+  String _targetTextFor(_MemoryTile tile) {
+    for (final t in _tiles) {
+      if (t.pairId == tile.pairId && t.isForeign) return t.text;
+    }
+    return tile.text;
+  }
+
+  /// Stored recording of [tile]'s pair, or null when none exists.
+  String? _audioFor(_MemoryTile tile) {
+    for (final t in _tiles) {
+      if (t.pairId == tile.pairId && memoryMapHasRealAudio(t.audioPath)) {
+        return t.audioPath;
+      }
+    }
+    return null;
+  }
+
   Future<void> _checkMatch() async {
     _isChecking = true;
     final a = _tiles[_flippedIndices[0]];
@@ -454,7 +472,12 @@ class _MemoryMapGameState extends BaseGameScreenState<MemoryMapGame> {
         result: GameResult.correct,
         durationMs: durationMs,
         confidence: 1.0,
-        feedback: {'pair': a.pairId, 'moves': _moves},
+        feedback: {
+          'pair': a.pairId,
+          'moves': _moves,
+          'word': _targetTextFor(a),
+          if (_audioFor(a) != null) 'audio_path': _audioFor(a),
+        },
       );
     } else {
       setState(() {
@@ -470,6 +493,8 @@ class _MemoryMapGameState extends BaseGameScreenState<MemoryMapGame> {
           'attempted_a': a.text,
           'attempted_b': b.text,
           'moves': _moves,
+          'word': _targetTextFor(a),
+          if (_audioFor(a) != null) 'audio_path': _audioFor(a),
         },
       );
     }

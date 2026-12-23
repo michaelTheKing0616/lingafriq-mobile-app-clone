@@ -11652,4 +11652,19 @@ class AppLocalizationsTw extends AppLocalizations {
 
   @override
   String get microMentor124Politeness => 'Politeness/register';
+
+  @override
+  String get gamesMasteryResultsMatchedHeading => 'Matched words';
+
+  @override
+  String get gamesMasteryResultsMistakesHeading => 'Mistakes';
+
+  @override
+  String get gamesMasteryResultsPlayMistakeAudio => 'Play audio';
+
+  @override
+  String get gamesMasteryResultsAddToReview => 'Add to review';
+
+  @override
+  String get gamesMasteryResultsAddedToReview => 'Added to review';
 }

@@ -719,3 +719,110 @@ extension GameEngineLearnerGraph on GameEngine {
     return GameTurnResolution(result, session);
   }
 }
+
+/// Session words carried from finished BaseGameScreen turns to the shared
+/// mastery results (F-056 AC2, F-061 AC3). Only words a game stored on its
+/// own turns are listed; nothing is inferred from card ids.
+class GameSessionWord {
+  const GameSessionWord({
+    required this.cardId,
+    required this.word,
+    this.audioPath,
+  });
+
+  final String cardId;
+  final String word;
+  final String? audioPath;
+
+  Map<String, dynamic> toJson() => {
+        'card_id': cardId,
+        'word': word,
+        if (audioPath != null && audioPath!.trim().isNotEmpty)
+          'audio_path': audioPath,
+      };
+
+  static GameSessionWord? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final cardId = raw['card_id']?.toString().trim() ?? '';
+    final word = raw['word']?.toString().trim() ?? '';
+    if (cardId.isEmpty || word.isEmpty) return null;
+    final audio = raw['audio_path']?.toString().trim();
+    return GameSessionWord(
+      cardId: cardId,
+      word: word,
+      audioPath: audio == null || audio.isEmpty ? null : audio,
+    );
+  }
+}
+
+const String kSessionMatchedWordsKey = 'session_matched_words';
+const String kSessionMistakeWordsKey = 'session_mistake_words';
+
+/// Feedback keys a game sets on [backend.GameTurn.feedback].
+const String kTurnWordKey = 'word';
+const String kTurnAudioPathKey = 'audio_path';
+
+List<GameSessionWord> _sessionWords(Map<String, dynamic> metadata, String key) {
+  final raw = metadata[key];
+  if (raw is! List) return const [];
+  final seen = <String>{};
+  final out = <GameSessionWord>[];
+  for (final item in raw) {
+    final word = GameSessionWord.fromJson(item);
+    if (word == null || !seen.add(word.cardId)) continue;
+    out.add(word);
+  }
+  return out;
+}
+
+List<GameSessionWord> matchedWordsFromMetadata(Map<String, dynamic> metadata) =>
+    _sessionWords(metadata, kSessionMatchedWordsKey);
+
+List<GameSessionWord> mistakeWordsFromMetadata(Map<String, dynamic> metadata) =>
+    _sessionWords(metadata, kSessionMistakeWordsKey);
+
+/// Collects matched and mistaken words from stored backend turns.
+///
+/// A correct turn is matched. An incorrect or partial turn is a mistake unless
+/// the same card was matched later in the session. Turns without a stored word
+/// are skipped.
+Map<String, List<Map<String, dynamic>>> sessionWordsFromBackendTurns(
+  List<backend.GameTurn> turns,
+) {
+  final matched = <String, GameSessionWord>{};
+  final mistakes = <String, GameSessionWord>{};
+  for (final turn in turns) {
+    final feedback = turn.feedback;
+    if (feedback == null) continue;
+    final word = GameSessionWord.fromJson({
+      'card_id': turn.cardId,
+      'word': feedback[kTurnWordKey],
+      'audio_path': feedback[kTurnAudioPathKey],
+    });
+    if (word == null) continue;
+    if (turn.result == backend.GameResult.correct) {
+      matched[word.cardId] = word;
+    } else {
+      mistakes.putIfAbsent(word.cardId, () => word);
+    }
+  }
+  mistakes.removeWhere((cardId, _) => matched.containsKey(cardId));
+  return {
+    kSessionMatchedWordsKey: [for (final w in matched.values) w.toJson()],
+    kSessionMistakeWordsKey: [for (final w in mistakes.values) w.toJson()],
+  };
+}
+
+/// Copies stored turn words into [session] metadata when absent.
+backend.GameSession withSessionWordsFromTurns(backend.GameSession session) {
+  if (session.metadata.containsKey(kSessionMatchedWordsKey) ||
+      session.metadata.containsKey(kSessionMistakeWordsKey)) {
+    return session;
+  }
+  final words = sessionWordsFromBackendTurns(session.turns);
+  if (words[kSessionMatchedWordsKey]!.isEmpty &&
+      words[kSessionMistakeWordsKey]!.isEmpty) {
+    return session;
+  }
+  return session.copyWith(metadata: {...session.metadata, ...words});
+}

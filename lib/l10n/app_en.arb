@@ -15191,5 +15191,25 @@
   "microMentor124Politeness": "Politeness/register",
   "@microMentor124Politeness": {
     "description": "Rubric dimension for politeness and register"
+  },
+  "gamesMasteryResultsMatchedHeading": "Matched words",
+  "@gamesMasteryResultsMatchedHeading": {
+    "description": "F-061 AC3 heading for words matched in the finished session"
+  },
+  "gamesMasteryResultsMistakesHeading": "Mistakes",
+  "@gamesMasteryResultsMistakesHeading": {
+    "description": "F-056 AC2 heading for words missed in the finished session"
+  },
+  "gamesMasteryResultsPlayMistakeAudio": "Play audio",
+  "@gamesMasteryResultsPlayMistakeAudio": {
+    "description": "F-056 AC2 button that plays the stored recording of a mistake"
+  },
+  "gamesMasteryResultsAddToReview": "Add to review",
+  "@gamesMasteryResultsAddToReview": {
+    "description": "F-056 AC2 button that puts a mistake in the review queue"
+  },
+  "gamesMasteryResultsAddedToReview": "Added to review",
+  "@gamesMasteryResultsAddedToReview": {
+    "description": "F-056 AC2 state after a mistake was put in the review queue"
   }
 }

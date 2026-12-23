@@ -19981,6 +19981,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Politeness/register'**
   String get microMentor124Politeness;
+
+  /// F-061 AC3 heading for words matched in the finished session
+  ///
+  /// In en, this message translates to:
+  /// **'Matched words'**
+  String get gamesMasteryResultsMatchedHeading;
+
+  /// F-056 AC2 heading for words missed in the finished session
+  ///
+  /// In en, this message translates to:
+  /// **'Mistakes'**
+  String get gamesMasteryResultsMistakesHeading;
+
+  /// F-056 AC2 button that plays the stored recording of a mistake
+  ///
+  /// In en, this message translates to:
+  /// **'Play audio'**
+  String get gamesMasteryResultsPlayMistakeAudio;
+
+  /// F-056 AC2 button that puts a mistake in the review queue
+  ///
+  /// In en, this message translates to:
+  /// **'Add to review'**
+  String get gamesMasteryResultsAddToReview;
+
+  /// F-056 AC2 state after a mistake was put in the review queue
+  ///
+  /// In en, this message translates to:
+  /// **'Added to review'**
+  String get gamesMasteryResultsAddedToReview;
 }
 
 class _AppLocalizationsDelegate

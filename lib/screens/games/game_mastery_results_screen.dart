@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:flutter/services.dart';
 
 import '../../design/components/ling_button.dart';
@@ -12,6 +13,8 @@ import '../../games/gamekit/game_scoring.dart';
 import '../../games/tone_forge/tone_forge_scoring.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/l10n_of.dart';
+import '../../services/learning/spaced_repetition_service.dart';
+import '../../utils/media_url_resolver.dart';
 import 'game_mastery_map_screen.dart';
 
 /// A load that failed because the phone is offline, or for another reason.
@@ -74,6 +77,9 @@ class GameMasteryResultsScreen extends StatefulWidget {
   static const String routeKey = 'play/mastery-results';
 
   static const Key emptyKey = ValueKey<String>('play-mastery-empty');
+  static const Key matchedWordsKey =
+      ValueKey<String>('play-mastery-matched-words');
+  static const Key mistakesKey = ValueKey<String>('play-mastery-mistakes');
 
   static const Key errorKey = ValueKey<String>('play-mastery-error');
 
@@ -106,6 +112,52 @@ class _GameMasteryResultsScreenState extends State<GameMasteryResultsScreen> {
   int? _percent;
   bool _scoreFault = false;
   GameMasteryResultsPayload? _payload;
+  AudioPlayer? _mistakePlayer;
+  String? _mistakeAudioNotice;
+  final Set<String> _addedToReview = <String>{};
+
+  @override
+  void dispose() {
+    _mistakePlayer?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _playMistakeAudio(GameSessionWord word) async {
+    final String missing = l10nOf(context).memoryMap061AudioMissing;
+    final String? resolved = resolveMediaUrl(word.audioPath);
+    if (resolved == null || resolved.isEmpty) {
+      setState(() => _mistakeAudioNotice = missing);
+      return;
+    }
+    try {
+      final AudioPlayer player = _mistakePlayer ??= AudioPlayer();
+      final String lower = resolved.toLowerCase();
+      if (lower.startsWith('file:') || resolved.startsWith('/')) {
+        final String filePath = lower.startsWith('file:')
+            ? Uri.parse(resolved).toFilePath()
+            : resolved;
+        await player.setFilePath(filePath);
+      } else {
+        await player.setUrl(resolved);
+      }
+      await player.play();
+      if (!mounted) return;
+      setState(() => _mistakeAudioNotice = null);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _mistakeAudioNotice = missing);
+    }
+  }
+
+  Future<void> _addMistakeToReview(GameSessionWord word) async {
+    final String learnerId = _payload?.session.userId ?? '';
+    if (learnerId.isEmpty) return;
+    final SpacedRepetitionService srs = SpacedRepetitionService();
+    await srs.initializeUser(learnerId);
+    srs.addToReview(learnerId, word.cardId);
+    if (!mounted) return;
+    setState(() => _addedToReview.add(word.cardId));
+  }
 
   @override
   void initState() {
@@ -147,7 +199,10 @@ class _GameMasteryResultsScreenState extends State<GameMasteryResultsScreen> {
     }
     final bool hasTurns = payload.session.turns.isNotEmpty;
     final bool hasDeltas = payload.skillDeltas.isNotEmpty;
-    if (!hasTurns && !hasDeltas) {
+    final bool hasWords =
+        matchedWordsFromMetadata(payload.session.metadata).isNotEmpty ||
+        mistakeWordsFromMetadata(payload.session.metadata).isNotEmpty;
+    if (!hasTurns && !hasDeltas && !hasWords) {
       _status = MasteryPageStatus.unavailable;
       _percent = null;
       _payload = payload;
@@ -318,6 +373,7 @@ class _GameMasteryResultsScreenState extends State<GameMasteryResultsScreen> {
                 },
               ),
             ],
+            ..._sessionWords(l10n, palette),
             if (!backInEmpty) ...<Widget>[
               const SizedBox(height: LingAfriqTokens.spacing16),
               LingButton(
@@ -330,6 +386,73 @@ class _GameMasteryResultsScreenState extends State<GameMasteryResultsScreen> {
         ),
       ),
     );
+  }
+
+  List<Widget> _sessionWords(AppLocalizations l10n, LingPalette palette) {
+    final GameMasteryResultsPayload? payload = _payload;
+    if (payload == null) return const <Widget>[];
+    if (_status == MasteryPageStatus.loading ||
+        _status == MasteryPageStatus.empty ||
+        _status == MasteryPageStatus.error ||
+        _status == MasteryPageStatus.offline) {
+      return const <Widget>[];
+    }
+    final List<GameSessionWord> matched =
+        matchedWordsFromMetadata(payload.session.metadata);
+    final List<GameSessionWord> mistakes =
+        mistakeWordsFromMetadata(payload.session.metadata);
+    final TextStyle style = lingBody(palette.onSurface);
+    return <Widget>[
+      if (matched.isNotEmpty) ...<Widget>[
+        const SizedBox(height: LingAfriqTokens.spacing16),
+        Text(
+          l10n.gamesMasteryResultsMatchedHeading,
+          key: GameMasteryResultsScreen.matchedWordsKey,
+          style: style,
+          softWrap: true,
+          overflow: TextOverflow.visible,
+        ),
+        for (final GameSessionWord word in matched)
+          Text(word.word, style: style, softWrap: true,
+              overflow: TextOverflow.visible),
+      ],
+      if (mistakes.isNotEmpty) ...<Widget>[
+        const SizedBox(height: LingAfriqTokens.spacing16),
+        Text(
+          l10n.gamesMasteryResultsMistakesHeading,
+          key: GameMasteryResultsScreen.mistakesKey,
+          style: style,
+          softWrap: true,
+          overflow: TextOverflow.visible,
+        ),
+        for (final GameSessionWord word in mistakes)
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: LingAfriqTokens.spacing8,
+            children: <Widget>[
+              Text(word.word, style: style, softWrap: true,
+                  overflow: TextOverflow.visible),
+              LingButton(
+                label: l10n.gamesMasteryResultsPlayMistakeAudio,
+                unavailableLabel: l10n.commonStateUnavailable,
+                onPressed: () => _playMistakeAudio(word),
+              ),
+              LingButton(
+                label: _addedToReview.contains(word.cardId)
+                    ? l10n.gamesMasteryResultsAddedToReview
+                    : l10n.gamesMasteryResultsAddToReview,
+                unavailableLabel: l10n.commonStateUnavailable,
+                onPressed: _addedToReview.contains(word.cardId)
+                    ? null
+                    : () => _addMistakeToReview(word),
+              ),
+            ],
+          ),
+        if (_mistakeAudioNotice != null)
+          Text(_mistakeAudioNotice!, style: style, softWrap: true,
+              overflow: TextOverflow.visible),
+      ],
+    ];
   }
 
   Widget _body(AppLocalizations l10n, LingPalette palette) {

@@ -440,7 +440,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
     try {
       final gameProv = ref.read(gameProvider.notifier);
       final endedSession = await gameProv.endGame();
-      _endedSessionForResults = endedSession;
+      _endedSessionForResults = withSessionWordsFromTurns(endedSession);
 
       final multiplier = _comboTracker.currentMultiplier;
 
@@ -507,7 +507,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
               endGame: () async {
                 final gameProv = ref.read(gameProvider.notifier);
                 final endedSession = await gameProv.endGame();
-                _endedSessionForResults = endedSession;
+                _endedSessionForResults = withSessionWordsFromTurns(endedSession);
                 return endedSession;
               },
             );

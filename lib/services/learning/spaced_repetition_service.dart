@@ -91,6 +91,24 @@ class SpacedRepetitionService {
     return newCard;
   }
 
+  /// Puts [lessonItemId] in the review queue now (results "Add to review").
+  /// Keeps the card's stored schedule fields; only the due time moves to now.
+  SRCard addToReview(String userId, String lessonItemId) {
+    final SRCard card = getOrCreateCard(userId, lessonItemId);
+    final SRCard due = SRCard(
+      lessonItemId: card.lessonItemId,
+      easeFactor: card.easeFactor,
+      interval: card.interval,
+      repetitions: card.repetitions,
+      lastReview: card.lastReview,
+      nextReview: DateTime.now(),
+      quality: card.quality,
+    );
+    _cards[userId + '_' + lessonItemId] = due;
+    _saveUserCards(userId);
+    return due;
+  }
+
   /// FSRS quality (0–5) from a practice outcome — shared by lessons and GameKit (P8-901).
   int qualityFromPracticeOutcome({
     required bool wasCorrect,
