@@ -144,6 +144,9 @@ void main() {
   });
 
   testWidgets('LingChat names Polie as the same tutor', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'learning_language': 'yoruba',
+    });
     await tester.pumpWidget(_host(const LingChatAiConversationScreen()));
     await _drainConnectivity(tester);
     expect(find.text('Practise privately with Polie (AI)'), findsWidgets);
