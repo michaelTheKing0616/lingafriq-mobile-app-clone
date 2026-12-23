@@ -114,6 +114,36 @@ void main() {
     });
   });
 
+  group('DialectPreferenceScreen.dialectUmbrellaLanguage', () {
+    test('missing or blank language does not become yo', () {
+      expect(DialectPreferenceScreen.dialectUmbrellaLanguage(null), isNull);
+      expect(DialectPreferenceScreen.dialectUmbrellaLanguage(''), isNull);
+      expect(DialectPreferenceScreen.dialectUmbrellaLanguage('  '), isNull);
+    });
+
+    test('stored yo and Yoruba slugs map to yo', () {
+      expect(DialectPreferenceScreen.dialectUmbrellaLanguage('yo'), 'yo');
+      expect(DialectPreferenceScreen.dialectUmbrellaLanguage('yoruba'), 'yo');
+      expect(DialectPreferenceScreen.dialectUmbrellaLanguage('Yoruba'), 'yo');
+    });
+
+    test('other stored slugs map only to known ISO codes', () {
+      expect(DialectPreferenceScreen.dialectUmbrellaLanguage('hausa'), 'ha');
+      expect(DialectPreferenceScreen.dialectUmbrellaLanguage('igbo'), 'ig');
+      expect(DialectPreferenceScreen.dialectUmbrellaLanguage('swahili'), 'sw');
+      expect(DialectPreferenceScreen.dialectUmbrellaLanguage('zulu'), 'zu');
+      expect(DialectPreferenceScreen.dialectUmbrellaLanguage('amharic'), 'am');
+    });
+
+    test('unknown stored slug is not rewritten to yo', () {
+      expect(DialectPreferenceScreen.dialectUmbrellaLanguage('xhosa'), 'xhosa');
+      expect(
+        DialectPreferenceScreen.dialectUmbrellaLanguage('klingon'),
+        'klingon',
+      );
+    });
+  });
+
   testWidgets('missing language does not call get or put with yo', (
     tester,
   ) async {
@@ -171,6 +201,112 @@ void main() {
 
     expect(service.getUmbrellas, ['yo']);
     expect(find.text('yo-lagos'), findsWidgets);
+  });
+
+  testWidgets(
+    'stored yoruba loads the yo dialect cache and does not call get or put with a missing language',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'learning_language': 'yoruba',
+        'learning_dialect_preferred_tag_v1_yo': 'yo-lagos',
+      });
+      final service = _RecordingDialectPreferenceService();
+      await _pumpScreen(
+        tester,
+        screen: DialectPreferenceScreen(service: service),
+      );
+
+      expect(service.getUmbrellas, ['yo']);
+      expect(service.getUmbrellas, isNot(contains(null)));
+      expect(service.getUmbrellas, isNot(contains('')));
+      expect(service.getUmbrellas, isNot(contains('yoruba')));
+      expect(find.text('yo-lagos'), findsWidgets);
+      expect(find.text('Yoruba'), findsNothing);
+
+      await tester.tap(find.text('Submit'));
+      await tester.pumpAndSettle();
+
+      expect(service.putUmbrellas, ['yo']);
+      expect(service.putUmbrellas, isNot(contains('yoruba')));
+    },
+  );
+
+  testWidgets('stored Yoruba also loads and saves as yo', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'learning_language': 'Yoruba',
+      'learning_dialect_preferred_tag_v1_yo': 'yo-ibadan',
+    });
+    final service = _RecordingDialectPreferenceService();
+    await _pumpScreen(
+      tester,
+      screen: DialectPreferenceScreen(service: service),
+    );
+
+    expect(service.getUmbrellas, ['yo']);
+    expect(find.text('yo-ibadan'), findsWidgets);
+
+    await tester.tap(find.text('Submit'));
+    await tester.pumpAndSettle();
+
+    expect(service.putUmbrellas, ['yo']);
+  });
+
+  testWidgets('stored hausa loads ha', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'learning_language': 'hausa',
+      'learning_dialect_preferred_tag_v1_ha': 'ha-kano',
+    });
+    final service = _RecordingDialectPreferenceService();
+    await _pumpScreen(
+      tester,
+      screen: DialectPreferenceScreen(service: service),
+    );
+
+    expect(service.getUmbrellas, ['ha']);
+    expect(service.getUmbrellas, isNot(contains('yo')));
+    expect(find.text('ha-kano'), findsWidgets);
+    expect(find.text('Yoruba'), findsNothing);
+  });
+
+  testWidgets('missing language still does not become yo', (tester) async {
+    final service = _RecordingDialectPreferenceService();
+    await _pumpScreen(
+      tester,
+      screen: DialectPreferenceScreen(
+        service: service,
+        loadStoredLanguage: () async => null,
+      ),
+    );
+
+    expect(service.getUmbrellas, isEmpty);
+    expect(service.putUmbrellas, isEmpty);
+    expect(find.text('yo'), findsNothing);
+    expect(find.text('Yoruba'), findsNothing);
+
+    await tester.tap(find.text('Submit'));
+    await tester.pumpAndSettle();
+
+    expect(service.getUmbrellas.where((u) => u == 'yo'), isEmpty);
+    expect(service.putUmbrellas, isEmpty);
+  });
+
+  testWidgets('unknown stored slug is not rewritten to yo', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'learning_language': 'xhosa',
+      'learning_dialect_preferred_tag_v1_yo': 'yo-lagos',
+      'learning_dialect_preferred_tag_v1_xhosa': 'xh-eastern',
+    });
+    final service = _RecordingDialectPreferenceService();
+    await _pumpScreen(
+      tester,
+      screen: DialectPreferenceScreen(service: service),
+    );
+
+    expect(service.getUmbrellas, ['xhosa']);
+    expect(service.getUmbrellas, isNot(contains('yo')));
+    expect(find.text('xh-eastern'), findsWidgets);
+    expect(find.text('yo-lagos'), findsNothing);
+    expect(find.text('Yoruba'), findsNothing);
   });
 
   testWidgets('explicit HA route arg still loads ha', (tester) async {
