@@ -161,10 +161,10 @@ class GuardianLinkScreen extends HookConsumerWidget {
             : GuardianLinkUiState.loaded;
       } on GuardianApiException catch (e) {
         errorMessage.value =
-            e.message ?? 'We could not load your family hub. Try again.';
+            e.message ?? 'We could not load your family hub. Retry.';
         hubState.value = GuardianLinkUiState.error;
       } catch (_) {
-        errorMessage.value = 'We could not load your family hub. Try again.';
+        errorMessage.value = 'We could not load your family hub. Retry.';
         hubState.value = GuardianLinkUiState.error;
       }
     }
@@ -1022,8 +1022,7 @@ class _ErrorPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Existing guardian retry copy; Arabic ARB already has this string.
-    final retryLabel = AppLocalizations.of(context)?.gapRetry ?? 'Try again';
+    const retryLabel = 'Retry';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

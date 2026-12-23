@@ -184,19 +184,51 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Server hiccup. Try again.'), findsOneWidget);
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.text('Try Again'), findsNothing);
 
     final retryButtonSize = tester.getSize(
-      find.widgetWithText(FilledButton, 'Try again'),
+      find.widgetWithText(FilledButton, 'Retry'),
     );
     expect(retryButtonSize.height, greaterThanOrEqualTo(48));
 
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     // Same scripted error persists after retry — the panel must still be
     // showing a clear message rather than silently failing or crashing.
     expect(find.text('Server hiccup. Try again.'), findsOneWidget);
   });
+
+  testWidgets(
+    'default family hub load failure uses Retry copy, not Try again',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await ScreenUtil.ensureScreenSize();
+      await tester.pumpWidget(
+        _wrap(
+          GuardianLinkScreen(
+            guardianLinkService: _ScriptedGuardianService(
+              hubError: GuardianApiException(message: null),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('We could not load your family hub. Retry.'),
+        findsOneWidget,
+      );
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.textContaining('Try again'), findsNothing);
+      expect(find.text('Try Again'), findsNothing);
+    },
+  );
 
   testWidgets('offline with no cached links shows the offline banner', (
     tester,
