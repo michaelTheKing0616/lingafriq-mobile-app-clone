@@ -18,19 +18,6 @@ String? tutorProgressLanguageKey(String language, [String languageName = '']) {
   return stored;
 }
 
-/// True when [progress] carries saved tutor metrics rather than defaults.
-bool tutorProgressHasStoredMetrics(TutorProgress progress) {
-  return progress.totalSessions > 0 ||
-      progress.skillLevels.isNotEmpty ||
-      progress.topicsMastered.isNotEmpty ||
-      progress.vocabularyMastered.isNotEmpty ||
-      progress.grammarPointsMastered.isNotEmpty ||
-      progress.recentSessions.isNotEmpty ||
-      progress.cefrScore != 0.0 ||
-      progress.averageScore != 0.0 ||
-      progress.totalTimeSpent != 0;
-}
-
 /// Tutor Progress Dashboard
 /// Shows CEFR progress, skill levels, and adaptive recommendations
 class TutorProgressDashboardScreen extends HookConsumerWidget {
@@ -89,9 +76,7 @@ class TutorProgressDashboardScreen extends HookConsumerWidget {
       );
     }
 
-    if (languageKey == null ||
-        progress.value == null ||
-        !tutorProgressHasStoredMetrics(progress.value!)) {
+    if (languageKey == null || progress.value == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Tutor Progress')),
         body: const Center(child: Text('Unavailable')),
@@ -189,9 +174,10 @@ class TutorProgressDashboardScreen extends HookConsumerWidget {
       return;
     }
     try {
-      final TutorProgress loaded = await _loadStoredProgress(service, languageKey);
-      if (!tutorProgressHasStoredMetrics(loaded)) {
-        progress.value = loaded;
+      final TutorProgress? loaded =
+          await _loadStoredProgress(service, languageKey);
+      if (loaded == null) {
+        progress.value = null;
         return;
       }
       final Map<String, dynamic> settings =
@@ -208,19 +194,15 @@ class TutorProgressDashboardScreen extends HookConsumerWidget {
     }
   }
 
-  Future<TutorProgress> _loadStoredProgress(
+  Future<TutorProgress?> _loadStoredProgress(
     TutorProgressService service,
     String languageKey,
   ) async {
-    final TutorProgress primary = await service.loadProgress(languageKey);
-    if (tutorProgressHasStoredMetrics(primary) || languageKey != 'Yoruba') {
+    final TutorProgress? primary = await service.readStoredProgress(languageKey);
+    if (primary != null || languageKey != 'Yoruba') {
       return primary;
     }
-    final TutorProgress slugProgress = await service.loadProgress('yo');
-    if (tutorProgressHasStoredMetrics(slugProgress)) {
-      return slugProgress;
-    }
-    return primary;
+    return service.readStoredProgress('yo');
   }
 }
 
@@ -299,11 +281,7 @@ class _CefrProgressCard extends StatelessWidget {
                     if (isCurrent) ...[
                       SizedBox(height: PanAfricanSpacing.xs),
                       Text(
-                        progress.cefrScore == 0.0 &&
-                                progress.totalSessions == 0 &&
-                                progress.skillLevels.isEmpty
-                            ? 'Unavailable'
-                            : '${progress.cefrScore.toStringAsFixed(0)}%',
+                        '${progress.cefrScore.toStringAsFixed(0)}%',
                         style: PanAfricanTypography.bodySmall(context).copyWith(
                           color: PanAfricanColors.primary,
                           fontWeight: FontWeight.bold,
@@ -324,11 +302,7 @@ class _CefrProgressCard extends StatelessWidget {
             ),
             SizedBox(height: PanAfricanSpacing.sm),
             Text(
-              progress.cefrScore == 0.0 &&
-                      progress.totalSessions == 0 &&
-                      progress.skillLevels.isEmpty
-                  ? 'Unavailable'
-                  : '${progress.cefrScore.toStringAsFixed(1)}% to next level',
+              '${progress.cefrScore.toStringAsFixed(1)}% to next level',
               style: PanAfricanTypography.bodySmall(context),
             ),
             if (canAdvance) ...[

@@ -17,28 +17,41 @@ class TutorProgressService {
 
   TutorProgressService(this._ref);
 
-  /// Load tutor progress from local storage
-  Future<TutorProgress> loadProgress(String language) async {
-    if (_cachedProgress != null && _cachedProgress!.language == language) {
-      return _cachedProgress!;
+  /// Saved tutor progress for [language], or null when nothing is stored.
+  /// Throws when the store cannot be read.
+  Future<TutorProgress?> readStoredProgress(String language) async {
+    final String keyLanguage = language.trim();
+    if (keyLanguage.isEmpty) return null;
+
+    if (_cachedProgress != null && _cachedProgress!.language == keyLanguage) {
+      return _cachedProgress;
     }
 
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final progressJson = prefs.getString('tutor_progress_$language');
-      
-      if (progressJson != null && progressJson.isNotEmpty) {
-        _cachedProgress = TutorProgress.fromJsonString(progressJson);
-        if (_cachedProgress!.language == language) {
-          return _cachedProgress!;
-        }
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String? progressJson = prefs.getString('tutor_progress_$keyLanguage');
+      if (progressJson == null || progressJson.isEmpty) {
+        return null;
       }
+      final TutorProgress stored = TutorProgress.fromJsonString(progressJson);
+      if (stored.language.trim().isNotEmpty && stored.language != keyLanguage) {
+        return null;
+      }
+      _cachedProgress = stored;
+      return stored;
     } catch (e) {
       debugPrint('Error loading tutor progress: $e');
+      rethrow;
     }
+  }
 
-    _cachedProgress = TutorProgress(language: language);
-    return _cachedProgress!;
+  /// Load tutor progress from local storage.
+  /// Missing rows still return an empty record for session recording.
+  /// Store failures throw instead of inventing a default record.
+  Future<TutorProgress> loadProgress(String language) async {
+    final TutorProgress? stored = await readStoredProgress(language);
+    if (stored != null) return stored;
+    return TutorProgress(language: language);
   }
 
   /// Save tutor progress to local storage

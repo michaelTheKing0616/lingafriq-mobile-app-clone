@@ -39,6 +39,17 @@ class _RecordingTutorProgressService extends TutorProgressService {
   bool failNextLoad = false;
 
   @override
+  Future<TutorProgress?> readStoredProgress(String language) async {
+    loadAttempts += 1;
+    loadedLanguages.add(language);
+    if (failNextLoad) {
+      failNextLoad = false;
+      throw Exception('tutor progress store unavailable');
+    }
+    return super.readStoredProgress(language);
+  }
+
+  @override
   Future<TutorProgress> loadProgress(String language) async {
     loadAttempts += 1;
     loadedLanguages.add(language);
@@ -185,6 +196,100 @@ void main() {
     expect(find.text('91%'), findsWidgets);
     expect(find.text('42%'), findsNothing);
     expect(find.text('Unavailable'), findsNothing);
+  });
+
+  testWidgets('stored zero scores still show when they were saved',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'tutor_progress_Hausa': TutorProgress(
+        language: 'Hausa',
+        currentCefrLevel: 'B1',
+        cefrScore: 0,
+        skillLevels: const <String, double>{'grammar': 0},
+        totalSessions: 0,
+        averageScore: 0,
+        totalTimeSpent: 0,
+      ).toJsonString(),
+    });
+    await _pumpScreen(
+      tester,
+      const TutorProgressDashboardScreen(
+        language: 'Hausa',
+        languageName: 'Hausa',
+      ),
+    );
+
+    expect(find.text('Unavailable'), findsNothing);
+    expect(find.text('0%'), findsWidgets);
+    expect(find.text('B1'), findsWidgets);
+    expect(find.text('Yoruba'), findsNothing);
+    expect(find.text('Retry'), findsNothing);
+  });
+
+  testWidgets('a missing stored load stays unlabeled', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await _pumpScreen(
+      tester,
+      const TutorProgressDashboardScreen(
+        language: 'Hausa',
+        languageName: 'Hausa',
+      ),
+    );
+
+    expect(find.text('Unavailable'), findsOneWidget);
+    expect(find.text('A1'), findsNothing);
+    expect(find.text('0%'), findsNothing);
+    expect(find.text('Yoruba'), findsNothing);
+    expect(find.text('Retry'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets(
+      'a real service load failure shows Retry and Retry reruns the same language',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'tutor_progress_Hausa': '{not-json',
+      'tutor_progress_Yoruba': _storedProgress(
+        language: 'Yoruba',
+        cefrScore: 91,
+        sessions: 8,
+      ).toJsonString(),
+    });
+    await _pumpScreen(
+      tester,
+      const TutorProgressDashboardScreen(
+        language: 'Hausa',
+        languageName: 'Hausa',
+      ),
+    );
+
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.text('Try Again'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Unavailable'), findsNothing);
+    expect(find.text('42%'), findsNothing);
+    expect(find.text('91%'), findsNothing);
+    expect(find.text('Yoruba'), findsNothing);
+
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      'tutor_progress_Hausa',
+      _storedProgress(
+        language: 'Hausa',
+        cefrScore: 42,
+        sessions: 3,
+      ).toJsonString(),
+    );
+
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Retry'), findsNothing);
+    expect(find.text('42%'), findsWidgets);
+    expect(find.text('91%'), findsNothing);
+    expect(find.text('Yoruba'), findsNothing);
   });
 
   testWidgets('a failed load shows Retry and Retry reruns the load',
