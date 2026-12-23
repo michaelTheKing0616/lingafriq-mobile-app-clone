@@ -105,7 +105,7 @@ class _ErrorRecoveryWidgetState extends State<ErrorRecoveryWidget> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Please try again',
+            'Retry',
             style: Theme.of(context).textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),

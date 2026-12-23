@@ -199,19 +199,19 @@ class ErrorHandler {
     if (error is DioException) {
       return _handleDioError(error);
     } else if (error is FormatException) {
-      return 'Invalid data format. Please try again.';
+      return 'Invalid data format. Please Retry.';
     } else if (error is TimeoutException) {
-      return 'Request timed out. Please check your connection and try again.';
+      return 'Request timed out. Please check your connection and Retry.';
     } else if (error is Exception) {
       final msg = error.toString().replaceFirst(RegExp(r'^Exception:\s*'), '').trim();
-      if (msg.isEmpty) return 'Something went wrong. Please try again.';
+      if (msg.isEmpty) return 'Something went wrong. Please Retry.';
       final lower = msg.toLowerCase();
       if (lower.contains('an error occurred') || lower.contains('error occurred') || lower == 'something went wrong') {
-        return 'Something went wrong. Please check your connection and try again.';
+        return 'Something went wrong. Please check your connection and Retry.';
       }
       return msg.length > 200 ? '${msg.substring(0, 200)}…' : msg;
     } else {
-      return 'Something went wrong. Please try again.';
+      return 'Something went wrong. Please Retry.';
     }
   }
 
@@ -409,11 +409,11 @@ class ErrorConverter {
     }
     
     if (error is FormatException) {
-      return _GenericAppError('Invalid data format. Please try again.', error);
+      return _GenericAppError('Invalid data format. Please Retry.', error);
     }
     
     if (error is TimeoutException) {
-      return _GenericAppError('Request timed out. Please check your connection and try again.', error);
+      return _GenericAppError('Request timed out. Please check your connection and Retry.', error);
     }
     
     if (error is SocketException) {
@@ -425,7 +425,7 @@ class ErrorConverter {
           msg.contains('broken pipe') ||
           msg.contains('handshake')) {
         return _GenericAppError(
-          'Cannot connect to the LingAfriq server. The server may be temporarily down — please try again shortly.',
+          'Cannot connect to the LingAfriq server. The server may be temporarily down — please Retry shortly.',
           error,
         );
       }
@@ -433,7 +433,7 @@ class ErrorConverter {
     }
     
     // Generic error
-    final message = error?.toString() ?? 'An unexpected error occurred. Please try again.';
+    final message = error?.toString() ?? 'An unexpected error occurred. Please Retry.';
     return _GenericAppError(message, error);
   }
   
@@ -550,7 +550,7 @@ class _DefaultErrorWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'The app encountered an unexpected error. Please try again.',
+                  'The app encountered an unexpected error. Please Retry.',
                   style: TextStyle(
                     fontSize: 14,
                     color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.54),

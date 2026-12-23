@@ -166,7 +166,7 @@ class ExceptionHandler {
   /// Get user-friendly error message
   static String getUserFriendlyMessage(AppException error) {
     if (error is TimeoutException) {
-      return 'The request took too long. Please try again.';
+      return 'The request took too long. Please Retry.';
     }
     if (error is ConnectionException) {
       return 'No internet connection. Please check your network settings.';
@@ -184,7 +184,7 @@ class ExceptionHandler {
       return 'Invalid input. Please check your data.';
     }
     if (error is ContentGenerationException) {
-      return 'Unable to generate content. Please try again.';
+      return 'Unable to generate content. Please Retry.';
     }
     return error.message;
   }

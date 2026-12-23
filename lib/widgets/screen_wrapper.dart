@@ -26,7 +26,7 @@ class ScreenWrapper extends ConsumerWidget {
     }
 
     return ErrorBoundary(
-      errorMessage: errorMessage ?? 'Something went wrong. Please try again.',
+      errorMessage: errorMessage ?? 'Something went wrong. Please Retry.',
       onRetry: onRetry ?? () {},
       child: child,
     );

@@ -84,7 +84,7 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
                 ),
                 16.heightBox,
                 Text(
-                  'Please try again or contact support if the problem persists.',
+                  'Please Retry or contact support if the problem persists.',
                   style: TextStyle(
                     fontSize: 14.sp,
                     color: context.isDarkMode ? Colors.grey[400] : Colors.grey[600],
