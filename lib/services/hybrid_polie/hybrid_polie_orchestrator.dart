@@ -3,8 +3,10 @@
 // Combines LLaMA (dialogue) + NLLB (translation) + AfriTeVa (canonical) + diacritics enforcement
 
 import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+
 import '../../providers/ai_chat_provider_groq.dart';
 import 'model_router.dart';
 import 'translation_service.dart';
@@ -15,10 +17,27 @@ import '../../utils/supported_languages.dart';
 import '../error/typed_errors.dart';
 import '../../utils/api_service.dart';
 
+/// Missing, null, or blank hybrid Polie source language stays unlabeled.
+String? storedHybridPolieSourceLanguage(String? sourceLanguage) {
+  if (sourceLanguage == null) return null;
+  final String trimmed = sourceLanguage.trim();
+  if (trimmed.isEmpty) return null;
+  return trimmed;
+}
+
+const sourceLanguageMissing = LingAfriqFailure(
+  'source_language_missing',
+  'Source language is missing',
+);
+
 class HybridPolieOrchestrator {
-  final TranslationService _translationService = TranslationService();
+  HybridPolieOrchestrator({TranslationService? translationService, Dio? dio})
+    : _translationService = translationService ?? TranslationService(),
+      _dio = dio ?? Dio();
+
+  final TranslationService _translationService;
   final CanonicalPhraseService _canonicalService = CanonicalPhraseService();
-  final Dio _dio = Dio();
+  final Dio _dio;
 
   // Recursion guard to prevent infinite loops
   bool _isProcessingLlamaCall = false;
@@ -34,13 +53,16 @@ class HybridPolieOrchestrator {
     onTelemetry,
   }) async {
     final startedAt = DateTime.now();
+    final String? storedSourceLanguage = storedHybridPolieSourceLanguage(
+      sourceLanguage,
+    );
 
     // 1. Classify task
     final taskType = _modeToTaskType(mode);
     final modelType = ModelRouter.routeTask(
       taskType: taskType,
       language: targetLanguage,
-      sourceLanguage: sourceLanguage,
+      sourceLanguage: storedSourceLanguage,
       isTranslation: mode == PolieMode.translation,
       needsCanonical: ModelRouter.needsCanonicalPhrase(
         taskType,
@@ -59,9 +81,12 @@ class HybridPolieOrchestrator {
     switch (modelType) {
       case ModelType.nllb200:
         // Translation → NLLB-200 (via backend or direct HF API)
+        if (storedSourceLanguage == null) {
+          throw sourceLanguageMissing;
+        }
         final translation = await _translationService.translate(
           text: userMessage,
-          sourceLang: sourceLanguage ?? 'english',
+          sourceLang: storedSourceLanguage,
           targetLang: targetLanguage,
           includePhraseBreakdown: true,
         );
@@ -128,7 +153,7 @@ class HybridPolieOrchestrator {
           userMessage: userMessage,
           mode: mode,
           targetLanguage: targetLanguage,
-          sourceLanguage: sourceLanguage ?? 'english',
+          sourceLanguage: storedSourceLanguage,
           systemPrompt: groqProvider.currentSystemPrompt,
         );
         final geminiText = geminiOutput['content']?.toString().trim() ?? '';
@@ -285,7 +310,7 @@ Respond in $langName, incorporating the canonical phrase above where appropriate
     required String userMessage,
     required PolieMode mode,
     required String targetLanguage,
-    required String sourceLanguage,
+    required String? sourceLanguage,
     String? systemPrompt,
   }) async {
     try {
@@ -300,7 +325,7 @@ Respond in $langName, incorporating the canonical phrase above where appropriate
           'max_tokens': 900,
           'language': targetLanguage,
           'mode': mode.name,
-          'sourceLanguage': sourceLanguage,
+          if (sourceLanguage != null) 'sourceLanguage': sourceLanguage,
         },
         options: Options(
           receiveTimeout: const Duration(seconds: 45),
