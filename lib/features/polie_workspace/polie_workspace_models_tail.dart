@@ -200,14 +200,14 @@ class VocabPayload {
         .toList();
     return VocabPayload(
       word: storedPolieVocabText(json['word']),
-      pronunciation: cleanAiText((polieJsonField(json, 'pronunciation', '-') as String)),
+      pronunciation: storedPolieVocabText(json['pronunciation']),
       partOfSpeech: storedPolieVocabText(json['part_of_speech']),
-      english: cleanAiText((polieJsonField(json, 'english', '-') as String)),
+      english: storedPolieVocabText(json['english']),
       example: VocabExample(
-        target: cleanAiText((polieJsonField(ex, 'target', '-') as String)),
-        english: cleanAiText((polieJsonField(ex, 'english', '-') as String)),
+        target: storedPolieVocabText(ex['target']),
+        english: storedPolieVocabText(ex['english']),
       ),
-      memoryPeg: cleanAiText((polieJsonField(json, 'memory_peg', '-') as String)),
+      memoryPeg: storedPolieVocabText(json['memory_peg']),
       culturalNote:
           (polieJsonField(json, 'cultural_note', '') as String?)?.trim().isEmpty ?? true
           ? null
