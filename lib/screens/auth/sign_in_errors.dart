@@ -30,7 +30,7 @@ const _copy = <String, Map<String, String>>{
     'rate_limited': 'Too many tries. Wait a minute, then try again.',
     'link_invalid': "That link didn't work. Ask for a new one.",
     'link_expired': 'That link has expired. Ask for a new one.',
-    'email_invalid': 'Check the email address and try again.',
+    'email_invalid': 'Check the email address and Retry.',
     'account_disabled': 'This account is paused. Contact support for help.',
     'account_exists':
         'This email already has an account. Sign in the way you did before.',

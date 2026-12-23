@@ -7,6 +7,7 @@ const _retryCodes = [
   'sign_in_invalid',
   'network',
   'timeout',
+  'email_invalid',
   'server',
   'unknown',
 ];
