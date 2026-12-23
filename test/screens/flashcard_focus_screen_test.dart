@@ -43,10 +43,10 @@ void main() {
     expect(find.text(kFlashcardCoLearnersEmpty), findsOneWidget);
   });
 
-  test('flashcardRosterFromApi never fabricates peers on failure', () {
+  test('flashcardRosterFromApi rejects failed roster without fabricating peers', () {
     expect(
-      flashcardRosterFromApi({'ok': false}),
-      const FlashcardGroupStudyRoster.solo(),
+      () => flashcardRosterFromApi({'ok': false}),
+      throwsA(isA<FlashcardRosterLoadException>()),
     );
     expect(
       flashcardRosterFromApi({

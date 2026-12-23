@@ -34,13 +34,18 @@ Future<Map<String, dynamic>> defaultFlashcardRosterLoader({
 }
 
 @visibleForTesting
+class FlashcardRosterLoadException implements Exception {
+  const FlashcardRosterLoadException();
+}
+
+@visibleForTesting
 FlashcardGroupStudyRoster flashcardRosterFromApi(Map<String, dynamic> json) {
   if (json['ok'] != true) {
-    return const FlashcardGroupStudyRoster.solo();
+    throw const FlashcardRosterLoadException();
   }
   final roster = json['roster'];
   if (roster is! Map<String, dynamic>) {
-    return const FlashcardGroupStudyRoster.solo();
+    throw const FlashcardRosterLoadException();
   }
   final mode = roster['mode'] as String? ?? 'solo';
   final rawPeers = roster['peers'];
@@ -135,6 +140,7 @@ class _FlashcardFocusScreenState extends ConsumerState<FlashcardFocusScreen>
   late final Animation<double> _flipAnimation;
   FlashcardGroupStudyRoster _roster = const FlashcardGroupStudyRoster.solo();
   bool _rosterLoading = true;
+  bool _rosterLoadFailed = false;
   bool _groupStudyMinorBlocked = false;
 
   static const _mockCards = [
@@ -176,9 +182,14 @@ class _FlashcardFocusScreenState extends ConsumerState<FlashcardFocusScreen>
       setState(() {
         _roster = widget.rosterOverride!;
         _rosterLoading = false;
+        _rosterLoadFailed = false;
       });
       return;
     }
+    setState(() {
+      _rosterLoading = true;
+      _rosterLoadFailed = false;
+    });
     final gate = widget.capabilityGate ?? CapabilityGate();
     try {
       final caps = await gate.load(forceRefresh: true);
@@ -192,11 +203,12 @@ class _FlashcardFocusScreenState extends ConsumerState<FlashcardFocusScreen>
           _roster = const FlashcardGroupStudyRoster.solo();
         }
         _rosterLoading = false;
+        _rosterLoadFailed = false;
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _roster = const FlashcardGroupStudyRoster.solo();
+        _rosterLoadFailed = true;
         _rosterLoading = false;
       });
     }
@@ -259,6 +271,24 @@ class _FlashcardFocusScreenState extends ConsumerState<FlashcardFocusScreen>
                 child: LinearProgressIndicator(
                   minHeight: 2.h,
                   borderRadius: ModernGriotRadius.borderFull,
+                ),
+              )
+            else if (_rosterLoadFailed)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Semantics(
+                    button: true,
+                    label: 'Retry',
+                    child: FilledButton(
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        _loadRoster();
+                      },
+                      child: const Text('Retry'),
+                    ),
+                  ),
                 ),
               )
             else

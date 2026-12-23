@@ -100,7 +100,7 @@ void main() {
   );
 
   testWidgets(
-    'live screen shows empty co-learner copy when roster request fails',
+    'live screen shows Retry when roster request fails',
     (tester) async {
       await pumpLiveScreen(
         tester,
@@ -109,25 +109,55 @@ void main() {
         },
       );
 
-      expect(find.text(kFlashcardCoLearnersEmpty), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text(kFlashcardCoLearnersEmpty), findsNothing);
       expectNoFakeParticipants();
       await disposeScreen(tester);
     },
   );
 
   testWidgets(
-    'live screen shows empty co-learner copy when roster payload is missing',
+    'live screen shows Retry when roster payload is missing',
     (tester) async {
       await pumpLiveScreen(
         tester,
         rosterLoader: ({sessionId}) async => {'ok': false},
       );
 
-      expect(find.text(kFlashcardCoLearnersEmpty), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text(kFlashcardCoLearnersEmpty), findsNothing);
       expectNoFakeParticipants();
       await disposeScreen(tester);
     },
   );
+
+  testWidgets('tapping Retry reloads roster after failure', (tester) async {
+    var loaderCalls = 0;
+    await pumpLiveScreen(
+      tester,
+      rosterLoader: ({sessionId}) async {
+        loaderCalls += 1;
+        if (loaderCalls == 1) {
+          throw Exception('roster unavailable');
+        }
+        return {
+          'ok': true,
+          'roster': {'mode': 'solo', 'peers': <Map<String, dynamic>>[]},
+        };
+      },
+    );
+
+    expect(loaderCalls, 1);
+    expect(find.text('Retry'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(loaderCalls, 2);
+    expect(find.text(kFlashcardCoLearnersEmpty), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+    await disposeScreen(tester);
+  });
 
   testWidgets(
     'live screen shows only co-learners from the roster API payload',
