@@ -100,7 +100,7 @@ void main() {
   );
 
   testWidgets(
-    'live screen shows empty co-learner copy when roster request fails',
+    'live screen shows Retry when roster request fails',
     (tester) async {
       await pumpLiveScreen(
         tester,
@@ -109,7 +109,9 @@ void main() {
         },
       );
 
-      expect(find.text(kFlashcardCoLearnersEmpty), findsOneWidget);
+      expect(find.text(kFlashcardFocusRetry), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      expect(find.text(kFlashcardCoLearnersEmpty), findsNothing);
       expectNoFakeParticipants();
       await disposeScreen(tester);
     },
