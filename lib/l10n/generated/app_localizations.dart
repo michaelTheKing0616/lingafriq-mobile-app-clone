@@ -11661,18 +11661,45 @@ abstract class AppLocalizations {
   String get culturalHub025Music;
 
   /// No description provided for @stewardMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute sender'**
   String get stewardMute;
 
   /// No description provided for @stewardTimeoutHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Time out sender for 1 hour'**
   String get stewardTimeoutHour;
 
   /// No description provided for @stewardSlowMode30.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow mode: 30 seconds'**
   String get stewardSlowMode30;
 
+  /// No description provided for @stewardEscalate.
+  ///
+  /// In en, this message translates to:
+  /// **'Escalate to staff'**
+  String get stewardEscalate;
+
+  /// No description provided for @stewardEscalated.
+  ///
+  /// In en, this message translates to:
+  /// **'Escalated to staff.'**
+  String get stewardEscalated;
+
   /// No description provided for @stewardActionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on the server.'**
   String get stewardActionSaved;
 
   /// No description provided for @stewardActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The action was not saved. Try again.'**
   String get stewardActionFailed;
 
   /// hub.h_learn. Cultural Hub

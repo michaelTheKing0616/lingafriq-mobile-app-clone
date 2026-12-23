@@ -302,6 +302,53 @@ void main() {
     expect(find.text('Saved on the server.'), findsNothing);
   });
 
+  testWidgets('P-186 steward can escalate a queued message and sees escalated only when the server stores it', (
+    tester,
+  ) async {
+    final List<Map<String, dynamic>> bodies = <Map<String, dynamic>>[];
+    bool confirm = true;
+    final RevivedSocialClient client = RevivedSocialClient(
+      get: (String path) async => <String, dynamic>{
+        'ok': true,
+        'moderator': true,
+        'queue': <Map<String, dynamic>>[
+          <String, dynamic>{'id': 'm1', 'text': 'reported text'},
+        ],
+      },
+      post: (String path, Map<String, dynamic> body) async {
+        bodies.add(<String, dynamic>{'path': path, ...body});
+        if (confirm) {
+          return <String, dynamic>{
+            'ok': true,
+            'escalation': <String, dynamic>{'id': 'e1', 'status': 'open'},
+          };
+        }
+        return <String, dynamic>{'ok': true};
+      },
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: RevivedModerationScreen(client: client)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Escalate to staff'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('moderation-escalate-m1')));
+    await tester.pumpAndSettle();
+    expect(bodies.single['path'], '/chat/moderation/escalate');
+    expect(bodies.single['message_id'], 'm1');
+    expect(find.text('Escalated to staff.'), findsOneWidget);
+
+    confirm = false;
+    await tester.tap(find.byKey(const ValueKey<String>('moderation-escalate-m1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Escalated to staff.'), findsNothing);
+    expect(find.text('The action was not saved. Try again.'), findsOneWidget);
+  });
+
   testWidgets('a non-steward sees no queue and no steward actions', (
     tester,
   ) async {

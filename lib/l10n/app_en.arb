@@ -9044,6 +9044,8 @@
   "stewardMute": "Mute sender",
   "stewardTimeoutHour": "Time out sender for 1 hour",
   "stewardSlowMode30": "Slow mode: 30 seconds",
+  "stewardEscalate": "Escalate to staff",
+  "stewardEscalated": "Escalated to staff.",
   "stewardActionSaved": "Saved on the server.",
   "stewardActionFailed": "The action was not saved. Try again.",
   "@hubLearnMannerisms": {

@@ -542,6 +542,16 @@ class RevivedSocialClient {
     return json['ok'] == true && json['sanction'] is Map;
   }
 
+  /// P-186: steward escalation of a queued message to staff. True only when the
+  /// server returns the stored escalation.
+  Future<bool> stewardEscalate(String messageId) async {
+    final Map<String, dynamic> json = await post(
+      '/chat/moderation/escalate',
+      <String, dynamic>{'message_id': messageId},
+    );
+    return json['ok'] == true && json['escalation'] is Map;
+  }
+
   /// Sets room slow mode to [seconds] (0 turns it off). True only when the
   /// server echoes the stored value.
   Future<bool> stewardSlowMode(String roomId, int seconds) async {

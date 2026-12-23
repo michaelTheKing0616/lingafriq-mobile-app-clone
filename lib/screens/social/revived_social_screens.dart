@@ -412,10 +412,22 @@ class _RevivedModerationScreenState extends State<RevivedModerationScreen> {
               children: <Widget>[
                 if (item.senderName != null) Text(item.senderName!),
                 Text(item.text),
-                if (item.senderId != null || item.roomId != null)
+                if (item.id.isNotEmpty)
                   Wrap(
                     spacing: 8,
                     children: <Widget>[
+                      TextButton(
+                        key: ValueKey<String>('moderation-escalate-${item.id}'),
+                        onPressed: _busy.contains(item.id)
+                            ? null
+                            : () => _act(
+                                item.id,
+                                () => widget.client.stewardEscalate(item.id),
+                                done: l10n.stewardEscalated,
+                                failed: l10n.stewardActionFailed,
+                              ),
+                        child: Text(l10n.stewardEscalate),
+                      ),
                       if (item.senderId != null) ...<Widget>[
                         TextButton(
                           key: ValueKey<String>('moderation-mute-${item.id}'),

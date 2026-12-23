@@ -6835,6 +6835,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stewardSlowMode30 => 'Slow mode: 30 seconds';
 
   @override
+  String get stewardEscalate => 'Escalate to staff';
+
+  @override
+  String get stewardEscalated => 'Escalated to staff.';
+
+  @override
   String get stewardActionSaved => 'Saved on the server.';
 
   @override
