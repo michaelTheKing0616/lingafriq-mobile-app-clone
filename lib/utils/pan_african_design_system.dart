@@ -161,7 +161,6 @@ class PanAfricanColors {
 class PanAfricanGradients {
   PanAfricanGradients._();
 
-  static const Color _primary = LingAfriqTokens.hexFF1B7340;
   // ignore: unused_field
   static const Color _primaryDark = LingAfriqTokens.hexFF0D4D29;
   static const Color _primaryContainer = LingAfriqTokens.hexFFB7F5CD;
@@ -179,28 +178,28 @@ class PanAfricanGradients {
   static const LinearGradient forest = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [LingAfriqTokens.hexFF2A7A4C, LingAfriqTokens.hexFF1B7340],
+    colors: [LingAfriqTokens.hexFFC7463A, LingAfriqTokens.hexFFC7463A],
   );
 
   /// Savanna Gold - Barely there warm tint
   static const LinearGradient savannaGold = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [LingAfriqTokens.hexFFFFF8E7, LingAfriqTokens.hexFFFFFDF5],
+    colors: [LingAfriqTokens.hexFFFFE8D9, LingAfriqTokens.hexFFFFE8D9],
   );
 
   /// Primary Header - Subtle green
   static const LinearGradient primaryHeader = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [_primary, _primary],
+    colors: [LingAfriqTokens.hexFFC7463A, LingAfriqTokens.hexFFC7463A],
   );
 
   /// Kente - Subtle warm Kente-inspired gradient
   static const LinearGradient kente = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [LingAfriqTokens.hexFFF7CB46, LingAfriqTokens.hexFFEB8937],
+    colors: [LingAfriqTokens.hexFFEB8937, LingAfriqTokens.hexFFEB8937],
   );
 
   /// Kente Vibrant - Flat (primaryContainer)
@@ -214,21 +213,21 @@ class PanAfricanGradients {
   static const LinearGradient darkSurface = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [LingAfriqTokens.hexFF1A2E21, LingAfriqTokens.hexFF0D1810],
+    colors: [LingAfriqTokens.hexFF121318, LingAfriqTokens.hexFF121318],
   );
 
   /// App Bar Gradient (Dark) - Subtle
   static const LinearGradient appBarDark = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [LingAfriqTokens.hexFF1F3527, LingAfriqTokens.hexFF0D1810],
+    colors: [LingAfriqTokens.hexFF1A1C24, LingAfriqTokens.hexFF1A1C24],
   );
 
   /// Achievement/Celebration - Subtle green
   static const LinearGradient celebration = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [_primaryContainer, LingAfriqTokens.hexFFE8F5E9],
+    colors: [LingAfriqTokens.hexFFFDECEA, LingAfriqTokens.hexFFFDECEA],
   );
 
   /// African Earth - Flat neutral

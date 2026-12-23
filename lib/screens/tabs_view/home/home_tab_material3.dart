@@ -13,6 +13,7 @@ import 'package:lingafriq/providers/daily_goals_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/models/daily_goal_model.dart';
 import 'package:lingafriq/services/age_tier_service.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/widgets/pan_african_app_bar.dart';
@@ -182,7 +183,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
               child: HomeStatePanel(
                 key: const Key('home-state-empty'),
                 icon: Icons.travel_explore_rounded,
-                tint: PanAfricanColors.primary,
+                tint: Theme.of(context).colorScheme.primary,
                 title: l.homeNoLanguagesTitle,
                 body: l.homeNoLanguagesBody,
                 actionLabel: l.homeSearchLanguagesAction,
@@ -294,9 +295,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
-          gradient: isDark
-              ? PanAfricanGradients.darkSurface
-              : PanAfricanGradients.forest,
+          color: Theme.of(context).colorScheme.surface,
         ),
         child: SafeArea(
           child: Column(
@@ -430,7 +429,7 @@ class _ContinueCard extends StatelessWidget {
           borderRadius: PanAfricanRadius.lgBR,
           boxShadow: PanAfricanShadows.sm,
           border: const BorderDirectional(
-            start: BorderSide(color: PanAfricanColors.secondaryDark, width: 4),
+            start: BorderSide(color: ModernGriotColors.brandOrange, width: 4),
           ),
         ),
         child: Column(
@@ -447,9 +446,9 @@ class _ContinueCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: _languageProgress(language),
                 minHeight: 8,
-                backgroundColor: PanAfricanColors.neutralLight,
-                valueColor: const AlwaysStoppedAnimation<Color>(
-                  PanAfricanColors.primary,
+                backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  Theme.of(context).colorScheme.primary,
                 ),
                 borderRadius: BorderRadius.circular(PanAfricanRadius.xs),
               ),
@@ -468,7 +467,7 @@ class _ContinueCard extends StatelessWidget {
               key: const Key('home-continue-button'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
-                backgroundColor: PanAfricanColors.primary,
+                backgroundColor: Theme.of(context).colorScheme.primary,
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
               ),
               onPressed: onTap,
@@ -598,9 +597,9 @@ class _LanguageCard extends StatelessWidget {
                           else if (progress > 0) ...[
                             LinearProgressIndicator(
                               value: progress,
-                              backgroundColor: PanAfricanColors.neutralLight,
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                PanAfricanColors.primary,
+                              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Theme.of(context).colorScheme.primary,
                               ),
                               minHeight: 6.h,
                               borderRadius: BorderRadius.circular(
@@ -758,9 +757,12 @@ class _HeroCard extends StatelessWidget {
 
     final card = Container(
       decoration: BoxDecoration(
-        gradient: PanAfricanGradients.savannaGold,
+        color: Theme.of(context).colorScheme.tertiaryContainer,
         borderRadius: BorderRadius.circular(PanAfricanRadius.xl),
-        boxShadow: PanAfricanShadows.lg,
+        border: Border.all(
+          color: ModernGriotColors.brandOrange.withValues(alpha: 0.35),
+        ),
+        boxShadow: PanAfricanShadows.sm,
       ),
       padding: EdgeInsets.all(PanAfricanSpacing.lg),
       child: Column(
@@ -771,7 +773,7 @@ class _HeroCard extends StatelessWidget {
               l.homeWordOfDay(word.word, language),
               key: const Key('home-word-of-day'),
               style: PanAfricanTypography.labelLarge(context).copyWith(
-                color: PanAfricanColors.neutralDarkest,
+                color: Theme.of(context).colorScheme.onTertiaryContainer,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -791,7 +793,7 @@ class _HeroCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: PanAfricanTypography.titleLarge(
                           context,
-                        ).copyWith(color: PanAfricanColors.neutralDarkest),
+                        ).copyWith(color: Theme.of(context).colorScheme.onTertiaryContainer),
                       ),
                     if (_subtitleCopy(l) case final subtitle?) ...[
                       SizedBox(height: PanAfricanSpacing.xxs),
@@ -799,7 +801,9 @@ class _HeroCard extends StatelessWidget {
                         subtitle,
                         style: PanAfricanTypography.bodyMedium(
                           context,
-                        ).copyWith(color: PanAfricanColors.neutralDark),
+                        ).copyWith(
+                          color: Theme.of(context).colorScheme.onTertiaryContainer.withValues(alpha: 0.85),
+                        ),
                       ),
                     ],
                   ],
@@ -828,7 +832,7 @@ class _HeroCard extends StatelessWidget {
                   excludeSemantics: true,
                   child: PanAfricanBadge(
                     label: l.homeStreakBadge(streak!),
-                    color: PanAfricanColors.onTertiaryContainer,
+                    color: Theme.of(context).colorScheme.onTertiaryContainer,
                     icon: Icons.local_fire_department_rounded,
                   ),
                 ),
@@ -837,7 +841,7 @@ class _HeroCard extends StatelessWidget {
                 excludeSemantics: true,
                 child: PanAfricanBadge(
                   label: l.homeDailyGoals,
-                  color: PanAfricanColors.onPrimaryContainer,
+                  color: Theme.of(context).colorScheme.primary,
                   icon: Icons.flag_rounded,
                 ),
               ),
@@ -892,11 +896,11 @@ class _GoalRing extends StatelessWidget {
                 value: value,
                 strokeWidth: 6,
                 strokeCap: StrokeCap.round,
-                backgroundColor: PanAfricanColors.neutralDarkest.withValues(
-                  alpha: 0.15,
+                backgroundColor: Theme.of(context).colorScheme.onTertiaryContainer.withValues(
+                  alpha: 0.18,
                 ),
-                valueColor: const AlwaysStoppedAnimation<Color>(
-                  PanAfricanColors.neutralDarkest,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  Theme.of(context).colorScheme.primary,
                 ),
               ),
               Padding(
@@ -909,7 +913,7 @@ class _GoalRing extends StatelessWidget {
                         l10nOf(context).shellPercent(percent.toString()),
                         style: PanAfricanTypography.titleSmall(context)
                             .copyWith(
-                              color: PanAfricanColors.neutralDarkest,
+                              color: Theme.of(context).colorScheme.onTertiaryContainer,
                               fontWeight: FontWeight.w800,
                             ),
                       ),
@@ -917,7 +921,7 @@ class _GoalRing extends StatelessWidget {
                         caption,
                         style: PanAfricanTypography.labelSmall(
                           context,
-                        ).copyWith(color: PanAfricanColors.neutralDarkest),
+                        ).copyWith(color: Theme.of(context).colorScheme.onTertiaryContainer),
                       ),
                     ],
                   ),
