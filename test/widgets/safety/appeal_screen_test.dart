@@ -67,6 +67,46 @@ void main() {
       expect(find.text(AppealCopy.emptyTitle), findsOneWidget);
     });
 
+    testWidgets('failed load shows Retry not Try again', (tester) async {
+      final service = AppealService(
+        isOnline: () async => true,
+        get: (_) async => {'ok': false, 'code': 'LOAD_FAILED'},
+      );
+
+      await tester.pumpWidget(_wrap(AppealScreen(appealService: service)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text(AppealCopy.errorGeneric), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      expect(find.text('Try Again'), findsNothing);
+    });
+
+    testWidgets('offline load shows Retry not Try again', (tester) async {
+      final service = AppealService(
+        isOnline: () async => false,
+      );
+
+      await tester.pumpWidget(_wrap(AppealScreen(appealService: service)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      expect(find.text('Try Again'), findsNothing);
+    });
+
+    testWidgets('empty state keeps Refresh action label', (tester) async {
+      final service = AppealService(
+        isOnline: () async => true,
+        get: (_) async => {'ok': true, 'notices': []},
+      );
+
+      await tester.pumpWidget(_wrap(AppealScreen(appealService: service)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Refresh'), findsOneWidget);
+    });
+
     testWidgets('a11y appeal form has semantics label', (tester) async {
       final service = AppealService(
         isOnline: () async => true,

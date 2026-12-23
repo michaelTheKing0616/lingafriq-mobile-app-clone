@@ -24,7 +24,7 @@ abstract final class AppealCopy {
   static const emptyBody =
       'If we take action on your account, you will see the reason here and can ask for a second look.';
   static const offlineBanner = 'You are offline. Connect to send an appeal.';
-  static const errorGeneric = 'We could not load your appeal status. Try again in a moment.';
+  static const errorGeneric = 'We could not load your appeal status. Retry in a moment.';
   static const appealButton = 'Appeal this decision';
 }
 
@@ -305,7 +305,7 @@ class _AppealScreenState extends State<AppealScreen> {
           key: const ValueKey('offline'),
           title: AppealCopy.offlineBanner,
           body: AppealCopy.emptyBody,
-          actionLabel: 'Try again',
+          actionLabel: 'Retry',
           onAction: _loadNotices,
           isError: true,
         );
@@ -314,7 +314,7 @@ class _AppealScreenState extends State<AppealScreen> {
           key: ValueKey('error-$_errorCode'),
           title: AppealCopy.errorGeneric,
           body: _errorCode ?? '',
-          actionLabel: 'Try again',
+          actionLabel: 'Retry',
           onAction: _loadNotices,
           isError: true,
         );
