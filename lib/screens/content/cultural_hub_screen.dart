@@ -8,6 +8,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/api.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/screens/content/content_language.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
 import 'package:lingafriq/screens/magazine/culture_magazine_screen_enhanced.dart';
 import 'package:lingafriq/screens/heritage/flb_heritage_archive_screen.dart';
@@ -37,6 +38,7 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
   final Map<String, bool> _completedItems = {};
   bool _isLoading = true;
   bool _hasError = false;
+  bool _languageMissing = false;
   PracticeLoadKind _loadKind = PracticeLoadKind.loading;
   final AudioPlayer _audioPlayer = AudioPlayer();
 
@@ -59,8 +61,22 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
     setState(() {
       _isLoading = true;
       _hasError = false;
+      _languageMissing = false;
       _loadKind = PracticeLoadKind.loading;
     });
+
+    final String? language = storedContentLanguage(widget.language);
+    if (language == null) {
+      if (!mounted) return;
+      setState(() {
+        _allContent = [];
+        _isLoading = false;
+        _hasError = false;
+        _languageMissing = true;
+        _loadKind = PracticeLoadKind.empty;
+      });
+      return;
+    }
 
     try {
       final online = await practiceIsOnline();
@@ -74,7 +90,7 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
         });
         return;
       }
-      _allContent = await _fetchCulturalContent();
+      _allContent = await _fetchCulturalContent(language);
       if (!mounted) return;
       setState(() {
         _isLoading = false;
@@ -95,8 +111,7 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
     }
   }
 
-  Future<List<CulturalContent>> _fetchCulturalContent() async {
-    final language = widget.language ?? 'sw';
+  Future<List<CulturalContent>> _fetchCulturalContent(String language) async {
     final response = await ApiService.get(
       Api.cultureArticles(published: true),
       queryParameters: {
@@ -198,12 +213,17 @@ class _CulturalHubScreenState extends ConsumerState<CulturalHubScreen>
               _buildCultureShelf(context),
               _buildTabBar(context),
               Expanded(
-                child: _isLoading ||
+                child: _languageMissing
+                    ? Center(
+                        child: Text(l10nOf(context).commonStateUnavailable),
+                      )
+                    : _isLoading ||
                         (_loadKind != PracticeLoadKind.ready &&
                             _allContent.isEmpty)
                     ? PracticeStatusPanel(
                         kind: _isLoading ? PracticeLoadKind.loading : _loadKind,
                         onRetry: _loadContent,
+                        retryLabel: l10nOf(context).lessonRetry,
                         emptyTitle: l10nOf(context).practiceCultureEmptyTitle,
                         emptyWhat: l10nOf(context).practiceCultureEmptyWhat,
                         emptyWhy: l10nOf(context).practiceCultureEmptyWhy,

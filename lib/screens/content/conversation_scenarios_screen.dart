@@ -14,6 +14,8 @@ import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/screens/ai_chat/roleplay_completion_summary_screen.dart';
 import 'package:lingafriq/screens/ai_chat/roleplay_progress_dashboard_screen.dart';
 import 'package:lingafriq/utils/transport_error_policy.dart';
+import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/screens/content/content_language.dart';
 import 'package:velocity_x/velocity_x.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
@@ -40,6 +42,7 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
   bool _isLoading = true;
   bool _loadFailed = false;
   bool _loadOffline = false;
+  bool _languageMissing = false;
   String _selectedPracticeType = 'all';
 
   @override
@@ -54,10 +57,22 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
       _isLoading = true;
       _loadFailed = false;
       _loadOffline = false;
+      _languageMissing = false;
     });
 
+    final String? language = storedContentLanguage(widget.language);
+    if (language == null) {
+      if (!mounted) return;
+      setState(() {
+        _scenarios = [];
+        _isLoading = false;
+        _languageMissing = true;
+      });
+      return;
+    }
+
     try {
-      final fromApi = await _fetchScenariosFromApi();
+      final fromApi = await _fetchScenariosFromApi(language);
       if (!mounted) return;
       setState(() {
         _scenarios = fromApi;
@@ -82,8 +97,7 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
     }
   }
 
-  Future<List<ConversationScenario>> _fetchScenariosFromApi() async {
-    final language = widget.language ?? 'sw';
+  Future<List<ConversationScenario>> _fetchScenariosFromApi(String language) async {
     final response = await ApiService.get(
       '/api/content/scenarios',
       queryParameters: {
@@ -192,6 +206,10 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
   }
 
   Future<void> _startScenario(ConversationScenario scenario) async {
+    final String? resolvedLanguage = storedContentLanguage(widget.language);
+    if (resolvedLanguage == null) return;
+    final String language = resolvedLanguage;
+
     HapticFeedback.mediumImpact();
 
     final practiceType = _normalizePracticeType(scenario.practiceType);
@@ -207,15 +225,18 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
       'scenarioText': scenario.context,
     };
 
+    final String targetLanguage =
+        storedContentLanguage(widget.languageName) ?? language;
+
     final chat = ref.read(groqChatProvider.notifier);
     await chat.setModeAndLanguage(
       mode: runtimeMode,
-      targetLanguage: widget.languageName ?? scenario.language,
+      targetLanguage: targetLanguage,
     );
 
     final roleplayEntry = RoleplayEntry(
       id: DateTime.now().millisecondsSinceEpoch,
-      language: widget.language ?? 'sw',
+      language: language,
       mode: 'roleplay',
       scenario: scenario.title,
       userUtterance: scenario.context,
@@ -246,8 +267,8 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
             },
           ),
           builder: (context) => PolieWorkspaceScreen(
-            sourceLanguage: 'English',
-            targetLanguage: widget.languageName ?? 'Swahili',
+            sourceLanguage: '',
+            targetLanguage: targetLanguage,
             initialMode: runtimeMode,
             initialRoleplayScene: isRoleplay ? _sceneFromPracticeType(practiceType) : null,
           ),
@@ -271,7 +292,7 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
           context,
           MaterialPageRoute(
             builder: (_) => SpeakMissionEvaluateScreen(
-              languageCode: widget.language ?? scenario.language,
+              languageCode: language,
               scenarioId: scenario.id,
               scenarioTitle: scenario.title,
               referenceKeywords: _defaultKeywordsForScenario(scenario),
@@ -351,6 +372,10 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
               Expanded(
                 child: _isLoading
                     ? const Center(child: CircularProgressIndicator(color: PolieColors.electricTeal))
+                    : _languageMissing
+                    ? Center(
+                        child: Text(l10nOf(context).commonStateUnavailable),
+                      )
                     : _loadOffline
                     ? Center(
                         child: Column(
@@ -359,7 +384,7 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
                             const Text('Scenarios could not load because the phone is offline.'),
                             TextButton(
                               onPressed: _loadScenarios,
-                              child: const Text('Try again'),
+                              child: Text(l10nOf(context).lessonRetry),
                             ),
                           ],
                         ),
@@ -372,7 +397,7 @@ class _ConversationScenariosScreenState extends ConsumerState<ConversationScenar
                             const Text('Scenarios did not load.'),
                             TextButton(
                               onPressed: _loadScenarios,
-                              child: const Text('Try again'),
+                              child: Text(l10nOf(context).lessonRetry),
                             ),
                           ],
                         ),

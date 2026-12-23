@@ -22,6 +22,7 @@ class PracticeStatusPanel extends StatelessWidget {
     this.emptyWhat,
     this.emptyWhy,
     this.emptyNext,
+    this.retryLabel,
     super.key,
   });
 
@@ -31,6 +32,7 @@ class PracticeStatusPanel extends StatelessWidget {
   final String? emptyWhat;
   final String? emptyWhy;
   final String? emptyNext;
+  final String? retryLabel;
 
   static const Key loadingKey = Key('practice-status-loading');
   static const Key emptyKey = Key('practice-status-empty');
@@ -53,7 +55,7 @@ class PracticeStatusPanel extends StatelessWidget {
           why: l10n.practiceStatusOfflineWhy,
           whatToDo: l10n.shellOfflineNext,
           queuedActions: 0,
-          actionLabel: l10n.commonActionTryAgain,
+          actionLabel: retryLabel ?? l10n.commonActionTryAgain,
           onAction: onRetry,
         );
       case PracticeLoadKind.error:
@@ -61,8 +63,8 @@ class PracticeStatusPanel extends StatelessWidget {
           key: errorKey,
           whatHappened: l10n.practiceStatusErrorWhat,
           why: l10n.practiceStatusErrorWhy,
-          whatToDo: l10n.commonActionTryAgain,
-          actionLabel: l10n.commonActionTryAgain,
+          whatToDo: retryLabel ?? l10n.commonActionTryAgain,
+          actionLabel: retryLabel ?? l10n.commonActionTryAgain,
           onAction: onRetry,
         );
       case PracticeLoadKind.empty:
@@ -72,7 +74,7 @@ class PracticeStatusPanel extends StatelessWidget {
           whatHappened: emptyWhat ?? l10n.practiceStatusEmptyWhat,
           why: emptyWhy ?? l10n.practiceStatusEmptyWhy,
           whatToDo: emptyNext ?? l10n.practiceStatusEmptyNext,
-          actionLabel: l10n.commonActionTryAgain,
+          actionLabel: retryLabel ?? l10n.commonActionTryAgain,
           onAction: onRetry,
         );
       case PracticeLoadKind.ready:
