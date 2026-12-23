@@ -83,9 +83,14 @@ class AppInitializer {
         final prefs = await SharedPreferences.getInstance();
         final gamesLang = resolveGamesPrefetchLanguageSync(prefs);
         final gameLoader = _ref.read(lazyGameLoaderProvider);
-        await gameLoader.preloadCommonGames(language: gamesLang);
-        results['game_preload'] = true;
-        debugPrint('✅ Game preloading complete');
+        if (gamesLang.isEmpty) {
+          results['game_preload'] = true;
+          debugPrint('Game preloading skipped: learning language is missing');
+        } else {
+          await gameLoader.preloadCommonGames(language: gamesLang);
+          results['game_preload'] = true;
+          debugPrint('✅ Game preloading complete');
+        }
       } catch (e) {
         debugPrint('⚠️ Game preloading failed: $e');
         results['game_preload'] = false;
@@ -122,6 +127,10 @@ class AppInitializer {
 
       final prefs = await SharedPreferences.getInstance();
       final gamesLang = resolveGamesPrefetchLanguageSync(prefs);
+      if (gamesLang.isEmpty) {
+        debugPrint('Background game preload skipped: learning language is missing');
+        return;
+      }
 
       // Preload games in background
       final gameLoader = _ref.read(lazyGameLoaderProvider);

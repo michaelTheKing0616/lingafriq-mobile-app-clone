@@ -62,11 +62,12 @@ String _normalizeVerboseLanguage(String s) {
 
 /// Resolves which language string to use for game card prefetch at startup.
 ///
-/// Priority: saved `learning_language` (ISO or slug) → UI [AppLanguage] code if
-/// it maps to a game language → [fallback] (default `yoruba`).
+/// Priority: saved `learning_language` (ISO or slug) → [fallback] (default
+/// unlabeled / empty). Missing or blank language stays unlabeled and is never
+/// invented as yoruba. UI language is not used as a substitute.
 String resolveGamesPrefetchLanguageSync(
   SharedPreferences prefs, {
-  String fallback = 'yoruba',
+  String fallback = '',
 }) {
   final raw = prefs.getString('learning_language')?.trim();
   if (raw != null && raw.isNotEmpty) {
@@ -78,42 +79,44 @@ String resolveGamesPrefetchLanguageSync(
     }
   }
 
-  final uiCode = DynamicLocalizationService.currentLanguage.code.toLowerCase();
-  final fromUi = _isoCodeToGamesSlug[uiCode];
-  if (fromUi != null) return fromUi;
-
-  return fallback;
+  return fallback.trim();
 }
 
 /// Same as [resolveGamesPrefetchLanguageSync], but only returns slugs that exist
 /// in [kGamesHubLanguageSlugs] so dropdowns / [DropdownButtonFormField] stay valid.
+/// Unknown or missing language stays unlabeled.
 String resolveGamesHubLanguageSync(
   SharedPreferences prefs, {
-  String fallback = 'yoruba',
+  String fallback = '',
 }) {
   final resolved = resolveGamesPrefetchLanguageSync(prefs, fallback: fallback);
   if (kGamesHubLanguageSlugs.contains(resolved)) return resolved;
-  return fallback;
+  final labeledFallback = fallback.trim();
+  if (kGamesHubLanguageSlugs.contains(labeledFallback)) return labeledFallback;
+  return '';
 }
 
 /// Backend/query slug for [AppLanguage] (e.g. `pcm` → `pidgin`).
+/// Unmapped languages stay unlabeled instead of becoming yoruba.
 String gamesBackendSlugFromAppLanguage(AppLanguage lang) {
   final fromIso = _isoCodeToGamesSlug[lang.code.toLowerCase()];
   if (fromIso != null && kGamesHubLanguageSlugs.contains(fromIso)) {
     return fromIso;
   }
-  return 'yoruba';
+  return '';
 }
 
-AppLanguage appLanguageForGamesHubSlug(String slug) {
+/// Maps a hub slug to [AppLanguage], or `null` when the slug is missing/unknown.
+AppLanguage? appLanguageForGamesHubSlug(String slug) {
   final lower = slug.trim().toLowerCase();
+  if (lower.isEmpty) return null;
   for (final lang in kAppLanguagesForGamesHub) {
     if (gamesBackendSlugFromAppLanguage(lang) == lower) return lang;
   }
-  return AppLanguage.yoruba;
+  return null;
 }
 
-AppLanguage resolveGamesHubAppLanguageSync(SharedPreferences prefs) {
+AppLanguage? resolveGamesHubAppLanguageSync(SharedPreferences prefs) {
   return appLanguageForGamesHubSlug(resolveGamesHubLanguageSync(prefs));
 }
 
@@ -144,11 +147,13 @@ String? gamesHubSlugFromApiLanguage(Language api) {
 }
 
 /// Ensures [Language.name] / [Language.level_language] match games-hub slugs for legacy game UIs.
+/// Missing language stays unlabeled; [fallbackSlug] defaults to empty.
 Language languageNormalizedForGamesHub(
   Language api, {
-  String fallbackSlug = 'yoruba',
+  String fallbackSlug = '',
 }) {
-  final slug = gamesHubSlugFromApiLanguage(api) ?? fallbackSlug;
+  final slug = gamesHubSlugFromApiLanguage(api) ?? fallbackSlug.trim();
+  if (slug.isEmpty) return api;
   return api.copyWith(
     name: displayTitleForGamesHubSlug(slug),
     level_language: slug,
