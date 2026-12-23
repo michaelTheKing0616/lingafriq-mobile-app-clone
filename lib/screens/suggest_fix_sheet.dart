@@ -127,7 +127,7 @@ class _SuggestFixSheetState extends State<SuggestFixSheet> {
           _statusMessage =
               'Your suggestion is in the Verify queue. The lesson stays as-is until validators review it.';
         case SuggestFixOutcome.error:
-          _statusMessage = 'Could not send your suggestion. Try again.';
+          _statusMessage = 'Could not send your suggestion. Retry.';
         case SuggestFixOutcome.sending:
         case SuggestFixOutcome.idle:
           _statusMessage = null;
