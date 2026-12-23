@@ -11936,6 +11936,7 @@
     "description": "Story Builder screen title"
   },
   "storyBuilder064Canvas": "Story Canvas",
+  "gamesLearnerProgressNotSaved": "Your learning progress from this round could not be saved.",
   "storyBuilder064ShareToCircle": "Share to a circle",
   "storyBuilder064ShareBlockedUnder18": "Sharing stories to a circle is not available for learners under 18, so nothing was sent. Your story stays private.",
   "storyBuilder064SharePolicyUnavailable": "We could not check sharing rules, so nothing was sent.",

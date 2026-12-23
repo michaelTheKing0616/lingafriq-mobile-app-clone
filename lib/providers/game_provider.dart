@@ -230,6 +230,13 @@ class GameProvider extends Notifier<BaseProviderState> with BaseProviderMixin, G
       state = state.copyWith();
     } catch (e) {
       logger.error('Error completing turn', tag: 'game-provider', error: e);
+      // F-056 AC3: keep the failure on the session instead of swallowing it.
+      final current = _currentSession;
+      if (current != null) {
+        _currentSession = current.copyWith(
+          metadata: {...current.metadata, 'turn_completion_error': true},
+        );
+      }
     }
   }
 

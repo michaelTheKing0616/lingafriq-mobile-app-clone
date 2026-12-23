@@ -435,6 +435,18 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
     );
   }
 
+  /// F-056 AC3: learner-model writeback for the ended session. A failure is
+  /// kept on the session so results can say progress was not saved.
+  Future<GameSession> _writeVerifiedPlayEvents(GameSession ended) async {
+    try {
+      return await writeVerifiedPlayEventsForEndedSession(ended);
+    } catch (_) {
+      return ended.copyWith(
+        metadata: {...ended.metadata, kLearnerProgressNotSavedKey: true},
+      );
+    }
+  }
+
   /// Optional action a game adds to its shared mastery results (e.g. share).
   @protected
   Widget? buildResultsExtraAction() => null;
@@ -445,8 +457,10 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
     _isFinishingGame = true;
     try {
       final gameProv = ref.read(gameProvider.notifier);
-      final endedSession = await gameProv.endGame();
+      var endedSession = await gameProv.endGame();
       _endedSessionForResults = withSessionWordsFromTurns(endedSession);
+      _endedSessionForResults = await _writeVerifiedPlayEvents(_endedSessionForResults!);
+      endedSession = _endedSessionForResults!;
 
       final multiplier = _comboTracker.currentMultiplier;
 
@@ -474,7 +488,12 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
     } catch (_) {
       if (mounted) {
         _hasShownCompletionDialog = true;
-        final GameSession? endedSession = _endedSessionForResults;
+        GameSession? endedSession = _endedSessionForResults;
+        if (endedSession != null &&
+            endedSession.metadata['learner_events_recorded'] == null) {
+          endedSession = await _writeVerifiedPlayEvents(endedSession);
+          _endedSessionForResults = endedSession;
+        }
         if (endedSession != null) {
           await _openSharedMasteryResults(
             GameMasteryResultsPayload.fromEndedBackendSession(endedSession),
@@ -514,7 +533,7 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
               alreadyEndedSession: _endedSessionForResults,
               endGame: () async {
                 final gameProv = ref.read(gameProvider.notifier);
-                final endedSession = await gameProv.endGame();
+                var endedSession = await gameProv.endGame();
                 _endedSessionForResults = withSessionWordsFromTurns(endedSession);
                 return endedSession;
               },

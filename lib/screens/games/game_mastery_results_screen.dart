@@ -88,6 +88,8 @@ class GameMasteryResultsScreen extends StatefulWidget {
   static const Key offlineKey = ValueKey<String>('play-mastery-offline');
 
   static const Key scoreKey = ValueKey<String>('play-mastery-score');
+  static const Key progressNotSavedKey =
+      ValueKey<String>('play-mastery-progress-not-saved');
 
   static const Key unsureKey = ValueKey<String>('play-mastery-unsure');
 
@@ -350,6 +352,20 @@ class _GameMasteryResultsScreenState extends State<GameMasteryResultsScreen> {
             ),
             const SizedBox(height: LingAfriqTokens.spacing16),
             _body(l10n, palette),
+            if (_payload != null &&
+                (_payload!.session.metadata[kLearnerProgressNotSavedKey] ==
+                        true ||
+                    _payload!.session.metadata['turn_completion_error'] ==
+                        true)) ...<Widget>[
+              const SizedBox(height: LingAfriqTokens.spacing16),
+              Text(
+                l10n.gamesLearnerProgressNotSaved,
+                key: GameMasteryResultsScreen.progressNotSavedKey,
+                style: lingBody(palette.onSurface),
+                softWrap: true,
+                overflow: TextOverflow.visible,
+              ),
+            ],
             if (_payload != null &&
                 _payload!.skillDeltas.isNotEmpty) ...<Widget>[
               const SizedBox(height: LingAfriqTokens.spacing16),

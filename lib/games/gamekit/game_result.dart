@@ -915,3 +915,67 @@ Map<String, dynamic> turnFeedbackWithWord(
   }
   return out;
 }
+
+/// Session metadata key set when a learner-model write failed (F-056 AC3).
+const String kLearnerProgressNotSavedKey = 'learner_writeback_failed';
+
+/// F-056 AC3: when a BaseGameScreen session ends, the learner model receives one
+/// verified play event per stored, answered turn. Skipped turns are not answers
+/// and turns already recorded through [GameKitLearnerGraphWriter] are not
+/// written twice. Skill and item ids are the stored turn card ids, matching
+/// GameKit. Returns the session with measured skill snapshots for results.
+/// Errors are rethrown so the caller can report them instead of swallowing.
+Future<backend.GameSession> writeVerifiedPlayEventsForEndedSession(
+  backend.GameSession session, {
+  LearnerModelService? learnerModel,
+}) async {
+  final model = learnerModel ?? LearnerModelService.instance;
+  final learnerId = session.userId.trim();
+  if (learnerId.isEmpty) {
+    throw StateError('ended session has no stored learner id');
+  }
+  if (!model.isInitialized) {
+    await model.initialize();
+  }
+  final alreadyRecorded = (session.metadata['recorded_turn_ids'] as List<dynamic>?)
+          ?.map((e) => e.toString())
+          .toSet() ??
+      <String>{};
+  final snapshots = Map<String, dynamic>.from(
+    session.metadata['skill_mastery_snapshots'] as Map? ?? const {},
+  );
+  final recorded = <String>[...alreadyRecorded];
+  for (var i = 0; i < session.turns.length; i++) {
+    final turn = session.turns[i];
+    if (turn.result == backend.GameResult.skipped) continue;
+    final cardId = turn.cardId.trim();
+    if (cardId.isEmpty) continue;
+    final turnId = '${session.sessionId}_legacy_$i';
+    if (alreadyRecorded.contains(turnId)) continue;
+    final prior = snapshots[cardId];
+    final before = prior is Map && prior['before'] is num
+        ? (prior['before'] as num).toDouble()
+        : model.getState(learnerId: learnerId, skillId: cardId).mastery;
+    await model.recordPracticeEvent(
+      turnId: turnId,
+      sessionId: session.sessionId,
+      learnerId: learnerId,
+      itemId: cardId,
+      skillId: cardId,
+      wasCorrect: turn.result == backend.GameResult.correct,
+      timestamp: turn.timestamp,
+      source: 'base_game',
+    );
+    final after = model.getState(learnerId: learnerId, skillId: cardId).mastery;
+    snapshots[cardId] = {'before': before, 'after': after};
+    recorded.add(turnId);
+  }
+  return session.copyWith(
+    metadata: {
+      ...session.metadata,
+      'recorded_turn_ids': recorded,
+      'learner_events_recorded': recorded.length,
+      if (snapshots.isNotEmpty) 'skill_mastery_snapshots': snapshots,
+    },
+  );
+}

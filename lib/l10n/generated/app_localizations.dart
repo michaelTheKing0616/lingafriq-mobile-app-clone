@@ -15830,6 +15830,12 @@ abstract class AppLocalizations {
   /// **'Story Canvas'**
   String get storyBuilder064Canvas;
 
+  /// No description provided for @gamesLearnerProgressNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your learning progress from this round could not be saved.'**
+  String get gamesLearnerProgressNotSaved;
+
   /// No description provided for @storyBuilder064ShareToCircle.
   ///
   /// In en, this message translates to:

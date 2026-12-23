@@ -9179,6 +9179,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyBuilder064Canvas => 'Story Canvas';
 
   @override
+  String get gamesLearnerProgressNotSaved =>
+      'Your learning progress from this round could not be saved.';
+
+  @override
   String get storyBuilder064ShareToCircle => 'Share to a circle';
 
   @override
