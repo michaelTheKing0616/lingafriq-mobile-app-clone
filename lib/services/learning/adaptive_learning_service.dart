@@ -76,13 +76,33 @@ class UserPerformanceMetrics {
   }
 }
 
+/// Parse a stored recommended difficulty without inventing a fallback.
+///
+/// Missing, null, blank, or unknown values stay unlabeled (`null`).
+/// Known [DifficultyLevel] names, including stored `beginner`, are kept.
+DifficultyLevel? recommendedDifficultyFromStored(Object? value) {
+  if (value is! String) {
+    return null;
+  }
+  final String trimmed = value.trim();
+  if (trimmed.isEmpty) {
+    return null;
+  }
+  for (final DifficultyLevel level in DifficultyLevel.values) {
+    if (level.name == trimmed) {
+      return level;
+    }
+  }
+  return null;
+}
+
 /// Learning Recommendation
 class LearningRecommendation {
   final String type; // 'exercise', 'story', 'vocabulary', 'grammar'
   final String id;
   final String title;
   final String? description;
-  final DifficultyLevel recommendedDifficulty;
+  final DifficultyLevel? recommendedDifficulty;
   final double confidence; // 0.0 - 1.0
   final String reasoning;
   final List<String> focusAreas;
@@ -93,7 +113,7 @@ class LearningRecommendation {
     required this.id,
     required this.title,
     this.description,
-    required this.recommendedDifficulty,
+    this.recommendedDifficulty,
     required this.confidence,
     required this.reasoning,
     required this.focusAreas,
@@ -106,9 +126,8 @@ class LearningRecommendation {
       id: json['id'] ?? '',
       title: json['title'] ?? '',
       description: json['description'],
-      recommendedDifficulty: DifficultyLevel.values.firstWhere(
-        (d) => d.name == json['recommended_difficulty'],
-        orElse: () => DifficultyLevel.beginner,
+      recommendedDifficulty: recommendedDifficultyFromStored(
+        json['recommended_difficulty'],
       ),
       confidence: (json['confidence'] ?? 0.0).toDouble(),
       reasoning: json['reasoning'] ?? '',
@@ -206,8 +225,12 @@ class AdaptiveLearningService {
     }
   }
 
-  /// Get adaptive difficulty recommendation
-  Future<DifficultyLevel> getRecommendedDifficulty({
+  /// Get adaptive difficulty recommendation.
+  ///
+  /// Returns a stored [DifficultyLevel] when the payload names one.
+  /// Missing, blank, or unknown values stay unlabeled.
+  /// Failed or non-200 loads return `null` instead of inventing beginner.
+  Future<DifficultyLevel?> getRecommendedDifficulty({
     required String userId,
     required String language,
     String? skill,
@@ -225,18 +248,20 @@ class AdaptiveLearningService {
       );
 
       if (response.statusCode == 200) {
-        final data = response.data['data'] ?? response.data;
-        final levelStr = data['recommended_difficulty'] ?? 'beginner';
-        return DifficultyLevel.values.firstWhere(
-          (d) => d.name == levelStr,
-          orElse: () => DifficultyLevel.beginner,
-        );
+        final Object? payload = response.data;
+        final Object? data = payload is Map
+            ? (payload['data'] ?? payload)
+            : payload;
+        if (data is! Map) {
+          return null;
+        }
+        return recommendedDifficultyFromStored(data['recommended_difficulty']);
       }
 
-      return DifficultyLevel.beginner;
+      return null;
     } catch (e) {
       debugPrint('Get recommended difficulty error: $e');
-      return DifficultyLevel.beginner;
+      return null;
     }
   }
 
