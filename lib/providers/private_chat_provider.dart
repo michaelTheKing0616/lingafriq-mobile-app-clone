@@ -107,7 +107,12 @@ class PrivateChatNotifier extends Notifier<PrivateChatState> {
           contacts.add(
             PrivateChatContact(
               id: id,
-              username: (normalized['username'] ?? normalized['name'] ?? 'Learner').toString(),
+              username: PrivateChatContact.storedName(
+                username: normalized['username'],
+                firstName: normalized['first_name'] ?? normalized['firstName'],
+                lastName: normalized['last_name'] ?? normalized['lastName'],
+                name: normalized['name'],
+              ),
               globalId: normalized['global_id']?.toString() ?? normalized['globalId']?.toString(),
               email: normalized['email']?.toString(),
               avatarUrl: normalized['avatar']?.toString(),

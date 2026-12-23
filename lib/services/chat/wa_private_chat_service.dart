@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:lingafriq/models/private_chat_contact.dart';
 import 'package:lingafriq/services/chat/dm_safety_policy.dart';
 import 'package:lingafriq/services/chat/outbox_message_queue.dart';
 import 'package:lingafriq/services/push/data_push_handler.dart';
@@ -199,7 +200,7 @@ class WaPrivateChatService {
         : const [];
 
     int? otherId;
-    String displayName = 'Learner';
+    String displayName = '';
     String? otherGlobalId;
     DmAgeBand peerAgeBand = DmAgeBand.unknown;
 
@@ -207,7 +208,12 @@ class WaPrivateChatService {
       final pid = _readUserId(p);
       if (pid != null && pid != myNumericId) {
         otherId = pid;
-        displayName = (p['username'] ?? p['first_name'] ?? displayName).toString();
+        displayName = PrivateChatContact.storedName(
+          username: p['username'],
+          firstName: p['first_name'] ?? p['firstName'],
+          lastName: p['last_name'] ?? p['lastName'],
+          name: p['name'],
+        );
         final fn = p['first_name']?.toString().trim() ?? '';
         final ln = p['last_name']?.toString().trim() ?? '';
         if (fn.isNotEmpty) {
