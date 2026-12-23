@@ -122,7 +122,6 @@ Widget polieWorkspaceBuildHostScaffold(
                 ),
               ),
             ),
-            AiDisclosureInfoButton(color: modeTheme.body),
             PopupMenuButton<String>(
               icon: Icon(Icons.more_vert_rounded, color: modeTheme.body),
               tooltip: 'More options',
@@ -156,6 +155,10 @@ Widget polieWorkspaceBuildHostScaffold(
               ],
             ),
           ],
+        ),
+        bottomNavigationBar: const SafeArea(
+          top: false,
+          child: AiDisclosureBar(),
         ),
         body: Column(
           children: [

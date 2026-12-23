@@ -524,7 +524,7 @@ class _PolieModeSwitcherRailState<T> extends State<PolieModeSwitcherRail<T>> {
           colors: [
             Colors.black,
             Colors.black,
-            Color(0x00000000),
+            Colors.transparent,
           ],
           stops: [0.0, 0.93, 1.0],
         ).createShader(bounds),

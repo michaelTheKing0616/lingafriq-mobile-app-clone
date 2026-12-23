@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/features/polie_workspace/polie_tutor_difficulty.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_tutor_practice.dart';
 import 'package:lingafriq/services/learning/living_dictionary_service.dart';
@@ -22,6 +23,17 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         layout.errorBanner(a.modeError),
+        if (a.modeError != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: OutlinedButton(
+                onPressed: a.isBusy ? null : a.onLoadTutorLesson,
+                child: const Text('Retry'),
+              ),
+            ),
+          ),
         // Compact horizontal topic strip (replaces dark desktop sidebar on phones)
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -75,9 +87,8 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                     const Spacer(),
                     DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
-                        value: difficulties.contains(a.tutorDifficulty.value)
-                            ? a.tutorDifficulty.value
-                            : difficulties.first,
+                        value: polieTutorDifficultyDropdownValue(a.tutorDifficulty.value),
+                        hint: Text('Level', style: LingAfriqFonts.roleStyle(fontSize: 13, color: cs.onSurfaceVariant)),
                         isDense: true,
                         style: LingAfriqFonts.roleStyle(
                           fontSize: 13,
@@ -88,7 +99,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                           for (final d in difficulties)
                             DropdownMenuItem(
                               value: d,
-                              child: Text(d[0].toUpperCase() + d.substring(1)),
+                              child: Text(d),
                             ),
                         ],
                         onChanged: (v) {

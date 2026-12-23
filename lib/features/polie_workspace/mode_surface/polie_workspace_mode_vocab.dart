@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/features/polie_workspace/polie_workspace_models.dart';
 import 'package:flutter/services.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
@@ -169,7 +170,7 @@ Widget buildPolieVocabModeSurface(PolieModeSurfaceArgs a) {
                       foregroundColor: cs.onPrimary,
                     ),
                     onPressed: a.isBusy ? null : a.onLoadVocabCard,
-                    child: Text(a.isBusy ? 'Loading...' : 'Load word'),
+                    child: Text(a.isBusy ? 'Loading...' : 'Next Word'),
                   ),
                 ],
               ),
@@ -217,9 +218,9 @@ Widget buildPolieVocabModeSurface(PolieModeSurfaceArgs a) {
                         ),
                       ),
                       const Spacer(),
-                      if (card.partOfSpeech.trim().isNotEmpty)
+                      if (polieVocabCardMetaLine(partOfSpeech: card.partOfSpeech, difficulty: card.difficulty).isNotEmpty)
                         Text(
-                          card.partOfSpeech,
+                          polieVocabCardMetaLine(partOfSpeech: card.partOfSpeech, difficulty: card.difficulty),
                           style: LingAfriqFonts.roleStyle(
                             fontSize: 12.5,
                             color: cs.onSurfaceVariant,
@@ -266,7 +267,7 @@ Widget buildPolieVocabModeSurface(PolieModeSurfaceArgs a) {
                   const SizedBox(height: 20),
                   if (!a.vocabReveal.value)
                     Text(
-                      'Tap card to reveal meaning',
+                      'Tap to reveal',
                       textAlign: TextAlign.center,
                       style: LingAfriqFonts.roleStyle(
                         fontSize: 13.5,
