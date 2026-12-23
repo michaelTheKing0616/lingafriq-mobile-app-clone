@@ -18,6 +18,22 @@ enum RecommendationType {
   quiz,
 }
 
+/// Stored language for a recommendation. Missing or blank stays unlabeled.
+String? storedRecommendationLanguage(Object? value) {
+  if (value is! String) return null;
+  final String trimmed = value.trim();
+  if (trimmed.isEmpty) return null;
+  return trimmed;
+}
+
+String? _recommendationLanguage({
+  required Object? itemLanguage,
+  String? requestLanguage,
+}) {
+  return storedRecommendationLanguage(itemLanguage) ??
+      storedRecommendationLanguage(requestLanguage);
+}
+
 /// Recommendation model
 class Recommendation {
   final String id;
@@ -216,7 +232,10 @@ class SmartRecommendationsService {
         description: item['description'] as String,
         imageUrl: item['imageUrl'] as String?,
         score: score.clamp(0.0, 1.0),
-        metadata: Map<String, dynamic>.from(item['metadata'] ?? {}),
+        metadata: <String, dynamic>{
+          ...Map<String, dynamic>.from(item['metadata'] ?? {}),
+          'language': item['language'],
+        },
       );
     }).toList();
 
@@ -243,7 +262,10 @@ class SmartRecommendationsService {
                 'type': 'lesson',
                 'title': lesson['title'] ?? lesson['name'] ?? 'Untitled Lesson',
                 'description': lesson['description'] ?? lesson['summary'] ?? '',
-                'language': lesson['language'] ?? language ?? 'yoruba',
+                'language': _recommendationLanguage(
+                  itemLanguage: lesson['language'],
+                  requestLanguage: language,
+                ),
                 'imageUrl': lesson['imageUrl'] ?? lesson['thumbnail'],
                 'metadata': {
                   'level': lesson['level'],
@@ -267,7 +289,10 @@ class SmartRecommendationsService {
                 'type': 'game',
                 'title': game['title'] ?? game['name'] ?? 'Untitled Game',
                 'description': game['description'] ?? game['summary'] ?? '',
-                'language': game['language'] ?? language ?? 'yoruba',
+                'language': _recommendationLanguage(
+                  itemLanguage: game['language'],
+                  requestLanguage: language,
+                ),
                 'imageUrl': game['imageUrl'] ?? game['thumbnail'],
                 'metadata': {
                   'category': game['category'],
@@ -295,7 +320,7 @@ class SmartRecommendationsService {
                 'type': 'article',
                 'title': article['title'] ?? 'Untitled Article',
                 'description': article['excerpt'] ?? article['summary'] ?? '',
-                'language': article['country'] ?? language ?? 'yoruba',
+                'language': storedRecommendationLanguage(article['language']),
                 'imageUrl': article['imageUrl'] ?? article['thumbnail'],
                 'metadata': {
                   'category': article['category'],
@@ -320,7 +345,10 @@ class SmartRecommendationsService {
                 'type': 'story',
                 'title': story['title'] ?? story['name'] ?? 'Untitled Story',
                 'description': story['description'] ?? story['summary'] ?? '',
-                'language': story['language'] ?? language ?? 'yoruba',
+                'language': _recommendationLanguage(
+                  itemLanguage: story['language'],
+                  requestLanguage: language,
+                ),
                 'imageUrl': story['imageUrl'] ?? story['thumbnail'],
                 'metadata': {
                   'level': story['level'],
@@ -345,7 +373,10 @@ class SmartRecommendationsService {
                 'type': 'quiz',
                 'title': quiz['title'] ?? quiz['name'] ?? 'Untitled Quiz',
                 'description': quiz['description'] ?? quiz['summary'] ?? '',
-                'language': quiz['language'] ?? language ?? 'yoruba',
+                'language': _recommendationLanguage(
+                  itemLanguage: quiz['language'],
+                  requestLanguage: language,
+                ),
                 'imageUrl': quiz['imageUrl'] ?? quiz['thumbnail'],
                 'metadata': {
                   'level': quiz['level'],
