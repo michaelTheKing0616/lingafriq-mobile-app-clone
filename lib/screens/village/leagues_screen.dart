@@ -93,8 +93,44 @@ class _LeaguesScreenState extends ConsumerState<LeaguesScreen> {
               OutlinedButton(
                 onPressed: () async {
                   HapticFeedback.selectionClick();
+                  // P-210 (F-141 AC2): confirm before leaving, and report the server result honestly.
+                  final confirmed = await showDialog<bool>(
+                    context: context,
+                    builder: (dialogContext) => AlertDialog(
+                      title: const Text('Leave leagues?'),
+                      content: const Text(
+                        'You will leave public leagues. Your learning progress stays the same, and you can join again later.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(dialogContext).pop(false),
+                          child: const Text('Cancel'),
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.of(dialogContext).pop(true),
+                          child: const Text('Leave leagues'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (confirmed != true || !mounted) return;
                   final ok = await notifier.optOutOfLeagues();
-                  if (ok && mounted) setState(() {});
+                  if (!mounted) return;
+                  if (ok) {
+                    setState(() {});
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('You left leagues.')),
+                    );
+                  } else {
+                    await notifier.refreshLeagueMembership();
+                    if (!mounted) return;
+                    setState(() {});
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Could not leave leagues. Please try again.'),
+                      ),
+                    );
+                  }
                 },
                 style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(48.h)),
                 child: const Text('Leave leagues'),
