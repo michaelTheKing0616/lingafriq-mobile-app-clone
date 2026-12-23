@@ -57,7 +57,7 @@ class EchoKaraokeScreen extends ConsumerStatefulWidget {
   static const practiceLabel =
       'Practice — ranked scores need a verified pronunciation check.';
   static const errorCopy =
-      'We could not load songs for this language yet. Check your connection and try again.';
+      'We could not load songs for this language yet. Check your connection and Retry.';
   static const songsPendingCopy =
       'Licensed songs are on the way. You can still practice with cleared study phrases when they appear here.';
   static const underReviewCopy = 'Content under review';

@@ -42,6 +42,8 @@ class DanfoRushScreen extends StatefulWidget {
   static const Key retryKey = ValueKey<String>('taxi-survival-retry');
   static const Key unavailableKey = ValueKey<String>('taxi-survival-unavailable');
   static const Key audioMissingKey = ValueKey<String>('taxi-survival-audio-missing');
+  static const errorCopy =
+      'We could not load this round. Check your connection and Retry.';
 
   /// Test hook: inject calls that include licensed human recordings.
   final List<DanfoStopCall>? initialPlayableCalls;
@@ -57,8 +59,6 @@ class _DanfoRushScreenState extends State<DanfoRushScreen> {
       'That bus was heading somewhere else. Replay the call and match the stop you heard.';
   static const practiceLabel =
       'Practice — scores are for learning only until native recordings ship.';
-  static const errorCopy =
-      'We could not load this round. Check your connection and try again.';
 
   final AudioPlayer _player = AudioPlayer();
   DanfoRushPhase _phase = DanfoRushPhase.loading;
@@ -101,7 +101,7 @@ class _DanfoRushScreenState extends State<DanfoRushScreen> {
     } catch (_) {
       setState(() {
         _phase = DanfoRushPhase.error;
-        _loadError = errorCopy;
+        _loadError = DanfoRushScreen.errorCopy;
       });
     }
   }
