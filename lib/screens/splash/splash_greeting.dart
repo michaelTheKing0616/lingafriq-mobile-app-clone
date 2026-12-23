@@ -19,12 +19,25 @@ class SplashGreeting {
     'am': 'ሰላም',
   };
 
-  /// Greeting for a stored language code, or null when the code is missing,
-  /// blank, or not in [byLanguage]. Does not invent Yoruba.
+  /// Stored slug forms this app writes for languages that already have a
+  /// greeting. Profile sync and older onboarding can persist these slugs.
+  static const Map<String, String> _slugToIso = {
+    'yoruba': 'yo',
+    'hausa': 'ha',
+    'igbo': 'ig',
+    'swahili': 'sw',
+    'zulu': 'zu',
+    'amharic': 'am',
+  };
+
+  /// Greeting for a stored language code or slug, or null when the value is
+  /// missing, blank, or not a stored language with a greeting. Does not invent
+  /// Yoruba for a missing or unknown language.
   static String? textFor(String? languageCode) {
     final code = languageCode?.trim().toLowerCase() ?? '';
     if (code.isEmpty) return null;
-    return byLanguage[code];
+    final iso = _slugToIso[code] ?? code;
+    return byLanguage[iso];
   }
 
   /// Reads the last greeting, or builds one from the stored learning language.
