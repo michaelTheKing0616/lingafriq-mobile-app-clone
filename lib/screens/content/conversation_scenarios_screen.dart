@@ -167,7 +167,7 @@ class _ConversationScenariosScreenBodyState
             contextImage: item['contextImage']?.toString(),
             context: item['context']?.toString() ?? description,
             language: item['language']?.toString() ?? language,
-            practiceType: _normalizePracticeType(item['practiceType']?.toString()),
+            practiceType: _normalizePracticeType(item['practiceType']),
           );
         })
         .whereType<ConversationScenario>()
@@ -193,14 +193,18 @@ class _ConversationScenariosScreenBodyState
     return int.tryParse(text) ?? num.tryParse(text)?.toInt();
   }
 
-  String _normalizePracticeType(String? raw) {
-    final normalized = (raw ?? '').trim().toLowerCase();
+  String? _normalizePracticeType(dynamic raw) {
+    final String normalized = raw?.toString().trim().toLowerCase() ?? '';
+    if (normalized.isEmpty) return null;
     if (normalized == 'conversation' || normalized == 'chat') return 'conversation';
     if (normalized == 'debate') return 'debate';
-    if (normalized == 'photo' || normalized == 'photo_context' || normalized == 'photo-context') {
+    if (normalized == 'photo' ||
+        normalized == 'photo_context' ||
+        normalized == 'photo-context') {
       return 'photo';
     }
-    return 'roleplay';
+    if (normalized == 'roleplay') return 'roleplay';
+    return normalized;
   }
 
   Future<void> _loadProgress() async {
@@ -262,9 +266,10 @@ class _ConversationScenariosScreenBodyState
 
     HapticFeedback.mediumImpact();
 
-    final practiceType = _normalizePracticeType(scenario.practiceType);
-    final isRoleplay = practiceType == 'roleplay';
-    final runtimeMode = isRoleplay ? PolieMode.roleplay : PolieMode.conversation;
+    final String? practiceType = _normalizePracticeType(scenario.practiceType);
+    final bool isRoleplay = practiceType == 'roleplay';
+    final PolieMode runtimeMode =
+        isRoleplay ? PolieMode.roleplay : PolieMode.conversation;
     final scenarioContext = <String, dynamic>{
       'isDebateContext': practiceType == 'debate',
       'isPhotoContext': practiceType == 'photo',
@@ -320,7 +325,8 @@ class _ConversationScenariosScreenBodyState
             sourceLanguage: '',
             targetLanguage: targetLanguage,
             initialMode: runtimeMode,
-            initialRoleplayScene: isRoleplay ? _sceneFromPracticeType(practiceType) : null,
+            initialRoleplayScene:
+                isRoleplay ? _sceneFromPracticeType(practiceType!) : null,
           ),
         ),
       ).then((_) {
@@ -615,7 +621,7 @@ class ConversationScenario {
   final String? contextImage;
   final String context;
   final String language;
-  final String practiceType; // roleplay | debate | photo
+  final String? practiceType; // roleplay | conversation | debate | photo when stored
 
   ConversationScenario({
     required this.id,
@@ -626,7 +632,7 @@ class ConversationScenario {
     this.contextImage,
     required this.context,
     required this.language,
-    this.practiceType = 'roleplay',
+    this.practiceType,
   });
 }
 
@@ -674,6 +680,12 @@ class _ScenarioCard extends StatelessWidget {
     return difficulty;
   }
 
+  String? get _storedPracticeTypeLabel {
+    final String? practiceType = scenario.practiceType?.trim();
+    if (practiceType == null || practiceType.isEmpty) return null;
+    return practiceType;
+  }
+
   String _semanticsLabel() {
     final String? difficulty = _storedDifficultyLabel;
     if (difficulty == null) {
@@ -687,6 +699,7 @@ class _ScenarioCard extends StatelessWidget {
     final isDark = context.isDarkMode;
     final difficultyColor = _getDifficultyColor();
     final String? storedDifficultyLabel = _storedDifficultyLabel;
+    final String? storedPracticeTypeLabel = _storedPracticeTypeLabel;
 
     return Container(
       margin: EdgeInsets.only(bottom: PolieSpacing.md),
@@ -806,25 +819,29 @@ class _ScenarioCard extends StatelessWidget {
                             ),
                             SizedBox(width: PolieSpacing.sm),
                           ],
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: PolieSpacing.sm,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: PolieColors.primary.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(PolieRadius.sm),
-                            ),
-                            child: Text(
-                              scenario.practiceType.toUpperCase(),
-                              style: PolieTypography.label(context).copyWith(
-                                color: PolieColors.primary,
-                                fontSize: 10.sp,
+                          if (storedPracticeTypeLabel != null) ...[
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: PolieSpacing.sm,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: PolieColors.primary.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(PolieRadius.sm),
+                              ),
+                              child: Text(
+                                storedPracticeTypeLabel.toUpperCase(),
+                                style: PolieTypography.label(context).copyWith(
+                                  color: PolieColors.primary,
+                                  fontSize: 10.sp,
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                           if (scenario.estimatedTime != null) ...[
-                            SizedBox(width: PolieSpacing.sm),
+                            if (storedDifficultyLabel != null ||
+                                storedPracticeTypeLabel != null)
+                              SizedBox(width: PolieSpacing.sm),
                             Icon(
                               Icons.access_time,
                               size: 14.sp,
