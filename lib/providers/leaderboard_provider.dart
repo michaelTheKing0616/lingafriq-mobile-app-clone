@@ -585,7 +585,7 @@ class LeaderboardProvider extends Notifier<BaseProviderState>
       return false;
     } catch (e) {
       logger.error('League opt-in failed', tag: 'leaderboard', error: e);
-      _leagueStatusMessage = 'Could not join leagues. Check your connection and try again.';
+      _leagueStatusMessage = 'Could not join leagues. Check your connection and Retry.';
       state = state.copyWith();
       return false;
     }
