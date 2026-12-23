@@ -8,7 +8,9 @@ import 'package:lingafriq/games/gamekit/game_session.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/language_response.dart';
+import 'package:lingafriq/learning/learner_model/learner_model_service.dart';
 import 'package:lingafriq/models/offline/local_vocabulary.dart';
+import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/providers/gamification_provider.dart';
 import 'package:lingafriq/screens/games/game_mastery_results_screen.dart';
 import 'package:lingafriq/services/offline/local_database_service.dart';
@@ -27,6 +29,55 @@ const int kWordMatchMinPairs = 2;
 
 /// Cap a round so the two columns stay usable on a phone.
 const int kWordMatchMaxPairs = 6;
+
+/// F-057 AC3: writes one verified learner-model event per recorded outcome for
+/// the signed-in learner and returns metadata with measured skill snapshots.
+/// Without a stored learner id nothing is written and progress is not claimed.
+Future<Map<String, dynamic>> wordMatchVocabularyWritebackMetadata({
+required String sessionId,
+required String? learnerId,
+required List<({String vocabId, bool correct})> outcomes,
+required Map<String, dynamic> base,
+LearnerModelService? learnerModel,
+}) async {
+  if (learnerId == null || outcomes.isEmpty) return base;
+  try {
+    final model = learnerModel ?? LearnerModelService.instance;
+    if (!model.isInitialized) await model.initialize();
+    final snapshots = <String, dynamic>{};
+    final recorded = <String>[];
+    for (var i = 0; i < outcomes.length; i++) {
+      final outcome = outcomes[i];
+      final skillId = outcome.vocabId;
+      final prior = snapshots[skillId];
+      final before = prior is Map && prior['before'] is num
+          ? (prior['before'] as num).toDouble()
+          : model.getState(learnerId: learnerId, skillId: skillId).mastery;
+      final turnId = '${sessionId}_vocab_$i';
+      await model.recordPracticeEvent(
+        turnId: turnId,
+        sessionId: sessionId,
+        learnerId: learnerId,
+        itemId: skillId,
+        skillId: skillId,
+        wasCorrect: outcome.correct,
+        source: 'word_match',
+      );
+      final after =
+          model.getState(learnerId: learnerId, skillId: skillId).mastery;
+      snapshots[skillId] = {'before': before, 'after': after};
+      recorded.add(turnId);
+    }
+    return {
+      ...base,
+      'recorded_turn_ids': recorded,
+      'learner_events_recorded': recorded.length,
+      'skill_mastery_snapshots': snapshots,
+    };
+  } catch (_) {
+    return {...base, kLearnerProgressNotSavedKey: true};
+  }
+}
 
 /// Word Match. Content comes from due or reviewed learner words only.
 class WordMatchGame extends ConsumerStatefulWidget {
@@ -65,6 +116,8 @@ enum _WordMatchLoadStatus { loading, empty, unavailable, ready }
 
 class _WordMatchGameState extends ConsumerState<WordMatchGame> {
   List<WordPair> _wordPairs = [];
+  /// F-057 AC3: verified outcomes per stored vocabulary id, in play order.
+  final List<({String vocabId, bool correct})> _vocabOutcomes = [];
   List<WordCard> _leftCards = [];
   List<WordCard> _rightCards = [];
   WordCard? _selectedLeft;
@@ -172,6 +225,7 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
           english: prompt,
           translation: target,
           audioPath: word.audioPath,
+          vocabId: word.id.trim().isEmpty ? null : word.id.trim(),
         ),
       );
     }
@@ -182,6 +236,7 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
     _wordPairs = pairs;
     _toneTwinGroups = wordMatchToneTwinGroups(pairs);
     _toneTwinMode = false;
+    _vocabOutcomes.clear();
     final shuffledPairs = List<WordPair>.from(_wordPairs)..shuffle();
     _leftCards = shuffledPairs
         .map(
@@ -292,6 +347,10 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
     if (_selectedLeft == null || _selectedRight == null) return;
 
     final isMatch = _selectedLeft!.pair == _selectedRight!.pair;
+    final leftVocabId = _selectedLeft!.pair.vocabId;
+    if (leftVocabId != null) {
+      _vocabOutcomes.add((vocabId: leftVocabId, correct: isMatch));
+    }
     final soundEffects = ref.read(soundEffectsProvider);
 
     if (isMatch) {
@@ -342,20 +401,39 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
     await _openSharedResults();
   }
 
+  String? _storedLearnerId() {
+    try {
+      final id = ref.read(userProvider)?.id;
+      return id?.toString();
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> _openSharedResults() async {
     if (!mounted) return;
     final started = _roundStartedAt ?? DateTime.now();
-    final payload = GameMasteryResultsPayload(
-      session: GameSession(
-        sessionId:
-            'word_match_${widget.language.id}_${started.millisecondsSinceEpoch}',
-        userId: 'local',
+    final sessionId =
+        'word_match_${widget.language.id}_${started.millisecondsSinceEpoch}';
+    final learnerId = _storedLearnerId();
+    final metadata = await wordMatchVocabularyWritebackMetadata(
+      sessionId: sessionId,
+      learnerId: learnerId,
+      outcomes: List.of(_vocabOutcomes),
+      base: const {'practice_not_scored': true},
+    );
+    if (!mounted) return;
+    final session = GameSession(
+      sessionId: sessionId,
+        userId: learnerId ?? 'local',
         gameId: 'word_match',
         language: _languageKey,
         startTime: started,
-        metadata: const {'practice_not_scored': true},
-      ),
-      skillDeltas: const [],
+        metadata: metadata,
+      );
+    final payload = GameMasteryResultsPayload(
+      session: session,
+      skillDeltas: skillDeltasFromGameSession(session),
       practiceNotScored: true,
     );
     await Navigator.of(context).pushReplacement(
@@ -383,6 +461,7 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
 
   Future<void> _startToneTwinRound() async {
     if (_toneTwinGroups.isEmpty) return;
+    _vocabOutcomes.clear();
     setState(() {
       _toneTwinMode = true;
       _toneTwinIndex = 0;
@@ -421,6 +500,10 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
     if (!mounted) return;
     final correct =
         nfc(choice.translation.trim()) == nfc(target.translation.trim());
+    final targetVocabId = target.vocabId;
+    if (targetVocabId != null) {
+      _vocabOutcomes.add((vocabId: targetVocabId, correct: correct));
+    }
     final word = GameSessionWord(
       cardId: 'tone_twin_${target.translation}',
       word: target.translation,
@@ -454,25 +537,34 @@ class _WordMatchGameState extends ConsumerState<WordMatchGame> {
     _roundOpen = false;
     if (!mounted) return;
     final started = _roundStartedAt ?? DateTime.now();
-    final payload = GameMasteryResultsPayload(
-      session: GameSession(
-        sessionId:
-            'word_match_tone_twin_${widget.language.id}_${started.millisecondsSinceEpoch}',
-        userId: 'local',
+    final sessionId =
+        'word_match_tone_twin_${widget.language.id}_${started.millisecondsSinceEpoch}';
+    final learnerId = _storedLearnerId();
+    final metadata = await wordMatchVocabularyWritebackMetadata(
+      sessionId: sessionId,
+      learnerId: learnerId,
+      outcomes: List.of(_vocabOutcomes),
+      base: {
+      'practice_not_scored': true,
+      kSessionMatchedWordsKey: [
+        for (final w in _toneTwinMatched) w.toJson(),
+      ],
+      kSessionMistakeWordsKey: [
+        for (final w in _toneTwinMistakes) w.toJson(),
+      ],
+    });
+    if (!mounted) return;
+    final session = GameSession(
+        sessionId: sessionId,
+        userId: learnerId ?? 'local',
         gameId: 'word_match',
         language: _languageKey,
         startTime: started,
-        metadata: {
-          'practice_not_scored': true,
-          kSessionMatchedWordsKey: [
-            for (final w in _toneTwinMatched) w.toJson(),
-          ],
-          kSessionMistakeWordsKey: [
-            for (final w in _toneTwinMistakes) w.toJson(),
-          ],
-        },
-      ),
-      skillDeltas: const [],
+        metadata: metadata,
+    );
+    final payload = GameMasteryResultsPayload(
+      session: session,
+      skillDeltas: skillDeltasFromGameSession(session),
       practiceNotScored: true,
     );
     await Navigator.of(context).pushReplacement(
@@ -823,10 +915,14 @@ class WordPair {
   final String translation;
   final String? audioPath;
 
+  /// Stored learner vocabulary id, or null when the saved word has none.
+  final String? vocabId;
+
   WordPair({
     required this.english,
     required this.translation,
     this.audioPath,
+    this.vocabId,
   });
 
   @override

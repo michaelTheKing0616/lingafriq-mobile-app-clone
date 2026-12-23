@@ -3,9 +3,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/learning/learner_model/learner_model_service.dart';
 import 'package:lingafriq/models/language_response.dart';
 import 'package:lingafriq/models/offline/local_vocabulary.dart';
 import 'package:lingafriq/screens/games/game_mastery_results_screen.dart';
+import 'package:lingafriq/games/gamekit/game_result.dart';
+import 'package:lingafriq/games/gamekit/game_session.dart';
 import 'package:lingafriq/screens/games/word_match_game.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -142,6 +145,53 @@ void main() {
     expect(find.text('Congratulations!'), findsNothing);
     expect(find.byKey(GameMasteryResultsScreen.scoreKey), findsNothing);
   });
+  test('finished round writes verified vocabulary events per stored word id', () async {
+    final model = LearnerModelService.instance;
+    await model.initialize();
+    final metadata = await wordMatchVocabularyWritebackMetadata(
+      sessionId: 'wm_sess_unit_1',
+      learnerId: '7',
+      outcomes: const [
+        (vocabId: 'wm_v1', correct: false),
+        (vocabId: 'wm_v1', correct: true),
+        (vocabId: 'wm_v2', correct: true),
+      ],
+      base: const {'practice_not_scored': true},
+      learnerModel: model,
+    );
+    final events = model.eventsForSession('wm_sess_unit_1');
+    expect(events.map((e) => e.skillId).toList(), ['wm_v1', 'wm_v1', 'wm_v2']);
+    expect(events.map((e) => e.wasCorrect).toList(), [false, true, true]);
+    expect(events.every((e) => e.learnerId == '7'), isTrue);
+    expect(metadata['practice_not_scored'], isTrue);
+    final session = GameSession(
+      sessionId: 'wm_sess_unit_1',
+      userId: '7',
+      gameId: 'word_match',
+      language: 'hausa',
+      startTime: DateTime.utc(2026, 12, 23),
+      metadata: metadata,
+    );
+    expect(
+      skillDeltasFromGameSession(session).map((d) => d.skillId).toSet(),
+      {'wm_v1', 'wm_v2'},
+    );
+  });
+
+  test('no stored learner id writes nothing and claims no progress', () async {
+    final model = LearnerModelService.instance;
+    await model.initialize();
+    final metadata = await wordMatchVocabularyWritebackMetadata(
+      sessionId: 'wm_sess_unit_2',
+      learnerId: null,
+      outcomes: const [(vocabId: 'wm_v3', correct: true)],
+      base: const {'practice_not_scored': true},
+      learnerModel: model,
+    );
+    expect(model.eventsForSession('wm_sess_unit_2'), isEmpty);
+    expect(metadata.containsKey('skill_mastery_snapshots'), isFalse);
+  });
+
   toneTwinTests();
 }
 
