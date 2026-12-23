@@ -45,6 +45,28 @@ const _oldEnglishFailedLoadBodies = {
   'Try again to reload reviewed illustrations.',
   'Try again to reload reviewed story items.',
   'Try again to reload reviewed grammar cases.',
+  'We could not load your mastery map. Finish a scored arcade round and try again.',
+  'Could not start live translate. The server sent an invalid session. Tap Reconnect and try again.',
+  'Connection lost. Your network cut out. Tap reconnect to try again.',
+  'Could not start a live translate session. The server rejected the request. Wait a moment and try again.',
+  'Check your connection and try again. Nothing you typed was lost.',
+  "That one's on us. Your progress is safe, so try again in a moment.",
+  'Check your connection and try again. Your progress is saved.',
+  "Check your connection and try again. Nothing you've learned is lost.",
+  "We couldn't load store prices. Retry to try again.",
+  "We couldn't save. Your changes are still here, so try again.",
+  "We couldn't delete your account. Please try again.",
+  'Check your connection and try again.',
+  'We could not load this guide right now. Pull to refresh or try again when you are online.',
+  'That did not go through. Please try again.',
+  'Approvals could not load. Check your connection and try again.',
+  "You're offline. Your answers are saved on this phone. Connect, then try again.",
+  'Failed to load quizzes. Please try again.',
+  'Connect, then try again.',
+  'Unable to load cultural magazine. Please check your connection and try again.',
+  'Connect, then try again. You can also skip to start at A1.',
+  'We could not load this market round. Check your connection and try again.',
+  'We could not load songs for this language yet. Check your connection and try again.',
 };
 
 String _getterValue(String literalBlock) {
@@ -93,6 +115,18 @@ void main() {
         AppLocalizationsYo().lsErrorBody,
         'Your progress is safe. Retry in a moment.',
       );
+      expect(
+        AppLocalizationsYo().gamesMasteryMapError,
+        'We could not load your mastery map. Finish a scored arcade round and Retry.',
+      );
+      expect(
+        AppLocalizationsYo().gcErrorBody,
+        'Check your connection and Retry.',
+      );
+      expect(
+        AppLocalizationsYo().shellOfflineNext,
+        'Connect, then Retry.',
+      );
     },
   );
 
@@ -101,6 +135,10 @@ void main() {
     expect(
       AppLocalizationsFr().gdmError,
       'Impossible de charger les messages. Réessayez.',
+    );
+    expect(
+      AppLocalizationsFr().gcErrorBody,
+      'Vérifiez votre connexion et réessayez.',
     );
     expect(
       AppLocalizationsAr().lsErrorBody,
@@ -126,6 +164,10 @@ void main() {
       expect(
         yo.fillBlank059EmptyNext,
         'Try again after reviewed cloze items are available.',
+      );
+      expect(
+        yo.wordMatch057EmptyNext,
+        'Review some words, then try again.',
       );
     },
   );

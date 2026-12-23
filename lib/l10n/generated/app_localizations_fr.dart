@@ -329,7 +329,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gamesMasteryMapError =>
-      'We could not load your mastery map. Finish a scored arcade round and try again.';
+      'We could not load your mastery map. Finish a scored arcade round and Retry.';
 
   @override
   String get gamekitFeedbackError => 'We could not score that turn. Retry.';
@@ -422,7 +422,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get liveTranslateInvalidSession =>
-      'Could not start live translate. The server sent an invalid session. Tap Reconnect and try again.';
+      'Could not start live translate. The server sent an invalid session. Tap Reconnect and Retry.';
 
   @override
   String get liveTranslateStartSessionFirst =>
@@ -430,7 +430,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get liveTranslateConnectionLost =>
-      'Connection lost. Your network cut out. Tap reconnect to try again.';
+      'Connection lost. Your network cut out. Tap reconnect to Retry.';
 
   @override
   String liveTranslateSocketError(Object error) {
@@ -439,7 +439,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get liveTranslateSessionFailed =>
-      'Could not start a live translate session. The server rejected the request. Wait a moment and try again.';
+      'Could not start a live translate session. The server rejected the request. Wait a moment and Retry.';
 
   @override
   String liveTranslateCouldNotPlayAudio(Object error) {
@@ -1962,7 +1962,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subPriceError =>
-      'We couldn\'t load store prices. Retry to try again.';
+      'We couldn\'t load store prices. Retry.';
 
   @override
   String get subPlanMonthly => 'Plus mensuel';
@@ -5454,7 +5454,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingYouReOfflineYourAnswersAre =>
-      'You\'re offline. Your answers are saved on this phone. Connect, then try again.';
+      'You\'re offline. Your answers are saved on this phone. Connect, then Retry.';
 
   @override
   String get onboardingCouldnTReachSignIn => 'Couldn\'t reach sign-in';
@@ -6189,7 +6189,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shellFailedToLoadQuizzesPleaseTry =>
-      'Failed to load quizzes. Please try again.';
+      'Failed to load quizzes. Retry.';
 
   @override
   String get shellConnectionTimedOut52c8 => 'Connection timed out';
@@ -6577,7 +6577,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shellOfflineWhy => 'These tabs are not saved offline.';
 
   @override
-  String get shellOfflineNext => 'Connect, then try again.';
+  String get shellOfflineNext => 'Connect, then Retry.';
 
   @override
   String get searchFieldLabel => 'Search words, features, and content';
@@ -6764,7 +6764,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubTodayOfflineWhy => 'This plan is not saved on the phone.';
 
   @override
-  String get hubTodayOfflineNext => 'Connect, then try again.';
+  String get hubTodayOfflineNext => 'Connect, then Retry.';
 
   @override
   String get hubLearnPathAndLessons => 'Path and lessons';
@@ -6889,7 +6889,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubLearnOfflineWhy => 'This path is not saved on the phone.';
 
   @override
-  String get hubLearnOfflineNext => 'Connect, then try again.';
+  String get hubLearnOfflineNext => 'Connect, then Retry.';
 
   @override
   String get hubHSpeakTitle => 'Speak';
@@ -8631,7 +8631,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get magazineLoadFailed =>
-      'Unable to load cultural magazine. Please check your connection and try again.';
+      'Unable to load cultural magazine. Please check your connection and Retry.';
 
   @override
   String get magazineNoReviewedTranslation =>
@@ -8698,7 +8698,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get learnF012OfflineNext =>
-      'Connect, then try again. You can also skip to start at A1.';
+      'Connect, then Retry. You can also skip to start at A1.';
 
   @override
   String get learnF012Retry => 'Retry';
@@ -9327,7 +9327,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get marketBargaining068LoadError =>
-      'We could not load this market round. Check your connection and try again.';
+      'We could not load this market round. Check your connection and Retry.';
 
   @override
   String get marketBargaining068PolitenessUnavailable =>
@@ -9742,7 +9742,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get echoKaraoke075Error =>
-      'We could not load songs for this language yet. Check your connection and try again.';
+      'We could not load songs for this language yet. Check your connection and Retry.';
 
   @override
   String get echoKaraoke075Empty =>
