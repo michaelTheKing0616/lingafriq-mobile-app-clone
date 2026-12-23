@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -32,6 +34,15 @@ void main() {
       final pending = await SafetyReportOutbox.pending();
       expect(pending, hasLength(1));
       expect(pending.first['targetId'], 'peer-1');
+    });
+
+    test('failed block mute report status copy uses Retry not Try again', () {
+      final source =
+          File('lib/widgets/safety/safety_actions_sheet.dart').readAsStringSync();
+      expect(source, contains('Block failed. Retry.'));
+      expect(source, contains('Mute failed. Retry.'));
+      expect(source, contains('Report failed. Retry when online.'));
+      expect(source, isNot(contains('Try again')));
     });
 
     testWidgets('safety sheet shows block mute report actions', (tester) async {
