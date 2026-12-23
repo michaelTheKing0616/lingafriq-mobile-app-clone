@@ -105,13 +105,35 @@ void main() {
       expect(played, 1);
     });
 
-    testWidgets('offline state offers retry', (tester) async {
+    testWidgets('offline state shows Retry, not Try again', (tester) async {
       await pumpWidgetWithScreenUtil(
         tester,
         const MinimalPairDemoScreen(isOffline: true),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('pair-demo-offline')), findsOneWidget);
+      expect(find.text('You are offline'), findsOneWidget);
+      expect(
+        find.text('Reconnect to hear the tone contrast clips.'),
+        findsOneWidget,
+      );
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+    });
+
+    testWidgets('failed load shows Retry, not Try again', (tester) async {
+      await pumpWidgetWithScreenUtil(
+        tester,
+        MinimalPairDemoScreen(
+          packLoader: () async => throw Exception('load failed'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('pair-demo-error')), findsOneWidget);
+      expect(find.text('Demo unavailable'), findsOneWidget);
+      expect(find.text('Could not load the tone demo.'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
     });
   });
 }

@@ -283,7 +283,7 @@ class _MinimalPairDemoScreenState extends State<MinimalPairDemoScreen> {
           key: const ValueKey('pair-demo-offline'),
           title: 'You are offline',
           body: 'Reconnect to hear the tone contrast clips.',
-          actionLabel: 'Try again',
+          actionLabel: 'Retry',
           onAction: () {
             if (!widget.isOffline) _bootstrap();
           },
@@ -293,7 +293,7 @@ class _MinimalPairDemoScreenState extends State<MinimalPairDemoScreen> {
           key: const ValueKey('pair-demo-error'),
           title: 'Demo unavailable',
           body: _errorMessage ?? 'Something went wrong.',
-          actionLabel: 'Try again',
+          actionLabel: 'Retry',
           onAction: _bootstrap,
         );
       case MinimalPairDemoPhase.pair:
