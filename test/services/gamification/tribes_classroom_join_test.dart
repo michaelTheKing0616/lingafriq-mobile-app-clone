@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,9 +86,41 @@ void main() {
 
     await expectLater(
       service.joinTribe('tribe-1', ageBand: 'adult'),
-      throwsA(isA<ClassroomJoinDenied>()),
+      throwsA(
+        isA<ClassroomJoinDenied>().having(
+          (ClassroomJoinDenied e) => e.message,
+          'message',
+          'Could not confirm this tribe is safe to join. Retry.',
+        ),
+      ),
     );
     expect(adapter.postedJoin, isFalse);
+  });
+
+  // Source contract: failed tribe join checks must say Retry, not Try again.
+  test('failed tribe join copy uses Retry in service and selection screen', () {
+    const tribesServicePath = 'lib/services/gamification/tribes_service.dart';
+    const tribeSelectionPath =
+        'lib/screens/gamification/tribe_selection_screen.dart';
+
+    final String tribesService =
+        File(tribesServicePath).readAsStringSync();
+    final String tribeSelection =
+        File(tribeSelectionPath).readAsStringSync();
+
+    expect(
+      tribesService,
+      contains(
+        'Could not confirm this tribe is safe to join. Retry.',
+      ),
+    );
+    expect(tribesService, isNot(contains('safe to join. Try again.')));
+
+    expect(
+      tribeSelection,
+      contains('Could not check classroom join. Retry.'),
+    );
+    expect(tribeSelection, isNot(contains('classroom join. Try again.')));
   });
 }
 

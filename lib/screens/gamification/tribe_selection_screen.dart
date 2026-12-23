@@ -175,7 +175,7 @@ class _TribeSelectionScreenState extends ConsumerState<TribeSelectionScreen> {
               ? e.message
               : (e is DioException
                   ? TransportErrorPolicy.toUserMessage(e)
-                  : 'Could not check classroom join. Try again.');
+                  : 'Could not check classroom join. Retry.');
         });
         ErrorHandler.showError(context, e, customMessage: _tribeJoinErrorMessage(e));
       }

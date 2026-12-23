@@ -116,7 +116,7 @@ class TribesService {
       final Map<String, dynamic> details = tribePayload(await getTribe(tribeId));
       if (details.isEmpty) {
         throw const ClassroomJoinDenied(
-          'Could not confirm this tribe is safe to join. Try again.',
+          'Could not confirm this tribe is safe to join. Retry.',
         );
       }
       if (tribeIsClassroom(details)) {
