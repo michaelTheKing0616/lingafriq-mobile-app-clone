@@ -67,20 +67,31 @@ class _WaMediaGalleryScreenState extends State<WaMediaGalleryScreen> {
       Object? lastThreadError;
       for (final peerId in peerIds) {
         try {
-          final messagesRes = await ApiService.get(
-            Api.chatPrivateMessages(peerId),
-            queryParameters: {'page': 1, 'limit': 50},
-          );
-          final parsed = _parseMessageRows(messagesRes.data);
-          if (parsed == null) {
-            throw StateError('Chat messages payload was not a list.');
-          }
-          loadedAnyThread = true;
-          for (final message in parsed) {
-            final key = _messageKey(message);
-            if (seenMessageKeys.add(key)) {
-              messages.add(message);
+          // P-198: walk every stored page of the thread (server caps limit at
+          // 100) so older media is not missing from the gallery.
+          var page = 1;
+          while (true) {
+            final messagesRes = await ApiService.get(
+              Api.chatPrivateMessages(peerId),
+              queryParameters: {'page': page, 'limit': _threadPageSize},
+            );
+            final parsed = _parseMessageRows(messagesRes.data);
+            if (parsed == null) {
+              throw StateError('Chat messages payload was not a list.');
             }
+            loadedAnyThread = true;
+            for (final message in parsed) {
+              final key = _messageKey(message);
+              if (seenMessageKeys.add(key)) {
+                messages.add(message);
+              }
+            }
+            if (parsed.isEmpty ||
+                page >= _maxThreadPages ||
+                !_hasNextThreadPage(messagesRes.data, parsed.length, page)) {
+              break;
+            }
+            page += 1;
           }
         } catch (error) {
           lastThreadError = error;
@@ -134,6 +145,27 @@ class _WaMediaGalleryScreenState extends State<WaMediaGalleryScreen> {
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
+  }
+
+  static const int _threadPageSize = 100;
+  static const int _maxThreadPages = 50;
+
+  /// True when the server reports more pages, or (when it reports none) when
+  /// the page came back full. Stops at the server's totalPages when given.
+  static bool _hasNextThreadPage(dynamic raw, int rowCount, int page) {
+    Map<String, dynamic>? data;
+    if (raw is Map && raw['data'] is Map) {
+      data = Map<String, dynamic>.from(raw['data'] as Map);
+    } else if (raw is Map) {
+      data = Map<String, dynamic>.from(raw);
+    }
+    if (data != null) {
+      final totalPages = data['totalPages'];
+      if (totalPages is num) return page < totalPages.toInt();
+      final hasNext = data['hasNextPage'];
+      if (hasNext is bool) return hasNext;
+    }
+    return rowCount >= _threadPageSize;
   }
 
   static List<Map<String, dynamic>>? _parseMessageRows(dynamic raw) {
