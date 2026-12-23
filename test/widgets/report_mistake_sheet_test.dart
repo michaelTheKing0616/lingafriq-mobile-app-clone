@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/widgets/report_mistake_sheet.dart';
@@ -169,8 +171,24 @@ void main() {
       await tester.pump();
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Try again'), findsOneWidget);
+      expect(find.text('Could not send report. Retry.'), findsOneWidget);
+      expect(find.textContaining('Try again'), findsNothing);
       expect(find.text('Send report'), findsOneWidget);
+    });
+  });
+
+  group('failed report send copy', () {
+    test('source contract uses Retry, not Try again', () {
+      const expected = 'Could not send report. Retry.';
+      const forbidden = 'Could not send report. Try again.';
+      for (final relativePath in [
+        'lib/widgets/report_mistake_sheet.dart',
+        'lib/widgets/report_item_button.dart',
+      ]) {
+        final source = File(relativePath).readAsStringSync();
+        expect(source, contains(expected));
+        expect(source, isNot(contains(forbidden)));
+      }
     });
   });
 }

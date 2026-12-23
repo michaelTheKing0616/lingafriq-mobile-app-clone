@@ -183,7 +183,7 @@ class _ReportMistakeSheetState extends State<ReportMistakeSheet> {
         case ReportMistakeOutcome.queued:
           _statusMessage = 'Report queued. It will send when you are back online.';
         case ReportMistakeOutcome.error:
-          _statusMessage = 'Could not send report. Try again.';
+          _statusMessage = 'Could not send report. Retry.';
         case ReportMistakeOutcome.sending:
         case ReportMistakeOutcome.idle:
           _statusMessage = null;
