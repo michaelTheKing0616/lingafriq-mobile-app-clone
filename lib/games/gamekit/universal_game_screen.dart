@@ -77,6 +77,7 @@ class _UniversalGameScreenState extends BaseGameScreenState<UniversalGameScreen>
   bool _practiceNotScored = false;
   String? _lastLearnerRecordingPath;
   bool _startGuideDone = false;
+  bool _contentLoadFailed = false;
   late final String _loadingFact;
 
   // Game avatar controller
@@ -192,6 +193,7 @@ class _UniversalGameScreenState extends BaseGameScreenState<UniversalGameScreen>
       _immediateLocalCorrect = null;
       _showCelebration = false;
       _wrongAnswerErrorTypeId = null;
+      _contentLoadFailed = false;
     });
 
     try {
@@ -199,10 +201,18 @@ class _UniversalGameScreenState extends BaseGameScreenState<UniversalGameScreen>
 
       _currentContent = await _game.loadContent(_kitSession!);
       _round++;
-      setState(() {});
+      if (mounted) {
+        setState(() {
+          _contentLoadFailed = false;
+        });
+      }
     } catch (e) {
       debugPrint('Error loading content: $e');
-      setError('Failed to load content. Please try again.');
+      if (!mounted) return;
+      setState(() {
+        _currentContent = null;
+        _contentLoadFailed = true;
+      });
     }
   }
 
@@ -392,6 +402,26 @@ class _UniversalGameScreenState extends BaseGameScreenState<UniversalGameScreen>
         input: widget.startGuide!,
         onStart: () => setState(() => _startGuideDone = true),
         onSkip: () => setState(() => _startGuideDone = true),
+      );
+    }
+
+    if (_contentLoadFailed) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'Failed to load content.',
+              style: TextStyle(fontSize: 16.sp),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 2.h),
+            FilledButton(
+              onPressed: _loadNewContent,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
       );
     }
 
