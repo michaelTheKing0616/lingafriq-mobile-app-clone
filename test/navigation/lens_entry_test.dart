@@ -116,15 +116,18 @@ void main() {
       action: LensAction.pointSay,
       offline: false,
       recognizerPresent: false,
+      pointSayLanguage: 'hausa',
     );
     expect(onlinePoint, isA<PointAndSayScreen>());
     expect((onlinePoint as PointAndSayScreen).classifier, isNull);
     expect(onlinePoint.hasInternet, isNull);
+    expect(onlinePoint.language, 'hausa');
 
     final Widget offlinePoint = lensDestination(
       action: LensAction.pointSay,
       offline: true,
       recognizerPresent: true,
+      pointSayLanguage: 'hausa',
     );
     expect(offlinePoint, isA<PointAndSayScreen>());
     expect((offlinePoint as PointAndSayScreen).classifier, isNull);
