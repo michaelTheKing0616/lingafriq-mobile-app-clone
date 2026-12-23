@@ -12,6 +12,15 @@ final ttsProvider = NotifierProvider<TTSProvider, BaseProviderState>(() {
   return TTSProvider();
 });
 
+/// Stored TTS language. Missing, null, or blank stays unlabeled.
+String? storedTtsProviderLanguage(String? language) {
+  final String stored = language?.trim() ?? '';
+  if (stored.isEmpty) {
+    return null;
+  }
+  return stored;
+}
+
 /// Unified African-accented TTS for the entire app (games, tutor, vocab, Polie).
 ///
 /// Resolves audio via [AfricanTtsService] (Gold → Silver → Bronze) and plays
@@ -47,19 +56,22 @@ class TTSProvider extends BaseProvider {
 
   Future<bool> speak(
     String text, {
-    String languageName = 'english',
+    String? languageName,
     String? voice,
     double speed = 1.0,
   }) async {
     final normalizedText = text.trim();
     if (normalizedText.isEmpty) return false;
 
+    final String? storedLanguage = storedTtsProviderLanguage(languageName);
+    if (storedLanguage == null) return false;
+
     try {
       await stop();
       await AfricanTtsBootstrap.ensureManifestLoaded();
 
       final resolution = await _african.resolve(
-        language: languageName.trim(),
+        language: storedLanguage,
         text: normalizedText,
         speed: speed,
         voice: voice,
@@ -70,7 +82,7 @@ class TTSProvider extends BaseProvider {
           'TTS unavailable',
           tag: 'tts',
           context: {
-            'language': languageName,
+            'language': storedLanguage,
             'reason': resolution.errorReason,
           },
         );
@@ -79,7 +91,7 @@ class TTSProvider extends BaseProvider {
 
       if (resolution.tier == TtsEngineTier.deviceFallback) {
         await _african.speak(
-          language: languageName,
+          language: storedLanguage,
           text: normalizedText,
           speed: speed,
           voice: voice,

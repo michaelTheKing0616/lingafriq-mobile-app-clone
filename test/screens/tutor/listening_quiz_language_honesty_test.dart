@@ -19,12 +19,14 @@ class _RecordingTtsProvider extends TTSProvider {
   @override
   Future<bool> speak(
     String text, {
-    String languageName = 'english',
+    String? languageName,
     String? voice,
     double speed = 1.0,
   }) async {
     spokenTexts.add(text);
-    spokenLanguages.add(languageName);
+    if (languageName != null) {
+      spokenLanguages.add(languageName);
+    }
     return true;
   }
 
@@ -113,16 +115,19 @@ Future<void> _unmount(WidgetTester tester) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('listening quiz source does not default a missing language to english', () {
-    final String source = File(
-      'lib/screens/tutor/listening_quiz_screen.dart',
-    ).readAsStringSync();
+  test(
+    'listening quiz source does not default a missing language to english',
+    () {
+      final String source = File(
+        'lib/screens/tutor/listening_quiz_screen.dart',
+      ).readAsStringSync();
 
-    expect(source, isNot(contains("?? 'english'")));
-    expect(source, isNot(contains('?? "english"')));
-    expect(source, isNot(contains("?? 'English'")));
-    expect(source, contains('storedListeningQuizPassageLanguage'));
-  });
+      expect(source, isNot(contains("?? 'english'")));
+      expect(source, isNot(contains('?? "english"')));
+      expect(source, isNot(contains("?? 'English'")));
+      expect(source, contains('storedListeningQuizPassageLanguage'));
+    },
+  );
 
   test('missing, null, or blank passage language stays unlabeled', () {
     _expectUnlabeled(storedListeningQuizPassageLanguage(null));
