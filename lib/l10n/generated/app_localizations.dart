@@ -12884,6 +12884,18 @@ abstract class AppLocalizations {
   /// **'Enter a handle before saving.'**
   String get revRvMeHandleNeeded;
 
+  /// Call history row: stored target-language minutes for a call.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} target-language min'**
+  String callHistory115TargetMinutes(int count);
+
+  /// Call history row: stored words learned during a call.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} words learned'**
+  String callHistory115WordsLearned(int count);
+
   /// rev.rv_me.handle.rejected
   ///
   /// In en, this message translates to:

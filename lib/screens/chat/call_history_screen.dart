@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/features/global_chat/global_chat_policy.dart';
 import 'package:intl/intl.dart';
+import 'package:lingafriq/l10n/generated/app_localizations.dart';
 
 import '../../config/api_contract.dart';
 import '../../utils/api_service.dart';
@@ -139,21 +140,29 @@ class _CallHistoryScreenState extends ConsumerState<CallHistoryScreen> {
   }
 
   /// Stored learning telemetry only. Absent fields stay omitted.
-  static List<String> _storedLearningLabels(Map<String, dynamic> row) {
+  /// F-115 AC1: stored learning telemetry with labels. Absent fields stay omitted.
+  static List<String> _storedLearningLabels(
+    Map<String, dynamic> row, {
+    AppLocalizations? l10n,
+  }) {
+    String minutesLabel(int n) =>
+        l10n?.callHistory115TargetMinutes(n) ?? '$n target-language min';
+    String wordsLabel(int n) =>
+        l10n?.callHistory115WordsLearned(n) ?? '$n words learned';
     final labels = <String>[];
     final minutes = _storedPositiveNumber(
       row,
       const ['target_language_minutes', 'targetLanguageMinutes'],
     );
     if (minutes != null) {
-      labels.add('${minutes.toInt()}');
+      labels.add(minutesLabel(minutes.toInt()));
     }
     final words = _storedPositiveNumber(
       row,
       const ['words_learned', 'wordsLearned'],
     );
     if (words != null) {
-      labels.add('${words.toInt()}');
+      labels.add(wordsLabel(words.toInt()));
     }
     return labels;
   }
@@ -230,7 +239,10 @@ class _CallHistoryScreenState extends ConsumerState<CallHistoryScreen> {
                     final row = _rows[index];
                     final peer = _peerName(row);
                     final durStr = _storedDurationLabel(row);
-                    final learning = _storedLearningLabels(row);
+                    final learning = _storedLearningLabels(
+                      row,
+                      l10n: AppLocalizations.of(context),
+                    );
                     return Padding(
                       padding: EdgeInsets.only(bottom: 10.h),
                       child: GriotCard(

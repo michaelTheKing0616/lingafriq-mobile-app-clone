@@ -7474,6 +7474,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get revRvMeHandleNeeded => 'Enter a handle before saving.';
 
   @override
+  String callHistory115TargetMinutes(int count) {
+    return '$count target-language min';
+  }
+
+  @override
+  String callHistory115WordsLearned(int count) {
+    return '$count words learned';
+  }
+
+  @override
   String get revRvMeHandleRejected => 'The server rejected this handle.';
 
   @override

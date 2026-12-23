@@ -307,4 +307,35 @@ void main() {
       await tester.pump();
     },
   );
+
+  testWidgets('stored learning telemetry shows labeled takeaway copy', (
+    tester,
+  ) async {
+    adapter.body = '''
+{
+  "data": [
+    {
+      "title": "Evening practice with Ada",
+      "session_type": "voice_chat",
+      "duration_seconds": 90,
+      "target_language_minutes": 4,
+      "words_learned": 7
+    },
+    {
+      "title": "Classroom review",
+      "session_type": "live_classroom",
+      "duration_seconds": 45
+    }
+  ]
+}
+''';
+    await _setSurface(tester);
+    await tester.pumpWidget(_host(const CallHistoryScreen()));
+    await _pumpUntil(tester, find.text('Evening practice with Ada'));
+
+    expect(find.textContaining('4 target-language min'), findsOneWidget);
+    expect(find.textContaining('7 words learned'), findsOneWidget);
+    expect(find.textContaining('0 target-language min'), findsNothing);
+    expect(find.textContaining('0 words learned'), findsNothing);
+  });
 }

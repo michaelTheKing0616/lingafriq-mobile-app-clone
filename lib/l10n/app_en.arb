@@ -9930,6 +9930,24 @@
   "@revRvMeHandleNeeded": {
     "description": "rev.rv_me.handle.needed"
   },
+  "callHistory115TargetMinutes": "{count} target-language min",
+  "@callHistory115TargetMinutes": {
+    "description": "Call history row: stored target-language minutes for a call.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "callHistory115WordsLearned": "{count} words learned",
+  "@callHistory115WordsLearned": {
+    "description": "Call history row: stored words learned during a call.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "revRvMeHandleRejected": "The server rejected this handle.",
   "handleAvailableInline": "This handle is available.",
   "@handleAvailableInline": {
