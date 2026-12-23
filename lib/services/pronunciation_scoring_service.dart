@@ -15,6 +15,14 @@ import '../config/api_contract.dart';
 import 'env_config.dart';
 import 'error/typed_errors.dart';
 
+/// Stored pronunciation scoring language. Missing or blank stays null.
+/// Does not invent english.
+String? storedPronunciationScoringLanguage(String? language) {
+  final String trimmed = language?.trim() ?? '';
+  if (trimmed.isEmpty) return null;
+  return trimmed;
+}
+
 /// Phoneme error detail
 class PhonemeError {
   final String expectedPhoneme;
@@ -181,14 +189,21 @@ class PronunciationScoringService {
   factory PronunciationScoringService() => _instance;
 
   final Dio _dio;
+  final String? _mfaServiceUrlOverride;
 
-  PronunciationScoringService._internal() : _dio = Dio();
+  PronunciationScoringService._internal()
+      : _dio = Dio(),
+        _mfaServiceUrlOverride = null;
 
   @visibleForTesting
-  PronunciationScoringService.testing(this._dio);
+  PronunciationScoringService.testing(
+    this._dio, {
+    String? mfaServiceUrl,
+  }) : _mfaServiceUrlOverride = mfaServiceUrl;
   
   // MFA service URL (optional)
-  String? get _mfaServiceUrl => EnvConfig.mfaServiceUrl;
+  String? get _mfaServiceUrl =>
+      _mfaServiceUrlOverride ?? EnvConfig.mfaServiceUrl;
   
   // Backend hybrid-polie endpoint
   String get _backendPronounceUrl => '${ApiContract.baseUrl}/hybrid-polie/pronounce';
@@ -199,10 +214,16 @@ class PronunciationScoringService {
   Future<PronunciationResult> scorePronunciation({
     required String audioUrl,
     required String referenceText,
-    required String language,
+    required String? language,
     String? userId,
   }) async {
     if (audioUrl.trim().isEmpty || referenceText.trim().isEmpty) {
+      throw pronunciationUnavailable;
+    }
+
+    final String? storedLanguage =
+        storedPronunciationScoringLanguage(language);
+    if (storedLanguage == null) {
       throw pronunciationUnavailable;
     }
 
@@ -212,7 +233,7 @@ class PronunciationScoringService {
         final mfaResult = await _scoreMFA(
           audioUrl: audioUrl,
           referenceText: referenceText,
-          language: language,
+          language: storedLanguage,
         );
         return mfaResult;
       } catch (e) {
@@ -226,7 +247,7 @@ class PronunciationScoringService {
       final backendResult = await _scoreViaBackend(
         audioUrl: audioUrl,
         referenceText: referenceText,
-        language: language,
+        language: storedLanguage,
       );
       return backendResult;
     } catch (e) {
@@ -242,12 +263,17 @@ class PronunciationScoringService {
     required String referenceText,
     required String language,
   }) async {
+    final String? mfaLanguage = _mapToMFALanguage(language);
+    if (mfaLanguage == null) {
+      throw pronunciationUnavailable;
+    }
+
     final response = await _dio.post(
       _mfaServiceUrl!,
       data: {
         'audio_url': audioUrl,
         'reference_text': referenceText,
-        'language': _mapToMFALanguage(language),
+        'language': mfaLanguage,
       },
       options: Options(
         receiveTimeout: const Duration(seconds: 30),
@@ -408,8 +434,13 @@ class PronunciationScoringService {
     }
   }
 
-  /// Map language to MFA-supported code
-  String _mapToMFALanguage(String language) {
+  /// Map a stored language to an MFA-supported code.
+  /// Missing, blank, or unmapped languages stay unmapped.
+  String? _mapToMFALanguage(String language) {
+    final String? storedLanguage =
+        storedPronunciationScoringLanguage(language);
+    if (storedLanguage == null) return null;
+
     final mapping = {
       'english': 'english',
       'yoruba': 'yoruba',
@@ -423,8 +454,8 @@ class PronunciationScoringService {
       'arabic': 'arabic',
       'portuguese': 'portuguese',
     };
-    
-    return mapping[language.toLowerCase()] ?? 'english';
+
+    return mapping[storedLanguage.toLowerCase()];
   }
 
   /// Check if MFA service is available
