@@ -4,7 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../models/game/game_session_model.dart' show GameTypeExtension, GameType;
 import '../../screens/games/game_catalog.dart';
 import '../echo_karaoke/echo_karaoke_screen.dart';
-import '../greeting_gauntlet/greeting_gauntlet_screen.dart';
+import '../../screens/games/greeting_diplomacy_screen.dart';
 import '../script_sprint/script_sprint_screen.dart';
 import 'game_engine.dart';
 
@@ -340,7 +340,8 @@ class AllGamesRegistry {
       case 'script_sprint':
         return ScriptSprintScreen(language: language, onBack: onBack);
       case 'greeting_diplomacy_challenge':
-        return GreetingGauntletScreen(language: language, onBack: onBack);
+        // P-137: same mapped-language and reviewed-round check as the shelf entry.
+        return GreetingDiplomacyGame(language: language, onBack: onBack);
       case echoKaraokeGameId:
         return EchoKaraokeScreen(language: language, onBack: onBack);
       default:
