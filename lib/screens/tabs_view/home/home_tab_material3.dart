@@ -802,7 +802,7 @@ class _HeroCard extends StatelessWidget {
               ),
               SizedBox(width: PanAfricanSpacing.md),
               _GoalRing(
-                progress: progress ?? 0,
+                progress: progress,
                 percent: percent,
                 reduceMotion: reduceMotion,
                 caption: l.homeGoalCaption,
@@ -860,7 +860,7 @@ class _GoalRing extends StatelessWidget {
     required this.label,
   });
 
-  final double progress;
+  final double? progress;
   final int? percent;
   final bool reduceMotion;
   final String caption;
@@ -869,6 +869,7 @@ class _GoalRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.textScalerOf(context).scale(64).clamp(64.0, 96.0);
+    final fill = progress;
     return Semantics(
       label: label,
       excludeSemantics: true,
@@ -876,55 +877,62 @@ class _GoalRing extends StatelessWidget {
         key: const Key('home-goal-ring'),
         width: size,
         height: size,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: progress),
-          duration: reduceMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 600),
-          curve: Curves.easeOutCubic,
-          builder: (context, value, _) => Stack(
-            fit: StackFit.expand,
-            children: [
-              CircularProgressIndicator(
-                value: value,
-                strokeWidth: 6,
-                strokeCap: StrokeCap.round,
-                backgroundColor: PanAfricanColors.neutralDarkest.withValues(
-                  alpha: 0.15,
-                ),
-                valueColor: const AlwaysStoppedAnimation<Color>(
-                  PanAfricanColors.neutralDarkest,
-                ),
+        child: fill == null
+            ? _ringContents(context, fill: null)
+            : TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: fill),
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 600),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, _) =>
+                    _ringContents(context, fill: value),
               ),
-              Padding(
-                padding: const EdgeInsets.all(10),
-                child: FittedBox(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (percent != null)
-                        Text(
-                          l10nOf(context).shellPercent(percent.toString()),
-                          style: PanAfricanTypography.titleSmall(context)
-                              .copyWith(
-                                color: PanAfricanColors.neutralDarkest,
-                                fontWeight: FontWeight.w800,
-                              ),
-                        ),
-                      Text(
-                        caption,
-                        style: PanAfricanTypography.labelSmall(
-                          context,
-                        ).copyWith(color: PanAfricanColors.neutralDarkest),
-                      ),
-                    ],
+      ),
+    );
+  }
+
+  Widget _ringContents(BuildContext context, {required double? fill}) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (fill != null)
+          CircularProgressIndicator(
+            value: fill,
+            strokeWidth: 6,
+            strokeCap: StrokeCap.round,
+            backgroundColor: PanAfricanColors.neutralDarkest.withValues(
+              alpha: 0.15,
+            ),
+            valueColor: const AlwaysStoppedAnimation<Color>(
+              PanAfricanColors.neutralDarkest,
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.all(10),
+          child: FittedBox(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (percent != null)
+                  Text(
+                    l10nOf(context).shellPercent(percent.toString()),
+                    style: PanAfricanTypography.titleSmall(context).copyWith(
+                      color: PanAfricanColors.neutralDarkest,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
+                Text(
+                  caption,
+                  style: PanAfricanTypography.labelSmall(
+                    context,
+                  ).copyWith(color: PanAfricanColors.neutralDarkest),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

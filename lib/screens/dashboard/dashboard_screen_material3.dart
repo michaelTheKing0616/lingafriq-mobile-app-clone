@@ -935,7 +935,7 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
             ),
             SizedBox(width: PanAfricanSpacing.md),
             _ProgressRing(
-              progress: progress ?? 0,
+              progress: progress,
               label: progressLabel,
               isDark: isDark,
             ),
@@ -1003,7 +1003,7 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
 }
 
 class _ProgressRing extends StatelessWidget {
-  final double progress;
+  final double? progress;
   final String label;
   final bool isDark;
 
@@ -1021,6 +1021,7 @@ class _ProgressRing extends StatelessWidget {
     final bgColor = isDark
         ? PanAfricanColors.surfaceContainerDark
         : PanAfricanColors.surfaceContainerLight;
+    final fill = progress;
     return Semantics(
       label: label.isEmpty
           ? 'Daily progress today'
@@ -1037,12 +1038,14 @@ class _ProgressRing extends StatelessWidget {
             SizedBox(
               width: 72.w,
               height: 72.w,
-              child: CircularProgressIndicator(
-                value: progress,
-                strokeWidth: 8,
-                backgroundColor: bgColor,
-                valueColor: AlwaysStoppedAnimation<Color>(ringColor),
-              ),
+              child: fill == null
+                  ? null
+                  : CircularProgressIndicator(
+                      value: fill,
+                      strokeWidth: 8,
+                      backgroundColor: bgColor,
+                      valueColor: AlwaysStoppedAnimation<Color>(ringColor),
+                    ),
             ),
             Column(
               mainAxisSize: MainAxisSize.min,
@@ -1087,6 +1090,7 @@ class _GoalRing extends StatelessWidget {
         : PanAfricanColors.surfaceContainerLight;
     final semanticsLabel =
         progressLabel.isEmpty ? meta.label : '${meta.label}: $progressLabel';
+    final fill = goal.progress;
 
     return Semantics(
       label: semanticsLabel,
@@ -1100,12 +1104,14 @@ class _GoalRing extends StatelessWidget {
                 SizedBox(
                   width: 60.w,
                   height: 60.w,
-                  child: CircularProgressIndicator(
-                    value: goal.progress,
-                    strokeWidth: 6,
-                    backgroundColor: bgColor,
-                    valueColor: AlwaysStoppedAnimation<Color>(meta.color),
-                  ),
+                  child: fill == null
+                      ? null
+                      : CircularProgressIndicator(
+                          value: fill,
+                          strokeWidth: 6,
+                          backgroundColor: bgColor,
+                          valueColor: AlwaysStoppedAnimation<Color>(meta.color),
+                        ),
                 ),
                 Icon(
                   meta.icon,

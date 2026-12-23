@@ -17,19 +17,20 @@ String dailyGoalRingCountLabel({int? current, int? target}) {
   return '$currentLabel/$targetLabel';
 }
 
-/// Average progress of today's goals that have stored current and target.
+/// Average progress of today's goals that have a measured current/target fill.
 ///
-/// Empty today list stays `0` (no goals yet). When today's goals exist but
-/// current or target is missing, returns null so callers do not paint `0%`.
+/// Empty today list stays unlabeled. Goals with missing current or target, or
+/// a stored target `<= 0`, are omitted so callers do not paint invented `0%`.
 double? dailyGoalsAverageProgress(Iterable<DailyGoal> goals) {
   final todayGoals = goals.where((goal) => goal.isToday).toList();
-  if (todayGoals.isEmpty) return 0;
-  final measurable = todayGoals
-      .where((goal) => goal.current != null && goal.target != null)
+  if (todayGoals.isEmpty) return null;
+  final measured = todayGoals
+      .map((goal) => goal.progress)
+      .whereType<double>()
       .toList();
-  if (measurable.isEmpty) return null;
-  final total = measurable.fold<double>(0, (sum, goal) => sum + goal.progress);
-  return (total / measurable.length).clamp(0.0, 1.0);
+  if (measured.isEmpty) return null;
+  final total = measured.fold<double>(0, (sum, value) => sum + value);
+  return (total / measured.length).clamp(0.0, 1.0);
 }
 
 class DailyGoal {
@@ -53,10 +54,14 @@ class DailyGoal {
     this.lastCompletedDate,
   });
 
-  double get progress {
+  /// Measured current/target fill in `0..1`.
+  ///
+  /// Missing current or target stays unlabeled. A stored target `<= 0` is not a
+  /// measured percent. Stored 0 current with a stored positive target is `0`.
+  double? get progress {
     final t = target;
     final c = current;
-    if (t == null || c == null || t <= 0) return 0.0;
+    if (t == null || c == null || t <= 0) return null;
     return (c / t).clamp(0.0, 1.0);
   }
 
