@@ -7,13 +7,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/config/api_contract.dart';
-import 'package:lingafriq/data/polie_translate_language_options.dart';
 import '../../utils/structured_logger.dart';
 import '../api_rate_limiter.dart';
 import '../translation/offline_translation_service.dart';
 import '../lens/lexicon_label_resolver.dart';
 import '../../models/verified_lexeme.dart';
 import 'cache_service.dart';
+import 'translation_language_codes.dart';
 
 /// P7-905 harvest (NLLB-200 CC-BY-NC): remaining [TranslationService] / NLLB callers
 /// must stay gated or flagged until their owning cards migrate off NC models:
@@ -150,6 +150,13 @@ class TranslationService {
   }) async {
     await _ensureInitialized();
 
+    /// Canonical NLLB/FLORES wire ids (aligns Polie picker + hybrid orchestrator display names).
+    final srcWire = resolveTranslationToNllbCode(sourceLang);
+    final tgtWire = resolveTranslationToNllbCode(targetLang);
+    if (srcWire == null || tgtWire == null) {
+      return _missingLanguageResult(text, sourceLang, targetLang);
+    }
+
     // Validate input
     if (text.trim().isEmpty) {
       return TranslationResult(
@@ -164,10 +171,6 @@ class TranslationService {
 
     // Truncate excessively long text
     final truncatedText = text.length > 5000 ? text.substring(0, 5000) : text;
-
-    /// Canonical NLLB/FLORES wire ids (aligns Polie picker + hybrid orchestrator display names).
-    final srcWire = _resolveToNllbCode(sourceLang);
-    final tgtWire = _resolveToNllbCode(targetLang);
 
     final cacheModelTag = llmModel == null || llmModel.isEmpty
         ? null
@@ -252,8 +255,15 @@ class TranslationService {
         // IMPORTANT: OfflineTranslationService expects human-readable language names
         // (e.g. "english", "yoruba"), not FLORES/NLLB wire ids (e.g. "eng_Latn").
         // Normalize to maximize offline dictionary/model hit-rate.
-        final offlineSource = _normalizeForOffline(sourceLang);
-        final offlineTarget = _normalizeForOffline(targetLang);
+        final offlineSource = normalizeTranslationLanguageForOffline(
+          sourceLang,
+        );
+        final offlineTarget = normalizeTranslationLanguageForOffline(
+          targetLang,
+        );
+        if (offlineSource == null || offlineTarget == null) {
+          return _missingLanguageResult(truncatedText, sourceLang, targetLang);
+        }
         final offlineResult = await _offlineService.translate(
           text: truncatedText,
           sourceLanguage: offlineSource,
@@ -286,8 +296,11 @@ class TranslationService {
     String targetLang,
   ) async {
     if (text.trim().isEmpty) return null;
-    final src = _getMyMemoryLangCode(_resolveToNllbCode(sourceLang));
-    final tgt = _getMyMemoryLangCode(_resolveToNllbCode(targetLang));
+    final srcWire = resolveTranslationToNllbCode(sourceLang);
+    final tgtWire = resolveTranslationToNllbCode(targetLang);
+    if (srcWire == null || tgtWire == null) return null;
+    final src = _getMyMemoryLangCode(srcWire);
+    final tgt = _getMyMemoryLangCode(tgtWire);
     if (src == null || tgt == null) return null;
     final uri = Uri.parse(
       'https://api.mymemory.translated.net/get',
@@ -358,7 +371,7 @@ class TranslationService {
     if (codeMap.containsKey(lower)) return codeMap[lower];
     if (lower.length == 2) return lower;
     // FLORES codes: use ISO 639-3 prefix → common ISO 639-1 where known.
-    if (_floresCodePattern.hasMatch(lower)) {
+    if (translationFloresCodePattern.hasMatch(lower)) {
       final prefix = lower.split('_').first;
       const iso3to2 = {
         'eng': 'en',
@@ -436,8 +449,13 @@ class TranslationService {
   }) async {
     await _ensureInitialized();
 
-    final srcWire = _resolveToNllbCode(sourceLang);
-    final tgtWire = _resolveToNllbCode(targetLang);
+    final srcWire = resolveTranslationToNllbCode(sourceLang);
+    final tgtWire = resolveTranslationToNllbCode(targetLang);
+    if (srcWire == null || tgtWire == null) {
+      return texts
+          .map((text) => _missingLanguageResult(text, sourceLang, targetLang))
+          .toList();
+    }
 
     final results = <TranslationResult>[];
     final uncachedTexts = <String>[];
@@ -592,98 +610,20 @@ class TranslationService {
     );
   }
 
-  static final RegExp _floresCodePattern = RegExp(r'^[a-z]{3}_[A-Za-z0-9]+$');
-
-  /// NLLB / HuggingFace `src_lang` / `tgt_lang`: FLORES codes, Polie picker labels, or legacy keys.
-  String _resolveToNllbCode(String language) {
-    final t = language.trim();
-    if (t.isEmpty) return 'eng_Latn';
-    if (_floresCodePattern.hasMatch(t)) return t;
-
-    final byDisplay = polieOptionForDisplayName(t);
-    if (byDisplay != null) return byDisplay.backendKey;
-
-    final byKey = polieOptionForBackendKey(t);
-    if (byKey != null) return byKey.backendKey;
-
-    final lower = t.toLowerCase();
-    const codeMap = {
-      'yoruba': 'yor_Latn',
-      'hausa': 'hau_Latn',
-      'igbo': 'ibo_Latn',
-      'swahili': 'swh_Latn',
-      'zulu': 'zul_Latn',
-      'xhosa': 'xho_Latn',
-      'amharic': 'amh_Ethi',
-      'twi': 'twi_Latn',
-      'afrikaans': 'afr_Latn',
-      'pidgin': 'pcm_Latn',
-      'nigerian pidgin': 'pcm_Latn',
-      'wolof': 'wol_Latn',
-      'somali': 'som_Latn',
-      'english': 'eng_Latn',
-      'french': 'fra_Latn',
-      'spanish': 'spa_Latn',
-      'portuguese': 'por_Latn',
-      'arabic': 'arb_Arab',
-      'german': 'deu_Latn',
-      'chinese': 'zho_Hans',
-    };
-
-    return codeMap[lower] ?? 'eng_Latn';
-  }
-
-  /// Normalize language identifiers for the offline translation stack.
-  /// OfflineTranslationService uses human-readable names (e.g. "english", "yoruba").
-  String _normalizeForOffline(String language) {
-    final t = language.trim();
-    if (t.isEmpty) return 'english';
-    final lower = t.toLowerCase();
-
-    // Handle common FLORES/NLLB codes
-    const floresToName = <String, String>{
-      'eng_latn': 'english',
-      'yor_latn': 'yoruba',
-      'hau_latn': 'hausa',
-      'ibo_latn': 'igbo',
-      'swh_latn': 'swahili',
-      'zul_latn': 'zulu',
-      'xho_latn': 'xhosa',
-      'amh_ethi': 'amharic',
-      'twi_latn': 'twi',
-      'afr_latn': 'afrikaans',
-      'pcm_latn': 'pidgin',
-      'wol_latn': 'wolof',
-      'som_latn': 'somali',
-      'fra_latn': 'french',
-      'spa_latn': 'spanish',
-      'por_latn': 'portuguese',
-      'arb_arab': 'arabic',
-      'deu_latn': 'german',
-      'zho_hans': 'chinese',
-    };
-    if (floresToName.containsKey(lower)) return floresToName[lower]!;
-
-    // Handle two-letter language codes that might appear in UI or integrations.
-    const iso2ToName = <String, String>{
-      'en': 'english',
-      'yo': 'yoruba',
-      'ha': 'hausa',
-      'ig': 'igbo',
-      'sw': 'swahili',
-      'zu': 'zulu',
-      'xh': 'xhosa',
-      'am': 'amharic',
-      'tw': 'twi',
-      'af': 'afrikaans',
-    };
-    if (iso2ToName.containsKey(lower)) return iso2ToName[lower]!;
-
-    // If it's a FLORES code we don't recognize, default to english (safe fallback).
-    if (_floresCodePattern.hasMatch(lower)) return 'english';
-
-    // Otherwise trust the human-readable name.
-    return lower;
+  TranslationResult _missingLanguageResult(
+    String text,
+    String sourceLang,
+    String targetLang,
+  ) {
+    return TranslationResult(
+      translation: '',
+      sourceText: text,
+      sourceLang: sourceLang,
+      targetLang: targetLang,
+      model: 'validation',
+      confidence: 0.0,
+      error: 'Translation language is missing or unmapped',
+    );
   }
 }
 
