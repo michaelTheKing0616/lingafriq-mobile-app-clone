@@ -593,7 +593,7 @@ route,magazine,Magazine,Learn,learn it,Day 1,Culture shelf,,lib/my_app.dart
 route,magic_items,Magic Items,Me,live it,Account created,Avatar wardrobe,,lib/my_app.dart
 route,matching-pairs,Matching Pairs,Play,learn it,Day 1,Arcade retrieval,,lib/my_app.dart
 route,micro-mentor-hub,Micro Mentor Hub,Village,live it,B1,Mentor session,,lib/my_app.dart
-route,my-tribe,My Tribe,Village,live it,Account created,Circle practice,,lib/my_app.dart
+route,my-tribe,Circles,Village,live it,Account created,Circle practice,,lib/my_app.dart
 route,my-vocabulary,My Vocabulary,Learn,learn it,Day 1,Words and review,,lib/my_app.dart
 route,native-content-review,Native Content Review,Village,live it,native speaker (any level),Native verification,,lib/my_app.dart
 route,passkey-manage,Passkey Manage,Me,live it,Day 1,Account,,lib/my_app.dart
@@ -638,8 +638,8 @@ route,tone-drill,Tone Drill,Learn,say it,Day 1,Tone practice,,lib/my_app.dart
 route,tone-rhythm-trainer,Tone Rhythm Trainer,Learn,say it,Day 1,Tone practice,,lib/my_app.dart
 route,tribal-duel,Tribal Duel,Village,live it,Account created,Circle Clash,,lib/my_app.dart
 route,tribe,Tribe,Village,live it,Account created,Circle Clash,,lib/my_app.dart
-route,tribe-discovery,Tribe Discovery,Village,live it,Account created,Circle practice,,lib/my_app.dart
-route,tribe-hub,Tribe Hub,Village,live it,Account created,Circle practice,,lib/my_app.dart
+route,tribe-discovery,Circles,Village,live it,Account created,Circle practice,,lib/my_app.dart
+route,tribe-hub,Circles,Village,live it,Account created,Circle practice,,lib/my_app.dart
 route,tribe-selection,Tribe Selection,Village,live it,Account created,Circle practice,,lib/my_app.dart
 route,tribe_selection,Tribe Selection,Village,live it,Account created,Circle practice,,lib/my_app.dart
 route,tribe_vs_tribe,Tribe vs Tribe,Village,live it,Account created,Circle Clash,,lib/my_app.dart

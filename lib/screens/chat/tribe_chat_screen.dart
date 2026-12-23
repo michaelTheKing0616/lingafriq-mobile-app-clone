@@ -244,7 +244,7 @@ class TribeChatScreen extends HookConsumerWidget {
           elevation: 0,
           actions: [
             Semantics(
-              label: showMembers.value ? 'Hide tribe members' : 'Show tribe members',
+              label: showMembers.value ? 'Hide ${circleMode ? 'circle' : 'tribe'} members' : 'Show ${circleMode ? 'circle' : 'tribe'} members',
               button: true,
               child: IconButton(
                 icon: const Icon(Icons.people),
@@ -252,7 +252,7 @@ class TribeChatScreen extends HookConsumerWidget {
                   HapticFeedback.selectionClick();
                   showMembers.value = !showMembers.value;
                 },
-                tooltip: 'Tribe Members',
+                tooltip: circleMode ? 'Circle members' : 'Tribe Members',
               ),
             ),
           ],
@@ -435,7 +435,7 @@ class TribeChatScreen extends HookConsumerWidget {
                   Padding(
                     padding: EdgeInsets.all(PanAfricanSpacing.md),
                     child: Text(
-                      'Tribe Members',
+                      circleMode ? 'Circle members' : 'Tribe Members',
                       style: PanAfricanTypography.titleMedium(context),
                     ),
                   ),
@@ -447,8 +447,8 @@ class TribeChatScreen extends HookConsumerWidget {
                         final name = storedTribeChatPersonName(member);
                         final globalId = member['global_id'] ?? member['globalId'];
                         final memberLabel = name == null
-                            ? 'Tribe member'
-                            : 'Tribe member $name';
+                            ? (circleMode ? 'Circle member' : 'Tribe member')
+                            : '${circleMode ? 'Circle' : 'Tribe'} member $name';
                         return Semantics(
                           label: '$memberLabel${globalId != null ? ', @${globalId.toString()}' : ''}',
                           button: true,

@@ -60,7 +60,6 @@ import 'screens/village/session_summary_screen.dart';
 import 'screens/village/flashcard_focus_screen.dart';
 import 'screens/village/matching_pairs_screen.dart';
 import 'screens/village/tonal_lesson_screen.dart';
-import 'screens/village/my_tribe_screen.dart';
 import 'screens/village/tribal_duel_screen.dart';
 import 'screens/village/inter_tribe_leaderboard_screen.dart';
 import 'screens/chat/global_chat_screen_material3.dart';
@@ -400,9 +399,10 @@ Route<dynamic>? generateAppRoute(RouteSettings settings) {
     'matching-pairs': (_) => const MatchingPairsScreen(),
     'tonal-lesson': (_) => const TonalLessonScreen(),
     // Use production tribe APIs (avoid dummy tribe screens).
-    'tribe-hub': (_) => const TribeSelectionScreen(),
-    'tribe-discovery': (_) => const TribeSelectionScreen(),
-    'my-tribe': (_) => const MyTribeScreen(),
+    // Legacy tribe routes resolve to the consolidated Circles screen (F-111 AC3).
+    'tribe-hub': (_) => const CirclesScreen(),
+    'tribe-discovery': (_) => const CirclesScreen(),
+    'my-tribe': (_) => const CirclesScreen(),
     'tribal-duel': (_) => const TribalDuelScreen(),
     'inter-tribe-leaderboard': (_) => const InterTribeLeaderboardScreen(),
     'global_chat': (_) => const GlobalChatScreenMaterial3(),
