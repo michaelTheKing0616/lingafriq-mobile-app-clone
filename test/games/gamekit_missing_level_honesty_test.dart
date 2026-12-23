@@ -84,15 +84,8 @@ Map<String, dynamic> _requestBody(RequestOptions options) {
   fail('expected a JSON request body, got ${data.runtimeType}');
 }
 
-void _expectRequestDidNotInventA2(Map<String, dynamic> body) {
-  expect(body['difficulty'], isNot('A2'));
-  expect(body['difficulty'], isNot('A1'));
-  expect(body['difficulty'], isNot('A0'));
-  expect(body['difficulty'], isNot('beginner'));
-  expect(body['difficulty'], isNot('Unknown'));
-  if (body.containsKey('difficulty')) {
-    _expectUnlabeled(body['difficulty']?.toString());
-  }
+void _expectRequestOmitsDifficulty(Map<String, dynamic> body) {
+  expect(body.containsKey('difficulty'), isFalse);
 }
 
 GameSession _session({String? level}) {
@@ -132,6 +125,14 @@ void main() {
     _expectUnlabeled(storedGameKitLevel('   '));
     expect(storedGameKitLevel('A2'), 'A2');
     expect(storedGameKitLevel('B1'), 'B1');
+  });
+
+  test('polieRequestDifficulty omits missing, null, or blank difficulty', () {
+    expect(polieRequestDifficulty(null), isNull);
+    expect(polieRequestDifficulty(''), isNull);
+    expect(polieRequestDifficulty('   '), isNull);
+    expect(polieRequestDifficulty('A2'), 'A2');
+    expect(polieRequestDifficulty(' B1 '), 'B1');
   });
 
   test('missing, null, or blank level does not become A2 on a GameKit session', () {
@@ -202,7 +203,7 @@ void main() {
       adapter.requests.clear();
       await game.loadContent(_session(level: missing));
       expect(adapter.requests, isNotEmpty);
-      _expectRequestDidNotInventA2(_requestBody(adapter.requests.single));
+      _expectRequestOmitsDifficulty(_requestBody(adapter.requests.single));
     }
   });
 
@@ -242,7 +243,7 @@ void main() {
         ),
       );
       expect(adapter.requests, isNotEmpty);
-      _expectRequestDidNotInventA2(_requestBody(adapter.requests.last));
+      _expectRequestOmitsDifficulty(_requestBody(adapter.requests.last));
 
       adapter.requests.clear();
       await scoring.score(
@@ -253,7 +254,7 @@ void main() {
         ),
       );
       expect(adapter.requests, isNotEmpty);
-      _expectRequestDidNotInventA2(_requestBody(adapter.requests.last));
+      _expectRequestOmitsDifficulty(_requestBody(adapter.requests.last));
     }
   });
 

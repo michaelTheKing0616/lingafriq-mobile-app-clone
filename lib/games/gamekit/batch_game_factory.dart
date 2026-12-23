@@ -15,7 +15,6 @@ import 'game_scoring.dart';
 import 'game_feedback.dart';
 import 'game_difficulty.dart';
 import 'game_migration_helper.dart';
-import 'game_session.dart';
 import 'game_turn_context.dart';
 import '../festival/festival_theme_service.dart';
 
@@ -345,7 +344,7 @@ class _PolieGameScoringEngine extends PolieScoringEngine {
         contentId: contentId,
         language: session.language,
         userInput: userInput,
-        difficulty: gameKitRequiredClientDifficulty(session.level),
+        difficulty: session.level,
         sessionMetrics: session.performanceProfile,
       );
 

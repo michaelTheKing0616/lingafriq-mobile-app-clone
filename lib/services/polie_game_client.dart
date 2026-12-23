@@ -5,6 +5,13 @@ import 'package:lingafriq/services/env_config.dart';
 import 'package:lingafriq/utils/error_handler.dart';
 import 'package:lingafriq/utils/transport_error_policy.dart';
 
+/// Difficulty for Polie POST bodies. Missing, null, or blank stays omitted.
+String? polieRequestDifficulty(String? difficulty) {
+  final String stored = difficulty?.trim() ?? '';
+  if (stored.isEmpty) return null;
+  return stored;
+}
+
 /// Exception thrown when game turn evaluation fails - allows callers to show
 /// user-friendly message and let user retry the same turn.
 class GameEvaluationException implements Exception {
@@ -34,7 +41,7 @@ class PolieGameClient {
   Future<PolieGameContent> generateContent({
     required String gameId,
     required String language,
-    required String difficulty,
+    String? difficulty,
     required String userId,
     required String sessionId,
     Map<String, dynamic>? previousPerformance,
@@ -42,24 +49,28 @@ class PolieGameClient {
     Map<String, dynamic>? masteryProfile,
   }) async {
     try {
+      final Map<String, dynamic> data = <String, dynamic>{
+        'game_id': gameId,
+        'language': language,
+        'user_id': userId,
+        'session_id': sessionId,
+        'learning_goals': learningGoals ?? [],
+        'previous_performance': previousPerformance ?? {},
+        'mastery_profile': masteryProfile ?? {},
+        // Game Master fields
+        'request_type': 'game_content',
+        'include_distractors': true,
+        'include_evaluation_rules': true,
+        'include_animation_cues': true,
+        'include_feedback_templates': true,
+      };
+      final String? storedDifficulty = polieRequestDifficulty(difficulty);
+      if (storedDifficulty != null) {
+        data['difficulty'] = storedDifficulty;
+      }
       final response = await _dio.post(
         _url(ApiContract.ai.polieGameContent),
-        data: {
-          'game_id': gameId,
-          'language': language,
-          'difficulty': difficulty,
-          'user_id': userId,
-          'session_id': sessionId,
-          'learning_goals': learningGoals ?? [],
-          'previous_performance': previousPerformance ?? {},
-          'mastery_profile': masteryProfile ?? {},
-          // Game Master fields
-          'request_type': 'game_content',
-          'include_distractors': true,
-          'include_evaluation_rules': true,
-          'include_animation_cues': true,
-          'include_feedback_templates': true,
-        },
+        data: data,
         options: Options(
           headers: {'Content-Type': 'application/json'},
         ),
@@ -81,20 +92,24 @@ class PolieGameClient {
     required String contentId,
     required String language,
     required Map<String, dynamic> userInput,
-    required String difficulty,
+    String? difficulty,
     required Map<String, dynamic> sessionMetrics,
   }) async {
     try {
+      final Map<String, dynamic> data = <String, dynamic>{
+        'game_id': gameId,
+        'content_id': contentId,
+        'language': language,
+        'user_input': userInput,
+        'session_metrics': sessionMetrics,
+      };
+      final String? storedDifficulty = polieRequestDifficulty(difficulty);
+      if (storedDifficulty != null) {
+        data['difficulty'] = storedDifficulty;
+      }
       final response = await _dio.post(
         _url(ApiContract.ai.polieEvaluateGameTurn),
-        data: {
-          'game_id': gameId,
-          'content_id': contentId,
-          'language': language,
-          'user_input': userInput,
-          'difficulty': difficulty,
-          'session_metrics': sessionMetrics,
-        },
+        data: data,
         options: Options(
           headers: {'Content-Type': 'application/json'},
         ),
