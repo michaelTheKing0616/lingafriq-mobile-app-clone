@@ -17,6 +17,14 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 import 'hybrid_polie/translation_service.dart';
 import 'lens/ocr_mode_service.dart';
 
+/// Missing, null, or blank media-import detected language stays unlabeled.
+String? storedMediaImportDetectedLanguage(String? detectedLanguage) {
+  if (detectedLanguage == null) return null;
+  final String trimmed = detectedLanguage.trim();
+  if (trimmed.isEmpty) return null;
+  return trimmed;
+}
+
 /// Provider for media import service
 final mediaImportServiceProvider = Provider<MediaImportService>((ref) {
   return MediaImportService();
@@ -86,8 +94,11 @@ enum MediaSource {
 
 /// Service for importing and processing media for AI chat
 class MediaImportService {
+  MediaImportService({TranslationService? translationService})
+      : _translationService = translationService ?? TranslationService();
+
   final ImagePicker _imagePicker = ImagePicker();
-  final TranslationService _translationService = TranslationService();
+  final TranslationService _translationService;
   TextRecognizer? _textRecognizer;
   LensOcrModeService? _lensOcrMode;
   
@@ -174,20 +185,15 @@ class MediaImportService {
       if (performOCR) {
         final ocrResult = await extractTextFromImage(file);
         extractedText = ocrResult['text'];
-        detectedLanguage = ocrResult['language'];
+        detectedLanguage = storedMediaImportDetectedLanguage(ocrResult['language']);
         
         // Translate if requested and text was extracted
         if (translateTo != null && extractedText != null && extractedText.isNotEmpty) {
-          try {
-            final translation = await _translationService.translate(
-              text: extractedText,
-              sourceLang: detectedLanguage ?? 'english',
-              targetLang: translateTo,
-            );
-            translatedText = translation.translation;
-          } catch (e) {
-            debugPrint('Translation failed: $e');
-          }
+          translatedText = await translateExtractedText(
+            extractedText: extractedText,
+            detectedLanguage: detectedLanguage,
+            targetLang: translateTo,
+          );
         }
       }
       
@@ -220,8 +226,11 @@ class MediaImportService {
       
       final text = recognizedText.text;
       
-      // Detect language based on text characteristics
-      String? detectedLanguage = _detectLanguage(text);
+      // Detect language based on text characteristics. A missing detection
+      // stays unlabeled and is not recorded as english or unknown.
+      String? detectedLanguage = storedMediaImportDetectedLanguage(
+        _detectLanguage(text),
+      );
       
       return {
         'text': text,
@@ -236,9 +245,10 @@ class MediaImportService {
     }
   }
   
-  /// Detect language from text based on character patterns
-  String _detectLanguage(String text) {
-    if (text.isEmpty) return 'unknown';
+  /// Detect language from text based on character patterns.
+  /// Empty text or unmatched Latin script stays unlabeled.
+  String? _detectLanguage(String text) {
+    if (text.trim().isEmpty) return null;
     
     // Check for specific character sets
     final hasAmharic = RegExp(r'[\u1200-\u137F]').hasMatch(text); // Ethiopic
@@ -276,8 +286,36 @@ class MediaImportService {
       return 'french';
     }
     
-    // Default to English for Latin script
-    return 'english';
+    // Unmatched Latin script stays unlabeled. Do not invent english.
+    return null;
+  }
+
+  /// Translates extracted media text with the stored detected language.
+  /// Missing, null, or blank detected language skips translation and does not
+  /// invent a source language.
+  Future<String?> translateExtractedText({
+    required String extractedText,
+    required String? detectedLanguage,
+    required String targetLang,
+  }) async {
+    final String? sourceLang = storedMediaImportDetectedLanguage(
+      detectedLanguage,
+    );
+    if (sourceLang == null) {
+      return null;
+    }
+
+    try {
+      final translation = await _translationService.translate(
+        text: extractedText,
+        sourceLang: sourceLang,
+        targetLang: targetLang,
+      );
+      return translation.translation;
+    } catch (e) {
+      debugPrint('Translation failed: $e');
+      return null;
+    }
   }
   
   /// Pick multiple images
@@ -308,19 +346,16 @@ class MediaImportService {
         if (performOCR) {
           final ocrResult = await extractTextFromImage(file);
           extractedText = ocrResult['text'];
-          detectedLanguage = ocrResult['language'];
+          detectedLanguage = storedMediaImportDetectedLanguage(
+            ocrResult['language'],
+          );
           
           if (translateTo != null && extractedText != null && extractedText.isNotEmpty) {
-            try {
-              final translation = await _translationService.translate(
-                text: extractedText,
-                sourceLang: detectedLanguage ?? 'english',
-                targetLang: translateTo,
-              );
-              translatedText = translation.translation;
-            } catch (e) {
-              debugPrint('Translation failed: $e');
-            }
+            translatedText = await translateExtractedText(
+              extractedText: extractedText,
+              detectedLanguage: detectedLanguage,
+              targetLang: translateTo,
+            );
           }
         }
         
