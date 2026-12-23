@@ -61,7 +61,7 @@ Widget polieWorkspaceBuildHostScaffold(
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const LingAiGuideAvatar(size: 28),
+              const LingAiGuideAvatar(size: 32),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(

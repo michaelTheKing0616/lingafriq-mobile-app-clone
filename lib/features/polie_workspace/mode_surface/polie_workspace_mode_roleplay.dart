@@ -395,8 +395,11 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                               Container(
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  color: cs.surfaceContainerLow,
+                                  color: cs.tertiaryContainer.withValues(alpha: 0.55),
                                   borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: cs.onTertiaryContainer.withValues(alpha: 0.14),
+                                  ),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -406,7 +409,7 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                                       style: LingAfriqFonts.roleStyle(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w700,
-                                        color: cs.onSurfaceVariant,
+                                        color: cs.onTertiaryContainer,
                                       ),
                                     ),
                                     const SizedBox(height: 2),

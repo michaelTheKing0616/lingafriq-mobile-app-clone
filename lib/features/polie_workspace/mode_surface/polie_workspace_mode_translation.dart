@@ -7,6 +7,7 @@ import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/screens/ai_chat/polie_workspace_shared.dart';
 import 'package:lingafriq/services/learning/living_dictionary_service.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 
 Widget buildPolieTranslationModeSurface(PolieModeSurfaceArgs a) {
   final layout = a.layout();
@@ -200,13 +201,25 @@ Widget buildPolieTranslationModeSurface(PolieModeSurfaceArgs a) {
         children: [
           if (!hasOutput)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Text(
-                'Your translation will appear here.',
-                style: LingAfriqFonts.roleStyle(
-                  fontSize: 15,
-                  color: cs.onSurfaceVariant,
-                ),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Row(
+                children: [
+                  const LingAiMascot(
+                    pose: LingAiMascotPose.pointRight,
+                    size: 52,
+                    decorative: true,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Your translation will appear here.',
+                      style: LingAfriqFonts.roleStyle(
+                        fontSize: 14.5,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             )
           else ...[

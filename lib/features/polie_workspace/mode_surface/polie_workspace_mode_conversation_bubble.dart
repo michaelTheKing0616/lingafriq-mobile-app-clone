@@ -7,6 +7,7 @@ import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_
 import 'package:lingafriq/features/polie_workspace/polie_workspace_models.dart';
 import 'package:lingafriq/services/learning/living_dictionary_service.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:share_plus/share_plus.dart';
 
 Widget buildLingAiReplyBubble({
@@ -29,13 +30,19 @@ Widget buildLingAiReplyBubble({
                                 ]
                               : const <ConversationTranslation>[]);
 
-                    return Align(
-                      alignment: Alignment.centerLeft,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: layout.screenWidth * 0.82,
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.only(top: 2, right: 8),
+                          child: LingAiGuideAvatar(size: 26),
                         ),
-                        child: Container(
+                        Flexible(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: layout.screenWidth * 0.78,
+                            ),
+                            child: Container(
                           margin: const EdgeInsets.only(bottom: 10),
                           padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
                           decoration: BoxDecoration(
@@ -268,5 +275,9 @@ Widget buildLingAiReplyBubble({
                           ),
                         ),
                       ),
+                            ),
+                          ),
+                        ),
+                      ],
                     );
 }

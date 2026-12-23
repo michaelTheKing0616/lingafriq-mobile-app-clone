@@ -199,31 +199,34 @@ Widget buildPolieVocabModeSurface(PolieModeSurfaceArgs a) {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: cs.surfaceContainerHigh,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          'AI-generated · unreviewed',
-                          style: LingAfriqFonts.roleStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: cs.onSurfaceVariant,
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            size: 13,
+                            color: cs.onSurfaceVariant.withValues(alpha: 0.78),
                           ),
-                        ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'AI draft · not yet reviewed',
+                            style: LingAfriqFonts.roleStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              color: cs.onSurfaceVariant.withValues(alpha: 0.85),
+                            ),
+                          ),
+                        ],
                       ),
                       const Spacer(),
                       if (polieVocabCardMetaLine(partOfSpeech: card.partOfSpeech, difficulty: card.difficulty).isNotEmpty)
                         Text(
                           polieVocabCardMetaLine(partOfSpeech: card.partOfSpeech, difficulty: card.difficulty),
                           style: LingAfriqFonts.roleStyle(
-                            fontSize: 12.5,
-                            color: cs.onSurfaceVariant,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 0.45,
+                            color: cs.onSurfaceVariant.withValues(alpha: 0.72),
                           ),
                         ),
                     ],

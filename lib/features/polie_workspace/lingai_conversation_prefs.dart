@@ -40,4 +40,18 @@ class LingAiConversationPrefs {
     }
     return 'Target language';
   }
+
+  static String labelForTranslationCode(String code) {
+    for (final (k, v) in translationLanguageOptions) {
+      if (k == code) return v;
+    }
+    return code.toUpperCase();
+  }
+
+  static String formatTranslationLanguages(List<String> codes, bool enabled) {
+    if (!enabled || codes.isEmpty) return 'Off';
+    if (codes.length == 1) return labelForTranslationCode(codes.first);
+    final shown = codes.take(2).map((c) => c.toUpperCase()).join(', ');
+    return codes.length > 2 ? '$shown +${codes.length - 2}' : shown;
+  }
 }

@@ -457,12 +457,31 @@ class PolieModeSwitcherRail<T> extends StatefulWidget {
 class _PolieModeSwitcherRailState<T> extends State<PolieModeSwitcherRail<T>> {
   final ScrollController _scroll = ScrollController();
   List<GlobalKey> _keys = const [];
+  bool _canScrollLeft = false;
+  bool _canScrollRight = true;
 
   @override
   void initState() {
     super.initState();
     _syncKeys();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToSelected());
+    _scroll.addListener(_updateScrollFades);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollToSelected();
+      _updateScrollFades();
+    });
+  }
+
+  void _updateScrollFades() {
+    if (!mounted || !_scroll.hasClients) return;
+    final pos = _scroll.position;
+    final left = pos.pixels > 2;
+    final right = pos.pixels < pos.maxScrollExtent - 2;
+    if (left != _canScrollLeft || right != _canScrollRight) {
+      setState(() {
+        _canScrollLeft = left;
+        _canScrollRight = right;
+      });
+    }
   }
 
   @override
@@ -518,22 +537,23 @@ class _PolieModeSwitcherRailState<T> extends State<PolieModeSwitcherRail<T>> {
       height: 44,
       child: ShaderMask(
         blendMode: BlendMode.dstIn,
-        shaderCallback: (bounds) => const LinearGradient(
+        shaderCallback: (bounds) => LinearGradient(
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
           colors: [
+            _canScrollLeft ? Colors.transparent : Colors.black,
             Colors.black,
             Colors.black,
-            Colors.transparent,
+            _canScrollRight ? Colors.transparent : Colors.black,
           ],
-          stops: [0.0, 0.93, 1.0],
+          stops: const [0.0, 0.08, 0.80, 1.0],
         ).createShader(bounds),
         child: ListView.separated(
           controller: _scroll,
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.only(right: 20),
+          padding: const EdgeInsets.only(left: 2, right: 28),
           itemCount: widget.items.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          separatorBuilder: (_, __) => const SizedBox(width: 6),
           itemBuilder: (context, index) {
             final item = widget.items[index];
             final active = item.value == widget.selected;
@@ -555,7 +575,7 @@ class _PolieModeSwitcherRailState<T> extends State<PolieModeSwitcherRail<T>> {
                         : const Duration(milliseconds: 180),
                     curve: Curves.easeOutCubic,
                     height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                     decoration: BoxDecoration(
                       color: active ? activeBg : cs.surfaceContainerLowest,
                       borderRadius: BorderRadius.circular(18),
@@ -569,7 +589,7 @@ class _PolieModeSwitcherRailState<T> extends State<PolieModeSwitcherRail<T>> {
                         if (item.iconData != null)
                           Icon(
                             item.iconData,
-                            size: 16,
+                            size: 15,
                             color: active ? activeFg : cs.onSurfaceVariant,
                           )
                         else
@@ -580,7 +600,7 @@ class _PolieModeSwitcherRailState<T> extends State<PolieModeSwitcherRail<T>> {
                               color: active ? activeFg : cs.onSurfaceVariant,
                             ),
                           ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 5),
                         Text(
                           item.label,
                           maxLines: 1,
@@ -588,7 +608,7 @@ class _PolieModeSwitcherRailState<T> extends State<PolieModeSwitcherRail<T>> {
                             fontWeight:
                                 active ? FontWeight.w700 : FontWeight.w500,
                             color: active ? activeFg : cs.onSurface,
-                            fontSize: 13,
+                            fontSize: 12.5,
                           ),
                         ),
                       ],

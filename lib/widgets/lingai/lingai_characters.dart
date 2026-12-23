@@ -101,9 +101,9 @@ class LingAiGuideAvatar extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: cs.surfaceContainerLow,
+          color: cs.primaryContainer,
           shape: BoxShape.circle,
-          border: Border.all(color: cs.outlineVariant),
+          border: Border.all(color: cs.primary.withValues(alpha: 0.22)),
         ),
         padding: EdgeInsets.all(size * 0.08),
         clipBehavior: Clip.antiAlias,
@@ -333,7 +333,7 @@ class LingAiCharacterPortrait extends StatelessWidget {
         decoration: BoxDecoration(
           color: cs.primaryContainer,
           shape: BoxShape.circle,
-          border: Border.all(color: cs.outlineVariant),
+          border: Border.all(color: cs.primary.withValues(alpha: 0.25), width: 1.2),
         ),
         alignment: Alignment.center,
         child: Text(

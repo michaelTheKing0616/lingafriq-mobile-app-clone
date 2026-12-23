@@ -66,23 +66,24 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
               children: [
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: cs.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        'AI-generated · unreviewed',
-                        style: LingAfriqFonts.roleStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: cs.onSurfaceVariant,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 13,
+                          color: cs.onSurfaceVariant.withValues(alpha: 0.78),
                         ),
-                      ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'AI draft · not yet reviewed',
+                          style: LingAfriqFonts.roleStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                            color: cs.onSurfaceVariant.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ],
                     ),
                     const Spacer(),
                     DropdownButtonHideUnderline(

@@ -23,54 +23,165 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
     child: Column(
       children: [
         layout.errorBanner(a.modeError),
-        // Compact chat sub-header: Rive guide avatar + honest label + Reply Language pill + Chat Settings
+        // Compact chat sub-header: guide avatar + directly reachable Reply & Translation language controls
         Container(
-          padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+          padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
           decoration: BoxDecoration(
             color: cs.surfaceContainerLowest,
             border: Border(bottom: BorderSide(color: cs.outlineVariant)),
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              const LingAiGuideAvatar(size: 32),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
+              Row(
+                children: [
+                  const LingAiGuideAvatar(size: 32),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
                       'LingAI',
                       maxLines: 1,
                       style: LingAfriqFonts.roleStyle(
                         fontWeight: FontWeight.w700,
-                        fontSize: 14,
+                        fontSize: 15,
                         color: cs.onSurface,
                       ),
                     ),
+                  ),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                    ),
+                    onPressed: openChatSettings,
+                    icon: const Icon(Icons.tune_rounded, size: 17),
+                    label: const Text('Settings'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
                     ValueListenableBuilder<String>(
                       valueListenable: LingAiConversationPrefs.replyLanguage,
-                      builder: (_, code, __) => Text(
-                        'Replies in: ${LingAiConversationPrefs.labelForReplyLanguage(code)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: LingAfriqFonts.roleStyle(
-                          color: cs.onSurfaceVariant,
-                          fontSize: 12,
+                      builder: (_, code, __) => PopupMenuButton<String>(
+                        tooltip: 'Choose reply language',
+                        initialValue: code,
+                        onSelected: (next) {
+                          LingAiConversationPrefs.replyLanguage.value = next;
+                        },
+                        itemBuilder: (_) => [
+                          for (final (k, label)
+                              in LingAiConversationPrefs.replyLanguageOptions)
+                            PopupMenuItem<String>(value: k, child: Text(label)),
+                        ],
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: cs.primaryContainer,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: cs.primary.withValues(alpha: 0.25),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.record_voice_over_outlined,
+                                size: 14,
+                                color: cs.onPrimaryContainer,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                'Reply: ${LingAiConversationPrefs.labelForReplyLanguage(code)}',
+                                style: LingAfriqFonts.roleStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: cs.onPrimaryContainer,
+                                ),
+                              ),
+                              const SizedBox(width: 2),
+                              Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: 15,
+                                color: cs.onPrimaryContainer,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ValueListenableBuilder<bool>(
+                      valueListenable: a.conversationIncludeEnglishTranslations,
+                      builder: (_, enabled, __) =>
+                          ValueListenableBuilder<List<String>>(
+                        valueListenable:
+                            LingAiConversationPrefs.translationLanguages,
+                        builder: (_, langs, __) => InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: openChatSettings,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: enabled && langs.isNotEmpty
+                                  ? cs.tertiaryContainer
+                                  : cs.surfaceContainerHigh,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: enabled && langs.isNotEmpty
+                                    ? cs.onTertiaryContainer
+                                        .withValues(alpha: 0.16)
+                                    : cs.outlineVariant,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.translate_rounded,
+                                  size: 14,
+                                  color: enabled && langs.isNotEmpty
+                                      ? cs.onTertiaryContainer
+                                      : cs.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  'Translate: ${LingAiConversationPrefs.formatTranslationLanguages(langs, enabled)}',
+                                  style: LingAfriqFonts.roleStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: enabled && langs.isNotEmpty
+                                        ? cs.onTertiaryContainer
+                                        : cs.onSurfaceVariant,
+                                  ),
+                                ),
+                                const SizedBox(width: 2),
+                                Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 15,
+                                  color: enabled && langs.isNotEmpty
+                                      ? cs.onTertiaryContainer
+                                      : cs.onSurfaceVariant,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
-              ),
-              TextButton.icon(
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(0, 38),
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                ),
-                onPressed: openChatSettings,
-                icon: const Icon(Icons.tune_rounded, size: 18),
-                label: const Text('Settings'),
               ),
             ],
           ),
