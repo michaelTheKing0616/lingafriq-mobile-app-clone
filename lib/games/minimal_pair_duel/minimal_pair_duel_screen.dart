@@ -56,7 +56,7 @@ class _MinimalPairDuelScreenState extends ConsumerState<MinimalPairDuelScreen> {
       'Hear the pair side by side — tone or length is what changed the meaning.';
   static const _practiceLabel = 'Practice — scores do not count toward leagues.';
   static const _errorCopy =
-      'We could not load this duel. Check your connection and try again.';
+      'We could not load this duel. Check your connection and Retry.';
   static const _maxRounds = 5;
 
   final AudioPlayer _player = AudioPlayer();
@@ -256,7 +256,7 @@ class _MinimalPairDuelScreenState extends ConsumerState<MinimalPairDuelScreen> {
           ),
         MinimalPairDuelPhase.error => _StateMessage(
             message: _loadError ?? _errorCopy,
-            actionLabel: 'Try again',
+            actionLabel: 'Retry',
             onAction: () {
               setState(() => _phase = MinimalPairDuelPhase.loading);
               unawaited(_bootstrap());

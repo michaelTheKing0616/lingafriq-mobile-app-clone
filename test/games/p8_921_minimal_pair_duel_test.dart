@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -44,7 +45,27 @@ Map<String, MinimalPairDuelMedia> _mediaFixture() {
   };
 }
 
+const _screenPath = 'lib/games/minimal_pair_duel/minimal_pair_duel_screen.dart';
+
+String _screenSource() {
+  final file = File(_screenPath);
+  expect(file.existsSync(), isTrue, reason: _screenPath);
+  return file
+      .readAsStringSync()
+      .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+      .replaceAll(RegExp(r'//[^\n]*'), '');
+}
+
 void main() {
+  test('failed load shows Retry copy and action; offline keeps Back', () {
+    final code = _screenSource();
+    expect(code, contains('Check your connection and Retry.'));
+    expect(code, isNot(contains('try again')));
+    expect(code, contains("actionLabel: 'Retry'"));
+    expect(code, isNot(contains("actionLabel: 'Try again'")));
+    expect(code, contains("actionLabel: 'Back'"));
+  });
+
   test('excludes sets missing audio or picture', () {
     final drill = _yoFixtureDrill();
     final partial = Map<String, MinimalPairDuelMedia>.from(_mediaFixture());
