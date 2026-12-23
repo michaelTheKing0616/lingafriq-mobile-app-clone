@@ -6,6 +6,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../providers/user_provider.dart';
 import '../../providers/ai_chat_provider_groq.dart';
 
+/// Stored vocabulary part of speech. Missing, null, blank, unknown, or Unknown
+/// stays unlabeled. Does not invent unknown or Unknown.
+String? storedVocabularyPartOfSpeech(Object? value) {
+  if (value is! String) {
+    return null;
+  }
+  final String stored = value.trim();
+  if (stored.isEmpty) {
+    return null;
+  }
+  if (stored.toLowerCase() == 'unknown') {
+    return null;
+  }
+  return stored;
+}
+
 /// Vocabulary Word with full metadata
 class VocabWord {
   final String id;
@@ -17,7 +33,7 @@ class VocabWord {
   final List<String> exampleSentences;
   final List<String> collocations; // Common word pairings
   final String? culturalNote;
-  final String partOfSpeech;
+  final String? partOfSpeech;
   final int frequencyRank; // Higher = more common
   final List<String> tags;
   final DateTime addedAt;
@@ -40,7 +56,7 @@ class VocabWord {
     this.exampleSentences = const [],
     this.collocations = const [],
     this.culturalNote,
-    this.partOfSpeech = 'unknown',
+    String? partOfSpeech,
     this.frequencyRank = 1000,
     this.tags = const [],
     DateTime? addedAt,
@@ -50,7 +66,8 @@ class VocabWord {
     this.intervalDays = 1,
     DateTime? nextReview,
     this.masteryLevel = 0,
-  })  : addedAt = addedAt ?? DateTime.now(),
+  })  : partOfSpeech = storedVocabularyPartOfSpeech(partOfSpeech),
+        addedAt = addedAt ?? DateTime.now(),
         nextReview = nextReview ?? DateTime.now();
 
   bool get isDueForReview => DateTime.now().isAfter(nextReview);
@@ -118,7 +135,7 @@ class VocabWord {
     exampleSentences: List<String>.from(json['exampleSentences'] ?? []),
     collocations: List<String>.from(json['collocations'] ?? []),
     culturalNote: json['culturalNote'] as String?,
-    partOfSpeech: json['partOfSpeech'] as String? ?? 'unknown',
+    partOfSpeech: storedVocabularyPartOfSpeech(json['partOfSpeech']),
     frequencyRank: json['frequencyRank'] as int? ?? 1000,
     tags: List<String>.from(json['tags'] ?? []),
     addedAt: DateTime.parse(json['addedAt'] as String),
@@ -270,7 +287,7 @@ class VocabularyService {
       exampleSentences: exampleSentences ?? [],
       collocations: collocations ?? [],
       culturalNote: culturalNote,
-      partOfSpeech: partOfSpeech ?? 'unknown',
+      partOfSpeech: storedVocabularyPartOfSpeech(partOfSpeech),
       tags: tags ?? [],
     );
     
@@ -330,7 +347,8 @@ Respond in JSON format:
                 .cast<String>() ?? word.exampleSentences,
             collocations: List<String>.from(data['collocations'] ?? word.collocations),
             culturalNote: data['culturalNote'] as String? ?? word.culturalNote,
-            partOfSpeech: data['partOfSpeech'] as String? ?? word.partOfSpeech,
+            partOfSpeech: storedVocabularyPartOfSpeech(data['partOfSpeech']) ??
+                word.partOfSpeech,
             tags: word.tags,
             addedAt: word.addedAt,
             ease: word.ease,

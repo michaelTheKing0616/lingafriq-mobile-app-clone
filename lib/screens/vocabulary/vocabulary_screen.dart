@@ -361,6 +361,11 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(word.translation, style: PanAfricanTypography.bodyMedium(context)),
+                                  if (word.partOfSpeech != null)
+                                    Text(
+                                      word.partOfSpeech!,
+                                      style: PanAfricanTypography.bodySmall(context),
+                                    ),
                                   if (word.pronunciation != null)
                                     Text(
                                       word.pronunciation!,
@@ -478,6 +483,13 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
               'Translation: ${word.translation}',
               style: PanAfricanTypography.bodyLarge(context),
             ),
+            if (word.partOfSpeech != null) ...[
+              SizedBox(height: PanAfricanSpacing.md),
+              Text(
+                word.partOfSpeech!,
+                style: PanAfricanTypography.bodyMedium(context),
+              ),
+            ],
             if (word.exampleSentences.isNotEmpty) ...[
               SizedBox(height: PanAfricanSpacing.md),
               Text(
