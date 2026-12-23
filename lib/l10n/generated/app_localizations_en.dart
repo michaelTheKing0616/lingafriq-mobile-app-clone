@@ -331,7 +331,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gamesMasteryMapError =>
-      'We could not load your mastery map. Finish a scored arcade round and try again.';
+      'We could not load your mastery map. Finish a scored arcade round and Retry.';
 
   @override
   String get gamekitFeedbackError => 'We could not score that turn. Retry.';
@@ -424,7 +424,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveTranslateInvalidSession =>
-      'Could not start live translate. The server sent an invalid session. Tap Reconnect and try again.';
+      'Could not start live translate. The server sent an invalid session. Tap Reconnect and Retry.';
 
   @override
   String get liveTranslateStartSessionFirst =>
@@ -432,7 +432,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveTranslateConnectionLost =>
-      'Connection lost. Your network cut out. Tap reconnect to try again.';
+      'Connection lost. Your network cut out. Tap reconnect to Retry.';
 
   @override
   String liveTranslateSocketError(Object error) {
@@ -441,7 +441,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveTranslateSessionFailed =>
-      'Could not start a live translate session. The server rejected the request. Wait a moment and try again.';
+      'Could not start a live translate session. The server rejected the request. Wait a moment and Retry.';
 
   @override
   String liveTranslateCouldNotPlayAudio(Object error) {
@@ -928,7 +928,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cpErrorBody =>
-      'Check your connection and try again. Nothing you typed was lost.';
+      'Check your connection and Retry. Nothing you typed was lost.';
 
   @override
   String get cpRetry => 'Retry';
@@ -1332,7 +1332,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeErrorBody =>
-      'That one\'s on us. Your progress is safe, so try again in a moment.';
+      'That one\'s on us. Your progress is safe, so Retry in a moment.';
 
   @override
   String get homeKidsTitle => 'Kids mode is on';
@@ -1445,7 +1445,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lessonLoadFailedBody =>
-      'Check your connection and try again. Your progress is saved.';
+      'Check your connection and Retry. Your progress is saved.';
 
   @override
   String lessonAvatarLabel(String points) {
@@ -1621,7 +1621,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profErrorBody =>
-      'Check your connection and try again. Nothing you\'ve learned is lost.';
+      'Check your connection and Retry. Nothing you\'ve learned is lost.';
 
   @override
   String get profRetry => 'Retry';
@@ -1943,8 +1943,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subChoosePlan => 'Choose a plan';
 
   @override
-  String get subPriceError =>
-      'We couldn\'t load store prices. Retry to try again.';
+  String get subPriceError => 'We couldn\'t load store prices. Retry.';
 
   @override
   String get subPlanMonthly => 'Plus Monthly';
@@ -2544,7 +2543,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get peSaveError =>
-      'We couldn\'t save. Your changes are still here, so try again.';
+      'We couldn\'t save. Your changes are still here, so Retry.';
 
   @override
   String get peMinorTip =>
@@ -2561,8 +2560,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Permanently removes your progress. This can\'t be undone.';
 
   @override
-  String get peDeleteError =>
-      'We couldn\'t delete your account. Please try again.';
+  String get peDeleteError => 'We couldn\'t delete your account. Retry.';
 
   @override
   String get peLoading => 'Loading your profile';
@@ -2979,7 +2977,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gcErrorTitle => 'Couldn’t load messages';
 
   @override
-  String get gcErrorBody => 'Check your connection and try again.';
+  String get gcErrorBody => 'Check your connection and Retry.';
 
   @override
   String get gcRetry => 'Retry';
@@ -3522,7 +3520,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gmeLoadError =>
-      'We could not load this guide right now. Pull to refresh or try again when you are online.';
+      'We could not load this guide right now. Pull to refresh or Retry when you are online.';
 
   @override
   String get gmeOffline =>
@@ -3620,7 +3618,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get gapActionFailed => 'That did not go through. Please try again.';
+  String get gapActionFailed => 'That did not go through. Retry.';
 
   @override
   String get gapReview => 'Needs your review';
@@ -3630,7 +3628,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gapLoadError =>
-      'Approvals could not load. Check your connection and try again.';
+      'Approvals could not load. Check your connection and Retry.';
 
   @override
   String get gapEmptyTitle => 'No requests right now';
@@ -5407,7 +5405,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingYouReOfflineYourAnswersAre =>
-      'You\'re offline. Your answers are saved on this phone. Connect, then try again.';
+      'You\'re offline. Your answers are saved on this phone. Connect, then Retry.';
 
   @override
   String get onboardingCouldnTReachSignIn => 'Couldn\'t reach sign-in';
@@ -6142,7 +6140,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shellFailedToLoadQuizzesPleaseTry =>
-      'Failed to load quizzes. Please try again.';
+      'Failed to load quizzes. Retry.';
 
   @override
   String get shellConnectionTimedOut52c8 => 'Connection timed out';
@@ -6530,7 +6528,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shellOfflineWhy => 'These tabs are not saved offline.';
 
   @override
-  String get shellOfflineNext => 'Connect, then try again.';
+  String get shellOfflineNext => 'Connect, then Retry.';
 
   @override
   String get searchFieldLabel => 'Search words, features, and content';
@@ -6717,7 +6715,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hubTodayOfflineWhy => 'This plan is not saved on the phone.';
 
   @override
-  String get hubTodayOfflineNext => 'Connect, then try again.';
+  String get hubTodayOfflineNext => 'Connect, then Retry.';
 
   @override
   String get hubLearnPathAndLessons => 'Path and lessons';
@@ -6842,7 +6840,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hubLearnOfflineWhy => 'This path is not saved on the phone.';
 
   @override
-  String get hubLearnOfflineNext => 'Connect, then try again.';
+  String get hubLearnOfflineNext => 'Connect, then Retry.';
 
   @override
   String get hubHSpeakTitle => 'Speak';
@@ -8583,7 +8581,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get magazineLoadFailed =>
-      'Unable to load cultural magazine. Please check your connection and try again.';
+      'Unable to load cultural magazine. Please check your connection and Retry.';
 
   @override
   String get magazineNoReviewedTranslation =>
@@ -8649,7 +8647,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnF012OfflineNext =>
-      'Connect, then try again. You can also skip to start at A1.';
+      'Connect, then Retry. You can also skip to start at A1.';
 
   @override
   String get learnF012Retry => 'Retry';
@@ -9277,7 +9275,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marketBargaining068LoadError =>
-      'We could not load this market round. Check your connection and try again.';
+      'We could not load this market round. Check your connection and Retry.';
 
   @override
   String get marketBargaining068PolitenessUnavailable =>
@@ -9692,7 +9690,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get echoKaraoke075Error =>
-      'We could not load songs for this language yet. Check your connection and try again.';
+      'We could not load songs for this language yet. Check your connection and Retry.';
 
   @override
   String get echoKaraoke075Empty =>
