@@ -15662,6 +15662,12 @@ abstract class AppLocalizations {
   /// **'Answer as many reviewed words as you can before the countdown ends.'**
   String get speedChallenge062Intro;
 
+  /// Speed Challenge accessibility switch that removes the countdown timer
+  ///
+  /// In en, this message translates to:
+  /// **'Calm mode (no timer)'**
+  String get speedChallenge062CalmMode;
+
   /// Speed Challenge start button
   ///
   /// In en, this message translates to:

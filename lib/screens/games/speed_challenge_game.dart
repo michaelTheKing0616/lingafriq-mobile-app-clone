@@ -50,6 +50,7 @@ class SpeedChallengeGame extends ConsumerStatefulWidget {
   static const Key loadingKey = ValueKey<String>('speed-challenge-loading');
   static const Key startKey = ValueKey<String>('speed-challenge-start');
   static const Key countdownKey = ValueKey<String>('speed-challenge-countdown');
+  static const Key calmModeKey = ValueKey<String>('speed-challenge-calm-mode');
 
   @override
   ConsumerState<SpeedChallengeGame> createState() => _SpeedChallengeGameState();
@@ -65,6 +66,7 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
   int _timeRemaining = kSpeedChallengeRoundSeconds;
   bool _gameStarted = false;
   bool _roundOpen = false;
+  bool _calmMode = false;
   Timer? _timer;
   DateTime? _roundStartedAt;
   _SpeedChallengeLoadStatus _status = _SpeedChallengeLoadStatus.loading;
@@ -191,6 +193,8 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
       _roundStartedAt = DateTime.now();
     });
 
+    // Calm mode: no countdown runs and the round ends only when every word is answered.
+    if (_calmMode) return;
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted || !_roundOpen) {
         timer.cancel();
@@ -377,7 +381,15 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
               ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: 32.sp),
+            SizedBox(height: 16.sp),
+            SwitchListTile(
+              key: SpeedChallengeGame.calmModeKey,
+              value: _calmMode,
+              onChanged: (value) => setState(() => _calmMode = value),
+              title: Text(l10n.speedChallenge062CalmMode),
+              activeThumbColor: _accentColor,
+            ),
+            SizedBox(height: 16.sp),
             SafeArea(
               top: false,
               minimum: EdgeInsets.zero,
@@ -425,6 +437,9 @@ class _SpeedChallengeGameState extends ConsumerState<SpeedChallengeGame> {
                     onPressed: _handleExitRequest,
                   ),
                 ),
+                if (_calmMode)
+                  const Spacer()
+                else
                 Expanded(
                   child: Container(
                     key: SpeedChallengeGame.countdownKey,

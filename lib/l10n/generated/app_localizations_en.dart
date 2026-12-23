@@ -9025,6 +9025,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Answer as many reviewed words as you can before the countdown ends.';
 
   @override
+  String get speedChallenge062CalmMode => 'Calm mode (no timer)';
+
+  @override
   String get speedChallenge062Start => 'Start Game';
 
   @override

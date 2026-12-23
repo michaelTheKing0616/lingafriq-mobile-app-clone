@@ -152,4 +152,55 @@ void main() {
     expect(find.text('Congratulations!'), findsNothing);
     expect(find.byKey(GameMasteryResultsScreen.scoreKey), findsNothing);
   });
+
+  testWidgets('calm mode hides the countdown and still opens shared results', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final words = [
+      _word(id: '1', word: 'Ruwa', translation: 'Water'),
+      _word(id: '2', word: 'Abinci', translation: 'Food'),
+    ];
+    await tester.pumpWidget(
+      _host(
+        SpeedChallengeGame(
+          language: _hausa(),
+          dueWordsResolver: (_) => words,
+          reviewedWordsResolver: (_) => const [],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(SpeedChallengeGame.calmModeKey));
+    await tester.pump();
+    await tester.tap(find.byKey(SpeedChallengeGame.startKey));
+    await tester.pump();
+
+    expect(find.byKey(SpeedChallengeGame.countdownKey), findsNothing);
+
+    // Well past the timed round length: calm mode must not end the round.
+    await tester.pump(const Duration(seconds: kSpeedChallengeRoundSeconds + 5));
+    expect(find.byType(GameMasteryResultsScreen), findsNothing);
+
+    Future<void> answerCurrent() async {
+      if (find.text('What is "Water"?').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Ruwa'));
+      } else if (find.text('What is "Food"?').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Abinci'));
+      }
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    await answerCurrent();
+    await answerCurrent();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GameMasteryResultsScreen), findsOneWidget);
+  });
 }
