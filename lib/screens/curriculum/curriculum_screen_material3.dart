@@ -37,6 +37,14 @@ String _curriculumLanguageKey(String raw) {
   return CurriculumService.normalizeLanguageKey(fromCode ?? trimmed);
 }
 
+/// Trimmed stored or explicit curriculum level.
+/// Missing, null, or blank stays unlabeled. Does not invent A1.
+String? honestCurriculumLevel(String? raw) {
+  final String trimmed = raw?.trim() ?? '';
+  if (trimmed.isEmpty) return null;
+  return trimmed;
+}
+
 class CurriculumScreenMaterial3 extends StatelessWidget {
   const CurriculumScreenMaterial3({
     super.key,
@@ -86,7 +94,7 @@ class _CurriculumScreenMaterial3Body extends HookConsumerWidget {
 
     final defaultLang = initialLanguage;
     final selectedLanguage = useState(defaultLang);
-    final selectedLevel = useState(initialLevel ?? 'A1');
+    final selectedLevel = useState<String?>(honestCurriculumLevel(initialLevel));
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final isLoading = useState(true);
@@ -151,21 +159,16 @@ class _CurriculumScreenMaterial3Body extends HookConsumerWidget {
       return null;
     }, [curriculum, selectedLanguage.value, selectedLevel.value]);
 
-    // Ensure selectedLevel is valid for the current level list
-    final effectiveLevel = levels.contains(selectedLevel.value)
-        ? selectedLevel.value
-        : (levels.isNotEmpty ? levels.first : 'A1');
+    // Keep a stored or picked level. Missing stays unlabeled.
+    final String? storedLevel = honestCurriculumLevel(selectedLevel.value);
+    final String? effectiveLevel = storedLevel;
+    final String? dropdownLevel =
+        storedLevel != null && levels.contains(storedLevel) ? storedLevel : null;
 
-    useEffect(() {
-      if (effectiveLevel != selectedLevel.value) {
-        selectedLevel.value = effectiveLevel;
-      }
-      return null;
-    }, [effectiveLevel]);
-
-    // Extract units for selected language + level
+    // Extract units for selected language + level. Do not request units as A1
+    // until the learner has a stored or picked level.
     List<CurriculumUnit> units = [];
-    if (curriculum != null && hasVerifiedContent) {
+    if (curriculum != null && hasVerifiedContent && effectiveLevel != null) {
       final langKey = resolveLangKey(selectedLanguage.value);
       final languageData =
           curriculum.languages[langKey] ?? curriculum.languages[selectedLanguage.value];
@@ -177,11 +180,13 @@ class _CurriculumScreenMaterial3Body extends HookConsumerWidget {
 
     final allLessons = units.expand((u) => u.lessons).toList();
     final completedLessons = allLessons
-        .where((l) => ref.read(curriculumProvider.notifier).isLessonCompleted(
-              selectedLanguage.value,
-              effectiveLevel,
-              l.id,
-            ))
+        .where((l) =>
+            effectiveLevel != null &&
+            ref.read(curriculumProvider.notifier).isLessonCompleted(
+                  selectedLanguage.value,
+                  effectiveLevel,
+                  l.id,
+                ))
         .length;
     final levelComplete = allLessons.isNotEmpty && completedLessons == allLessons.length;
 
@@ -205,7 +210,7 @@ class _CurriculumScreenMaterial3Body extends HookConsumerWidget {
               );
             },
           ),
-          if (levelComplete)
+          if (levelComplete && effectiveLevel != null)
             IconButton(
               tooltip: 'Level progress',
               icon: const Icon(Icons.workspace_premium_outlined),
@@ -297,7 +302,7 @@ class _CurriculumScreenMaterial3Body extends HookConsumerWidget {
                     child: Semantics(
                       label: 'Select level',
                       child: DropdownButtonFormField<String>(
-                        initialValue: effectiveLevel,
+                        initialValue: dropdownLevel,
                         decoration: InputDecoration(
                           labelText: 'Level',
                           border: OutlineInputBorder(
@@ -438,12 +443,16 @@ class _CurriculumScreenMaterial3Body extends HookConsumerWidget {
                                     itemCount: units.length,
                                     itemBuilder: (context, unitIndex) {
                                       final unit = units[unitIndex];
+                                      final String? unitLevel = effectiveLevel;
+                                      if (unitLevel == null) {
+                                        return const SizedBox.shrink();
+                                      }
                                       return _UnitCard(
                                         unit: unit,
                                         unitIndex: unitIndex,
                                         isDark: isDark,
                                         language: resolveLangKey(selectedLanguage.value),
-                                        level: effectiveLevel,
+                                        level: unitLevel,
                                         ref: ref,
                                       )
                                           .animate(
