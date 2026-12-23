@@ -29,15 +29,31 @@ class _SplashScreenMaterial3State extends ConsumerState<SplashScreenMaterial3> {
   late Future<void> _ready;
   SplashGreeting? _greeting;
   String? _error;
-  var _offline = false;
+  var _greetingLoadFailed = false;
+
+  static const _startFailedCopy = 'LingAfriq could not finish starting. Retry.';
+  static const _greetingFailedCopy =
+      'The greeting saved on this phone could not be loaded.';
 
   @override
   void initState() {
     super.initState();
     _greeting = widget.greeting;
-    _ready = widget.ready ?? _navigateWhenReady();
+    _ready = _runStart();
     if (widget.greeting == null) {
       _loadGreeting();
+    }
+  }
+
+  Future<void> _runStart() async {
+    try {
+      await (widget.ready ?? _navigateWhenReady());
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = _startFailedCopy;
+      });
+      rethrow;
     }
   }
 
@@ -51,12 +67,15 @@ class _SplashScreenMaterial3State extends ConsumerState<SplashScreenMaterial3> {
       }
       final greeting = await SplashGreeting.load(prefs);
       if (!mounted) return;
-      setState(() => _greeting = greeting);
+      setState(() {
+        _greeting = greeting;
+        _greetingLoadFailed = false;
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _greeting = const SplashGreeting(languageCode: 'yo', text: 'Báwo');
-        _offline = true;
+        _greeting = widget.greeting;
+        _greetingLoadFailed = true;
       });
     }
   }
@@ -64,24 +83,24 @@ class _SplashScreenMaterial3State extends ConsumerState<SplashScreenMaterial3> {
   Future<void> _navigateWhenReady() async {
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
-    try {
-      await ref.read(authProvider.notifier).navigateBasedOnCondition().timeout(
-            const Duration(seconds: 30),
-          );
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _error = 'LingAfriq could not finish starting. Try again.';
-      });
-      rethrow;
-    }
+    await ref.read(authProvider.notifier).navigateBasedOnCondition().timeout(
+          const Duration(seconds: 30),
+        );
   }
 
   void _retry() {
     setState(() {
       _error = null;
-      _ready = _navigateWhenReady();
+      _ready = _runStart();
     });
+    if (widget.greeting == null && (_greetingLoadFailed || _greeting == null)) {
+      _loadGreeting();
+    }
+  }
+
+  void _retryGreeting() {
+    setState(() => _greetingLoadFailed = false);
+    _loadGreeting();
   }
 
   @override
@@ -90,7 +109,6 @@ class _SplashScreenMaterial3State extends ConsumerState<SplashScreenMaterial3> {
       return SplashArtwork(
         showProgress: false,
         greeting: _greeting,
-        offline: _offline,
         error: _error,
         onRetry: _retry,
       );
@@ -100,7 +118,8 @@ class _SplashScreenMaterial3State extends ConsumerState<SplashScreenMaterial3> {
       builder: (context, showProgress) => SplashArtwork(
         showProgress: showProgress,
         greeting: _greeting,
-        offline: _offline,
+        error: _greetingLoadFailed ? _greetingFailedCopy : null,
+        onRetry: _greetingLoadFailed ? _retryGreeting : null,
       ),
     );
   }
@@ -127,7 +146,7 @@ class SplashArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final greetingText = greeting?.text ?? 'Báwo';
+    final greetingText = greeting?.text.trim() ?? '';
 
     return Scaffold(
       body: Container(
@@ -160,20 +179,21 @@ class SplashArtwork extends StatelessWidget {
                       color: context.panSecondary.withValues(alpha: 0.3),
                     ),
                 SizedBox(height: 24.h),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    greetingText,
-                    key: const Key('splash-greeting'),
-                    style: PanAfricanTypography.headlineMedium(context).copyWith(
-                      color: isDark
-                          ? PanAfricanColors.textPrimaryDark
-                          : Theme.of(context).colorScheme.onSurface,
+                if (greetingText.isNotEmpty)
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      greetingText,
+                      key: const Key('splash-greeting'),
+                      style: PanAfricanTypography.headlineMedium(context).copyWith(
+                        color: isDark
+                            ? PanAfricanColors.textPrimaryDark
+                            : Theme.of(context).colorScheme.onSurface,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
                   ),
-                ),
-                SizedBox(height: 16.h),
+                if (greetingText.isNotEmpty) SizedBox(height: 16.h),
                 showProgress ? const SplashProgressCue() : SizedBox(width: 36.w, height: 36.w),
                 SizedBox(height: 16.h),
                 Text(
@@ -209,7 +229,7 @@ class SplashArtwork extends StatelessWidget {
                   FilledButton(
                     key: const Key('splash-retry'),
                     onPressed: onRetry,
-                    child: const Text('Try again'),
+                    child: const Text('Retry'),
                   ),
                 ],
               ],
