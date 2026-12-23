@@ -174,7 +174,7 @@ abstract class AppLocalizations {
   /// Retry button text
   ///
   /// In en, this message translates to:
-  /// **'Try Again'**
+  /// **'Retry'**
   String get tryAgain;
 
   /// Home tab label
@@ -1756,7 +1756,7 @@ abstract class AppLocalizations {
   /// Compliance batch 1 UI
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get cpRetry;
 
   /// Compliance batch 1 UI
@@ -2236,7 +2236,7 @@ abstract class AppLocalizations {
   /// Home tab
   ///
   /// In en, this message translates to:
-  /// **'Try Again'**
+  /// **'Retry'**
   String get homeTryAgain;
 
   /// Home tab
@@ -2914,7 +2914,7 @@ abstract class AppLocalizations {
   /// profRetry
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get profRetry;
 
   /// profOffline
@@ -3130,7 +3130,7 @@ abstract class AppLocalizations {
   /// pgRetry
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get pgRetry;
 
   /// pgPrivate
@@ -3760,7 +3760,7 @@ abstract class AppLocalizations {
   /// lsRetry
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get lsRetry;
 
   /// lsBack
@@ -3976,7 +3976,7 @@ abstract class AppLocalizations {
   /// lbRetry
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get lbRetry;
 
   /// lbLoading
@@ -4156,7 +4156,7 @@ abstract class AppLocalizations {
   /// rmRetry
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get rmRetry;
 
   /// rmLoading
@@ -5752,7 +5752,7 @@ abstract class AppLocalizations {
   /// gdmRetry
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get gdmRetry;
 
   /// gdmRoleTeacher
@@ -6118,7 +6118,7 @@ abstract class AppLocalizations {
   /// gmeRetry
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get gmeRetry;
 
   /// gmeTileTitle
@@ -6154,7 +6154,7 @@ abstract class AppLocalizations {
   /// gcirRetry
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get gcirRetry;
 
   /// gcirEmpty
@@ -6316,7 +6316,7 @@ abstract class AppLocalizations {
   /// gapRetry
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get gapRetry;
 
   /// gapStatusApproved
@@ -6904,7 +6904,7 @@ abstract class AppLocalizations {
   /// common.action.tryAgain
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get commonActionTryAgain;
 
   /// common.action.close
@@ -8347,7 +8347,7 @@ abstract class AppLocalizations {
   /// onboarding. Try Again
   ///
   /// In en, this message translates to:
-  /// **'Try Again'**
+  /// **'Retry'**
   String get onboardingTryAgain;
 
   /// onboarding. Continue Without Test
@@ -12671,7 +12671,7 @@ abstract class AppLocalizations {
   /// practice.game.retry
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get practiceGameRetry;
 
   /// practice.game.saved
@@ -14411,7 +14411,7 @@ abstract class AppLocalizations {
   /// No description provided for @revChatErrorAction.
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get revChatErrorAction;
 
   /// No description provided for @revChatLockedTitle.
@@ -14441,7 +14441,7 @@ abstract class AppLocalizations {
   /// No description provided for @revChatRetry.
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get revChatRetry;
 
   /// No description provided for @revChatBlocked.
@@ -15053,7 +15053,7 @@ abstract class AppLocalizations {
   /// Placement retry button
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get learnF012Retry;
 
   /// Placement beginner skip confirmation with no score
@@ -16805,7 +16805,7 @@ abstract class AppLocalizations {
   /// Retry Echo Karaoke after a load error
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get echoKaraoke075TryAgain;
 
   /// Echo Karaoke microphone permission error
@@ -17141,7 +17141,7 @@ abstract class AppLocalizations {
   /// Retry the same reviewed folktale after an incorrect order
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Retry'**
   String get folktale078TryAgain;
 
   /// Advance to the next reviewed folktale

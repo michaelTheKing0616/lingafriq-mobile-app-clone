@@ -25,7 +25,7 @@
   "@errorOccurred": {
     "description": "Generic error message"
   },
-  "tryAgain": "Try Again",
+  "tryAgain": "Retry",
   "@tryAgain": {
     "description": "Retry button text"
   },
@@ -1144,7 +1144,7 @@
   "@cpErrorBody": {
     "description": "Compliance batch 1 UI"
   },
-  "cpRetry": "Try again",
+  "cpRetry": "Retry",
   "@cpRetry": {
     "description": "Compliance batch 1 UI"
   },
@@ -1503,7 +1503,7 @@
   "@homeOfflineBody": {
     "description": "Home tab"
   },
-  "homeTryAgain": "Try Again",
+  "homeTryAgain": "Retry",
   "@homeTryAgain": {
     "description": "Home tab"
   },
@@ -2135,7 +2135,7 @@
   "@profErrorBody": {
     "description": "profErrorBody"
   },
-  "profRetry": "Try again",
+  "profRetry": "Retry",
   "@profRetry": {
     "description": "profRetry"
   },
@@ -2304,7 +2304,7 @@
   "@pgErrorBody": {
     "description": "pgErrorBody"
   },
-  "pgRetry": "Try again",
+  "pgRetry": "Retry",
   "@pgRetry": {
     "description": "pgRetry"
   },
@@ -2861,7 +2861,7 @@
   "@lsErrorBody": {
     "description": "lsErrorBody"
   },
-  "lsRetry": "Try again",
+  "lsRetry": "Retry",
   "@lsRetry": {
     "description": "lsRetry"
   },
@@ -3040,7 +3040,7 @@
   "@lbOfflineBody": {
     "description": "lbOfflineBody"
   },
-  "lbRetry": "Try again",
+  "lbRetry": "Retry",
   "@lbRetry": {
     "description": "lbRetry"
   },
@@ -3173,7 +3173,7 @@
   "@rmCheckError": {
     "description": "rmCheckError"
   },
-  "rmRetry": "Try again",
+  "rmRetry": "Retry",
   "@rmRetry": {
     "description": "rmRetry"
   },
@@ -4378,7 +4378,7 @@
   "@gdmError": {
     "description": "gdmError"
   },
-  "gdmRetry": "Try again",
+  "gdmRetry": "Retry",
   "@gdmRetry": {
     "description": "gdmRetry"
   },
@@ -4662,7 +4662,7 @@
   "@gmeLoading": {
     "description": "gmeLoading"
   },
-  "gmeRetry": "Try again",
+  "gmeRetry": "Retry",
   "@gmeRetry": {
     "description": "gmeRetry"
   },
@@ -4686,7 +4686,7 @@
   "@gcirOffline": {
     "description": "gcirOffline"
   },
-  "gcirRetry": "Try again",
+  "gcirRetry": "Retry",
   "@gcirRetry": {
     "description": "gcirRetry"
   },
@@ -4838,7 +4838,7 @@
   "@gapLoading": {
     "description": "gapLoading"
   },
-  "gapRetry": "Try again",
+  "gapRetry": "Retry",
   "@gapRetry": {
     "description": "gapRetry"
   },
@@ -5355,7 +5355,7 @@
   "@commonActionSave": {
     "description": "common.action.save"
   },
-  "commonActionTryAgain": "Try again",
+  "commonActionTryAgain": "Retry",
   "@commonActionTryAgain": {
     "description": "common.action.tryAgain"
   },
@@ -6417,7 +6417,7 @@
   "@onboardingLoadingTest": {
     "description": "onboarding. Loading test..."
   },
-  "onboardingTryAgain": "Try Again",
+  "onboardingTryAgain": "Retry",
   "@onboardingTryAgain": {
     "description": "onboarding. Try Again"
   },
@@ -9755,7 +9755,7 @@
   "@practiceGameSaveFailedNext": {
     "description": "practice.game.save_failed.next"
   },
-  "practiceGameRetry": "Try again",
+  "practiceGameRetry": "Retry",
   "@practiceGameRetry": {
     "description": "practice.game.retry"
   },
@@ -10979,12 +10979,12 @@
   "revChatErrorWhat": "That did not finish.",
   "revChatErrorWhy": "The server did not return a result.",
   "revChatErrorDo": "Try again.",
-  "revChatErrorAction": "Try again",
+  "revChatErrorAction": "Retry",
   "revChatLockedTitle": "Locked",
   "revChatLockedBody": "A guardian must open this.",
   "revChatBlock": "Block",
   "revChatReport": "Report",
-  "revChatRetry": "Try again",
+  "revChatRetry": "Retry",
   "revChatBlocked": "Blocked on the server.",
   "revChatReported": "Report sent to the server.",
   "revChatActionFailed": "The server did not accept that. Try again.",
@@ -11333,7 +11333,7 @@
   "@learnF012OfflineNext": {
     "description": "Placement offline next-step line"
   },
-  "learnF012Retry": "Try again",
+  "learnF012Retry": "Retry",
   "@learnF012Retry": {
     "description": "Placement retry button"
   },
@@ -12655,7 +12655,7 @@
   "@echoKaraoke075Retry": {
     "description": "Retry Echo Karaoke load or scoring"
   },
-  "echoKaraoke075TryAgain": "Try again",
+  "echoKaraoke075TryAgain": "Retry",
   "@echoKaraoke075TryAgain": {
     "description": "Retry Echo Karaoke after a load error"
   },
@@ -12905,7 +12905,7 @@
   "@folktale078CheckOrder": {
     "description": "Check the reconstructed folktale scene order"
   },
-  "folktale078TryAgain": "Try again",
+  "folktale078TryAgain": "Retry",
   "@folktale078TryAgain": {
     "description": "Retry the same reviewed folktale after an incorrect order"
   },

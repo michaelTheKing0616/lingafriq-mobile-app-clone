@@ -29,7 +29,7 @@ class AppLocalizationsPcm extends AppLocalizations {
   String get errorOccurred => 'Wahala happen';
 
   @override
-  String get tryAgain => 'Try Again';
+  String get tryAgain => 'Retry';
 
   @override
   String get home => 'House';
