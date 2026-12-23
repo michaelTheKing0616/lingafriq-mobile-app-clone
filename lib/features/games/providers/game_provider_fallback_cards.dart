@@ -95,7 +95,7 @@ List<PhraseCard> _generateFallbackCards(
           text: (item['text'] as String?) ?? '',
           ascii: (item['text'] as String?) ?? '',
           gloss: (item['gloss'] as String?) ?? '',
-        level: level ?? 'A0',
+        level: storedGameContentCefr(level),
           tags:
               (item['tags'] as List<dynamic>?)
                   ?.map((e) => e.toString())

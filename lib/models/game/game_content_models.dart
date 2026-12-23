@@ -562,14 +562,18 @@ class GameLexiconPoolItem {
         if (englishGloss != null) 'english_gloss': englishGloss,
       };
 
-  GameWord toGameWord({String cefr = 'A1'}) {
+  /// Converts this pool item to a [GameWord].
+  ///
+  /// Missing, null, or blank [cefr] stays unlabeled. A stored A1 is kept.
+  /// Does not invent A1 when no CEFR is stored.
+  GameWord toGameWord({String? cefr}) {
     final numericId = id.hashCode & 0x7fffffff;
     return GameWord(
       id: numericId,
       language: language,
       word: toneMarkedForm,
       englishMeaning: englishGloss ?? '',
-      cefr: cefr,
+      cefr: storedGameContentCefr(cefr),
       gameTags: const [],
     );
   }
