@@ -273,7 +273,7 @@ class RealtimeVoiceClient {
     if (code == 'livekit_unconfigured') {
       return 'Voice rooms are not available right now.';
     }
-    return 'Voice conversation is unavailable. Please try again.';
+    return 'Voice conversation is unavailable. Please Retry.';
   }
 
   static String? _errorCode(DioException error) {

@@ -187,7 +187,7 @@ class PronunciationAnalysisService {
         phonemeAccuracy: 0.0,
         toneAccuracy: 0.0,
         fluencyScore: 0.0,
-        feedback: 'Analysis unavailable. Please try again.',
+        feedback: 'Analysis unavailable. Please Retry.',
         suggestions: ['Check your internet connection', 'Ensure audio quality is good'],
         phonemeErrors: [],
       );

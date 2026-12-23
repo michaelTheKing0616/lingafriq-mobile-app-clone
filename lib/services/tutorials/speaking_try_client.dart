@@ -10,7 +10,7 @@ const String kTutorialTrySkipKey = 'tutorial.try.skip';
 const String kTutorialTrySpeakLabel = 'Hold to speak this phrase';
 const String kTutorialTrySkipLabel = 'Skip speaking';
 const String kTutorialTryUnsureCopy =
-    'We could not score this clearly. No score is shown — please try again.';
+    'We could not score this clearly. No score is shown — please Retry.';
 const String kTutorialTryErrorCopy =
     'Pronunciation scoring is unavailable. Try again when you are back online.';
 

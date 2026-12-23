@@ -125,13 +125,13 @@ Quality requirements:
         },
       );
       if (resp.statusCode != 200 || resp.data == null) {
-        throw Exception('AI request failed. Please try again.');
+        throw Exception('AI request failed. Please Retry.');
       }
       final content = (resp.data is Map)
           ? (resp.data['content']?.toString() ?? '')
           : '';
       if (content.trim().isEmpty)
-        throw Exception('AI returned an empty response. Please try again.');
+        throw Exception('AI returned an empty response. Please Retry.');
       return parseTutorJsonOrThrow(content);
     }
 
@@ -242,12 +242,12 @@ Quality requirements:
                                   );
                               } catch (_) {
                                 saveError.value =
-                                    'The story was not saved. Try again.';
+                                    'The story was not saved. Retry.';
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                       content: Text(
-                                        'The story was not saved. Try again.',
+                                        'The story was not saved. Retry.',
                                       ),
                                     ),
                                   );
@@ -297,7 +297,7 @@ Quality requirements:
                                   if (resp.statusCode != 200 ||
                                       resp.data == null) {
                                     throw Exception(
-                                      'AI request failed. Please try again.',
+                                      'AI request failed. Please Retry.',
                                     );
                                   }
                                   content = ((resp.data is Map)

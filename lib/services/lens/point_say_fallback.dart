@@ -21,7 +21,7 @@ const String lensPointSayOnDeviceTitle = 'On-device guesses';
 const String lensPointSayGatewayUnavailable =
     'Server matching is unavailable. Try another angle or check your connection.';
 const String lensPointSayNoFrame =
-    'We could not capture a photo from the camera. Point at the object and try again.';
+    'We could not capture a photo from the camera. Point at the object and Retry.';
 
 const String kPointSaySiglipMatchPath = '/api/ai/point-and-say/siglip-match';
 

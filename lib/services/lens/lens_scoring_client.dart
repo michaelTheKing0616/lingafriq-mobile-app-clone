@@ -4,7 +4,7 @@ import 'package:lingafriq/screens/pronunciation/tone_overlay_view.dart';
 
 /// Copy keys: lens.say.unsure, lens.say.error (P7-908).
 const String lensSayUnsureCopy =
-    'We could not score this clearly. No score is shown — please try again.';
+    'We could not score this clearly. No score is shown — please Retry.';
 const String lensSayErrorCopy =
     'Pronunciation scoring is unavailable. Your attempt was saved to retry when you are back online.';
 
