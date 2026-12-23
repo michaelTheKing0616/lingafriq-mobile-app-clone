@@ -415,4 +415,4 @@ Date: 23 Dec 2026 (Africa/Lagos). Branch: `grokbuild/fix-high-partial-8823`. Bas
 - Passkeys: publish the Apple associated-domain file and the Android assetlinks file for lingafriq.com.
 
 ## Blocked
-Admin and backend repos are not visible. No PAT, SSH, or copied keys were used.
+The backend repo LingAfrika/node-backend can be read through the connected GitHub app, and its fix branches were checked there. The admin repo LingAfrika/lingafriq-admin has not been rechecked. No PAT, SSH, or copied keys were used.
