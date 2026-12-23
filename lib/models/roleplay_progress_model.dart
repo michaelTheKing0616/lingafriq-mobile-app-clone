@@ -2,6 +2,12 @@
 // Tracks user progress through roleplay scenarios
 import 'dart:convert';
 
+/// Stored roleplay label. Missing, null, or blank stays unlabeled.
+String storedRoleplayLabel(Object? value) {
+  if (value == null) return '';
+  return value.toString().trim();
+}
+
 /// Scenario Progress
 class ScenarioProgress {
   final String scenarioId;
@@ -107,8 +113,8 @@ class ScenarioProgress {
       scenarioId: json['scenario_id'] ?? '',
       scenarioName: json['scenario_name'] ?? '',
       language: json['language'] ?? '',
-      category: json['category'] ?? '',
-      difficulty: json['difficulty'] ?? 'A1',
+      category: storedRoleplayLabel(json['category']),
+      difficulty: storedRoleplayLabel(json['difficulty']),
       timesCompleted: json['times_completed'] ?? 0,
       averageAccuracy: (json['average_accuracy'] ?? 0.0).toDouble(),
       averageFluency: (json['average_fluency'] ?? 0.0).toDouble(),
@@ -212,7 +218,7 @@ class RoleplayProgress {
 
   RoleplayProgress({
     this.scenarios = const {},
-    this.currentDifficulty = 'A1',
+    this.currentDifficulty = '',
     this.totalScenariosCompleted = 0,
     this.averageAccuracy = 0.0,
     this.averageFluency = 0.0,
@@ -272,7 +278,7 @@ class RoleplayProgress {
       scenarios: scenariosMap.map(
         (k, v) => MapEntry(k, ScenarioProgress.fromJson(v as Map<String, dynamic>)),
       ),
-      currentDifficulty: json['current_difficulty'] ?? 'A1',
+      currentDifficulty: storedRoleplayLabel(json['current_difficulty']),
       totalScenariosCompleted: json['total_scenarios_completed'] ?? 0,
       averageAccuracy: (json['average_accuracy'] ?? 0.0).toDouble(),
       averageFluency: (json['average_fluency'] ?? 0.0).toDouble(),
