@@ -97,7 +97,8 @@ class FlbHeritageDetailScreen extends ConsumerWidget {
               children: [
                 if (content.country != null)
                   Chip(label: Text(content.country!)),
-                Chip(label: Text(content.language)),
+                if (content.language.trim().isNotEmpty)
+                  Chip(label: Text(content.language)),
                 ...content.tags.map((t) => Chip(label: Text(t))),
               ],
             ),

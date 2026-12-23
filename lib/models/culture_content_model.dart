@@ -96,7 +96,7 @@ class CultureContent {
     license: map['license'] as String?,
     attribution: map['attribution'] as String?,
     content: map['content'] ?? '',
-    language: map['language'] ?? '',
+    language: _unlabeledCultureLanguage(map['language']),
     country: map['country'],
     publishDate: DateTime.parse(map['publishDate']),
     tags: List<String>.from(map['tags'] ?? []),
@@ -186,7 +186,7 @@ class CultureContent {
       license: map['license']?.toString(),
       attribution: map['attribution']?.toString(),
       content: map['content'] ?? '',
-      language: map['language'] ?? 'English',
+      language: _unlabeledCultureLanguage(map['language']),
       country: map['country'] ?? map['region'],
       publishDate: publishDate,
       tags: List<String>.from(map['tags'] ?? []),
@@ -243,5 +243,17 @@ class CultureContent {
       isFeatured: isFeatured ?? this.isFeatured,
     );
   }
+}
+
+/// Missing or blank language stays unlabeled. Stored values are kept as stored.
+String _unlabeledCultureLanguage(dynamic value) {
+  if (value == null) {
+    return '';
+  }
+  final text = value is String ? value : value.toString();
+  if (text.trim().isEmpty) {
+    return '';
+  }
+  return text;
 }
 
