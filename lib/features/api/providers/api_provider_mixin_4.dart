@@ -137,14 +137,14 @@ mixin ApiProviderMixin4 on ApiProviderMixin3 {
   /// Get daily goals for the current user
   Future<Map<String, dynamic>> getDailyGoals() async {
     try {
-      final res = await ref.read(client).get(Api.dailyChallenges);
+      final res = await ref.read(client).get(Api.dailyGoals);
       if (res.statusCode == 200 && res.data is Map) {
         return Map<String, dynamic>.from(res.data);
       }
-      return {};
+      throw StateError('getDailyGoals: unexpected response ${res.statusCode}');
     } catch (e) {
       logger.error('Error getting daily goals', error: e);
-      return {};
+      rethrow;
     }
   }
 

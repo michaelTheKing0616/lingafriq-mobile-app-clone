@@ -114,6 +114,7 @@ class Api {
   static String launchEventLeaderboard(String eventId) => '${gamificationBase}launch-events/$eventId/leaderboard';
   static const String ubuntuDonate = '${gamificationBase}ubuntu/donate';
   static const String dailyChallenges = '${gamificationBase}advanced/challenges';
+  static const String dailyGoals = '${gamificationBase}goals';
   static const String league = '${gamificationBase}advanced/league';
   static const String leagueLeaderboard = '${gamificationBase}advanced/league/leaderboard';
   static const String milestones = '${gamificationBase}advanced/milestones';

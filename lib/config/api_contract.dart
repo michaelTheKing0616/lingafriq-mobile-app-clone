@@ -140,6 +140,7 @@ class _Gamification {
       '/api/gamification/launch-events/$eventId/leaderboard';
   String get ubuntuDonate => '/api/gamification/ubuntu/donate';
   String get dailyChallenges => '/api/gamification/advanced/challenges';
+  String get dailyGoals => '/api/gamification/goals';
   String get league => '/api/gamification/advanced/league';
   String get leagueMembership => '/api/gamification/advanced/league/membership';
   String get leagueOptIn => '/api/gamification/advanced/league/opt-in';

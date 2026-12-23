@@ -58,6 +58,13 @@ void main() {
         );
       });
 
+      test('dailyGoals path is correct', () {
+        expect(
+          ApiContract.gamification.dailyGoals,
+          equals('/api/gamification/goals'),
+        );
+      });
+
       test('userBadges substitutes userId correctly', () {
         expect(
           ApiContract.gamification.userBadges('user456'),

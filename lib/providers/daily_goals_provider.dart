@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/models/daily_goal_model.dart';
@@ -8,6 +11,103 @@ import '../utils/structured_logger.dart';
 final dailyGoalsProvider = NotifierProvider<DailyGoalsProvider, BaseProviderState>(() {
   return DailyGoalsProvider();
 });
+
+/// Returns a streak to persist when the backend included one; otherwise null
+/// so local streak is left unchanged (including when `streak` is omitted).
+@visibleForTesting
+int? parseBackendDailyGoalsStreak(Map<String, dynamic> payload) {
+  if (!payload.containsKey('streak')) return null;
+  final value = payload['streak'];
+  if (value == null) return null;
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  return null;
+}
+
+/// Merges stored backend goal rows into [localGoals] for [today].
+/// Skips rows without type, without progress/current, or without target.
+@visibleForTesting
+List<DailyGoal> mergeStoredBackendDailyGoals({
+  required List<DailyGoal> localGoals,
+  required List<dynamic> backendGoalsList,
+  required DateTime today,
+  required int streakForGoals,
+}) {
+  final todayStart = DateTime(today.year, today.month, today.day);
+  final merged = List<DailyGoal>.from(localGoals);
+  var nextId = merged.isEmpty
+      ? 1
+      : merged.map((g) => g.id).reduce((a, b) => a > b ? a : b) + 1;
+
+  bool sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  for (final raw in backendGoalsList) {
+    if (raw is! Map) continue;
+    final row = Map<String, dynamic>.from(raw);
+
+    final typeRaw = row['type'];
+    if (typeRaw == null || typeRaw.toString().isEmpty) continue;
+    final goalType = typeRaw.toString();
+
+    int? progress;
+    if (row.containsKey('progress')) {
+      final p = row['progress'];
+      if (p is int) {
+        progress = p;
+      } else if (p is num) {
+        progress = p.toInt();
+      }
+    }
+    if (progress == null && row.containsKey('current')) {
+      final c = row['current'];
+      if (c is int) {
+        progress = c;
+      } else if (c is num) {
+        progress = c.toInt();
+      }
+    }
+    if (progress == null) continue;
+
+    if (!row.containsKey('target')) continue;
+    final targetRaw = row['target'];
+    int? target;
+    if (targetRaw is int) {
+      target = targetRaw;
+    } else if (targetRaw is num) {
+      target = targetRaw.toInt();
+    }
+    if (target == null) continue;
+
+    final index = merged.indexWhere(
+      (g) => g.type == goalType && sameDay(g.date, todayStart),
+    );
+
+    final completed = progress >= target;
+    if (index >= 0) {
+      final local = merged[index];
+      merged[index] = local.copyWith(
+        current: progress,
+        target: target,
+        completed: completed,
+      );
+    } else {
+      merged.add(
+        DailyGoal(
+          id: nextId++,
+          type: goalType,
+          target: target,
+          current: progress,
+          date: todayStart,
+          completed: completed,
+          streak: streakForGoals,
+        ),
+      );
+    }
+  }
+
+  return merged;
+}
 
 class DailyGoalsProvider extends Notifier<BaseProviderState> with BaseProviderMixin {
   final List<DailyGoal> _goals = [];
@@ -23,70 +123,40 @@ class DailyGoalsProvider extends Notifier<BaseProviderState> with BaseProviderMi
     _loadGoals();
     _loadStreak();
     _initializeDailyGoals();
-    _syncWithBackend();
+    unawaited(
+      _syncWithBackend().catchError((Object e) {
+        logger.error(
+          'Error syncing daily goals with backend',
+          tag: 'daily-goals',
+          error: e,
+        );
+      }),
+    );
     return BaseProviderState();
   }
 
   Future<void> _syncWithBackend() async {
-    try {
-      final backendGoals = await ref.read(apiProvider.notifier).getDailyGoals();
-      if (backendGoals.containsKey('streak')) {
-        final backendStreak = backendGoals['streak'] as int? ?? 0;
-        _currentStreak = backendStreak;
-        await _saveStreak();
-      }
-      
-      // Sync individual goals if available from backend
-      if (backendGoals.containsKey('goals') && backendGoals['goals'] is List) {
-        final backendGoalsList = backendGoals['goals'] as List;
-        final today = DateTime.now();
-        final todayStart = DateTime(today.year, today.month, today.day);
-        
-        for (var backendGoal in backendGoalsList) {
-          if (backendGoal is Map<String, dynamic>) {
-            final goalType = backendGoal['type']?.toString();
-            final backendProgress = (backendGoal['progress'] ?? backendGoal['current'] ?? 0).toInt();
-            final backendTarget = (backendGoal['target'] ?? 0).toInt();
-            
-            if (goalType != null) {
-              // Find matching local goal and sync if backend has more progress
-              final localGoalIndex = _goals.indexWhere(
-                (g) => g.type == goalType && 
-                       g.date.year == today.year && 
-                       g.date.month == today.month && 
-                       g.date.day == today.day,
-              );
-              
-              if (localGoalIndex >= 0) {
-                final localGoal = _goals[localGoalIndex];
-                if (backendProgress > localGoal.current) {
-                  _goals[localGoalIndex] = localGoal.copyWith(
-                    current: backendProgress.clamp(0, backendTarget),
-                    completed: backendProgress >= backendTarget,
-                  );
-                }
-              } else if (backendProgress > 0) {
-                // Create goal from backend data if it doesn't exist locally
-                _goals.add(DailyGoal(
-                  id: _goals.length + 1,
-                  type: goalType,
-                  target: backendTarget > 0 ? backendTarget : _getDefaultTarget(goalType),
-                  current: backendProgress,
-                  date: todayStart,
-                  completed: backendProgress >= backendTarget,
-                  streak: _currentStreak,
-                ));
-              }
-            }
-          }
-        }
-        
-        // Save synced goals
-        await _saveGoals();
-      }
-    } catch (e) {
-      logger.error('Error syncing daily goals with backend', tag: 'daily-goals', error: e);
-      // Silently fail - local state is primary
+    final backendGoals = await ref.read(apiProvider.notifier).getDailyGoals();
+
+    final backendStreak = parseBackendDailyGoalsStreak(backendGoals);
+    if (backendStreak != null) {
+      _currentStreak = backendStreak;
+      await _saveStreak();
+    }
+
+    if (backendGoals['goals'] is List) {
+      final backendGoalsList = backendGoals['goals'] as List;
+      final today = DateTime.now();
+      final merged = mergeStoredBackendDailyGoals(
+        localGoals: _goals,
+        backendGoalsList: backendGoalsList,
+        today: today,
+        streakForGoals: _currentStreak,
+      );
+      _goals
+        ..clear()
+        ..addAll(merged);
+      await _saveGoals();
     }
   }
 
@@ -208,4 +278,3 @@ class DailyGoalsProvider extends Notifier<BaseProviderState> with BaseProviderMi
     state = state.copyWith();
   }
 }
-
