@@ -18,9 +18,13 @@ class _SnapViewerScreenState extends ConsumerState<SnapViewerScreen>
   late final AnimationController _progress;
   final TextEditingController _reply = TextEditingController();
   bool _sendingReply = false;
+  bool _liking = false;
   String? _actionMessage;
   String? _pendingReplyText;
-  bool _replyUnavailable = false;
+  bool _actionFailed = false;
+  String? _failedAction;
+  bool? _liked;
+  int? _likeCount;
 
   bool get _isStory =>
       widget.storyId != null && widget.storyId!.trim().isNotEmpty;
@@ -68,10 +72,40 @@ class _SnapViewerScreenState extends ConsumerState<SnapViewerScreen>
     }
   }
 
-  void _showLikeUnavailable() {
+  Future<void> _toggleLike() async {
+    if (_liking) return;
+    final SnapNotifier notifier = ref.read(snapProvider.notifier);
     setState(() {
-      _actionMessage = 'Snap likes are unavailable.';
-      _replyUnavailable = false;
+      _liking = true;
+      if (_failedAction != 'reply') {
+        _actionFailed = false;
+        _failedAction = null;
+        _actionMessage = null;
+      }
+    });
+
+    SnapLikeResult? result;
+    if (_isStory && _storyId != null) {
+      result = await notifier.likeStory(_storyId!);
+    } else if (_snapId != null) {
+      result = await notifier.likeMessage(_snapId!);
+    }
+    if (!mounted) return;
+    setState(() {
+      _liking = false;
+      if (result != null) {
+        _liked = result.liked;
+        _likeCount = result.likeCount;
+        if (_failedAction != 'reply') {
+          _actionFailed = false;
+          _failedAction = null;
+          _actionMessage = null;
+        }
+      } else {
+        _actionFailed = true;
+        _failedAction = 'like';
+        _actionMessage = 'Could not update this like.';
+      }
     });
   }
 
@@ -79,27 +113,27 @@ class _SnapViewerScreenState extends ConsumerState<SnapViewerScreen>
     final String text = (retryText ?? _reply.text).trim();
     if (text.isEmpty || _sendingReply) return;
 
-    if (!_isStory) {
-      setState(() {
-        _pendingReplyText = text;
-        _replyUnavailable = true;
-        _actionMessage =
-            'Replies to snap messages are unavailable. Retry to check again.';
-      });
-      return;
-    }
-
     setState(() {
       _sendingReply = true;
       _pendingReplyText = text;
-      _replyUnavailable = false;
+      _actionFailed = false;
+      _failedAction = null;
       _actionMessage = null;
     });
 
-    final bool ok = await ref.read(snapProvider.notifier).replyToStory(
-          storyId: _storyId!,
-          text: text,
-        );
+    final SnapNotifier notifier = ref.read(snapProvider.notifier);
+    bool ok = false;
+    if (_isStory && _storyId != null) {
+      ok = await notifier.replyToStory(
+        storyId: _storyId!,
+        text: text,
+      );
+    } else if (_snapId != null) {
+      ok = await notifier.replyToMessage(
+        messageId: _snapId!,
+        text: text,
+      );
+    }
     if (!mounted) return;
     setState(() {
       _sendingReply = false;
@@ -107,19 +141,28 @@ class _SnapViewerScreenState extends ConsumerState<SnapViewerScreen>
         _reply.clear();
         _pendingReplyText = null;
         _actionMessage = 'Reply sent.';
-        _replyUnavailable = false;
+        _actionFailed = false;
+        _failedAction = null;
       } else {
-        _replyUnavailable = true;
-        _actionMessage = 'Could not send story reply.';
+        _actionFailed = true;
+        _failedAction = 'reply';
+        _actionMessage = _isStory
+            ? 'Could not send story reply.'
+            : 'Could not send snap reply.';
       }
     });
   }
 
-  Future<void> _retryReply() async {
+  Future<void> _retryFailedAction() async {
+    if (_failedAction == 'like') {
+      await _toggleLike();
+      return;
+    }
     final String? pending = _pendingReplyText;
     if (pending == null || pending.isEmpty) {
       setState(() {
-        _replyUnavailable = false;
+        _actionFailed = false;
+        _failedAction = null;
         _actionMessage = null;
       });
       return;
@@ -284,9 +327,11 @@ class _SnapViewerScreenState extends ConsumerState<SnapViewerScreen>
                           textAlign: TextAlign.center,
                           style: const TextStyle(color: Colors.white),
                         ),
-                        if (_replyUnavailable)
+                        if (_actionFailed)
                           TextButton(
-                            onPressed: _sendingReply ? null : _retryReply,
+                            onPressed: (_sendingReply || _liking)
+                                ? null
+                                : _retryFailedAction,
                             child: const Text('Retry'),
                           ),
                       ],
@@ -325,11 +370,21 @@ class _SnapViewerScreenState extends ConsumerState<SnapViewerScreen>
                         ),
                       ),
                     ),
+                    if (_likeCount != null)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: Text(
+                          '${_likeCount!}',
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                      ),
                     IconButton(
                       tooltip: 'Like',
-                      onPressed: _showLikeUnavailable,
-                      icon: const Icon(
-                        Icons.favorite_border,
+                      onPressed: _liking ? null : _toggleLike,
+                      icon: Icon(
+                        _liked == true
+                            ? Icons.favorite
+                            : Icons.favorite_border,
                         color: Colors.white,
                       ),
                     ),
