@@ -74,6 +74,29 @@ void main() {
     );
   });
 
+  test('failed load uses Retry copy and action label', () {
+    expect(
+      GreetingGauntletScreen.errorCopy,
+      'We could not load greeting scenarios for this language yet. Retry when you are online.',
+    );
+    expect(GreetingGauntletScreen.errorCopy, isNot(contains('Try again')));
+    expect(GreetingGauntletScreen.retryLabel, 'Retry');
+  });
+
+  test('error phase wires failed-load Retry in source', () {
+    final code = File(
+      'lib/games/greeting_gauntlet/greeting_gauntlet_screen.dart',
+    ).readAsStringSync();
+    expect(code, contains('GreetingGauntletScreen.retryLabel'));
+    expect(code, isNot(contains("actionLabel: 'Try again'")));
+    expect(
+      code,
+      contains(
+        'Audio needs a connection. You can still read the explanation below.',
+      ),
+    );
+  });
+
   test('score marks timeout as incorrect', () {
     final round = _sampleRound();
     final score = scoreGauntletPick(

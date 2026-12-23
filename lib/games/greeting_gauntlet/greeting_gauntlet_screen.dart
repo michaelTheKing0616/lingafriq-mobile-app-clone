@@ -45,7 +45,8 @@ class GreetingGauntletScreen extends ConsumerStatefulWidget {
   static const practiceLabel =
       'Practice — cultural rounds do not affect rank until scoring is verified.';
   static const errorCopy =
-      'We could not load greeting scenarios for this language yet. Try again when you are online.';
+      'We could not load greeting scenarios for this language yet. Retry when you are online.';
+  static const retryLabel = 'Retry';
 
   final String language;
   final VoidCallback? onBack;
@@ -248,7 +249,7 @@ class _GreetingGauntletScreenState extends ConsumerState<GreetingGauntletScreen>
             ),
           GreetingGauntletPhase.error => _StateMessage(
               message: _loadError ?? GreetingGauntletScreen.errorCopy,
-              actionLabel: 'Try again',
+              actionLabel: GreetingGauntletScreen.retryLabel,
               onAction: () {
                 setState(() => _phase = GreetingGauntletPhase.loading);
                 unawaited(_bootstrap());
