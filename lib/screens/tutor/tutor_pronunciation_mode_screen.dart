@@ -496,6 +496,7 @@ class _ShadowingCoachPanel extends StatelessWidget {
       'Background noise may have affected scoring. Try again in a quieter place.';
   static const unsureCopy =
       'We could not score this clearly. No score is shown — please try again.';
+  static const retryLabel = 'Retry';
 
   final ToneOverlayStatus status;
   final List<SyllableToneOverlayRow> syllables;
@@ -527,7 +528,7 @@ class _ShadowingCoachPanel extends StatelessWidget {
               child: TextButton(
                 onPressed: onRetry,
                 child: Text(
-                  'Try again',
+                  retryLabel,
                   key: const ValueKey(retryNoiseKey),
                   style: PolieTypography.label(
                     context,
