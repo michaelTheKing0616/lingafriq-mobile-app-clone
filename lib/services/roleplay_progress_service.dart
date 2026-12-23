@@ -79,8 +79,8 @@ class RoleplayProgressService {
           scenarioId: result.scenarioId,
           scenarioName: result.metadata['scenario_name'] ?? result.scenarioId,
           language: result.language,
-          category: result.metadata['category'] ?? 'general',
-          difficulty: result.metadata['difficulty'] ?? 'A1',
+          category: storedRoleplayLabel(result.metadata['category']),
+          difficulty: storedRoleplayLabel(result.metadata['difficulty']),
         );
 
     // Update scenario progress
@@ -170,17 +170,22 @@ class RoleplayProgressService {
         .map((s) => s.scenarioId)
         .toList();
 
-    // Update category progress
+    // Update category progress only when a category was stored.
     final categoryProgress = Map<String, int>.from(progress.categoryProgress);
-    final category = updatedScenario.category;
-    categoryProgress[category] = (categoryProgress[category] ?? 0) + 1;
+    final category = storedRoleplayLabel(updatedScenario.category);
+    if (category.isNotEmpty) {
+      categoryProgress[category] = (categoryProgress[category] ?? 0) + 1;
+    }
 
-    // Update difficulty progress
+    // Update difficulty progress only when a difficulty was stored.
     final difficultyProgress = Map<String, int>.from(
       progress.difficultyProgress,
     );
-    final difficulty = updatedScenario.difficulty;
-    difficultyProgress[difficulty] = (difficultyProgress[difficulty] ?? 0) + 1;
+    final difficulty = storedRoleplayLabel(updatedScenario.difficulty);
+    if (difficulty.isNotEmpty) {
+      difficultyProgress[difficulty] =
+          (difficultyProgress[difficulty] ?? 0) + 1;
+    }
 
     // Determine current difficulty (highest difficulty with good performance)
     String currentDifficulty = progress.currentDifficulty;
