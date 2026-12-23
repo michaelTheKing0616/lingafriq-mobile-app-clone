@@ -134,5 +134,14 @@ void main() {
       expect(source, isNot(contains('_getDefaultTarget')));
       expect(source, isNot(contains('goal.current ?? 0')));
     });
+
+    test('daily goals screen uses measured progress and skips target <= 0 fill', () {
+      final source = File(
+        'lib/screens/goals/daily_goals_screen.dart',
+      ).readAsStringSync();
+      expect(source, contains('goal.progress'));
+      expect(source, isNot(contains('target == 0 ? 0.0')));
+      expect(source, isNot(contains('target == 0 ? 0')));
+    });
   });
 }

@@ -513,16 +513,17 @@ class _GoalCard extends StatelessWidget {
       'words_learned' => l.dgWords,
       _ => l.dgGoal,
     };
-    final current = goal.current;
-    final target = goal.target;
+    final measured = goal.progress;
     final String? progress;
     final double? value;
-    if (current != null && target != null) {
+    if (measured != null) {
+      final current = goal.current!;
+      final target = goal.target!;
       final cur = current.clamp(0, target);
       progress = goal.type == 'chat_minutes'
           ? l.dgMinutes(cur, target)
           : l.dgCount(cur, target);
-      value = target == 0 ? 0.0 : cur / target;
+      value = measured;
     } else {
       progress = null;
       value = null;
