@@ -14,6 +14,18 @@ import 'package:lingafriq/providers/onboarding_provider.dart';
 import 'package:lingafriq/services/offline/local_database_service.dart';
 import 'package:lingafriq/utils/supported_languages.dart';
 
+/// Stored learning-path proficiency. Missing, null, or blank stays unlabeled.
+/// Does not invent beginner.
+String storedLearningPathProficiency(String? proficiencyLevel) {
+  return proficiencyLevel?.trim() ?? '';
+}
+
+/// Stored path-unit CEFR band. Missing, null, or blank stays unlabeled.
+/// Does not invent A1.
+String storedPathUnitCefrBand(Object? cefrBand) {
+  return cefrBand?.toString().trim() ?? '';
+}
+
 /// Provider for structured learning paths
 class LearningPathNotifier extends Notifier<LearningPath> {
   String? _lastHydrationKey;
@@ -69,11 +81,12 @@ class LearningPathNotifier extends Notifier<LearningPath> {
   LearningPath _buildPathFromOnboarding(OnboardingData data) {
     final pathType = _resolvePathType(data.selectedPath);
 
-    // Build structured path
+    // Build structured path. Missing proficiency stays unlabeled.
+    final proficiency = storedLearningPathProficiency(data.proficiencyLevel);
     final path = LearningPath(
       type: pathType,
-      currentLevel: data.proficiencyLevel ?? 'beginner',
-      modules: _getModulesForPath(pathType, data.proficiencyLevel ?? 'beginner'),
+      currentLevel: proficiency,
+      modules: _getModulesForPath(pathType, proficiency),
       currentModuleIndex: 0,
       progress: 0.0,
     );
@@ -95,11 +108,19 @@ class LearningPathNotifier extends Notifier<LearningPath> {
 
     return LearningPath(
       type: (backend['type'] as String?) ?? fallback.type,
-      currentLevel: (backend['currentLevel'] as String?) ?? fallback.currentLevel,
+      currentLevel: _storedBackendCurrentLevel(
+        backend['currentLevel'],
+        fallback.currentLevel,
+      ),
       modules: effectiveModules,
       currentModuleIndex: currentIndex.clamp(0, maxModuleIndex).toInt(),
       progress: progress.clamp(0.0, 1.0).toDouble(),
     );
+  }
+
+  String _storedBackendCurrentLevel(dynamic value, String fallback) {
+    if (value == null) return fallback;
+    return storedLearningPathProficiency(value.toString());
   }
 
   List<LearningModule> _modulesFromBackend(dynamic payload) {
@@ -499,9 +520,18 @@ Future<Map<String, List<PathUnitBannerData>>> _parseCandoUnits() async {
   final raw = await rootBundle.loadString('assets/data/cando_map.json');
   final root = jsonDecode(raw) as Map<String, dynamic>;
   final unitsMap = root['units'] as Map<String, dynamic>? ?? {};
+  return pathUnitsByKitFromCandoUnits(unitsMap);
+}
+
+/// Builds path-unit banners from a can-do units map.
+/// Missing, null, or blank cefr_band stays unlabeled.
+Map<String, List<PathUnitBannerData>> pathUnitsByKitFromCandoUnits(
+  Map<String, dynamic> unitsMap,
+) {
   final byKit = <String, List<PathUnitBannerData>>{};
 
   for (final entry in unitsMap.entries) {
+    if (entry.value is! Map) continue;
     final unit = Map<String, dynamic>.from(entry.value as Map);
     final kit = unit['kit_lang'] as String? ?? '';
     if (kit.isEmpty) continue;
@@ -510,7 +540,7 @@ Future<Map<String, List<PathUnitBannerData>>> _parseCandoUnits() async {
         ? ''
         : (canDos.first as Map<String, dynamic>)['statement_en']?.toString() ??
             '';
-    final cefr = unit['cefr_band']?.toString() ?? 'A1';
+    final cefr = storedPathUnitCefrBand(unit['cefr_band']);
     final list = byKit.putIfAbsent(kit, () => []);
     list.add(
       PathUnitBannerData(
