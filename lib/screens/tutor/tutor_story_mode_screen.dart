@@ -242,12 +242,12 @@ Quality requirements:
                                   );
                               } catch (_) {
                                 saveError.value =
-                                    'The story was not saved. Try again.';
+                                    'The story was not saved. Retry.';
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                       content: Text(
-                                        'The story was not saved. Try again.',
+                                        'The story was not saved. Retry.',
                                       ),
                                     ),
                                   );
