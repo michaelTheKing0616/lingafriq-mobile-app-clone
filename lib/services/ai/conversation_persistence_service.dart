@@ -135,6 +135,17 @@ class PersistedTurn {
   }
 }
 
+/// Returns the stored conversation language, or empty when it is missing or blank.
+///
+/// Does not invent Yoruba or `yo`. A stored value such as Yoruba, yo, or Hausa
+/// is returned unchanged.
+String _storedConversationLanguage(Object? value) {
+  if (value == null) return '';
+  final language = value.toString();
+  if (language.trim().isEmpty) return '';
+  return language;
+}
+
 class ConversationDoc {
   final String conversationId;
   final String title;
@@ -169,7 +180,7 @@ class ConversationDoc {
     return ConversationDoc(
       conversationId: (j['conversationId'] ?? '').toString(),
       title: (j['title'] ?? 'Conversation').toString(),
-      language: (j['language'] ?? 'Yoruba').toString(),
+      language: _storedConversationLanguage(j['language']),
       persona: (j['persona'] ?? 'encouraging_mentor').toString(),
       turns: (turnsJson is List)
           ? turnsJson
@@ -359,7 +370,7 @@ class ConversationPersistenceService {
       final doc = ConversationDoc(
         conversationId: (data['conversationId'] ?? conversationId).toString(),
         title: (data['title'] ?? 'Conversation').toString(),
-        language: (data['language'] ?? 'Yoruba').toString(),
+        language: _storedConversationLanguage(data['language']),
         persona: (data['persona'] ?? 'encouraging_mentor').toString(),
         turns: turns,
         lastUpdated:
