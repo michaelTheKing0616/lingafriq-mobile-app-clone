@@ -400,7 +400,7 @@ class _RoomDetailScreenState extends ConsumerState<RoomDetailScreen> {
                               SizedBox(height: 1.h),
                               Row(
                                 children: [
-                                  Icon(Icons.smart_toy_outlined, size: 18.sp, color: PanAfricanColors.textSecondary),
+                                  Icon(Icons.record_voice_over_outlined, size: 18.sp, color: PanAfricanColors.textSecondary),
                                   SizedBox(width: 1.w),
                                   Expanded(
                                     child: Text(

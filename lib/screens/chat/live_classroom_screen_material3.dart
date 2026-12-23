@@ -302,11 +302,11 @@ class _RoomSelectionScreen extends HookConsumerWidget {
                             ),
                           );
                         },
-                  icon: const Icon(Icons.smart_toy_outlined),
+                  icon: const Icon(Icons.forum_outlined),
                   label: Text(
                     liveClassroomChosenLanguage(selectedLanguage.value) == null
                         ? 'Unavailable'
-                        : 'Pre-class with Polie',
+                        : 'Pre-class with LingAI',
                   ),
                 ),
                 SizedBox(height: PanAfricanSpacing.lg),

@@ -728,7 +728,7 @@ class PanAfricanIcons {
   static const IconData standingsSelected = Icons.bar_chart_rounded;
   static const IconData profile = Icons.person_outline;
   static const IconData profileSelected = Icons.person_rounded;
-  static const IconData ai = Icons.auto_awesome_outlined;
+  static const IconData ai = Icons.forum_outlined;
   static const IconData aiSelected = Icons.lightbulb_outline_rounded;
   static const IconData social = Icons.people_outline;
   static const IconData socialSelected = Icons.people_rounded;

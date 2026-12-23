@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 class XUi {
-  static Color scaffoldBg(bool isDark) => isDark ? LingAfriqTokens.hexFF000000 : Colors.white;
-  static Color cardBg(bool isDark) => isDark ? LingAfriqTokens.hexFF16181C : Colors.white;
-  static Color divider(bool isDark) =>
-      isDark ? LingAfriqTokens.hexFF2F3336 : LingAfriqTokens.hexFFEFF3F4;
-  static Color accent() => LingAfriqTokens.hexFFE05C2A;
-  static Color secondaryText(bool isDark) =>
-      isDark ? LingAfriqTokens.hexFF71767B : LingAfriqTokens.hexFF536471;
+  static Color scaffoldBg(bool isDark) =>
+      isDark ? ModernGriotColorScheme.dark.surface : ModernGriotColorScheme.light.surface;
+  static Color cardBg(bool isDark) => isDark
+      ? ModernGriotColorScheme.dark.surfaceContainerLowest
+      : ModernGriotColorScheme.light.surfaceContainerLowest;
+  static Color divider(bool isDark) => isDark
+      ? ModernGriotColorScheme.dark.outlineVariant
+      : ModernGriotColorScheme.light.outlineVariant;
+  static Color accent() => LingAfriqTokens.navy;
+  static Color secondaryText(bool isDark) => isDark
+      ? ModernGriotColorScheme.dark.onSurfaceVariant
+      : ModernGriotColorScheme.light.onSurfaceVariant;
 }

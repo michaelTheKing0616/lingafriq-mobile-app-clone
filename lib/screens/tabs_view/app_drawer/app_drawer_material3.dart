@@ -292,7 +292,7 @@ class AppDrawerMaterial3 extends HookConsumerWidget {
                         isDark: isDark,
                       ),
                       _DrawerItem(
-                        icon: Icons.auto_awesome_mosaic_rounded,
+                        icon: Icons.grid_view_rounded,
                         label: l10nOf(context).shellPhraseDna,
                         onTap: () {
                           Navigator.pop(context);

@@ -390,8 +390,8 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
                   ),
                 );
               },
-              icon: const Icon(Icons.smart_toy_outlined),
-              label: const Text('Open Polie roleplay'),
+              icon: const Icon(Icons.forum_outlined),
+              label: const Text('Open LingAI roleplay'),
             ),
           ],
         ),
