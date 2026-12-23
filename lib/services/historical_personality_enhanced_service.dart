@@ -13,6 +13,43 @@ final enhancedHistoricalPersonalityServiceProvider = Provider<EnhancedHistorical
   return EnhancedHistoricalPersonalityService(ref);
 });
 
+/// Stored birth date for quiz options. Missing, null, or blank stays unlabeled.
+/// Does not invent Unknown.
+String? storedHistoricalPersonalityBirthDate(String? birthDate) {
+  if (birthDate == null) {
+    return null;
+  }
+  if (birthDate.trim().isEmpty) {
+    return null;
+  }
+  return birthDate;
+}
+
+/// Builds a quiz from stored personality fields. A missing, null, or blank
+/// birth date omits the birth-date question. Does not invent Unknown.
+Map<String, dynamic> generateHistoricalPersonalityQuiz(
+  EnhancedHistoricalPersonality personality,
+) {
+  final List<Map<String, dynamic>> questions = <Map<String, dynamic>>[];
+  final String? birthDate =
+      storedHistoricalPersonalityBirthDate(personality.birthDate);
+  if (birthDate != null) {
+    questions.add(<String, dynamic>{
+      'question': 'When was ${personality.name} born?',
+      'options': <String>[birthDate, 'Other dates...'],
+      'correct': 0,
+    });
+  }
+  questions.add(<String, dynamic>{
+    'question': 'What is ${personality.name} known for?',
+    'options': personality.achievements.take(4).toList(),
+    'correct': 0,
+  });
+  return <String, dynamic>{
+    'questions': questions,
+  };
+}
+
 class EnhancedHistoricalPersonalityService {
   final Ref _ref;
 
@@ -209,20 +246,7 @@ class EnhancedHistoricalPersonalityService {
   }
 
   Map<String, dynamic> _generateQuiz(EnhancedHistoricalPersonality personality) {
-    return {
-      'questions': [
-        {
-          'question': 'When was ${personality.name} born?',
-          'options': [personality.birthDate ?? 'Unknown', 'Other dates...'],
-          'correct': 0,
-        },
-        {
-          'question': 'What is ${personality.name} known for?',
-          'options': personality.achievements.take(4).toList(),
-          'correct': 0,
-        },
-      ],
-    };
+    return generateHistoricalPersonalityQuiz(personality);
   }
 
   Map<String, dynamic> _generateFacts(EnhancedHistoricalPersonality personality) {
