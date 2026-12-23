@@ -222,6 +222,7 @@ class _WordMatchAudioGameState
     _errorIds.clear();
     _selectedLeft = null;
     _selectedRight = null;
+    _promptAudioPlayed.clear();
     _consecutiveCorrect = 0;
     _showStreakBadge = false;
 
@@ -311,6 +312,12 @@ class _WordMatchAudioGameState
 
   Future<void> _selectTile(String side, String id) async {
     if (_matchedIds.contains(id)) return;
+    // F-058 AC1: meaning choices stay locked until the selected prompt's
+    // stored recording has played.
+    if (side == 'right' &&
+        (_selectedLeft == null || !_promptAudioPlayed.contains(_selectedLeft))) {
+      return;
+    }
     HapticFeedback.selectionClick();
     setState(() {
       _errorIds.clear();
@@ -320,12 +327,23 @@ class _WordMatchAudioGameState
         _selectedRight = _selectedRight == id ? null : id;
       }
     });
-    if (side == 'left' && _selectedLeft == id) {
-      await _playTileAudio(id);
+    if (side == 'left') {
+      if (_selectedLeft == id) {
+        final played = await _playTileAudio(id);
+        if (!mounted) return;
+        if (played) setState(() => _promptAudioPlayed.add(id));
+      } else if (_selectedRight != null) {
+        setState(() => _selectedRight = null);
+      }
     }
   }
 
-  Future<void> _playTileAudio(String id) async {
+  /// Left prompt ids whose stored recording finished playing this round.
+  final Set<String> _promptAudioPlayed = <String>{};
+
+  /// Plays the stored recording for left prompt [id]. Returns true only when
+  /// playback ran without error.
+  Future<bool> _playTileAudio(String id) async {
     _MatchTile? tile;
     for (final candidate in _leftTiles) {
       if (candidate.id == id) {
@@ -335,11 +353,11 @@ class _WordMatchAudioGameState
     }
     final path = tile?.audioUrl?.trim();
     if (path == null || path.isEmpty || !wordMatchAudioHasRealAudio(path)) {
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(() {
         _audioNotice = AppLocalizations.of(context)!.wordMatch058AudioMissing;
       });
-      return;
+      return false;
     }
     try {
       final play = widget.playWordAudio;
@@ -348,13 +366,15 @@ class _WordMatchAudioGameState
       } else {
         await _playExistingAudio(path);
       }
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(() => _audioNotice = null);
+      return true;
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(() {
         _audioNotice = AppLocalizations.of(context)!.wordMatch058AudioMissing;
       });
+      return false;
     }
   }
 
@@ -391,6 +411,7 @@ class _WordMatchAudioGameState
 
   void _checkPairs() {
     if (_selectedLeft == null || _selectedRight == null) return;
+    if (!_promptAudioPlayed.contains(_selectedLeft)) return;
     HapticFeedback.mediumImpact();
 
     final correct = _selectedLeft == _selectedRight;
@@ -514,7 +535,9 @@ class _WordMatchAudioGameState
 
     final progress =
         _leftTiles.isEmpty ? 0.0 : _matchedIds.length / _leftTiles.length;
-    final canCheck = _selectedLeft != null && _selectedRight != null;
+    final canCheck = _selectedLeft != null &&
+        _selectedRight != null &&
+        _promptAudioPlayed.contains(_selectedLeft);
     final isWide = MediaQuery.sizeOf(context).width >= 900;
 
     return SafeArea(
