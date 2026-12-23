@@ -9676,7 +9676,8 @@
       "Send report",
       "Report sent to reviewers.",
       "Report saved offline. It will send when you are back online.",
-      "Could not send report. Try again."
+      "Could not send report. Try again.",
+      "Could not send report. Retry."
     ],
     "lib/widgets/report_mistake_sheet.dart": [
       "Wrong meaning",
@@ -9685,7 +9686,8 @@
       "Report queued. It will send when you are back online.",
       "Could not send report. Try again.",
       "Send mistake report",
-      "Send report"
+      "Send report",
+      "Could not send report. Retry."
     ],
     "lib/widgets/safety/safety_actions_sheet.dart": [
       "Report received",
@@ -9700,7 +9702,10 @@
       "Mute failed. Try again.",
       "{value} {caseId}",
       "Report failed. Try again when online.",
-      "this content"
+      "this content",
+      "Block failed. Retry.",
+      "Mute failed. Retry.",
+      "Report failed. Retry when online."
     ],
     "lib/widgets/same_idea_view.dart": [
       "Same idea in other languages",
