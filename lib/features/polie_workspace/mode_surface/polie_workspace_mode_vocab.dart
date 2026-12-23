@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lingafriq/features/polie_workspace/polie_workspace_models.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/design/tokens.g.dart';
@@ -164,7 +165,10 @@ return Container(
                                 children: [
                                   if (a.vocabReveal.value)
                                     Text(
-                                      '${a.vocabCard!.partOfSpeech.toUpperCase()} · ${a.vocabCard!.difficulty.toUpperCase()}',
+                                      polieVocabCardMetaLine(
+                                        partOfSpeech: a.vocabCard!.partOfSpeech,
+                                        difficulty: a.vocabCard!.difficulty,
+                                      ),
                                       style: layout.bodyStyle.copyWith(
                                         color: LingAfriqTokens.hexFFF2C14E,
                                         fontWeight: FontWeight.w800,
