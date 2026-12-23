@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,5 +26,16 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Cultural events'), findsOneWidget);
+  });
+
+  test('failed festival load offers Retry', () {
+    final String source = File(
+      'lib/screens/village/events_screen.dart',
+    ).readAsStringSync();
+    expect(source, contains("label: 'Retry'"));
+    expect(source, contains("const Text('Retry')"));
+    expect(source, contains('We could not open the session. Retry.'));
+    expect(source, isNot(contains('Try again')));
+    expect(source, isNot(contains('Try Again')));
   });
 }

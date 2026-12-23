@@ -69,7 +69,7 @@ class EventsScreen extends HookConsumerWidget {
       } catch (_) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('We could not open the session. Try again in a moment.')),
+            const SnackBar(content: Text('We could not open the session. Retry.')),
           );
         }
       } finally {
@@ -146,13 +146,13 @@ class EventsScreen extends HookConsumerWidget {
           SizedBox(height: PanAfricanSpacing.md),
           Semantics(
             button: true,
-            label: 'Try again',
+            label: 'Retry',
             child: FilledButton(
               onPressed: () {
                 HapticFeedback.lightImpact();
                 reload();
               },
-              child: const Text('Try again'),
+              child: const Text('Retry'),
             ),
           ),
         ],
