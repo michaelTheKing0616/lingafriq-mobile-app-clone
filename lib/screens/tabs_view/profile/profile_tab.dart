@@ -31,6 +31,7 @@ import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/services/env_config.dart';
 import 'package:lingafriq/utils/api.dart';
 import 'package:lingafriq/providers/navigation_provider.dart';
+import 'package:lingafriq/screens/profile/global_handle_edit_screen.dart';
 import 'package:lingafriq/models/profile_model.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/tabs_view/profile/change_password_screen.dart';
@@ -264,6 +265,21 @@ class _ProfileBody extends ConsumerWidget {
                         letterSpacing: 0.6,
                       ),
                     ),
+                    // F-138 AC1: a signed-in learner without a stored handle is offered setup.
+                    if (handle == null)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton(
+                          key: const Key('profile-handle-setup'),
+                          onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      const GlobalHandleEditScreen(),
+                                ),
+                              ),
+                          child: Text(l.revRvMeHandleChoose),
+                        ),
+                      ),
                     if (!online) ...[
                       SizedBox(height: PanAfricanSpacing.sm),
                       _Note(

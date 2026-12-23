@@ -1,3 +1,4 @@
+import 'package:lingafriq/screens/profile/global_handle_edit_screen.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -457,5 +458,24 @@ void main() {
     expect(find.text('adaobi'), findsNothing);
     expect(find.text('Learner'), findsNothing);
     expect(find.text('Adaobi Okafor'), findsOneWidget);
+  });
+
+  testWidgets('missing handle offers handle setup that opens the handle editor', (
+    t,
+  ) async {
+    _profile = _ada(globalId: null);
+    await _pump(t, base, _o());
+    final Finder setup = find.byKey(const Key('profile-handle-setup'));
+    expect(setup, findsOneWidget);
+    expect(find.text('Choose a handle'), findsOneWidget);
+    await t.tap(setup);
+    await t.pumpAndSettle();
+    expect(find.byType(GlobalHandleEditScreen), findsOneWidget);
+  });
+
+  testWidgets('stored handle does not offer handle setup', (t) async {
+    _profile = _ada();
+    await _pump(t, base, _o());
+    expect(find.byKey(const Key('profile-handle-setup')), findsNothing);
   });
 }
