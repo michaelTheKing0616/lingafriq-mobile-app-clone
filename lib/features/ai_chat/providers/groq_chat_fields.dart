@@ -43,8 +43,8 @@ mixin GroqChatFieldsMixin on Notifier<BaseProviderState>, BaseProviderMixin {
   Map<String, dynamic>? _scenarioContextHint;
   final Map<String, WordMemory> _memory = {};
 
-  // CEFR Tracking
-  CEFRInfo _cefrInfo = CEFRInfo(level: 'A1', score: 0.0);
+  // CEFR Tracking. Missing stored values stay unlabeled.
+  CEFRInfo _cefrInfo = CEFRInfo();
 
   // Metrics for averaging
   final List<double> _recentGrammarScores = [];

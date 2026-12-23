@@ -11,6 +11,8 @@ class CEFRProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
+    final String displayedLevel = storedGroqCefrLevel(cefr.level) ?? '';
+    final double? storedScore = cefr.score;
 
     return Card(
       margin: const EdgeInsets.all(16),
@@ -41,7 +43,7 @@ class CEFRProgressCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    cefr.level,
+                    displayedLevel,
                     style: TextStyle(
                       fontSize: 20.sp,
                       fontWeight: FontWeight.bold,
@@ -51,36 +53,74 @@ class CEFRProgressCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            Text(
-              'Progress: ${cefr.score.toStringAsFixed(1)} / 100',
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: context.adaptive54,
-              ),
-            ),
-            const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: cefr.score / 100,
-                minHeight: 12,
-                backgroundColor: isDark ? Colors.grey[700] : Colors.grey[200],
-                valueColor: const AlwaysStoppedAnimation<Color>(
-                  PanAfricanColors.primary,
+            if (storedScore != null) ...[
+              const SizedBox(height: 16),
+              Text(
+                'Progress: ${storedScore.toStringAsFixed(1)} / 100',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: context.adaptive54,
                 ),
               ),
-            ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: storedScore / 100,
+                  minHeight: 12,
+                  backgroundColor: isDark ? Colors.grey[700] : Colors.grey[200],
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    PanAfricanColors.primary,
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildLevelIndicator(context, 'A1', cefr.level == 'A1', 0),
-                _buildLevelIndicator(context, 'A2', cefr.level == 'A2', 20),
-                _buildLevelIndicator(context, 'B1', cefr.level == 'B1', 40),
-                _buildLevelIndicator(context, 'B2', cefr.level == 'B2', 55),
-                _buildLevelIndicator(context, 'C1', cefr.level == 'C1', 70),
-                _buildLevelIndicator(context, 'C2', cefr.level == 'C2', 85),
+                _buildLevelIndicator(
+                  context,
+                  'A1',
+                  displayedLevel == 'A1',
+                  0,
+                  storedScore,
+                ),
+                _buildLevelIndicator(
+                  context,
+                  'A2',
+                  displayedLevel == 'A2',
+                  20,
+                  storedScore,
+                ),
+                _buildLevelIndicator(
+                  context,
+                  'B1',
+                  displayedLevel == 'B1',
+                  40,
+                  storedScore,
+                ),
+                _buildLevelIndicator(
+                  context,
+                  'B2',
+                  displayedLevel == 'B2',
+                  55,
+                  storedScore,
+                ),
+                _buildLevelIndicator(
+                  context,
+                  'C1',
+                  displayedLevel == 'C1',
+                  70,
+                  storedScore,
+                ),
+                _buildLevelIndicator(
+                  context,
+                  'C2',
+                  displayedLevel == 'C2',
+                  85,
+                  storedScore,
+                ),
               ],
             ),
           ],
@@ -89,8 +129,15 @@ class CEFRProgressCard extends StatelessWidget {
     );
   }
 
-  Widget _buildLevelIndicator(BuildContext context, String level, bool isCurrent, double threshold) {
-    final isReached = cefr.score >= threshold;
+  Widget _buildLevelIndicator(
+    BuildContext context,
+    String level,
+    bool isCurrent,
+    double threshold,
+    double? storedScore,
+  ) {
+    // Missing score skips the threshold check instead of treating it as 0.
+    final isReached = storedScore != null && storedScore >= threshold;
     final onPrimary = Theme.of(context).colorScheme.onPrimary;
     return Column(
       children: [

@@ -57,35 +57,70 @@ mixin GroqChatProviderMixin3 on GroqChatProviderMixin2 {
 
   // ----- CEFR Tracking -----
   void _recordSessionMetrics({
-    double grammar = 0.0,
-    double pron = 0.0,
-    double comp = 0.0,
-    double vocab = 0.0,
+    double? grammar,
+    double? pron,
+    double? comp,
+    double? vocab,
   }) {
-    _recentGrammarScores.add(grammar);
-    if (_recentGrammarScores.length > 50) _recentGrammarScores.removeAt(0);
+    if (grammar != null) {
+      _recentGrammarScores.add(grammar);
+      if (_recentGrammarScores.length > 50) _recentGrammarScores.removeAt(0);
+    }
 
-    _recentPronScores.add(pron);
-    if (_recentPronScores.length > 50) _recentPronScores.removeAt(0);
+    if (pron != null) {
+      _recentPronScores.add(pron);
+      if (_recentPronScores.length > 50) _recentPronScores.removeAt(0);
+    }
 
-    _recentCompScores.add(comp);
-    if (_recentCompScores.length > 50) _recentCompScores.removeAt(0);
+    if (comp != null) {
+      _recentCompScores.add(comp);
+      if (_recentCompScores.length > 50) _recentCompScores.removeAt(0);
+    }
 
-    _recentVocabScores.add(vocab);
-    if (_recentVocabScores.length > 50) _recentVocabScores.removeAt(0);
+    if (vocab != null) {
+      _recentVocabScores.add(vocab);
+      if (_recentVocabScores.length > 50) _recentVocabScores.removeAt(0);
+    }
 
     updateCEFR();
   }
 
-  double _average(List<double> scores) =>
-      scores.isEmpty ? 0.0 : scores.reduce((a, b) => a + b) / scores.length;
+  /// Empty score lists stay unlabeled. Missing scores are not treated as 0.
+  double? _average(List<double> scores) {
+    if (scores.isEmpty) return null;
+    return scores.reduce((a, b) => a + b) / scores.length;
+  }
 
   Future<void> updateCEFR() async {
-    final composite = (_average(_recentGrammarScores) * 0.3 +
-            _average(_recentPronScores) * 0.2 +
-            _average(_recentCompScores) * 0.3 +
-            _average(_recentVocabScores) * 0.2)
-        .clamp(0.0, 1.0);
+    final double? grammar = _average(_recentGrammarScores);
+    final double? pron = _average(_recentPronScores);
+    final double? comp = _average(_recentCompScores);
+    final double? vocab = _average(_recentVocabScores);
+
+    var weighted = 0.0;
+    var weightSum = 0.0;
+    if (grammar != null) {
+      weighted += grammar * 0.3;
+      weightSum += 0.3;
+    }
+    if (pron != null) {
+      weighted += pron * 0.2;
+      weightSum += 0.2;
+    }
+    if (comp != null) {
+      weighted += comp * 0.3;
+      weightSum += 0.3;
+    }
+    if (vocab != null) {
+      weighted += vocab * 0.2;
+      weightSum += 0.2;
+    }
+    // No stored numeric scores: skip rather than treating missing as 0.
+    if (weightSum == 0.0) {
+      return;
+    }
+
+    final composite = (weighted / weightSum).clamp(0.0, 1.0);
     final pct = (composite * 100).roundToDouble();
     final newLevel = _mapScoreToCEFR(pct);
     _cefrInfo = CEFRInfo(level: newLevel, score: pct);

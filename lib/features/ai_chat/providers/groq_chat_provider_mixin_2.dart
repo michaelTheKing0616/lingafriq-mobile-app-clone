@@ -355,7 +355,7 @@ mixin GroqChatProviderMixin2 on GroqChatStreamHelpers {
             languageCode: SupportedLanguages.getLanguageCode(_targetLanguage),
             sourceLanguage: SupportedLanguages.getLanguageCode(_sourceLanguage),
             targetLanguage: SupportedLanguages.getLanguageCode(_targetLanguage),
-            cefr: _cefrInfo.level,
+            cefr: storedGroqCefrLevel(_cefrInfo.level),
             cancelToken: cancelToken,
           )) {
             if (_userInterrupt) {
