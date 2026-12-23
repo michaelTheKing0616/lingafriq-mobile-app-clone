@@ -287,7 +287,7 @@ class GameEngineService {
       userId: userId,
       gameId: gameId,
       language: language,
-      level: level ?? 'A2',
+      level: gamekit_session.storedGameKitLevel(level),
       startTime: startTime,
       turns: [],
       // Performance profile is calculated from turns, but we can store it in metadata if needed

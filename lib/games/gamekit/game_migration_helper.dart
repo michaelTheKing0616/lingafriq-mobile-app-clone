@@ -43,7 +43,7 @@ class GameMigrationHelper {
       userId: userId,
       gameId: gameId,
       language: language,
-      level: level ?? 'A2',
+      level: storedGameKitLevel(level),
       startTime: startTime,
       turns: turns,
     );
