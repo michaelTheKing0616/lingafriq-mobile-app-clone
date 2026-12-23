@@ -60,23 +60,38 @@ class _CircleQuestScreenState extends ConsumerState<CircleQuestScreen> {
                 style: PanAfricanTypography.titleMedium(context),
               ),
               SizedBox(height: PanAfricanSpacing.sm),
-              Semantics(
-                label:
-                    'Quest progress ${quest.progressXp} of ${quest.goalXp} learning XP',
-                child: LinearProgressIndicator(
-                  value: quest.goalXp > 0
-                      ? (quest.progressXp / quest.goalXp).clamp(0.0, 1.0)
-                      : 0,
-                  minHeight: 12.h,
-                  backgroundColor: PanAfricanColors.neutralLight,
-                  color: PanAfricanColors.primary,
+              if (quest.progressXp != null && quest.goalXp != null)
+                Semantics(
+                  label:
+                      'Quest progress ${quest.progressXp} of ${quest.goalXp} learning XP',
+                  child: LinearProgressIndicator(
+                    value: quest.goalXp! > 0
+                        ? (quest.progressXp! / quest.goalXp!).clamp(0.0, 1.0)
+                        : 0,
+                    minHeight: 12.h,
+                    backgroundColor: PanAfricanColors.neutralLight,
+                    color: PanAfricanColors.primary,
+                  ),
                 ),
-              ),
-              SizedBox(height: PanAfricanSpacing.sm),
-              Text(
-                '${quest.progressXp} / ${quest.goalXp} learning XP',
-                style: PanAfricanTypography.bodyMedium(context),
-              ),
+              if (quest.progressXp != null && quest.goalXp != null) ...[
+                SizedBox(height: PanAfricanSpacing.sm),
+                Text(
+                  '${quest.progressXp} / ${quest.goalXp} learning XP',
+                  style: PanAfricanTypography.bodyMedium(context),
+                ),
+              ] else if (quest.progressXp != null) ...[
+                SizedBox(height: PanAfricanSpacing.sm),
+                Text(
+                  '${quest.progressXp} learning XP',
+                  style: PanAfricanTypography.bodyMedium(context),
+                ),
+              ] else if (quest.goalXp != null) ...[
+                SizedBox(height: PanAfricanSpacing.sm),
+                Text(
+                  'Goal: ${quest.goalXp} learning XP',
+                  style: PanAfricanTypography.bodyMedium(context),
+                ),
+              ],
               if (quest.complete)
                 Padding(
                   padding: EdgeInsets.only(top: PanAfricanSpacing.md),
@@ -90,7 +105,7 @@ class _CircleQuestScreenState extends ConsumerState<CircleQuestScreen> {
               ...quest.members.map(
                 (m) => ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(m.slot),
+                  title: m.slot == null ? null : Text(m.slot!),
                   trailing: m.isViewer ? const Icon(Icons.person_outline) : null,
                 ),
               ),
@@ -118,7 +133,9 @@ class _CircleQuestScreenState extends ConsumerState<CircleQuestScreen> {
                     (m) => Padding(
                       padding: EdgeInsets.only(top: PanAfricanSpacing.sm),
                       child: Semantics(
-                        label: 'Confirm ${m.slot} taught the phrase back',
+                        label: m.slot == null
+                            ? 'Confirm taught the phrase back'
+                            : 'Confirm ${m.slot} taught the phrase back',
                         button: true,
                         child: OutlinedButton(
                           onPressed: () async {
@@ -131,7 +148,11 @@ class _CircleQuestScreenState extends ConsumerState<CircleQuestScreen> {
                                 );
                           },
                           style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(48.h)),
-                          child: Text('${m.slot} taught it back'),
+                          child: Text(
+                            m.slot == null
+                                ? 'Taught it back'
+                                : '${m.slot} taught it back',
+                          ),
                         ),
                       ),
                     ),

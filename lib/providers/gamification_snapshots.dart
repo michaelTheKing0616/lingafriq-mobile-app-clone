@@ -1,10 +1,10 @@
 class CircleQuestMemberLabel {
   const CircleQuestMemberLabel({
-    required this.slot,
+    this.slot,
     required this.isViewer,
     this.userId,
   });
-  final String slot;
+  final String? slot;
   final bool isViewer;
   final String? userId;
 }
@@ -12,15 +12,15 @@ class CircleQuestMemberLabel {
 class CircleQuestSnapshot {
   const CircleQuestSnapshot({
     required this.empty,
-    required this.goalXp,
-    required this.progressXp,
+    this.goalXp,
+    this.progressXp,
     required this.members,
     this.complete = false,
   });
 
   final bool empty;
-  final int goalXp;
-  final int progressXp;
+  final int? goalXp;
+  final int? progressXp;
   final List<CircleQuestMemberLabel> members;
   final bool complete;
 
@@ -28,12 +28,12 @@ class CircleQuestSnapshot {
     final membersRaw = json['members'] as List<dynamic>? ?? [];
     return CircleQuestSnapshot(
       empty: json['empty'] == true,
-      goalXp: (json['goalXp'] as num?)?.toInt() ?? 0,
-      progressXp: (json['progressXp'] as num?)?.toInt() ?? 0,
+      goalXp: _storedCount(json['goalXp']),
+      progressXp: _storedCount(json['progressXp']),
       complete: json['complete'] == true,
       members: membersRaw
           .map((e) => CircleQuestMemberLabel(
-                slot: (e as Map)['slot']?.toString() ?? 'Learner',
+                slot: _storedText((e as Map)['slot']),
                 isViewer: (e)['isViewer'] == true,
                 userId: (e)['userId']?.toString(),
               ))
@@ -102,26 +102,39 @@ class CowriesShopPurchaseResult {
 
 class HeritageTreeSnapshot {
   const HeritageTreeSnapshot({
-    required this.canDoCount,
-    required this.stage,
+    this.canDoCount,
+    this.stage,
     required this.members,
   });
 
-  final int canDoCount;
-  final String stage;
+  final int? canDoCount;
+  final String? stage;
   final List<CircleQuestMemberLabel> members;
 
   factory HeritageTreeSnapshot.fromJson(Map<String, dynamic> json) {
     final membersRaw = json['members'] as List<dynamic>? ?? [];
     return HeritageTreeSnapshot(
-      canDoCount: (json['canDoCount'] as num?)?.toInt() ?? 0,
-      stage: json['stage']?.toString() ?? 'seed',
+      canDoCount: _storedCount(json['canDoCount']),
+      stage: _storedText(json['stage']),
       members: membersRaw
           .map((e) => CircleQuestMemberLabel(
-                slot: (e as Map)['slot']?.toString() ?? 'Learner',
+                slot: _storedText((e as Map)['slot']),
                 isViewer: (e)['isViewer'] == true,
               ))
           .toList(),
     );
   }
+}
+
+int? _storedCount(dynamic value) {
+  if (value is int) return value;
+  if (value is num && value.isFinite && value % 1 == 0) return value.toInt();
+  return null;
+}
+
+String? _storedText(dynamic value) {
+  if (value == null) return null;
+  final String text = value.toString().trim();
+  if (text.isEmpty) return null;
+  return text;
 }
