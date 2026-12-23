@@ -205,6 +205,7 @@ flutter:
     - assets/fonts/lingafriq/licenses/
     - assets/google_fonts/
     - assets/data/audio_manifest.json
+    - assets/data/patterns/
     - assets/data/sound/clicks_vowels.json
     - assets/data/tone/minimal_pairs.json
     - assets/data/tone/models.json

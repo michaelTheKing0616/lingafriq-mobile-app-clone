@@ -7,7 +7,12 @@ import 'package:lingafriq/games/gamekit/game_result.dart';
 import 'package:lingafriq/games/gamekit/game_session.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/learning/learner_model/learner_model_service.dart';
 import 'package:lingafriq/models/language_response.dart';
+import 'package:lingafriq/providers/user_provider.dart';
+import 'package:lingafriq/screens/games/fill_in_the_blank_content.dart';
+import 'package:lingafriq/screens/games/word_match_game.dart'
+    show wordMatchVocabularyWritebackMetadata;
 import 'package:lingafriq/screens/games/game_mastery_results_screen.dart';
 import 'package:lingafriq/utils/media_url_resolver.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
@@ -25,12 +30,20 @@ class FillInTheBlankItem {
     required this.expectedAnswer,
     this.translation,
     this.audioPath,
+    this.dialogueSource,
+    this.grammarSkillId,
   });
 
   final String sentenceWithBlank;
   final String expectedAnswer;
   final String? translation;
   final String? audioPath;
+
+  /// Stored dialogue or pattern source tag, or null when none is stored.
+  final String? dialogueSource;
+
+  /// Stored grammar skill/pattern id this cloze practises, or null.
+  final String? grammarSkillId;
 }
 
 /// Fill in the Blank. Content comes from reviewed cloze or dialogue items only.
@@ -38,12 +51,17 @@ class FillInTheBlankGame extends ConsumerStatefulWidget {
   final Language language;
   final List<FillInTheBlankItem> Function(String language)? itemsResolver;
   final Future<void> Function(String audioPath)? playHintAudio;
+  final Future<List<FillInTheBlankItem>> Function(String language)?
+      defaultItemsLoader;
+  final LearnerModelService? learnerModel;
 
   const FillInTheBlankGame({
     super.key,
     required this.language,
     this.itemsResolver,
     this.playHintAudio,
+    this.defaultItemsLoader,
+    this.learnerModel,
   });
 
   static const Key emptyKey = ValueKey<String>('fill-blank-empty');
@@ -72,6 +90,8 @@ class _FillInTheBlankGameState extends ConsumerState<FillInTheBlankGame> {
   DateTime? _roundStartedAt;
   AudioPlayer? _audioPlayer;
   final TextEditingController _answerController = TextEditingController();
+  final List<({String vocabId, bool correct})> _grammarOutcomes = [];
+  final Set<String> _dialogueSources = {};
 
   @override
   void initState() {
@@ -94,6 +114,8 @@ class _FillInTheBlankGameState extends ConsumerState<FillInTheBlankGame> {
       _audioNotice = null;
       _roundOpen = false;
       _items = [];
+      _grammarOutcomes.clear();
+      _dialogueSources.clear();
       _currentIndex = 0;
       _showResult = false;
       _lastCorrect = false;
@@ -104,7 +126,8 @@ class _FillInTheBlankGameState extends ConsumerState<FillInTheBlankGame> {
       final resolver = widget.itemsResolver;
       final loaded = resolver != null
           ? resolver(_languageKey)
-          : const <FillInTheBlankItem>[];
+          : await (widget.defaultItemsLoader ??
+              const FillInTheBlankContentLoader().load)(_languageKey);
       final items = _reviewedItems(loaded);
       if (!mounted) return;
       if (items.isEmpty) {
@@ -143,10 +166,17 @@ class _FillInTheBlankGameState extends ConsumerState<FillInTheBlankGame> {
           expectedAnswer: expected,
           translation: item.translation?.trim(),
           audioPath: item.audioPath?.trim(),
+          dialogueSource: _nonEmpty(item.dialogueSource),
+          grammarSkillId: _nonEmpty(item.grammarSkillId),
         ),
       );
     }
     return items;
+  }
+
+  static String? _nonEmpty(String? value) {
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
   /// Exact match after trim. Diacritics and tone marks stay in the comparison.
@@ -164,6 +194,13 @@ class _FillInTheBlankGameState extends ConsumerState<FillInTheBlankGame> {
       _showResult = true;
       _audioNotice = null;
     });
+    final item = _items[_currentIndex];
+    final skill = item.grammarSkillId;
+    if (skill != null) {
+      _grammarOutcomes.add((vocabId: skill, correct: _lastCorrect));
+    }
+    final source = item.dialogueSource;
+    if (source != null) _dialogueSources.add(source);
   }
 
   Future<void> _playHint() async {
@@ -237,17 +274,34 @@ class _FillInTheBlankGameState extends ConsumerState<FillInTheBlankGame> {
   Future<void> _openSharedResults() async {
     if (!mounted) return;
     final started = _roundStartedAt ?? DateTime.now();
+    final sessionId =
+        'fill_in_blank_${widget.language.id}_${started.millisecondsSinceEpoch}';
+    final learnerId = _storedLearnerId();
+    // F-059 AC3: grammar skill updates keyed by the stored pattern/skill id,
+    // tagged with the dialogue sources the items came from.
+    final written = await wordMatchVocabularyWritebackMetadata(
+      sessionId: sessionId,
+      learnerId: learnerId,
+      outcomes: List.of(_grammarOutcomes),
+      base: {
+        'practice_not_scored': true,
+        if (_dialogueSources.isNotEmpty)
+          'dialogue_sources': (_dialogueSources.toList()..sort()),
+      },
+      learnerModel: widget.learnerModel,
+    );
+    if (!mounted) return;
+    final session = GameSession(
+      sessionId: sessionId,
+      userId: learnerId ?? 'local',
+      gameId: 'fill_in_blank',
+      language: _languageKey,
+      startTime: started,
+      metadata: written,
+    );
     final payload = GameMasteryResultsPayload(
-      session: GameSession(
-        sessionId:
-            'fill_in_blank_${widget.language.id}_${started.millisecondsSinceEpoch}',
-        userId: 'local',
-        gameId: 'fill_in_blank',
-        language: _languageKey,
-        startTime: started,
-        metadata: const {'practice_not_scored': true},
-      ),
-      skillDeltas: const [],
+      session: session,
+      skillDeltas: skillDeltasFromGameSession(session),
       practiceNotScored: true,
     );
     await Navigator.of(context).pushReplacement(
@@ -255,6 +309,14 @@ class _FillInTheBlankGameState extends ConsumerState<FillInTheBlankGame> {
         builder: (_) => GameMasteryResultsScreen(payload: payload),
       ),
     );
+  }
+
+  String? _storedLearnerId() {
+    try {
+      return ref.read(userProvider)?.id.toString();
+    } catch (_) {
+      return null;
+    }
   }
 
   String _sentenceForDisplay(FillInTheBlankItem item) {

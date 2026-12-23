@@ -50,6 +50,7 @@ void main() {
       _host(
         FillInTheBlankGame(
           language: _yoruba(),
+          itemsResolver: (_) => const [],
         ),
       ),
     );
@@ -123,5 +124,37 @@ void main() {
     expect(find.byType(GameMasteryResultsScreen), findsOneWidget);
     expect(find.textContaining('Game Complete'), findsNothing);
     expect(find.byKey(GameMasteryResultsScreen.scoreKey), findsNothing);
+  });
+
+  testWidgets('default reviewed pattern items play hint audio without revealing the blank',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final played = <String>[];
+
+    await tester.pumpWidget(
+      _host(
+        FillInTheBlankGame(
+          language: _yoruba(),
+          playHintAudio: (path) async => played.add(path),
+        ),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(FillInTheBlankGame.emptyKey), findsNothing);
+    expect(find.textContaining('_____'), findsOneWidget);
+
+    await tester.tap(find.byKey(FillInTheBlankGame.hintKey));
+    await tester.pump();
+    expect(played, hasLength(1));
+    expect(played.single, startsWith('https://'));
+    expect(find.byKey(FillInTheBlankGame.audioMissingKey), findsNothing);
+    expect(find.textContaining('_____'), findsOneWidget);
   });
 }
