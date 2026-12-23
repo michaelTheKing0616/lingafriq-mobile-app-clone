@@ -61,7 +61,7 @@ class AppErrorState extends StatelessWidget {
                   onRetry!();
                 },
                 icon: Icon(Icons.refresh_rounded, size: 18.sp),
-                label: const Text('Try Again'),
+                label: const Text('Retry'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: PanAfricanColors.primary,
                   side: BorderSide(

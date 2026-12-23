@@ -41,13 +41,29 @@ void main() {
         ),
       );
 
-      expect(find.text('Try Again'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try Again'), findsNothing);
+      expect(find.text('Try again'), findsNothing);
       expect(retryCalled, isFalse);
 
-      await tester.tap(find.text('Try Again'));
+      await tester.tap(find.text('Retry'));
       await tester.pump();
 
       expect(retryCalled, isTrue);
+    });
+
+    testWidgets('retry button shows Retry and not Try Again', (WidgetTester tester) async {
+      await pumpWidgetWithScreenUtil(
+        tester,
+        AppErrorState(
+          message: 'Test error',
+          onRetry: () {},
+        ),
+      );
+
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try Again'), findsNothing);
+      expect(find.text('Try again'), findsNothing);
     });
 
     testWidgets('hides retry button when onRetry is null', (WidgetTester tester) async {
@@ -58,6 +74,7 @@ void main() {
         ),
       );
 
+      expect(find.text('Retry'), findsNothing);
       expect(find.text('Try Again'), findsNothing);
     });
 
