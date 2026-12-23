@@ -271,7 +271,7 @@ class _Eyebrow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(
-                Icons.auto_awesome_rounded,
+                Icons.lightbulb_outline_rounded,
                 size: 16,
                 color: PanAfricanColors.onTertiaryContainer,
               ),

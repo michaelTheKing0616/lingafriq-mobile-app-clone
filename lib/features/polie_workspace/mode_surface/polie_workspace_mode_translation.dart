@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_language_sheet.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_parsing.dart';
-import 'package:lingafriq/features/polie_workspace/polie_workspace_tx_helpers.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/screens/ai_chat/polie_workspace_shared.dart';
 import 'package:lingafriq/services/learning/living_dictionary_service.dart';
@@ -40,8 +39,11 @@ Widget buildPolieTranslationModeSurface(PolieModeSurfaceArgs a) {
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
-            builder: (sheetCtx) =>
-                PolieLanguagePickerSheet(selectedLanguage: value),
+            builder: (sheetCtx) => PolieLanguageSearchSheet(
+              title: caption,
+              selectedDisplayName: value,
+              onSelected: (opt) => Navigator.of(sheetCtx).pop(opt.displayName),
+            ),
           );
           if (picked != null && picked.isNotEmpty) {
             onSelected(picked);
@@ -216,16 +218,6 @@ Widget buildPolieTranslationModeSurface(PolieModeSurfaceArgs a) {
                 color: cs.onSurface,
               ),
             ),
-            if ((a.translationOutput?.pronunciation ?? '').trim().isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                a.translationOutput!.pronunciation,
-                style: LingAfriqFonts.roleStyle(
-                  fontSize: 14,
-                  color: cs.onSurfaceVariant,
-                ),
-              ),
-            ],
             if ((a.translationOutput?.culturalNote ?? '').trim().isNotEmpty) ...[
               const SizedBox(height: 10),
               Container(

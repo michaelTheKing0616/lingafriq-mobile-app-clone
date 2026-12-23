@@ -450,7 +450,7 @@ class _FamilyDashboardScreenState
         children: [
           Row(
             children: [
-              const Icon(Icons.smart_toy_rounded, color: PanAfricanColors.primary),
+              const Icon(Icons.forum_outlined, color: PanAfricanColors.primary),
               SizedBox(width: PanAfricanSpacing.sm),
               Text(
                 'Polie: Family Insights',
@@ -556,7 +556,7 @@ class _FamilyDashboardScreenState
                       height: 16.sp,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Theme.of(context).colorScheme.onPrimary),
                     )
-                  : Icon(Icons.auto_awesome_rounded, color: Theme.of(context).colorScheme.onPrimary),
+                  : Icon(Icons.lightbulb_outline_rounded, color: Theme.of(context).colorScheme.onPrimary),
               label: Text(
                 _isAskingPolie ? 'Asking Polie…' : 'Ask Polie for insights',
                 style: PanAfricanTypography.labelLarge(context, color: Theme.of(context).colorScheme.onPrimary),

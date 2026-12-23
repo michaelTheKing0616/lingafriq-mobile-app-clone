@@ -143,12 +143,12 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                           : () async {
                               await a.onSaveTutorCard();
                               try {
-                                final ex = lesson.exampleTarget.trim();
+                                final ex = lesson.example.targetLang.trim();
                                 if (ex.isNotEmpty) {
                                   await LivingDictionaryService().addEntry(
                                     language: a.translationTargetLang.value,
                                     lemma: ex,
-                                    translation: lesson.exampleEnglish.trim(),
+                                    translation: lesson.example.english.trim(),
                                     context: lesson.concept.trim(),
                                     entrySource: 'tutor',
                                     reviewStatus: 'unreviewed',
@@ -243,7 +243,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                           children: [
                             Expanded(
                               child: Text(
-                                lesson.exampleTarget,
+                                lesson.example.targetLang,
                                 style: LingAfriqFonts.roleStyle(
                                   fontSize: 19,
                                   fontWeight: FontWeight.w700,
@@ -258,7 +258,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                                 minHeight: 44,
                               ),
                               onPressed: () => a.onSpeakText(
-                                lesson.exampleTarget,
+                                lesson.example.targetLang,
                                 languageName: a.translationTargetLang.value,
                               ),
                               icon: Icon(
@@ -268,10 +268,10 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                             ),
                           ],
                         ),
-                        if (lesson.examplePronunciation.trim().isNotEmpty) ...[
+                        if (lesson.example.transliteration.trim().isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(
-                            lesson.examplePronunciation,
+                            lesson.example.transliteration,
                             style: LingAfriqFonts.roleStyle(
                               fontSize: 13.5,
                               color: cs.onSurfaceVariant,
@@ -280,7 +280,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                         ],
                         const SizedBox(height: 6),
                         Text(
-                          lesson.exampleEnglish,
+                          lesson.example.english,
                           style: LingAfriqFonts.roleStyle(
                             fontSize: 14.5,
                             color: cs.onSurface,

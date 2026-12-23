@@ -385,7 +385,7 @@ class _PathStreakFlameBurstState extends State<PathStreakFlameBurst>
                         child: Opacity(
                           opacity: (1 - t).clamp(0.0, 1.0),
                           child: Icon(
-                            Icons.auto_awesome,
+                            Icons.lightbulb_outline_rounded,
                             size: 8.sp,
                             color: PathBrandColors.gold,
                           ),

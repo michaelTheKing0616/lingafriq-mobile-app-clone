@@ -57,7 +57,7 @@ class LessonsMapEntryScreen extends ConsumerWidget {
                     ),
                     IconButton(
                       tooltip: 'Bundled path',
-                      icon: const Icon(Icons.auto_awesome_rounded),
+                      icon: const Icon(Icons.lightbulb_outline_rounded),
                       onPressed: () =>
                           LearningExperienceNavigation.openAuthenticPath(context),
                     ),

@@ -94,7 +94,7 @@ class GameImageService {
     'work': _Entry('💼', Icons.work_rounded, 3),
     'health': _Entry('🩺', Icons.health_and_safety_rounded, 2),
     'culture': _Entry('🥁', Icons.music_note_rounded, 5),
-    'religion': _Entry('🛐', Icons.auto_awesome_rounded, 7),
+    'religion': _Entry('🛐', Icons.lightbulb_outline_rounded, 7),
     'emotion': _Entry('😊', Icons.emoji_emotions_rounded, 4),
     'place': _Entry('📍', Icons.place_rounded, 0),
     'verb': _Entry('🏃', Icons.directions_run_rounded, 1),

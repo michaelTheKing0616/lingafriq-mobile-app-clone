@@ -21,7 +21,7 @@ class PoliePreloader extends StatelessWidget {
       tipStore: tipStore,
       featureName: 'Meet Polie',
       featureDescription: 'Your AI language assistant with 6 powerful modes for comprehensive learning.',
-      icon: Icons.smart_toy_rounded,
+      icon: Icons.forum_outlined,
       terms: [
         FeatureTerm(
           term: 'CEFR',

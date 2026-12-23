@@ -442,7 +442,7 @@ class DashboardScreenMaterial3 extends HookConsumerWidget {
                 .scale(begin: const Offset(0.9, 0.9)),
             _QuickActionCard(
                   title: 'Authentic Path',
-                  icon: Icons.auto_awesome_rounded,
+                  icon: Icons.lightbulb_outline_rounded,
                   onTap: () =>
                       LearningExperienceNavigation.openAuthenticPath(context),
                   isDark: isDark,

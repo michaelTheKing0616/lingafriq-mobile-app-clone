@@ -116,7 +116,7 @@ class _ProgressHeroCard extends StatelessWidget {
               ),
               Row(
                 children: [
-                  const _BadgeIcon(Icons.auto_awesome_rounded),
+                  const _BadgeIcon(Icons.lightbulb_outline_rounded),
                   SizedBox(width: 6.w),
                   const _BadgeIcon(Icons.local_fire_department_rounded),
                   SizedBox(width: 6.w),

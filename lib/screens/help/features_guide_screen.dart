@@ -114,7 +114,7 @@ const featureDirectory = <FeatureDirectoryEntry>[
   FeatureDirectoryEntry(
     name: 'AI Chat with Polie',
     hub: 'Learn',
-    icon: Icons.smart_toy_rounded,
+    icon: Icons.forum_outlined,
     preview: 'Ask Polie in the language you are learning.',
   ),
   FeatureDirectoryEntry(

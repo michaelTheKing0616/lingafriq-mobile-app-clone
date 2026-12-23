@@ -5,7 +5,6 @@ import 'package:lingafriq/screens/ai_chat/polie_workspace_shared.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
 
 Widget polieBuildAnimatedWordFlow(String text, TextStyle style) {
-  final reduceMotion = false;
   final words = text
       .split(RegExp(r'\s+'))
       .where((w) => w.trim().isNotEmpty)
@@ -15,16 +14,14 @@ Widget polieBuildAnimatedWordFlow(String text, TextStyle style) {
     runSpacing: 2,
     children: [
       for (var i = 0; i < words.length; i++)
-        reduceMotion
-            ? Text(words[i], style: style)
-            : TweenAnimationBuilder<double>(
-                key: ValueKey('${words[i]}-$i-$text'),
-                tween: Tween(begin: 0, end: 1),
-                duration: Duration(milliseconds: 100 + (i * 15).clamp(0, 320)),
-                builder: (context, value, child) =>
-                    Opacity(opacity: value, child: child),
-                child: Text(words[i], style: style),
-              ),
+        TweenAnimationBuilder<double>(
+          key: ValueKey('${words[i]}-$i-$text'),
+          tween: Tween(begin: 0, end: 1),
+          duration: Duration(milliseconds: 100 + (i * 15).clamp(0, 320)),
+          builder: (context, value, child) =>
+              Opacity(opacity: value, child: child),
+          child: Text(words[i], style: style),
+        ),
     ],
   );
 }

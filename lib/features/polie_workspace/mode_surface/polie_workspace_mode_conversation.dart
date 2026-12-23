@@ -23,12 +23,10 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
     final buf = StringBuffer(ai.messageTarget.trim());
     if (ai.translations.isNotEmpty) {
       for (final t in ai.translations) {
-        buf.write('
-[${t.label}] ${t.text}');
+        buf.write('\n[${t.label}] ${t.text}');
       }
     } else if ((ai.englishTranslation ?? '').trim().isNotEmpty) {
-      buf.write('
-[English] ${ai.englishTranslation!.trim()}');
+      buf.write('\n[English] ${ai.englishTranslation!.trim()}');
     }
     return buf.toString();
   }

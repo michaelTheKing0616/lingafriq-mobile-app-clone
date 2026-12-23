@@ -187,7 +187,7 @@ class GameCatalog {
       name: 'Proverb Unlocker',
       description: 'Unlock wisdom',
       category: 'Cultural',
-      icon: Icons.auto_awesome,
+      icon: Icons.lightbulb_outline_rounded,
       section: GameCatalogSection.cultural,
     ),
     GameCatalogEntry(

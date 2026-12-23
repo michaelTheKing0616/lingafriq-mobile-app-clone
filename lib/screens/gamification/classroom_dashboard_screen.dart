@@ -828,7 +828,7 @@ class _ClassroomDashboardScreenState
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  Icons.smart_toy_rounded,
+                  Icons.forum_outlined,
                   color: PanAfricanColors.ankaraPurple,
                   size: 20.sp,
                 ),
@@ -886,7 +886,7 @@ class _ClassroomDashboardScreenState
                         color: colorScheme.onPrimary,
                       ),
                     )
-                  : Icon(Icons.auto_awesome_rounded, size: 18.sp),
+                  : Icon(Icons.lightbulb_outline_rounded, size: 18.sp),
               label: Text(
                 _isAskingPolie ? 'Asking Polie…' : 'Ask Polie',
                 style: PanAfricanTypography.labelMedium(context, color: colorScheme.onPrimary),

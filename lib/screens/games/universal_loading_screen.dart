@@ -256,7 +256,7 @@ class _FactCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  Icons.auto_awesome_rounded,
+                  Icons.lightbulb_outline_rounded,
                   size: 16.sp,
                   color: LingAfriqTokens.hexFFFFC107,
                 ),

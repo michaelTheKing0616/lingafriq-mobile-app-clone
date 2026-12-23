@@ -154,7 +154,7 @@ class LessonCompleteWidget extends StatelessWidget {
         ),
       if (comboBonus > 0)
         _Chip(
-          icon: Icons.auto_awesome_rounded,
+          icon: Icons.lightbulb_outline_rounded,
           text: l.lcComboBonus(comboBonus),
         ),
     ];

@@ -294,7 +294,7 @@ class GameStartGuideScreen extends ConsumerWidget {
               padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
               child: Row(
                 children: [
-                  Icon(Icons.auto_awesome_rounded, size: 20.sp, color: ModernGriotColors.primaryContainer),
+                  Icon(Icons.lightbulb_outline_rounded, size: 20.sp, color: ModernGriotColors.primaryContainer),
                   SizedBox(width: 10.w),
                   Expanded(
                     child: Column(

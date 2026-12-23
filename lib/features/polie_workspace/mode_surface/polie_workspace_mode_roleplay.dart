@@ -148,7 +148,10 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                                     Navigator.of(a.context).push(
                                       MaterialPageRoute(
                                         builder: (_) =>
-                                            const RoleplayScenarioSelectionScreen(),
+                                            RoleplayScenarioSelectionScreen(
+                                              language: a.translationTargetLang.value.toLowerCase(),
+                                              languageName: a.translationTargetLang.value,
+                                            ),
                                       ),
                                     );
                                   },

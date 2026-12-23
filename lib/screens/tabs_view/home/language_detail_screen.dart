@@ -321,7 +321,7 @@ class _AuthenticPathChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.auto_awesome_rounded, size: 18.sp, color: Colors.white),
+              Icon(Icons.lightbulb_outline_rounded, size: 18.sp, color: Colors.white),
               SizedBox(width: 4.sp),
               Text(
                 l10nOf(context).shellAuthenticPath,

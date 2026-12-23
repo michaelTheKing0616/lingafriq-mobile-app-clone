@@ -459,7 +459,7 @@ class _DynamicLoadingScreenState
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    Icons.auto_awesome,
+                    Icons.lightbulb_outline_rounded,
                     color: context.panSecondary,
                     size: 16.sp,
                   ),

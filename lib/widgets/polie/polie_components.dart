@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
 import 'package:flutter/services.dart';
 import '../../utils/polie_design_tokens.dart';
-import 'package:lingafriq/design/tokens.g.dart';
 
 /// Core Polie card container.
 /// Previously glassmorphism; now a clearer elevated surface for readability.

@@ -32,7 +32,9 @@ Widget buildPolieConversationComposer(
               controller: harvest,
               input: a.conversationInput,
               enabled: !a.isBusy,
-              topicPrompt: l10n?.polieLetsTalkAbout ?? 'Topic',
+              topicPrompt: (topic) => l10n?.polieLetsTalkAbout(topic) ?? 'Let us talk about $topic',
+              correctionOnLabel: 'Corrections on',
+              correctionOffLabel: 'Corrections off',
             ),
           Row(
             children: [

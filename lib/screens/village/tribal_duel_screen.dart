@@ -430,7 +430,7 @@ class _TribalDuelScreenState extends ConsumerState<TribalDuelScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.auto_awesome_rounded,
+            Icon(Icons.lightbulb_outline_rounded,
                 size: 22.sp, color: LingAfriqTokens.hexFF3A1500),
             Text('TOTEM',
                 style: TextStyle(

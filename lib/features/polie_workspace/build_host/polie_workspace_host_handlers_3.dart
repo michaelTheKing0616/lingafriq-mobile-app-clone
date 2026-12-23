@@ -16,22 +16,6 @@ Future<void> loadVocabCard() async {
     final exclusionClause = vocabShownWords.value.isEmpty
         ? ''
         : '\nDo NOT repeat these previously shown words: ${vocabShownWords.value.take(30).join(', ')}';
-    if (wordsSeen == 0 && lessonsDone == 0 && reviewStats.totalReviews == 0) {
-      reviewPayload.value = const ReviewPayload(
-        headlineInsight: '',
-        strengths: [],
-        growthAreas: [],
-        coachingParagraph: '',
-        nextSteps: [],
-        motivationalClose: '',
-        wordsSeen: 0,
-        accuracy: 0.0,
-        streak: 0,
-        lessonsDone: 0,
-        skillBars: {},
-      );
-      return;
-    }
     final json = await askForJson('''
 Return STRICT JSON only.
 {
@@ -170,6 +154,23 @@ Future<void> loadReview() async {
         : 0.0;
     final lessonsDone = tutorProg.totalSessions;
     final streak = reviewStats.currentStreak;
+
+    if (wordsSeen == 0 && lessonsDone == 0 && reviewStats.totalReviews == 0) {
+      reviewPayload.value = const ReviewPayload(
+        headlineInsight: '',
+        strengths: [],
+        growthAreas: [],
+        coachingParagraph: '',
+        nextSteps: [],
+        motivationalClose: '',
+        wordsSeen: 0,
+        accuracy: 0.0,
+        streak: 0,
+        lessonsDone: 0,
+        skillBars: {},
+      );
+      return;
+    }
 
     final json = await askForJson('''
 Return STRICT JSON only.

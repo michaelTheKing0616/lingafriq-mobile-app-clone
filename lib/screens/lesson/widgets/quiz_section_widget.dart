@@ -627,7 +627,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                     Row(
                       children: [
                         Icon(
-                          Icons.auto_awesome,
+                          Icons.lightbulb_outline_rounded,
                           color: context.panTertiary,
                         ),
                         SizedBox(width: 12.w),

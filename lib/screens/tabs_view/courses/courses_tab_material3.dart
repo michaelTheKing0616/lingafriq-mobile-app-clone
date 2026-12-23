@@ -336,7 +336,7 @@ class _ProgressCard extends StatelessWidget {
                 child: TextButton.icon(
                   onPressed: onAuthenticPath,
                   icon: Icon(
-                    Icons.auto_awesome_rounded,
+                    Icons.lightbulb_outline_rounded,
                     size: 18.sp,
                     color: context.panSecondary,
                   ),

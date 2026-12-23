@@ -4227,7 +4227,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingHowShouldPolieCommunicateWithYou =>
-      'How should Polie communicate with you?';
+      'How should LingAI communicate with you?';
 
   @override
   String get onboardingWhatToneDoYouPrefer => 'What tone do you prefer?';
@@ -5081,7 +5081,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get onboardingSayItWithPolie => 'Say it with Polie';
+  String get onboardingSayItWithPolie => 'Say it with LingAI';
 
   @override
   String get onboardingTapTheGreeting => 'Tap the greeting';
@@ -5149,7 +5149,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingPolieIsKeepingYourSeatIn =>
-      'Polie is keeping your seat in the village.';
+      'LingAI is keeping your seat in the village.';
 
   @override
   String get onboardingKB => 'Ẹ kú àbọ̀';
@@ -5523,7 +5523,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pick the voice that feels like a good study buddy.';
 
   @override
-  String get onboardingHowShouldPolieSound => 'How should Polie sound?';
+  String get onboardingHowShouldPolieSound => 'How should LingAI sound?';
 
   @override
   String get onboardingJustLearning => 'Just learning';
@@ -5580,7 +5580,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingShortLessonsWithPolieHearTap =>
-      'Short lessons with Polie. Hear, tap, and say real phrases.';
+      'Short lessons with LingAI. Hear, tap, and say real phrases.';
 
   @override
   String get onboardingTheLanguageVillageThatGetsYou =>
@@ -5598,11 +5598,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingPolieGreetsYouWelcomeInYoruba =>
-      'Polie greets you: welcome, in Yoruba, Hausa, Igbo, Swahili and Twi.';
+      'LingAI greets you: welcome, in Yoruba, Hausa, Igbo, Swahili and Twi.';
 
   @override
   String get onboardingLingafriqSpeakAfricanLanguagesWithConf =>
-      'LingAfriq. Speak African languages with confidence. Learn with Polie. Works offline.';
+      'LingAfriq. Speak African languages with confidence. Learn with LingAI. Works offline.';
 
   @override
   String onboardingStepValueOfTotal(String value, String total) {
@@ -5934,7 +5934,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shellPhraseDna => 'Phrase DNA';
 
   @override
-  String get shellPolieTutor => 'Polie Tutor';
+  String get shellPolieTutor => 'LingAI Tutor';
 
   @override
   String shellEmailValue(String value) {
@@ -6050,10 +6050,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shellViewDashboard => 'View dashboard';
 
   @override
-  String get shellConversationWithPolie => 'Conversation with Polie';
+  String get shellConversationWithPolie => 'Conversation with LingAI';
 
   @override
-  String get shellPolieModesSkills => 'Polie modes & skills';
+  String get shellPolieModesSkills => 'LingAI modes & skills';
 
   @override
   String get shellAiTutor => 'AI Tutor';
@@ -6469,7 +6469,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shellPrivateMessagesCallsSnapsAndThe =>
-      'Private messages, calls, snaps, and the public feed unlock when you are 18 and your age is verified. Until then, keep going on lessons, games, and Polie.';
+      'Private messages, calls, snaps, and the public feed unlock when you are 18 and your age is verified. Until then, keep going on lessons, games, and LingAI.';
 
   @override
   String get shellLearningComesFirst => 'Learning comes first';
@@ -6933,7 +6933,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubHSpeakTitle => 'Speak';
 
   @override
-  String get hubHSpeakPolie => 'Polie';
+  String get hubHSpeakPolie => 'LingAI';
 
   @override
   String get hubHSpeakScenarios => 'Scenarios';
@@ -6977,10 +6977,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubHSpeakEmptyWhy => 'No speaking place is listed.';
 
   @override
-  String get hubHSpeakEmptyNext => 'Open Polie and hold to talk.';
+  String get hubHSpeakEmptyNext => 'Open LingAI and hold to talk.';
 
   @override
-  String get hubHSpeakOpenPolie => 'Open Polie';
+  String get hubHSpeakOpenPolie => 'Open LingAI';
 
   @override
   String get hubHSpeakErrorWhat => 'Speak did not open.';
@@ -6995,7 +6995,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubHSpeakOfflineWhy => 'Speak is not saved on the phone.';
 
   @override
-  String get hubHSpeakTalk => 'Talk with Polie.';
+  String get hubHSpeakTalk => 'Talk with LingAI.';
 
   @override
   String get hubHSpeakModeChat => 'Chat';
@@ -7027,7 +7027,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubHSpeakNoReply => 'No reply yet';
 
   @override
-  String get hubHSpeakPolieEmptyWhat => 'Polie has not spoken.';
+  String get hubHSpeakPolieEmptyWhat => 'LingAI has not spoken.';
 
   @override
   String get hubHSpeakPolieEmptyWhy => 'You have not held to talk.';
@@ -7045,7 +7045,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hubHSpeakPolieErrorWhy => 'The tutor screen did not come back.';
 
   @override
-  String get hubHSpeakPolieOfflineWhy => 'Polie needs the network to answer.';
+  String get hubHSpeakPolieOfflineWhy => 'LingAI needs the network to answer.';
 
   @override
   String get hubHPlayTitle => 'Play';
@@ -7888,7 +7888,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unlockFeatureFirstUnit => 'First unit';
 
   @override
-  String get unlockFeaturePolieBasic => 'Polie basic';
+  String get unlockFeaturePolieBasic => 'LingAI basic';
 
   @override
   String get unlockFeatureLens => 'Lens';
@@ -10363,7 +10363,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accentPuzzle083EmptyWhy =>
-      'This game uses only expert-reviewed accent puzzles already in the repo. It does not load WordMatch bundled words, Polie-generated puzzles, fallback words, invented regions, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.';
+      'This game uses only expert-reviewed accent puzzles already in the repo. It does not load WordMatch bundled words, LingAI-generated puzzles, fallback words, invented regions, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.';
 
   @override
   String get accentPuzzle083EmptyNext =>
@@ -10429,7 +10429,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get callResponse084EmptyWhy =>
-      'This game uses only expert-reviewed call-and-response packs already in the repo. It does not load unreviewed bundled CallAndResponse rows, Polie-generated content, fallback calls, fallback responses, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.';
+      'This game uses only expert-reviewed call-and-response packs already in the repo. It does not load unreviewed bundled CallAndResponse rows, LingAI-generated content, fallback calls, fallback responses, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.';
 
   @override
   String get callResponse084EmptyNext =>
@@ -10500,7 +10500,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get culturalEtiquette085EmptyWhy =>
-      'This game uses only expert-reviewed cultural etiquette packs already in the repo. It does not load unreviewed bundled CulturalEtiquette rows, Polie-generated content, fallback scenarios, fallback options, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.';
+      'This game uses only expert-reviewed cultural etiquette packs already in the repo. It does not load unreviewed bundled CulturalEtiquette rows, LingAI-generated content, fallback scenarios, fallback options, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.';
 
   @override
   String get culturalEtiquette085EmptyNext =>
@@ -10680,7 +10680,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get flashcardSafari087EmptyWhy =>
-      'This game uses only expert-reviewed Flashcard Safari packs already in the repo. It does not load unreviewed bundled FlashcardSafari words, Polie-generated content, fallback words, fallback translations, padded options, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.';
+      'This game uses only expert-reviewed Flashcard Safari packs already in the repo. It does not load unreviewed bundled FlashcardSafari words, LingAI-generated content, fallback words, fallback translations, padded options, fallback cards, unreviewed available cards, invented accuracy percents, or TTS as a recording.';
 
   @override
   String get flashcardSafari087EmptyNext =>
@@ -10748,7 +10748,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get foodQuest088EmptyWhy =>
-      'This game uses only expert-reviewed Food Quest packs already in the repo. It does not load unreviewed bundled FoodQuest rows, Polie-generated content, fallback foods, padded options, invented scores, invented accuracy percents, or TTS as a recording.';
+      'This game uses only expert-reviewed Food Quest packs already in the repo. It does not load unreviewed bundled FoodQuest rows, LingAI-generated content, fallback foods, padded options, invented scores, invented accuracy percents, or TTS as a recording.';
 
   @override
   String get foodQuest088EmptyNext =>
@@ -10807,7 +10807,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get liarLiar089EmptyWhy =>
-      'This game uses only expert-reviewed Liar Liar packs already in the repo. It does not load unreviewed bundled rounds, Polie-generated content, fallback sentences, random error flags, invented scores, or invented accuracy percents.';
+      'This game uses only expert-reviewed Liar Liar packs already in the repo. It does not load unreviewed bundled rounds, LingAI-generated content, fallback sentences, random error flags, invented scores, or invented accuracy percents.';
 
   @override
   String get liarLiar089EmptyNext =>
@@ -10868,7 +10868,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get multilingualRelay090EmptyWhy =>
-      'This game uses only expert-reviewed Multilingual Relay packs already in the repo. It does not load GreetingDiplomacy scenarios, unreviewed bundled rows, Polie-generated content, fallback phrases, padded options, invented scores, or invented accuracy percents.';
+      'This game uses only expert-reviewed Multilingual Relay packs already in the repo. It does not load GreetingDiplomacy scenarios, unreviewed bundled rows, LingAI-generated content, fallback phrases, padded options, invented scores, or invented accuracy percents.';
 
   @override
   String get multilingualRelay090EmptyNext =>
@@ -10930,7 +10930,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get phraseSniper091EmptyWhy =>
-      'This game uses only expert-reviewed Phrase Sniper packs already in the repo. It does not load unreviewed bundled rows, Polie-generated content, fallback phrases, padded options, invented scores, or invented accuracy percents.';
+      'This game uses only expert-reviewed Phrase Sniper packs already in the repo. It does not load unreviewed bundled rows, LingAI-generated content, fallback phrases, padded options, invented scores, or invented accuracy percents.';
 
   @override
   String get phraseSniper091EmptyNext =>
@@ -11002,7 +11002,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get rhythmTyping093EmptyWhy =>
-      'This game uses only expert-reviewed Rhythm Typing packs already in the repo. It does not load unreviewed bundled SpeedRound words, Polie-generated content, fallback phrases, default rhythms, invented scores, or invented accuracy percents.';
+      'This game uses only expert-reviewed Rhythm Typing packs already in the repo. It does not load unreviewed bundled SpeedRound words, LingAI-generated content, fallback phrases, default rhythms, invented scores, or invented accuracy percents.';
 
   @override
   String get rhythmTyping093EmptyNext =>
@@ -11069,7 +11069,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tongueTwister094EmptyWhy =>
-      'This game uses only expert-reviewed Tongue Twister packs already in the repo. It does not load unreviewed bundled proverb rows, Polie-generated content, fallback twisters, fallback pronunciation guides, invented scores, or invented accuracy percents.';
+      'This game uses only expert-reviewed Tongue Twister packs already in the repo. It does not load unreviewed bundled proverb rows, LingAI-generated content, fallback twisters, fallback pronunciation guides, invented scores, or invented accuracy percents.';
 
   @override
   String get tongueTwister094EmptyNext =>
@@ -11130,7 +11130,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get villageQuest095EmptyWhy =>
-      'This game uses only expert-reviewed Village Quest packs already in the repo. It does not load unreviewed bundled VillageQuest scenario rows, Polie-generated content, fallback NPC lines, fallback responses, padded options, invented scores, or invented accuracy percents.';
+      'This game uses only expert-reviewed Village Quest packs already in the repo. It does not load unreviewed bundled VillageQuest scenario rows, LingAI-generated content, fallback NPC lines, fallback responses, padded options, invented scores, or invented accuracy percents.';
 
   @override
   String get villageQuest095EmptyNext =>

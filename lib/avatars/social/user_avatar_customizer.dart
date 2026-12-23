@@ -299,7 +299,7 @@ class _UserAvatarCustomizerState extends State<UserAvatarCustomizer>
                   ],
                 ),
                 child: const Icon(
-                  Icons.auto_awesome,
+                  Icons.lightbulb_outline_rounded,
                   size: 16,
                   color: Colors.amber,
                 ),

@@ -330,7 +330,7 @@ class _ProficiencySelector extends StatelessWidget {
   static const _levels = [
     ('Seeker', 'Beginner', Icons.explore_rounded),
     ('Pathfinder', 'Intermediate', Icons.map_rounded),
-    ('Griot', 'Advanced', Icons.auto_awesome_rounded),
+    ('Griot', 'Advanced', Icons.lightbulb_outline_rounded),
   ];
 
   @override

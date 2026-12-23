@@ -506,7 +506,7 @@ class _AfricanLoadingOverlayState extends ConsumerState<AfricanLoadingOverlay>
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    Icons.auto_awesome,
+                    Icons.lightbulb_outline_rounded,
                     color: context.panSecondary,
                     size: 18.sp,
                   ),

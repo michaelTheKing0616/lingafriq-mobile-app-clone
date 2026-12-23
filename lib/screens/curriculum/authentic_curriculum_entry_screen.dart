@@ -73,7 +73,7 @@ class AuthenticCurriculumEntryScreen extends StatelessWidget {
                             boxShadow: PanAfricanShadows.md,
                           ),
                           child: Icon(
-                            Icons.auto_awesome_rounded,
+                            Icons.lightbulb_outline_rounded,
                             size: 40.sp,
                             color: Colors.white,
                           ),
@@ -105,7 +105,7 @@ class AuthenticCurriculumEntryScreen extends StatelessWidget {
                             ),
                             Divider(height: PanAfricanSpacing.lg),
                             const _FeatureRow(
-                              icon: Icons.auto_awesome_rounded,
+                              icon: Icons.lightbulb_outline_rounded,
                               title: 'Bundled track (this)',
                               subtitle: 'Unverified bundled lessons stay in a coming-soon state. This screen does not claim authentic media.',
                             ),

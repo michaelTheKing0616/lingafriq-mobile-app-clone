@@ -154,7 +154,7 @@ class VoiceContributionScreen extends HookConsumerWidget {
       {'value': 'phrases', 'label': 'Phrases', 'icon': Icons.chat_bubble},
       {'value': 'sentences', 'label': 'Sentences', 'icon': Icons.subject},
       {'value': 'greetings', 'label': 'Greetings', 'icon': Icons.waving_hand},
-      {'value': 'proverbs', 'label': 'Proverbs', 'icon': Icons.auto_awesome},
+      {'value': 'proverbs', 'label': 'Proverbs', 'icon': Icons.lightbulb_outline_rounded},
       {'value': 'questions', 'label': 'Questions', 'icon': Icons.help},
       {'value': 'numbers', 'label': 'Numbers', 'icon': Icons.numbers},
       {'value': 'corrections', 'label': 'Corrections', 'icon': Icons.edit},

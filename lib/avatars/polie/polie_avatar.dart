@@ -208,7 +208,7 @@ class _PolieAvatarState extends State<PolieAvatar>
           ),
           child: Center(
             child: Icon(
-              Icons.auto_awesome,
+              Icons.lightbulb_outline_rounded,
               size: widget.size * 0.4,
               color: Theme.of(context).colorScheme.onPrimary,
             ),
