@@ -407,7 +407,9 @@ class FriendProfileScreen extends HookConsumerWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (ctx) => const SocialGiftingScreen(),
+                  builder: (ctx) => SocialGiftingScreen(
+                    initialReceiverId: friendId,
+                  ),
                 ),
               );
             },

@@ -11,7 +11,11 @@ import '../../config/api_contract.dart';
 
 /// Social Gifting Screen — send a stored gift type using stored Cowrie cost.
 class SocialGiftingScreen extends HookConsumerWidget {
-  const SocialGiftingScreen({super.key});
+  const SocialGiftingScreen({super.key, this.initialReceiverId});
+
+  /// Stored id of the friend this gift is for (P-190). The backend resolves
+  /// receiverId from a numeric id or ObjectId, so the profile passes friendId.
+  final String? initialReceiverId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -19,7 +23,8 @@ class SocialGiftingScreen extends HookConsumerWidget {
     final storedBalance = gamificationState.serverBalanceError == null
         ? gamificationState.gamification.cowries
         : null;
-    final receiverController = useTextEditingController();
+    final receiverController =
+        useTextEditingController(text: initialReceiverId?.trim() ?? '');
     useListenable(receiverController);
     final selectedGiftType = useState<String?>(null);
     final giftTypes = useState<List<StoredGiftType>>(const <StoredGiftType>[]);

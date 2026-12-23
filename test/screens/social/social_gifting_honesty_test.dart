@@ -115,6 +115,7 @@ late _HonestyAdapter _adapter;
 Widget _host({
   required int cowries,
   String? balanceError,
+  Widget screen = const SocialGiftingScreen(),
 }) {
   return ProviderScope(
     overrides: [
@@ -131,7 +132,7 @@ Widget _host({
         data: const MediaQueryData(size: Size(390, 844)),
         child: ScreenUtilInit(
           designSize: const Size(390, 844),
-          builder: (_, __) => const SocialGiftingScreen(),
+          builder: (_, __) => screen,
         ),
       ),
     ),
@@ -458,6 +459,24 @@ void main() {
       _expectNoInventedClaims();
       _expectNoVoiceMessages();
 
+      await _dispose(tester);
+    },
+  );
+
+  testWidgets(
+    'gifting opened from a friend profile starts with that friend as receiver',
+    (tester) async {
+      await _setSurface(tester);
+      await tester.pumpWidget(_host(
+        cowries: 500,
+        screen: const SocialGiftingScreen(initialReceiverId: '42'),
+      ));
+      await tester.pumpAndSettle();
+      final fields = tester.widgetList<TextField>(find.byType(TextField));
+      expect(
+        fields.any((f) => f.controller?.text == '42'),
+        isTrue,
+      );
       await _dispose(tester);
     },
   );
