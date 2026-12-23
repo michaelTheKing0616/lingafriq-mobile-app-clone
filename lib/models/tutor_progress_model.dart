@@ -2,6 +2,11 @@
 // Tracks tutor mode learning progress, CEFR advancement, and adaptive difficulty
 import 'dart:convert';
 
+/// Stored CEFR, or empty when missing, null, or blank. Never invents A1.
+String storedTutorCefrLevel(Object? value) {
+  return value?.toString().trim() ?? '';
+}
+
 /// Tutor Session Result
 class TutorSessionResult {
   final String sessionId;
@@ -20,7 +25,7 @@ class TutorSessionResult {
   TutorSessionResult({
     required this.sessionId,
     required this.language,
-    required this.cefrLevel,
+    String cefrLevel = '',
     this.interactions = const [],
     required this.overallScore,
     this.skillScores = const {},
@@ -30,7 +35,7 @@ class TutorSessionResult {
     required this.timeSpent,
     required this.completedAt,
     this.metadata = const {},
-  });
+  }) : cefrLevel = storedTutorCefrLevel(cefrLevel);
 
   Map<String, dynamic> toJson() => {
         'session_id': sessionId,
@@ -51,7 +56,7 @@ class TutorSessionResult {
     return TutorSessionResult(
       sessionId: json['session_id'] ?? '',
       language: json['language'] ?? '',
-      cefrLevel: json['cefr_level'] ?? 'A1',
+      cefrLevel: storedTutorCefrLevel(json['cefr_level']),
       interactions: (json['interactions'] as List?)
               ?.map((i) => TutorInteraction.fromJson(i as Map<String, dynamic>))
               .toList() ??
@@ -127,7 +132,7 @@ class TutorProgress {
 
   TutorProgress({
     required this.language,
-    this.currentCefrLevel = 'A1',
+    String currentCefrLevel = '',
     this.cefrScore = 0.0,
     this.skillLevels = const {},
     this.topicsMastered = const {},
@@ -139,7 +144,7 @@ class TutorProgress {
     this.totalTimeSpent = 0,
     this.lastActivity,
     this.adaptiveSettings = const {},
-  });
+  }) : currentCefrLevel = storedTutorCefrLevel(currentCefrLevel);
 
   TutorProgress copyWith({
     String? language,
@@ -173,10 +178,15 @@ class TutorProgress {
     );
   }
 
-  /// Get recommended next CEFR level
+  /// Get recommended next CEFR level.
+  /// A missing current level stays unlabeled and does not invent a next level.
   String getRecommendedNextLevel() {
     const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-    final currentIndex = levels.indexOf(currentCefrLevel);
+    final String storedLevel = storedTutorCefrLevel(currentCefrLevel);
+    if (storedLevel.isEmpty) {
+      return '';
+    }
+    final currentIndex = levels.indexOf(storedLevel);
     if (currentIndex >= 0 && currentIndex < levels.length - 1) {
       // Check if ready to advance (score > 80% and all skills > 70%)
       if (cefrScore >= 80.0) {
@@ -186,7 +196,7 @@ class TutorProgress {
         }
       }
     }
-    return currentCefrLevel;
+    return storedLevel;
   }
 
   /// Get weak areas that need practice
@@ -219,7 +229,7 @@ class TutorProgress {
   factory TutorProgress.fromJson(Map<String, dynamic> json) {
     return TutorProgress(
       language: json['language'] ?? '',
-      currentCefrLevel: json['current_cefr_level'] ?? 'A1',
+      currentCefrLevel: storedTutorCefrLevel(json['current_cefr_level']),
       cefrScore: (json['cefr_score'] ?? 0.0).toDouble(),
       skillLevels: Map<String, double>.from(
         (json['skill_levels'] as Map?)?.map((k, v) => MapEntry(k.toString(), (v as num).toDouble())) ?? {},

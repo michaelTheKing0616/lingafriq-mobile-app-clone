@@ -220,9 +220,10 @@ class _CefrProgressCard extends StatelessWidget {
     const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
     final String storedLevel = progress.currentCefrLevel.trim();
     final currentIndex = levels.indexOf(storedLevel);
-    final nextLevel = progress.getRecommendedNextLevel();
-    final canAdvance =
-        storedLevel.isNotEmpty && nextLevel != progress.currentCefrLevel;
+    final nextLevel = progress.getRecommendedNextLevel().trim();
+    final canAdvance = storedLevel.isNotEmpty &&
+        nextLevel.isNotEmpty &&
+        nextLevel != storedLevel;
 
     return Card(
       color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
