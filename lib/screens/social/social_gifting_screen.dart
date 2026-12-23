@@ -254,7 +254,7 @@ class SocialGiftingScreen extends HookConsumerWidget {
                       SizedBox(height: PanAfricanSpacing.sm),
                       OutlinedButton(
                         onPressed: loadStoredGiftCatalog,
-                        child: const Text('Try again'),
+                        child: const Text('Retry'),
                       ),
                     ],
                   )

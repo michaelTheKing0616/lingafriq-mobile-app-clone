@@ -258,6 +258,34 @@ void main() {
   });
 
   testWidgets(
+    'failed stored gift catalog load shows Retry, not Try again',
+    (tester) async {
+      _adapter.giftStats = const _RouteResponse(
+        statusCode: 500,
+        body: '{"success":false}',
+      );
+
+      await _setSurface(tester);
+      await tester.pumpWidget(_host(cowries: 275));
+      await _pumpUntil(
+        tester,
+        find.text('Stored gift types could not be loaded.'),
+      );
+
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      expect(
+        find.text('Stored gift types could not be loaded.'),
+        findsOneWidget,
+      );
+      _expectNoInventedClaims();
+      _expectNoVoiceMessages();
+
+      await _dispose(tester);
+    },
+  );
+
+  testWidgets(
     'stored cost and stored balance are shown from gamification and catalog',
     (tester) async {
       _adapter.giftStats = const _RouteResponse(
