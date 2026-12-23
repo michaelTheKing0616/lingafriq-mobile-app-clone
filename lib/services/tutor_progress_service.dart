@@ -160,10 +160,12 @@ class TutorProgressService {
     Map<String, double> skillLevels,
   ) {
     const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-    final currentIndex = levels.indexOf(currentLevel);
+    final String storedCurrent = currentLevel.trim();
+    if (storedCurrent.isEmpty) return false;
+    final currentIndex = levels.indexOf(storedCurrent);
     final recommendedIndex = levels.indexOf(recommendedLevel);
 
-    if (recommendedIndex <= currentIndex) return false;
+    if (currentIndex < 0 || recommendedIndex <= currentIndex) return false;
 
     // All skills must be at least 70% to advance
     final allSkillsGood = skillLevels.values.every((score) => score >= 70.0);
