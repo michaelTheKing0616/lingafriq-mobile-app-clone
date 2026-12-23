@@ -274,7 +274,7 @@ class GuardianLimitsProgressScreen extends HookConsumerWidget {
   static const String offlineBanner =
       'You are offline. Limits and progress sync when you reconnect.';
   static const String saveLimitSuccess = 'Daily limit saved. It applies right away.';
-  static const String saveLimitFailure = 'We could not save that limit. Try again.';
+  static const String saveLimitFailure = 'We could not save that limit. Retry.';
   static const String guardianLimitsSlowLoadHint =
       'Still checking — this can take a moment on a slow connection.';
 
@@ -332,10 +332,10 @@ class GuardianLimitsProgressScreen extends HookConsumerWidget {
         uiState.value =
             rows.value.isEmpty ? GuardianLimitsUiState.offline : GuardianLimitsUiState.loaded;
       } on GuardianApiException catch (e) {
-        errorMessage.value = e.message ?? 'We could not load progress. Try again.';
+        errorMessage.value = e.message ?? 'We could not load progress. Retry.';
         uiState.value = GuardianLimitsUiState.error;
       } catch (_) {
-        errorMessage.value = 'We could not load progress. Try again.';
+        errorMessage.value = 'We could not load progress. Retry.';
         uiState.value = GuardianLimitsUiState.error;
       }
     }
@@ -717,7 +717,7 @@ class _ErrorState extends StatelessWidget {
           SizedBox(height: PanAfricanSpacing.md.h),
           SizedBox(
             height: AdaptiveLayout.minTouchTarget.h,
-            child: FilledButton(onPressed: onRetry, child: const Text('Try again')),
+            child: FilledButton(onPressed: onRetry, child: const Text('Retry')),
           ),
         ],
       ),

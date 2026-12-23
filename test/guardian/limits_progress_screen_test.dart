@@ -135,7 +135,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Server hiccup, try again.'), findsOneWidget);
-    final retryButtonFinder = find.widgetWithText(FilledButton, 'Try again');
+    final retryButtonFinder = find.widgetWithText(FilledButton, 'Retry');
     expect(retryButtonFinder, findsOneWidget);
     expect(tester.getSize(retryButtonFinder).height, greaterThanOrEqualTo(48));
   });
