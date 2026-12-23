@@ -178,7 +178,7 @@ class _FlbHeritageArchiveScreenState
           SizedBox(height: 16.h),
           FilledButton(
             onPressed: _load,
-            child: Text(l10n.tryAgain),
+            child: Text(l10n.shellRetry),
           ),
         ],
       );
@@ -312,13 +312,14 @@ class _HeritageCard extends StatelessWidget {
                             materialTapTargetSize:
                                 MaterialTapTargetSize.shrinkWrap,
                           ),
-                        Chip(
-                          label: Text(item.language,
-                              style: TextStyle(fontSize: 10.sp)),
-                          visualDensity: VisualDensity.compact,
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                        ),
+                        if (item.language.trim().isNotEmpty)
+                          Chip(
+                            label: Text(item.language,
+                                style: TextStyle(fontSize: 10.sp)),
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                          ),
                       ],
                     ),
                   ],
