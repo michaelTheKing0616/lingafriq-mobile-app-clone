@@ -11658,6 +11658,23 @@
   "@pictureWord060UnavailableNext": {
     "description": "Picture-Word unavailable next-step copy"
   },
+  "pictureWord060SayIt": "Say it",
+  "@pictureWord060SayIt": {
+    "description": "pictureWord060SayIt"
+  },
+  "pictureWord060SayItStop": "Stop recording",
+  "@pictureWord060SayItStop": {
+    "description": "pictureWord060SayItStop"
+  },
+  "pictureWord060SayItVerifiedScore": "Server pronunciation score: {score}",
+  "@pictureWord060SayItVerifiedScore": {
+    "description": "pictureWord060SayItVerifiedScore",
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
   "pictureWord060Check": "Check selection",
   "@pictureWord060Check": {
     "description": "Picture-Word button that checks the selected illustration"

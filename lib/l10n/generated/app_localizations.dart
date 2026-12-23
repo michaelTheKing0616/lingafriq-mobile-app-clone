@@ -15464,6 +15464,24 @@ abstract class AppLocalizations {
   /// **'Try again to reload reviewed illustrations.'**
   String get pictureWord060UnavailableNext;
 
+  /// pictureWord060SayIt
+  ///
+  /// In en, this message translates to:
+  /// **'Say it'**
+  String get pictureWord060SayIt;
+
+  /// pictureWord060SayItStop
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get pictureWord060SayItStop;
+
+  /// pictureWord060SayItVerifiedScore
+  ///
+  /// In en, this message translates to:
+  /// **'Server pronunciation score: {score}'**
+  String pictureWord060SayItVerifiedScore(String score);
+
   /// Picture-Word button that checks the selected illustration
   ///
   /// In en, this message translates to:

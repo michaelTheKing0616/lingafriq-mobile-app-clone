@@ -8955,6 +8955,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Try again to reload reviewed illustrations.';
 
   @override
+  String get pictureWord060SayIt => 'Say it';
+
+  @override
+  String get pictureWord060SayItStop => 'Stop recording';
+
+  @override
+  String pictureWord060SayItVerifiedScore(String score) {
+    return 'Server pronunciation score: $score';
+  }
+
+  @override
   String get pictureWord060Check => 'Check selection';
 
   @override

@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:dio/dio.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -10,7 +12,9 @@ import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/game/game_session_model.dart';
 import 'package:lingafriq/models/game/phrase_card_model.dart';
+import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/providers/game_provider.dart';
+import 'package:lingafriq/services/voice/audio_recording_service.dart';
 import 'package:lingafriq/utils/media_url_resolver.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
 import 'package:lingafriq/widgets/griot/griot_widgets.dart';
@@ -142,6 +146,53 @@ class _UnderReviewPanel extends StatelessWidget {
   }
 }
 
+/// F-060 AC2/AC3: outcome of one say-it attempt.
+///
+/// [verifiedScore] is set only when the server scorer returned a numeric
+/// score for this attempt. Unavailable, unsure, or unscored attempts stay
+/// practice mode with no number.
+class PictureWordSayItOutcome {
+  const PictureWordSayItOutcome.unavailable() : verifiedScore = null;
+  const PictureWordSayItOutcome.verified(num score) : verifiedScore = score;
+
+  final num? verifiedScore;
+}
+
+typedef PictureWordSayItScorer = Future<PictureWordSayItOutcome> Function(
+  String audioPath,
+  String expectedText,
+  String language,
+);
+
+typedef PictureWordSayItRecorder = Future<String?> Function();
+
+/// Reads a verified numeric score from a /api/ai/score/utterance reply.
+/// Never derives a number from syllables or feedback.
+PictureWordSayItOutcome pictureWordSayItOutcomeFromResponse(
+  int? statusCode,
+  Object? data,
+) {
+  final body = data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+  if (statusCode != 200) return const PictureWordSayItOutcome.unavailable();
+  if (body['retryable'] == true ||
+      body['code'] == 'scorer_unavailable' ||
+      body['code'] == 'pronunciation_unavailable' ||
+      body['model'] == 'fallback') {
+    return const PictureWordSayItOutcome.unavailable();
+  }
+  final status = (body['status'] as String?)?.toLowerCase() ?? '';
+  if (body['retry_requested'] == true || status == 'unsure') {
+    return const PictureWordSayItOutcome.unavailable();
+  }
+  for (final key in const ['score', 'overall_score', 'pronunciation_score']) {
+    final value = body[key];
+    if (value is num && value.isFinite) {
+      return PictureWordSayItOutcome.verified(value);
+    }
+  }
+  return const PictureWordSayItOutcome.unavailable();
+}
+
 enum _PictureWordLoadStatus { loading, empty, unavailable, ready }
 
 /// Picture-Word Association — match a foreign word to a reviewed illustration.
@@ -152,16 +203,30 @@ class PictureWordGame extends BaseGameScreen {
     super.level,
     super.onBack,
     this.cardsResolver,
+    this.sayItScorer,
+    this.sayItRecordStart,
+    this.sayItRecordStop,
   });
 
   /// Optional card source for tests. Production reads [gameProvider] cards.
   final List<PhraseCard> Function()? cardsResolver;
+
+  /// Test hooks for the say-it bonus. Production records with the mic and
+  /// posts to the server utterance scorer.
+  final PictureWordSayItScorer? sayItScorer;
+  final PictureWordSayItRecorder? sayItRecordStart;
+  final PictureWordSayItRecorder? sayItRecordStop;
 
   static const Key emptyKey = ValueKey<String>('picture-word-empty');
   static const Key unavailableKey = ValueKey<String>('picture-word-unavailable');
   static const Key checkKey = ValueKey<String>('picture-word-check');
   static const Key practiceModeKey =
       ValueKey<String>('picture-word-practice-mode');
+  static const Key sayItRecordKey = ValueKey<String>('picture-word-say-it');
+  static const Key sayItNextKey = ValueKey<String>('picture-word-say-it-next');
+  static const Key sayItBonusKey = ValueKey<String>('picture-word-say-it-bonus');
+  static const Key sayItPracticeKey =
+      ValueKey<String>('picture-word-say-it-practice');
 
   @override
   GameType getGameType() => GameType.pictureWordAssociation;
@@ -181,6 +246,11 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
   double _shakeOffset = 0;
   _PictureWordLoadStatus _status = _PictureWordLoadStatus.loading;
   int _illustrationEpoch = 0;
+  final AudioRecordingService _sayItRecorder = AudioRecordingService();
+  bool _sayItRecording = false;
+  bool _sayItScoring = false;
+  bool _sayItAttempted = false;
+  num? _sayItVerifiedScore;
 
   @override
   int getCardCount() => 10;
@@ -307,12 +377,112 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
       return;
     }
 
-    await Future<void>.delayed(const Duration(milliseconds: 1400));
-    if (!mounted) {
-      return;
+    // Say-it bonus: the learner may say the word, then continues with Next.
+    setState(() {
+      _sayItRecording = false;
+      _sayItScoring = false;
+      _sayItAttempted = false;
+      _sayItVerifiedScore = null;
+    });
+  }
+
+  Future<void> _nextAfterSayIt() async {
+    if (_sayItRecording) {
+      await _stopSayItRecording(score: false);
     }
+    if (!mounted) return;
     _currentIndex++;
     _prepareRound();
+  }
+
+  Future<void> _toggleSayIt() async {
+    if (_sayItScoring) return;
+    if (_sayItRecording) {
+      await _stopSayItRecording(score: true);
+      return;
+    }
+    try {
+      final start = widget.sayItRecordStart;
+      final path =
+          start != null ? await start() : await _sayItRecorder.startRecording();
+      if (!mounted) return;
+      setState(() {
+        _sayItRecording = path != null;
+        if (!_sayItRecording) {
+          _sayItAttempted = true;
+          _sayItVerifiedScore = null;
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _sayItRecording = false;
+        _sayItAttempted = true;
+        _sayItVerifiedScore = null;
+      });
+    }
+  }
+
+  Future<void> _stopSayItRecording({required bool score}) async {
+    String? path;
+    try {
+      final stop = widget.sayItRecordStop;
+      path = stop != null ? await stop() : await _sayItRecorder.stopRecording();
+    } catch (_) {
+      path = null;
+    }
+    if (!mounted) return;
+    setState(() => _sayItRecording = false);
+    if (!score) return;
+    final card = _cards[_currentIndex];
+    if (path == null || path.isEmpty || card.text.trim().isEmpty) {
+      setState(() {
+        _sayItAttempted = true;
+        _sayItVerifiedScore = null;
+      });
+      return;
+    }
+    setState(() => _sayItScoring = true);
+    PictureWordSayItOutcome outcome;
+    try {
+      final scorer = widget.sayItScorer;
+      outcome = scorer != null
+          ? await scorer(path, card.text.trim(), widget.language)
+          : await _scoreSayItOnServer(path, card.text.trim());
+    } catch (_) {
+      outcome = const PictureWordSayItOutcome.unavailable();
+    }
+    if (!mounted) return;
+    final verified = outcome.verifiedScore;
+    setState(() {
+      _sayItScoring = false;
+      _sayItAttempted = true;
+      _sayItVerifiedScore = verified;
+    });
+  }
+
+  Future<PictureWordSayItOutcome> _scoreSayItOnServer(
+    String audioPath,
+    String expected,
+  ) async {
+    final response = await ref.read(client).post(
+          '/api/ai/score/utterance',
+          data: FormData.fromMap({
+            'audio': await MultipartFile.fromFile(
+              audioPath,
+              filename: 'picture_word_say_it.wav',
+            ),
+            'expected_text': expected,
+            'language': widget.language,
+          }),
+          options: Options(
+            validateStatus: (status) => status != null && status < 600,
+          ),
+        );
+    return pictureWordSayItOutcomeFromResponse(
+      response.statusCode,
+      response.data,
+    );
   }
 
   Future<void> _runShake() async {
@@ -496,9 +666,17 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
             ),
           ),
         ),
+        if (_showResult) _buildSayIt(l10n),
         Padding(
           padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 20.h),
-          child: GriotGradientButton(
+          child: _showResult
+              ? GriotGradientButton(
+                  key: PictureWordGame.sayItNextKey,
+                  label: l10n.fillBlank059Next,
+                  icon: Icons.arrow_forward_rounded,
+                  onPressed: _sayItScoring ? null : _nextAfterSayIt,
+                )
+              : GriotGradientButton(
             key: PictureWordGame.checkKey,
             label: l10n.pictureWord060Check,
             icon: Icons.check_rounded,
@@ -508,6 +686,42 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildSayIt(AppLocalizations l10n) {
+    final score = _sayItVerifiedScore;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+      child: Column(
+        children: [
+          TextButton.icon(
+            key: PictureWordGame.sayItRecordKey,
+            onPressed: _sayItScoring ? null : _toggleSayIt,
+            icon: Icon(
+              _sayItRecording ? Icons.stop_rounded : Icons.mic_rounded,
+            ),
+            label: Text(
+              _sayItRecording
+                  ? l10n.pictureWord060SayItStop
+                  : l10n.pictureWord060SayIt,
+            ),
+          ),
+          if (_sayItScoring) const LinearProgressIndicator(),
+          if (_sayItAttempted && !_sayItScoring)
+            score != null
+                ? Text(
+                    l10n.pictureWord060SayItVerifiedScore(score.toString()),
+                    key: PictureWordGame.sayItBonusKey,
+                    textAlign: TextAlign.center,
+                  )
+                : Text(
+                    l10n.pictureWord060PracticeMode,
+                    key: PictureWordGame.sayItPracticeKey,
+                    textAlign: TextAlign.center,
+                  ),
+        ],
+      ),
     );
   }
 
