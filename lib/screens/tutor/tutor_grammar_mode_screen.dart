@@ -141,13 +141,13 @@ Quality requirements:
         },
       );
       if (resp.statusCode != 200 || resp.data == null) {
-        throw Exception('AI request failed. Please try again.');
+        throw Exception('AI request failed. Please Retry.');
       }
       final content = (resp.data is Map)
           ? (resp.data['content']?.toString() ?? '')
           : '';
       if (content.trim().isEmpty)
-        throw Exception('AI returned an empty response. Please try again.');
+        throw Exception('AI returned an empty response. Please Retry.');
       return normalizeGrammarResult(parseTutorJsonOrThrow(content));
     }
 

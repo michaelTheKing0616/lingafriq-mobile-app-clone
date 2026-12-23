@@ -96,7 +96,7 @@ class _PracticeRoomSetupScreenState
                         const SnackBar(
                           content: Text(
                             'The LingAfriq server is not reachable right now. '
-                            'Check your connection and try again shortly.',
+                            'Check your connection and Retry shortly.',
                           ),
                         ),
                       );

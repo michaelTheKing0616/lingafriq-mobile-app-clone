@@ -222,7 +222,7 @@ class PolieMentionHandler {
           hasMention: true,
           query: query,
           error:
-              'Polie could not generate a reply right now. Please try again.',
+              'Polie could not generate a reply right now. Please Retry.',
           assistanceType: assistanceType,
           processingTimeMs: DateTime.now().difference(startTime).inMilliseconds,
         );
@@ -240,7 +240,7 @@ class PolieMentionHandler {
       return PolieMentionResult(
         hasMention: true,
         query: query,
-        error: 'Sorry, I could not process your request. Please try again.',
+        error: 'Sorry, I could not process your request. Please Retry.',
         assistanceType: assistanceType,
         processingTimeMs: DateTime.now().difference(startTime).inMilliseconds,
       );
@@ -361,11 +361,11 @@ The user is learning $userLanguage.''';
     }
     
     if (result.response == null) {
-      return '🤖 **Polie:** I couldn\'t load a reply. Please try again.';
+      return '🤖 **Polie:** I couldn\'t load a reply. Please Retry.';
     }
 
     if (result.response!.trim().isEmpty) {
-      return '🤖 **Polie:** The reply came back empty. Please try again.';
+      return '🤖 **Polie:** The reply came back empty. Please Retry.';
     }
 
     // Add type-specific emoji

@@ -10,7 +10,7 @@ const String kTutorCurriculumMissing =
 Map<String, dynamic> parseTutorJsonOrThrow(String content) {
   final String trimmed = content.trim();
   if (trimmed.isEmpty) {
-    throw Exception('AI returned an empty response. Please try again.');
+    throw Exception('AI returned an empty response. Please Retry.');
   }
   final Map<String, dynamic>? direct = _asStringKeyedMap(_tryDecode(trimmed));
   if (direct != null && direct.isNotEmpty) return direct;
@@ -22,7 +22,7 @@ Map<String, dynamic> parseTutorJsonOrThrow(String content) {
     );
     if (sliced != null && sliced.isNotEmpty) return sliced;
   }
-  throw Exception('The tutor reply could not be read. Please try again.');
+  throw Exception('The tutor reply could not be read. Please Retry.');
 }
 
 Object? _tryDecode(String raw) {

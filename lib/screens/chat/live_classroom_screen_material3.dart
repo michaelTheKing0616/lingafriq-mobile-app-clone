@@ -545,7 +545,7 @@ class _ClassroomView extends HookConsumerWidget {
               ? TransportErrorPolicy.toUserMessage(e)
               : e.toString().replaceFirst('Exception: ', '').trim();
           joinError.value = msg.isEmpty
-              ? 'Could not join the live classroom. Please try again.'
+              ? 'Could not join the live classroom. Please Retry.'
               : msg;
           isLoading.value = false;
         },

@@ -109,7 +109,7 @@ class TtsPlayButton extends HookConsumerWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text(
-                          'Could not play audio. Check your connection and try again.',
+                          'Could not play audio. Check your connection and Retry.',
                         ),
                       ),
                     );

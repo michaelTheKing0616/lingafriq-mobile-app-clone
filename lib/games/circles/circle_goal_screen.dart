@@ -113,7 +113,7 @@ class _CircleGoalScreenState extends State<CircleGoalScreen> {
                   context,
                   title: 'Could not load goal',
                   body:
-                      'Something went wrong fetching your circle total. Pull to refresh or try again in a moment.',
+                      'Something went wrong fetching your circle total. Pull to refresh or Retry in a moment.',
                   action: TextButton(onPressed: _load, child: const Text('Retry')),
                 )
               else

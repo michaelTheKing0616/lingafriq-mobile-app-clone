@@ -1126,7 +1126,7 @@ class _TribesTab extends HookConsumerWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text(
-                                  'Tribe data is unavailable. Please refresh and try again.',
+                                  'Tribe data is unavailable. Please refresh and Retry.',
                                 ),
                               ),
                             );

@@ -331,7 +331,7 @@ Keep lists practical. Use culturally appropriate examples.
         ),
       );
       if (resp.statusCode != 200 || resp.data == null) {
-        throw Exception('AI request failed. Please try again.');
+        throw Exception('AI request failed. Please Retry.');
       }
       final content = (resp.data is Map)
           ? (resp.data['content']?.toString() ?? '')

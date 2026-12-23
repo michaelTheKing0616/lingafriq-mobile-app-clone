@@ -78,7 +78,7 @@ class TribeChatScreen extends HookConsumerWidget {
     String connectionMessage(dynamic e) {
       final msg = e.toString().toLowerCase();
       if (msg.contains('socket') || msg.contains('connection') || msg.contains('unavailable') || msg.contains('failed host')) {
-        return 'Server unavailable. Check your connection and try again.';
+        return 'Server unavailable. Check your connection and Retry.';
       }
       if (msg.contains('timeout')) return 'Request timed out.';
       return 'Unable to load messages.';

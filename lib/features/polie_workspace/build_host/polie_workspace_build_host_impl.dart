@@ -122,7 +122,7 @@ class PolieWorkspaceBuildHost extends HookConsumerWidget {
                 restored.add(
                   ConversationTurn.aiError(
                     t.errorMessage ??
-                        'Polie could not generate a reply just now. Tap retry to try again.',
+                        'Polie could not generate a reply just now. Tap Retry to Retry.',
                   ),
                 );
               } else if (t.text.trim().isNotEmpty) {

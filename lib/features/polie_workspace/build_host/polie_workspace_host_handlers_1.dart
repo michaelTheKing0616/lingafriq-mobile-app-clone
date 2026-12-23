@@ -105,7 +105,7 @@ mixin PolieWorkspaceHostHandlers1 on PolieWorkspaceHostState {
       final parsed = tryParseJson(raw);
       if (parsed == null) {
         modeError.value =
-            'Polie returned an unreadable response. Please try again.';
+            'Polie returned an unreadable response. Please Retry.';
         return null;
       }
       return parsed;
@@ -239,7 +239,7 @@ Original translation:
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Could not play audio. Check your connection or try again.',
+            'Could not play audio. Check your connection or Retry.',
           ),
         ),
       );

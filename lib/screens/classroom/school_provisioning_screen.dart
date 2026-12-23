@@ -238,7 +238,7 @@ class SchoolProvisioningScreen extends HookConsumerWidget {
         );
         if (!ok) {
           phase.value = SchoolProvisionUiPhase.consentMissing;
-          errorMessage.value = 'Please check the consent details and try again.';
+          errorMessage.value = 'Please check the consent details and Retry.';
           return;
         }
         await load();

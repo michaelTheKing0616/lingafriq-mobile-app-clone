@@ -468,7 +468,7 @@ class _CulturalHubScreenBodyState extends ConsumerState<_CulturalHubScreenBody>
               ),
               SizedBox(height: PolieSpacing.sm),
               Text(
-                'Check your connection and try again',
+                'Check your connection and Retry',
                 style: PolieTypography.body(context).copyWith(
                   color: PolieColors.textSecondary,
                 ),

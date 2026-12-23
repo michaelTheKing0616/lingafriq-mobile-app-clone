@@ -191,7 +191,7 @@ class LanguageVillageProvider extends Notifier<BaseProviderState>
       logger.error('LiveKit connection failed',
           tag: 'language-village', error: e);
       _isRoomConnected = false;
-      _connectionError = 'Unable to connect to voice room. Please try again.';
+      _connectionError = 'Unable to connect to voice room. Please Retry.';
       _livekitRoom?.dispose();
       _livekitRoom = null;
       state = state.copyWith();
