@@ -31,7 +31,7 @@ Wave: fix-high-partial. Branch: `grokbuild/fix-high-partial-8823`. Base: `grokbu
 | P-085 My Words SRS | partial | Chat saves write VocabularyStore. yo and yoruba match. Learn Words, My Words, Review Rush, and Living Dictionary use the stored learner language. Missing language stays missing. Failed language load shows Retry. Chat save does not fall back to yo. Insights and other SRS screens remain |
 | P-082 Placement | partial | Reviewed items only. Beginner skip starts at A1 with no score. Retake does not claim Path moved without a server result. Reviewed bank and Path retake entry still missing |
 | P-064 Play catalogues | done | games, games_api_languages, and games_enhanced_catalog open PlayHub |
-| P-125 Games Arcade | partial | One Arcade route. Mastery chips and lazy shelf loading remain |
+| P-125 Games Arcade | partial | One Arcade route. A missing learning language does not preload or open games as yoruba. Stored yo, yoruba, hausa, or ha still resolves. Mastery chips and lazy shelf loading remain |
 | P-126 Game shell results | partial | Finished BaseGameScreen sessions open shared mastery results. Missing skill data stays unavailable. Mistake audio, add-to-review, and learner-model writeback remain |
 | P-127 Word Match | partial | Due or reviewed saved words only. Empty and unavailable states offer Retry. Shared results, no numeric score. Tone-twin scoring and skill writeback remain |
 | P-128 Word Match audio | partial | Real learner words and existing recordings only. Missing content or audio offers Retry. Autoplay lock, speaker rotation, and skill writeback remain |
