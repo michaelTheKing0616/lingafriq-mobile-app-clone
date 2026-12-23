@@ -106,7 +106,7 @@ class _CircleGoalScreenState extends State<CircleGoalScreen> {
                   title: 'You are offline',
                   body:
                       'Circle progress syncs when you are back online. Practice words in Arcade and we will add them to your circle total.',
-                  action: TextButton(onPressed: _load, child: const Text('Try again')),
+                  action: TextButton(onPressed: _load, child: const Text('Retry')),
                 )
               else if (_error != null)
                 _messageCard(
@@ -135,8 +135,12 @@ class _CircleGoalScreenState extends State<CircleGoalScreen> {
       );
     }
 
-    final progressLabel =
-        'Circle learned ${snap.progressWords} of ${snap.goalWords} new words this week';
+    final int? progressWords = snap.progressWords;
+    final int? goalWords = snap.goalWords;
+    final bool hasStoredCounts = progressWords != null && goalWords != null;
+    final String? progressLabel = hasStoredCounts
+        ? 'Circle learned $progressWords of $goalWords new words this week'
+        : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -150,25 +154,39 @@ class _CircleGoalScreenState extends State<CircleGoalScreen> {
           'Every new word a circle member truly learns adds to this shared bar. There is no ranking inside your circle — just collective progress.',
           style: PanAfricanTypography.bodyMedium(context),
         ),
-        SizedBox(height: PanAfricanSpacing.md),
-        Semantics(
-          label: progressLabel,
-          value: '${(snap.progressFraction * 100).round()} percent',
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
-            child: LinearProgressIndicator(
-              value: snap.progressFraction,
-              minHeight: 14.h,
-              backgroundColor: PanAfricanColors.neutralLight.withValues(alpha: 0.35),
-              color: PanAfricanColors.primary,
+        if (hasStoredCounts) ...[
+          SizedBox(height: PanAfricanSpacing.md),
+          Semantics(
+            label: progressLabel,
+            value: '${(snap.progressFraction * 100).round()} percent',
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
+              child: LinearProgressIndicator(
+                value: snap.progressFraction,
+                minHeight: 14.h,
+                backgroundColor: PanAfricanColors.neutralLight.withValues(alpha: 0.35),
+                color: PanAfricanColors.primary,
+              ),
             ),
           ),
-        ),
-        SizedBox(height: PanAfricanSpacing.sm),
-        Text(
-          '${snap.progressWords} / ${snap.goalWords} words learned',
-          style: PanAfricanTypography.bodyLarge(context),
-        ),
+          SizedBox(height: PanAfricanSpacing.sm),
+          Text(
+            '$progressWords / $goalWords words learned',
+            style: PanAfricanTypography.bodyLarge(context),
+          ),
+        ] else if (progressWords != null) ...[
+          SizedBox(height: PanAfricanSpacing.sm),
+          Text(
+            '$progressWords words learned',
+            style: PanAfricanTypography.bodyLarge(context),
+          ),
+        ] else if (goalWords != null) ...[
+          SizedBox(height: PanAfricanSpacing.sm),
+          Text(
+            'Goal: $goalWords words',
+            style: PanAfricanTypography.bodyLarge(context),
+          ),
+        ],
         if (snap.complete)
           Padding(
             padding: EdgeInsets.only(top: PanAfricanSpacing.md),
@@ -192,7 +210,7 @@ class _CircleGoalScreenState extends State<CircleGoalScreen> {
           (m) => ListTile(
             contentPadding: EdgeInsets.zero,
             minVerticalPadding: PanAfricanSpacing.sm,
-            title: Text(m.slot),
+            title: m.slot == null ? null : Text(m.slot!),
             trailing: m.isViewer ? const Icon(Icons.person_outline) : null,
           ),
         ),
