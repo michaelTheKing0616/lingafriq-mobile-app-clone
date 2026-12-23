@@ -39,6 +39,14 @@ String? storedVocabularyFamilyFromTags(Object? tags) {
   return null;
 }
 
+/// Stored mastered or in-review count, or null when missing.
+///
+/// A stored 0 is kept. Does not invent 0.
+int? storedVocabularyStatCount(Object? raw) {
+  if (raw is int) return raw;
+  return null;
+}
+
 /// Enhanced Vocabulary Builder Screen
 /// Visual vocabulary cards, word families, picture matching, daily word
 class VocabularyBuilderScreen extends StatelessWidget {
@@ -269,8 +277,8 @@ class _VocabularyBuilderScreenBodyState
     final prefs = await SharedPreferences.getInstance();
     _stats = VocabularyStats(
       totalLearned: prefs.getInt('vocab_total_learned') ?? _allWords.length,
-      mastered: prefs.getInt('vocab_mastered') ?? 0,
-      inReview: prefs.getInt('vocab_in_review') ?? 0,
+      mastered: storedVocabularyStatCount(prefs.getInt('vocab_mastered')),
+      inReview: storedVocabularyStatCount(prefs.getInt('vocab_in_review')),
     );
     setState(() {});
   }
@@ -457,20 +465,23 @@ class _VocabularyBuilderScreenBodyState
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _StatItem(
+            key: const Key('vocab-stat-total'),
             label: 'Total',
             value: '${_stats.totalLearned}',
             icon: Icons.library_books_rounded,
             color: PolieColors.electricTeal,
           ),
           _StatItem(
+            key: const Key('vocab-stat-mastered'),
             label: 'Mastered',
-            value: '${_stats.mastered}',
+            value: _stats.mastered?.toString(),
             icon: Icons.check_circle_rounded,
             color: PolieColors.success,
           ),
           _StatItem(
+            key: const Key('vocab-stat-in-review'),
             label: 'In Review',
-            value: '${_stats.inReview}',
+            value: _stats.inReview?.toString(),
             icon: Icons.refresh_rounded,
             color: PolieColors.goldEmber,
           ),
@@ -800,23 +811,24 @@ class WordFamily {
 
 class VocabularyStats {
   final int totalLearned;
-  final int mastered;
-  final int inReview;
+  final int? mastered;
+  final int? inReview;
 
   VocabularyStats({
     this.totalLearned = 0,
-    this.mastered = 0,
-    this.inReview = 0,
+    this.mastered,
+    this.inReview,
   });
 }
 
 class _StatItem extends StatelessWidget {
   final String label;
-  final String value;
+  final String? value;
   final IconData icon;
   final Color color;
 
   const _StatItem({
+    super.key,
     required this.label,
     required this.value,
     required this.icon,
@@ -825,27 +837,30 @@ class _StatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String? storedValue = value;
     return Semantics(
-      label: '$label: $value',
+      label: storedValue == null ? label : '$label: $storedValue',
+      excludeSemantics: true,
       child: Column(
         children: [
           Icon(icon, color: color, size: 24.sp, semanticLabel: label),
           SizedBox(height: PolieSpacing.xs),
+          if (storedValue != null)
+            Text(
+              storedValue,
+              style: PolieTypography.h3(context).copyWith(
+                color: PolieColors.textPrimary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           Text(
-            value,
-          style: PolieTypography.h3(context).copyWith(
-            color: PolieColors.textPrimary,
-            fontWeight: FontWeight.bold,
+            label,
+            style: PolieTypography.bodySmall(context).copyWith(
+              color: PolieColors.textSecondary,
+            ),
           ),
-        ),
-        Text(
-          label,
-          style: PolieTypography.bodySmall(context).copyWith(
-            color: PolieColors.textSecondary,
-          ),
-        ),
-      ],
-    ),
+        ],
+      ),
     );
   }
 }
