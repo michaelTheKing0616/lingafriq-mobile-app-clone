@@ -87,7 +87,7 @@ List<Override> _o({
 }) => [
   globalChatAccessProvider.overrideWithValue(access),
   globalChatRepositoryProvider.overrideWithValue(
-    repo ?? FakeRepo(server: {'general': _thread()}),
+    repo ?? FakeRepo(last: 'general', server: {'general': _thread()}),
   ),
   globalChatLiveProvider.overrideWithValue(live ?? FakeLive()),
   globalChatMeProvider.overrideWithValue(who),
@@ -211,7 +211,8 @@ void main() {
         _tablet,
         const GlobalChatScreenMaterial3(),
         overrides: _o(
-          repo: FakeRepo(cache: {'general': _thread()})..fetchFails = true,
+          repo: FakeRepo(last: 'general', cache: {'general': _thread()})
+            ..fetchFails = true,
         ),
       );
       final col = t.getRect(find.byKey(const Key('gc-column')));
@@ -261,7 +262,7 @@ void main() {
   group('review 7479726c8', () {
     testWidgets('server 403 age_restricted on load shows the locked view, '
         'and cached public messages are not shown', (t) async {
-      final repo = FakeRepo(cache: {'general': _thread()})
+      final repo = FakeRepo(last: 'general', cache: {'general': _thread()})
         ..fetchError = const GlobalChatAgeRestricted();
       await pumpChat(
         t,
@@ -278,7 +279,7 @@ void main() {
     testWidgets('server 403 age_restricted on send locks the screen', (
       t,
     ) async {
-      final repo = FakeRepo(server: {'general': _thread()})
+      final repo = FakeRepo(last: 'general', server: {'general': _thread()})
         ..postError = const GlobalChatAgeRestricted();
       await pumpChat(
         t,
@@ -305,7 +306,7 @@ void main() {
         t,
         base,
         const GlobalChatScreenMaterial3(),
-        overrides: _o(repo: FakeRepo()),
+        overrides: _o(repo: FakeRepo(last: 'general')),
       );
       final empty = find.byKey(const Key('gc-empty'));
       expect(
@@ -320,7 +321,7 @@ void main() {
         t,
         base,
         const GlobalChatScreenMaterial3(),
-        overrides: _o(repo: FakeRepo()..fetchFails = true),
+        overrides: _o(repo: FakeRepo(last: 'general')..fetchFails = true),
       );
       final err = find.byKey(const Key('gc-error'));
       expect(
@@ -399,7 +400,7 @@ void main() {
 
   group('states', () {
     testWidgets('loading', (t) async {
-      final repo = FakeRepo()..fetchGate = Completer();
+      final repo = FakeRepo(last: 'general')..fetchGate = Completer();
       await pumpChat(
         t,
         base,
@@ -415,7 +416,8 @@ void main() {
     });
 
     testWidgets('error with retry that recovers', (t) async {
-      final repo = FakeRepo(server: {'general': _thread()})..fetchFails = true;
+      final repo = FakeRepo(last: 'general', server: {'general': _thread()})
+        ..fetchFails = true;
       await pumpChat(
         t,
         base,
@@ -462,7 +464,8 @@ void main() {
     });
 
     testWidgets('offline shows saved messages with a banner', (t) async {
-      final repo = FakeRepo(cache: {'general': _thread()})..fetchFails = true;
+      final repo = FakeRepo(last: 'general', cache: {'general': _thread()})
+        ..fetchFails = true;
       await pumpChat(
         t,
         base,
@@ -474,7 +477,7 @@ void main() {
     });
 
     testWidgets('empty; Say hello sends a greeting', (t) async {
-      final repo = FakeRepo();
+      final repo = FakeRepo(last: 'general');
       await pumpChat(
         t,
         base,
@@ -496,7 +499,7 @@ void main() {
         t,
         rtl,
         const GlobalChatScreenMaterial3(),
-        overrides: _o(repo: FakeRepo()),
+        overrides: _o(repo: FakeRepo(last: 'general')),
       );
       expectNoLayoutErrors(t);
       await _golden(t, 'empty_rtl');
@@ -509,7 +512,10 @@ void main() {
     ]) {
       for (final v in [base, rtl, goldenVariants[4]]) {
         testWidgets('$name ${v.name}: no chat, no network', (t) async {
-          final repo = FakeRepo(server: {'general': _thread()});
+          final repo = FakeRepo(
+            last: 'general',
+            server: {'general': _thread()},
+          );
           final live = FakeLive();
           await pumpVariant(
             t,
@@ -573,7 +579,7 @@ void main() {
     });
 
     testWidgets('send: input clears and message posts', (t) async {
-      final repo = FakeRepo(server: {'general': _thread()});
+      final repo = FakeRepo(last: 'general', server: {'general': _thread()});
       await pumpChat(
         t,
         base,
@@ -590,7 +596,8 @@ void main() {
     });
 
     testWidgets('send failure restores text and offers Retry', (t) async {
-      final repo = FakeRepo(server: {'general': _thread()})..postFails = true;
+      final repo = FakeRepo(last: 'general', server: {'general': _thread()})
+        ..postFails = true;
       await pumpChat(
         t,
         base,
@@ -613,7 +620,7 @@ void main() {
     });
 
     testWidgets('signed out: nothing posted, explained', (t) async {
-      final repo = FakeRepo(server: {'general': _thread()});
+      final repo = FakeRepo(last: 'general', server: {'general': _thread()});
       await pumpChat(
         t,
         base,
@@ -628,7 +635,7 @@ void main() {
     });
 
     testWidgets('mute hides the sender and shows a manage banner', (t) async {
-      final repo = FakeRepo(server: {'general': _thread()});
+      final repo = FakeRepo(last: 'general', server: {'general': _thread()});
       await pumpChat(
         t,
         base,
@@ -660,7 +667,7 @@ void main() {
     testWidgets('report: reason goes to the server, reference shown', (
       t,
     ) async {
-      final repo = FakeRepo(server: {'general': _thread()});
+      final repo = FakeRepo(last: 'general', server: {'general': _thread()});
       await pumpChat(
         t,
         base,
@@ -678,7 +685,7 @@ void main() {
     });
 
     testWidgets('block needs confirmation, then hides the sender', (t) async {
-      final repo = FakeRepo(server: {'general': _thread()});
+      final repo = FakeRepo(last: 'general', server: {'general': _thread()});
       final live = FakeLive();
       await pumpChat(
         t,
@@ -700,6 +707,7 @@ void main() {
 
     testWidgets('channel picker switches channel and remembers it', (t) async {
       final repo = FakeRepo(
+        last: 'general',
         server: {
           'general': _thread(),
           'swahili': [msg('s', 'u9', 'Juma', 'Habari!')],
