@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:lingafriq/config/app_config.dart';
@@ -381,6 +383,12 @@ class GlobalHandleEditScreen extends StatefulWidget {
   static const Key saveErrorKey = ValueKey<String>('me-handle-save-error');
 
   static const Key currentKey = ValueKey<String>('me-handle-current');
+  static const Key inlineAvailableKey = ValueKey<String>(
+    'me-handle-inline-available',
+  );
+  static const Key inlineUnavailableKey = ValueKey<String>(
+    'me-handle-inline-unavailable',
+  );
 
   /// Handle already on the profile, when the opener has one.
   final String? currentGlobalId;
@@ -407,6 +415,14 @@ class _GlobalHandleEditScreenState extends State<GlobalHandleEditScreen> {
   bool _saveOffline = false;
   String? _reason;
 
+  /// F-138 AC2: inline availability while typing (debounced server check).
+  Timer? _typingTimer;
+  int _typingSeq = 0;
+  bool _typingAvailable = false;
+  bool _typingUnavailable = false;
+  String? _typingReason;
+  static const Duration typingCheckDelay = Duration(milliseconds: 500);
+
   HandleClient get _client => widget.client ?? ApiHandleClient();
 
   @override
@@ -431,6 +447,7 @@ class _GlobalHandleEditScreenState extends State<GlobalHandleEditScreen> {
 
   @override
   void dispose() {
+    _typingTimer?.cancel();
     _field.dispose();
     super.dispose();
   }
@@ -449,6 +466,41 @@ class _GlobalHandleEditScreenState extends State<GlobalHandleEditScreen> {
     _saveFailed = false;
     _saveOffline = false;
     _reason = null;
+    _clearTyping();
+  }
+
+  void _clearTyping() {
+    _typingTimer?.cancel();
+    _typingSeq++;
+    _typingAvailable = false;
+    _typingUnavailable = false;
+    _typingReason = null;
+  }
+
+  void _scheduleTypingCheck() {
+    _clearTyping();
+    final String handle = _plainHandle(_field.text) ?? '';
+    if (handle.isEmpty) return;
+    final int seq = _typingSeq;
+    _typingTimer = Timer(typingCheckDelay, () => _runTypingCheck(handle, seq));
+  }
+
+  Future<void> _runTypingCheck(String handle, int seq) async {
+    HandleVerdict verdict;
+    try {
+      verdict = await _client.check(handle);
+    } catch (_) {
+      verdict = const HandleVerdict.failed();
+    }
+    if (!mounted || seq != _typingSeq || _saving) return;
+    if ((_plainHandle(_field.text) ?? '') != handle) return;
+    // Only a server answer is shown; failed or offline checks show nothing.
+    if (!verdict.answered) return;
+    setState(() {
+      _typingAvailable = verdict.accepted;
+      _typingUnavailable = !verdict.accepted;
+      _typingReason = verdict.reason;
+    });
   }
 
   Future<void> _beginLoad() async {
@@ -508,6 +560,8 @@ class _GlobalHandleEditScreenState extends State<GlobalHandleEditScreen> {
     setState(() {
       _saving = true;
       _clearOutcome();
+      _typingTimer?.cancel();
+      _typingSeq++;
     });
     try {
       final HandleVerdict verdict = await _client.check(handle);
@@ -683,6 +737,7 @@ class _GlobalHandleEditScreenState extends State<GlobalHandleEditScreen> {
               hintText: l10n.revRvMeHandleHint,
             ),
             onChanged: (_) {
+              _scheduleTypingCheck();
               if (_saved ||
                   _rejected ||
                   _needed ||
@@ -705,6 +760,24 @@ class _GlobalHandleEditScreenState extends State<GlobalHandleEditScreen> {
           Text(
             l10n.revRvMeHandleNeeded,
             key: GlobalHandleEditScreen.neededKey,
+            style: lingBody(palette.onSurface),
+            softWrap: true,
+            overflow: TextOverflow.visible,
+          ),
+        if (!_rejected && _typingUnavailable)
+          Text(
+            (_typingReason == null || _typingReason!.isEmpty)
+                ? l10n.revRvMeHandleRejected
+                : _typingReason!,
+            key: GlobalHandleEditScreen.inlineUnavailableKey,
+            style: lingBody(palette.onSurface),
+            softWrap: true,
+            overflow: TextOverflow.visible,
+          ),
+        if (!_rejected && !_saved && _typingAvailable)
+          Text(
+            l10n.handleAvailableInline,
+            key: GlobalHandleEditScreen.inlineAvailableKey,
             style: lingBody(palette.onSurface),
             softWrap: true,
             overflow: TextOverflow.visible,

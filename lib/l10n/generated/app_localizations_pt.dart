@@ -7428,6 +7428,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get revRvMeHandleRejected => 'The server rejected this handle.';
 
   @override
+  String get handleAvailableInline => 'This handle is available.';
+
+  @override
   String get revRvMeHandleCheckWhat => 'The handle was not saved.';
 
   @override

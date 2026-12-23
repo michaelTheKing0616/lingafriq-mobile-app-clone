@@ -12890,6 +12890,12 @@ abstract class AppLocalizations {
   /// **'The server rejected this handle.'**
   String get revRvMeHandleRejected;
 
+  /// Inline note under the handle field when the server says the typed handle is free.
+  ///
+  /// In en, this message translates to:
+  /// **'This handle is available.'**
+  String get handleAvailableInline;
+
   /// rev.rv_me.handle.check.what
   ///
   /// In en, this message translates to:

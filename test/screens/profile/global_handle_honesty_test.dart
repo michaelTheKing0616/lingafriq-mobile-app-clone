@@ -306,4 +306,53 @@ void main() {
     );
     _expectNoVoiceMessages(adapter);
   });
+
+  testWidgets('typing a taken handle shows unavailable inline before submit', (
+    WidgetTester tester,
+  ) async {
+    adapter.checkBody =
+        '{"unique":false,"profanity_clear":true,"reason":"This handle is already taken"}';
+    await tester.pumpWidget(_host(const GlobalHandleEditScreen()));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(GlobalHandleEditScreen.fieldKey),
+      'taken_name',
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(GlobalHandleEditScreen.inlineUnavailableKey),
+      findsOneWidget,
+    );
+    expect(find.text('This handle is already taken'), findsOneWidget);
+    expect(
+      adapter.requests.where(
+        (RequestOptions request) => request.method == 'PATCH',
+      ),
+      isEmpty,
+    );
+  });
+
+  testWidgets('typing a free handle shows available inline from the server', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(_host(const GlobalHandleEditScreen()));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(GlobalHandleEditScreen.fieldKey),
+      'free_name',
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(GlobalHandleEditScreen.inlineAvailableKey),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(GlobalHandleEditScreen.inlineUnavailableKey),
+      findsNothing,
+    );
+  });
 }

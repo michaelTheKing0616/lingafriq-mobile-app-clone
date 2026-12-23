@@ -9931,6 +9931,10 @@
     "description": "rev.rv_me.handle.needed"
   },
   "revRvMeHandleRejected": "The server rejected this handle.",
+  "handleAvailableInline": "This handle is available.",
+  "@handleAvailableInline": {
+    "description": "Inline note under the handle field when the server says the typed handle is free."
+  },
   "@revRvMeHandleRejected": {
     "description": "rev.rv_me.handle.rejected"
   },
