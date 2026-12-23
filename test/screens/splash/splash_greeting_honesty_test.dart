@@ -87,6 +87,32 @@ void main() {
     expect(prefs.getString(SplashGreeting.cacheKey), 'yo|Báwo');
   });
 
+  test('stored yoruba shows Báwo', () async {
+    SharedPreferences.setMockInitialValues({
+      SplashGreeting.languageKey: 'yoruba',
+    });
+    final prefs = await SharedPreferences.getInstance();
+
+    expect(SplashGreeting.textFor('yoruba'), 'Báwo');
+    expect(SplashGreeting.textFor('Yoruba'), 'Báwo');
+    final greeting = await SplashGreeting.load(prefs);
+    expect(greeting, isNotNull);
+    expect(greeting!.languageCode, 'yoruba');
+    expect(greeting.text, 'Báwo');
+    expect(prefs.getString(SplashGreeting.cacheKey), 'yoruba|Báwo');
+    expect(prefs.getString(SplashGreeting.languageKey), 'yoruba');
+  });
+
+  test('stored greeting slugs map only to existing greetings', () {
+    expect(SplashGreeting.textFor('hausa'), 'Sannu');
+    expect(SplashGreeting.textFor('igbo'), 'Ndewo');
+    expect(SplashGreeting.textFor('swahili'), 'Habari');
+    expect(SplashGreeting.textFor('zulu'), 'Sawubona');
+    expect(SplashGreeting.textFor('amharic'), 'ሰላም');
+    expect(SplashGreeting.textFor('pidgin'), isNull);
+    expect(SplashGreeting.textFor('xhosa'), isNull);
+  });
+
   test('cached yo greeting still loads Báwo', () async {
     SharedPreferences.setMockInitialValues({
       SplashGreeting.cacheKey: 'yo|Báwo',
@@ -119,6 +145,36 @@ void main() {
   testWidgets('stored yo on splash still shows Báwo', (tester) async {
     SharedPreferences.setMockInitialValues({
       SplashGreeting.languageKey: 'yo',
+    });
+    final ready = Completer<void>();
+    await pumpSplash(tester, ready.future);
+    await settleGreeting(tester);
+
+    expect(find.byKey(const Key('splash-greeting')), findsOneWidget);
+    expect(find.text('Báwo'), findsOneWidget);
+
+    ready.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('stored yoruba on splash shows Báwo', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      SplashGreeting.languageKey: 'yoruba',
+    });
+    final ready = Completer<void>();
+    await pumpSplash(tester, ready.future);
+    await settleGreeting(tester);
+
+    expect(find.byKey(const Key('splash-greeting')), findsOneWidget);
+    expect(find.text('Báwo'), findsOneWidget);
+
+    ready.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('stored Yoruba on splash shows Báwo', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      SplashGreeting.languageKey: 'Yoruba',
     });
     final ready = Completer<void>();
     await pumpSplash(tester, ready.future);
