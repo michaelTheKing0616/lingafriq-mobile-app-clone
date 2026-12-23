@@ -13,6 +13,16 @@ import '../services/sound_effects_service.dart';
 import '../services/rive_gamification_service.dart';
 import '../models/daily_challenge_model.dart';
 
+/// Stored learner language for activity recording.
+///
+/// Missing, null, or blank stays unlabeled. Stored values, including `en`
+/// and `hausa`, are returned unchanged.
+String? learnerActivityLanguage(String? currentLanguage) {
+  if (currentLanguage == null) return null;
+  if (currentLanguage.trim().isEmpty) return null;
+  return currentLanguage;
+}
+
 /// Gamification Integration Helper
 ///
 /// XP and Cowries balances are server-ledger authoritative (P10-900); helpers
@@ -126,12 +136,13 @@ class _GamificationHelper {
     // Sync milestones with backend
     _syncMilestoneStats(newStats);
     
-    // Record activity for streak
+    // Record activity for streak. Missing language is not sent as English.
     final user = _ref.read(userProvider);
-    if (user != null) {
+    final language = learnerActivityLanguage(gamification.currentLanguage);
+    if (user != null && language != null) {
       _ref.read(apiProvider.notifier).recordLearnerActivity(
         userId: user.id.toString(),
-        language: gamification.currentLanguage ?? 'en',
+        language: language,
       );
     }
   }
