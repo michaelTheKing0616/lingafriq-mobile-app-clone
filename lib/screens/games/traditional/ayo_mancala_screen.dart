@@ -319,6 +319,33 @@ Future<List<AyoMancalaReviewedItem>> loadAyoMancalaReviewedItems(
   return items;
 }
 
+/// Maps a stored CEFR level to Ayo AI difficulty.
+///
+/// Missing, null, or blank levels are not treated as A1. Ayo still needs an
+/// AI difficulty when the level is missing, so those cases use medium without
+/// labeling the missing level as A1. Stored A1 and A2 stay easy; stored B1
+/// stays medium.
+AyoAiDifficulty ayoAiDifficultyFromLevel(String? level) {
+  final normalized = level?.trim().toUpperCase();
+  if (normalized == null || normalized.isEmpty) {
+    return AyoAiDifficulty.medium;
+  }
+  switch (normalized) {
+    case 'A1':
+    case 'A2':
+      return AyoAiDifficulty.easy;
+    case 'B1':
+      return AyoAiDifficulty.medium;
+    case 'B2':
+      return AyoAiDifficulty.hard;
+    case 'C1':
+    case 'C2':
+      return AyoAiDifficulty.expert;
+    default:
+      return AyoAiDifficulty.medium;
+  }
+}
+
 /// Ayo Mancala (F-096 / P-166).
 ///
 /// Live play uses expert-reviewed Ayo packs only, each with a stored word
@@ -384,24 +411,7 @@ class _AyoMancalaGameState extends BaseGameScreenState<AyoMancalaGame> {
   @override
   void initState() {
     super.initState();
-    _ai = AyoAi(difficulty: _difficultyFromLevel(widget.level));
-  }
-
-  AyoAiDifficulty _difficultyFromLevel(String? level) {
-    switch ((level ?? 'A1').toUpperCase()) {
-      case 'A1':
-      case 'A2':
-        return AyoAiDifficulty.easy;
-      case 'B1':
-        return AyoAiDifficulty.medium;
-      case 'B2':
-        return AyoAiDifficulty.hard;
-      case 'C1':
-      case 'C2':
-        return AyoAiDifficulty.expert;
-      default:
-        return AyoAiDifficulty.medium;
-    }
+    _ai = AyoAi(difficulty: ayoAiDifficultyFromLevel(widget.level));
   }
 
   @override
