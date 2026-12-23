@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../models/private_chat_contact.dart';
 import '../../providers/age_policy_provider.dart';
 import '../../providers/onboarding_provider.dart';
 import '../../providers/user_provider.dart';
@@ -200,9 +201,12 @@ class _PrivateChatListScreenState extends ConsumerState<PrivateChatListScreen>
                   final id = u['id'];
                   final uid = int.tryParse(id?.toString() ?? '');
                   if (uid == null) return;
-                  final name = u['username']?.toString() ??
-                      u['first_name']?.toString() ??
-                      'User';
+                  final name = PrivateChatContact.storedName(
+                    username: u['username'],
+                    firstName: u['first_name'] ?? u['firstName'],
+                    lastName: u['last_name'] ?? u['lastName'],
+                    name: u['name'],
+                  );
                   if (!_mayOpenDirectMessage(dmAgeBandFromMap(u))) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(

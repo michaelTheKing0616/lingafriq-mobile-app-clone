@@ -168,12 +168,30 @@ class _PrivateChatScreenState extends ConsumerState<PrivateChatScreen>
       return widget.otherDisplayName!.trim();
     }
     final c = widget.contact;
-    if (c is Map) return c['name']?.toString() ?? 'Contact';
-    if (c is String) return c;
+    if (c is PrivateChatContact) {
+      return PrivateChatContact.storedName(username: c.username);
+    }
+    if (c is Map) {
+      return PrivateChatContact.storedName(
+        username: c['username'],
+        firstName: c['first_name'] ?? c['firstName'],
+        lastName: c['last_name'] ?? c['lastName'],
+        name: c['name'],
+      );
+    }
+    if (c is String) {
+      return PrivateChatContact.storedName(name: c);
+    }
     try {
-      return (c as dynamic).username?.toString() ?? 'Contact';
+      final dynamic contact = c;
+      return PrivateChatContact.storedName(
+        username: contact.username,
+        firstName: contact.first_name,
+        lastName: contact.last_name,
+        name: contact.name,
+      );
     } catch (_) {
-      return 'Contact';
+      return '';
     }
   }
 
