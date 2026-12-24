@@ -1106,6 +1106,153 @@ class _HeroCard extends StatelessWidget {
         : LingAiPalette.warmTint;
     final todayGoals = dailyGoals.where((g) => g.isToday).toList();
     final completedToday = todayGoals.where((g) => g.completed).length;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final stackGreeting = textScale >= 1.35;
+    final stackGoalPanel = stackGreeting && screenWidth < 360;
+
+    final greetingBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (greeting.fromSelectedLanguage && greeting.languageDisplay != null)
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 3,
+                ),
+                decoration: BoxDecoration(
+                  color: LingAiPalette.red,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  greeting.languageDisplay!.toUpperCase(),
+                  key: const Key('home-selected-language-chip'),
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.7,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              if (onListenGreeting != null)
+                InkWell(
+                  key: const Key('home-hero-listen'),
+                  onTap: onListenGreeting,
+                  borderRadius: BorderRadius.circular(999),
+                  child: const Padding(
+                    padding: EdgeInsets.all(4),
+                    child: Icon(
+                      Icons.volume_up_rounded,
+                      size: 18,
+                      color: LingAiPalette.red,
+                    ),
+                  ),
+                ),
+            ],
+          )
+        else if (fallbackLang != null)
+          Text(
+            l.homeWordOfDay(greeting.fallbackWord.word, fallbackLang),
+            key: const Key('home-word-of-day'),
+            softWrap: true,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: LingAiPalette.red,
+            ),
+          ),
+        const SizedBox(height: 8),
+        if (greeting.fromSelectedLanguage) ...[
+          Text(
+            userName != null ? '${greeting.word}, $userName' : greeting.word,
+            key: const Key('home-hero-greeting'),
+            softWrap: true,
+            maxLines: stackGreeting ? 5 : 2,
+            overflow: stackGreeting
+                ? TextOverflow.visible
+                : TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: LingAfriqFonts.display,
+              fontFamilyFallback: LingAfriqFonts.fallback,
+              fontSize: isKidsMode ? 28 : (stackGreeting ? 24 : 26),
+              fontWeight: FontWeight.w700,
+              height: 1.15,
+              color: ink,
+            ),
+          ),
+          const SizedBox(height: 2),
+          if (userName != null)
+            Text(
+              l.homeWelcomeBack(userName!),
+              softWrap: true,
+              maxLines: stackGreeting ? 4 : 2,
+              overflow: stackGreeting
+                  ? TextOverflow.visible
+                  : TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: muted,
+              ),
+            )
+          else
+            Text(
+              greeting.meaning,
+              softWrap: true,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: muted,
+              ),
+            ),
+        ] else if (userName != null) ...[
+          Text(
+            l.homeWelcomeBack(userName!),
+            softWrap: true,
+            maxLines: stackGreeting ? 5 : 3,
+            overflow: stackGreeting
+                ? TextOverflow.visible
+                : TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: LingAfriqFonts.display,
+              fontSize: isKidsMode ? 26 : (stackGreeting ? 21 : 24),
+              fontWeight: FontWeight.w700,
+              height: 1.15,
+              color: ink,
+            ),
+          ),
+        ],
+        if (_subtitleCopy(l) case final subtitle?) ...[
+          const SizedBox(height: 6),
+          Text(
+            subtitle,
+            softWrap: true,
+            style: TextStyle(
+              fontSize: 13.5,
+              color: muted,
+              height: 1.35,
+            ),
+          ),
+        ],
+      ],
+    );
+
+    final goalDetails = weekState.hasWeekHistory
+        ? _WeeklyDotsStrip(days: weekState.days, ink: ink, muted: muted)
+        : _TodayGoalStrip(
+            completed: completedToday,
+            total: todayGoals.length,
+            percent: percent,
+            progress: progress,
+            ink: ink,
+            muted: muted,
+          );
 
     final card = Container(
       key: const Key('home-hero-card'),
@@ -1117,156 +1264,58 @@ class _HeroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top greeting row: target language greeting + speaker + borderless mascot.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (greeting.fromSelectedLanguage &&
-                        greeting.languageDisplay != null)
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: LingAiPalette.red,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              greeting.languageDisplay!.toUpperCase(),
-                              key: const Key('home-selected-language-chip'),
-                              style: const TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.7,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                          if (onListenGreeting != null)
-                            InkWell(
-                              key: const Key('home-hero-listen'),
-                              onTap: onListenGreeting,
-                              borderRadius: BorderRadius.circular(999),
-                              child: const Padding(
-                                padding: EdgeInsets.all(4),
-                                child: Icon(
-                                  Icons.volume_up_rounded,
-                                  size: 18,
-                                  color: LingAiPalette.red,
-                                ),
-                              ),
-                            ),
-                        ],
-                      )
-                    else if (fallbackLang != null)
-                      Text(
-                        l.homeWordOfDay(greeting.fallbackWord.word, fallbackLang),
-                        key: const Key('home-word-of-day'),
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: LingAiPalette.red,
-                        ),
-                      ),
-                    const SizedBox(height: 8),
-                    if (greeting.fromSelectedLanguage) ...[
-                      Text(
-                        userName != null
-                            ? '${greeting.word}, $userName'
-                            : greeting.word,
-                        key: const Key('home-hero-greeting'),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: LingAfriqFonts.display,
-                          fontFamilyFallback: LingAfriqFonts.fallback,
-                          fontSize: isKidsMode ? 28 : 26,
-                          fontWeight: FontWeight.w700,
-                          height: 1.15,
-                          color: ink,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      if (userName != null)
-                        Text(
-                          l.homeWelcomeBack(userName!),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            color: muted,
-                          ),
-                        )
-                      else
-                        Text(
-                          greeting.meaning,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            color: muted,
-                          ),
-                        ),
-                    ] else if (userName != null) ...[
-                      Text(
-                        l.homeWelcomeBack(userName!),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: LingAfriqFonts.display,
-                          fontSize: isKidsMode ? 26 : 24,
-                          fontWeight: FontWeight.w700,
-                          height: 1.15,
-                          color: ink,
-                        ),
-                      ),
-                    ],
-                    if (_subtitleCopy(l) case final subtitle?) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          color: muted,
-                          height: 1.35,
-                        ),
-                      ),
-                    ],
-                  ],
+          // Top greeting: give full width at large text scales so words wrap only at spaces.
+          if (stackGreeting) ...[
+            greetingBlock,
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                LingAiMascot(
+                  pose: _mascotPose(progress),
+                  size: isKidsMode ? 58 : 50,
+                  decorative: true,
                 ),
-              ),
-              const SizedBox(width: 10),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  LingAiMascot(
-                    pose: _mascotPose(progress),
-                    size: isKidsMode ? 72 : 62,
-                    decorative: true,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
                     _mascotLine(progress),
+                    softWrap: true,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: muted,
                     ),
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: greetingBlock),
+                const SizedBox(width: 10),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    LingAiMascot(
+                      pose: _mascotPose(progress),
+                      size: isKidsMode ? 72 : 62,
+                      decorative: true,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _mascotLine(progress),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           const SizedBox(height: 10),
           // Divider-free white inner panel: goal ring + weekly dots (only if real multi-day history exists) or today-only progress.
           Container(
@@ -1277,30 +1326,34 @@ class _HeroCard extends StatelessWidget {
                   : LingAiPalette.surface,
               borderRadius: BorderRadius.circular(18),
             ),
-            child: Row(
-              children: [
-                _GoalRing(
-                  progress: progress,
-                  percent: percent,
-                  reduceMotion: reduceMotion,
-                  caption: l.homeGoalCaption,
-                  label: l.homeGoalRing(percent),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: weekState.hasWeekHistory
-                      ? _WeeklyDotsStrip(days: weekState.days, ink: ink, muted: muted)
-                      : _TodayGoalStrip(
-                          completed: completedToday,
-                          total: todayGoals.length,
-                          percent: percent,
-                          progress: progress,
-                          ink: ink,
-                          muted: muted,
-                        ),
-                ),
-              ],
-            ),
+            child: stackGoalPanel
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _GoalRing(
+                        progress: progress,
+                        percent: percent,
+                        reduceMotion: reduceMotion,
+                        caption: l.homeGoalCaption,
+                        label: l.homeGoalRing(percent),
+                      ),
+                      const SizedBox(height: 10),
+                      goalDetails,
+                    ],
+                  )
+                : Row(
+                    children: [
+                      _GoalRing(
+                        progress: progress,
+                        percent: percent,
+                        reduceMotion: reduceMotion,
+                        caption: l.homeGoalCaption,
+                        label: l.homeGoalRing(percent),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(child: goalDetails),
+                    ],
+                  ),
           ),
           const SizedBox(height: 8),
           // Accessible stat chips inside hero (preserves Daily goals and streak semantics labels).
@@ -2546,7 +2599,7 @@ class _LanguageArtCard extends StatelessWidget {
         : LingAiPalette.surface;
     final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
     final muted = LingAiPalette.secondaryInk(context);
-    final artHeight = isKidsMode ? 96.0 : 84.0;
+    final artHeight = isKidsMode ? 128.0 : 118.0;
 
     return Opacity(
       opacity: isLocked ? 0.65 : 1.0,
@@ -2576,7 +2629,7 @@ class _LanguageArtCard extends StatelessWidget {
                         height: artHeight,
                         borderRadius: BorderRadius.zero,
                         flat: true,
-                        showMotif: false,
+                        showMotif: true,
                         monogramFontSize: 38,
                       ),
                       if (isLocked)

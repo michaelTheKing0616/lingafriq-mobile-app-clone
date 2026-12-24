@@ -297,9 +297,10 @@ HomeCardPalette homeLanguageCardPalette(String name) {
 
 /// A designed tile per language: remote art when the API has it, else the
 /// bundled illustration framed in the language's colour, else its palette
-/// and native-script monogram. When [flat] is true, renders a clean solid
-/// editorial surface with no gradients, no outer border frame, and no
-/// texture motif (used on the redesigned Home art cards).
+/// and native-script monogram. When [flat] is true, renders a flat editorial
+/// geometric art poster on the brand-safe palette (no gradients, no outer
+/// border frame, no texture noise) with the language's code-drawn motif,
+/// monogram badge, and greeting pill.
 class LanguageArt extends StatelessWidget {
   const LanguageArt({
     super.key,
@@ -389,6 +390,70 @@ class LanguageArt extends StatelessWidget {
             : const [Shadow(blurRadius: 4, color: LingAfriqTokens.hex66000000)],
       ),
     );
+    Widget flatBadges() {
+      final greeting = id.greeting?.trim();
+      return Align(
+        alignment: AlignmentDirectional.bottomStart,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            mainAxisSize: MainAxisSize.max,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: pal.chipBg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  languageMonogram(name),
+                  textScaler: TextScaler.noScaling,
+                  style: PanAfricanTypography.labelLarge(context).copyWith(
+                    color: pal.chipFg,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    height: 1,
+                  ),
+                ),
+              ),
+              if (greeting != null && greeting.isNotEmpty) ...[
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF8F2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      greeting,
+                      textScaler: TextScaler.noScaling,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: PanAfricanTypography.labelSmall(context).copyWith(
+                        color: const Color(0xFF2B2320),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        height: 1,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
     if (asset != null) {
       return Stack(
         key: const ValueKey('lang-art-image'),
@@ -396,31 +461,7 @@ class LanguageArt extends StatelessWidget {
         children: [
           Image.asset(asset, fit: BoxFit.cover),
           if (flat)
-            Align(
-              alignment: AlignmentDirectional.bottomStart,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: pal.bg,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    languageMonogram(name),
-                    textScaler: TextScaler.noScaling,
-                    style: PanAfricanTypography.labelLarge(context).copyWith(
-                      color: pal.fg,
-                      fontWeight: FontWeight.w900,
-                      height: 1,
-                    ),
-                  ),
-                ),
-              ),
-            )
+            flatBadges()
           else ...[
             DecoratedBox(
               decoration: BoxDecoration(
@@ -440,9 +481,16 @@ class LanguageArt extends StatelessWidget {
         if (showMotif)
           CustomPaint(
             key: ValueKey('motif-${id.motif.name}'),
-            painter: MotifPainter(id.motif, id.accent),
+            painter: flat
+                ? _FlatPosterMotifPainter(
+                    motif: id.motif,
+                    base: pal.bg,
+                    shade: pal.chipBg,
+                    ink: pal.fg,
+                  )
+                : MotifPainter(id.motif, id.accent),
           ),
-        Center(child: mono),
+        if (flat) flatBadges() else Center(child: mono),
       ],
     );
   }
@@ -568,6 +616,203 @@ class MotifPainter extends CustomPainter {
   @override
   bool shouldRepaint(MotifPainter old) =>
       old.motif != motif || old.color != color;
+}
+
+/// Expressive full-bleed flat geometric illustration for Home art cards.
+/// Uses strictly solid flat vector shapes on the brand-safe palette
+/// (no gradients, no glows, no sparkles, no adire/kente textures, no green/navy).
+class _FlatPosterMotifPainter extends CustomPainter {
+  const _FlatPosterMotifPainter({
+    required this.motif,
+    required this.base,
+    required this.shade,
+    required this.ink,
+  });
+
+  final LanguageMotif motif;
+  final Color base;
+  final Color shade;
+  final Color ink;
+
+  static const Color _cream = Color(0xFFFFF8F2);
+  static const Color _gold = Color(0xFFF7CB46);
+  static const Color _orange = Color(0xFFEB8937);
+  static const Color _espresso = Color(0xFF2B2320);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final shadePaint = Paint()..color = shade;
+    final inkSoft = Paint()..color = ink.withValues(alpha: 0.18);
+    final inkMid = Paint()..color = ink.withValues(alpha: 0.34);
+    final inkLine = Paint()
+      ..color = ink.withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = (w * 0.022).clamp(2.2, 4.0)
+      ..strokeCap = StrokeCap.round;
+
+    switch (motif) {
+      case LanguageMotif.waves:
+        // Coastal horizon: flat gold sun disc + layered flat wave bands.
+        canvas.drawCircle(Offset(w * 0.76, h * 0.28), h * 0.22, Paint()..color = _gold);
+        canvas.drawCircle(Offset(w * 0.76, h * 0.28), h * 0.14, Paint()..color = _cream);
+        final back = Path()
+          ..moveTo(0, h * 0.54)
+          ..quadraticBezierTo(w * 0.24, h * 0.36, w * 0.50, h * 0.52)
+          ..quadraticBezierTo(w * 0.76, h * 0.68, w, h * 0.46)
+          ..lineTo(w, h)
+          ..lineTo(0, h)
+          ..close();
+        canvas.drawPath(back, shadePaint);
+        final front = Path()
+          ..moveTo(0, h * 0.72)
+          ..quadraticBezierTo(w * 0.28, h * 0.56, w * 0.56, h * 0.70)
+          ..quadraticBezierTo(w * 0.80, h * 0.82, w, h * 0.66)
+          ..lineTo(w, h)
+          ..lineTo(0, h)
+          ..close();
+        canvas.drawPath(front, Paint()..color = _espresso.withValues(alpha: 0.24));
+        final crest = Path()
+          ..moveTo(0, h * 0.46)
+          ..quadraticBezierTo(w * 0.22, h * 0.30, w * 0.48, h * 0.44)
+          ..quadraticBezierTo(w * 0.72, h * 0.58, w, h * 0.38);
+        canvas.drawPath(crest, Paint()
+          ..color = _cream.withValues(alpha: 0.78)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.6
+          ..strokeCap = StrokeCap.round);
+        canvas.drawCircle(Offset(w * 0.18, h * 0.24), h * 0.045, Paint()..color = _cream.withValues(alpha: 0.72));
+
+      case LanguageMotif.circles:
+        // Modern editorial concentric discs & bold quarter-arcs.
+        canvas.drawCircle(Offset(w * 0.88, h * 0.14), w * 0.42, shadePaint);
+        canvas.drawCircle(Offset(w * 0.88, h * 0.14), w * 0.28, Paint()..color = _gold);
+        canvas.drawCircle(Offset(w * 0.16, h * 0.82), w * 0.34, Paint()..color = _cream.withValues(alpha: 0.75));
+        canvas.drawCircle(Offset(w * 0.16, h * 0.82), w * 0.19, Paint()..color = _espresso);
+        canvas.drawCircle(Offset(w * 0.52, h * 0.42), w * 0.16, inkSoft);
+        canvas.drawCircle(Offset(w * 0.52, h * 0.42), w * 0.21, inkLine);
+        canvas.drawCircle(Offset(w * 0.24, h * 0.26), w * 0.055, Paint()..color = _espresso);
+
+      case LanguageMotif.triangles:
+        // Layered geometric mountain peaks + sun disc.
+        canvas.drawCircle(Offset(w * 0.22, h * 0.28), h * 0.16, Paint()..color = _gold);
+        final far = Path()
+          ..moveTo(-w * 0.05, h)
+          ..lineTo(w * 0.30, h * 0.30)
+          ..lineTo(w * 0.66, h)
+          ..close();
+        canvas.drawPath(far, shadePaint);
+        final rightPeak = Path()
+          ..moveTo(w * 0.42, h)
+          ..lineTo(w * 0.78, h * 0.18)
+          ..lineTo(w * 1.08, h)
+          ..close();
+        canvas.drawPath(rightPeak, Paint()..color = _orange);
+        final cap = Path()
+          ..moveTo(w * 0.70, h * 0.36)
+          ..lineTo(w * 0.78, h * 0.18)
+          ..lineTo(w * 0.86, h * 0.36)
+          ..close();
+        canvas.drawPath(cap, Paint()..color = _cream);
+        final mid = Path()
+          ..moveTo(w * 0.14, h)
+          ..lineTo(w * 0.50, h * 0.46)
+          ..lineTo(w * 0.88, h)
+          ..close();
+        canvas.drawPath(mid, Paint()..color = _espresso.withValues(alpha: 0.42));
+        final stripe = Path()
+          ..moveTo(w * 0.12, h * 0.88)
+          ..lineTo(w * 0.90, h * 0.88);
+        canvas.drawPath(stripe, inkLine);
+
+      case LanguageMotif.lozenges:
+        // Bold nested editorial diamond tiles.
+        final cx = w * 0.54;
+        final cy = h * 0.44;
+        Path diamond(double x, double y, double rx, double ry) => Path()
+          ..moveTo(x, y - ry)
+          ..lineTo(x + rx, y)
+          ..lineTo(x, y + ry)
+          ..lineTo(x - rx, y)
+          ..close();
+        canvas.drawPath(diamond(w * 0.16, h * 0.24, w * 0.22, h * 0.30), shadePaint);
+        canvas.drawPath(diamond(w * 0.88, h * 0.62, w * 0.22, h * 0.32), shadePaint);
+        canvas.drawPath(diamond(cx, cy, w * 0.28, h * 0.38), Paint()..color = _orange);
+        canvas.drawPath(diamond(cx, cy, w * 0.17, h * 0.24), Paint()..color = _cream);
+        canvas.drawPath(diamond(cx, cy, w * 0.08, h * 0.11), Paint()..color = _espresso);
+        canvas.drawCircle(Offset(w * 0.82, h * 0.20), h * 0.06, Paint()..color = _espresso);
+
+      case LanguageMotif.chevrons:
+        // Rising angled editorial chevron bands.
+        for (var i = 0; i < 4; i++) {
+          final dy = h * (0.16 + i * 0.22);
+          final path = Path()
+            ..moveTo(-w * 0.05, dy + h * 0.16)
+            ..lineTo(w * 0.36, dy - h * 0.06)
+            ..lineTo(w * 0.72, dy + h * 0.14)
+            ..lineTo(w * 1.05, dy - h * 0.08);
+          canvas.drawPath(
+            path,
+            Paint()
+              ..color = i.isEven ? shade : (i == 1 ? _gold : _cream.withValues(alpha: 0.75))
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = h * 0.11
+              ..strokeJoin = StrokeJoin.miter,
+          );
+        }
+
+      case LanguageMotif.stripes:
+        // Diagonal modern poster ribbons + offset disc.
+        canvas.save();
+        canvas.translate(w * 0.10, 0);
+        for (var i = -1; i < 5; i++) {
+          final x = w * i * 0.24;
+          final ribbon = Path()
+            ..moveTo(x, h)
+            ..lineTo(x + w * 0.12, h)
+            ..lineTo(x + w * 0.42, 0)
+            ..lineTo(x + w * 0.30, 0)
+            ..close();
+          canvas.drawPath(ribbon, i.isEven ? shadePaint : inkSoft);
+        }
+        canvas.restore();
+        canvas.drawCircle(Offset(w * 0.76, h * 0.36), h * 0.22, Paint()..color = _cream);
+        canvas.drawCircle(Offset(w * 0.76, h * 0.36), h * 0.12, Paint()..color = _gold);
+
+      case LanguageMotif.dots:
+        // Asymmetric curated dot & ring constellation.
+        final pts = [
+          (0.18, 0.24, 0.11, _gold),
+          (0.42, 0.38, 0.16, _cream),
+          (0.68, 0.22, 0.08, _espresso),
+          (0.84, 0.42, 0.14, shade),
+          (0.28, 0.62, 0.09, shade),
+          (0.60, 0.68, 0.12, _orange),
+          (0.76, 0.80, 0.06, _cream),
+        ];
+        for (final (px, py, r, c) in pts) {
+          canvas.drawCircle(Offset(w * px, h * py), h * r, Paint()..color = c);
+        }
+        canvas.drawCircle(Offset(w * 0.42, h * 0.38), h * 0.22, inkLine);
+
+      case LanguageMotif.steps:
+        // Architectural stepped terraces in flat layers.
+        canvas.drawCircle(Offset(w * 0.24, h * 0.24), h * 0.13, Paint()..color = _gold);
+        canvas.drawRect(Rect.fromLTWH(w * 0.48, h * 0.16, w * 0.52, h * 0.84), shadePaint);
+        canvas.drawRect(Rect.fromLTWH(w * 0.26, h * 0.38, w * 0.50, h * 0.62), inkMid);
+        canvas.drawRect(Rect.fromLTWH(0, h * 0.60, w * 0.48, h * 0.40), Paint()..color = _cream.withValues(alpha: 0.70));
+        canvas.drawRect(Rect.fromLTWH(w * 0.60, h * 0.28, w * 0.12, h * 0.18), Paint()..color = _cream);
+        canvas.drawRect(Rect.fromLTWH(w * 0.78, h * 0.28, w * 0.12, h * 0.18), Paint()..color = _cream);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FlatPosterMotifPainter old) =>
+      old.motif != motif ||
+      old.base != base ||
+      old.shade != shade ||
+      old.ink != ink;
 }
 
 /// One designed panel for Home's empty / offline / error states: a calm flat

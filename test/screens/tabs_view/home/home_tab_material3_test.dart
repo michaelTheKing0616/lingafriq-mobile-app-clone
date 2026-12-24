@@ -142,10 +142,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Welcome back, Ada'), findsOneWidget);
-    expect(find.text('Swahili'), findsOneWidget);
-    expect(find.text('Yoruba'), findsOneWidget);
     expect(find.textContaining('5-day streak'), findsOneWidget);
     expect(find.bySemanticsLabel('5 days streak'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Swahili'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Swahili'), findsOneWidget);
+    expect(find.text('Yoruba'), findsOneWidget);
   });
 
   testWidgets('shows a warm empty state with a way forward for first-time users', (tester) async {
@@ -265,6 +271,12 @@ void main() {
     expect(find.bySemanticsLabel('Search languages'), findsOneWidget);
     expect(find.bySemanticsLabel('Open menu'), findsOneWidget);
     expect(find.bySemanticsLabel('Daily goals'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.bySemanticsLabel('Swahili language card, 20% complete'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(
       find.bySemanticsLabel('Swahili language card, 20% complete'),
       findsOneWidget,
