@@ -162,9 +162,7 @@ HomeGreetingInfo resolveHomeGreeting({
       );
     }
   }
-  final fallbackKey = _matchLanguageKey(
-    fallback.language?.call(l10nEn()),
-  );
+  final fallbackKey = _matchLanguageKey(fallback.language?.call(l10nEn()));
   return HomeGreetingInfo(
     word: fallback.word,
     meaning: 'Welcome',
@@ -205,10 +203,15 @@ Language? pickContinueLanguage(List<Language> languages) {
 
 /// Checks whether [goals] contain real stored entries for days other than
 /// today in the current calendar week (Mon–Sun). Never fabricates history.
-({bool hasWeekHistory, List<({String label, bool done, bool isToday, bool stored})> days})
+({
+  bool hasWeekHistory,
+  List<({String label, bool done, bool isToday, bool stored})> days,
+})
 resolveWeeklyGoalState(List<DailyGoal> goals, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
-  final monday = today.subtract(Duration(days: today.weekday - DateTime.monday));
+  final monday = today.subtract(
+    Duration(days: today.weekday - DateTime.monday),
+  );
   const labels = <String>['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
   var sawOtherDay = false;
@@ -216,7 +219,10 @@ resolveWeeklyGoalState(List<DailyGoal> goals, DateTime now) {
   for (var i = 0; i < 7; i++) {
     final d = monday.add(Duration(days: i));
     final dayGoals = goals.where(
-      (g) => g.date.year == d.year && g.date.month == d.month && g.date.day == d.day,
+      (g) =>
+          g.date.year == d.year &&
+          g.date.month == d.month &&
+          g.date.day == d.day,
     );
     final isToday = d == today;
     if (!isToday && dayGoals.isNotEmpty) sawOtherDay = true;
@@ -288,10 +294,9 @@ Future<void> _speakPhrase(
 }) async {
   HapticFeedback.selectionClick();
   try {
-    final ok = await ref.read(ttsProvider.notifier).speak(
-      text,
-      languageName: languageKey ?? 'english',
-    );
+    final ok = await ref
+        .read(ttsProvider.notifier)
+        .speak(text, languageName: languageKey ?? 'english');
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Audio unavailable for "$text" right now.')),
@@ -320,7 +325,9 @@ Future<void> _showLessonDetailSheet(
       : null;
   final intro = language.Inrtoduction.trim();
   final pal = homeLanguageCardPalette(language.name);
-  final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+  final ink = isDark
+      ? Theme.of(context).colorScheme.onSurface
+      : LingAiPalette.ink;
   final muted = LingAiPalette.secondaryInk(context);
   final sheetBg = isDark
       ? Theme.of(context).colorScheme.surfaceContainerLow
@@ -561,10 +568,7 @@ class _SheetStepRow extends StatelessWidget {
                   color: ink,
                 ),
               ),
-              Text(
-                subtitle,
-                style: TextStyle(fontSize: 12, color: muted),
-              ),
+              Text(subtitle, style: TextStyle(fontSize: 12, color: muted)),
             ],
           ),
         ),
@@ -580,10 +584,7 @@ class _SheetStepRow extends StatelessWidget {
 /// word/phrase card saving to Living Dictionary, 2-column art cards, and
 /// branded states (loading, error, offline, empty, kids mode).
 class HomeTabMaterial3 extends HookConsumerWidget {
-  const HomeTabMaterial3({
-    super.key,
-    this.dictionaryService,
-  });
+  const HomeTabMaterial3({super.key, this.dictionaryService});
 
   /// Optional override for Living Dictionary saves (used in widget tests).
   final LivingDictionaryService? dictionaryService;
@@ -659,21 +660,25 @@ class HomeTabMaterial3 extends HookConsumerWidget {
     final unlockedBadges = allBadges
         .where((b) => unlockedIds.contains(b.id))
         .toList();
-    final recentBadges = ([...unlockedBadges]..sort((a, b) {
-          final at = a.unlockedAt;
-          final bt = b.unlockedAt;
-          if (at == null || bt == null) return 0;
-          return bt.compareTo(at);
-        }))
-        .take(3)
+    final recentBadges =
+        ([...unlockedBadges]..sort((a, b) {
+              final at = a.unlockedAt;
+              final bt = b.unlockedAt;
+              if (at == null || bt == null) return 0;
+              return bt.compareTo(at);
+            }))
+            .take(3)
+            .toList();
+    final lockedBadges = allBadges
+        .where((b) => !unlockedIds.contains(b.id))
         .toList();
-    Badge? nextLockedBadge;
-    for (final b in allBadges) {
-      if (!unlockedIds.contains(b.id)) {
-        nextLockedBadge = b;
-        break;
-      }
-    }
+    final Badge? nextLockedBadge = lockedBadges.isEmpty
+        ? null
+        : lockedBadges.first;
+    // Shelf row: recent earned plus the next locked badges, up to 4 tiles.
+    final upcomingBadges = lockedBadges
+        .take((4 - recentBadges.length).clamp(1, 3))
+        .toList();
     final todayGoalsAll = dailyGoals.where((g) => g.isToday).toList();
     final goalDoneToday =
         todayGoalsAll.isNotEmpty && todayGoalsAll.every((g) => g.completed);
@@ -720,20 +725,20 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                 onAction: () => _openSearch(context),
               ),
             ),
-          pad(
-            _QuickActionsRow(
-              isDark: isDark,
-              isKidsMode: isKidsMode,
-              onReview: () => _openLivingDictionary(
-                context,
-                user?.learningLanguage ?? greeting.languageKey,
+            pad(
+              _QuickActionsRow(
+                isDark: isDark,
+                isKidsMode: isKidsMode,
+                onReview: () => _openLivingDictionary(
+                  context,
+                  user?.learningLanguage ?? greeting.languageKey,
+                ),
+                onLingAi: () => _openLingAi(context),
+                onGames: () => _openGames(context),
+                onSearch: () => _openSearch(context),
               ),
-              onLingAi: () => _openLingAi(context),
-              onGames: () => _openGames(context),
-              onSearch: () => _openSearch(context),
+              top: 16,
             ),
-            top: 16,
-          ),
           ];
         }
         final resume = pickContinueLanguage(languages.results);
@@ -784,20 +789,40 @@ class HomeTabMaterial3 extends HookConsumerWidget {
               top: 8,
             ),
           ],
-                  pad(
-                    _QuickActionsRow(
-                      isDark: isDark,
-                      isKidsMode: isKidsMode,
-                      onReview: () => _openLivingDictionary(
-                        context,
-                        user?.learningLanguage ?? greeting.languageKey,
-                      ),
-                      onLingAi: () => _openLingAi(context),
-                      onGames: () => _openGames(context),
-                      onSearch: () => _openSearch(context),
-                    ),
-                    top: 12,
-                  ),
+          pad(
+            HomeV4QuestsCard(
+              challenges: quests,
+              isDark: isDark,
+              onTap: () => _pushHome(context, const DailyChallengesScreen()),
+            ),
+            top: 16,
+          ),
+          if (showLeague)
+            pad(
+              HomeV4LeagueCard(
+                tierName: league.tierConfig.name,
+                rank: league.userRank,
+                promoteCount: league.tierConfig.promoteCount,
+                daysLeft: league.timeRemaining.inDays,
+                isDark: isDark,
+                onTap: () => _pushHome(context, const LeaderboardScreen()),
+              ),
+              top: 12,
+            ),
+          if (allBadges.isNotEmpty)
+            pad(
+              HomeV4BadgesShelf(
+                earned: recentBadges,
+                nextLocked: nextLockedBadge,
+                upcomingLocked: upcomingBadges,
+                earnedCount: unlockedBadges.length,
+                totalCount: allBadges.length,
+                isDark: isDark,
+                onTap: () =>
+                    _pushHome(context, const BadgeCollectionScreenMaterial3()),
+              ),
+              top: 12,
+            ),
           if (greeting.hasTargetPhrase)
             pad(
               _PhraseOfTheDayCard(
@@ -871,38 +896,19 @@ class HomeTabMaterial3 extends HookConsumerWidget {
             bottom: PanAfricanSpacing.xl,
           ),
           pad(
-            HomeV4QuestsCard(
-              challenges: quests,
+            _QuickActionsRow(
               isDark: isDark,
-              onTap: () => _pushHome(context, const DailyChallengesScreen()),
+              isKidsMode: isKidsMode,
+              onReview: () => _openLivingDictionary(
+                context,
+                user?.learningLanguage ?? greeting.languageKey,
+              ),
+              onLingAi: () => _openLingAi(context),
+              onGames: () => _openGames(context),
+              onSearch: () => _openSearch(context),
             ),
-            top: 16,
+            top: 12,
           ),
-          if (showLeague)
-            pad(
-              HomeV4LeagueCard(
-                tierName: league.tierConfig.name,
-                rank: league.userRank,
-                promoteCount: league.tierConfig.promoteCount,
-                daysLeft: league.timeRemaining.inDays,
-                isDark: isDark,
-                onTap: () => _pushHome(context, const LeaderboardScreen()),
-              ),
-              top: 12,
-            ),
-          if (allBadges.isNotEmpty)
-            pad(
-              HomeV4BadgesShelf(
-                earned: recentBadges,
-                nextLocked: nextLockedBadge,
-                earnedCount: unlockedBadges.length,
-                totalCount: allBadges.length,
-                isDark: isDark,
-                onTap: () =>
-                    _pushHome(context, const BadgeCollectionScreenMaterial3()),
-              ),
-              top: 12,
-            ),
         ];
       },
       error: (e, s) {
@@ -925,20 +931,20 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                 onAction: () => ref.invalidate(languagesProvider),
               ),
             ),
-          pad(
-            _QuickActionsRow(
-              isDark: isDark,
-              isKidsMode: isKidsMode,
-              onReview: () => _openLivingDictionary(
-                context,
-                user?.learningLanguage ?? greeting.languageKey,
+            pad(
+              _QuickActionsRow(
+                isDark: isDark,
+                isKidsMode: isKidsMode,
+                onReview: () => _openLivingDictionary(
+                  context,
+                  user?.learningLanguage ?? greeting.languageKey,
+                ),
+                onLingAi: () => _openLingAi(context),
+                onGames: () => _openGames(context),
+                onSearch: () => _openSearch(context),
               ),
-              onLingAi: () => _openLingAi(context),
-              onGames: () => _openGames(context),
-              onSearch: () => _openSearch(context),
+              top: 16,
             ),
-            top: 16,
-          ),
           ];
         }
         return [
@@ -1056,8 +1062,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                     ),
                     top: PanAfricanSpacing.sm,
                   ),
-                  if (streakCard != null)
-                    pad(streakCard, top: 12),
+                  if (streakCard != null) pad(streakCard, top: 12),
                   ...listSlivers,
                 ],
               ),
@@ -1106,8 +1111,11 @@ class _HomeTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = l10nOf(context);
-    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
-    final compact = MediaQuery.sizeOf(context).width < 360 ||
+    final ink = isDark
+        ? Theme.of(context).colorScheme.onSurface
+        : LingAiPalette.ink;
+    final compact =
+        MediaQuery.sizeOf(context).width < 360 ||
         MediaQuery.textScalerOf(context).scale(1) >= 1.4;
 
     return Padding(
@@ -1257,7 +1265,10 @@ class _HeroCard extends StatelessWidget {
   final bool atRisk;
   final String? userName;
   final List<DailyGoal> dailyGoals;
-  final ({bool hasWeekHistory, List<({String label, bool done, bool isToday, bool stored})> days})
+  final ({
+    bool hasWeekHistory,
+    List<({String label, bool done, bool isToday, bool stored})> days,
+  })
   weekState;
   final bool isDark;
   final bool isKidsMode;
@@ -1273,14 +1284,6 @@ class _HeroCard extends StatelessWidget {
     return (total / todayGoals.length).clamp(0.0, 1.0);
   }
 
-  String? _subtitleCopy(AppLocalizations l) {
-    final value = streak;
-    if (value == null) return null;
-    if (value == 0) return l.homeStreakBadge(value);
-    if (value == 1) return l.homeStreakOne;
-    return l.homeStreakMany(value);
-  }
-
   LingAiMascotPose _mascotPose(double progress) {
     if (progress >= 1.0) return LingAiMascotPose.celebrate;
     if (atRisk) return LingAiMascotPose.idle;
@@ -1293,8 +1296,12 @@ class _HeroCard extends StatelessWidget {
     final l = l10nOf(context);
     final progress = _progress();
     final fallbackLang = greeting.fallbackWord.language?.call(l);
-    final ink = isDark ? Theme.of(context).colorScheme.onSurface : const Color(0xFF1C1917);
-    final muted = isDark ? LingAiPalette.secondaryInk(context) : const Color(0xFF6B7280);
+    final ink = isDark
+        ? Theme.of(context).colorScheme.onSurface
+        : const Color(0xFF1C1917);
+    final muted = isDark
+        ? LingAiPalette.secondaryInk(context)
+        : const Color(0xFF6B7280);
     final todayGoals = dailyGoals.where((g) => g.isToday).toList();
     final completedToday = todayGoals.where((g) => g.completed).length;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
@@ -1310,10 +1317,7 @@ class _HeroCard extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 3,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                 decoration: BoxDecoration(
                   color: isDark
                       ? Theme.of(context).colorScheme.primaryContainer
@@ -1377,10 +1381,10 @@ class _HeroCard extends StatelessWidget {
               color: ink,
             ),
           ),
-          const SizedBox(height: 2),
-          if (userName != null)
+          if (userName == null) ...[
+            const SizedBox(height: 2),
             Text(
-              l.homeWelcomeBack(userName!),
+              greeting.meaning,
               softWrap: true,
               maxLines: stackGreeting ? 4 : 2,
               overflow: stackGreeting
@@ -1391,17 +1395,8 @@ class _HeroCard extends StatelessWidget {
                 fontWeight: FontWeight.w600,
                 color: muted,
               ),
-            )
-          else
-            Text(
-              greeting.meaning,
-              softWrap: true,
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: muted,
-              ),
             ),
+          ],
         ] else if (userName != null) ...[
           Text(
             l.homeWelcomeBack(userName!),
@@ -1419,18 +1414,6 @@ class _HeroCard extends StatelessWidget {
             ),
           ),
         ],
-        if (_subtitleCopy(l) case final subtitle?) ...[
-          const SizedBox(height: 6),
-          Text(
-            subtitle,
-            softWrap: true,
-            style: TextStyle(
-              fontSize: 13.5,
-              color: muted,
-              height: 1.35,
-            ),
-          ),
-        ],
       ],
     );
 
@@ -1441,6 +1424,7 @@ class _HeroCard extends StatelessWidget {
       progress: progress,
       ink: ink,
       muted: muted,
+      onTap: onDailyGoals,
     );
 
     final card = Container(
@@ -1473,19 +1457,27 @@ class _HeroCard extends StatelessWidget {
           const SizedBox(height: 14),
           // Daily goal as a clear target with a flat red bar (v4 item 3).
           Semantics(
-            key: const Key('home-goal-ring'),
-            label: l.homeGoalRing((progress * 100).toInt()),
-            excludeSemantics: true,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Theme.of(context).colorScheme.surfaceContainerHigh
-                    : kHomeV4Fill,
-                borderRadius: BorderRadius.circular(16),
+            label: onDailyGoals == null ? null : 'Daily goals',
+            button: onDailyGoals == null ? null : true,
+            explicitChildNodes: true,
+            child: Semantics(
+              key: const Key('home-goal-ring'),
+              label: l.homeGoalRing((progress * 100).toInt()),
+              excludeSemantics: true,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? Theme.of(context).colorScheme.surfaceContainerHigh
+                      : kHomeV4Fill,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: goalDetails,
               ),
-              child: goalDetails,
             ),
           ),
           const SizedBox(height: 10),
@@ -1498,99 +1490,6 @@ class _HeroCard extends StatelessWidget {
             days: weekState.days,
             ink: ink,
             muted: muted,
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              if (streak != null &&
-                  (MediaQuery.sizeOf(context).width < 360 ||
-                      MediaQuery.textScalerOf(context).scale(1) >= 1.4))
-                Semantics(
-                  label: l.homeStreakSemantics(streak!),
-                  excludeSemantics: true,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? Theme.of(context).colorScheme.surfaceContainerHigh
-                          : kHomeV4Fill,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.local_fire_department_rounded,
-                          size: 15,
-                          color: LingAiPalette.orange,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            l.homeStreakBadge(streak!),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: LingAiPalette.ink,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              Semantics(
-                label: l.homeDailyGoals,
-                button: true,
-                excludeSemantics: true,
-                child: InkWell(
-                  onTap: onDailyGoals,
-                  borderRadius: BorderRadius.circular(999),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? Theme.of(context).colorScheme.surfaceContainerHigh
-                          : kHomeV4Fill,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.flag_outlined,
-                          size: 14,
-                          color: LingAiPalette.red,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            l.homeDailyGoals,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: ink,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
           ),
         ],
       ),
@@ -1681,6 +1580,7 @@ class _WeeklyDotsStrip extends StatelessWidget {
 class _TodayGoalStrip extends StatelessWidget {
   const _TodayGoalStrip({
     super.key,
+    this.onTap,
     required this.goals,
     required this.completed,
     required this.progress,
@@ -1688,6 +1588,7 @@ class _TodayGoalStrip extends StatelessWidget {
     required this.muted,
   });
 
+  final VoidCallback? onTap;
   final List<DailyGoal> goals;
   final int completed;
   final double progress;
@@ -1709,14 +1610,16 @@ class _TodayGoalStrip extends StatelessWidget {
     final done = total > 0 && completed == total;
     String target;
     if (total == 0) {
-      target = 'Start a lesson to count today';
+      // No goal stored yet today: show the app's own default lesson target.
+      target = '0 of 3 lessons';
     } else if (total == 1) {
       final g = goals.first;
-      target = '${g.current.clamp(0, g.target)} of ${g.target} ${_unit(g.type)}';
+      target =
+          '${g.current.clamp(0, g.target)} of ${g.target} ${_unit(g.type)}';
     } else {
       target = '$completed of $total daily goals done';
     }
-    return Column(
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
@@ -1747,6 +1650,35 @@ class _TodayGoalStrip extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+            if (!done) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: LingAiPalette.gold,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.bolt_rounded,
+                      size: 13,
+                      color: LingAiPalette.ink,
+                    ),
+                    SizedBox(width: 2),
+                    Text(
+                      'XP reward',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: LingAiPalette.ink,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             if (done) ...[
               const SizedBox(width: 8),
               Container(
@@ -1758,7 +1690,11 @@ class _TodayGoalStrip extends StatelessWidget {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.check_rounded, size: 13, color: LingAiPalette.ink),
+                    Icon(
+                      Icons.check_rounded,
+                      size: 13,
+                      color: LingAiPalette.ink,
+                    ),
                     SizedBox(width: 3),
                     Text(
                       'Goal done',
@@ -1788,6 +1724,12 @@ class _TodayGoalStrip extends StatelessWidget {
         ),
       ],
     );
+    if (onTap == null) return content;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: content,
+    );
   }
 }
 
@@ -1812,115 +1754,129 @@ class _QuickActionsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = <({
-      Key key,
-      String label,
-      IconData icon,
-      Color bg,
-      Color fg,
-      VoidCallback onTap,
-    })>[
-      (
-        key: const Key('home-quick-review'),
-        label: 'Review',
-        icon: Icons.style_outlined,
-        bg: isDark
-            ? Theme.of(context).colorScheme.surfaceContainerHigh
-            : const Color(0xFFFEF8E1),
-        fg: isDark ? Theme.of(context).colorScheme.onSurface : const Color(0xFF7A5A00),
-        onTap: onReview,
-      ),
-      (
-        key: const Key('home-quick-lingai'),
-        label: 'LingAI',
-        icon: Icons.forum_outlined,
-        bg: isDark
-            ? Theme.of(context).colorScheme.primaryContainer
-            : const Color(0xFFFCECE9),
-        fg: LingAiPalette.red,
-        onTap: onLingAi,
-      ),
-      (
-        key: const Key('home-quick-games'),
-        label: 'Games',
-        icon: Icons.sports_esports_outlined,
-        bg: isDark
-            ? Theme.of(context).colorScheme.surfaceContainerHigh
-            : const Color(0xFFFDF1E6),
-        fg: isDark ? Theme.of(context).colorScheme.onSurface : const Color(0xFF8A4208),
-        onTap: onGames,
-      ),
-      (
-        key: const Key('home-quick-search'),
-        label: 'Search',
-        icon: Icons.search_rounded,
-        bg: isDark
-            ? Theme.of(context).colorScheme.surfaceContainerHigh
-            : const Color(0xFFF3F4F6),
-        fg: isDark ? Theme.of(context).colorScheme.onSurface : const Color(0xFF374151),
-        onTap: onSearch,
-      ),
-    ];
+    final items =
+        <
+          ({
+            Key key,
+            String label,
+            IconData icon,
+            Color bg,
+            Color fg,
+            VoidCallback onTap,
+          })
+        >[
+          (
+            key: const Key('home-quick-review'),
+            label: 'Review',
+            icon: Icons.style_outlined,
+            bg: isDark
+                ? Theme.of(context).colorScheme.surfaceContainerHigh
+                : const Color(0xFFFEF8E1),
+            fg: isDark
+                ? Theme.of(context).colorScheme.onSurface
+                : const Color(0xFF7A5A00),
+            onTap: onReview,
+          ),
+          (
+            key: const Key('home-quick-lingai'),
+            label: 'LingAI',
+            icon: Icons.forum_outlined,
+            bg: isDark
+                ? Theme.of(context).colorScheme.primaryContainer
+                : const Color(0xFFFCECE9),
+            fg: LingAiPalette.red,
+            onTap: onLingAi,
+          ),
+          (
+            key: const Key('home-quick-games'),
+            label: 'Games',
+            icon: Icons.sports_esports_outlined,
+            bg: isDark
+                ? Theme.of(context).colorScheme.surfaceContainerHigh
+                : const Color(0xFFFDF1E6),
+            fg: isDark
+                ? Theme.of(context).colorScheme.onSurface
+                : const Color(0xFF8A4208),
+            onTap: onGames,
+          ),
+          (
+            key: const Key('home-quick-search'),
+            label: 'Search',
+            icon: Icons.search_rounded,
+            bg: isDark
+                ? Theme.of(context).colorScheme.surfaceContainerHigh
+                : const Color(0xFFF3F4F6),
+            fg: isDark
+                ? Theme.of(context).colorScheme.onSurface
+                : const Color(0xFF374151),
+            onTap: onSearch,
+          ),
+        ];
 
-    final useGrid = MediaQuery.sizeOf(context).width < 340 ||
+    final useGrid =
+        MediaQuery.sizeOf(context).width < 340 ||
         MediaQuery.textScalerOf(context).scale(1) >= 1.5;
-    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+    final ink = isDark
+        ? Theme.of(context).colorScheme.onSurface
+        : LingAiPalette.ink;
 
-    Widget tile(({
-      Key key,
-      String label,
-      IconData icon,
-      Color bg,
-      Color fg,
-      VoidCallback onTap,
-    }) item) =>
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            key: item.key,
-            onTap: item.onTap,
-            borderRadius: BorderRadius.circular(18),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Theme.of(context).colorScheme.surfaceContainerLow
-                    : Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark
-                      ? Theme.of(context).colorScheme.outlineVariant
-                      : const Color(0xFFE5E7EB),
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: isKidsMode ? 42 : 36,
-                    height: isKidsMode ? 42 : 36,
-                    decoration: BoxDecoration(
-                      color: item.bg,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(item.icon, color: item.fg, size: 19),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: ink,
-                    ),
-                  ),
-                ],
-              ),
+    Widget tile(
+      ({
+        Key key,
+        String label,
+        IconData icon,
+        Color bg,
+        Color fg,
+        VoidCallback onTap,
+      })
+      item,
+    ) => Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: item.key,
+        onTap: item.onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+          decoration: BoxDecoration(
+            color: isDark
+                ? Theme.of(context).colorScheme.surfaceContainerLow
+                : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isDark
+                  ? Theme.of(context).colorScheme.outlineVariant
+                  : const Color(0xFFE5E7EB),
             ),
           ),
-        );
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: isKidsMode ? 42 : 36,
+                height: isKidsMode ? 42 : 36,
+                decoration: BoxDecoration(
+                  color: item.bg,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(item.icon, color: item.fg, size: 19),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: ink,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
 
     if (useGrid) {
       return Column(
@@ -1959,10 +1915,7 @@ class _QuickActionsRow extends StatelessWidget {
 
 /// Solid #C7463A unit header band (flat fill, no gradient).
 class _UnitHeaderBand extends StatelessWidget {
-  const _UnitHeaderBand({
-    required this.language,
-    required this.onOverviewTap,
-  });
+  const _UnitHeaderBand({required this.language, required this.onOverviewTap});
 
   final Language language;
   final VoidCallback onOverviewTap;
@@ -2030,7 +1983,11 @@ class _UnitHeaderBand extends StatelessWidget {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(999),
                           child: LinearProgressIndicator(
-                            value: language.completed.clamp(0, language.total_count) /
+                            value:
+                                language.completed.clamp(
+                                  0,
+                                  language.total_count,
+                                ) /
                                 language.total_count,
                             minHeight: 6,
                             backgroundColor: const Color(0x55FFFFFF),
@@ -2125,7 +2082,11 @@ class _ContinueArtTile extends StatelessWidget {
       return Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(asset, fit: BoxFit.cover, alignment: const Alignment(0, 0.30)),
+          Image.asset(
+            asset,
+            fit: BoxFit.cover,
+            alignment: const Alignment(0, 0.30),
+          ),
         ],
       );
     }
@@ -2170,24 +2131,15 @@ class _ContinueCard extends StatelessWidget {
     final l = l10nOf(context);
     final progress = _languageProgress(language);
     final percent = (progress * 100).toInt();
-    final hasCounts = language.total_count > 0;
-    final nextLesson = hasCounts
-        ? (language.completed + 1).clamp(1, language.total_count)
-        : null;
-    final ink = isDark ? Theme.of(context).colorScheme.onSurface : const Color(0xFF1C1917);
-    final muted = isDark ? LingAiPalette.secondaryInk(context) : const Color(0xFF6B7280);
+    final ink = isDark
+        ? Theme.of(context).colorScheme.onSurface
+        : const Color(0xFF1C1917);
     final cardBg = isDark
         ? Theme.of(context).colorScheme.surfaceContainerLow
         : const Color(0xFFFFFFFF);
     final borderCol = isDark
         ? Theme.of(context).colorScheme.outlineVariant
         : const Color(0xFFE5E7EB);
-    final levelText = language.level_language.trim();
-    final badgeText = [
-      if (levelText.isNotEmpty) levelText,
-      if (nextLesson != null) 'Lesson $nextLesson of ${language.total_count}',
-    ].join(' · ');
-
     return Semantics(
       container: true,
       label: l.homeContinueLabel(language.name, percent),
@@ -2216,30 +2168,6 @@ class _ContinueCard extends StatelessWidget {
                       height: isKidsMode ? 160 : 148,
                       radius: 0,
                     ),
-                    if (badgeText.isNotEmpty)
-                      PositionedDirectional(
-                        top: 10,
-                        start: 12,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xF2FFFFFF),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: const Color(0x14000000)),
-                          ),
-                          child: Text(
-                            badgeText,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF1C1917),
-                            ),
-                          ),
-                        ),
-                      ),
                   ],
                 ),
               ),
@@ -2274,51 +2202,6 @@ class _ContinueCard extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 3),
-                              ExcludeSemantics(
-                                child: Text(
-                                  hasCounts
-                                      ? '${language.completed.clamp(0, language.total_count)} of ${language.total_count} lessons done'
-                                      : l.homePercentComplete(percent),
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: muted,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        SizedBox(
-                          width: 48,
-                          height: 48,
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              CircularProgressIndicator(
-                                value: progress,
-                                strokeWidth: 4.5,
-                                strokeCap: StrokeCap.round,
-                                backgroundColor: const Color(0xFFEDEEF0),
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                  LingAiPalette.red,
-                                ),
-                              ),
-                              Center(
-                                child: Text(
-                                  hasCounts
-                                      ? '${language.completed.clamp(0, language.total_count)}/${language.total_count}'
-                                      : '$percent%',
-                                  textScaler: TextScaler.noScaling,
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: ink,
-                                  ),
-                                ),
-                              ),
                             ],
                           ),
                         ),
@@ -2342,7 +2225,10 @@ class _ContinueCard extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                               ),
-                              icon: const Icon(Icons.play_arrow_rounded, size: 21),
+                              icon: const Icon(
+                                Icons.play_arrow_rounded,
+                                size: 21,
+                              ),
                               label: Text(
                                 l.continueButton,
                                 style: const TextStyle(
@@ -2363,7 +2249,9 @@ class _ContinueCard extends StatelessWidget {
                               onPressed: onPractice,
                               style: OutlinedButton.styleFrom(
                                 backgroundColor: isDark
-                                    ? Theme.of(context).colorScheme.surfaceContainerHigh
+                                    ? Theme.of(
+                                        context,
+                                      ).colorScheme.surfaceContainerHigh
                                     : Colors.white,
                                 foregroundColor: ink,
                                 side: BorderSide(color: borderCol),
@@ -2371,7 +2259,10 @@ class _ContinueCard extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                               ),
-                              icon: const Icon(Icons.mic_none_rounded, size: 18),
+                              icon: const Icon(
+                                Icons.mic_none_rounded,
+                                size: 18,
+                              ),
                               label: const Text(
                                 'Practice',
                                 maxLines: 1,
@@ -2400,6 +2291,12 @@ class _ContinueCard extends StatelessWidget {
 /// Honest mini progress-step path directly below Continue: derives up to 5
 /// numbered lesson steps strictly from [language.total_count]/[completed],
 /// or 4 milestone steps (25/50/75/100%) when lesson counts are not populated.
+/// Duolingo-style lesson path directly below Continue: derives up to 5
+/// lesson steps strictly from [language.total_count]/[completed], or 4
+/// milestone steps (25/50/75/100%) when lesson counts are not populated.
+/// Large nodes wind gently left and right, joined by thick connectors;
+/// done = gold check, current = red with START, locked = grey; the mascot
+/// stands beside the current node. Tapping the current node opens the lesson.
 class _MiniLessonPath extends StatelessWidget {
   const _MiniLessonPath({
     required this.language,
@@ -2411,10 +2308,18 @@ class _MiniLessonPath extends StatelessWidget {
   final bool isDark;
   final VoidCallback onCurrentTap;
 
+  static const double _node = 64;
+  static const double _currentNode = 76;
+  static const double _rowH = 100;
+  static const double _topPad = 8;
+  static const List<double> _wave = [0, 0.62, 0.95, 0.62, 0, -0.62, -0.95];
+
   @override
   Widget build(BuildContext context) {
     final hasCounts = language.total_count > 0;
-    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+    final ink = isDark
+        ? Theme.of(context).colorScheme.onSurface
+        : LingAiPalette.ink;
     final muted = LingAiPalette.secondaryInk(context);
 
     final nodes = <({String label, bool done, bool current})>[];
@@ -2433,7 +2338,11 @@ class _MiniLessonPath extends StatelessWidget {
       }
       if (nodes.every((n) => !n.current) && nodes.isNotEmpty) {
         final last = nodes.last;
-        nodes[nodes.length - 1] = (label: last.label, done: last.done, current: true);
+        nodes[nodes.length - 1] = (
+          label: last.label,
+          done: last.done,
+          current: true,
+        );
       }
     } else {
       final pct = (_languageProgress(language) * 100).toInt();
@@ -2447,62 +2356,115 @@ class _MiniLessonPath extends StatelessWidget {
       }
     }
 
-    // Duolingo-style winding path: nodes step left/centre/right in a wave.
-    // Duolingo-style path: large nodes joined by thick connectors; the
-    // current node is red with a START label and the mascot beside it.
     return Container(
       key: const Key('home-mini-path'),
-      padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (var i = 0; i < nodes.length; i++) ...[
-            _PathNodeChip(
-              label: nodes[i].label,
-              done: nodes[i].done,
-              current: nodes[i].current,
-              ink: ink,
-              muted: muted,
-              onTap: nodes[i].current ? onCurrentTap : null,
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final w = constraints.maxWidth;
+          final cx = w / 2;
+          final amp = (w * 0.2).clamp(40.0, 84.0);
+          final centers = <Offset>[
+            for (var i = 0; i < nodes.length; i++)
+              Offset(
+                cx + _wave[i % _wave.length] * amp,
+                _topPad + _rowH * i + _rowH / 2,
+              ),
+          ];
+          final rtl = Directionality.of(context) == TextDirection.rtl;
+          double dx(double x) => rtl ? w - x : x;
+          final children = <Widget>[
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _PathConnectorsPainter(
+                  points: [for (final c in centers) Offset(dx(c.dx), c.dy)],
+                  doneFlags: [for (final n in nodes) n.done],
+                  track: isDark
+                      ? Theme.of(context).colorScheme.surfaceContainerHigh
+                      : const Color(0xFFE9E6E3),
+                ),
+              ),
             ),
-            if (i < nodes.length - 1)
-              Expanded(
-                child: Container(
-                  height: 8,
-                  margin: const EdgeInsetsDirectional.only(
-                    start: 3,
-                    end: 3,
-                    bottom: 24,
-                  ),
-                  decoration: BoxDecoration(
-                    color: nodes[i].done
-                        ? LingAiPalette.gold
-                        : const Color(0xFFE4E1DF),
-                    borderRadius: BorderRadius.circular(4),
+          ];
+          var currentIndex = nodes.indexWhere((n) => n.current);
+          for (var i = 0; i < nodes.length; i++) {
+            final n = nodes[i];
+            final size = n.current ? _currentNode : _node;
+            children.add(
+              Positioned(
+                left: dx(centers[i].dx) - _currentNode / 2 - 8,
+                top: centers[i].dy - size / 2,
+                width: _currentNode + 16,
+                child: Center(
+                  child: _PathNodeChip(
+                    label: n.label,
+                    done: n.done,
+                    current: n.current,
+                    ink: ink,
+                    muted: muted,
+                    onTap: n.current ? onCurrentTap : null,
                   ),
                 ),
               ),
-          ],
-        ],
-          ),
-          const Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(end: 4),
-              child: LingAiMascot(
-                pose: LingAiMascotPose.pointLeft,
-                size: 48,
-                decorative: true,
+            );
+          }
+          if (currentIndex >= 0) {
+            final c = centers[currentIndex];
+            final onRight = c.dx <= cx;
+            const mascot = 84.0;
+            final left = onRight
+                ? c.dx + _currentNode / 2 + 18
+                : c.dx - _currentNode / 2 - 18 - mascot;
+            children.add(
+              Positioned(
+                left: rtl ? w - left - mascot : left,
+                top: c.dy - mascot / 2 + 6,
+                child: LingAiMascot(
+                  pose: onRight
+                      ? LingAiMascotPose.pointLeft
+                      : LingAiMascotPose.pointRight,
+                  size: mascot,
+                  decorative: true,
+                ),
               ),
-            ),
-          ),
-        ],
+            );
+          }
+          return SizedBox(
+            height: _topPad + _rowH * nodes.length,
+            child: Stack(clipBehavior: Clip.none, children: children),
+          );
+        },
       ),
     );
   }
+}
+
+class _PathConnectorsPainter extends CustomPainter {
+  const _PathConnectorsPainter({
+    required this.points,
+    required this.doneFlags,
+    required this.track,
+  });
+
+  final List<Offset> points;
+  final List<bool> doneFlags;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i < points.length - 1; i++) {
+      final paint = Paint()
+        ..color = doneFlags[i] ? LingAiPalette.gold : track
+        ..strokeWidth = 12
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke;
+      canvas.drawLine(points[i], points[i + 1], paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PathConnectorsPainter old) =>
+      old.points != points || old.doneFlags != doneFlags || old.track != track;
 }
 
 class _PathNodeChip extends StatelessWidget {
@@ -2529,73 +2491,107 @@ class _PathNodeChip extends StatelessWidget {
         : (done ? LingAiPalette.gold : const Color(0xFFE4E1DF));
     final fg = current
         ? Colors.white
-        : (done ? LingAiPalette.ink : muted);
+        : (done ? LingAiPalette.ink : const Color(0xFF8C8681));
+    final size = current ? _MiniLessonPath._currentNode : _MiniLessonPath._node;
+    // Flat "3D" lip under each node, Duolingo-style, no gradient or glow.
+    final lip = current
+        ? const Color(0xFF9E3429)
+        : (done ? const Color(0xFFD9A927) : const Color(0xFFCFCBC7));
+    final locked = !done && !current;
     final circle = Container(
-      width: current ? 60 : 50,
-      height: current ? 60 : 50,
+      width: size,
+      height: size + 6,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: fill,
-        border: current
-            ? Border.all(color: LingAiPalette.redTint, width: 5)
-            : null,
+        color: lip,
+        borderRadius: BorderRadius.circular(size),
       ),
-      child: Center(
-        child: done
-            ? Icon(Icons.check_rounded, size: 28, color: fg)
-            : Text(
-                label,
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(
-                  fontSize: label.length > 2 ? 13 : 20,
-                  fontWeight: FontWeight.w800,
-                  color: fg,
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: fill,
+          border: current ? Border.all(color: Colors.white, width: 4) : null,
+        ),
+        child: Center(
+          child: done
+              ? Icon(Icons.check_rounded, size: 34, color: fg)
+              : (locked && label.length <= 2
+                    ? Icon(Icons.lock_rounded, size: 26, color: fg)
+                    : Text(
+                        label,
+                        textScaler: TextScaler.noScaling,
+                        style: TextStyle(
+                          fontSize: label.length > 2 ? 15 : 24,
+                          fontWeight: FontWeight.w800,
+                          color: fg,
+                        ),
+                      )),
+        ),
+      ),
+    );
+
+    // START sits centred above the current node.
+    final wrapped = !current
+        ? circle
+        : SizedBox(
+            width: size,
+            height: size + 6,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                circle,
+                Positioned(
+                  left: size + 10,
+                  top: (size + 6) / 2 - 15,
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: LingAiPalette.red, width: 2),
+                      ),
+                      child: const Text(
+                        'START',
+                        textScaler: TextScaler.noScaling,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                          color: LingAiPalette.red,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
+            ),
+          );
+
+    if (onTap == null) {
+      return Semantics(
+        label: done ? 'Lesson $label, done' : 'Lesson $label, locked',
+        excludeSemantics: true,
+        child: wrapped,
+      );
+    }
+    return Semantics(
+      label: 'Lesson $label, start',
+      button: true,
+      excludeSemantics: true,
+      child: InkWell(
+        key: const Key('home-path-current-node'),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: wrapped,
       ),
-    );
-
-    final wrapped = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (current)
-          Container(
-            margin: const EdgeInsets.only(bottom: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: LingAiPalette.red, width: 2),
-            ),
-            child: const Text(
-              'START',
-              textScaler: TextScaler.noScaling,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.8,
-                color: LingAiPalette.red,
-              ),
-            ),
-          )
-        else
-          const SizedBox.shrink(),
-        circle,
-      ],
-    );
-
-    if (onTap == null) return wrapped;
-    return InkWell(
-      key: const Key('home-path-current-node'),
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
-      child: wrapped,
     );
   }
 }
 
-/// Word / phrase card in the selected learning language with Listen and
-/// Save to Living Dictionary (deduplicated via [LingAiSavedWords]).
 class _PhraseOfTheDayCard extends StatefulWidget {
   const _PhraseOfTheDayCard({
     required this.greeting,
@@ -2734,13 +2730,15 @@ class _PhraseOfTheDayCardState extends State<_PhraseOfTheDayCard> {
                   backgroundColor: saved
                       ? const Color(0xFFFCECE9)
                       : (widget.isDark
-                          ? Theme.of(context).colorScheme.surfaceContainerHigh
-                          : Colors.white),
+                            ? Theme.of(context).colorScheme.surfaceContainerHigh
+                            : Colors.white),
                   foregroundColor: saved ? LingAiPalette.red : ink,
                   disabledBackgroundColor: const Color(0xFFFCECE9),
                   disabledForegroundColor: LingAiPalette.red,
                   side: BorderSide(
-                    color: saved ? LingAiPalette.red.withValues(alpha: 0.35) : borderCol,
+                    color: saved
+                        ? LingAiPalette.red.withValues(alpha: 0.35)
+                        : borderCol,
                   ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -2752,7 +2750,9 @@ class _PhraseOfTheDayCardState extends State<_PhraseOfTheDayCard> {
                   ),
                 ),
                 icon: Icon(
-                  saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                  saved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
                   size: 17,
                 ),
                 label: Text(
@@ -2888,8 +2888,12 @@ class _LanguageArtCard extends StatelessWidget {
     final borderCol = isDark
         ? Theme.of(context).colorScheme.outlineVariant
         : const Color(0xFFE5E7EB);
-    final ink = isDark ? Theme.of(context).colorScheme.onSurface : const Color(0xFF1C1917);
-    final muted = isDark ? LingAiPalette.secondaryInk(context) : const Color(0xFF6B7280);
+    final ink = isDark
+        ? Theme.of(context).colorScheme.onSurface
+        : const Color(0xFF1C1917);
+    final muted = isDark
+        ? LingAiPalette.secondaryInk(context)
+        : const Color(0xFF6B7280);
     final artHeight = isKidsMode ? 132.0 : 122.0;
 
     return Opacity(
@@ -2949,7 +2953,9 @@ class _LanguageArtCard extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.all(isKidsMode ? 14 : 12),
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: isKidsMode ? 90 : 82),
+                    constraints: BoxConstraints(
+                      minHeight: isKidsMode ? 90 : 82,
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2970,7 +2976,8 @@ class _LanguageArtCard extends StatelessWidget {
                                 color: ink,
                               ),
                             ),
-                            if (_nativeLine(language.name) case final line?) ...[
+                            if (_nativeLine(language.name)
+                                case final line?) ...[
                               const SizedBox(height: 2),
                               BidiText(
                                 line,
@@ -2979,7 +2986,8 @@ class _LanguageArtCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontFamily: LingAfriqFonts.text,
-                                  fontFamilyFallback: LingAfriqFonts.textFallback,
+                                  fontFamilyFallback:
+                                      LingAfriqFonts.textFallback,
                                   fontSize: 12,
                                   color: muted,
                                 ),
@@ -2996,7 +3004,9 @@ class _LanguageArtCard extends StatelessWidget {
                             ),
                             decoration: BoxDecoration(
                               color: isDark
-                                  ? Theme.of(context).colorScheme.surfaceContainerHigh
+                                  ? Theme.of(
+                                      context,
+                                    ).colorScheme.surfaceContainerHigh
                                   : const Color(0xFFF1F2F4),
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -3070,7 +3080,9 @@ class _LanguageArtCard extends StatelessWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: isDark
-                                      ? Theme.of(context).colorScheme.surfaceContainerHigh
+                                      ? Theme.of(
+                                          context,
+                                        ).colorScheme.surfaceContainerHigh
                                       : const Color(0xFFF7F8FA),
                                   borderRadius: BorderRadius.circular(999),
                                   border: Border.all(color: borderCol),
@@ -3178,11 +3190,7 @@ class _NoticeBanner extends StatelessWidget {
             ),
             if (mascotPose != null) ...[
               const SizedBox(width: 8),
-              LingAiMascot(
-                pose: mascotPose!,
-                size: 46,
-                decorative: true,
-              ),
+              LingAiMascot(pose: mascotPose!, size: 46, decorative: true),
             ],
           ],
         ),

@@ -142,7 +142,9 @@ class HomeV4QuestsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+    final ink = isDark
+        ? Theme.of(context).colorScheme.onSurface
+        : LingAiPalette.ink;
     final rows = challenges.take(3).toList();
     return Material(
       color: Colors.transparent,
@@ -305,11 +307,15 @@ class HomeV4LeagueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+    final ink = isDark
+        ? Theme.of(context).colorScheme.onSurface
+        : LingAiPalette.ink;
     final details = <String>[
       if (rank > 0) 'You are #$rank this week',
       if (promoteCount > 0) 'Top $promoteCount move up',
-      daysLeft <= 0 ? 'Ends today' : (daysLeft == 1 ? '1 day left' : '$daysLeft days left'),
+      daysLeft <= 0
+          ? 'Ends today'
+          : (daysLeft == 1 ? '1 day left' : '$daysLeft days left'),
     ];
     return Material(
       color: Colors.transparent,
@@ -375,6 +381,7 @@ class HomeV4BadgesShelf extends StatelessWidget {
     super.key,
     required this.earned,
     required this.nextLocked,
+    this.upcomingLocked = const [],
     required this.earnedCount,
     required this.totalCount,
     required this.isDark,
@@ -383,6 +390,7 @@ class HomeV4BadgesShelf extends StatelessWidget {
 
   final List<Badge> earned;
   final Badge? nextLocked;
+  final List<Badge> upcomingLocked;
   final int earnedCount;
   final int totalCount;
   final bool isDark;
@@ -390,7 +398,9 @@ class HomeV4BadgesShelf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+    final ink = isDark
+        ? Theme.of(context).colorScheme.onSurface
+        : LingAiPalette.ink;
     Widget tile(Badge b, {required bool locked}) => SizedBox(
       width: 72,
       child: Column(
@@ -452,7 +462,13 @@ class HomeV4BadgesShelf extends StatelessWidget {
                       tile(b, locked: false),
                       const SizedBox(width: 6),
                     ],
-                    if (nextLocked != null) tile(nextLocked!, locked: true),
+                    for (final b
+                        in (upcomingLocked.isNotEmpty
+                            ? upcomingLocked
+                            : [if (nextLocked != null) nextLocked!])) ...[
+                      tile(b, locked: true),
+                      const SizedBox(width: 6),
+                    ],
                   ],
                 ),
               ),
@@ -490,7 +506,9 @@ class HomeV4StreakCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
           decoration: BoxDecoration(
-            color: celebration ? LingAiPalette.goldTint : LingAiPalette.warmTint,
+            color: celebration
+                ? LingAiPalette.goldTint
+                : LingAiPalette.warmTint,
             borderRadius: BorderRadius.circular(18),
           ),
           child: Row(
@@ -499,11 +517,15 @@ class HomeV4StreakCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: celebration ? LingAiPalette.gold : LingAiPalette.orange,
+                  color: celebration
+                      ? LingAiPalette.gold
+                      : LingAiPalette.orange,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  celebration ? Icons.workspace_premium_rounded : Icons.flag_rounded,
+                  celebration
+                      ? Icons.workspace_premium_rounded
+                      : Icons.flag_rounded,
                   color: LingAiPalette.ink,
                   size: 22,
                 ),
