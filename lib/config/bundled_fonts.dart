@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:lingafriq/screens/quiz/interactive/picture_quiz_credits.dart';
+
 /// Google Fonts families the app uses, keyed by family name as passed to
 /// [GoogleFonts.getFont]. Every variant ships in assets/google_fonts/ with its
 /// OFL licence, so no font request ever leaves the device (audit #5:
@@ -37,6 +39,7 @@ const Map<String, String> kLingAfriqFontLicences = {
 void configureBundledFonts() {
   GoogleFonts.config.allowRuntimeFetching = false;
   LicenseRegistry.addLicense(_fontLicences);
+  registerPictureQuizCredits();
 }
 
 Stream<LicenseEntry> _fontLicences() async* {

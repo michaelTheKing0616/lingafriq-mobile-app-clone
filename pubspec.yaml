@@ -202,6 +202,7 @@ flutter:
     - lib/l10n/guidelines/community_guidelines_zu.arb
     - assets/images/
     - assets/images/mascots/
+    - assets/images/picture_quiz/
     - assets/rive/lingafriq/silhouettes/
     - assets/alphabets/
     - assets/fonts/

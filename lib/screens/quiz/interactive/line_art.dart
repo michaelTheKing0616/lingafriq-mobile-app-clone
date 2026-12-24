@@ -7,6 +7,8 @@ import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 /// Original line-art drawings of everyday objects for picture quizzes.
 /// All drawings share one stroke style: 3px rounded ink strokes on a 100x100
 /// grid, with at most one warm accent fill. Drawn in code (no image assets).
+/// When a licence-free photo exists for the concept (see [kPictureQuizPhotos]),
+/// the photo is shown instead, cropped to a square with rounded corners.
 class LineArt extends StatelessWidget {
   const LineArt({
     super.key,
@@ -28,6 +30,8 @@ class LineArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final photo = kPictureQuizPhotos[concept];
+    if (photo != null) return _buildPhoto(photo);
     final art = CustomPaint(
       size: Size.square(size),
       painter: LineArtPainter(concept: concept, color: color),
@@ -45,13 +49,80 @@ class LineArt extends StatelessWidget {
             child: art,
           )
         : SizedBox.square(dimension: size, child: art);
+
     return Semantics(
       image: true,
       label: semanticLabel ?? 'Line drawing of a $concept',
       child: ExcludeSemantics(child: child),
     );
   }
+
+  Widget _buildPhoto(String asset) {
+    final radius = BorderRadius.circular(size * (framed ? 0.14 : 0.10));
+    final image = ClipRRect(
+      borderRadius: framed
+          ? BorderRadius.circular(math.max(0, size * 0.14 - 1.5))
+          : radius,
+      child: Image.asset(
+        asset,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: true,
+        errorBuilder: (_, __, ___) => CustomPaint(
+          size: Size.square(size),
+          painter: LineArtPainter(concept: concept, color: color),
+        ),
+      ),
+    );
+    final child = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: radius,
+        border: framed
+            ? Border.all(color: LqColors.border, width: 1.5)
+            : null,
+      ),
+      child: image,
+    );
+    return Semantics(
+      image: true,
+      label: semanticLabel ?? 'Photo of a $concept',
+      child: ExcludeSemantics(child: child),
+    );
+  }
 }
+
+/// Licence-free photos for picture-quiz concepts: one image per vocab key in
+/// [kPictureVocab]. Credits for CC BY photos: picture_quiz_credits.dart.
+const Map<String, String> kPictureQuizPhotos = {
+  'water': 'assets/images/picture_quiz/water.jpg',
+  'food': 'assets/images/picture_quiz/food.jpg',
+  'house': 'assets/images/picture_quiz/house.jpg',
+  'car': 'assets/images/picture_quiz/car.jpg',
+  'market': 'assets/images/picture_quiz/market.jpg',
+  'money': 'assets/images/picture_quiz/money.jpg',
+  'mother': 'assets/images/picture_quiz/mother.jpg',
+  'father': 'assets/images/picture_quiz/father.jpg',
+  'family': 'assets/images/picture_quiz/family.jpg',
+  'book': 'assets/images/picture_quiz/book.jpg',
+  'child': 'assets/images/picture_quiz/child.jpg',
+  'road': 'assets/images/picture_quiz/road.jpg',
+  'rain': 'assets/images/picture_quiz/rain.jpg',
+  'shop': 'assets/images/picture_quiz/shop.jpg',
+  'school': 'assets/images/picture_quiz/school.jpg',
+  'pepper': 'assets/images/picture_quiz/pepper.jpg',
+  'clothing': 'assets/images/picture_quiz/clothing.jpg',
+  'meat': 'assets/images/picture_quiz/meat.jpg',
+  'tea': 'assets/images/picture_quiz/tea.jpg',
+  'banana': 'assets/images/picture_quiz/banana.jpg',
+  'corn': 'assets/images/picture_quiz/corn.jpg',
+  'coffee': 'assets/images/picture_quiz/coffee.jpg',
+  'chicken': 'assets/images/picture_quiz/chicken.jpg',
+};
 
 class LineArtPainter extends CustomPainter {
   LineArtPainter({required this.concept, this.color = LqColors.ink});
