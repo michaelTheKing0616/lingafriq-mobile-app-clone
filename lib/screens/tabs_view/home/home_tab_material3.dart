@@ -36,6 +36,7 @@ import 'package:lingafriq/theme/lingafriq_fonts.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/supported_languages.dart';
 import 'package:lingafriq/widgets/bidi_text.dart';
+import 'package:lingafriq/widgets/griot/quiet_glass.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
 
@@ -329,22 +330,15 @@ Future<void> _showLessonDetailSheet(
       ? Theme.of(context).colorScheme.onSurface
       : LingAiPalette.ink;
   final muted = LingAiPalette.secondaryInk(context);
-  final sheetBg = isDark
-      ? Theme.of(context).colorScheme.surfaceContainerLow
-      : LingAiPalette.surface;
-
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
     builder: (sheetCtx) => SafeArea(
       top: false,
-      child: Container(
+      child: QuietGlass(
         key: const Key('home-lesson-sheet'),
-        decoration: BoxDecoration(
-          color: sheetBg,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -975,9 +969,8 @@ class HomeTabMaterial3 extends HookConsumerWidget {
     return Scaffold(
       backgroundColor: canvasBg,
       body: SafeArea(
-        child: Column(
-          children: [
-            _HomeTopBar(
+        child: _HomeFloatingTopBar(
+          bar: _HomeTopBar(
               title: greeting.word,
               languageLabel: greeting.fromSelectedLanguage
                   ? greeting.languageDisplay
@@ -998,9 +991,9 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                 ref.read(scaffoldKeyProvider).currentState?.openDrawer();
               },
             ),
-            Expanded(
-              child: CustomScrollView(
+          builder: (topInset) => CustomScrollView(
                 slivers: [
+                  SliverToBoxAdapter(child: SizedBox(height: topInset)),
                   if (isPendingGuardianMinor)
                     pad(
                       _NoticeBanner(
@@ -1066,10 +1059,56 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                   ...listSlivers,
                 ],
               ),
-            ),
-          ],
-        ),
+          ),
       ),
+    );
+  }
+}
+
+/// Home's floating top stats bar in the approved quiet-glass finish.
+/// The scroll body runs underneath it, so content is blurred through the
+/// glass once the page scrolls; [builder] receives the bar's measured
+/// height so the first screen keeps the v7 layout.
+class _HomeFloatingTopBar extends StatefulWidget {
+  const _HomeFloatingTopBar({required this.bar, required this.builder});
+
+  final Widget bar;
+  final Widget Function(double topInset) builder;
+
+  @override
+  State<_HomeFloatingTopBar> createState() => _HomeFloatingTopBarState();
+}
+
+class _HomeFloatingTopBarState extends State<_HomeFloatingTopBar> {
+  final GlobalKey _barKey = GlobalKey();
+  double _barHeight = 50;
+
+  void _measure() {
+    if (!mounted) return;
+    final box = _barKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    if ((box.size.height - _barHeight).abs() > 0.5) {
+      setState(() => _barHeight = box.size.height);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+    return Stack(
+      children: [
+        Positioned.fill(child: widget.builder(_barHeight)),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: QuietGlass(
+            key: _barKey,
+            hairline: QuietGlassHairline.bottomOnly,
+            child: widget.bar,
+          ),
+        ),
+      ],
     );
   }
 }
