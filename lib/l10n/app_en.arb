@@ -838,7 +838,7 @@
   "@voiceRetentionTitle": {
     "description": "Compliance batch 1 UI"
   },
-  "voiceRetentionBody": "Your voice is recorded only while you practise, to score pronunciation and turn speech into text. Recordings saved on this phone are deleted automatically.",
+  "voiceRetentionBody": "Your voice is recorded only while you practice, to score pronunciation and turn speech into text. Recordings saved on this phone are deleted automatically.",
   "@voiceRetentionBody": {
     "description": "Compliance batch 1 UI"
   },
@@ -1221,7 +1221,7 @@
   "@settingsDailyReminders": {
     "description": "Settings screen"
   },
-  "settingsDailyRemindersSub": "Get reminded to practise daily",
+  "settingsDailyRemindersSub": "Get reminded to practice daily",
   "@settingsDailyRemindersSub": {
     "description": "Settings screen"
   },
@@ -2365,7 +2365,7 @@
       }
     }
   },
-  "profDayDone": "practised",
+  "profDayDone": "practiced",
   "@profDayDone": {
     "description": "profDayDone"
   },
@@ -2519,7 +2519,7 @@
       }
     }
   },
-  "pgStreakStart": "Practise today to light your streak.",
+  "pgStreakStart": "Practice today to light your streak.",
   "@pgStreakStart": {
     "description": "No streak yet"
   },
@@ -3201,7 +3201,7 @@
   "@gmWelcome": {
     "description": "gmWelcome"
   },
-  "gmWelcomeSub": "Every game practises {language}.",
+  "gmWelcomeSub": "Every game practices {language}.",
   "@gmWelcomeSub": {
     "description": "gmWelcomeSub",
     "placeholders": {
@@ -3424,7 +3424,7 @@
       }
     }
   },
-  "dgStreakOn": "Keep it going — practise today to add a day.",
+  "dgStreakOn": "Keep it going — practice today to add a day.",
   "@dgStreakOn": {
     "description": "dgStreakOn"
   },
@@ -3931,7 +3931,7 @@
   "@gcMutedBlocked": {
     "description": "gcMutedBlocked"
   },
-  "gcPolieTitle": "Practise privately with LingAI (AI)",
+  "gcPolieTitle": "Practice privately with LingAI (AI)",
   "@gcPolieTitle": {
     "description": "gcLingAITitle"
   },
@@ -4175,7 +4175,7 @@
   "@gcLockedTeenTitle": {
     "description": "gcLockedTeenTitle"
   },
-  "gcLockedTeenBody": "To keep you safe, open chat with strangers is for adults. You can still practise with LingAI and your class.",
+  "gcLockedTeenBody": "To keep you safe, open chat with strangers is for adults. You can still practice with LingAI and your class.",
   "@gcLockedTeenBody": {
     "description": "gcLockedTeenBody"
   },
@@ -4195,7 +4195,7 @@
   "@gcLockedUnknownBody": {
     "description": "gcLockedUnknownBody"
   },
-  "gcPracticePolie": "Practise with LingAI",
+  "gcPracticePolie": "Practice with LingAI",
   "@gcPracticePolie": {
     "description": "gcPracticeLingAI"
   },
@@ -10250,7 +10250,7 @@
   "@revRvShadowErrorNext": {
     "description": "rev.rv_shadow.error.next"
   },
-  "revRvShadowPractice": "Pronunciation scoring is unavailable. You can keep practising without a ranked score.",
+  "revRvShadowPractice": "Pronunciation scoring is unavailable. You can keep practicing without a ranked score.",
   "@revRvShadowPractice": {
     "description": "rev.rv_shadow.practice"
   },
@@ -10700,7 +10700,7 @@
   "@revRvSpeakUnsure": {
     "description": "rev.rv_speak.unsure"
   },
-  "revRvSpeakPractice": "Pronunciation scoring is unavailable. You can keep practising without a ranked score.",
+  "revRvSpeakPractice": "Pronunciation scoring is unavailable. You can keep practicing without a ranked score.",
   "@revRvSpeakPractice": {
     "description": "rev.rv_speak.practice"
   },

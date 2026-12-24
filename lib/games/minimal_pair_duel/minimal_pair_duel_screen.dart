@@ -270,7 +270,7 @@ class _MinimalPairDuelScreenState extends ConsumerState<MinimalPairDuelScreen> {
         MinimalPairDuelPhase.results => _buildResults(context),
         MinimalPairDuelPhase.waitingForOpponent => _StateMessage(
             message: 'Waiting for your friend to finish the same set…',
-            actionLabel: 'Keep practising',
+            actionLabel: 'Keep practicing',
             onAction: () => setState(
               () => _phase = MinimalPairDuelPhase.practiceMode,
             ),

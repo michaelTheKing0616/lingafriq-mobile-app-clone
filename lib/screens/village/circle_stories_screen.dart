@@ -427,7 +427,7 @@ class _StoryComposerSheetState extends State<_StoryComposerSheet> {
             maxLines: 2,
             decoration: const InputDecoration(
               labelText: 'Caption (optional)',
-              hintText: 'What phrase are you practising?',
+              hintText: 'What phrase are you practicing?',
             ),
           ),
           SizedBox(height: PanAfricanSpacing.md),

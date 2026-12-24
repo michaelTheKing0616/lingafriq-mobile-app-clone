@@ -431,7 +431,7 @@ Future<void> _showLessonDetailSheet(
                   const SizedBox(height: 10),
                   _SheetStepRow(
                     icon: Icons.forum_rounded,
-                    title: 'Practise speaking',
+                    title: 'Practice speaking',
                     subtitle: 'Short session with LingAI',
                     ink: ink,
                     muted: muted,
@@ -486,7 +486,7 @@ Future<void> _showLessonDetailSheet(
                 ),
                 icon: const Icon(Icons.forum_rounded, size: 18),
                 label: const Text(
-                  'Practise with LingAI',
+                  'Practice with LingAI',
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -2169,7 +2169,7 @@ class _ContinueCard extends StatelessWidget {
                               ),
                               icon: const Icon(Icons.mic_none_rounded, size: 18),
                               label: const Text(
-                                'Practise',
+                                'Practice',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(

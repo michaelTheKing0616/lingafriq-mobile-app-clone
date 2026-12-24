@@ -143,10 +143,10 @@ void main() {
     t,
   ) async {
     await _pump(t, base, _o(lang: 'hausa'));
-    expect(_texts(t), contains('Every game practises Hausa.'));
+    expect(_texts(t), contains('Every game practices Hausa.'));
     await t.tap(find.byKey(const Key('gm-lang-yoruba')));
     await t.pumpAndSettle();
-    expect(_texts(t), contains('Every game practises Yoruba.'));
+    expect(_texts(t), contains('Every game practices Yoruba.'));
   });
 
   testWidgets('no hearts, lives or paywall locks on the hub', (t) async {

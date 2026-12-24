@@ -318,13 +318,13 @@ class _MarketHaggleScreenState extends ConsumerState<MarketHaggleScreen> {
           ),
         MarketHagglePhase.offline => _StateMessage(
             message:
-                'Pronunciation scoring is unavailable. You can keep practising without a ranked score.',
+                'Pronunciation scoring is unavailable. You can keep practicing without a ranked score.',
             actionLabel: 'Continue',
             onAction: _advanceRound,
           ),
         MarketHagglePhase.scorerUnsure => _StateMessage(
             message:
-                'We are not sure about that pronunciation yet. No score was saved — try again or continue practising.',
+                'We are not sure about that pronunciation yet. No score was saved — try again or continue practicing.',
             actionLabel: 'Continue',
             onAction: _advanceRound,
           ),

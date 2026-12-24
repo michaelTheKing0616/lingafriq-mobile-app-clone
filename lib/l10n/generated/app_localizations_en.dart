@@ -692,7 +692,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceRetentionBody =>
-      'Your voice is recorded only while you practise, to score pronunciation and turn speech into text. Recordings saved on this phone are deleted automatically.';
+      'Your voice is recorded only while you practice, to score pronunciation and turn speech into text. Recordings saved on this phone are deleted automatically.';
 
   @override
   String get voiceRetentionSelectLabel => 'Delete recordings automatically';
@@ -987,7 +987,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDailyReminders => 'Daily reminders';
 
   @override
-  String get settingsDailyRemindersSub => 'Get reminded to practise daily';
+  String get settingsDailyRemindersSub => 'Get reminded to practice daily';
 
   @override
   String get settingsSoundEffects => 'Sound effects';
@@ -1788,7 +1788,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profDayDone => 'practised';
+  String get profDayDone => 'practiced';
 
   @override
   String get profDayMissed => 'no practice';
@@ -1894,7 +1894,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pgStreakStart => 'Practise today to light your streak.';
+  String get pgStreakStart => 'Practice today to light your streak.';
 
   @override
   String get pgErrorSaved => 'Your streak and practice days are not affected.';
@@ -2411,7 +2411,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String gmWelcomeSub(String language) {
-    return 'Every game practises $language.';
+    return 'Every game practices $language.';
   }
 
   @override
@@ -2582,7 +2582,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dgStreakOn => 'Keep it going — practise today to add a day.';
+  String get dgStreakOn => 'Keep it going — practice today to add a day.';
 
   @override
   String get dgStreakZero => 'Finish one goal today to start a streak.';
@@ -2958,7 +2958,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gcMutedBlocked => 'Muted and blocked';
 
   @override
-  String get gcPolieTitle => 'Practise privately with LingAI (AI)';
+  String get gcPolieTitle => 'Practice privately with LingAI (AI)';
 
   @override
   String get gcPolieSub => 'Your turns are not posted to channels';
@@ -3143,7 +3143,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gcLockedTeenBody =>
-      'To keep you safe, open chat with strangers is for adults. You can still practise with LingAI and your class.';
+      'To keep you safe, open chat with strangers is for adults. You can still practice with LingAI and your class.';
 
   @override
   String get gcLockedChildTitle => 'Global chat isn’t available';
@@ -3160,7 +3160,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Global chat is for adults. It will appear here once your account’s age is confirmed.';
 
   @override
-  String get gcPracticePolie => 'Practise with LingAI';
+  String get gcPracticePolie => 'Practice with LingAI';
 
   @override
   String get gcChecking => 'Checking access…';
@@ -7688,7 +7688,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get revRvShadowPractice =>
-      'Pronunciation scoring is unavailable. You can keep practising without a ranked score.';
+      'Pronunciation scoring is unavailable. You can keep practicing without a ranked score.';
 
   @override
   String get revRvShadowUnsure =>
@@ -8020,7 +8020,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get revRvSpeakPractice =>
-      'Pronunciation scoring is unavailable. You can keep practising without a ranked score.';
+      'Pronunciation scoring is unavailable. You can keep practicing without a ranked score.';
 
   @override
   String get revRvSpeakTopics => 'Topics';

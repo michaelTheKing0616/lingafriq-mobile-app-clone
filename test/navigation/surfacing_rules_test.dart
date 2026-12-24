@@ -98,7 +98,7 @@ void main() {
         expect(offers.map((SurfacingOffer offer) => offer.label), <String>[
           'Living Dictionary',
           'Save',
-          'Practise',
+          'Practice',
         ]);
         expect(
           offers.every((SurfacingOffer offer) => offer.place == 'word_card'),

@@ -13,7 +13,7 @@ import 'package:lingafriq/widgets/tone_lens_contour.dart';
 /// copy_keys: wordcard.ai_draft, wordcard.save, wordcard.practise (P7-922).
 const String kWordCardAiDraftCopy = lensAiDraftHonestLabel;
 const String kWordCardSaveLabel = 'Save';
-const String kWordCardPractiseLabel = 'Practise';
+const String kWordCardPractiseLabel = 'Practice';
 
 const double kWordCardLemmaFontSize = 36;
 const double kWordCardLemmaLineHeight = 1.45;

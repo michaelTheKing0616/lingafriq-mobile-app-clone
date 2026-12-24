@@ -16,7 +16,7 @@ const String kSquareTitle = 'Language Square';
 const String kSquareMinorBlocked =
     'The public Square is for adult learners. Ask a guardian about circle chat instead.';
 const String kSquareEmpty =
-    'No posts yet. Share a phrase you are practising and help others learn.';
+    'No posts yet. Share a phrase you are practicing and help others learn.';
 const String kSquareOffline =
     'You are offline. Pull to refresh when you reconnect.';
 const String kSquareHeldNotice =
@@ -386,7 +386,7 @@ class _SquareComposerSheetState extends State<_SquareComposerSheet> {
                 maxLines: 4,
                 maxLength: 500,
                 decoration: const InputDecoration(
-                  hintText: 'What are you practising today?',
+                  hintText: 'What are you practicing today?',
                 ),
               ),
               SizedBox(height: PanAfricanSpacing.sm),

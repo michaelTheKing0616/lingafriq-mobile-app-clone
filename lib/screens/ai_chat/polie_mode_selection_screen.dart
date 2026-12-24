@@ -86,7 +86,7 @@ class PolieModeSelectionScreen extends ConsumerWidget {
       ),
       const _ModeCardData(
         title: 'Roleplay',
-        description: 'Practise real scenes with local cast characters.',
+        description: 'Practice real scenes with local cast characters.',
         icon: Icons.record_voice_over_rounded,
         mode: PolieMode.roleplay,
       ),
@@ -98,7 +98,7 @@ class PolieModeSelectionScreen extends ConsumerWidget {
       ),
       const _ModeCardData(
         title: 'Review',
-        description: 'Practise due cards and check honest progress insights.',
+        description: 'Practice due cards and check honest progress insights.',
         icon: Icons.replay_rounded,
         mode: PolieMode.review,
       ),
@@ -151,7 +151,7 @@ class PolieModeSelectionScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Practise speaking, translating, reading, and reviewing with LingAI.',
+                          'Practice speaking, translating, reading, and reviewing with LingAI.',
                           style: LingAfriqFonts.roleStyle(
                             color: cs.onSurfaceVariant,
                             fontSize: 13.5,

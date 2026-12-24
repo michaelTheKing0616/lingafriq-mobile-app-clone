@@ -7735,7 +7735,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get revRvShadowPractice =>
-      'Pronunciation scoring is unavailable. You can keep practising without a ranked score.';
+      'Pronunciation scoring is unavailable. You can keep practicing without a ranked score.';
 
   @override
   String get revRvShadowUnsure =>
@@ -8067,7 +8067,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get revRvSpeakPractice =>
-      'Pronunciation scoring is unavailable. You can keep practising without a ranked score.';
+      'Pronunciation scoring is unavailable. You can keep practicing without a ranked score.';
 
   @override
   String get revRvSpeakTopics => 'Topics';

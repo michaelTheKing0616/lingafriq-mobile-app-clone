@@ -12,7 +12,7 @@ import 'package:lingafriq/screens/tutor/shadowing_exercise_screen.dart';
 import 'package:lingafriq/services/lens/lens_scoring_client.dart';
 
 const String _practiceCopy =
-    'Pronunciation scoring is unavailable. You can keep practising without a ranked score.';
+    'Pronunciation scoring is unavailable. You can keep practicing without a ranked score.';
 
 const String _unsureCopy =
     'We could not score this clearly. No score is shown.';
@@ -67,7 +67,7 @@ void main() {
     expect(_practiceCopy.endsWith('.'), isTrue);
     expect(_practiceCopy.split('. '), <String>[
       'Pronunciation scoring is unavailable',
-      'You can keep practising without a ranked score.',
+      'You can keep practicing without a ranked score.',
     ]);
   });
 

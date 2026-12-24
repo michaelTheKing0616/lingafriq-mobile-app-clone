@@ -90,7 +90,7 @@ class ReminderPolicy {
     if (celebrate) {
       title = 'Milestone day';
       body =
-          'You have practised $streakDays days in a row. Enjoy the moment, then keep going with a short lesson.';
+          'You have practiced $streakDays days in a row. Enjoy the moment, then keep going with a short lesson.';
     } else if (streakDays > 0) {
       title = 'Your practice rhythm';
       body =

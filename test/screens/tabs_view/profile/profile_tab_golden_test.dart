@@ -332,7 +332,7 @@ void main() {
   testWidgets('week strip speaks each day', (t) async {
     final h = t.ensureSemantics();
     await _pump(t, base, _o());
-    expect(find.bySemanticsLabel('Thursday: practised'), findsOneWidget);
+    expect(find.bySemanticsLabel('Thursday: practiced'), findsOneWidget);
     expect(find.bySemanticsLabel('Saturday: no practice'), findsOneWidget);
     h.dispose();
   });

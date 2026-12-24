@@ -1348,7 +1348,7 @@ abstract class AppLocalizations {
   /// Compliance batch 1 UI
   ///
   /// In en, this message translates to:
-  /// **'Your voice is recorded only while you practise, to score pronunciation and turn speech into text. Recordings saved on this phone are deleted automatically.'**
+  /// **'Your voice is recorded only while you practice, to score pronunciation and turn speech into text. Recordings saved on this phone are deleted automatically.'**
   String get voiceRetentionBody;
 
   /// Compliance batch 1 UI
@@ -1864,7 +1864,7 @@ abstract class AppLocalizations {
   /// Settings screen
   ///
   /// In en, this message translates to:
-  /// **'Get reminded to practise daily'**
+  /// **'Get reminded to practice daily'**
   String get settingsDailyRemindersSub;
 
   /// Settings screen
@@ -3190,7 +3190,7 @@ abstract class AppLocalizations {
   /// profDayDone
   ///
   /// In en, this message translates to:
-  /// **'practised'**
+  /// **'practiced'**
   String get profDayDone;
 
   /// profDayMissed
@@ -3346,7 +3346,7 @@ abstract class AppLocalizations {
   /// No streak yet
   ///
   /// In en, this message translates to:
-  /// **'Practise today to light your streak.'**
+  /// **'Practice today to light your streak.'**
   String get pgStreakStart;
 
   /// Error reassurance
@@ -4198,7 +4198,7 @@ abstract class AppLocalizations {
   /// gmWelcomeSub
   ///
   /// In en, this message translates to:
-  /// **'Every game practises {language}.'**
+  /// **'Every game practices {language}.'**
   String gmWelcomeSub(String language);
 
   /// gmLanguage
@@ -4486,7 +4486,7 @@ abstract class AppLocalizations {
   /// dgStreakOn
   ///
   /// In en, this message translates to:
-  /// **'Keep it going — practise today to add a day.'**
+  /// **'Keep it going — practice today to add a day.'**
   String get dgStreakOn;
 
   /// dgStreakZero
@@ -5194,7 +5194,7 @@ abstract class AppLocalizations {
   /// gcLingAITitle
   ///
   /// In en, this message translates to:
-  /// **'Practise privately with LingAI (AI)'**
+  /// **'Practice privately with LingAI (AI)'**
   String get gcPolieTitle;
 
   /// gcLingAISub
@@ -5500,7 +5500,7 @@ abstract class AppLocalizations {
   /// gcLockedTeenBody
   ///
   /// In en, this message translates to:
-  /// **'To keep you safe, open chat with strangers is for adults. You can still practise with LingAI and your class.'**
+  /// **'To keep you safe, open chat with strangers is for adults. You can still practice with LingAI and your class.'**
   String get gcLockedTeenBody;
 
   /// gcLockedChildTitle
@@ -5530,7 +5530,7 @@ abstract class AppLocalizations {
   /// gcPracticeLingAI
   ///
   /// In en, this message translates to:
-  /// **'Practise with LingAI'**
+  /// **'Practice with LingAI'**
   String get gcPracticePolie;
 
   /// gcChecking
@@ -13373,7 +13373,7 @@ abstract class AppLocalizations {
   /// rev.rv_shadow.practice
   ///
   /// In en, this message translates to:
-  /// **'Pronunciation scoring is unavailable. You can keep practising without a ranked score.'**
+  /// **'Pronunciation scoring is unavailable. You can keep practicing without a ranked score.'**
   String get revRvShadowPractice;
 
   /// rev.rv_shadow.unsure
@@ -13979,7 +13979,7 @@ abstract class AppLocalizations {
   /// rev.rv_speak.practice
   ///
   /// In en, this message translates to:
-  /// **'Pronunciation scoring is unavailable. You can keep practising without a ranked score.'**
+  /// **'Pronunciation scoring is unavailable. You can keep practicing without a ranked score.'**
   String get revRvSpeakPractice;
 
   /// rev.rv_speak.topics

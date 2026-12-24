@@ -195,7 +195,7 @@ class NotificationNotifier extends Notifier<NotificationState> {
         android: AndroidNotificationDetails(
           'study_reminder',
           'Study Reminders',
-          channelDescription: 'At most one gentle nudge per day to practise',
+          channelDescription: 'At most one gentle nudge per day to practice',
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
         ),

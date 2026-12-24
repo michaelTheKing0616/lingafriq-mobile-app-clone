@@ -140,7 +140,7 @@ const featureDirectory = <FeatureDirectoryEntry>[
     name: 'Games',
     hub: 'Play',
     icon: Icons.sports_esports_rounded,
-    preview: 'Short rounds that practise words and tones.',
+    preview: 'Short rounds that practice words and tones.',
   ),
   FeatureDirectoryEntry(
     name: 'Guardian link',

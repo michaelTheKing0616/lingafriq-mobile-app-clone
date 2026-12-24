@@ -266,7 +266,7 @@ const Map<String, List<FirstUseTipCard>> firstUseTipCards = {
     ),
     FirstUseTipCard(
       title: 'Streaks are optional',
-      body: 'A streak counts days you practised. Missing a day does not erase your lessons.',
+      body: 'A streak counts days you practiced. Missing a day does not erase your lessons.',
     ),
     FirstUseTipCard(
       title: 'Badges stay on this account',

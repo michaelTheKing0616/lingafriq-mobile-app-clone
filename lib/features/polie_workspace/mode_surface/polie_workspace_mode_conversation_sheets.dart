@@ -77,7 +77,7 @@ Future<void> showLingAiConversationSummarySheet(PolieModeSurfaceArgs a) async {
             if (session.samplePhrases.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(
-                'Phrases practised',
+                'Phrases practiced',
                 style: LingAfriqFonts.roleStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,

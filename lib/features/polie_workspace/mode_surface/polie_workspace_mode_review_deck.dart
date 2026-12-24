@@ -131,7 +131,7 @@ class _LingAiSavedPhrasesReviewDeckState
               _loadFailed
                   ? 'Could not load saved phrases'
                   : (widget.hasInsightsData
-                      ? 'Ready to practise?'
+                      ? 'Ready to practice?'
                       : 'Start building your review deck'),
               textAlign: TextAlign.center,
               style: TextStyle(

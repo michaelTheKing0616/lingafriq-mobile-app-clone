@@ -17,7 +17,7 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
     'Family Dinner',
   ];
   const sceneSubtitles = <String, String>{
-    'Market': 'Greet the seller, ask prices, and practise polite bargaining.',
+    'Market': 'Greet the seller, ask prices, and practice polite bargaining.',
     'Restaurant': 'Ask about dishes, order food, and request the bill.',
     'Meeting Elder': 'Use respectful greetings and polite expressions.',
     'Job Interview': 'Introduce yourself clearly and answer common questions.',
@@ -88,7 +88,7 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                           const SizedBox(height: 2),
                           Text(
                             sceneSubtitles[scene] ??
-                                'Practise natural conversation in ${scene.toLowerCase()}.',
+                                'Practice natural conversation in ${scene.toLowerCase()}.',
                             style: LingAfriqFonts.roleStyle(
                               fontSize: 13,
                               color: LingAiPalette.secondaryInk(a.context),

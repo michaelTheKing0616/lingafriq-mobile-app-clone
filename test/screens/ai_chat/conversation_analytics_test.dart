@@ -22,7 +22,7 @@ import 'package:lingafriq/services/lens/lens_scoring_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _practiceCopy =
-    'Pronunciation scoring is unavailable. You can keep practising without a ranked score.';
+    'Pronunciation scoring is unavailable. You can keep practicing without a ranked score.';
 
 const String _unsureCopy =
     'We could not score this clearly. No score is shown.';

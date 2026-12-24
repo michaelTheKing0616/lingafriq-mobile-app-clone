@@ -134,7 +134,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                   pose: LingAiMascotPose.determined,
                   mascotSize: 108,
                   subtitle:
-                      'Pick a topic above or load a 5-minute guided lesson to practise with instant feedback.',
+                      'Pick a topic above or load a 5-minute guided lesson to practice with instant feedback.',
                 ),
                 const SizedBox(height: 20),
                 FilledButton.icon(
@@ -384,7 +384,7 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
                     onPressed: () => a.tutorFlipped.value = true,
                     icon: const Icon(Icons.edit_outlined, size: 18),
                     label: const Text(
-                      'Practise now',
+                      'Practice now',
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                     ),
                   ),

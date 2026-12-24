@@ -43,7 +43,7 @@ class ClipUploadService {
     if (tag.isEmpty) {
       return ClipUploadResult.failure(
         code: 'LANGUAGE_TAG_REQUIRED',
-        message: 'Pick the language you are practising in this clip.',
+        message: 'Pick the language you are practicing in this clip.',
       );
     }
 

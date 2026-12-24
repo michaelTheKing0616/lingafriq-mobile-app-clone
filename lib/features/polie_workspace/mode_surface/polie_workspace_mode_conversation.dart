@@ -215,7 +215,7 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
                       LingAiGreetingHeading(
                         language: a.translationTargetLang.value,
                         fallback:
-                            'Ready to practise ${a.translationTargetLang.value}?',
+                            'Ready to practice ${a.translationTargetLang.value}?',
                         pose: LingAiMascotPose.wave,
                         mascotSize: 112,
                         subtitle:
