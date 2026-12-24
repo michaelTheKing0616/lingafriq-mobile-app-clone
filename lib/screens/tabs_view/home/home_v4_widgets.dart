@@ -504,7 +504,7 @@ class HomeV4StreakCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 9, 12, 9),
+          padding: const EdgeInsets.fromLTRB(14, 6, 12, 6),
           decoration: BoxDecoration(
             color: celebration
                 ? LingAiPalette.goldTint
@@ -543,7 +543,7 @@ class HomeV4StreakCard extends StatelessWidget {
                         color: LingAiPalette.ink,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 1),
                     Text(
                       body,
                       style: const TextStyle(

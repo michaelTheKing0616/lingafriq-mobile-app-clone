@@ -755,7 +755,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                   onPractice: () => _openLingAi(context),
                 ),
               ),
-              top: PanAfricanSpacing.sm,
+              top: 6,
             ),
             pad(
               _ContinueCard(
@@ -772,7 +772,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                 ),
                 onPractice: () => _openLingAi(context),
               ),
-              top: 8,
+              top: 6,
             ),
             pad(
               _MiniLessonPath(
@@ -786,7 +786,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                   onPractice: () => _openLingAi(context),
                 ),
               ),
-              top: 4,
+              top: 0,
             ),
           ],
           pad(
@@ -1060,9 +1060,9 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                       onDailyGoals: () =>
                           _pushHome(context, const DailyGoalsScreen()),
                     ),
-                    top: PanAfricanSpacing.sm,
+                    top: 4,
                   ),
-                  if (streakCard != null) pad(streakCard, top: 8),
+                  if (streakCard != null) pad(streakCard, top: 4),
                   ...listSlivers,
                 ],
               ),
@@ -1119,7 +1119,7 @@ class _HomeTopBar extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(1) >= 1.4;
 
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 4, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 4, 4),
       child: Row(
         children: [
           Text(
@@ -1454,7 +1454,7 @@ class _HeroCard extends StatelessWidget {
                 ),
               ],
             ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           // Daily goal as a clear target with a flat red bar (v4 item 3).
           Semantics(
             label: onDailyGoals == null ? null : 'Daily goals',
@@ -1468,7 +1468,7 @@ class _HeroCard extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
-                  vertical: 8,
+                  vertical: 6,
                 ),
                 decoration: BoxDecoration(
                   color: isDark
@@ -1480,7 +1480,7 @@ class _HeroCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           // Week streak strip, always shown; days without stored entries stay
           // neutral (never invented).
           _WeeklyDotsStrip(
@@ -1525,7 +1525,7 @@ class _WeeklyDotsStrip extends StatelessWidget {
             color: ink,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -1913,7 +1913,7 @@ class _UnitHeaderBand extends StatelessWidget {
         : null;
     return Container(
       key: const Key('home-unit-header'),
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 10, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 7, 10, 7),
       decoration: BoxDecoration(
         color: LingAiPalette.red,
         borderRadius: BorderRadius.circular(18),
@@ -2129,7 +2129,7 @@ class _ContinueCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                height: isKidsMode ? 84 : 66,
+                height: isKidsMode ? 160 : 148,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -2137,7 +2137,7 @@ class _ContinueCard extends StatelessWidget {
                       name: language.name,
                       imageUrl: language.background,
                       width: double.infinity,
-                      height: isKidsMode ? 84 : 66,
+                      height: isKidsMode ? 160 : 148,
                       radius: 0,
                     ),
                   ],
@@ -2146,9 +2146,9 @@ class _ContinueCard extends StatelessWidget {
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   isKidsMode ? 16 : 14,
-                  8,
+                  6,
                   isKidsMode ? 16 : 14,
-                  isKidsMode ? 14 : 10,
+                  isKidsMode ? 12 : 8,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2179,13 +2179,13 @@ class _ContinueCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Row(
                       children: [
                         Expanded(
                           flex: 3,
                           child: SizedBox(
-                            height: 46,
+                            height: 44,
                             child: FilledButton.icon(
                               key: const Key('home-continue-button'),
                               onPressed: onTap,
@@ -2215,7 +2215,7 @@ class _ContinueCard extends StatelessWidget {
                         Expanded(
                           flex: 2,
                           child: SizedBox(
-                            height: 46,
+                            height: 44,
                             child: OutlinedButton.icon(
                               key: const Key('home-continue-practice-button'),
                               onPressed: onPractice,
@@ -2282,7 +2282,7 @@ class _MiniLessonPath extends StatelessWidget {
 
   static const double _node = 64;
   static const double _currentNode = 76;
-  static const double _rowH = 100;
+  static const double _rowH = 90;
   static const double _topPad = 0;
   static const List<double> _wave = [0, 0.62, 0.95, 0.62, 0, -0.62, -0.95];
 
