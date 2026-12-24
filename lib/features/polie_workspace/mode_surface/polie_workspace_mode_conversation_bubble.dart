@@ -51,33 +51,61 @@ Widget buildLingAiReplyBubble({
                           margin: const EdgeInsets.only(bottom: 10),
                           padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
                           decoration: BoxDecoration(
-                            color: cs.surfaceContainerLowest,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: cs.outlineVariant),
+                            color: LingAiPalette.cardBg(bubbleContext),
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(18),
+                              topRight: Radius.circular(18),
+                              bottomRight: Radius.circular(18),
+                              bottomLeft: Radius.circular(4),
+                            ),
+                            border: Border.all(
+                              color: LingAiPalette.hairline(bubbleContext),
+                            ),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              Row(
+                                children: [
+                                  LingAiMicroLabel(
+                                    'LingAI · ${a.translationTargetLang.value}',
+                                    color: cs.primary,
+                                  ),
+                                  const Spacer(),
+                                  if (!a.conversationIncludeEnglishTranslations.value &&
+                                      effectiveTranslations.isNotEmpty)
+                                    LingAiPillBadge(
+                                      label: showTranslations
+                                          ? 'Hide translation'
+                                          : 'Tap to translate',
+                                      backgroundColor: LingAiPalette.tintWarm(bubbleContext),
+                                      foregroundColor: LingAiPalette.ink,
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
                               if (ToneMarkedText.hasAnyToneSignal(ai.messageTarget) &&
                                   !RegExp(r'[*_`#]').hasMatch(ai.messageTarget))
                                 ToneMarkedText(
                                   text: ai.messageTarget,
                                   selectable: true,
-                                  style: LingAfriqFonts.roleStyle(
+                                  style: lingAiTargetStyle(
                                     color: cs.onSurface,
-                                    fontSize: 15,
-                                    height: 1.4,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 16.5,
+                                    height: 1.38,
                                   ),
                                 )
                               else
                                 MarkdownBody(
                                   data: ai.messageTarget,
                                   styleSheet: MarkdownStyleSheet(
-                                    p: LingAfriqFonts.roleStyle(
+                                    p: lingAiTargetStyle(
                                       color: cs.onSurface,
-                                      fontSize: 15,
-                                      height: 1.4,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 16,
+                                      height: 1.38,
                                     ),
                                   ),
                                 ),
@@ -92,8 +120,11 @@ Widget buildLingAiReplyBubble({
                                       vertical: 6,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: cs.surfaceContainerLow,
+                                      color: LingAiPalette.canvasBg(bubbleContext),
                                       borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: LingAiPalette.hairline(bubbleContext),
+                                      ),
                                     ),
                                     child: Row(
                                       crossAxisAlignment:
@@ -155,16 +186,18 @@ Widget buildLingAiReplyBubble({
                                 Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: cs.primaryContainer
-                                        .withValues(alpha: 0.45),
+                                    color: LingAiPalette.tintGold(bubbleContext),
                                     borderRadius: BorderRadius.circular(10),
+                                    border: const Border(
+                                      left: BorderSide(color: LingAiPalette.orange, width: 3),
+                                    ),
                                   ),
                                   child: Text(
                                     'LingAI suggests: ${ai.correction.correction}',
-                                    style: LingAfriqFonts.roleStyle(
-                                      fontSize: 12.5,
-                                      color: cs.onPrimaryContainer,
-                                      fontWeight: FontWeight.w600,
+                                    style: lingAiTargetStyle(
+                                      fontSize: 13.5,
+                                      color: LingAiPalette.ink,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),

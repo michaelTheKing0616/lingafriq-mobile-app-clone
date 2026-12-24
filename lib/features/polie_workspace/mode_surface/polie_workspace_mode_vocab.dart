@@ -110,12 +110,12 @@ Widget buildPolieVocabModeSurface(PolieModeSurfaceArgs a) {
                                   ? FontWeight.w700
                                   : FontWeight.w500,
                               color: a.vocabSetName.value == category
-                                  ? cs.onPrimaryContainer
+                                  ? cs.onPrimary
                                   : cs.onSurface,
                             ),
                           ),
                           selected: a.vocabSetName.value == category,
-                          selectedColor: cs.primaryContainer,
+                          selectedColor: cs.primary,
                           backgroundColor: cs.surfaceContainerLowest,
                           side: BorderSide(
                             color: a.vocabSetName.value == category
@@ -148,25 +148,33 @@ Widget buildPolieVocabModeSurface(PolieModeSurfaceArgs a) {
                   LingAiGreetingHeading(
                     language: a.translationTargetLang.value,
                     fallback: 'Ready for a new word?',
-                    pose: LingAiMascotPose.idle,
+                    pose: LingAiMascotPose.thumbsUp,
+                    mascotSize: 108,
+                    subtitle:
+                        'Words you rate Good or Easy are added straight to your Living Dictionary.',
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Words you rate Good or Easy are added to your Living Dictionary.',
-                    textAlign: TextAlign.center,
-                    style: LingAfriqFonts.roleStyle(
-                      fontSize: 13.5,
-                      color: cs.onSurfaceVariant,
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: cs.primary,
+                        foregroundColor: cs.onPrimary,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                      ),
+                      onPressed: a.isBusy ? null : a.onLoadVocabCard,
+                      icon: const Icon(Icons.style_outlined, size: 18),
+                      label: Text(
+                        a.isBusy ? 'Loading…' : 'Next Word',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: cs.primary,
-                      foregroundColor: cs.onPrimary,
-                    ),
-                    onPressed: a.isBusy ? null : a.onLoadVocabCard,
-                    child: Text(a.isBusy ? 'Loading...' : 'Next Word'),
                   ),
                 ],
               ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/avatars/polie/polie_avatar.dart';
+import 'package:lingafriq/theme/lingafriq_fonts.dart';
 
 /// Poses of the LingAfriq bean mascot (reactions, empty states, celebrations).
 enum LingAiMascotPose {
@@ -62,17 +63,19 @@ class LingAiMascot extends StatelessWidget {
 }
 
 /// Calm neutral avatar for the LingAI guide using Tope's full-color bean
-/// mascot (or live Rive guide when requested) without glows or particles.
+/// mascot (or live Rive guide when requested) with no outer border or glow.
 class LingAiGuideAvatar extends StatelessWidget {
   const LingAiGuideAvatar({
     super.key,
     this.size = 36,
     this.useRive = false,
+    this.pose = LingAiMascotPose.idle,
     this.semanticLabel = 'LingAI guide',
   });
 
   final double size;
   final bool useRive;
+  final LingAiMascotPose pose;
   final String semanticLabel;
 
   @override
@@ -107,7 +110,7 @@ class LingAiGuideAvatar extends StatelessWidget {
         padding: EdgeInsets.all(size * 0.08),
         clipBehavior: Clip.antiAlias,
         child: Image.asset(
-          LingAiMascotPose.idle.assetPath,
+          pose.assetPath,
           fit: BoxFit.contain,
           gaplessPlayback: true,
           filterQuality: FilterQuality.medium,
@@ -177,126 +180,63 @@ class LingAiRoleplayCharacter {
         return const LingAiRoleplayCharacter(
           preset: 'Otieno_Nairobi',
           name: 'Otieno',
-          role: 'Kitchen host',
-          mood: 'Friendly and helpful',
-          initials: 'ON',
-        );
-      }
-      if (l.contains('amharic')) {
-        return const LingAiRoleplayCharacter(
-          preset: 'Liya_Addis',
-          name: 'Liya',
-          role: 'Cafe host',
-          mood: 'Warm and attentive',
-          initials: 'LA',
+          role: 'Restaurant host',
+          mood: 'Cheerful and helpful',
+          initials: 'OT',
         );
       }
       return const LingAiRoleplayCharacter(
-        preset: 'Amara',
-        name: 'Amara',
+        preset: 'Ngozi_Enugu',
+        name: 'Ngozi',
         role: 'Restaurant host',
         mood: 'Warm and attentive',
-        initials: 'AM',
+        initials: 'NG',
       );
     }
-    if (s.contains('interview') || s.contains('job') || s.contains('work')) {
-      if (l.contains('zulu') || l.contains('xhosa')) {
+    if (s.contains('interview') || s.contains('job') || s.contains('office')) {
+      if (l.contains('hausa')) {
         return const LingAiRoleplayCharacter(
-          preset: 'Thandi_Durban',
-          name: 'Thandi',
+          preset: 'Sani_Kano',
+          name: 'Sani',
           role: 'Hiring manager',
           mood: 'Calm and professional',
-          initials: 'TD',
-        );
-      }
-      if (l.contains('wolof') || l.contains('french')) {
-        return const LingAiRoleplayCharacter(
-          preset: 'Moussa_Dakar',
-          name: 'Moussa',
-          role: 'Team lead',
-          mood: 'Clear and encouraging',
-          initials: 'MD',
+          initials: 'SA',
         );
       }
       return const LingAiRoleplayCharacter(
-        preset: 'Zuri',
+        preset: 'Zuri_Dar',
         name: 'Zuri',
         role: 'Hiring manager',
-        mood: 'Calm and encouraging',
+        mood: 'Professional and encouraging',
         initials: 'ZU',
       );
     }
     if (s.contains('family') || s.contains('dinner') || s.contains('home')) {
-      if (l.contains('yoruba')) {
-        return const LingAiRoleplayCharacter(
-          preset: 'Ayanwale',
-          name: 'Ayanwale',
-          role: 'Family host',
-          mood: 'Warm and patient',
-          initials: 'AY',
-        );
-      }
-      if (l.contains('hausa')) {
-        return const LingAiRoleplayCharacter(
-          preset: 'Fuseini_Tamale',
-          name: 'Fuseini',
-          role: 'Family host',
-          mood: 'Kind and welcoming',
-          initials: 'FT',
-        );
-      }
       return const LingAiRoleplayCharacter(
-        preset: 'Lamine',
-        name: 'Lamine',
+        preset: 'Lindiwe_Joburg',
+        name: 'Lindiwe',
         role: 'Family host',
-        mood: 'Warm and thoughtful',
-        initials: 'LM',
+        mood: 'Affectionate and lively',
+        initials: 'LI',
       );
     }
-    // Market / default
-    if (l.contains('yoruba')) {
-      return const LingAiRoleplayCharacter(
-        preset: 'Adisa',
-        name: 'Adisa',
-        role: 'Market vendor',
-        mood: 'Friendly and patient',
-        initials: 'AD',
-      );
-    }
-    if (l.contains('twi') || l.contains('akan')) {
-      return const LingAiRoleplayCharacter(
-        preset: 'Kofi',
-        name: 'Kofi',
-        role: 'Market vendor',
-        mood: 'Cheerful and patient',
-        initials: 'KF',
-      );
-    }
+    // Market (default)
     if (l.contains('swahili')) {
       return const LingAiRoleplayCharacter(
-        preset: 'Otieno_Nairobi',
-        name: 'Otieno',
-        role: 'Market vendor',
-        mood: 'Friendly and direct',
-        initials: 'ON',
-      );
-    }
-    if (l.contains('hausa')) {
-      return const LingAiRoleplayCharacter(
-        preset: 'Fuseini_Tamale',
-        name: 'Fuseini',
+        preset: 'Juma_Zanzibar',
+        name: 'Juma',
         role: 'Market vendor',
         mood: 'Friendly and patient',
-        initials: 'FT',
+        initials: 'JU',
       );
     }
-    if (l.contains('igbo')) {
+    if (l.contains('zulu') || l.contains('xhosa')) {
       return const LingAiRoleplayCharacter(
-        preset: 'Tolu_Lagos',
-        name: 'Tolu',
+        preset: 'Thabo_CapeTown',
+        name: 'Thabo',
         role: 'Market vendor',
-        mood: 'Upbeat and helpful',
-        initials: 'TL',
+        mood: 'Friendly and encouraging',
+        initials: 'TH',
       );
     }
     return const LingAiRoleplayCharacter(
@@ -309,7 +249,8 @@ class LingAiRoleplayCharacter {
   }
 }
 
-/// Clean editorial monogram portrait for a [LingAiRoleplayCharacter].
+/// Crisp warm-palette monogram portrait for roleplay characters.
+/// Uses flat brand colours with verified text contrast (dark ink on orange/gold).
 class LingAiCharacterPortrait extends StatelessWidget {
   const LingAiCharacterPortrait({
     super.key,
@@ -320,9 +261,16 @@ class LingAiCharacterPortrait extends StatelessWidget {
   final LingAiRoleplayCharacter character;
   final double size;
 
+  static const _swatches = <(Color bg, Color fg)>[
+    (Color(0xFFEB8937), Color(0xFF2B2320)), // orange + dark ink
+    (Color(0xFFC7463A), Color(0xFFFFFFFF)), // brand red + white
+    (Color(0xFFF7CB46), Color(0xFF2B2320)), // gold + dark ink
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final hash = character.preset.codeUnits.fold<int>(0, (a, b) => a + b);
+    final (bg, fg) = _swatches[hash % _swatches.length];
     return Semantics(
       label: '${character.name}, ${character.role}',
       image: true,
@@ -330,18 +278,18 @@ class LingAiCharacterPortrait extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: cs.primaryContainer,
+          color: bg,
           shape: BoxShape.circle,
-          border: Border.all(color: cs.primary.withValues(alpha: 0.25), width: 1.2),
         ),
         alignment: Alignment.center,
         child: Text(
           character.initials,
           style: TextStyle(
-            color: cs.onPrimaryContainer,
-            fontWeight: FontWeight.w700,
-            fontSize: size * 0.35,
-            letterSpacing: 0.4,
+            fontFamily: LingAfriqFonts.display,
+            color: fg,
+            fontWeight: FontWeight.w800,
+            fontSize: size * 0.36,
+            letterSpacing: 0.3,
           ),
         ),
       ),

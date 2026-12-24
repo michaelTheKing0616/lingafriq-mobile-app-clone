@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_providers.dart';
 import 'package:lingafriq/screens/ai_chat/polie_workspace_shared.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
+import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
 
 class PolieModeSurfaceLayout {
   PolieModeSurfaceLayout(this.context, this.theme, this.mode);
@@ -23,9 +24,9 @@ class PolieModeSurfaceLayout {
 
   Widget card(Widget child, {Color? color}) => Container(
     decoration: BoxDecoration(
-      color: color ?? theme.card,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: theme.border),
+      color: color ?? LingAiPalette.cardBg(context),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: LingAiPalette.hairline(context)),
     ),
     child: child,
   );

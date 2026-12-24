@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_layout.dart';
-import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/screens/ai_chat/polie_workspace_shared.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
+import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
 
 Widget buildPolieConversationComposer(
   PolieModeSurfaceArgs a,
@@ -21,8 +21,8 @@ Widget buildPolieConversationComposer(
     child: Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLowest,
-        border: Border(top: BorderSide(color: cs.outlineVariant)),
+        color: LingAiPalette.cardBg(a.context),
+        border: Border(top: BorderSide(color: LingAiPalette.hairline(a.context))),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -79,21 +79,31 @@ Widget buildPolieConversationComposer(
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: TextField(
-                  controller: a.conversationInput,
-                  minLines: 1,
-                  maxLines: 4,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (_) {
-                    if (!a.isBusy) a.onSendConversation();
-                  },
-                  style: LingAfriqFonts.roleStyle(
-                    fontSize: 15,
-                    color: cs.onSurface,
-                  ),
-                  decoration: polieInputDecoration(
-                    a.theme,
-                    'Message LingAI...',
+                child: LingAiComposerFieldBox(
+                  child: TextField(
+                    controller: a.conversationInput,
+                    minLines: 1,
+                    maxLines: 4,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) {
+                      if (!a.isBusy) a.onSendConversation();
+                    },
+                    style: LingAfriqFonts.roleStyle(
+                      fontSize: 15,
+                      color: cs.onSurface,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Message LingAI…',
+                      hintStyle: LingAfriqFonts.roleStyle(
+                        color: LingAiPalette.secondaryInk(a.context),
+                        fontSize: 14.5,
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 11),
+                    ),
                   ),
                 ),
               ),

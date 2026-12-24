@@ -211,31 +211,36 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 10),
                       LingAiGreetingHeading(
                         language: a.translationTargetLang.value,
                         fallback:
-                            'Hello! Ready to practise ${a.translationTargetLang.value}?',
+                            'Ready to practise ${a.translationTargetLang.value}?',
+                        pose: LingAiMascotPose.wave,
+                        mascotSize: 112,
                         subtitle:
-                            'Write or hold the mic to start talking. Open Settings to pick reply and translation languages.',
+                            'Type or hold the mic to start speaking naturally.',
                       ),
-                      const SizedBox(height: 18),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        alignment: WrapAlignment.center,
-                        children: [
-                          for (final starter in starterPrompts)
-                            ActionChip(
-                              label: Text(starter),
-                              backgroundColor: cs.surfaceContainerLowest,
-                              side: BorderSide(color: cs.outlineVariant),
-                              onPressed: a.isBusy
-                                  ? null
-                                  : () => a.onSendConversation(starter),
-                            ),
-                        ],
+                      const SizedBox(height: 24),
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: LingAiMicroLabel('Start with a prompt'),
                       ),
+                      const SizedBox(height: 8),
+                      for (final (i, starter) in starterPrompts.indexed) ...[
+                        if (i > 0) const SizedBox(height: 8),
+                        LingAiStarterPromptRow(
+                          icon: switch (i % 3) {
+                            0 => Icons.wb_sunny_outlined,
+                            1 => Icons.auto_stories_outlined,
+                            _ => Icons.restaurant_outlined,
+                          },
+                          text: starter,
+                          onTap: a.isBusy
+                              ? null
+                              : () => a.onSendConversation(starter),
+                        ),
+                      ],
                     ],
                   ),
                 )

@@ -67,11 +67,11 @@ Future<void> showLingAiConversationSummarySheet(PolieModeSurfaceArgs a) async {
             const SizedBox(height: 16),
             Row(
               children: [
-                Expanded(child: _ChatStatTile(label: 'Your turns', value: '${session.userTurns}')),
+                Expanded(child: LingAiScorecardMetric(label: 'Your turns', value: '${session.userTurns}')),
                 const SizedBox(width: 8),
-                Expanded(child: _ChatStatTile(label: 'LingAI replies', value: '${session.aiTurns}')),
+                Expanded(child: LingAiScorecardMetric(label: 'LingAI replies', value: '${session.aiTurns}', highlight: true)),
                 const SizedBox(width: 8),
-                Expanded(child: _ChatStatTile(label: 'Suggestions', value: '${session.correctionsCount}')),
+                Expanded(child: LingAiScorecardMetric(label: 'Suggestions', value: '${session.correctionsCount}')),
               ],
             ),
             if (session.samplePhrases.isNotEmpty) ...[
@@ -279,46 +279,6 @@ class _HistoryRow extends StatelessWidget {
               ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _ChatStatTile extends StatelessWidget {
-  const _ChatStatTile({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-      decoration: BoxDecoration(
-        color: LingAiPalette.gold.withValues(alpha: 0.28),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: LingAiPalette.gold),
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: const TextStyle(
-              fontFamily: LingAfriqFonts.display,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: LingAiPalette.ink,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: LingAfriqFonts.roleStyle(
-              fontSize: 11,
-              color: cs.onSurfaceVariant,
-            ),
-          ),
         ],
       ),
     );
