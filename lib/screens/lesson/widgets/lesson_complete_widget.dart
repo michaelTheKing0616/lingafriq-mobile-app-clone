@@ -131,7 +131,7 @@ class LessonCompleteWidget extends StatelessWidget {
           Icons.track_changes_rounded,
           kLessonResultAccuracy,
         ),
-      if (timeTaken > 0)
+      if (timeTaken >= 5)
         (2, l.lcStatTime, _time(l), Icons.timer_rounded, kLessonResultTime),
     ];
     Widget tile(int i) => enter(

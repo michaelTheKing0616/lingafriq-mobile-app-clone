@@ -84,6 +84,13 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
       9,
     ];
     final started = useRef(DateTime.now());
+    // Stages that own their primary action (flashcards, grammar checks,
+    // guided practice) report whether the bottom Continue should show.
+    final stageContinue = useState<Map<int, bool>>(const {});
+    void reportContinue(int stage, bool show) {
+      if ((stageContinue.value[stage] ?? (stage != 2)) == show) return;
+      stageContinue.value = {...stageContinue.value, stage: show};
+    }
 
     useEffect(() {
       () async {
@@ -281,6 +288,7 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
                             ? AuthenticVocabStage(
                                 vocab: vocab,
                                 language: language,
+                                onNeedsContinue: (v) => reportContinue(2, v),
                               )
                             : const SizedBox.shrink(),
                         vocab.isNotEmpty
@@ -292,12 +300,14 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
                         AuthenticGrammarStage(
                           lesson: lesson,
                           language: language,
+                          onNeedsContinue: (v) => reportContinue(4, v),
                         ),
                         hasPractice
                             ? LessonGuidedPracticeStage(
                                 lesson: lesson,
                                 language: language,
                                 unitQuiz: unitQuiz,
+                                onNeedsContinue: (v) => reportContinue(5, v),
                               )
                             : const SizedBox.shrink(),
                         AuthenticAiStage(lesson: lesson, language: language),
@@ -318,7 +328,11 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
                       ],
                     ),
             ),
-            if (!isVictory)
+            if (!isVictory &&
+                (stageContinue.value[current] ??
+                    !(current == 5 ||
+                        current == 4 ||
+                        (current == 2 && vocab.length >= 2))))
               Container(
                 decoration: const BoxDecoration(
                   color: LqColors.canvas,

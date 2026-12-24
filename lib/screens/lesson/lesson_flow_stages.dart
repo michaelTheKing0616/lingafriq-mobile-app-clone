@@ -104,11 +104,15 @@ class LessonGuidedPracticeStage extends StatefulWidget {
     required this.lesson,
     required this.language,
     this.unitQuiz = const [],
+    this.onNeedsContinue,
   });
 
   final CurriculumLesson lesson;
   final String language;
   final List<CurriculumMcqItem> unitQuiz;
+
+  /// Continue shows only after the last question has been checked.
+  final ValueChanged<bool>? onNeedsContinue;
 
   @override
   State<LessonGuidedPracticeStage> createState() =>
@@ -147,6 +151,9 @@ class _LessonGuidedPracticeStageState extends State<LessonGuidedPracticeStage> {
     final item = _items[_index];
     final correct = _checked && _selected == item.correct;
     final last = _index >= _items.length - 1;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onNeedsContinue?.call(_checked && last);
+    });
     return Column(
       children: [
         Expanded(

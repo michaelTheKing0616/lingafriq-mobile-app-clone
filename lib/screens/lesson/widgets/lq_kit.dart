@@ -192,10 +192,15 @@ class LqButton extends StatelessWidget {
                 const SizedBox(width: 8),
               ],
               Flexible(
-                child: Text(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
                   label,
+                  maxLines: 1,
+                  softWrap: false,
                   textAlign: TextAlign.center,
                   style: lqText(16, weight: FontWeight.w800, color: fg),
+                  ),
                 ),
               ),
             ],

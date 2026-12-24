@@ -607,9 +607,15 @@ class AuthenticVocabStage extends ConsumerStatefulWidget {
     super.key,
     required this.vocab,
     required this.language,
+    this.onNeedsContinue,
   });
   final List<CurriculumVocab> vocab;
   final String language;
+
+  /// Tells the lesson shell whether its bottom Continue should show. The
+  /// flashcards carry their own "Next word", so Continue only appears once
+  /// the matching check is showing (or there is nothing left to do).
+  final ValueChanged<bool>? onNeedsContinue;
 
   @override
   ConsumerState<AuthenticVocabStage> createState() =>
@@ -630,7 +636,12 @@ class _AuthenticVocabStageState extends ConsumerState<AuthenticVocabStage> {
   @override
   Widget build(BuildContext context) {
     final v = _v;
-    if (_matching && v.length >= 2) return _matchView(v);
+    final matching = _matching && v.length >= 2;
+    final needsContinue = matching || v.length < 2;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onNeedsContinue?.call(needsContinue);
+    });
+    if (matching) return _matchView(v);
     final card = v[_i];
     final last = _i == v.length - 1;
     return Padding(
@@ -654,13 +665,23 @@ class _AuthenticVocabStageState extends ConsumerState<AuthenticVocabStage> {
           ),
           const SizedBox(height: 12),
           Expanded(
-            child: GestureDetector(
+            child: LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: box.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+          GestureDetector(
               onHorizontalDragEnd: (d) {
                 final vx = d.primaryVelocity ?? 0;
                 if (vx < -100 && !last) setState(() => _i++);
                 if (vx > 100 && _i > 0) setState(() => _i--);
               },
-              child: Container(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Container(
                 key: ValueKey('vocab-card-$_i'),
                 decoration: BoxDecoration(
                   color: LqColors.canvas,
@@ -672,20 +693,21 @@ class _AuthenticVocabStageState extends ConsumerState<AuthenticVocabStage> {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(
-                      height: 120,
-                      width: double.infinity,
+                    AspectRatio(
+                      aspectRatio: 16 / 9,
                       child: Image.asset(
                         lqScenicAsset(widget.language),
                         fit: BoxFit.cover,
                         excludeFromSemantics: true,
                       ),
                     ),
-                    Expanded(
+                    Flexible(
+                      fit: FlexFit.loose,
                       child: Center(
                         child: Padding(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -761,6 +783,88 @@ class _AuthenticVocabStageState extends ConsumerState<AuthenticVocabStage> {
                       ),
                     ),
                   ],
+                  ),
+                ),
+              ),
+          ),
+          const Spacer(),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            decoration: BoxDecoration(
+              color: LqColors.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: LqColors.border, width: 1.5),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const LingAiMascot(
+                      pose: LingAiMascotPose.pointRight,
+                      size: 72,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          last
+                              ? 'Last word! Listen once more, then match the meanings.'
+                              : 'Listen, say it aloud, then go to the next word.',
+                          style: lqText(14, weight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const Divider(height: 16, color: LqColors.border),
+                Text(
+                  'Words in this lesson',
+                  style: lqText(13, weight: FontWeight.w800, color: LqColors.muted),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (var k = 0; k < v.length; k++)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: k == _i
+                              ? LqColors.accentTint
+                              : (k < _i ? LqColors.goldTint : LqColors.canvas),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: k == _i
+                                ? LqColors.accent
+                                : (k < _i ? LqColors.gold : LqColors.border),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Text(
+                          v[k].word,
+                          style: lqText(
+                            14,
+                            weight: FontWeight.w700,
+                            color: k == _i ? LqColors.accent : LqColors.ink,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -778,12 +882,11 @@ class _AuthenticVocabStageState extends ConsumerState<AuthenticVocabStage> {
                 ),
                 const SizedBox(width: 12),
               ],
+              if (!(last && v.length < 2))
               Expanded(
                 flex: 2,
                 child: LqButton(
-                  label: last
-                      ? (v.length >= 2 ? 'Match the meanings' : 'Got it')
-                      : 'Next word',
+                  label: last ? 'Match the meanings' : 'Next word',
                   icon: Icons.arrow_forward_rounded,
                   onPressed: last
                       ? (v.length >= 2
@@ -804,9 +907,11 @@ class _AuthenticVocabStageState extends ConsumerState<AuthenticVocabStage> {
     final meanings = [...pairs]
       ..sort((a, b) => b.meaning.compareTo(a.meaning));
     final done = _matched.length == pairs.length;
-    return ListView(
+    return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         Text(
           'Match the word to its meaning',
           style: lqText(20, weight: FontWeight.w800),
@@ -890,15 +995,32 @@ class _AuthenticVocabStageState extends ConsumerState<AuthenticVocabStage> {
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        Row(
+        Expanded(
+          child: Center(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: AspectRatio(
+                      aspectRatio: 16 / 7,
+                      child: Image.asset(
+                        lqScenicAsset(widget.language),
+                        fit: BoxFit.cover,
+                        excludeFromSemantics: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             LingAiMascot(
               pose: done
                   ? LingAiMascotPose.thumbsUp
                   : LingAiMascotPose.pointRight,
-              size: 84,
+              size: 150,
             ),
             const SizedBox(width: 8),
             Text(
@@ -906,8 +1028,34 @@ class _AuthenticVocabStageState extends ConsumerState<AuthenticVocabStage> {
               style: lqText(16, weight: FontWeight.w800),
             ),
           ],
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: done ? LqColors.goldTint : LqColors.surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: done ? LqColors.gold : LqColors.border,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Text(
+                      done
+                          ? 'You matched every word. These words come back later in the lesson.'
+                          : 'Listen to each word when you tap it, then find its meaning on the right.',
+                      textAlign: TextAlign.center,
+                      style: lqText(15, weight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ],
+      ),
     );
   }
 }
@@ -1110,9 +1258,13 @@ class AuthenticGrammarStage extends StatefulWidget {
     super.key,
     required this.lesson,
     required this.language,
+    this.onNeedsContinue,
   });
   final CurriculumLesson lesson;
   final String language;
+
+  /// Continue shows only after every build-the-sentence check is answered.
+  final ValueChanged<bool>? onNeedsContinue;
 
   @override
   State<AuthenticGrammarStage> createState() => _AuthenticGrammarStageState();
@@ -1152,7 +1304,29 @@ class _AuthenticGrammarStageState extends State<AuthenticGrammarStage> {
             orElse: () => '',
           )
         : '';
-    return ListView(
+    final checks = examples.length;
+    final answered =
+        checks == 0 || [for (var i = 0; i < checks; i++) i].every((i) => _result[i] != null);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onNeedsContinue?.call(answered);
+    });
+    int? pending;
+    for (var i = 0; i < checks; i++) {
+      if (_result[i] == null) {
+        pending = i;
+        break;
+      }
+    }
+    bool ready = false;
+    if (pending != null) {
+      final n = examples[pending].word
+          .trim()
+          .split(RegExp(r'\s+'))
+          .where((w) => w.replaceAll(RegExp(r'[.,!?]'), '').isNotEmpty)
+          .length;
+      ready = (_built[pending] ?? const <String>[]).length == n;
+    }
+    final body = ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
         const LqSectionTitle('Grammar pattern'),
@@ -1201,7 +1375,7 @@ class _AuthenticGrammarStageState extends State<AuthenticGrammarStage> {
                 ],
               ),
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           Text(
             'Build the sentence',
             style: lqText(16, weight: FontWeight.w800),
@@ -1242,7 +1416,38 @@ class _AuthenticGrammarStageState extends State<AuthenticGrammarStage> {
         ],
       ],
     );
+    return Column(
+      children: [
+        Expanded(child: body),
+        if (pending != null)
+          Container(
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: LqColors.border)),
+            ),
+            padding: const EdgeInsets.all(16),
+            child: SizedBox(
+              width: double.infinity,
+              child: LqButton(
+                label: 'Check',
+                onPressed: ready ? () => _checkOne(pending!) : null,
+              ),
+            ),
+          ),
+      ],
+    );
   }
+
+  void _checkOne(int i) {
+    final target = examplesFor(i);
+    final built = _built[i] ?? const <String>[];
+    setState(
+      () => _result[i] =
+          built.join(' ').toLowerCase() == target.join(' ').toLowerCase(),
+    );
+  }
+
+  List<String> examplesFor(int i) => _targets[i] ?? const <String>[];
+  final Map<int, List<String>> _targets = {};
 
   Widget _buildCheck(int i, CurriculumVocab e) {
     final target = e.word
@@ -1257,6 +1462,7 @@ class _AuthenticGrammarStageState extends State<AuthenticGrammarStage> {
       final f = bank.removeAt(0);
       bank.add(f);
     }
+    _targets[i] = target;
     final built = _built[i] ?? const <String>[];
     final res = _result[i];
     final used = <int>{};
@@ -1269,7 +1475,7 @@ class _AuthenticGrammarStageState extends State<AuthenticGrammarStage> {
       }
     }
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 10),
       child: _Card(
         border: res == null
             ? null
@@ -1284,9 +1490,9 @@ class _AuthenticGrammarStageState extends State<AuthenticGrammarStage> {
               '“${e.meaning}”',
               style: lqText(15, weight: FontWeight.w700, color: LqColors.muted),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             Container(
-              constraints: const BoxConstraints(minHeight: 52),
+              constraints: const BoxConstraints(minHeight: 40),
               padding: const EdgeInsets.only(bottom: 6),
               decoration: const BoxDecoration(
                 border: Border(
@@ -1310,7 +1516,7 @@ class _AuthenticGrammarStageState extends State<AuthenticGrammarStage> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -1329,19 +1535,8 @@ class _AuthenticGrammarStageState extends State<AuthenticGrammarStage> {
                   ),
               ],
             ),
-            const SizedBox(height: 12),
-            if (res == null)
-              LqButton(
-                label: 'Check',
-                onPressed: built.length == target.length
-                    ? () => setState(
-                        () => _result[i] =
-                            built.join(' ').toLowerCase() ==
-                            target.join(' ').toLowerCase(),
-                      )
-                    : null,
-              )
-            else
+            const SizedBox(height: 8),
+            if (res != null)
               Row(
                 children: [
                   Icon(

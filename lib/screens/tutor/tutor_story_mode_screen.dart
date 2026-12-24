@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/providers/tts_provider.dart';
 import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
 import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
+import 'package:lingafriq/theme/lingafriq_fonts.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 
 /// Story Mode — cultural banner, paragraph reveal, tap-for-translation, TTS narration, moral card, save to library, alternate endings.
@@ -439,7 +440,7 @@ Quality requirements:
       expand: false,
       selected: selected,
       radius: 999,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
       onTap: onTap,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -458,7 +459,7 @@ Quality requirements:
               15,
               weight: FontWeight.w700,
               color: selected ? LqColors.accent : LqColors.ink,
-            ),
+            ).copyWith(fontFamilyFallback: LingAfriqFonts.fallback),
           ),
         ],
       ),
@@ -474,7 +475,7 @@ Quality requirements:
         children: [
           Row(
             children: [
-              const LingAiMascot(pose: LingAiMascotPose.pointRight, size: 96),
+              const LingAiMascot(pose: LingAiMascotPose.pointRight, size: 80),
               SizedBox(width: PolieSpacing.sm),
               Expanded(
                 child: Container(
@@ -550,19 +551,46 @@ Quality requirements:
               style: PolieTypography.body(context),
             ),
           ),
-          SizedBox(height: PolieSpacing.lg),
+          SizedBox(height: PolieSpacing.md),
           label('Language'),
-          Wrap(
-            spacing: PolieSpacing.sm,
-            runSpacing: PolieSpacing.xs,
-            children: [
-              for (final lang in availableLanguages)
-                chip(
-                  label: lang.displayName,
-                  selected: lang == selectedLanguage.value,
-                  onTap: () => selectedLanguage.value = lang,
+          Builder(
+            builder: (context) {
+              final chips = [
+                for (final lang in availableLanguages)
+                  chip(
+                    // Ethiopic names have no bundled font, so show the English name.
+                    label: lang == AppLanguage.amharic
+                        ? 'Amharic'
+                        : (lang == AppLanguage.tigrinya
+                              ? 'Tigrinya'
+                              : lang.displayName),
+                    selected: lang == selectedLanguage.value,
+                    onTap: () => selectedLanguage.value = lang,
+                  ),
+              ];
+              final half = (chips.length + 1) ~/ 2;
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final row in [chips.take(half), chips.skip(half)])
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 2),
+                        child: Row(
+                          children: [
+                            for (final c in row)
+                              Padding(
+                                padding: EdgeInsets.only(right: PolieSpacing.xs),
+                                child: c,
+                              ),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
-            ],
+              );
+            },
           ),
           SizedBox(height: PolieSpacing.lg),
           label('Level'),
@@ -731,6 +759,89 @@ Quality requirements:
                       ),
                     ),
                   ),
+                if (hasMore) ...[
+                  SizedBox(height: PolieSpacing.md),
+                  for (var k = toShow.length; k < paragraphs.length; k++)
+                    Padding(
+                      padding: EdgeInsets.only(bottom: PolieSpacing.sm),
+                      child: Semantics(
+                        label: 'Paragraph ${k + 1} is still hidden',
+                        child: Container(
+                          padding: EdgeInsets.all(PolieSpacing.md),
+                          decoration: BoxDecoration(
+                            color: LqColors.surface,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: LqColors.border,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.lock_outline_rounded,
+                                size: 20.sp,
+                                color: LqColors.muted,
+                              ),
+                              SizedBox(width: PolieSpacing.sm),
+                              Text(
+                                'Paragraph ${k + 1}',
+                                style: lqText(
+                                  15,
+                                  weight: FontWeight.w700,
+                                  color: LqColors.muted,
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                'Coming up',
+                                style: lqText(13, color: LqColors.muted),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (vocab.isNotEmpty) ...[
+                    SizedBox(height: PolieSpacing.sm),
+                    Text(
+                      'Words in this story',
+                      style: lqText(15, weight: FontWeight.w800),
+                    ),
+                    SizedBox(height: PolieSpacing.sm),
+                    Wrap(
+                      spacing: PolieSpacing.sm,
+                      runSpacing: PolieSpacing.sm,
+                      children: [
+                        for (final v in vocab.whereType<Map>())
+                          if ((v['word'] ?? v['term'] ?? '')
+                              .toString()
+                              .trim()
+                              .isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: LqColors.goldTint,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: LqColors.gold,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Text(
+                                (v['meaning'] ?? '').toString().trim().isEmpty
+                                    ? (v['word'] ?? v['term']).toString()
+                                    : '${v['word'] ?? v['term']} · ${v['meaning']}',
+                                style: lqText(14, weight: FontWeight.w700),
+                              ),
+                            ),
+                      ],
+                    ),
+                  ],
+                ],
                 if (!hasMore && moral != null && moral.isNotEmpty) ...[
                   SizedBox(height: PolieSpacing.lg),
                   Container(
@@ -938,7 +1049,9 @@ class _TapToTranslateParagraph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (showTranslation && translation.isNotEmpty) {
+    final sameText =
+        translation.trim().toLowerCase() == text.trim().toLowerCase();
+    if (showTranslation && translation.isNotEmpty && !sameText) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

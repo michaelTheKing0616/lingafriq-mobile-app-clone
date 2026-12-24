@@ -329,19 +329,18 @@ Rules:
                     ),
                   ),
                   // Role selection chips
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
+                  Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: PolieSpacing.md,
                       vertical: PolieSpacing.xs,
                     ),
-                    child: Row(
+                    child: Wrap(
+                      spacing: PolieSpacing.sm,
+                      runSpacing: PolieSpacing.xs,
                       children: kDialogueRoles.map((r) {
                         final id = r['id'] as String;
                         final isSelected = selectedRole.value == id;
-                        return Padding(
-                          padding: EdgeInsets.only(right: PolieSpacing.sm),
-                          child: Semantics(
+                        return Semantics(
                             label:
                                 'Role: ${r['label']}. ${isSelected ? 'Selected' : ''}',
                             button: true,
@@ -390,7 +389,6 @@ Rules:
                                 borderRadius: BorderRadius.circular(20),
                               ),
                             ),
-                          ),
                         );
                       }).toList(),
                     ),
