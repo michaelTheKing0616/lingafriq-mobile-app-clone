@@ -128,10 +128,13 @@ void main() {
     );
   });
 
-  testWidgets('teach-only lesson says "Not quizzed", never 0%', (t) async {
+  testWidgets('teach-only lesson hides accuracy, never shows 0%', (t) async {
     await _pump(t, goldenVariants[0], _screen(questions: 0, accuracy: 0));
     expect(find.text('NOT QUIZZED'), findsNothing);
-    expect(find.text('Not quizzed'), findsOneWidget);
+    // Approved lesson engagement plan (item 8): a stat with no data is
+    // hidden instead of showing "Not quizzed".
+    expect(find.text('Not quizzed'), findsNothing);
+    expect(find.byKey(const Key('lc-tile-1')), findsNothing);
     expect(find.text('0%'), findsNothing);
   });
 

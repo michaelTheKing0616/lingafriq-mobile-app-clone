@@ -222,13 +222,14 @@ Rules:
       message: 'Sending message...',
       child: Scaffold(
         backgroundColor: LqColors.canvas,
-        body: AiDisclosed(
+        // The AI disclosure stays reachable from the "AI" info button in the
+        // header (opens AiDisclosureBar details plus the curriculum note).
+        body: SafeArea(
           child: Container(
             color: LqColors.canvas,
             child: SafeArea(
               child: Column(
                 children: [
-                  const TutorCurriculumNotice(),
                   // Header: back, title, language
                   Padding(
                     padding: EdgeInsets.symmetric(
@@ -253,9 +254,14 @@ Rules:
                           ),
                         ),
                         Expanded(
-                          child: Text(
-                            'Practice Dialogue',
-                            style: lqText(22, weight: FontWeight.w800),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              'Practice Dialogue',
+                              maxLines: 1,
+                              style: lqText(22, weight: FontWeight.w800),
+                            ),
                           ),
                         ),
                         Semantics(
@@ -317,6 +323,7 @@ Rules:
                             },
                           ),
                         ),
+                        const _TutorAiInfoButton(),
                         SizedBox(width: PolieSpacing.xs),
                       ],
                     ),
@@ -418,6 +425,36 @@ Rules:
                       ),
                     ),
                   ),
+                  if (messages.value.isNotEmpty)
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: PolieSpacing.lg,
+                        vertical: PolieSpacing.xs,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: LqProgress(
+                              value:
+                                  messages.value
+                                      .where((m) => m['sender'] == 'user')
+                                      .length /
+                                  5,
+                              height: 10,
+                            ),
+                          ),
+                          SizedBox(width: PolieSpacing.sm),
+                          Text(
+                            '${messages.value.where((m) => m['sender'] == 'user').length.clamp(0, 5)} of 5 turns',
+                            style: lqText(
+                              13,
+                              weight: FontWeight.w800,
+                              color: LqColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   Expanded(
                     child: messages.value.isEmpty
                         ? Center(
@@ -432,15 +469,45 @@ Rules:
                                   ),
                                   SizedBox(height: PolieSpacing.md),
                                   Text(
-                                    'Start a conversation with Polie',
+                                    'Start a conversation with LingAI',
                                     textAlign: TextAlign.center,
                                     style: lqText(17, weight: FontWeight.w700),
                                   ),
                                   SizedBox(height: PolieSpacing.xs),
                                   Text(
-                                    'Pick a role above, then type your first line.',
+                                    'Pick a role above, or tap a starter.',
                                     textAlign: TextAlign.center,
                                     style: lqText(14, color: LqColors.muted),
+                                  ),
+                                  SizedBox(height: PolieSpacing.lg),
+                                  Text(
+                                    'Conversation starters',
+                                    style: lqText(
+                                      13,
+                                      weight: FontWeight.w800,
+                                      color: LqColors.muted,
+                                    ),
+                                  ),
+                                  SizedBox(height: PolieSpacing.sm),
+                                  Wrap(
+                                    alignment: WrapAlignment.center,
+                                    spacing: PolieSpacing.sm,
+                                    runSpacing: PolieSpacing.sm,
+                                    children: [
+                                      for (final starter
+                                          in _dialogueStarters(
+                                            selectedLanguage.value.code,
+                                          ))
+                                        LqChip(
+                                          text: starter,
+                                          fontSize: 15,
+                                          onTap: () {
+                                            HapticFeedback.selectionClick();
+                                            messageController.text = starter;
+                                            sendMessage();
+                                          },
+                                        ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -833,6 +900,99 @@ class _HintCard extends StatelessWidget {
         border: Border.all(color: LqColors.gold, width: 1.5),
       ),
       child: child,
+    );
+  }
+}
+
+/// Tappable conversation starters for the Dialogue start screen.
+List<String> _dialogueStarters(String code) {
+  switch (code.toLowerCase()) {
+    case 'yo':
+    case 'yoruba':
+      return const ['Ẹ káàsán!', 'How do I greet an elder?', 'Báwo ni?'];
+    case 'ha':
+    case 'hausa':
+      return const ['Ina kwana!', 'How do I greet an elder?', 'Yaya kake?'];
+    case 'ig':
+    case 'igbo':
+      return const ['Kedu!', 'How do I greet an elder?', 'Ị bọọla chi?'];
+    case 'sw':
+    case 'swahili':
+      return const ['Habari!', 'How do I greet an elder?', 'Hujambo?'];
+  }
+  return const ['Say hello to me', 'How do I greet an elder?', 'Let us practice introductions'];
+}
+
+/// Small "AI" info button: opens the AI disclosure and the curriculum note.
+class _TutorAiInfoButton extends StatelessWidget {
+  const _TutorAiInfoButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'About AI in this mode',
+      child: InkWell(
+        key: const ValueKey('tutor-ai-info'),
+        borderRadius: BorderRadius.circular(999),
+        onTap: () => showModalBottomSheet<void>(
+          context: context,
+          backgroundColor: LqColors.canvas,
+          showDragHandle: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            side: BorderSide(color: LqColors.border),
+          ),
+          builder: (ctx) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  child: Text(
+                    'About AI in LingAfriq',
+                    style: lqText(18, weight: FontWeight.w800),
+                  ),
+                ),
+                const AiDisclosureBar(),
+                const TutorCurriculumNotice(),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: LqButton(
+                    label: 'Got it',
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: LqColors.border, width: 1.5),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.info_outline_rounded,
+                size: 16,
+                color: LqColors.muted,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                'AI',
+                style: lqText(13, weight: FontWeight.w800, color: LqColors.muted),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

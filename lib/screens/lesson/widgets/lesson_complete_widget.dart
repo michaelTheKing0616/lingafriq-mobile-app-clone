@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
@@ -8,6 +9,9 @@ import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
+import 'package:lingafriq/services/content/curriculum_audio_service.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
+
 import 'lq_kit.dart';
 
 /// Header-band colours for the three result tiles. All carry white labels at
@@ -51,6 +55,15 @@ class LessonCompleteWidget extends StatelessWidget {
   /// Words met in this lesson, previewed under the stat tiles.
   final List<String> practisedWords;
 
+  /// Language for phrase audio in the "Phrases learned" row (optional).
+  final String? language;
+
+  /// Shown as a secondary "Practice again" button when set.
+  final VoidCallback? onPracticeAgain;
+
+  /// Short streak line, e.g. "Streak: 6 days", shown when the streak grew.
+  final String? streakText;
+
   const LessonCompleteWidget({
     super.key,
     required this.totalXP,
@@ -64,6 +77,9 @@ class LessonCompleteWidget extends StatelessWidget {
     required this.onContinue,
     this.onShare,
     this.practisedWords = const [],
+    this.language,
+    this.onPracticeAgain,
+    this.streakText,
   });
 
   bool get _quizzed => totalQuestions > 0;
@@ -102,28 +118,36 @@ class LessonCompleteWidget extends StatelessWidget {
     // Large text: tiles become full-width rows so labels never break
     // mid-word; normal text keeps the pack's three side-by-side tiles.
     final bigText = MediaQuery.textScalerOf(context).scale(10) > 13;
+    // Stats without data are hidden instead of showing "+0", "Not quizzed"
+    // or "0s" (lesson engagement plan, item 8).
     final stats = [
-      (l.lcStatXp, '+$totalXP', Icons.bolt_rounded, kLessonResultXp),
-      (
-        l.lcStatAccuracy,
-        accuracyText,
-        Icons.track_changes_rounded,
-        kLessonResultAccuracy,
-      ),
-      (l.lcStatTime, _time(l), Icons.timer_rounded, kLessonResultTime),
+      if (totalXP > 0)
+        (0, l.lcStatXp, '+$totalXP', Icons.bolt_rounded, kLessonResultXp),
+      if (_quizzed)
+        (
+          1,
+          l.lcStatAccuracy,
+          accuracyText,
+          Icons.track_changes_rounded,
+          kLessonResultAccuracy,
+        ),
+      if (timeTaken > 0)
+        (2, l.lcStatTime, _time(l), Icons.timer_rounded, kLessonResultTime),
     ];
     Widget tile(int i) => enter(
       _ResultTile(
-        key: Key('lc-tile-$i'),
-        label: stats[i].$1,
-        value: stats[i].$2,
-        icon: stats[i].$3,
-        color: stats[i].$4,
+        key: Key('lc-tile-${stats[i].$1}'),
+        label: stats[i].$2,
+        value: stats[i].$3,
+        icon: stats[i].$4,
+        color: stats[i].$5,
         row: bigText,
       ),
       i + 2,
     );
-    final tiles = Semantics(
+    final tiles = stats.isEmpty
+        ? const SizedBox.shrink()
+        : Semantics(
       container: true,
       label: l.lcSummaryA11y(totalXP, accuracyText, _time(l)),
       child: ExcludeSemantics(
@@ -204,11 +228,20 @@ class LessonCompleteWidget extends StatelessWidget {
                         context,
                       ).copyWith(color: scheme.onSurfaceVariant),
                     ),
-                    SizedBox(height: PanAfricanSpacing.lg),
+                    if (stats.isNotEmpty) SizedBox(height: PanAfricanSpacing.lg),
                     tiles,
                     if (practisedWords.isNotEmpty) ...[
                       SizedBox(height: PanAfricanSpacing.lg),
-                      enter(_WordsPreview(words: practisedWords), 5),
+                      enter(_WordsPreview(words: practisedWords, language: language), 5),
+                    ],
+                    if (streakText != null && streakText!.trim().isNotEmpty) ...[
+                      SizedBox(height: gap),
+                      Center(
+                        child: _Chip(
+                          icon: Icons.local_fire_department_rounded,
+                          text: streakText!,
+                        ),
+                      ),
                     ],
                     if (chips.isNotEmpty) ...[
                       SizedBox(height: gap),
@@ -254,6 +287,17 @@ class LessonCompleteWidget extends StatelessWidget {
                   ),
                   SizedBox(width: PanAfricanSpacing.sm),
                 ],
+                if (onPracticeAgain != null) ...[
+                  Expanded(
+                    child: LqButton(
+                      key: const Key('lc-practice-again'),
+                      onPressed: onPracticeAgain,
+                      label: 'Practice again',
+                      outlined: true,
+                    ),
+                  ),
+                  SizedBox(width: PanAfricanSpacing.sm),
+                ],
                 Expanded(
                   flex: 2,
                   child: Semantics(
@@ -292,6 +336,7 @@ class LessonCompleteWidget extends StatelessWidget {
 
 /// Two cast members cheering on a sunburst in the brand's kente colours, with
 /// a ground line (layout borrowed from the pack, art and colours our own).
+/// LingAI mascot celebrating on a flat gold-tinted disc.
 class _Hero extends StatelessWidget {
   const _Hero({required this.height, required this.label});
   final double height;
@@ -299,8 +344,6 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Overlap the pair toward each other in either reading direction.
-    final dir = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
     return Semantics(
       image: true,
       label: label,
@@ -308,33 +351,16 @@ class _Hero extends StatelessWidget {
         key: const Key('lc-hero'),
         height: height,
         child: Stack(
-          alignment: Alignment.bottomCenter,
+          alignment: Alignment.center,
           children: [
-            // Flat warm disc behind the cast (no sunburst, no gradient).
             const Positioned.fill(
               child: CustomPaint(painter: SunburstPainter()),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (final (i, a) in kLessonCompleteCast.indexed)
-                  Flexible(
-                    child: Transform.translate(
-                      offset: Offset(
-                        (i == 0 ? 1 : -1) * dir * height * 0.08,
-                        0,
-                      ),
-                      child: Image.asset(
-                        a,
-                        key: Key('lc-cast-$i'),
-                        height: height * (i == 0 ? 0.98 : 0.86),
-                        fit: BoxFit.contain,
-                        excludeFromSemantics: true,
-                      ),
-                    ),
-                  ),
-              ],
+            LingAiMascot(
+              key: const Key('lc-cast-0'),
+              pose: LingAiMascotPose.celebrate,
+              size: height * 0.92,
+              decorative: true,
             ),
           ],
         ),
@@ -343,8 +369,6 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// Code-drawn celebration: alternating gold / green / red rays fading out
-/// from behind the cast, plus a soft ground ellipse.
 class SunburstPainter extends CustomPainter {
   const SunburstPainter();
 
@@ -603,8 +627,9 @@ class _OfflineNote extends StatelessWidget {
 
 /// Compact "Words you practiced" preview under the result tiles.
 class _WordsPreview extends StatelessWidget {
-  const _WordsPreview({required this.words});
+  const _WordsPreview({required this.words, this.language});
   final List<String> words;
+  final String? language;
 
   @override
   Widget build(BuildContext context) {
@@ -626,7 +651,7 @@ class _WordsPreview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Words you practiced',
+            'Phrases learned',
             style: PanAfricanTypography.labelLarge(
               context,
             ).copyWith(color: LqColors.ink, fontWeight: FontWeight.w800),
@@ -647,16 +672,56 @@ class _WordsPreview extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: LqColors.border),
                   ),
-                  child: Text(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (language != null) ...[
+                        _PhraseAudio(language: language!, text: w),
+                        SizedBox(width: PanAfricanSpacing.xxs),
+                      ],
+                      Text(
                     w,
                     style: PanAfricanTypography.bodyMedium(
                       context,
                     ).copyWith(color: LqColors.ink),
                   ),
+                    ],
+                  ),
                 ),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _PhraseAudio extends ConsumerWidget {
+  const _PhraseAudio({required this.language, required this.text});
+  final String language;
+  final String text;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Semantics(
+      button: true,
+      label: 'Listen to $text',
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () async {
+          try {
+            await ref.read(curriculumAudioServiceProvider).speakPhrase(
+              language: language,
+              text: text,
+              slow: false,
+            );
+          } catch (_) {}
+        },
+        child: const Icon(
+          Icons.volume_up_rounded,
+          size: 18,
+          color: LqColors.accent,
+        ),
       ),
     );
   }

@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/providers/tts_provider.dart';
 import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
 import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 
 /// Story Mode — cultural banner, paragraph reveal, tap-for-translation, TTS narration, moral card, save to library, alternate endings.
 class TutorStoryModeScreen extends HookConsumerWidget {
@@ -174,13 +175,13 @@ Quality requirements:
       message: 'Generating story...',
       child: Scaffold(
         backgroundColor: LqColors.canvas,
-        body: AiDisclosed(
+        // AI disclosure stays reachable from the header "AI" info button.
+        body: SafeArea(
           child: Container(
             color: LqColors.canvas,
             child: SafeArea(
               child: Column(
                 children: [
-                  const TutorCurriculumNotice(),
                   _buildHeader(
                     context,
                     showTranslation.value,
@@ -404,6 +405,7 @@ Quality requirements:
               tooltip: 'Vocabulary',
             ),
           ),
+          const _StoryAiInfoButton(),
         ],
       ),
     );
@@ -420,98 +422,160 @@ Quality requirements:
     VoidCallback onGenerate,
     bool isDark,
   ) {
+    const themes = [
+      ('Market day', Icons.storefront_outlined),
+      ('Family', Icons.family_restroom_outlined),
+      ('Festival', Icons.celebration_outlined),
+      ('Travel', Icons.luggage_outlined),
+      ('Folktale', Icons.auto_stories_outlined),
+      ('School', Icons.school_outlined),
+    ];
+    Widget chip({
+      required String label,
+      required bool selected,
+      required VoidCallback onTap,
+      IconData? icon,
+    }) => LqTactile(
+      expand: false,
+      selected: selected,
+      radius: 999,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      onTap: onTap,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(
+              icon,
+              size: 18,
+              color: selected ? LqColors.accent : LqColors.muted,
+            ),
+            const SizedBox(width: 6),
+          ],
+          Text(
+            label,
+            style: lqText(
+              15,
+              weight: FontWeight.w700,
+              color: selected ? LqColors.accent : LqColors.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+    Widget label(String t) => Padding(
+      padding: EdgeInsets.only(bottom: PolieSpacing.sm),
+      child: Text(t, style: lqText(15, weight: FontWeight.w800)),
+    );
     return SingleChildScrollView(
       padding: EdgeInsets.all(PolieSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Generate a Cultural Story',
-            style: lqText(22, weight: FontWeight.w800),
+          Row(
+            children: [
+              const LingAiMascot(pose: LingAiMascotPose.pointRight, size: 96),
+              SizedBox(width: PolieSpacing.sm),
+              Expanded(
+                child: Container(
+                  padding: EdgeInsets.all(PolieSpacing.md),
+                  decoration: BoxDecoration(
+                    color: LqColors.canvas,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: LqColors.border, width: 1.5),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Pick a story',
+                        style: lqText(20, weight: FontWeight.w800),
+                      ),
+                      SizedBox(height: PolieSpacing.xs),
+                      Text(
+                        'Choose a theme and I will tell you a short story to read and listen to.',
+                        style: lqText(14, color: LqColors.muted, height: 1.35),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: PolieSpacing.lg),
+          label('Story theme'),
+          Wrap(
+            spacing: PolieSpacing.sm,
+            runSpacing: PolieSpacing.xs,
+            children: [
+              for (final t in themes)
+                chip(
+                  label: t.$1,
+                  icon: t.$2,
+                  selected:
+                      themeController.text.trim().toLowerCase() ==
+                      t.$1.toLowerCase(),
+                  onTap: () => themeController.text = t.$1,
+                ),
+            ],
           ),
           SizedBox(height: PolieSpacing.md),
           Semantics(
             label: 'Story theme',
-            child: PolieGlassCard(
-              padding: EdgeInsets.all(PolieSpacing.md),
-              child: TextField(
-                controller: themeController,
-                decoration: const InputDecoration(
-                  labelText: 'Story Theme',
-                  hintText:
-                      'e.g., traditional festival, village life, folktale',
-                  border: InputBorder.none,
-                  filled: false,
+            child: TextField(
+              controller: themeController,
+              decoration: InputDecoration(
+                hintText: 'Or type your own theme',
+                filled: true,
+                fillColor: LqColors.canvas,
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: PolieSpacing.md,
+                  vertical: PolieSpacing.md,
                 ),
-                style: PolieTypography.body(context),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(
+                    color: LqColors.border,
+                    width: 1.5,
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(
+                    color: LqColors.accent,
+                    width: 2,
+                  ),
+                ),
               ),
+              style: PolieTypography.body(context),
             ),
           ),
-          SizedBox(height: PolieSpacing.md),
-          Row(
+          SizedBox(height: PolieSpacing.lg),
+          label('Language'),
+          Wrap(
+            spacing: PolieSpacing.sm,
+            runSpacing: PolieSpacing.xs,
             children: [
-              Expanded(
-                child: PolieGlassCard(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: PolieSpacing.md,
-                    vertical: PolieSpacing.xs,
-                  ),
-                  child: DropdownButtonFormField<AppLanguage>(
-                    initialValue: selectedLanguage.value,
-                    isExpanded: true,
-                    dropdownColor: LqColors.canvas,
-                    decoration: const InputDecoration(
-                      labelText: 'Language',
-                      border: InputBorder.none,
-                    ),
-                    style: PolieTypography.body(context),
-                    items: availableLanguages
-                        .map(
-                          (lang) => DropdownMenuItem<AppLanguage>(
-                            value: lang,
-                            child: Text(
-                              lang.displayName,
-                              style: PolieTypography.body(context),
-                            ),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (value) {
-                      if (value != null) selectedLanguage.value = value;
-                    },
-                  ),
+              for (final lang in availableLanguages)
+                chip(
+                  label: lang.displayName,
+                  selected: lang == selectedLanguage.value,
+                  onTap: () => selectedLanguage.value = lang,
                 ),
-              ),
-              SizedBox(width: PolieSpacing.md),
-              Expanded(
-                child: PolieGlassCard(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: PolieSpacing.md,
-                    vertical: PolieSpacing.xs,
-                  ),
-                  child: DropdownButtonFormField<String>(
-                    initialValue: userLevel,
-                    isExpanded: true,
-                    dropdownColor: LqColors.canvas,
-                    decoration: const InputDecoration(
-                      labelText: 'Level',
-                      border: InputBorder.none,
-                    ),
-                    style: PolieTypography.body(context),
-                    items: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
-                        .map(
-                          (level) => DropdownMenuItem(
-                            value: level,
-                            child: Text(level),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (value) {
-                      if (value != null) onLevelChanged(value);
-                    },
-                  ),
+            ],
+          ),
+          SizedBox(height: PolieSpacing.lg),
+          label('Level'),
+          Wrap(
+            spacing: PolieSpacing.sm,
+            runSpacing: PolieSpacing.xs,
+            children: [
+              for (final level in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'])
+                chip(
+                  label: level,
+                  selected: level == userLevel,
+                  onTap: () => onLevelChanged(level),
                 ),
-              ),
             ],
           ),
           SizedBox(height: PolieSpacing.xl),
@@ -577,7 +641,29 @@ Quality requirements:
                   title: result['title'] ?? 'Story',
                   isDark: isDark,
                 ),
-                SizedBox(height: PolieSpacing.lg),
+                SizedBox(height: PolieSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: LqProgress(
+                        value: paragraphs.isEmpty
+                            ? 0
+                            : toShow.length / paragraphs.length,
+                        height: 10,
+                      ),
+                    ),
+                    SizedBox(width: PolieSpacing.sm),
+                    Text(
+                      'Paragraph ${toShow.length} of ${paragraphs.length}',
+                      style: lqText(
+                        13,
+                        weight: FontWeight.w800,
+                        color: LqColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: PolieSpacing.md),
                 // Paragraph-by-paragraph reveal
                 ...toShow.asMap().entries.map((entry) {
                   final i = entry.key;
@@ -587,8 +673,18 @@ Quality requirements:
                       : '';
                   return Padding(
                     padding: EdgeInsets.only(bottom: PolieSpacing.md),
-                    child: PolieGlassCard(
-                      padding: EdgeInsets.all(PolieSpacing.md),
+                    child: Container(
+                      padding: EdgeInsets.fromLTRB(
+                        PolieSpacing.md,
+                        PolieSpacing.md,
+                        PolieSpacing.xs,
+                        PolieSpacing.md,
+                      ),
+                      decoration: BoxDecoration(
+                        color: LqColors.canvas,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: LqColors.border, width: 1.5),
+                      ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -635,10 +731,15 @@ Quality requirements:
                       ),
                     ),
                   ),
-                if (moral != null && moral.isNotEmpty) ...[
+                if (!hasMore && moral != null && moral.isNotEmpty) ...[
                   SizedBox(height: PolieSpacing.lg),
-                  PolieGlassCard(
+                  Container(
                     padding: EdgeInsets.all(PolieSpacing.md),
+                    decoration: BoxDecoration(
+                      color: LqColors.goldTint,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: LqColors.gold, width: 1.5),
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -662,6 +763,7 @@ Quality requirements:
                     ),
                   ),
                 ],
+                if (!hasMore)
                 Semantics(
                   label: savedToLibrary
                       ? 'Saved to library'
@@ -676,6 +778,18 @@ Quality requirements:
                     enabled: !savedToLibrary,
                   ),
                 ),
+                if (!hasMore &&
+                    result['comprehension'] != null &&
+                    (result['comprehension'] as List).isNotEmpty) ...[
+                  SizedBox(height: PolieSpacing.md),
+                  _ComprehensionQuiz(
+                    questions: result['comprehension'] as List,
+                    currentIndex: currentQuizIndex,
+                    onIndexChanged: onQuizIndexChanged,
+                    isDark: isDark,
+                  ),
+                ],
+                if (!hasMore) ...[
                 SizedBox(height: PolieSpacing.sm),
                 Semantics(
                   label: 'Generate alternate ending',
@@ -733,20 +847,13 @@ Quality requirements:
                     ),
                   ),
                 ],
+                ],
               ],
             ),
           ),
         ),
         if (showVocabulary && vocab.isNotEmpty)
           _VocabularyDrawer(vocabulary: vocab, isDark: isDark),
-        if (result['comprehension'] != null &&
-            (result['comprehension'] as List).isNotEmpty)
-          _ComprehensionQuiz(
-            questions: result['comprehension'] as List,
-            currentIndex: currentQuizIndex,
-            onIndexChanged: onQuizIndexChanged,
-            isDark: isDark,
-          ),
       ],
     );
   }
@@ -761,38 +868,50 @@ class _CulturalStoryBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PolieGlassCard(
-      padding: EdgeInsets.zero,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(PolieRadius.lg),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: SizedBox(
+        height: 170,
+        width: double.infinity,
         child: Stack(
+          fit: StackFit.expand,
           children: [
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(
-                vertical: PolieSpacing.lg,
-                horizontal: PolieSpacing.lg,
-              ),
-              decoration: const BoxDecoration(color: LqColors.goldTint),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.auto_stories_rounded,
-                    size: 40.sp,
-                    color: LqColors.accent,
-                  ),
-                  SizedBox(height: PolieSpacing.sm),
-                  Text(
-                    title,
-                    style: lqText(22, weight: FontWeight.w800),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: PolieSpacing.xs),
-                  Text(
-                    'Cultural Story',
-                    style: lqText(13, weight: FontWeight.w600, color: LqColors.muted),
-                  ),
-                ],
+            Image.asset(
+              'assets/images/lang_yoruba.png',
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+            ),
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 12,
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: PolieSpacing.md,
+                  vertical: PolieSpacing.sm,
+                ),
+                decoration: BoxDecoration(
+                  color: LqColors.canvas,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: LqColors.border, width: 1.5),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      title,
+                      style: lqText(22, weight: FontWeight.w800),
+                      textAlign: TextAlign.center,
+                    ),
+                    Text(
+                      'Cultural Story',
+                      style: lqText(
+                        13,
+                        weight: FontWeight.w600,
+                        color: LqColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -800,6 +919,7 @@ class _CulturalStoryBanner extends StatelessWidget {
       ),
     );
   }
+
 }
 
 /// Paragraph text with tap-for-translation on words (from vocabulary or show translation line).
@@ -998,20 +1118,44 @@ class _ComprehensionQuizState extends State<_ComprehensionQuiz> {
   Widget build(BuildContext context) {
     if (widget.currentIndex == null ||
         widget.currentIndex! >= widget.questions.length) {
-      return Padding(
+      return Container(
         padding: EdgeInsets.all(PolieSpacing.md),
-        child: PolieGlassCard(
-          child: Center(
-            child: Semantics(
-              label: 'Start quiz',
-              button: true,
-              child: PoliePrimaryButton(
-                label: 'Start Quiz',
-                onPressed: () => widget.onIndexChanged(0),
-                icon: Icons.quiz_rounded,
+        decoration: BoxDecoration(
+          color: LqColors.canvas,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: LqColors.border, width: 1.5),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const LingAiMascot(
+                  pose: LingAiMascotPose.determined,
+                  size: 56,
+                ),
+                SizedBox(width: PolieSpacing.sm),
+                Expanded(
+                  child: Text(
+                    'Check your understanding with ${widget.questions.length} quick ${widget.questions.length == 1 ? 'question' : 'questions'}.',
+                    style: lqText(15, weight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: PolieSpacing.sm),
+            Center(
+              child: Semantics(
+                label: 'Start quiz',
+                button: true,
+                child: PoliePrimaryButton(
+                  label: 'Start Quiz',
+                  onPressed: () => widget.onIndexChanged(0),
+                  icon: Icons.quiz_rounded,
+                ),
               ),
             ),
-          ),
+          ],
         ),
       );
     }
@@ -1111,3 +1255,79 @@ class _ComprehensionQuizState extends State<_ComprehensionQuiz> {
     );
   }
 }
+
+/// Small "AI" info button: opens the AI disclosure and the curriculum note.
+class _StoryAiInfoButton extends StatelessWidget {
+  const _StoryAiInfoButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'About AI in this mode',
+      child: InkWell(
+        key: const ValueKey('tutor-ai-info'),
+        borderRadius: BorderRadius.circular(999),
+        onTap: () => showModalBottomSheet<void>(
+          context: context,
+          backgroundColor: LqColors.canvas,
+          showDragHandle: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            side: BorderSide(color: LqColors.border),
+          ),
+          builder: (ctx) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  child: Text(
+                    'About AI in LingAfriq',
+                    style: lqText(18, weight: FontWeight.w800),
+                  ),
+                ),
+                const AiDisclosureBar(),
+                const TutorCurriculumNotice(),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: LqButton(
+                    label: 'Got it',
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+          alignment: Alignment.center,
+          margin: const EdgeInsetsDirectional.only(end: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: LqColors.border, width: 1.5),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.info_outline_rounded,
+                size: 16,
+                color: LqColors.muted,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                'AI',
+                style: lqText(13, weight: FontWeight.w800, color: LqColors.muted),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+

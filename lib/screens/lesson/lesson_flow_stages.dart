@@ -2,11 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:lingafriq/content/lingafriq_ux_voice.dart';
 import 'package:lingafriq/models/curriculum_model.dart';
-import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/content/vocab_audio_controls.dart';
-import 'package:lingafriq/widgets/pan_african_components.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:lingafriq/screens/quiz/interactive/interactive_practice.dart';
 
@@ -132,13 +130,6 @@ class _LessonGuidedPracticeStageState extends State<LessonGuidedPracticeStage> {
   void _check() {
     if (_selected == null) return;
     setState(() => _checked = true);
-    final correct = _selected == _items[_index].correct;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(LingAfriqUxVoice.quizFeedback(isCorrect: correct)),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
   void _next() {
@@ -152,61 +143,127 @@ class _LessonGuidedPracticeStageState extends State<LessonGuidedPracticeStage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_items.isEmpty) {
-      return Center(
-        child: Text(
-          'This lesson has no practice items stored.',
-          style: TextStyle(fontSize: 15.sp),
-        ),
-      );
-    }
+    if (_items.isEmpty) return const SizedBox.shrink();
     final item = _items[_index];
-    return ListView(
-      padding: EdgeInsets.all(16.w),
+    final correct = _checked && _selected == item.correct;
+    final last = _index >= _items.length - 1;
+    return Column(
       children: [
-        Text(
-          'Guided practice (${_index + 1}/${_items.length})',
-          style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
-        ),
-        SizedBox(height: 12.h),
-        PanAfricanCard(
-          child: Text(
-            item.prompt,
-            style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
-          ),
-        ),
-        SizedBox(height: 12.h),
-        ...item.options.map((opt) {
-          final selected = _selected == opt;
-          final showResult = _checked;
-          final isCorrect = opt == item.correct;
-          Color? border;
-          if (showResult && isCorrect) {
-            border = context.panSuccess;
-          } else if (showResult && selected && !isCorrect) {
-            border = context.panError;
-          }
-          return Padding(
-            padding: EdgeInsets.only(bottom: 8.h),
-            child: ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: BorderSide(
-                  color: border ?? Colors.grey.withValues(alpha: 0.3),
-                  width: border != null ? 2 : 1,
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.all(16.w),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Choose the right answer',
+                      style: lqText(20, weight: FontWeight.w800),
+                    ),
+                  ),
+                  LqPill(
+                    text: '${_index + 1} of ${_items.length}',
+                    color: LqColors.warmTint,
+                  ),
+                ],
+              ),
+              SizedBox(height: 12.h),
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(18.w),
+                decoration: BoxDecoration(
+                  color: LqColors.canvas,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: LqColors.border, width: 2),
+                ),
+                child: Text(
+                  item.prompt,
+                  style: lqText(19, weight: FontWeight.w700),
                 ),
               ),
-              title: Text(opt),
-              selected: selected,
-              onTap: _checked ? null : () => setState(() => _selected = opt),
+              SizedBox(height: 16.h),
+              ...item.options.asMap().entries.map((entry) {
+                final opt = entry.value;
+                final selected = _selected == opt;
+                final isCorrect = opt == item.correct;
+                var state = LqTileState.idle;
+                if (_checked) {
+                  if (isCorrect) {
+                    state = LqTileState.correct;
+                  } else if (selected) {
+                    state = LqTileState.wrong;
+                  } else {
+                    state = LqTileState.muted;
+                  }
+                }
+                return Padding(
+                  padding: EdgeInsets.only(bottom: 10.h),
+                  child: LqTactile(
+                    selected: selected && !_checked,
+                    state: state,
+                    onTap: _checked
+                        ? null
+                        : () => setState(() => _selected = opt),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 30,
+                          height: 30,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: selected || (_checked && isCorrect)
+                                ? LqColors.accentTint
+                                : LqColors.slot,
+                          ),
+                          child: Text(
+                            String.fromCharCode(65 + entry.key),
+                            style: lqText(14, weight: FontWeight.w800),
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Text(
+                            opt,
+                            style: lqText(17, weight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+        if (_checked)
+          LqFeedbackSheet(
+            verdict: LqVerdict(
+              correct: correct,
+              correctAnswer: item.correct,
+              why: '“${item.prompt.replaceAll('What does "', '').replaceAll('" mean?', '')}” means “${item.correct}”.',
             ),
-          );
-        }),
-        SizedBox(height: 8.h),
-        if (!_checked)
-          FilledButton(onPressed: _check, child: const Text('Check'))
-        else if (_index < _items.length - 1)
-          FilledButton(onPressed: _next, child: const Text('Next question')),
+            actions: last
+                ? SizedBox(height: 14.h)
+                : Padding(
+                    padding: EdgeInsets.all(16.w),
+                    child: LqButton(label: 'Next question', onPressed: _next),
+                  ),
+          )
+        else
+          Container(
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: LqColors.border)),
+            ),
+            padding: EdgeInsets.all(16.w),
+            child: SizedBox(
+              width: double.infinity,
+              child: LqButton(
+                label: 'Check',
+                onPressed: _selected == null ? null : _check,
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -235,53 +292,113 @@ class _LessonRetentionStageState extends State<LessonRetentionStage> {
       .expand((e) => e.items)
       .toList();
 
+  List<(String, String)> get _pairs {
+    final out = <(String, String)>[];
+    for (final raw in _cards) {
+      final parts = raw.split(' — ');
+      final word = parts.first.trim();
+      final meaning = parts.length > 1
+          ? parts.sublist(1).join(' — ').trim()
+          : '';
+      if (word.isNotEmpty && !out.any((p) => p.$1 == word)) {
+        out.add((word, meaning));
+      }
+    }
+    for (final v in widget.lesson.vocabObjects) {
+      if (v.word.trim().isNotEmpty && !out.any((p) => p.$1 == v.word.trim())) {
+        out.add((v.word.trim(), v.meaning.trim()));
+      }
+    }
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (_cards.isEmpty && widget.lesson.vocabObjects.isEmpty) {
-      return Center(
-        child: Text(
-          'This lesson has no flashcards stored.',
-          style: TextStyle(fontSize: 15.sp),
-        ),
-      );
-    }
-    return ListView.builder(
+    final pairs = _pairs;
+    if (pairs.isEmpty) return const SizedBox.shrink();
+    return ListView(
       padding: EdgeInsets.all(16.w),
-      itemCount: _cards.length + 1,
-      itemBuilder: (_, rawIndex) {
-        if (rawIndex == 0) {
-          return _InteractivePracticeCard(
-            lesson: widget.lesson,
-            language: widget.language,
-          );
-        }
-        final i = rawIndex - 1;
-        final raw = _cards[i];
-        final parts = raw.split(' — ');
-        final word = parts.isNotEmpty ? parts.first.trim() : raw;
-        final meaning = parts.length > 1
-            ? parts.sublist(1).join(' — ').trim()
-            : '';
-        final show = _revealed.contains(i);
-        return Card(
-          margin: EdgeInsets.only(bottom: 10.h),
-          child: ListTile(
-            title: Text(
-              show ? meaning : word,
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
+      children: [
+        Row(
+          children: [
+            const LingAiMascot(pose: LingAiMascotPose.determined, size: 72),
+            SizedBox(width: 10.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Retention challenge',
+                    style: lqText(20, weight: FontWeight.w800),
+                  ),
+                  Text(
+                    'Remember the meaning? Tap a card to check.',
+                    style: lqText(14, color: LqColors.muted),
+                  ),
+                ],
+              ),
             ),
-            subtitle: show ? Text(word) : const Text('Tap to reveal meaning'),
-            trailing: show
-                ? VocabAudioControls(
-                    language: widget.language,
-                    text: word,
-                    compact: true,
-                  )
-                : const Icon(Icons.quiz_outlined),
-            onTap: () => setState(() => _revealed.add(i)),
+            LqPill(
+              text: '${_revealed.length} of ${pairs.length}',
+              color: LqColors.warmTint,
+            ),
+          ],
+        ),
+        SizedBox(height: 12.h),
+        _InteractivePracticeCard(
+          lesson: widget.lesson,
+          language: widget.language,
+        ),
+        for (var i = 0; i < pairs.length; i++)
+          Padding(
+            padding: EdgeInsets.only(bottom: 10.h),
+            child: LqTactile(
+              state: _revealed.contains(i)
+                  ? LqTileState.correct
+                  : LqTileState.idle,
+              onTap: () => setState(() => _revealed.add(i)),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          pairs[i].$1,
+                          style: lqText(19, weight: FontWeight.w800),
+                        ),
+                        SizedBox(height: 2.h),
+                        Text(
+                          _revealed.contains(i)
+                              ? pairs[i].$2
+                              : 'Tap to reveal meaning',
+                          style: lqText(
+                            14,
+                            weight: FontWeight.w600,
+                            color: _revealed.contains(i)
+                                ? LqColors.ink
+                                : LqColors.accent,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_revealed.contains(i))
+                    VocabAudioControls(
+                      language: widget.language,
+                      text: pairs[i].$1,
+                      compact: true,
+                    )
+                  else
+                    const Icon(
+                      Icons.touch_app_outlined,
+                      color: LqColors.muted,
+                    ),
+                ],
+              ),
+            ),
           ),
-        );
-      },
+      ],
     );
   }
 }

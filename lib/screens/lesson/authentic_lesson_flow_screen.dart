@@ -3,20 +3,17 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/models/curriculum_model.dart';
-import 'package:lingafriq/providers/ai_chat_provider_groq.dart';
 import 'package:lingafriq/providers/curriculum_provider.dart';
-import 'package:lingafriq/screens/ai_chat/polie_workspace_screen.dart';
-import 'package:lingafriq/screens/games/tone_trainer_game.dart';
-import 'package:lingafriq/screens/magazine/culture_magazine_screen_enhanced.dart';
+import 'package:lingafriq/screens/lesson/authentic_lesson_stages.dart';
 import 'package:lingafriq/screens/lesson/lesson_flow_stages.dart';
 import 'package:lingafriq/screens/lesson/widgets/lesson_complete_widget.dart';
 import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:lingafriq/screens/learning/lesson_recap_screen.dart';
 import 'package:lingafriq/services/audio/tts_prefetch_service.dart';
 import 'package:lingafriq/services/content/bundled_lesson_content_service.dart';
-import 'package:lingafriq/widgets/content/vocab_audio_controls.dart';
 
-/// Blueprint §39 — ten-stage authentic lesson flow from bundled curriculum.
+/// Blueprint $39 — ten-stage authentic lesson flow from bundled curriculum.
+/// Stages without content are skipped so no empty or storage messages show.
 class AuthenticLessonFlowScreen extends HookConsumerWidget {
   const AuthenticLessonFlowScreen({
     super.key,
@@ -48,22 +45,49 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pageController = usePageController();
     final stageIndex = useState(0);
-    final practiceScore = useState<double?>(null);
     final bundled = BundledLessonContentService.fromCurriculumLesson(lesson);
-    final vocab = lesson.vocabObjects;
+    final vocab = lesson.vocabObjects
+        .where((v) => v.word.trim().isNotEmpty)
+        .toList();
     final dialogue = lesson.dialogue;
-    final grammar = lesson.grammar ?? const <String>[];
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isVictory = stageIndex.value >= _stages.length - 1;
+    final grammar = (lesson.grammar ?? const <String>[])
+        .where((g) => g.trim().isNotEmpty)
+        .toList();
+    final hasDialogue = (dialogue?.script ?? const <Map<String, String>>[])
+        .any((d) => (d['text'] ?? '').trim().isNotEmpty);
+    final cultureNote =
+        (lesson.culturalNotes ??
+                bundled?['cultural_notes']?.toString() ??
+                dialogue?.culturalContext ??
+                '')
+            .trim();
+    final hasCulture =
+        cultureNote.isNotEmpty && !cultureNote.toLowerCase().contains('stored');
+    final hasPractice =
+        buildLessonMcqs(lesson, unitQuiz: unitQuiz).isNotEmpty;
+    final hasRetention =
+        vocab.isNotEmpty ||
+        lesson.exercises.any(
+          (e) => e.type == 'flashcards' && e.items.isNotEmpty,
+        );
 
-    // Prefetch authentic-accent audio for vocab + dialogue on first build so
-    // the user's first tap on "▶" plays instantly. Best-effort.
+    final available = <int>[
+      0,
+      if (hasDialogue) 1,
+      if (vocab.isNotEmpty) 2,
+      if (vocab.isNotEmpty) 3,
+      if (grammar.isNotEmpty || vocab.isNotEmpty) 4,
+      if (hasPractice) 5,
+      6,
+      if (hasCulture) 7,
+      if (hasRetention) 8,
+      9,
+    ];
+    final started = useRef(DateTime.now());
+
     useEffect(() {
       () async {
-        final vocabTexts = vocab
-            .map((v) => v.word.trim())
-            .where((t) => t.isNotEmpty)
-            .toList();
+        final vocabTexts = vocab.map((v) => v.word.trim()).toList();
         final dialogueTexts =
             (dialogue?.script ?? const <Map<String, String>>[])
                 .map((d) => (d['text'] ?? '').toString().trim())
@@ -79,37 +103,54 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
       return null;
     }, const []);
 
+    final current = stageIndex.value;
+    final isVictory = current >= _stages.length - 1;
+    final pos = mathMax0(available.indexOf(current));
+    final isLastBeforeVictory = pos >= available.length - 2;
+
+    void finish() {
+      ref
+          .read(curriculumProvider.notifier)
+          .markLessonComplete(language, level, lesson.id);
+      LessonRecapSession.record(
+        LessonRecapData(
+          title: lesson.title,
+          words: vocab.map((CurriculumVocab v) => v.word.trim()).toList(),
+        ),
+      );
+      Navigator.of(context)
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  const LessonRecapScreen(useLastFinishedLesson: true),
+            ),
+          )
+          .then((_) {
+            if (context.mounted) Navigator.pop(context, true);
+          });
+    }
+
     void next() {
       if (isVictory) {
-        ref
-            .read(curriculumProvider.notifier)
-            .markLessonComplete(language, level, lesson.id);
-        LessonRecapSession.record(
-          LessonRecapData(
-            title: lesson.title,
-            words: vocab
-                .map((CurriculumVocab v) => v.word.trim())
-                .where((String w) => w.isNotEmpty)
-                .toList(),
-          ),
-        );
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) =>
-                const LessonRecapScreen(useLastFinishedLesson: true),
-          ),
-        ).then((_) {
-          if (context.mounted) Navigator.pop(context, true);
-        });
+        finish();
         return;
       }
-      stageIndex.value++;
-      pageController.animateToPage(
-        stageIndex.value,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeInOut,
-      );
+      final target = pos + 1 < available.length
+          ? available[pos + 1]
+          : _stages.length - 1;
+      stageIndex.value = target;
+      if (target < _stages.length - 1) {
+        pageController.animateToPage(
+          target,
+          duration: lqMotion(context, 320),
+          curve: Curves.easeInOut,
+        );
+      }
     }
+
+    final elapsed = DateTime.now().difference(started.value).inSeconds;
+    final activities = available.length - 2; // minus opening and victory
+    final xp = 10 + 5 * (activities < 0 ? 0 : activities);
 
     return Scaffold(
       backgroundColor: LqColors.canvas,
@@ -117,7 +158,6 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
         bottom: isVictory,
         child: Column(
           children: [
-            // Same white lesson shell as LessonFlowScreen (Home v3 style).
             Container(
               decoration: const BoxDecoration(
                 color: LqColors.canvas,
@@ -155,49 +195,41 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
                           ),
                         ),
                       ),
-                      SizedBox(width: 16.w),
+                      Padding(
+                        padding: EdgeInsetsDirectional.only(end: 16.w),
+                        child: Text(
+                          '${pos + 1}/${available.length}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: LqColors.muted,
+                          ),
+                        ),
+                      ),
                     ],
+                  ),
+                  Semantics(
+                    label:
+                        'Stage ${pos + 1} of ${available.length}: ${_stages[current]}',
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 6.h),
+                      child: LqProgress(
+                        value: (pos + 1) / available.length,
+                        height: 14,
+                      ),
+                    ),
                   ),
                   Padding(
                     padding: EdgeInsetsDirectional.only(
                       start: 16.w,
-                      bottom: 6.h,
+                      bottom: 8.h,
                     ),
                     child: Text(
-                      'Stage ${stageIndex.value + 1}/${_stages.length}: ${_stages[stageIndex.value]}',
+                      _stages[current],
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: LqColors.muted,
-                      ),
-                    ),
-                  ),
-                  Semantics(
-                    label:
-                        'Stage ${stageIndex.value + 1} of ${_stages.length}: ${_stages[stageIndex.value]}',
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 10.h),
-                      child: Row(
-                        children: List.generate(_stages.length, (index) {
-                          final filled = index <= stageIndex.value;
-                          return Expanded(
-                            child: Padding(
-                              padding: EdgeInsetsDirectional.only(
-                                end: index == _stages.length - 1 ? 0 : 4,
-                              ),
-                              child: AnimatedContainer(
-                                duration: lqMotion(context, 300),
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(4),
-                                  color: filled
-                                      ? LqColors.accent
-                                      : LqColors.track,
-                                ),
-                              ),
-                            ),
-                          );
-                        }),
                       ),
                     ),
                   ),
@@ -207,53 +239,81 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
             Expanded(
               child: isVictory
                   ? LessonCompleteWidget(
-                      totalXP: 0,
-                      accuracy: practiceScore.value ?? 0,
-                      totalQuestions: practiceScore.value == null ? 0 : 1,
-                      timeTaken: (lesson.durationMin ?? 0) * 60,
+                      totalXP: xp,
+                      accuracy: 0,
+                      totalQuestions: 0,
+                      timeTaken: elapsed,
+                      language: language,
+                      practisedWords: vocab.map((v) => v.word).toList(),
                       onContinue: next,
+                      onPracticeAgain: hasRetention
+                          ? () {
+                              final target = available.contains(8)
+                                  ? 8
+                                  : available[available.length - 2];
+                              stageIndex.value = target;
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (pageController.hasClients) {
+                                  pageController.jumpToPage(target);
+                                }
+                              });
+                            }
+                          : null,
                     )
                   : PageView(
                       controller: pageController,
                       physics: const NeverScrollableScrollPhysics(),
                       children: [
-                        _stageCard(
-                          isDark,
-                          _stages[0],
-                          lesson.objective ?? lesson.title,
-                          'Work through the items stored on this lesson. Missing stages stay empty.',
-                        ),
-                        _stageCard(
-                          isDark,
-                          _stages[1],
-                          dialogue?.notes ??
-                              dialogue?.culturalContext ??
-                              lesson.title,
-                          _dialogueText(dialogue).isEmpty
-                              ? 'This lesson has no dialogue stored.'
-                              : _dialogueText(dialogue),
-                        ),
-                        _vocabStage(vocab),
-                        _pronunciationStage(context, vocab),
-                        _stageCard(
-                          isDark,
-                          _stages[4],
-                          lesson.objective ?? 'Grammar in context',
-                          grammar.isEmpty
-                              ? 'This lesson has no grammar notes stored.'
-                              : grammar.join('\n'),
-                        ),
-                        LessonGuidedPracticeStage(
+                        AuthenticOpeningStage(
                           lesson: lesson,
                           language: language,
-                          unitQuiz: unitQuiz,
+                          stageNames: [
+                            for (final i in available) _stages[i],
+                          ],
                         ),
-                        _aiStage(context, ref),
-                        _culturalStage(context, isDark, bundled, dialogue),
-                        LessonRetentionStage(
+                        hasDialogue
+                            ? AuthenticDialogueStage(
+                                lesson: lesson,
+                                language: language,
+                              )
+                            : const SizedBox.shrink(),
+                        vocab.isNotEmpty
+                            ? AuthenticVocabStage(
+                                vocab: vocab,
+                                language: language,
+                              )
+                            : const SizedBox.shrink(),
+                        vocab.isNotEmpty
+                            ? AuthenticPronunciationStage(
+                                vocab: vocab,
+                                language: language,
+                              )
+                            : const SizedBox.shrink(),
+                        AuthenticGrammarStage(
                           lesson: lesson,
                           language: language,
                         ),
+                        hasPractice
+                            ? LessonGuidedPracticeStage(
+                                lesson: lesson,
+                                language: language,
+                                unitQuiz: unitQuiz,
+                              )
+                            : const SizedBox.shrink(),
+                        AuthenticAiStage(lesson: lesson, language: language),
+                        hasCulture
+                            ? AuthenticCultureStage(
+                                note: cultureNote,
+                                language: language,
+                                vocab: vocab,
+                              )
+                            : const SizedBox.shrink(),
+                        hasRetention
+                            ? LessonRetentionStage(
+                                lesson: lesson,
+                                language: language,
+                              )
+                            : const SizedBox.shrink(),
                         const SizedBox.shrink(),
                       ],
                     ),
@@ -271,9 +331,11 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
                     child: SizedBox(
                       width: double.infinity,
                       child: LqButton(
-                        label: stageIndex.value >= _stages.length - 2
-                            ? 'Finish lesson'
-                            : 'Continue',
+                        label: current == 0
+                            ? 'Start lesson'
+                            : (isLastBeforeVictory
+                                  ? 'Finish lesson'
+                                  : 'Continue'),
                         onPressed: next,
                       ),
                     ),
@@ -285,218 +347,6 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
       ),
     );
   }
-
-  Widget _stageCard(bool isDark, String title, String headline, String body) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(20.w),
-      child: _LqStageCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 12.h),
-            Text(
-              headline,
-              style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
-            ),
-            SizedBox(height: 12.h),
-            Text(body, style: TextStyle(fontSize: 15.sp, height: 1.4)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _dialogueText(CurriculumDialogue? d) {
-    if (d == null) return '';
-    return d.script
-        .map((line) {
-          final speaker = line['speaker'] ?? 'A';
-          final text = line['text'] ?? '';
-          final tr = line['translation'] ?? '';
-          return '$speaker: $text${tr.isNotEmpty ? ' — $tr' : ''}';
-        })
-        .join('\n');
-  }
-
-  Widget _vocabStage(List<CurriculumVocab> vocab) {
-    if (vocab.isEmpty) {
-      return const Center(child: Text('This lesson has no vocabulary stored.'));
-    }
-    return ListView.builder(
-      padding: EdgeInsets.all(16.w),
-      itemCount: vocab.length,
-      itemBuilder: (_, i) {
-        final v = vocab[i];
-        return Card(
-          elevation: 0,
-          color: LqColors.canvas,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: LqColors.border, width: 1.5),
-          ),
-          margin: EdgeInsets.only(bottom: 10.h),
-          child: ListTile(
-            title: Text(
-              v.word,
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17.sp),
-            ),
-            subtitle: Text(v.meaning),
-            trailing: VocabAudioControls(
-              language: language,
-              text: v.word,
-              compact: true,
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _pronunciationStage(
-    BuildContext context,
-    List<CurriculumVocab> vocab,
-  ) {
-    if (vocab.isEmpty) {
-      return const Center(
-        child: Text('This lesson has no pronunciation item stored.'),
-      );
-    }
-    final word = vocab.first.word;
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(24.w),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('Repeat after Polie', style: TextStyle(fontSize: 18.sp)),
-            SizedBox(height: 16.h),
-            Text(
-              word,
-              style: TextStyle(fontSize: 28.sp, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 16.h),
-            VocabAudioControls(language: language, text: word),
-            SizedBox(height: 24.h),
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ToneTrainerGame(
-                      language: language,
-                      onBack: () => Navigator.pop(context),
-                    ),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.graphic_eq),
-              label: const Text('Open Tone Trainer'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _culturalStage(
-    BuildContext context,
-    bool isDark,
-    Map<String, dynamic>? bundled,
-    CurriculumDialogue? dialogue,
-  ) {
-    final body =
-        lesson.culturalNotes ??
-        bundled?['cultural_notes']?.toString() ??
-        dialogue?.culturalContext ??
-        'This lesson has no culture note stored.';
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(20.w),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            _stages[7],
-            style: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold),
-          ),
-          SizedBox(height: 12.h),
-          _LqStageCard(
-            child: Text(body, style: TextStyle(fontSize: 15.sp, height: 1.4)),
-          ),
-          SizedBox(height: 16.h),
-          OutlinedButton.icon(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => CultureMagazineScreenEnhanced(
-                    initialFilterLanguage: language,
-                  ),
-                ),
-              );
-            },
-            icon: const Icon(Icons.menu_book_outlined),
-            label: const Text('Read in Culture Magazine'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _aiStage(BuildContext context, WidgetRef ref) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(24.w),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('Practice with Polie in character.'),
-            SizedBox(height: 16.h),
-            FilledButton.icon(
-              onPressed: () async {
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => PolieWorkspaceScreen(
-                      sourceLanguage: 'English',
-                      targetLanguage: language,
-                      initialMode: PolieMode.roleplay,
-                      initialRoleplayScene:
-                          lesson.polieRoleplayPrompt ?? lesson.objective,
-                      conversationOnly: false,
-                    ),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.forum_outlined),
-              label: const Text('Open LingAI roleplay'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
-/// Flat white card with a light border, matching the lesson/quiz cards.
-class _LqStageCard extends StatelessWidget {
-  const _LqStageCard({required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: LqColors.canvas,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LqColors.border, width: 1.5),
-      ),
-      child: child,
-    );
-  }
-}
+int mathMax0(int v) => v < 0 ? 0 : v;

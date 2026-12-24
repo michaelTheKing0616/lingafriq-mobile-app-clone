@@ -11,6 +11,8 @@ import 'package:lingafriq/widgets/content/vocab_audio_controls.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/widgets/portrait_video_player.dart';
 import '../models/lesson_content.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
+
 import 'lq_kit.dart';
 import 'package:lingafriq/services/audio/african_tts_service.dart';
 import 'package:lingafriq/models/quiz_model.dart';
@@ -268,7 +270,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
           // The fun-fact card below already shows the fun fact once checked,
           // so the panel only adds the hint as its explanation.
           why: (currentQuestion.funFact?.trim().isNotEmpty ?? false)
-              ? null
+              ? currentQuestion.funFact
               : currentQuestion.hint,
           onReplay:
               widget.vocabAudioLanguage != null &&
@@ -631,52 +633,6 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
               ),
             ),
           ],
-
-          // Fun fact (if available and checked)
-          if (question.funFact != null &&
-              question.funFact!.isNotEmpty &&
-              isChecked) ...[
-            SizedBox(height: 16.h),
-            Semantics(
-              label: '${l.lessonFunFact}: ${question.funFact!}',
-              child: PanAfricanCard(
-                padding: EdgeInsets.all(16.w),
-                backgroundColor: context.panTertiary.withValues(
-                  alpha: 0.1,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.lightbulb_outline_rounded,
-                          color: context.panTertiary,
-                        ),
-                        SizedBox(width: 12.w),
-                        Text(
-                          l.lessonFunFact,
-                          style: PanAfricanTypography.labelLarge(context)
-                              .copyWith(
-                                // "tertiary" (sunset orange) fails AA on a light
-                                // card; the on-container token keeps the warm
-                                // tone readable.
-                                color: PanAfricanColors.onTertiaryContainer,
-                                fontWeight: FontWeight.bold,
-                              ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 8.h),
-                    BidiText(
-                      question.funFact!,
-                      style: PanAfricanTypography.bodyMedium(context),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -768,15 +724,15 @@ class LessonFeedbackPanel extends StatelessWidget {
                             context,
                           ).copyWith(color: fg, fontWeight: FontWeight.w800),
                         ),
-                        if (!correct &&
-                            why != null &&
-                            why!.trim().isNotEmpty) ...[
+                        if (why != null && why!.trim().isNotEmpty) ...[
                           SizedBox(height: 4.w),
                           Text.rich(
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: '${l.lessonFunFact}: ',
+                                  text: correct
+                                      ? '${l.lessonFunFact}: '
+                                      : 'Why: ',
                                   style: PanAfricanTypography.bodyMedium(
                                     context,
                                   ).copyWith(
@@ -852,6 +808,14 @@ class LessonFeedbackPanel extends StatelessWidget {
                       ],
                     ),
                   ),
+                  SizedBox(width: 8.w),
+                  LingAiMascot(
+                    pose: correct
+                        ? LingAiMascotPose.thumbsUp
+                        : LingAiMascotPose.sad,
+                    size: 64,
+                    decorative: true,
+                  ),
                 ],
               ),
             ),
@@ -874,7 +838,7 @@ class LessonFeedbackPanel extends StatelessWidget {
 
 /// Flat white card with a solid 2px border (Home v3 look; no gradient
 /// border, glow or shadow). Tappable when [onTap] is set.
-class _LqOptionCard extends StatelessWidget {
+class _LqOptionCard extends StatefulWidget {
   const _LqOptionCard({
     required this.child,
     required this.backgroundColor,
@@ -890,22 +854,47 @@ class _LqOptionCard extends StatelessWidget {
   final EdgeInsets? padding;
 
   @override
+  State<_LqOptionCard> createState() => _LqOptionCardState();
+}
+
+class _LqOptionCardState extends State<_LqOptionCard> {
+  bool _down = false;
+
+  @override
   Widget build(BuildContext context) {
+    final backgroundColor = widget.backgroundColor;
+    final borderColor = widget.borderColor;
+    final padding = widget.padding;
+    final onTap = widget.onTap;
+    final child = widget.child;
+    // Tactile tile: 3px bottom edge, presses down on tap (plan item 6).
+    final lip = borderColor == LqColors.border
+        ? const Color(0xFFD1D5DB)
+        : Color.lerp(borderColor, Colors.black, 0.18)!;
     final card = AnimatedContainer(
-      duration: lqMotion(context),
+      duration: lqMotion(context, 120),
+      transform: Matrix4.translationValues(0, _down ? 2 : 0, 0),
       padding: padding ?? EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: borderColor, width: 2),
+        boxShadow: [
+          BoxShadow(color: lip, offset: Offset(0, _down ? 1 : 3)),
+        ],
       ),
       child: child,
     );
-    if (onTap == null) return card;
+    if (onTap == null) {
+      return Padding(padding: const EdgeInsets.only(bottom: 3), child: card);
+    }
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setState(() => _down = true),
+      onTapCancel: () => setState(() => _down = false),
+      onTapUp: (_) => setState(() => _down = false),
       onTap: onTap,
-      child: card,
+      child: Padding(padding: const EdgeInsets.only(bottom: 3), child: card),
     );
   }
 }

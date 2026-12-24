@@ -2,11 +2,11 @@
 // African-themed, engaging review experience integrated with gamification
 
 import 'package:flutter/material.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:lingafriq/screens/quiz/interactive/interactive_practice.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../models/offline/local_vocabulary.dart';
 import '../../providers/gamification_provider.dart';
@@ -17,7 +17,6 @@ import '../../screens/learn/words_tab.dart';
 import '../../services/offline/local_database_service.dart';
 import '../../services/offline/vocabulary_store.dart';
 import '../../services/review/intelligent_review_service.dart';
-import '../../widgets/material3/haptic_button.dart';
 
 /// Honest copy when Review Rush has no stored learner language.
 const String kReviewRushLanguageMissing =
@@ -76,13 +75,14 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
   bool _languageLoadFailed = false;
   bool _wordsLoading = false;
   String? _wordsError;
+  String _improveText = '';
   List<LocalVocabulary> _words = const [];
 
   final List<Map<String, dynamic>> _ratingReasons = [
     {'emoji': '🌟', 'text': 'Loving the journey!', 'value': 'loving'},
     {'emoji': '📚', 'text': 'Great lessons', 'value': 'lessons'},
     {'emoji': '🎮', 'text': 'Fun games', 'value': 'games'},
-    {'emoji': '🤖', 'text': 'Polie is amazing', 'value': 'polie'},
+    {'emoji': '', 'text': 'LingAI is amazing', 'value': 'polie'},
     {'emoji': '🏆', 'text': 'Gamification rocks!', 'value': 'gamification'},
     {'emoji': '🌍', 'text': 'Love African languages', 'value': 'languages'},
   ];
@@ -490,231 +490,226 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
     if (widget.loadsReviewWords) {
       return _buildWordReview(context);
     }
+    final rating = _selectedRating;
+    final low = rating != null && rating <= 3;
+    final high = rating != null && rating >= 4;
     return Dialog(
-      backgroundColor: LqColors.canvas,
-      surfaceTintColor: LqColors.canvas,
-      insetPadding: EdgeInsets.all(20.w),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.r),
-        side: const BorderSide(color: LqColors.border, width: 1.5),
-      ),
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      alignment: Alignment.bottomCenter,
+      insetPadding: EdgeInsets.zero,
       child: Container(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.all(24.w),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // African-themed header
-                Text(
-                  'Ancestral Blessing!',
-                  style: TextStyle(
-                    fontSize: 28.sp,
-                    fontWeight: FontWeight.bold,
-                    color: LqColors.ink,
-                  ),
-                ).animate().fadeIn().scale(),
-                SizedBox(height: 8.h),
-                Text(
-                  'Your journey with LingAfriq has been remarkable!',
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    color: LqColors.muted,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: 24.h),
-
-                // Rating stars
-                Text(
-                  'How has your experience been?',
-                  style: TextStyle(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w600,
-                    color: LqColors.ink,
-                  ),
-                ),
-                SizedBox(height: 16.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(5, (index) {
-                    final rating = index + 1;
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _selectedRating = rating;
-                        });
-                      },
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 4.w),
-                        child: Icon(
-                          _selectedRating != null && rating <= _selectedRating!
-                              ? Icons.star
-                              : Icons.star_border,
-                          color: LqColors.goldLip,
-                          size: 48.sp,
-                        ),
-                      ),
-                    ).animate(delay: Duration(milliseconds: index * 100))
-                        .fadeIn()
-                        .scale();
-                  }),
-                ),
-                SizedBox(height: 24.h),
-
-                // Reason selection (if rating >= 4)
-                if (_selectedRating != null && _selectedRating! >= 4) ...[
-                  Text(
-                    'What do you love most?',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                    color: LqColors.muted,
-                  ),
+        width: double.infinity,
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.92,
+        ),
+        decoration: const BoxDecoration(
+          color: LqColors.canvas,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: LqColors.border, width: 1.5)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(24.w, 10.h, 24.w, 20.h),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: LqColors.border,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
                   ),
                   SizedBox(height: 12.h),
-                  Wrap(
-                    spacing: 8.w,
-                    runSpacing: 8.h,
-                    alignment: WrapAlignment.center,
-                    children: _ratingReasons.map((reason) {
-                      final isSelected = _selectedReason == reason['value'];
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedReason = reason['value'] as String;
-                          });
-                        },
-                        child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? LqColors.accentTint
-                                : LqColors.canvas,
-                            borderRadius: BorderRadius.circular(20.r),
-                            border: Border.all(
-                              color: isSelected ? LqColors.accent : LqColors.border,
-                              width: 2,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                reason['text'] as String,
-                                style: TextStyle(
-                                  fontSize: 14.sp,
-                                  color: LqColors.ink,
-                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ).animate().fadeIn().slideX();
-                    }).toList(),
+                  LingAiMascot(
+                    pose: high
+                        ? LingAiMascotPose.celebrate
+                        : (low
+                              ? LingAiMascotPose.determined
+                              : LingAiMascotPose.wave),
+                    size: 104,
                   ),
-                  SizedBox(height: 24.h),
-                ],
-
-                // Reward preview (if rating >= 4)
-                if (_selectedRating != null && _selectedRating! >= 4) ...[
-                  Container(
-                    padding: EdgeInsets.all(16.w),
-                    decoration: BoxDecoration(
-                      color: LqColors.goldTint,
-                      border: Border.all(color: LqColors.gold, width: 1.5),
-                      borderRadius: BorderRadius.circular(12.r),
+                  SizedBox(height: 8.h),
+                  Text(
+                    'Enjoying LingAfriq?',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 26.sp,
+                      fontWeight: FontWeight.w800,
+                      color: LqColors.ink,
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.card_giftcard_rounded,
-                          size: 32,
-                          color: LqColors.warm,
-                        ),
-                        SizedBox(width: 12.w),
-                        Flexible(
-                          child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Reward for your feedback!',
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                color: LqColors.ink,
-                                fontWeight: FontWeight.bold,
+                  ),
+                  SizedBox(height: 6.h),
+                  Text(
+                    low
+                        ? 'We are sorry it fell short. Tell us what to improve.'
+                        : 'Tap a star to rate your experience.',
+                    style: TextStyle(fontSize: 15.sp, color: LqColors.muted),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 16.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(5, (index) {
+                      final star = index + 1;
+                      final filled = rating != null && star <= rating;
+                      return Semantics(
+                        button: true,
+                        selected: filled,
+                        label: '$star star${star == 1 ? '' : 's'}',
+                        child: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedRating = star;
+                            });
+                          },
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 4.w),
+                            child: AnimatedScale(
+                              scale: filled && rating == star ? 1.15 : 1,
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 180),
+                              curve: Curves.easeOutBack,
+                              child: Icon(
+                                filled
+                                    ? Icons.star_rounded
+                                    : Icons.star_border_rounded,
+                                color: filled
+                                    ? LqColors.gold
+                                    : LqColors.goldLip,
+                                size: 48.sp,
                               ),
                             ),
-                            Text(
-                              '50 Cowries + 5 Ancestral Beads',
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: LqColors.muted,
-                              ),
-                            ),
-                          ],
                           ),
                         ),
-                      ],
-                    ),
-                  ).animate().fadeIn().scale(),
-                  SizedBox(height: 24.h),
-                ],
-
-                // Action buttons
-                Wrap(
-                  alignment: WrapAlignment.spaceEvenly,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8.w,
-                  runSpacing: 8.h,
-                  children: [
-                    // Decline button
-                    HapticTextButton(
-                      onPressed: _isSubmitting
-                          ? null
-                          : () => _handleDecline(reason: 'not_now'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: LqColors.muted,
-                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                      );
+                    }),
+                  ),
+                  SizedBox(height: 18.h),
+                  if (high) ...[
+                    Text(
+                      'What do you love most?',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w700,
+                        color: LqColors.ink,
                       ),
+                    ),
+                    SizedBox(height: 12.h),
+                    Wrap(
+                      spacing: 8.w,
+                      runSpacing: 8.h,
+                      alignment: WrapAlignment.center,
+                      children: _ratingReasons.map((reason) {
+                        final isSelected = _selectedReason == reason['value'];
+                        return LqChip(
+                          text: reason['text'] as String,
+                          fontSize: 14,
+                          selected: isSelected,
+                          onTap: () {
+                            setState(() {
+                              _selectedReason = reason['value'] as String;
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    SizedBox(height: 16.h),
+                    // A real reward is granted for 4-5 star ratings, so it is
+                    // stated quietly (no gift icon).
+                    Text(
+                      'Thanks for rating: 50 Cowries + 5 Ancestral Beads',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                        color: LqColors.muted,
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                  ],
+                  if (low) ...[
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        'Maybe Later',
+                        'What can we improve?',
                         style: TextStyle(
-                          color: LqColors.muted,
                           fontSize: 16.sp,
+                          fontWeight: FontWeight.w700,
+                          color: LqColors.ink,
                         ),
                       ),
                     ),
-
-                    // Submit button
-                    if (_selectedRating != null)
-                      HapticFilledButton(
+                    SizedBox(height: 8.h),
+                    TextField(
+                      key: const Key('review-improve-field'),
+                      minLines: 2,
+                      maxLines: 4,
+                      onChanged: (v) => _improveText = v,
+                      decoration: InputDecoration(
+                        hintText: 'Tell us what would make it better',
+                        filled: true,
+                        fillColor: LqColors.canvas,
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                            color: LqColors.border,
+                            width: 1.5,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                            color: LqColors.accent,
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                  ],
+                  if (rating != null) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: LqButton(
+                        label: low ? 'Send feedback' : 'Share My Experience',
                         onPressed: _isSubmitting
                             ? null
-                            : () => _submitRating(_selectedRating!),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: LqColors.accent,
-                          foregroundColor: Colors.white,
-                          padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 12.h),
-                        ),
-                        child: _isSubmitting
-                            ? SizedBox(
-                                width: 20.w,
-                                height: 20.w,
-                                child: const CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : Text(
-                                'Share My Experience',
-                                style: TextStyle(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                            : () {
+                                if (low && _improveText.trim().isNotEmpty) {
+                                  _selectedReason = _improveText.trim();
+                                }
+                                _submitRating(rating);
+                              },
                       ),
+                    ),
+                    SizedBox(height: 6.h),
                   ],
-                ),
-              ],
+                  TextButton(
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => _handleDecline(reason: 'not_now'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: LqColors.accent,
+                      minimumSize: const Size(120, 48),
+                    ),
+                    child: Text(
+                      'Maybe Later',
+                      style: TextStyle(
+                        color: LqColors.accent,
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
