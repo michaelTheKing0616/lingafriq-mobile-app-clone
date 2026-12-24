@@ -103,7 +103,6 @@ class LingAiGuideAvatar extends StatelessWidget {
         decoration: BoxDecoration(
           color: cs.primaryContainer,
           shape: BoxShape.circle,
-          border: Border.all(color: cs.primary.withValues(alpha: 0.22)),
         ),
         padding: EdgeInsets.all(size * 0.08),
         clipBehavior: Clip.antiAlias,
