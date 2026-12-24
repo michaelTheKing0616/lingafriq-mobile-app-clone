@@ -593,8 +593,12 @@ class HomeTabMaterial3 extends HookConsumerWidget {
           orElse: () => false,
         );
     final side = PanAfricanSpacing.md;
-    final canvasBg = LingAiPalette.canvasBg(context);
-    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+    final canvasBg = isDark
+        ? Theme.of(context).colorScheme.surface
+        : const Color(0xFFFFFFFF);
+    final ink = isDark
+        ? Theme.of(context).colorScheme.onSurface
+        : const Color(0xFF1C1917);
     final weekState = resolveWeeklyGoalState(dailyGoals, now);
     final streak = user?.streak;
     final points = user?.completed_point;
@@ -958,8 +962,15 @@ class _HomeTopBar extends StatelessWidget {
                 key: const Key('home-top-streak-chip'),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: LingAiPalette.gold,
+                  color: isDark
+                      ? Theme.of(context).colorScheme.surfaceContainerLow
+                      : Colors.white,
                   borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: isDark
+                        ? Theme.of(context).colorScheme.outlineVariant
+                        : const Color(0xFFE5E7EB),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -967,15 +978,15 @@ class _HomeTopBar extends StatelessWidget {
                     const Icon(
                       Icons.local_fire_department_rounded,
                       size: 15,
-                      color: LingAiPalette.ink,
+                      color: LingAiPalette.orange,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       l.homeStreakBadge(streak!),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: LingAiPalette.ink,
+                        fontWeight: FontWeight.w700,
+                        color: ink,
                       ),
                     ),
                   ],
@@ -987,10 +998,17 @@ class _HomeTopBar extends StatelessWidget {
           if (!compact && points != null) ...[
             Container(
               key: const Key('home-top-points-chip'),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                color: LingAiPalette.tintWarm(context),
+                color: isDark
+                    ? Theme.of(context).colorScheme.surfaceContainerLow
+                    : Colors.white,
                 borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: isDark
+                      ? Theme.of(context).colorScheme.outlineVariant
+                      : const Color(0xFFE5E7EB),
+                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1000,12 +1018,12 @@ class _HomeTopBar extends StatelessWidget {
                     size: 15,
                     color: LingAiPalette.red,
                   ),
-                  const SizedBox(width: 3),
+                  const SizedBox(width: 2),
                   Text(
                     '$points',
                     style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
                       color: ink,
                     ),
                   ),
@@ -1099,11 +1117,14 @@ class _HeroCard extends StatelessWidget {
     final progress = _progress();
     final percent = (progress * 100).toInt();
     final fallbackLang = greeting.fallbackWord.language?.call(l);
-    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
-    final muted = LingAiPalette.secondaryInk(context);
+    final ink = isDark ? Theme.of(context).colorScheme.onSurface : const Color(0xFF1C1917);
+    final muted = isDark ? LingAiPalette.secondaryInk(context) : const Color(0xFF6B7280);
     final heroBg = isDark
         ? Theme.of(context).colorScheme.surfaceContainerLow
-        : LingAiPalette.warmTint;
+        : const Color(0xFFFFFFFF);
+    final borderCol = isDark
+        ? Theme.of(context).colorScheme.outlineVariant
+        : const Color(0xFFE5E7EB);
     final todayGoals = dailyGoals.where((g) => g.isToday).toList();
     final completedToday = todayGoals.where((g) => g.completed).length;
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -1122,11 +1143,13 @@ class _HeroCard extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
+                  horizontal: 9,
                   vertical: 3,
                 ),
                 decoration: BoxDecoration(
-                  color: LingAiPalette.red,
+                  color: isDark
+                      ? Theme.of(context).colorScheme.primaryContainer
+                      : const Color(0xFFFCECE9),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -1136,7 +1159,7 @@ class _HeroCard extends StatelessWidget {
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.7,
-                    color: Colors.white,
+                    color: LingAiPalette.red,
                   ),
                 ),
               ),
@@ -1258,9 +1281,10 @@ class _HeroCard extends StatelessWidget {
       key: const Key('home-hero-card'),
       decoration: BoxDecoration(
         color: heroBg,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: borderCol),
       ),
-      padding: EdgeInsets.all(isKidsMode ? 18 : 14),
+      padding: EdgeInsets.all(isKidsMode ? 18 : 15),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1317,14 +1341,14 @@ class _HeroCard extends StatelessWidget {
               ],
             ),
           const SizedBox(height: 10),
-          // Divider-free white inner panel: goal ring + weekly dots (only if real multi-day history exists) or today-only progress.
+          // Subtle neutral goal panel: goal ring + weekly dots (only if real multi-day history exists) or today-only progress.
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: isDark
                   ? Theme.of(context).colorScheme.surfaceContainerHigh
-                  : LingAiPalette.surface,
-              borderRadius: BorderRadius.circular(18),
+                  : const Color(0xFFF7F8FA),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: stackGoalPanel
                 ? Column(
@@ -1373,8 +1397,11 @@ class _HeroCard extends StatelessWidget {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: LingAiPalette.gold,
+                      color: isDark
+                          ? Theme.of(context).colorScheme.surfaceContainerHigh
+                          : Colors.white,
                       borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: borderCol),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1382,7 +1409,7 @@ class _HeroCard extends StatelessWidget {
                         const Icon(
                           Icons.local_fire_department_rounded,
                           size: 15,
-                          color: LingAiPalette.ink,
+                          color: LingAiPalette.orange,
                         ),
                         const SizedBox(width: 4),
                         Flexible(
@@ -1411,15 +1438,16 @@ class _HeroCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? Theme.of(context).colorScheme.primaryContainer
-                        : LingAiPalette.redTint,
+                        ? Theme.of(context).colorScheme.surfaceContainerHigh
+                        : Colors.white,
                     borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: borderCol),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(
-                        Icons.flag_rounded,
+                        Icons.flag_outlined,
                         size: 14,
                         color: LingAiPalette.red,
                       ),
@@ -1429,10 +1457,10 @@ class _HeroCard extends StatelessWidget {
                           l.homeDailyGoals,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: LingAiPalette.red,
+                            fontWeight: FontWeight.w700,
+                            color: ink,
                           ),
                         ),
                       ),
@@ -1491,7 +1519,7 @@ class _WeeklyDotsStrip extends StatelessWidget {
                       shape: BoxShape.circle,
                       color: d.done
                           ? LingAiPalette.gold
-                          : (d.isToday ? LingAiPalette.redTint : const Color(0xFFEFE7DF)),
+                          : (d.isToday ? LingAiPalette.redTint : const Color(0xFFF1F2F4)),
                       border: d.isToday
                           ? Border.all(color: LingAiPalette.red, width: 2)
                           : null,
@@ -1568,7 +1596,7 @@ class _TodayGoalStrip extends StatelessWidget {
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 8,
-            backgroundColor: const Color(0xFFEFE7DF),
+            backgroundColor: const Color(0xFFF1F2F4),
             valueColor: AlwaysStoppedAnimation<Color>(
               percent >= 100 ? LingAiPalette.gold : LingAiPalette.red,
             ),
@@ -1611,25 +1639,31 @@ class _QuickActionsRow extends StatelessWidget {
       (
         key: const Key('home-quick-review'),
         label: 'Review',
-        icon: Icons.style_rounded,
-        bg: LingAiPalette.gold,
-        fg: LingAiPalette.ink,
+        icon: Icons.style_outlined,
+        bg: isDark
+            ? Theme.of(context).colorScheme.surfaceContainerHigh
+            : const Color(0xFFFEF8E1),
+        fg: isDark ? Theme.of(context).colorScheme.onSurface : const Color(0xFF7A5A00),
         onTap: onReview,
       ),
       (
         key: const Key('home-quick-lingai'),
         label: 'LingAI',
-        icon: Icons.forum_rounded,
-        bg: LingAiPalette.red,
-        fg: Colors.white,
+        icon: Icons.forum_outlined,
+        bg: isDark
+            ? Theme.of(context).colorScheme.primaryContainer
+            : const Color(0xFFFCECE9),
+        fg: LingAiPalette.red,
         onTap: onLingAi,
       ),
       (
         key: const Key('home-quick-games'),
         label: 'Games',
-        icon: Icons.sports_esports_rounded,
-        bg: LingAiPalette.orange,
-        fg: LingAiPalette.ink,
+        icon: Icons.sports_esports_outlined,
+        bg: isDark
+            ? Theme.of(context).colorScheme.surfaceContainerHigh
+            : const Color(0xFFFDF1E6),
+        fg: isDark ? Theme.of(context).colorScheme.onSurface : const Color(0xFF8A4208),
         onTap: onGames,
       ),
       (
@@ -1638,8 +1672,8 @@ class _QuickActionsRow extends StatelessWidget {
         icon: Icons.search_rounded,
         bg: isDark
             ? Theme.of(context).colorScheme.surfaceContainerHigh
-            : const Color(0xFFEBE2D8),
-        fg: isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink,
+            : const Color(0xFFF3F4F6),
+        fg: isDark ? Theme.of(context).colorScheme.onSurface : const Color(0xFF374151),
         onTap: onSearch,
       ),
     ];
@@ -1662,19 +1696,30 @@ class _QuickActionsRow extends StatelessWidget {
             key: item.key,
             onTap: item.onTap,
             borderRadius: BorderRadius.circular(18),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? Theme.of(context).colorScheme.surfaceContainerLow
+                    : Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isDark
+                      ? Theme.of(context).colorScheme.outlineVariant
+                      : const Color(0xFFE5E7EB),
+                ),
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: isKidsMode ? 50 : 44,
-                    height: isKidsMode ? 50 : 44,
+                    width: isKidsMode ? 42 : 36,
+                    height: isKidsMode ? 42 : 36,
                     decoration: BoxDecoration(
                       color: item.bg,
-                      borderRadius: BorderRadius.circular(18),
+                      shape: BoxShape.circle,
                     ),
-                    child: Icon(item.icon, color: item.fg, size: 24),
+                    child: Icon(item.icon, color: item.fg, size: 19),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -1682,7 +1727,7 @@ class _QuickActionsRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                       color: ink,
                     ),
@@ -1748,15 +1793,33 @@ class _UnitHeaderBand extends StatelessWidget {
         ? '${language.completed}/${language.total_count} lessons'
         : '$percent%';
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final ink = isDark ? Theme.of(context).colorScheme.onSurface : const Color(0xFF1C1917);
     return Container(
       key: const Key('home-unit-header'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: LingAiPalette.red,
-        borderRadius: BorderRadius.circular(18),
+        color: isDark
+            ? Theme.of(context).colorScheme.surfaceContainerLow
+            : const Color(0xFFFAFAFA),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark
+              ? Theme.of(context).colorScheme.outlineVariant
+              : const Color(0xFFE5E7EB),
+        ),
       ),
       child: Row(
         children: [
+          Container(
+            width: 4,
+            height: 34,
+            decoration: BoxDecoration(
+              color: LingAiPalette.red,
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
+          const SizedBox(width: 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1766,22 +1829,22 @@ class _UnitHeaderBand extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 0.9,
-                    color: Color(0xFFFDE6DF),
+                    letterSpacing: 0.8,
+                    color: LingAiPalette.red,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 1),
                 Text(
                   'Up next · $countLabel',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: LingAfriqFonts.display,
-                    fontSize: 16,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: ink,
                   ),
                 ),
               ],
@@ -1789,17 +1852,26 @@ class _UnitHeaderBand extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Material(
-            color: const Color(0xFFA9372D),
-            borderRadius: BorderRadius.circular(12),
+            color: isDark
+                ? Theme.of(context).colorScheme.surfaceContainerHigh
+                : Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(
+                color: isDark
+                    ? Theme.of(context).colorScheme.outlineVariant
+                    : const Color(0xFFE5E7EB),
+              ),
+            ),
             child: InkWell(
               onTap: onOverviewTap,
               borderRadius: BorderRadius.circular(12),
-              child: const Padding(
-                padding: EdgeInsets.all(9),
+              child: Padding(
+                padding: const EdgeInsets.all(9),
                 child: Icon(
-                  Icons.menu_book_rounded,
-                  size: 20,
-                  color: Colors.white,
+                  Icons.menu_book_outlined,
+                  size: 19,
+                  color: ink,
                 ),
               ),
             ),
@@ -1853,7 +1925,7 @@ class _ContinueArtTile extends StatelessWidget {
       return Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(asset, fit: BoxFit.cover),
+          Image.asset(asset, fit: BoxFit.cover, alignment: const Alignment(0, 0.30)),
         ],
       );
     }
@@ -1902,201 +1974,218 @@ class _ContinueCard extends StatelessWidget {
     final nextLesson = hasCounts
         ? (language.completed + 1).clamp(1, language.total_count)
         : null;
-    final pal = homeLanguageCardPalette(language.name);
-    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
-    final muted = LingAiPalette.secondaryInk(context);
+    final ink = isDark ? Theme.of(context).colorScheme.onSurface : const Color(0xFF1C1917);
+    final muted = isDark ? LingAiPalette.secondaryInk(context) : const Color(0xFF6B7280);
     final cardBg = isDark
         ? Theme.of(context).colorScheme.surfaceContainerLow
-        : LingAiPalette.surface;
+        : const Color(0xFFFFFFFF);
+    final borderCol = isDark
+        ? Theme.of(context).colorScheme.outlineVariant
+        : const Color(0xFFE5E7EB);
+    final levelText = language.level_language.trim();
+    final badgeText = [
+      if (levelText.isNotEmpty) levelText,
+      if (nextLesson != null) 'Lesson $nextLesson of ${language.total_count}',
+    ].join(' · ');
 
     return Semantics(
       container: true,
       label: l.homeContinueLabel(language.name, percent),
       child: Material(
         color: cardBg,
-        borderRadius: BorderRadius.circular(24),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: borderCol),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: const Key('home-continue-card'),
           onTap: onCardTap,
-          borderRadius: BorderRadius.circular(24),
-          child: Padding(
-            padding: EdgeInsets.all(isKidsMode ? 16 : 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: isKidsMode ? 124 : 112,
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
                     _ContinueArtTile(
                       name: language.name,
                       imageUrl: language.background,
-                      width: 72,
-                      height: 72,
-                      radius: 18,
+                      width: double.infinity,
+                      height: isKidsMode ? 124 : 112,
+                      radius: 0,
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
+                    if (badgeText.isNotEmpty)
+                      PositionedDirectional(
+                        top: 10,
+                        start: 12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xF2FFFFFF),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: const Color(0x14000000)),
+                          ),
+                          child: Text(
+                            badgeText,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF1C1917),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  isKidsMode ? 16 : 14,
+                  12,
+                  isKidsMode ? 16 : 14,
+                  isKidsMode ? 16 : 14,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              if (language.level_language.trim().isNotEmpty)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 7,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: pal.bg,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    language.level_language.trim(),
-                                    style: TextStyle(
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: pal.fg,
-                                    ),
+                              ExcludeSemantics(
+                                child: Text(
+                                  l.homeContinueTitle(language.name),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: LingAfriqFonts.display,
+                                    fontSize: isKidsMode ? 21 : 19,
+                                    fontWeight: FontWeight.w700,
+                                    color: ink,
+                                    height: 1.15,
                                   ),
                                 ),
-                              if (nextLesson != null)
-                                Text(
-                                  'Lesson $nextLesson of ${language.total_count}',
+                              ),
+                              const SizedBox(height: 3),
+                              ExcludeSemantics(
+                                child: Text(
+                                  l.homePercentComplete(percent),
                                   style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w500,
                                     color: muted,
                                   ),
                                 ),
+                              ),
                             ],
                           ),
-                          const SizedBox(height: 5),
-                          ExcludeSemantics(
-                            child: Text(
-                              l.homeContinueTitle(language.name),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontFamily: LingAfriqFonts.display,
-                                fontSize: isKidsMode ? 21 : 19,
-                                fontWeight: FontWeight.w700,
-                                color: ink,
-                                height: 1.15,
+                        ),
+                        const SizedBox(width: 10),
+                        SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              CircularProgressIndicator(
+                                value: progress,
+                                strokeWidth: 4.5,
+                                strokeCap: StrokeCap.round,
+                                backgroundColor: const Color(0xFFEDEEF0),
+                                valueColor: const AlwaysStoppedAnimation<Color>(
+                                  LingAiPalette.red,
+                                ),
                               ),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          ExcludeSemantics(
-                            child: Text(
-                              l.homePercentComplete(percent),
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
-                                color: muted,
+                              Center(
+                                child: Text(
+                                  '$percent%',
+                                  textScaler: TextScaler.noScaling,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: ink,
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      width: 52,
-                      height: 52,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          CircularProgressIndicator(
-                            value: progress,
-                            strokeWidth: 5.5,
-                            strokeCap: StrokeCap.round,
-                            backgroundColor: const Color(0xFFEFE7DF),
-                            valueColor: const AlwaysStoppedAnimation<Color>(
-                              LingAiPalette.red,
-                            ),
-                          ),
-                          Center(
-                            child: Text(
-                              '$percent%',
-                              textScaler: TextScaler.noScaling,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: ink,
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: SizedBox(
+                            height: 46,
+                            child: FilledButton.icon(
+                              key: const Key('home-continue-button'),
+                              onPressed: onTap,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: LingAiPalette.red,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
                               ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: SizedBox(
-                        height: 48,
-                        child: FilledButton.icon(
-                          key: const Key('home-continue-button'),
-                          onPressed: onTap,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: LingAiPalette.red,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          icon: const Icon(Icons.play_arrow_rounded, size: 22),
-                          label: Text(
-                            l.continueButton,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
+                              icon: const Icon(Icons.play_arrow_rounded, size: 21),
+                              label: Text(
+                                l.continueButton,
+                                style: const TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      flex: 2,
-                      child: SizedBox(
-                        height: 48,
-                        child: TextButton.icon(
-                          key: const Key('home-continue-practice-button'),
-                          onPressed: onPractice,
-                          style: TextButton.styleFrom(
-                            backgroundColor: LingAiPalette.tintWarm(context),
-                            foregroundColor: isDark
-                                ? Theme.of(context).colorScheme.onSurface
-                                : LingAiPalette.ink,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          icon: const Icon(Icons.mic_rounded, size: 18),
-                          label: const Text(
-                            'Practise',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          flex: 2,
+                          child: SizedBox(
+                            height: 46,
+                            child: OutlinedButton.icon(
+                              key: const Key('home-continue-practice-button'),
+                              onPressed: onPractice,
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: isDark
+                                    ? Theme.of(context).colorScheme.surfaceContainerHigh
+                                    : Colors.white,
+                                foregroundColor: ink,
+                                side: BorderSide(color: borderCol),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              icon: const Icon(Icons.mic_none_rounded, size: 18),
+                              label: const Text(
+                                'Practise',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -2159,10 +2248,15 @@ class _MiniLessonPath extends StatelessWidget {
 
     return Container(
       key: const Key('home-mini-path'),
-      padding: const EdgeInsets.fromLTRB(14, 9, 14, 10),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(20),
+        color: isDark ? bg : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isDark
+              ? Theme.of(context).colorScheme.outlineVariant
+              : const Color(0xFFE5E7EB),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2214,7 +2308,7 @@ class _MiniLessonPath extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: nodes[i].done
                             ? LingAiPalette.gold
-                            : const Color(0xFFEAE1D8),
+                            : const Color(0xFFE5E7EB),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -2248,20 +2342,20 @@ class _PathNodeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fill = current
-        ? LingAiPalette.red
-        : (done ? LingAiPalette.gold : const Color(0xFFEFE7DF));
-    final fg = current
         ? Colors.white
-        : (done ? LingAiPalette.ink : muted);
+        : (done ? const Color(0xFFFEF4D1) : const Color(0xFFF3F4F6));
+    final fg = current
+        ? LingAiPalette.red
+        : (done ? const Color(0xFF6B4E00) : muted);
     final circle = Container(
-      width: current ? 42 : 34,
-      height: current ? 42 : 34,
+      width: current ? 40 : 32,
+      height: current ? 40 : 32,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: fill,
         border: current
-            ? Border.all(color: LingAiPalette.gold, width: 3)
-            : null,
+            ? Border.all(color: LingAiPalette.red, width: 2.5)
+            : (done ? Border.all(color: LingAiPalette.gold, width: 1.5) : null),
       ),
       child: Center(
         child: done
@@ -2286,17 +2380,17 @@ class _PathNodeChip extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 4),
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: LingAiPalette.gold,
-              borderRadius: BorderRadius.circular(6),
+              color: const Color(0xFFFCECE9),
+              borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
               'START',
               textScaler: TextScaler.noScaling,
               style: TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.4,
-                color: LingAiPalette.ink,
+                fontSize: 8.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5,
+                color: LingAiPalette.red,
               ),
             ),
           )
@@ -2375,14 +2469,18 @@ class _PhraseOfTheDayCardState extends State<_PhraseOfTheDayCard> {
     final muted = LingAiPalette.secondaryInk(context);
     final cardBg = widget.isDark
         ? Theme.of(context).colorScheme.surfaceContainerLow
-        : LingAiPalette.surface;
+        : const Color(0xFFFFFFFF);
+    final borderCol = widget.isDark
+        ? Theme.of(context).colorScheme.outlineVariant
+        : const Color(0xFFE5E7EB);
 
     return Container(
       key: const Key('home-phrase-card'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: borderCol),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -2430,8 +2528,11 @@ class _PhraseOfTheDayCardState extends State<_PhraseOfTheDayCard> {
             onPressed: widget.onListen,
             tooltip: 'Listen',
             style: IconButton.styleFrom(
-              backgroundColor: LingAiPalette.tintWarm(context),
-              foregroundColor: LingAiPalette.ink,
+              backgroundColor: widget.isDark
+                  ? Theme.of(context).colorScheme.surfaceContainerHigh
+                  : const Color(0xFFF7F8FA),
+              foregroundColor: ink,
+              side: BorderSide(color: borderCol),
             ),
             icon: const Icon(Icons.volume_up_rounded, size: 20),
           ),
@@ -2443,16 +2544,21 @@ class _PhraseOfTheDayCardState extends State<_PhraseOfTheDayCard> {
                 langKey,
                 widget.greeting.word,
               );
-              return FilledButton.icon(
+              return OutlinedButton.icon(
                 key: const Key('home-phrase-save'),
                 onPressed: (saved || _saving) ? null : _saveToDictionary,
-                style: FilledButton.styleFrom(
+                style: OutlinedButton.styleFrom(
                   backgroundColor: saved
-                      ? LingAiPalette.gold
-                      : LingAiPalette.red,
-                  foregroundColor: saved ? LingAiPalette.ink : Colors.white,
-                  disabledBackgroundColor: LingAiPalette.gold,
-                  disabledForegroundColor: LingAiPalette.ink,
+                      ? const Color(0xFFFCECE9)
+                      : (widget.isDark
+                          ? Theme.of(context).colorScheme.surfaceContainerHigh
+                          : Colors.white),
+                  foregroundColor: saved ? LingAiPalette.red : ink,
+                  disabledBackgroundColor: const Color(0xFFFCECE9),
+                  disabledForegroundColor: LingAiPalette.red,
+                  side: BorderSide(
+                    color: saved ? LingAiPalette.red.withValues(alpha: 0.35) : borderCol,
+                  ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 10,
@@ -2463,7 +2569,7 @@ class _PhraseOfTheDayCardState extends State<_PhraseOfTheDayCard> {
                   ),
                 ),
                 icon: Icon(
-                  saved ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
+                  saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
                   size: 17,
                 ),
                 label: Text(
@@ -2588,7 +2694,6 @@ class _LanguageArtCard extends StatelessWidget {
     final progress = _languageProgress(language);
     final percent = (progress * 100).toInt();
     final isLocked = !language.is_published;
-    final pal = homeLanguageCardPalette(language.name);
     final semanticsLabel = isLocked
         ? l.homeCardLocked(language.name)
         : progress > 0
@@ -2596,10 +2701,13 @@ class _LanguageArtCard extends StatelessWidget {
         : l.homeCardStart(language.name);
     final cardBg = isDark
         ? Theme.of(context).colorScheme.surfaceContainerLow
-        : LingAiPalette.surface;
-    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
-    final muted = LingAiPalette.secondaryInk(context);
-    final artHeight = isKidsMode ? 128.0 : 118.0;
+        : const Color(0xFFFFFFFF);
+    final borderCol = isDark
+        ? Theme.of(context).colorScheme.outlineVariant
+        : const Color(0xFFE5E7EB);
+    final ink = isDark ? Theme.of(context).colorScheme.onSurface : const Color(0xFF1C1917);
+    final muted = isDark ? LingAiPalette.secondaryInk(context) : const Color(0xFF6B7280);
+    final artHeight = isKidsMode ? 132.0 : 122.0;
 
     return Opacity(
       opacity: isLocked ? 0.65 : 1.0,
@@ -2609,7 +2717,10 @@ class _LanguageArtCard extends StatelessWidget {
         excludeSemantics: true,
         child: Material(
           color: cardBg,
-          borderRadius: BorderRadius.circular(20),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: borderCol),
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
@@ -2703,7 +2814,7 @@ class _LanguageArtCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: isDark
                                   ? Theme.of(context).colorScheme.surfaceContainerHigh
-                                  : const Color(0xFFEFE7DF),
+                                  : const Color(0xFFF1F2F4),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -2721,7 +2832,7 @@ class _LanguageArtCard extends StatelessWidget {
                             child: LinearProgressIndicator(
                               value: progress,
                               minHeight: 5,
-                              backgroundColor: const Color(0xFFEFE7DF),
+                              backgroundColor: const Color(0xFFF1F2F4),
                               valueColor: const AlwaysStoppedAnimation<Color>(
                                 LingAiPalette.red,
                               ),
@@ -2771,19 +2882,22 @@ class _LanguageArtCard extends StatelessWidget {
                               ),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
+                                  horizontal: 9,
+                                  vertical: 3.5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: pal.bg,
-                                  borderRadius: BorderRadius.circular(8),
+                                  color: isDark
+                                      ? Theme.of(context).colorScheme.surfaceContainerHigh
+                                      : const Color(0xFFF7F8FA),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: borderCol),
                                 ),
                                 child: Text(
                                   'Start',
                                   style: TextStyle(
                                     fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    color: pal.fg,
+                                    fontWeight: FontWeight.w700,
+                                    color: ink,
                                   ),
                                 ),
                               ),
@@ -2939,7 +3053,7 @@ class _GoalRing extends StatelessWidget {
                 value: value,
                 strokeWidth: 6.5,
                 strokeCap: StrokeCap.round,
-                backgroundColor: const Color(0xFFEFE7DF),
+                backgroundColor: const Color(0xFFF1F2F4),
                 valueColor: AlwaysStoppedAnimation<Color>(
                   percent >= 100 ? LingAiPalette.gold : LingAiPalette.red,
                 ),

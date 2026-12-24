@@ -9,10 +9,22 @@ import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 
 /// Bundled illustrations for languages that ship with their own art.
 const Map<String, String> kLanguageArtAssets = {
-  'hausa': 'assets/images/hausa.png',
+  'afrikaans': 'assets/images/lang_afrikaans.png',
+  'amharic': 'assets/images/lang_amharic.png',
+  'hausa': 'assets/images/lang_hausa.png',
   'igala': 'assets/images/igala.png',
+  'igbo': 'assets/images/lang_igbo.png',
+  'lingala': 'assets/images/lang_lingala.png',
   'pidgin': 'assets/images/pidgin.png',
+  'shona': 'assets/images/lang_shona.png',
+  'somali': 'assets/images/lang_somali.png',
+  'swahili': 'assets/images/lang_swahili.png',
   'tiv': 'assets/images/tiv.png',
+  'twi': 'assets/images/lang_twi.png',
+  'wolof': 'assets/images/lang_wolof.png',
+  'xhosa': 'assets/images/lang_xhosa.png',
+  'yoruba': 'assets/images/lang_yoruba.png',
+  'zulu': 'assets/images/lang_zulu.png',
 };
 
 /// Geometric motifs drawn in code (no copied artwork); each language gets
@@ -454,6 +466,39 @@ class LanguageArt extends StatelessWidget {
       );
     }
 
+    Widget scenicGreetingPill() {
+      final greeting = id.greeting?.trim();
+      if (greeting == null || greeting.isEmpty) {
+        return const SizedBox.shrink();
+      }
+      return Align(
+        alignment: AlignmentDirectional.bottomEnd,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xF2FFFFFF),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: const Color(0x14000000)),
+            ),
+            child: Text(
+              greeting,
+              textScaler: TextScaler.noScaling,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: PanAfricanTypography.labelSmall(context).copyWith(
+                color: const Color(0xFF1C1917),
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                height: 1.0,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     if (asset != null) {
       return Stack(
         key: const ValueKey('lang-art-image'),
@@ -461,7 +506,7 @@ class LanguageArt extends StatelessWidget {
         children: [
           Image.asset(asset, fit: BoxFit.cover),
           if (flat)
-            flatBadges()
+            scenicGreetingPill()
           else ...[
             DecoratedBox(
               decoration: BoxDecoration(
