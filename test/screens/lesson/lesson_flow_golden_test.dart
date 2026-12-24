@@ -1,3 +1,4 @@
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -186,22 +187,26 @@ void main() {
     expect(ratio(Colors.white, mid), greaterThanOrEqualTo(4.5));
   });
 
-  testWidgets('header text is white on the lesson gradient', (t) async {
+  testWidgets('header text is dark ink on the white lesson top bar', (t) async {
     await pumpVariant(t, goldenVariants.first, _screen());
     expect(find.text('0 Points'), findsNothing);
     expect(find.textContaining('Points'), findsNothing);
     final title = t.widget<Text>(find.text('Greetings'));
-    expect(title.style?.color, Colors.white);
-    final box = t.widget<Container>(
-      find
-          .descendant(
-            of: find.byType(TopGradientBox),
-            matching: find.byType(Container),
-          )
-          .first,
-    );
-    final g = (box.decoration! as BoxDecoration).gradient! as LinearGradient;
-    expect(g.colors, kLessonHeaderGradient);
+    // Home v3 lesson shell: white top bar, espresso ink title, no gradient.
+    expect(title.style?.color, LqColors.ink);
+    expect(find.byType(TopGradientBox), findsNothing);
+    final bars = t
+        .widgetList<Container>(find.byType(Container))
+        .map((c) => c.decoration)
+        .whereType<BoxDecoration>()
+        .where((d) => d.color == LqColors.canvas && d.border is Border);
+    expect(bars, isNotEmpty);
+    for (final d in t
+        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+        .map((d) => d.decoration)
+        .whereType<BoxDecoration>()) {
+      expect(d.gradient, isNull);
+    }
   });
 
   testWidgets('tutorial stage fills the height: no blank band', (t) async {

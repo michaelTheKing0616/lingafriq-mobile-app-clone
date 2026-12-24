@@ -1,3 +1,4 @@
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -40,15 +41,7 @@ class GrammarHubScreen extends HookConsumerWidget {
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              PolieColors.primary,
-              PolieColors.primaryDark,
-              PolieColors.obsidian,
-            ],
-          ),
+          color: LqColors.canvas,
         ),
         child: SafeArea(
           child: Column(
@@ -93,7 +86,7 @@ class GrammarHubScreen extends HookConsumerWidget {
             label: 'Back to previous screen',
             button: true,
             child: IconButton(
-              icon: const Icon(Icons.arrow_back, color: PolieColors.textPrimary),
+              icon: const Icon(Icons.arrow_back, color: LqColors.ink),
               onPressed: () {
                 HapticFeedback.lightImpact();
                 Navigator.of(context).pop();
@@ -108,7 +101,7 @@ class GrammarHubScreen extends HookConsumerWidget {
                 Text(
                   'Grammar Hub',
                   style: PolieTypography.h1(context).copyWith(
-                    color: PolieColors.textPrimary,
+                    color: LqColors.ink,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -116,7 +109,7 @@ class GrammarHubScreen extends HookConsumerWidget {
                 Text(
                   'Master grammar step by step',
                   style: PolieTypography.body(context).copyWith(
-                    color: PolieColors.textSecondary,
+                    color: LqColors.muted,
                   ),
                 ),
               ],
@@ -152,11 +145,11 @@ class GrammarHubScreen extends HookConsumerWidget {
                 padding: EdgeInsets.symmetric(horizontal: PolieSpacing.md, vertical: PolieSpacing.sm),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? PolieColors.goldEmber.withValues(alpha: 0.3)
+                      ? LqColors.warm.withValues(alpha: 0.3)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(PolieRadius.pill),
                   border: Border.all(
-                    color: isSelected ? PolieColors.goldEmber : PolieColors.textSecondary.withValues(alpha: 0.3),
+                    color: isSelected ? LqColors.warm : LqColors.muted.withValues(alpha: 0.3),
                     width: isSelected ? 2 : 1,
                   ),
                 ),
@@ -164,7 +157,7 @@ class GrammarHubScreen extends HookConsumerWidget {
                   child: Text(
                     level,
                     style: PolieTypography.label(context).copyWith(
-                      color: isSelected ? PolieColors.goldEmber : PolieColors.textSecondary,
+                      color: isSelected ? LqColors.warm : LqColors.muted,
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                     ),
                   ),
@@ -187,7 +180,7 @@ class GrammarHubScreen extends HookConsumerWidget {
       return Center(
         child: Text(
           'No grammar topics available',
-          style: PolieTypography.body(context).copyWith(color: PolieColors.textSecondary),
+          style: PolieTypography.body(context).copyWith(color: LqColors.muted),
         ),
       );
     }
@@ -260,7 +253,7 @@ class GrammarHubScreen extends HookConsumerWidget {
                           Text(
                             masteryLabel,
                             style: PolieTypography.bodySmall(context).copyWith(
-                              color: PolieColors.textSecondary,
+                              color: LqColors.muted,
                             ),
                           ),
                       ],
@@ -270,7 +263,7 @@ class GrammarHubScreen extends HookConsumerWidget {
               ),
               const Icon(
                 Icons.arrow_forward_ios_rounded,
-                color: PolieColors.royalAmethyst,
+                color: LqColors.accent,
                 size: 20,
               ),
             ],
@@ -294,8 +287,8 @@ class GrammarHubScreen extends HookConsumerWidget {
             child: CircularProgressIndicator(
               value: percentage == null ? 0 : percentage / 100,
               strokeWidth: 6,
-              backgroundColor: PolieColors.textSecondary.withValues(alpha: 0.2),
-              valueColor: const AlwaysStoppedAnimation<Color>(PolieColors.goldEmber),
+              backgroundColor: LqColors.muted.withValues(alpha: 0.2),
+              valueColor: const AlwaysStoppedAnimation<Color>(LqColors.warm),
             ),
           ),
           if (percentage != null)
@@ -304,7 +297,7 @@ class GrammarHubScreen extends HookConsumerWidget {
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.bold,
-                color: PolieColors.goldEmber,
+                color: LqColors.warm,
               ),
             ),
         ],
@@ -317,16 +310,16 @@ class GrammarHubScreen extends HookConsumerWidget {
     Color color;
     switch (storedDifficulty.toLowerCase()) {
       case 'beginner':
-        color = PolieColors.success;
+        color = LqColors.ink;
         break;
       case 'intermediate':
-        color = PolieColors.goldEmber;
+        color = LqColors.warm;
         break;
       case 'advanced':
         color = PolieColors.error;
         break;
       default:
-        color = PolieColors.textSecondary;
+        color = LqColors.muted;
     }
 
     return Container(

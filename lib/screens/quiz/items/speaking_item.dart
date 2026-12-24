@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:lingafriq/services/quiz/speaking_grader.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
@@ -159,9 +160,21 @@ class _SpeakingItemState extends State<SpeakingItem> {
               ),
             ),
             SizedBox(height: PanAfricanSpacing.xs),
-            Text(
-              widget.prompt,
-              style: const TextStyle(color: PanAfricanColors.neutralDarkest),
+            Container(
+              padding: EdgeInsets.all(PanAfricanSpacing.md),
+              decoration: BoxDecoration(
+                color: LqColors.canvas,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: LqColors.border, width: 1.5),
+              ),
+              child: Text(
+                widget.prompt,
+                style: const TextStyle(
+                  color: LqColors.ink,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
             SizedBox(height: PanAfricanSpacing.lg),
             Semantics(
@@ -184,8 +197,8 @@ class _SpeakingItemState extends State<SpeakingItem> {
               SizedBox(height: PanAfricanSpacing.md),
               Text(
                 grade.score!.toString(),
-                style: TextStyle(
-                  color: context.panSuccess,
+                style: const TextStyle(
+                  color: LqColors.ink,
                   fontWeight: FontWeight.w700,
                 ),
               ),

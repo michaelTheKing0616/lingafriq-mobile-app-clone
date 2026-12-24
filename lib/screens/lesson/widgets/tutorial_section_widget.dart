@@ -1,3 +1,4 @@
+import 'lq_kit.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -307,14 +308,9 @@ class _Stage extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            context.panSecondary.withValues(alpha: dark ? 0.08 : 0.16),
-            ModernGriotColors.primary.withValues(alpha: dark ? 0.10 : 0.08),
-          ],
-        ),
+        // Flat framed stage on the white canvas (no gradient).
+        color: dark ? null : LqColors.surface,
+        border: Border.all(color: LqColors.border, width: 1.5),
       ),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
       child: LayoutBuilder(
@@ -454,10 +450,8 @@ class _PlayButton extends StatelessWidget {
         ? FilledButton.icon(
             style: style.merge(
               FilledButton.styleFrom(
-                backgroundColor: PanAfricanColors.kenteBlue.withValues(
-                  alpha: 1,
-                ),
-                foregroundColor: PanAfricanColors.neutralDarkest,
+                backgroundColor: LqColors.accent,
+                foregroundColor: Colors.white,
               ),
             ),
             onPressed: onTap,

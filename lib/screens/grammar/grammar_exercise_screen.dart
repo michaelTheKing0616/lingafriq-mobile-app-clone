@@ -1,3 +1,4 @@
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -296,18 +297,10 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
       return Scaffold(
         body: Container(
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                PolieColors.primary,
-                PolieColors.primaryDark,
-                PolieColors.obsidian,
-              ],
-            ),
+            color: LqColors.canvas,
           ),
           child: const Center(
-            child: CircularProgressIndicator(color: PolieColors.goldEmber),
+            child: CircularProgressIndicator(color: LqColors.warm),
           ),
         ),
       );
@@ -320,15 +313,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              PolieColors.primary,
-              PolieColors.primaryDark,
-              PolieColors.obsidian,
-            ],
-          ),
+          color: LqColors.canvas,
         ),
         child: SafeArea(
           child: Stack(
@@ -369,7 +354,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
             label: 'Go back',
             button: true,
             child: IconButton(
-              icon: const Icon(Icons.arrow_back, color: PolieColors.textPrimary, semanticLabel: 'Back'),
+              icon: const Icon(Icons.arrow_back, color: LqColors.ink, semanticLabel: 'Back'),
               onPressed: () {
                 HapticFeedback.lightImpact();
                 Navigator.of(context).pop();
@@ -384,7 +369,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 Text(
                   widget.topicName,
                   style: PolieTypography.h3(context).copyWith(
-                    color: PolieColors.textPrimary,
+                    color: LqColors.ink,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -392,7 +377,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 Text(
                   'Exercise ${_currentIndex + 1} of ${_exercises.length}',
                   style: PolieTypography.bodySmall(context).copyWith(
-                    color: PolieColors.textSecondary,
+                    color: LqColors.muted,
                   ),
                 ),
               ],
@@ -414,13 +399,13 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
               Text(
                 'Progress',
                 style: PolieTypography.label(context).copyWith(
-                  color: PolieColors.textSecondary,
+                  color: LqColors.muted,
                 ),
               ),
               Text(
                 '${_currentIndex + 1}/${_exercises.length}',
                 style: PolieTypography.label(context).copyWith(
-                  color: PolieColors.textSecondary,
+                  color: LqColors.muted,
                 ),
               ),
             ],
@@ -431,8 +416,8 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
             value: '${_currentIndex + 1} of ${_exercises.length}',
             child: LinearProgressIndicator(
               value: (_currentIndex + 1) / _exercises.length,
-              backgroundColor: PolieColors.textSecondary.withValues(alpha: 0.2),
-              valueColor: const AlwaysStoppedAnimation<Color>(PolieColors.goldEmber),
+              backgroundColor: LqColors.muted.withValues(alpha: 0.2),
+              valueColor: const AlwaysStoppedAnimation<Color>(LqColors.warm),
               minHeight: 6.h,
               borderRadius: BorderRadius.circular(PolieRadius.sm),
             ),
@@ -484,7 +469,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 Text(
                   'Fill in the blank',
                   style: PolieTypography.label(context).copyWith(
-                    color: PolieColors.goldEmber,
+                    color: LqColors.warm,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -492,7 +477,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 Text(
                   exercise.question,
                   style: PolieTypography.h2(context).copyWith(
-                    color: PolieColors.textPrimary,
+                    color: LqColors.ink,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -509,15 +494,15 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
             Color? borderColor;
             if (isAnswered) {
               if (showCorrect) {
-                backgroundColor = PolieColors.success.withValues(alpha: 0.2);
-                borderColor = PolieColors.success;
+                backgroundColor = LqColors.goldTint;
+                borderColor = LqColors.goldLip;
               } else if (showIncorrect) {
                 backgroundColor = PolieColors.error.withValues(alpha: 0.2);
                 borderColor = PolieColors.error;
               }
             } else if (isSelected) {
-              backgroundColor = PolieColors.royalAmethyst.withValues(alpha: 0.2);
-              borderColor = PolieColors.royalAmethyst;
+              backgroundColor = LqColors.accent.withValues(alpha: 0.2);
+              borderColor = LqColors.accent;
             }
 
             return Padding(
@@ -543,13 +528,13 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                         child: Text(
                           option,
                           style: PolieTypography.body(context).copyWith(
-                            color: PolieColors.textPrimary,
+                            color: LqColors.ink,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                           ),
                         ),
                       ),
                       if (showCorrect)
-                        const Icon(Icons.check_circle, color: PolieColors.success),
+                        const Icon(Icons.check_circle, color: LqColors.ink),
                       if (showIncorrect)
                         const Icon(Icons.cancel, color: PolieColors.error),
                     ],
@@ -568,7 +553,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   Text(
                     isCorrect ? 'Correct!' : 'Incorrect',
                     style: PolieTypography.h3(context).copyWith(
-                      color: isCorrect ? PolieColors.success : PolieColors.error,
+                      color: isCorrect ? LqColors.ink : PolieColors.error,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -576,7 +561,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   Text(
                     exercise.explanation,
                     style: PolieTypography.body(context).copyWith(
-                      color: PolieColors.textSecondary,
+                      color: LqColors.muted,
                     ),
                   ),
                 ],
@@ -592,7 +577,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 child: FilledButton(
                   onPressed: _checkAnswer,
                   style: FilledButton.styleFrom(
-                    backgroundColor: PolieColors.goldEmber,
+                    backgroundColor: LqColors.warm,
                     padding: EdgeInsets.symmetric(vertical: PolieSpacing.md),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(PolieRadius.md),
@@ -601,7 +586,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   child: Text(
                     'Check Answer',
                     style: PolieTypography.button(context).copyWith(
-                      color: PolieColors.obsidian,
+                      color: LqColors.ink,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -641,7 +626,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 Text(
                   'Word Order',
                   style: PolieTypography.label(context).copyWith(
-                    color: PolieColors.goldEmber,
+                    color: LqColors.warm,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -649,7 +634,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 Text(
                   exercise.question,
                   style: PolieTypography.h3(context).copyWith(
-                    color: PolieColors.textPrimary,
+                    color: LqColors.ink,
                   ),
                 ),
               ],
@@ -664,7 +649,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 Text(
                   'Your sentence:',
                   style: PolieTypography.label(context).copyWith(
-                    color: PolieColors.textSecondary,
+                    color: LqColors.muted,
                   ),
                 ),
                 SizedBox(height: PolieSpacing.md),
@@ -686,7 +671,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                         },
                         child: Chip(
                           label: Text(word),
-                          backgroundColor: PolieColors.royalAmethyst.withValues(alpha: 0.3),
+                          backgroundColor: LqColors.accent.withValues(alpha: 0.3),
                           deleteIcon: isAnswered ? null : const Icon(Icons.close, size: 16),
                           onDeleted: isAnswered ? null : () {
                             setState(() {
@@ -703,7 +688,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   Text(
                     'Tap words below to build your sentence',
                     style: PolieTypography.bodySmall(context).copyWith(
-                      color: PolieColors.textSecondary,
+                      color: LqColors.muted,
                     ),
                   ),
               ],
@@ -713,7 +698,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
           Text(
             'Available words:',
             style: PolieTypography.label(context).copyWith(
-              color: PolieColors.textSecondary,
+              color: LqColors.muted,
             ),
           ),
           SizedBox(height: PolieSpacing.sm),
@@ -735,7 +720,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   },
                   child: Chip(
                     label: Text(word),
-                    backgroundColor: PolieColors.surfaceContainer,
+                    backgroundColor: LqColors.surface,
                   ),
                 ),
               );
@@ -751,7 +736,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   Text(
                     _isCorrect[index] ? 'Correct!' : 'Incorrect',
                     style: PolieTypography.h3(context).copyWith(
-                      color: _isCorrect[index] ? PolieColors.success : PolieColors.error,
+                      color: _isCorrect[index] ? LqColors.ink : PolieColors.error,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -759,7 +744,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   Text(
                     'Correct answer: ${exercise.correctAnswer}',
                     style: PolieTypography.body(context).copyWith(
-                      color: PolieColors.textPrimary,
+                      color: LqColors.ink,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -767,7 +752,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   Text(
                     exercise.explanation,
                     style: PolieTypography.body(context).copyWith(
-                      color: PolieColors.textSecondary,
+                      color: LqColors.muted,
                     ),
                   ),
                 ],
@@ -790,7 +775,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                     _checkAnswer();
                   },
                   style: FilledButton.styleFrom(
-                    backgroundColor: PolieColors.goldEmber,
+                    backgroundColor: LqColors.warm,
                     padding: EdgeInsets.symmetric(vertical: PolieSpacing.md),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(PolieRadius.md),
@@ -799,7 +784,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   child: Text(
                     'Check Answer',
                     style: PolieTypography.button(context).copyWith(
-                      color: PolieColors.obsidian,
+                      color: LqColors.ink,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -835,7 +820,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 Text(
                   'Conjugation',
                   style: PolieTypography.label(context).copyWith(
-                    color: PolieColors.goldEmber,
+                    color: LqColors.warm,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -843,7 +828,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 Text(
                   exercise.question,
                   style: PolieTypography.h3(context).copyWith(
-                    color: PolieColors.textPrimary,
+                    color: LqColors.ink,
                   ),
                 ),
               ],
@@ -859,15 +844,15 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
             Color? borderColor;
             if (isAnswered) {
               if (showCorrect) {
-                backgroundColor = PolieColors.success.withValues(alpha: 0.2);
-                borderColor = PolieColors.success;
+                backgroundColor = LqColors.goldTint;
+                borderColor = LqColors.goldLip;
               } else if (showIncorrect) {
                 backgroundColor = PolieColors.error.withValues(alpha: 0.2);
                 borderColor = PolieColors.error;
               }
             } else if (isSelected) {
-              backgroundColor = PolieColors.royalAmethyst.withValues(alpha: 0.2);
-              borderColor = PolieColors.royalAmethyst;
+              backgroundColor = LqColors.accent.withValues(alpha: 0.2);
+              borderColor = LqColors.accent;
             }
 
             return Padding(
@@ -897,13 +882,13 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                           child: Text(
                             option,
                             style: PolieTypography.body(context).copyWith(
-                              color: PolieColors.textPrimary,
+                              color: LqColors.ink,
                               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                             ),
                           ),
                         ),
                         if (showCorrect)
-                          const Icon(Icons.check_circle, color: PolieColors.success, semanticLabel: 'Correct'),
+                          const Icon(Icons.check_circle, color: LqColors.ink, semanticLabel: 'Correct'),
                         if (showIncorrect)
                           const Icon(Icons.cancel, color: PolieColors.error, semanticLabel: 'Incorrect'),
                       ],
@@ -923,7 +908,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   Text(
                     isCorrect ? 'Correct!' : 'Incorrect',
                     style: PolieTypography.h3(context).copyWith(
-                      color: isCorrect ? PolieColors.success : PolieColors.error,
+                      color: isCorrect ? LqColors.ink : PolieColors.error,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -931,7 +916,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   Text(
                     exercise.explanation,
                     style: PolieTypography.body(context).copyWith(
-                      color: PolieColors.textSecondary,
+                      color: LqColors.muted,
                     ),
                   ),
                 ],
@@ -947,7 +932,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 child: FilledButton(
                   onPressed: _checkAnswer,
                   style: FilledButton.styleFrom(
-                    backgroundColor: PolieColors.goldEmber,
+                    backgroundColor: LqColors.warm,
                     padding: EdgeInsets.symmetric(vertical: PolieSpacing.md),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(PolieRadius.md),
@@ -956,7 +941,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   child: Text(
                     'Check Answer',
                     style: PolieTypography.button(context).copyWith(
-                      color: PolieColors.obsidian,
+                      color: LqColors.ink,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -993,7 +978,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 Text(
                   'Error Detection',
                   style: PolieTypography.label(context).copyWith(
-                    color: PolieColors.goldEmber,
+                    color: LqColors.warm,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -1001,7 +986,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 Text(
                   'Find the grammatical error in this sentence:',
                   style: PolieTypography.body(context).copyWith(
-                    color: PolieColors.textSecondary,
+                    color: LqColors.muted,
                   ),
                 ),
                 SizedBox(height: PolieSpacing.md),
@@ -1017,15 +1002,15 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                     Color? borderColor;
                     if (isAnswered) {
                       if (showCorrect) {
-                        backgroundColor = PolieColors.success.withValues(alpha: 0.2);
-                        borderColor = PolieColors.success;
+                        backgroundColor = LqColors.goldTint;
+                        borderColor = LqColors.goldLip;
                       } else if (showIncorrect) {
                         backgroundColor = PolieColors.error.withValues(alpha: 0.2);
                         borderColor = PolieColors.error;
                       }
                     } else if (isSelected) {
-                      backgroundColor = PolieColors.royalAmethyst.withValues(alpha: 0.2);
-                      borderColor = PolieColors.royalAmethyst;
+                      backgroundColor = LqColors.accent.withValues(alpha: 0.2);
+                      borderColor = LqColors.accent;
                     }
 
                     return Semantics(
@@ -1056,13 +1041,13 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                               Text(
                                 word,
                                 style: PolieTypography.body(context).copyWith(
-                                  color: PolieColors.textPrimary,
+                                  color: LqColors.ink,
                                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                 ),
                               ),
                               if (showCorrect) ...[
                                 SizedBox(width: PolieSpacing.xs),
-                                const Icon(Icons.check_circle, color: PolieColors.success, size: 16),
+                                const Icon(Icons.check_circle, color: LqColors.ink, size: 16),
                               ],
                               if (showIncorrect) ...[
                                 SizedBox(width: PolieSpacing.xs),
@@ -1088,7 +1073,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   Text(
                     isCorrect ? 'Correct!' : 'Incorrect',
                     style: PolieTypography.h3(context).copyWith(
-                      color: isCorrect ? PolieColors.success : PolieColors.error,
+                      color: isCorrect ? LqColors.ink : PolieColors.error,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -1096,7 +1081,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   Text(
                     exercise.explanation,
                     style: PolieTypography.body(context).copyWith(
-                      color: PolieColors.textSecondary,
+                      color: LqColors.muted,
                     ),
                   ),
                 ],
@@ -1112,7 +1097,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 child: FilledButton(
                   onPressed: _checkAnswer,
                   style: FilledButton.styleFrom(
-                    backgroundColor: PolieColors.goldEmber,
+                    backgroundColor: LqColors.warm,
                     padding: EdgeInsets.symmetric(vertical: PolieSpacing.md),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(PolieRadius.md),
@@ -1121,7 +1106,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                   child: Text(
                     'Check Answer',
                     style: PolieTypography.button(context).copyWith(
-                      color: PolieColors.obsidian,
+                      color: LqColors.ink,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -1142,15 +1127,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              PolieColors.primary,
-              PolieColors.primaryDark,
-              PolieColors.obsidian,
-            ],
-          ),
+          color: LqColors.canvas,
         ),
         child: SafeArea(
           child: SingleChildScrollView(
@@ -1160,13 +1137,13 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                 Icon(
                   _score == _exercises.length ? Icons.celebration : Icons.check_circle,
                   size: 80.sp,
-                  color: PolieColors.goldEmber,
+                  color: LqColors.warm,
                 ),
                 SizedBox(height: PolieSpacing.xl),
                 Text(
                   _score == _exercises.length ? 'Perfect Score!' : 'Exercise Complete!',
                   style: PolieTypography.h1(context).copyWith(
-                    color: PolieColors.textPrimary,
+                    color: LqColors.ink,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -1178,7 +1155,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                       Text(
                         'Score: $_score/${_exercises.length}',
                         style: PolieTypography.h2(context).copyWith(
-                          color: PolieColors.textPrimary,
+                          color: LqColors.ink,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -1186,7 +1163,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                       Text(
                         '$percentage%',
                         style: PolieTypography.h1(context).copyWith(
-                          color: PolieColors.goldEmber,
+                          color: LqColors.warm,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -1199,14 +1176,14 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                               Text(
                                 'XP Earned',
                                 style: PolieTypography.label(context).copyWith(
-                                  color: PolieColors.textSecondary,
+                                  color: LqColors.muted,
                                 ),
                               ),
                               SizedBox(height: PolieSpacing.xs),
                               Text(
                                 '+$xpEarned',
                                 style: PolieTypography.h3(context).copyWith(
-                                  color: PolieColors.goldEmber,
+                                  color: LqColors.warm,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -1218,14 +1195,14 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                                 Text(
                                   'Max Combo',
                                   style: PolieTypography.label(context).copyWith(
-                                    color: PolieColors.textSecondary,
+                                    color: LqColors.muted,
                                   ),
                                 ),
                                 SizedBox(height: PolieSpacing.xs),
                                 Text(
                                   '${_comboTracker.maxCombo}x',
                                   style: PolieTypography.h3(context).copyWith(
-                                    color: PolieColors.royalAmethyst,
+                                    color: LqColors.accent,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -1250,7 +1227,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                           },
                           style: OutlinedButton.styleFrom(
                             padding: EdgeInsets.symmetric(vertical: PolieSpacing.md),
-                            side: const BorderSide(color: PolieColors.goldEmber),
+                            side: const BorderSide(color: LqColors.warm),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(PolieRadius.md),
                             ),
@@ -1258,7 +1235,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                           child: Text(
                             'Done',
                             style: PolieTypography.button(context).copyWith(
-                              color: PolieColors.goldEmber,
+                              color: LqColors.warm,
                             ),
                           ),
                         ),
@@ -1272,7 +1249,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                         child: FilledButton(
                           onPressed: _resetExercise,
                           style: FilledButton.styleFrom(
-                            backgroundColor: PolieColors.goldEmber,
+                            backgroundColor: LqColors.warm,
                             padding: EdgeInsets.symmetric(vertical: PolieSpacing.md),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(PolieRadius.md),
@@ -1281,7 +1258,7 @@ class _GrammarExerciseScreenState extends ConsumerState<GrammarExerciseScreen> {
                           child: Text(
                             'Try Again',
                             style: PolieTypography.button(context).copyWith(
-                              color: PolieColors.obsidian,
+                              color: LqColors.ink,
                               fontWeight: FontWeight.bold,
                             ),
                           ),

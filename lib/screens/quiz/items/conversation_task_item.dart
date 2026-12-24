@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:lingafriq/services/quiz/can_do_grader.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
@@ -48,7 +49,7 @@ class _ConversationTaskItemState extends State<ConversationTaskItem> {
   Color _statusColor(String status) {
     switch (status) {
       case 'met':
-        return context.panSuccess;
+        return LqColors.ink;
       case 'not-met':
         return context.panError;
       default:
@@ -77,7 +78,8 @@ class _ConversationTaskItemState extends State<ConversationTaskItem> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          TextButton(
+          OutlinedButton(
+            style: lqChoiceButtonStyle(),
             onPressed: grade == null && _phase == 'task'
                 ? _markInProgress
                 : null,

@@ -1,3 +1,4 @@
+import 'lq_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
@@ -61,19 +62,10 @@ class LessonProgressBar extends StatelessWidget {
                     // Current segment gets a subtle two-tone brand accent so
                     // learners can spot "where I am" at a glance; completed
                     // segments are solid; upcoming segments are outlined only.
-                    gradient: isCurrent
-                        ? LinearGradient(
-                            colors: [
-                              ModernGriotColors.primary,
-                              context.panSecondary,
-                            ],
-                          )
-                        : null,
-                    color: isCurrent
-                        ? null
-                        : isPastOrDone
+                    // Flat solid accent (Home v3: no gradients).
+                    color: isCurrent || isPastOrDone
                         ? ModernGriotColors.primary
-                        : Colors.transparent,
+                        : LqColors.track,
                     border: isCurrent || isPastOrDone
                         ? null
                         : Border.all(

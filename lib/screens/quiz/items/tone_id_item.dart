@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:lingafriq/services/quiz/item_graders.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 
@@ -53,7 +54,7 @@ class _ToneIdItemState extends State<ToneIdItem> {
           if (_grade != null)
             Text(
               _grade!.correct ? ItemCopy.correct : ItemCopy.wrong,
-              style: TextStyle(color: _grade!.correct ? context.panSuccess : context.panError),
+              style: TextStyle(color: lqVerdictInk(_grade!.correct)),
             ),
           for (final choice in widget.choices)
             Padding(
@@ -62,6 +63,7 @@ class _ToneIdItemState extends State<ToneIdItem> {
                 button: true,
                 label: choice.label,
                 child: OutlinedButton(
+                  style: lqChoiceButtonStyle(),
                   onPressed: _grade == null ? () => _choose(choice) : null,
                   child: Text(choice.label),
                 ),

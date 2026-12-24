@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:lingafriq/services/quiz/diacritic_grader.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 
@@ -66,13 +67,23 @@ class _SentenceBuildItemState extends State<SentenceBuildItem> {
                     button: true,
                     label: widget.tiles[index],
                     child: OutlinedButton(
+                      style: lqChipButtonStyle(),
                       onPressed: _passed == null ? () => _add(index) : null,
                       child: Text(widget.tiles[index]),
                     ),
                   ),
             ],
           ),
-          Wrap(
+          Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            decoration: const BoxDecoration(
+              border: Border(
+                top: BorderSide(color: LqColors.border, width: 1.5),
+                bottom: BorderSide(color: LqColors.muted, width: 2),
+              ),
+            ),
+            child: Wrap(
             spacing: PanAfricanSpacing.xs,
             children: [
               for (final index in _built)
@@ -80,17 +91,20 @@ class _SentenceBuildItemState extends State<SentenceBuildItem> {
                   button: true,
                   label: 'Remove ${widget.tiles[index]}',
                   child: TextButton(
+                    style: lqChipButtonStyle(),
                     onPressed: _passed == null ? () => _remove(index) : null,
                     child: Text(widget.tiles[index]),
                   ),
                 ),
             ],
+            ),
           ),
-          TextButton(onPressed: _passed == null ? _check : null, child: const Text('Check')),
+          SizedBox(height: PanAfricanSpacing.sm),
+          TextButton(style: lqActionButtonStyle(), onPressed: _passed == null ? _check : null, child: const Text('Check')),
           if (_passed != null)
             Text(
               _passed! ? ItemBuildCopy.correct : ItemBuildCopy.wrong,
-              style: TextStyle(color: _passed! ? context.panSuccess : context.panError),
+              style: TextStyle(color: lqVerdictInk(_passed!)),
             ),
         ],
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -90,17 +91,7 @@ class _ListeningQuizScreenState extends ConsumerState<ListeningQuizScreen> {
 
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              PolieColors.primary,
-              PolieColors.primaryDark,
-              PolieColors.obsidian,
-            ],
-          ),
-        ),
+        decoration: const BoxDecoration(color: LqColors.canvas),
         child: Stack(
           children: [
             SafeArea(
@@ -112,7 +103,7 @@ class _ListeningQuizScreenState extends ConsumerState<ListeningQuizScreen> {
                 child: Row(
                   children: [
                     IconButton(
-                      icon: const Icon(PanAfricanIcons.back, color: PolieColors.textPrimary),
+                      icon: const Icon(PanAfricanIcons.back, color: LqColors.ink),
                       onPressed: () {
                         HapticFeedback.lightImpact();
                         Navigator.pop(context);
@@ -121,7 +112,7 @@ class _ListeningQuizScreenState extends ConsumerState<ListeningQuizScreen> {
                     Expanded(
                       child: Text(
                         'Listening Comprehension',
-                        style: PolieTypography.h2(context).copyWith(color: PolieColors.textPrimary),
+                        style: PolieTypography.h2(context).copyWith(color: LqColors.ink),
                       ),
                     ),
                   ],
@@ -135,7 +126,7 @@ class _ListeningQuizScreenState extends ConsumerState<ListeningQuizScreen> {
                     children: [
                       // Play passage card
                       PolieGlassCard(
-                        hasGlow: true,
+                        hasGlow: false,
                         glowColor: PolieColors.electricTeal,
                         padding: EdgeInsets.all(PolieSpacing.lg),
                         child: Column(
@@ -148,20 +139,9 @@ class _ListeningQuizScreenState extends ConsumerState<ListeningQuizScreen> {
                               child: Container(
                                 width: 80.w,
                                 height: 80.w,
-                                decoration: BoxDecoration(
+                                decoration: const BoxDecoration(
                                   shape: BoxShape.circle,
-                                  gradient: const LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [PolieColors.electricTeal, PolieColors.electricTealLight],
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: PolieColors.electricTeal.withValues(alpha: 0.4),
-                                      blurRadius: 20,
-                                      spreadRadius: 2,
-                                    ),
-                                  ],
+                                  color: LqColors.accent,
                                 ),
                                 child: Icon(
                                   Icons.play_arrow_rounded,
@@ -175,7 +155,7 @@ class _ListeningQuizScreenState extends ConsumerState<ListeningQuizScreen> {
                               _hasListened
                                   ? 'Tap to replay'
                                   : 'Tap to listen to the passage',
-                              style: PolieTypography.body(context).copyWith(color: PolieColors.textSecondary),
+                              style: PolieTypography.body(context).copyWith(color: LqColors.muted),
                             ),
                           ],
                         ),
@@ -226,7 +206,7 @@ class _ListeningQuizScreenState extends ConsumerState<ListeningQuizScreen> {
         children: [
           Text(
             'Q${index + 1}: $question',
-            style: PolieTypography.label(context).copyWith(color: PolieColors.textPrimary),
+            style: PolieTypography.label(context).copyWith(color: LqColors.ink),
           ),
           SizedBox(height: PolieSpacing.md),
           if (type == 'mcq') ...[
@@ -245,10 +225,10 @@ class _ListeningQuizScreenState extends ConsumerState<ListeningQuizScreen> {
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: PolieSpacing.md, vertical: PolieSpacing.sm),
                     decoration: BoxDecoration(
-                      color: isSelected ? PolieColors.royalAmethyst.withValues(alpha: 0.25) : PolieColors.surfaceContainer,
+                      color: isSelected ? LqColors.accentTint : LqColors.canvas,
                       borderRadius: BorderRadius.circular(PolieRadius.md),
                       border: Border.all(
-                        color: isSelected ? PolieColors.royalAmethyst : Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
+                        color: isSelected ? LqColors.accent : LqColors.border,
                         width: isSelected ? 2 : 1,
                       ),
                     ),
@@ -259,9 +239,9 @@ class _ListeningQuizScreenState extends ConsumerState<ListeningQuizScreen> {
                           height: 20.w,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: isSelected ? PolieColors.royalAmethyst : Colors.transparent,
+                            color: isSelected ? LqColors.accent : Colors.transparent,
                             border: Border.all(
-                              color: isSelected ? PolieColors.royalAmethyst : PolieColors.textSecondary,
+                              color: isSelected ? LqColors.accent : LqColors.muted,
                               width: 2,
                             ),
                           ),
@@ -274,7 +254,7 @@ class _ListeningQuizScreenState extends ConsumerState<ListeningQuizScreen> {
                           child: Text(
                             optText,
                             style: PolieTypography.body(context).copyWith(
-                              color: isSelected ? PolieColors.textPrimary : PolieColors.textSecondary,
+                              color: isSelected ? LqColors.ink : LqColors.muted,
                             ),
                           ),
                         ),
@@ -294,21 +274,21 @@ class _ListeningQuizScreenState extends ConsumerState<ListeningQuizScreen> {
                   controller: _textControllers[index],
                   decoration: InputDecoration(
                     labelText: 'Your answer',
-                    labelStyle: PolieTypography.label(context).copyWith(color: PolieColors.textSecondary),
+                    labelStyle: PolieTypography.label(context).copyWith(color: LqColors.muted),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(PolieRadius.md),
-                      borderSide: BorderSide(color: PolieColors.textSecondary.withValues(alpha: 0.3)),
+                      borderSide: BorderSide(color: LqColors.muted.withValues(alpha: 0.3)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(PolieRadius.md),
-                      borderSide: BorderSide(color: PolieColors.textSecondary.withValues(alpha: 0.3)),
+                      borderSide: BorderSide(color: LqColors.muted.withValues(alpha: 0.3)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(PolieRadius.md),
-                      borderSide: const BorderSide(color: PolieColors.royalAmethyst),
+                      borderSide: const BorderSide(color: LqColors.accent),
                     ),
                     filled: true,
-                    fillColor: PolieColors.surfaceContainer,
+                    fillColor: LqColors.surface,
                   ),
                   style: PolieTypography.body(context),
                   onChanged: (value) {

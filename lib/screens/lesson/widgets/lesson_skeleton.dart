@@ -1,3 +1,4 @@
+import 'lq_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 
@@ -37,18 +38,14 @@ class LessonSkeleton extends StatelessWidget {
                 16,
                 16,
               ),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    context.panTertiary,
-                    context.panSecondary,
-                  ],
-                ),
+              decoration: const BoxDecoration(
+                color: LqColors.canvas,
+                border: Border(bottom: BorderSide(color: LqColors.border)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  bar(22, w: 140, c: Colors.white.withValues(alpha: 0.35)),
+                  bar(22, w: 140, c: LqColors.track),
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -58,7 +55,7 @@ class LessonSkeleton extends StatelessWidget {
                           child: bar(
                             8,
                             r: 4,
-                            c: Colors.white.withValues(alpha: 0.35),
+                            c: i == 0 ? LqColors.accent : LqColors.track,
                           ),
                         ),
                       ],

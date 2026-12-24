@@ -5,6 +5,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/content/vocab_audio_controls.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import '../models/lesson_content.dart';
+import 'lq_kit.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Word quiz section widget with fill-in-the-blank functionality
@@ -209,33 +210,37 @@ class _WordQuizSectionWidgetState extends State<WordQuizSectionWidget>
                         vertical: 8.h,
                       ),
                       margin: EdgeInsets.symmetric(horizontal: 4.w),
-                      alignment: Alignment.center,
+                      // No alignment here: inside a Wrap it would stretch the
+                      // slot to the full line width.
                       decoration: BoxDecoration(
+                        // Light answer slots with a Duolingo-style underline
+                        // (was a dark fill that hid the placeholder).
                         color: isCorrect
-                            ? context.panSuccess.withValues(alpha: 0.15)
+                            ? LqColors.goldTint
                             : isIncorrect
-                            ? context.panError.withValues(alpha: 0.15)
-                            : PanAfricanColors.cardDark,
-                        border: Border.all(
-                          color: isCorrect
-                              ? context.panSuccess
-                              : isIncorrect
-                              ? context.panError
-                              : PanAfricanColors.borderLight,
-                          width: 2,
+                            ? LqColors.accentTint
+                            : LqColors.canvas,
+                        border: Border(
+                          bottom: BorderSide(
+                            color: isCorrect
+                                ? LqColors.goldLip
+                                : isIncorrect
+                                ? LqColors.accent
+                                : LqColors.muted,
+                            width: 2.5,
+                          ),
                         ),
-                        borderRadius: BorderRadius.circular(8.r),
+                        borderRadius: BorderRadius.circular(6.r),
                       ),
                       child: Text(
                         userAnswer ?? '____',
+                        textAlign: TextAlign.center,
                         style: PanAfricanTypography.bodyLarge(context).copyWith(
                           // AA-safe text colors (the flat success/error fills
                           // are too light to read reliably as body text).
-                          color: isCorrect
-                              ? Theme.of(context).colorScheme.primary
-                              : isIncorrect
-                              ? Theme.of(context).colorScheme.onErrorContainer
-                              : null,
+                          color: isCorrect || isIncorrect
+                              ? LqColors.ink
+                              : (userAnswer == null ? LqColors.muted : null),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -286,6 +291,7 @@ class _WordQuizSectionWidgetState extends State<WordQuizSectionWidget>
               padding: EdgeInsets.all(20.w),
               child: Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
+                runSpacing: 8.h,
                 children: sentenceParts,
               ),
             ),
@@ -340,9 +346,7 @@ class _WordQuizSectionWidgetState extends State<WordQuizSectionWidget>
                             horizontal: 16.w,
                             vertical: 12.h,
                           ),
-                          backgroundColor: ModernGriotColors.primary.withValues(
-                            alpha: 0.1,
-                          ),
+                          backgroundColor: LqColors.canvas,
                           child: Center(
                             child: Text(
                               choice,

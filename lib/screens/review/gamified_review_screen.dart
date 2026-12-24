@@ -2,6 +2,8 @@
 // African-themed, engaging review experience integrated with gamification
 
 import 'package:flutter/material.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
+import 'package:lingafriq/screens/quiz/interactive/interactive_practice.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -360,21 +362,125 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
         message: kReviewRushEmpty,
       );
     }
+    final pairs = <PracticePair>[
+      for (final w in _words)
+        if (w.word.trim().isNotEmpty) PracticePair(w.word, w.translation),
+    ];
+    final lang = _words.isNotEmpty ? _words.first.language : '';
+    void openPractice(List<PracticeStyle>? only) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => InteractivePracticeScreen(
+            language: lang,
+            vocab: pairs,
+            only: only,
+            title: 'Review',
+          ),
+        ),
+      );
+    }
+    Widget hubCard(
+      IconData icon,
+      String title,
+      String count,
+      Color tint,
+      List<PracticeStyle>? only,
+    ) {
+      return LqTactile(
+        fill: tint,
+        onTap: () => openPractice(only),
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: LqColors.accent),
+            const SizedBox(height: 8),
+            Text(title, style: lqText(15, weight: FontWeight.w800)),
+            Text(count, style: lqText(13, color: LqColors.muted)),
+          ],
+        ),
+      );
+    }
+    final n = _words.length;
     return Scaffold(
-      appBar: AppBar(title: const Text('Review Rush')),
-      body: ListView.separated(
+      backgroundColor: LqColors.canvas,
+      appBar: AppBar(
+        title: const Text('Review Rush'),
+        backgroundColor: LqColors.canvas,
+        foregroundColor: LqColors.ink,
+        elevation: 0,
+      ),
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        itemCount: _words.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 8),
-        itemBuilder: (context, index) {
-          final LocalVocabulary word = _words[index];
-          return ListTile(
-            title: Text(word.word),
-            subtitle: word.translation.trim().isEmpty
-                ? Text(word.language)
-                : Text('${word.translation} · ${word.language}'),
-          );
-        },
+        children: [
+          Text('Keep my words fresh', style: lqText(22, weight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: hubCard(
+                  Icons.style_outlined,
+                  'Flashcards',
+                  '$n due',
+                  LqColors.goldTint,
+                  const [PracticeStyle.flashcard],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: hubCard(
+                  Icons.hearing_rounded,
+                  'Listening',
+                  '$n words',
+                  LqColors.warmTint,
+                  const [PracticeStyle.listenChoose],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: hubCard(
+                  Icons.mic_none_rounded,
+                  'Speaking',
+                  '$n words',
+                  LqColors.accentTint,
+                  const [PracticeStyle.speak],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: hubCard(
+                  Icons.shuffle_rounded,
+                  'Mixed Practice',
+                  '$n words',
+                  LqColors.surface,
+                  null,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Text('Due words', style: lqText(16, weight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          for (final LocalVocabulary word in _words)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: BoxDecoration(
+                color: LqColors.canvas,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: LqColors.border, width: 1.5),
+              ),
+              child: ListTile(
+                title: Text(word.word),
+                subtitle: word.translation.trim().isEmpty
+                    ? Text(word.language)
+                    : Text('${word.translation} · ${word.language}'),
+              ),
+            ),
+        ],
       ),
     );
   }

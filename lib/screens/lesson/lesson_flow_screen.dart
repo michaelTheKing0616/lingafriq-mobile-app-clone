@@ -18,12 +18,12 @@ import 'package:lingafriq/widgets/lingafriq_scaffold.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/widgets/points_and_profile_image_builder.dart';
 import 'package:lingafriq/widgets/portrait_video_player.dart';
-import 'package:lingafriq/widgets/top_gradient_box_builder.dart';
 import 'package:loading_overlay_pro/loading_overlay_pro.dart';
 import 'package:lingafriq/widgets/gamification/combo_display_widget.dart';
 import 'lesson_provider.dart';
 import 'models/lesson_content.dart';
 import 'widgets/lesson_progress_bar.dart';
+import 'widgets/lq_kit.dart';
 import 'widgets/tutorial_section_widget.dart';
 import 'widgets/quiz_section_widget.dart';
 import 'widgets/word_quiz_section_widget.dart';
@@ -363,6 +363,7 @@ class _LessonFlowBody extends HookConsumerWidget {
             childMode:
                 ref.watch(agePolicyProvider).value?.socialSurfacesBlocked ??
                 false,
+            practisedWords: recapWordsFrom(lessonState.sections),
             onContinue: finishLessonWithRecap,
             onShare: () {
               Share.share(
@@ -397,9 +398,11 @@ class _LessonFlowBody extends HookConsumerWidget {
         child: LingafriqScaffold(
           body: Column(
             children: [
-              TopGradientBox(
-                borderRadius: 0,
-                colors: kLessonHeaderGradient,
+              Container(
+                decoration: const BoxDecoration(
+                  color: LqColors.canvas,
+                  border: Border(bottom: BorderSide(color: LqColors.border)),
+                ),
                 child: Row(
                   children: [
                     IconButton(
@@ -411,7 +414,7 @@ class _LessonFlowBody extends HookConsumerWidget {
                       ),
                       icon: const Icon(
                         Icons.close_rounded,
-                        color: Colors.white,
+                        color: LqColors.ink,
                       ),
                       onPressed: () => ref.read(navigationProvider).pop(),
                     ),
@@ -422,7 +425,7 @@ class _LessonFlowBody extends HookConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                         style: PanAfricanTypography.titleLarge(context)
                             .copyWith(
-                              color: Colors.white,
+                              color: LqColors.ink,
                               fontWeight: FontWeight.bold,
                             ),
                       ),
@@ -486,9 +489,13 @@ class _LessonFlowBody extends HookConsumerWidget {
               Column(
                 children: [
                   // Header
-                  TopGradientBox(
-                    borderRadius: 0,
-                    colors: kLessonHeaderGradient,
+                  Container(
+                    decoration: const BoxDecoration(
+                      color: LqColors.canvas,
+                      border: Border(
+                        bottom: BorderSide(color: LqColors.border),
+                      ),
+                    ),
                     child: Column(
                       children: [
                         Row(
@@ -505,7 +512,7 @@ class _LessonFlowBody extends HookConsumerWidget {
                                   ),
                                   icon: const Icon(
                                     Icons.close_rounded,
-                                    color: Colors.white,
+                                    color: LqColors.ink,
                                   ),
                                   onPressed: askToExit,
                                 ),
@@ -522,7 +529,7 @@ class _LessonFlowBody extends HookConsumerWidget {
                                         PanAfricanTypography.titleLarge(
                                           context,
                                         ).copyWith(
-                                          color: Colors.white,
+                                          color: LqColors.ink,
                                           fontWeight: FontWeight.bold,
                                         ),
                                   ),

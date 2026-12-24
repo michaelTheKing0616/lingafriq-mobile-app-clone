@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:lingafriq/services/quiz/diacritic_grader.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 
@@ -69,7 +70,19 @@ class _DictationItemState extends State<DictationItem> {
           TextField(
             controller: _controller,
             enabled: _grade == null,
-            decoration: const InputDecoration(labelText: ItemBuildCopy.dictation),
+            decoration: InputDecoration(
+              labelText: ItemBuildCopy.dictation,
+              filled: true,
+              fillColor: LqColors.canvas,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: LqColors.border, width: 2),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: LqColors.accent, width: 2),
+              ),
+            ),
             onChanged: (value) {
               if (_grade != null) return;
               setState(() => _phase = value.isEmpty ? 'idle' : 'typing');
@@ -87,17 +100,17 @@ class _DictationItemState extends State<DictationItem> {
                 Semantics(
                   button: true,
                   label: mark.$1,
-                  child: OutlinedButton(onPressed: () => _insert(mark.$2), child: Text(mark.$1)),
+                  child: OutlinedButton(style: lqChipButtonStyle(), onPressed: () => _insert(mark.$2), child: Text(mark.$1)),
                 ),
             ],
           ),
-          TextButton(onPressed: _grade == null ? _submit : null, child: const Text('Check')),
+          TextButton(style: lqActionButtonStyle(), onPressed: _grade == null ? _submit : null, child: const Text('Check')),
           if (hint != null)
             Text(
               hint,
               style: TextStyle(
                 color: _grade!.full
-                    ? context.panSuccess
+                    ? LqColors.ink
                     : _grade!.phase == 'wrong'
                         ? context.panError
                         : context.panWarning,

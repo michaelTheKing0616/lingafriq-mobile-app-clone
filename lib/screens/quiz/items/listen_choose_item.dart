@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lingafriq/services/quiz/item_graders.dart';
 import 'package:lingafriq/utils/media_url_resolver.dart';
@@ -97,6 +98,7 @@ class _ListenChooseItemState extends State<ListenChooseItem> {
             button: true,
             label: _phase == 'error' ? ItemCopy.retry : ItemCopy.listen,
             child: TextButton(
+              style: lqActionButtonStyle(),
               onPressed: _play,
               child: Text(_phase == 'playing'
                   ? ItemCopy.playing
@@ -108,7 +110,7 @@ class _ListenChooseItemState extends State<ListenChooseItem> {
           if (_grade != null)
             Text(
               _grade!.correct ? ItemCopy.correct : ItemCopy.wrong,
-              style: TextStyle(color: _grade!.correct ? context.panSuccess : context.panError),
+              style: TextStyle(color: lqVerdictInk(_grade!.correct)),
             ),
           for (final option in widget.options)
             Padding(
@@ -117,6 +119,7 @@ class _ListenChooseItemState extends State<ListenChooseItem> {
                 button: true,
                 label: option,
                 child: OutlinedButton(
+                  style: lqChoiceButtonStyle(),
                   onPressed: _grade == null ? () => _choose(option) : null,
                   child: Text(option),
                 ),

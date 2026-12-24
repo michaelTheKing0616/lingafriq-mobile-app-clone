@@ -1,3 +1,4 @@
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -10,7 +11,6 @@ import 'package:lingafriq/history_quiz/screens/history_quiz_sections_screen.dart
 import 'package:lingafriq/models/language_response.dart';
 import 'package:lingafriq/providers/api_provider.dart';
 import 'package:lingafriq/utils/utils.dart';
-import 'package:lingafriq/widgets/top_gradient_box_builder.dart';
 import 'package:lingafriq/widgets/african_loading_overlay.dart';
 
 import '../../../detail_types/correction_screen.dart';
@@ -40,18 +40,25 @@ class TakeQuizScreen extends ConsumerWidget {
     return Scaffold(
       body: Column(
         children: [
-          TopGradientBox(
-            borderRadius: 0,
-            child: Column(
+          Container(
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              color: LqColors.canvas,
+              border: Border(bottom: BorderSide(color: LqColors.border)),
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                BackButton(color: Theme.of(context).colorScheme.onPrimary),
+                const BackButton(color: LqColors.ink),
                 // PointsAndProfileImageBuilder(size: Size(0.1.sh, 0.1.sh)),
                 GreetingsBuilder(
                   greetingTitle: '',
                   pageTitle: l10nOf(context).shellTakeQuiz,
                 )
               ],
+              ),
             ),
           ),
           Stack(

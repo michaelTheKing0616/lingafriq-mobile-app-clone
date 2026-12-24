@@ -1,5 +1,7 @@
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:flutter/material.dart';
-import 'package:lingafriq/design/components/ling_button.dart';
+import 'package:lingafriq/screens/quiz/interactive/interactive_practice.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:lingafriq/design/components/ling_state.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
 import 'package:lingafriq/design/states/error_state.dart';
@@ -232,23 +234,23 @@ class _LessonRecapScreenState extends State<LessonRecapScreen> {
     final AppLocalizations l10n = l10nOf(context);
     final LingPalette palette = LingPalette.of(Theme.of(context).brightness);
     return Scaffold(
-      backgroundColor: palette.surface,
+      backgroundColor: LqColors.canvas,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(LingAfriqTokens.spacing16),
           children: <Widget>[
             Text(
               l10n.hubLearnLessonRecap,
-              style: lingBody(palette.onSurface),
+              style: lingBody(LqColors.muted),
               softWrap: true,
               overflow: TextOverflow.visible,
             ),
             const SizedBox(height: LingAfriqTokens.spacing16),
             _body(l10n, palette),
             const SizedBox(height: LingAfriqTokens.spacing16),
-            LingButton(
+            LqButton(
               label: l10n.hubLearnBack,
-              unavailableLabel: l10n.commonStateUnavailable,
+              outlined: true,
               onPressed: _back,
             ),
           ],
@@ -309,10 +311,21 @@ class _LessonRecapScreenState extends State<LessonRecapScreen> {
       key: LessonRecapScreen.contentKey,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Icon(
-          Icons.emoji_events_rounded,
-          size: LingAfriqTokens.spacing48,
-          color: palette.accent,
+        Center(
+          child: Container(
+            width: 88,
+            height: 88,
+            decoration: BoxDecoration(
+              color: LqColors.goldTint,
+              shape: BoxShape.circle,
+              border: Border.all(color: LqColors.gold, width: 3),
+            ),
+            child: const Icon(
+              Icons.emoji_events_rounded,
+              size: LingAfriqTokens.spacing48,
+              color: LqColors.accent,
+            ),
+          ),
         ),
         if (data.title.isNotEmpty) ...<Widget>[
           const SizedBox(height: LingAfriqTokens.spacing16),
@@ -332,16 +345,60 @@ class _LessonRecapScreenState extends State<LessonRecapScreen> {
             overflow: TextOverflow.visible,
           ),
           for (final String word in data.words) ...<Widget>[
-            const SizedBox(height: LingAfriqTokens.spacing16),
-            Text(
-              word,
-              style: lingBody(palette.onSurfaceVariant),
-              softWrap: true,
-              overflow: TextOverflow.visible,
+            const SizedBox(height: LingAfriqTokens.spacing8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: LqColors.canvas,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: LqColors.border, width: 1.5),
+              ),
+              child: Row(
+                children: <Widget>[
+                  const Icon(
+                    Icons.volume_up_rounded,
+                    color: LqColors.accent,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      word,
+                      style: lingBody(LqColors.ink).copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      softWrap: true,
+                      overflow: TextOverflow.visible,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
           const SizedBox(height: LingAfriqTokens.spacing16),
           _retrievalStep(palette, data.words),
+          const SizedBox(height: LingAfriqTokens.spacing16),
+          LqButton(
+            label: 'Practice these words',
+            icon: Icons.fitness_center_rounded,
+            onPressed: () async {
+              final lang =
+                  await resolveNamedRouteStoredLearnerLanguage() ?? '';
+              if (!mounted) return;
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => InteractivePracticeScreen(
+                    language: lang,
+                    vocab: <PracticePair>[
+                      for (final String word in data.words)
+                        PracticePair(word, ''),
+                    ],
+                    title: 'Practice',
+                  ),
+                ),
+              );
+            },
+          ),
         ] else ...<Widget>[
           const SizedBox(height: LingAfriqTokens.spacing16),
           Text(
@@ -375,9 +432,8 @@ class _LessonRecapScreenState extends State<LessonRecapScreen> {
           ),
         ),
         const SizedBox(height: LingAfriqTokens.spacing16),
-        LingButton(
+        LqButton(
           label: 'Check recall',
-          unavailableLabel: 'Check recall',
           onPressed: () {
             final String typed = _retrieval.text.trim().toLowerCase();
             final bool matched = words.any(

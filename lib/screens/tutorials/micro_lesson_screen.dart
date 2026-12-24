@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -149,9 +150,12 @@ class _MicroLessonScreenState extends State<MicroLessonScreen>
         title: Text(title),
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(4.h),
-          child: LinearProgressIndicator(
-            value: (_stepIndex + 1) / _lesson.steps.length,
-            backgroundColor: PanAfricanColors.cardDark,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: LqProgress(
+              value: (_stepIndex + 1) / _lesson.steps.length,
+              height: 8,
+            ),
           ),
         ),
       ),
@@ -191,7 +195,34 @@ class _MicroLessonScreenState extends State<MicroLessonScreen>
                           step.mediaUri != null)
                         _MediaPlaceholder(kind: step.mediaKind),
                       SizedBox(height: 16.h),
-                      Text(step.body),
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.all(18.w),
+                        decoration: BoxDecoration(
+                          color: LqColors.canvas,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: LqColors.border, width: 1.5),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            LqPill(
+                              text: 'Step ${_stepIndex + 1} of ${_lesson.steps.length}',
+                              color: LqColors.accentTint,
+                              ink: LqColors.accent,
+                            ),
+                            SizedBox(height: 10.h),
+                            Text(
+                              step.body,
+                              style: TextStyle(
+                                fontSize: 18.sp,
+                                height: 1.45,
+                                color: LqColors.ink,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),

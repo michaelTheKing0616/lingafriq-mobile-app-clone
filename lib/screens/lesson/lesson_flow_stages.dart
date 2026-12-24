@@ -7,6 +7,8 @@ import 'package:lingafriq/models/curriculum_model.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/content/vocab_audio_controls.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
+import 'package:lingafriq/screens/quiz/interactive/interactive_practice.dart';
 
 /// MCQ built from flashcard strings (`word — meaning`) and lesson vocab.
 class LessonMcqItem {
@@ -235,7 +237,7 @@ class _LessonRetentionStageState extends State<LessonRetentionStage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_cards.isEmpty) {
+    if (_cards.isEmpty && widget.lesson.vocabObjects.isEmpty) {
       return Center(
         child: Text(
           'This lesson has no flashcards stored.',
@@ -245,8 +247,15 @@ class _LessonRetentionStageState extends State<LessonRetentionStage> {
     }
     return ListView.builder(
       padding: EdgeInsets.all(16.w),
-      itemCount: _cards.length,
-      itemBuilder: (_, i) {
+      itemCount: _cards.length + 1,
+      itemBuilder: (_, rawIndex) {
+        if (rawIndex == 0) {
+          return _InteractivePracticeCard(
+            lesson: widget.lesson,
+            language: widget.language,
+          );
+        }
+        final i = rawIndex - 1;
         final raw = _cards[i];
         final parts = raw.split(' — ');
         final word = parts.isNotEmpty ? parts.first.trim() : raw;
@@ -273,6 +282,90 @@ class _LessonRetentionStageState extends State<LessonRetentionStage> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Entry to the interactive Practice round (picture quizzes, word bank,
+/// matching, listening, speaking and more) built from this lesson's words.
+class _InteractivePracticeCard extends StatelessWidget {
+  const _InteractivePracticeCard({required this.lesson, required this.language});
+
+  final CurriculumLesson lesson;
+  final String language;
+
+  List<PracticePair> get _pairs {
+    final out = <PracticePair>[];
+    for (final v in lesson.vocabObjects) {
+      out.add(PracticePair(v.word, v.meaning, example: v.example));
+    }
+    for (final raw in lesson.exercises
+        .where((e) => e.type == 'flashcards')
+        .expand((e) => e.items)) {
+      final parts = raw.split(' — ');
+      if (parts.length < 2) continue;
+      out.add(
+        PracticePair(
+          parts.first.trim(),
+          parts.sublist(1).join(' — ').trim(),
+        ),
+      );
+    }
+    return out;
+  }
+
+  List<PracticeLine> get _lines => [
+    for (final l in lesson.dialogue?.script ?? const <Map<String, String>>[])
+      PracticeLine(
+        l['speaker'] ?? 'A',
+        l['text'] ?? '',
+        l['translation'] ?? '',
+      ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('lesson-interactive-practice'),
+      margin: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: LqColors.goldTint,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: LqColors.gold, width: 2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Interactive Practice',
+            style: TextStyle(
+              fontSize: 18.sp,
+              fontWeight: FontWeight.w800,
+              color: LqColors.ink,
+            ),
+          ),
+          SizedBox(height: 4.h),
+          Text(
+            'Picture quizzes, word bank, matching, listening and speaking.',
+            style: TextStyle(fontSize: 14.sp, color: LqColors.muted),
+          ),
+          SizedBox(height: 12.h),
+          LqButton(
+            label: 'Start Practice',
+            icon: Icons.play_arrow_rounded,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => InteractivePracticeScreen(
+                  language: language,
+                  vocab: _pairs,
+                  dialogue: _lines,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

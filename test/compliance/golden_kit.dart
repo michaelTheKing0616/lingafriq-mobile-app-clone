@@ -1,3 +1,4 @@
+import 'package:lingafriq/app_theme.dart';
 import 'dart:io' as io;
 
 import 'package:flutter/material.dart';
@@ -98,7 +99,9 @@ ThemeData complianceTheme() => ThemeData(
   fontFamily: LingAfriqFonts.text,
   fontFamilyFallback: LingAfriqFonts.textFallback,
   textTheme: LingAfriqFonts.textTheme(),
-  colorScheme: ColorScheme.fromSeed(seedColor: PanAfricanColors.primary),
+  // Real app theme (Home v3 light theme) instead of the retired green seed.
+  colorScheme: lightTheme.colorScheme,
+  scaffoldBackgroundColor: lightTheme.scaffoldBackgroundColor,
 );
 
 Future<void> pumpVariant(

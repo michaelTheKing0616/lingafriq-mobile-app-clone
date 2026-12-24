@@ -1,3 +1,4 @@
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -93,15 +94,7 @@ class GrammarLessonScreen extends HookConsumerWidget {
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              PolieColors.primary,
-              PolieColors.primaryDark,
-              PolieColors.obsidian,
-            ],
-          ),
+          color: LqColors.canvas,
         ),
         child: SafeArea(
           child: languageMissing
@@ -109,7 +102,7 @@ class GrammarLessonScreen extends HookConsumerWidget {
               : isLoading.value
                   ? const Center(
                       child: CircularProgressIndicator(
-                        color: PolieColors.goldEmber,
+                        color: LqColors.warm,
                       ),
                     )
                   : loadFailed.value || grammarData.value == null
@@ -140,7 +133,7 @@ class GrammarLessonScreen extends HookConsumerWidget {
           Text(
             'Unavailable',
             style: PolieTypography.body(context).copyWith(
-              color: PolieColors.textSecondary,
+              color: LqColors.muted,
             ),
           ),
           if (onRetry != null) ...[
@@ -188,7 +181,7 @@ class GrammarLessonScreen extends HookConsumerWidget {
           label: 'Go back',
           button: true,
           child: IconButton(
-            icon: const Icon(Icons.arrow_back, color: PolieColors.textPrimary, semanticLabel: 'Back'),
+            icon: const Icon(Icons.arrow_back, color: LqColors.ink, semanticLabel: 'Back'),
             onPressed: () {
               HapticFeedback.lightImpact();
               Navigator.of(context).pop();
@@ -203,7 +196,7 @@ class GrammarLessonScreen extends HookConsumerWidget {
               Text(
                 topic.name,
                 style: PolieTypography.h1(context).copyWith(
-                  color: PolieColors.textPrimary,
+                  color: LqColors.ink,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -212,7 +205,7 @@ class GrammarLessonScreen extends HookConsumerWidget {
                 Text(
                   heroLabel,
                   style: PolieTypography.body(context).copyWith(
-                    color: PolieColors.textSecondary,
+                    color: LqColors.muted,
                   ),
                 ),
               ],
@@ -234,7 +227,7 @@ class GrammarLessonScreen extends HookConsumerWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.menu_book_rounded, color: PolieColors.goldEmber, size: 24, semanticLabel: 'Explanation'),
+              const Icon(Icons.menu_book_rounded, color: LqColors.warm, size: 24, semanticLabel: 'Explanation'),
               SizedBox(width: PolieSpacing.sm),
               Text(
                 'Explanation',
@@ -266,7 +259,7 @@ class GrammarLessonScreen extends HookConsumerWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.lightbulb_outline, color: PolieColors.electricTeal, size: 24, semanticLabel: 'Examples'),
+              const Icon(Icons.lightbulb_outline, color: LqColors.accent, size: 24, semanticLabel: 'Examples'),
               SizedBox(width: PolieSpacing.sm),
               Text(
                 'Examples',
@@ -295,10 +288,10 @@ class GrammarLessonScreen extends HookConsumerWidget {
       margin: EdgeInsets.only(bottom: PolieSpacing.md),
       padding: EdgeInsets.all(PolieSpacing.md),
       decoration: BoxDecoration(
-        color: PolieColors.royalAmethyst.withValues(alpha: 0.1),
+        color: LqColors.accent.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(PolieRadius.md),
         border: Border.all(
-          color: PolieColors.royalAmethyst.withValues(alpha: 0.3),
+          color: LqColors.accent.withValues(alpha: 0.3),
         ),
       ),
       child: Column(
@@ -316,7 +309,7 @@ class GrammarLessonScreen extends HookConsumerWidget {
             Text(
               translation,
               style: PolieTypography.body(context).copyWith(
-                color: PolieColors.textSecondary,
+                color: LqColors.muted,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -326,7 +319,7 @@ class GrammarLessonScreen extends HookConsumerWidget {
             Text(
               explanation,
               style: PolieTypography.bodySmall(context).copyWith(
-                color: PolieColors.electricTeal,
+                color: LqColors.accent,
               ),
             ),
           ],
@@ -346,7 +339,7 @@ class GrammarLessonScreen extends HookConsumerWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.rule_rounded, color: PolieColors.royalAmethyst, size: 24),
+              const Icon(Icons.rule_rounded, color: LqColors.accent, size: 24),
               SizedBox(width: PolieSpacing.sm),
               Text(
                 'Rules',
@@ -372,10 +365,10 @@ class GrammarLessonScreen extends HookConsumerWidget {
       margin: EdgeInsets.only(bottom: PolieSpacing.sm),
       padding: EdgeInsets.all(PolieSpacing.md),
       decoration: BoxDecoration(
-        color: PolieColors.electricTeal.withValues(alpha: 0.1),
+        color: LqColors.accent.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(PolieRadius.md),
         border: Border.all(
-          color: PolieColors.electricTeal.withValues(alpha: 0.3),
+          color: LqColors.accent.withValues(alpha: 0.3),
         ),
       ),
       child: Row(
@@ -385,7 +378,7 @@ class GrammarLessonScreen extends HookConsumerWidget {
             width: 32.w,
             height: 32.w,
             decoration: const BoxDecoration(
-              color: PolieColors.electricTeal,
+              color: LqColors.accent,
               shape: BoxShape.circle,
             ),
             child: Center(

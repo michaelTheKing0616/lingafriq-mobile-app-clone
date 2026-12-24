@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -140,7 +141,30 @@ class _SoundTutorialsScreenState extends State<SoundTutorialsScreen> {
         return Semantics(
           button: true,
           label: '${entry.title}${badge != null ? ', $badge' : ''}',
-          child: ListTile(
+          child: Material(
+            color: badge != null ? LqColors.surface : LqColors.canvas,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: LqColors.border, width: 1.5),
+            ),
+            child: ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            leading: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: badge != null ? LqColors.slot : LqColors.accentTint,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: CustomPaint(
+                painter: _ToneContourPainter(
+                  seed: index,
+                  color: badge != null ? LqColors.muted : LqColors.accent,
+                ),
+              ),
+            ),
             minVerticalPadding: 12,
             title: Text(
               entry.title,
@@ -155,6 +179,7 @@ class _SoundTutorialsScreenState extends State<SoundTutorialsScreen> {
                   )
                 : const Icon(Icons.play_circle_outline),
             onTap: () => _openEntry(entry),
+            ),
           ),
         );
       },
@@ -245,4 +270,35 @@ class _SoundTutorialsScreenState extends State<SoundTutorialsScreen> {
       ],
     );
   }
+}
+
+/// Small tone-contour thumbnail for a sound card (flat line art).
+class _ToneContourPainter extends CustomPainter {
+  _ToneContourPainter({required this.seed, required this.color});
+  final int seed;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+    final w = size.width, h = size.height;
+    final path = Path()..moveTo(w * 0.18, h * 0.62);
+    switch (seed % 3) {
+      case 0:
+        path.quadraticBezierTo(w * 0.5, h * 0.2, w * 0.82, h * 0.55);
+      case 1:
+        path.quadraticBezierTo(w * 0.45, h * 0.85, w * 0.82, h * 0.35);
+      default:
+        path.lineTo(w * 0.82, h * 0.42);
+    }
+    canvas.drawPath(path, p);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ToneContourPainter old) =>
+      old.seed != seed || old.color != color;
 }

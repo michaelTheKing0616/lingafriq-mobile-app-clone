@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -9,6 +8,7 @@ import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
+import 'lq_kit.dart';
 
 /// Header-band colours for the three result tiles. All carry white labels at
 /// >= 4.5:1 (checked in lesson_complete_widget_test.dart).
@@ -48,6 +48,9 @@ class LessonCompleteWidget extends StatelessWidget {
   final VoidCallback onContinue;
   final VoidCallback? onShare;
 
+  /// Words met in this lesson, previewed under the stat tiles.
+  final List<String> practisedWords;
+
   const LessonCompleteWidget({
     super.key,
     required this.totalXP,
@@ -60,6 +63,7 @@ class LessonCompleteWidget extends StatelessWidget {
     this.childMode = false,
     required this.onContinue,
     this.onShare,
+    this.practisedWords = const [],
   });
 
   bool get _quizzed => totalQuestions > 0;
@@ -187,7 +191,7 @@ class LessonCompleteWidget extends StatelessWidget {
                         style: PanAfricanTypography.headlineSmall(context)
                             .copyWith(
                               fontWeight: FontWeight.w800,
-                              color: kLessonResultXp,
+                              color: LqColors.ink,
                             ),
                       ),
                       1,
@@ -202,6 +206,10 @@ class LessonCompleteWidget extends StatelessWidget {
                     ),
                     SizedBox(height: PanAfricanSpacing.lg),
                     tiles,
+                    if (practisedWords.isNotEmpty) ...[
+                      SizedBox(height: PanAfricanSpacing.lg),
+                      enter(_WordsPreview(words: practisedWords), 5),
+                    ],
                     if (chips.isNotEmpty) ...[
                       SizedBox(height: gap),
                       Wrap(
@@ -302,6 +310,7 @@ class _Hero extends StatelessWidget {
         child: Stack(
           alignment: Alignment.bottomCenter,
           children: [
+            // Flat warm disc behind the cast (no sunburst, no gradient).
             const Positioned.fill(
               child: CustomPaint(painter: SunburstPainter()),
             ),
@@ -349,26 +358,16 @@ class SunburstPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = Offset(size.width / 2, size.height * 0.55);
     final r = size.height * 0.62;
-    const n = 18;
-    for (var i = 0; i < n; i++) {
-      final a0 = (i / n) * 2 * math.pi;
-      final a1 = a0 + math.pi / n * 0.55;
-      final path = Path()
-        ..moveTo(c.dx, c.dy)
-        ..lineTo(c.dx + r * math.cos(a0), c.dy + r * math.sin(a0))
-        ..lineTo(c.dx + r * math.cos(a1), c.dy + r * math.sin(a1))
-        ..close();
-      canvas.drawPath(
-        path,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [
-              rays[i % 3].withValues(alpha: 0.32),
-              rays[i % 3].withValues(alpha: 0),
-            ],
-          ).createShader(Rect.fromCircle(center: c, radius: r)),
-      );
-    }
+    // Flat gold-tinted disc (replaces the radial sunburst rays).
+    canvas.drawCircle(c, r, Paint()..color = LqColors.goldTint);
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..color = LqColors.gold
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(size.width / 2, size.height - 4),
@@ -404,103 +403,78 @@ class _ResultTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(14);
-    if (row) {
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: radius,
-          border: BorderDirectional(
-            start: BorderSide(color: color, width: 6),
-            top: BorderSide(color: color, width: 2),
-            bottom: BorderSide(color: color, width: 2),
-            end: BorderSide(color: color, width: 2),
-          ),
+    // Home v3 KPI tile: white card, thin border, coloured chip with dark ink
+    // (gold XP, red accuracy, warm time).
+    final chip = color == kLessonResultXp
+        ? LqColors.gold
+        : color == kLessonResultTime
+        ? LqColors.warmTint
+        : LqColors.accentTint;
+    final valueInk = color == kLessonResultAccuracy
+        ? LqColors.accent
+        : LqColors.ink;
+    final valuePill = Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: PanAfricanSpacing.xs,
+        vertical: PanAfricanSpacing.xxs,
+      ),
+      decoration: BoxDecoration(
+        color: chip,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: valueInk, size: 18.sp),
+            SizedBox(width: PanAfricanSpacing.xxs),
+            Text(
+              value,
+              style: PanAfricanTypography.titleMedium(
+                context,
+              ).copyWith(color: valueInk, fontWeight: FontWeight.w800),
+            ),
+          ],
         ),
-        child: Padding(
-          padding: EdgeInsets.all(PanAfricanSpacing.sm),
-          child: Row(
-            children: [
-              Icon(icon, color: color, size: 24.sp),
-              SizedBox(width: PanAfricanSpacing.xs),
-              Expanded(
-                child: Text(
-                  label,
-                  style: PanAfricanTypography.labelLarge(
-                    context,
-                  ).copyWith(color: color, fontWeight: FontWeight.w800),
-                ),
-              ),
-              Text(
-                value,
-                style: PanAfricanTypography.titleMedium(
-                  context,
-                ).copyWith(color: color, fontWeight: FontWeight.w800),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+      ),
+    );
+    final labelText = Text(
+      label.toUpperCase(),
+      textAlign: TextAlign.center,
+      style: PanAfricanTypography.labelSmall(context).copyWith(
+        color: LqColors.muted,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 0.6,
+      ),
+    );
     return DecoratedBox(
-      decoration: BoxDecoration(color: color, borderRadius: radius),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: PanAfricanSpacing.xxs,
-              vertical: PanAfricanSpacing.xxs,
-            ),
-            child: Text(
-              label.toUpperCase(),
-              textAlign: TextAlign.center,
-              style: PanAfricanTypography.labelSmall(context).copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.6,
+      decoration: BoxDecoration(
+        color: LqColors.canvas,
+        borderRadius: radius,
+        border: Border.all(color: LqColors.border, width: 1.5),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(PanAfricanSpacing.sm),
+        child: row
+            ? Row(
+                children: [
+                  Expanded(child: labelText),
+                  valuePill,
+                ],
+              )
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  labelText,
+                  SizedBox(height: PanAfricanSpacing.xs),
+                  valuePill,
+                ],
               ),
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(2, 0, 2, 2),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: PanAfricanSpacing.xxs,
-                    vertical: PanAfricanSpacing.sm,
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(icon, color: color, size: 20.sp),
-                        SizedBox(width: PanAfricanSpacing.xxs),
-                        Text(
-                          value,
-                          textAlign: TextAlign.center,
-                          style: PanAfricanTypography.titleMedium(
-                            context,
-                          ).copyWith(color: color, fontWeight: FontWeight.w800),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
 }
-
 class _ShareButton extends StatelessWidget {
   const _ShareButton({
     required this.compact,
@@ -620,6 +594,67 @@ class _OfflineNote extends StatelessWidget {
                 context,
               ).copyWith(color: scheme.onSurface),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Compact "Words you practiced" preview under the result tiles.
+class _WordsPreview extends StatelessWidget {
+  const _WordsPreview({required this.words});
+  final List<String> words;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = <String>[];
+    for (final w in words) {
+      final t = w.trim();
+      if (t.isNotEmpty && !shown.contains(t)) shown.add(t);
+    }
+    if (shown.isEmpty) return const SizedBox.shrink();
+    return Container(
+      key: const Key('lc-words-preview'),
+      padding: EdgeInsets.all(PanAfricanSpacing.md),
+      decoration: BoxDecoration(
+        color: LqColors.canvas,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: LqColors.border, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Words you practiced',
+            style: PanAfricanTypography.labelLarge(
+              context,
+            ).copyWith(color: LqColors.ink, fontWeight: FontWeight.w800),
+          ),
+          SizedBox(height: PanAfricanSpacing.xs),
+          Wrap(
+            spacing: PanAfricanSpacing.xs,
+            runSpacing: PanAfricanSpacing.xs,
+            children: [
+              for (final w in shown.take(8))
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: PanAfricanSpacing.sm,
+                    vertical: PanAfricanSpacing.xxs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: LqColors.surface,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: LqColors.border),
+                  ),
+                  child: Text(
+                    w,
+                    style: PanAfricanTypography.bodyMedium(
+                      context,
+                    ).copyWith(color: LqColors.ink),
+                  ),
+                ),
+            ],
           ),
         ],
       ),

@@ -11,6 +11,8 @@ import 'package:lingafriq/widgets/content/vocab_audio_controls.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/widgets/portrait_video_player.dart';
 import '../models/lesson_content.dart';
+import 'lq_kit.dart';
+import 'package:lingafriq/services/audio/african_tts_service.dart';
 import 'package:lingafriq/models/quiz_model.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
@@ -72,6 +74,16 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
     _pageController.dispose();
     _shakeController.dispose();
     super.dispose();
+  }
+
+  Future<void> _replayAudio() async {
+    try {
+      await AfricanTtsService().speak(
+        language: widget.vocabAudioLanguage!,
+        text: widget.vocabAudioText!,
+        slow: false,
+      );
+    } catch (_) {}
   }
 
   List<QuizQuestion> get _bankQuestions {
@@ -253,6 +265,16 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
               .where((o) => o.isCorrect)
               .map((o) => o.text)
               .firstOrNull,
+          // The fun-fact card below already shows the fun fact once checked,
+          // so the panel only adds the hint as its explanation.
+          why: (currentQuestion.funFact?.trim().isNotEmpty ?? false)
+              ? null
+              : currentQuestion.hint,
+          onReplay:
+              widget.vocabAudioLanguage != null &&
+                  (widget.vocabAudioText ?? '').trim().isNotEmpty
+              ? () => _replayAudio()
+              : null,
           child: SafeArea(
             top: false,
             child: Padding(
@@ -277,10 +299,8 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                             ltr: Icons.arrow_back_rounded,
                             rtl: Icons.arrow_forward_rounded,
                           ),
-                          backgroundColor: PanAfricanColors.cardDark,
-                          foregroundColor: Theme.of(
-                            context,
-                          ).colorScheme.onSurface,
+                          backgroundColor: LqColors.canvas,
+                          foregroundColor: LqColors.ink,
                         ),
                       ),
                     ),
@@ -363,7 +383,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                   imageUrl: question.imageUrl!,
                   placeholder: (context, url) => Container(
                     height: 200.h,
-                    color: PanAfricanColors.cardDark,
+                    color: LqColors.surface,
                     child: const Center(
                       child: CircularProgressIndicator(
                         color: ModernGriotColors.primary,
@@ -372,7 +392,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                   ),
                   errorWidget: (context, url, error) => Container(
                     height: 200.h,
-                    color: PanAfricanColors.cardDark,
+                    color: LqColors.surface,
                     child: Icon(
                       Icons.error_outline,
                       color: context.panError,
@@ -411,10 +431,9 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
           Semantics(
             label: l.lessonQuestionLabel(question.question),
             header: true,
-            child: PanAfricanCard(
-              hasGradientBorder: true,
-              gradientStart: context.panSecondary,
-              gradientEnd: context.panTertiary,
+            child: _LqOptionCard(
+              backgroundColor: LqColors.canvas,
+              borderColor: LqColors.border,
               padding: EdgeInsets.all(20.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -471,7 +490,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                       ].join(' '),
                       button: true,
                       selected: isSelected,
-                      child: PanAfricanCard(
+                      child: _LqOptionCard(
                         onTap: isChecked
                             ? null
                             : () {
@@ -479,12 +498,17 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                                 _selectAnswer(questionId, option.text);
                               },
                         backgroundColor: showCorrect
-                            ? context.panSuccess.withValues(alpha: 0.15)
+                            ? LqColors.goldTint
                             : showIncorrect
-                            ? context.panError.withValues(alpha: 0.15)
+                            ? LqColors.accentTint
                             : isSelected
-                            ? ModernGriotColors.primary.withValues(alpha: 0.15)
-                            : null,
+                            ? LqColors.accentTint
+                            : LqColors.canvas,
+                        borderColor: showCorrect
+                            ? LqColors.goldLip
+                            : showIncorrect || isSelected
+                            ? LqColors.accent
+                            : LqColors.border,
                         padding: EdgeInsets.all(16.w),
                         child: Row(
                           children: [
@@ -500,12 +524,12 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                                 // correct state reuses our (darker) brand
                                 // primary green instead.
                                 color: showCorrect
-                                    ? Theme.of(context).colorScheme.primary
+                                    ? LqColors.gold
                                     : showIncorrect
-                                    ? context.panError
+                                    ? LqColors.accent
                                     : isSelected
-                                    ? ModernGriotColors.primary
-                                    : PanAfricanColors.borderLight,
+                                    ? LqColors.accent
+                                    : LqColors.slot,
                               ),
                               child: Center(
                                 child: Text(
@@ -518,8 +542,10 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                                             (showCorrect ||
                                                 showIncorrect ||
                                                 isSelected)
-                                            ? Colors.white
-                                            : null,
+                                            ? (showCorrect
+                                                  ? LqColors.ink
+                                                  : Colors.white)
+                                            : LqColors.muted,
                                         fontWeight: FontWeight.bold,
                                       ),
                                 ),
@@ -534,12 +560,8 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                                   // AA-safe text colors: the flat success/error
                                   // tokens are too light for WCAG body text, so
                                   // we use their high-contrast theme analogues.
-                                  color: showCorrect
-                                      ? Theme.of(context).colorScheme.primary
-                                      : showIncorrect
-                                      ? Theme.of(
-                                          context,
-                                        ).colorScheme.onErrorContainer
+                                  color: showCorrect || showIncorrect
+                                      ? LqColors.ink
                                       : null,
                                   fontWeight: isSelected
                                       ? FontWeight.w600
@@ -556,9 +578,9 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                                     ? Icons.cancel_rounded
                                     : null,
                                 color: showCorrect
-                                    ? context.panSuccess
+                                    ? LqColors.ink
                                     : showIncorrect
-                                    ? context.panError
+                                    ? LqColors.accent
                                     : null,
                                 size: 24.sp,
                               ),
@@ -671,7 +693,15 @@ class LessonFeedbackPanel extends StatelessWidget {
     required this.correct,
     required this.child,
     this.correctAnswer,
+    this.why,
+    this.onReplay,
   });
+
+  /// Short explanation shown under the verdict (fun fact or hint).
+  final String? why;
+
+  /// Replays the lesson phrase audio.
+  final VoidCallback? onReplay;
 
   final bool checked;
   final bool correct;
@@ -682,15 +712,11 @@ class LessonFeedbackPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!checked) return child;
     final l = l10nOf(context);
-    final bg = correct
-        ? ModernGriotColors.primaryContainer
-        : PanAfricanColors.tertiaryContainer;
-    final fg = correct
-        ? ModernGriotColors.onPrimaryContainer
-        : PanAfricanColors.onTertiaryContainer;
-    final accent = correct
-        ? ModernGriotColors.primary
-        : PanAfricanColors.kenteRed;
+    // Distinct verdicts without green: gold + check for correct, soft red +
+    // X for wrong (shape, icon and surface all differ).
+    final bg = correct ? LqColors.goldTint : LqColors.accentTint;
+    const fg = LqColors.ink;
+    final accent = correct ? LqColors.gold : LqColors.accent;
     final title = correct ? l.lessonCorrectTitle : l.lessonIncorrectTitle;
     final body = correct
         ? l.lessonCorrectBody
@@ -728,7 +754,7 @@ class LessonFeedbackPanel extends StatelessWidget {
                     ),
                     child: Icon(
                       correct ? Icons.check_rounded : Icons.close_rounded,
-                      color: Colors.white,
+                      color: correct ? LqColors.ink : Colors.white,
                     ),
                   ),
                   SizedBox(width: 12.w),
@@ -742,6 +768,78 @@ class LessonFeedbackPanel extends StatelessWidget {
                             context,
                           ).copyWith(color: fg, fontWeight: FontWeight.w800),
                         ),
+                        if (!correct &&
+                            why != null &&
+                            why!.trim().isNotEmpty) ...[
+                          SizedBox(height: 4.w),
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: '${l.lessonFunFact}: ',
+                                  style: PanAfricanTypography.bodyMedium(
+                                    context,
+                                  ).copyWith(
+                                    color: fg,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: why,
+                                  style: PanAfricanTypography.bodyMedium(
+                                    context,
+                                  ).copyWith(color: fg),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                        if (onReplay != null) ...[
+                          SizedBox(height: 8.w),
+                          Semantics(
+                            button: true,
+                            label: l.lessonListen,
+                            child: InkWell(
+                              key: const Key('lesson-feedback-replay'),
+                              borderRadius: BorderRadius.circular(999),
+                              onTap: onReplay,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 12.w,
+                                  vertical: 6.w,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: LqColors.border,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.volume_up_rounded,
+                                      size: 18,
+                                      color: LqColors.accent,
+                                    ),
+                                    SizedBox(width: 6.w),
+                                    Text(
+                                      l.lessonListen,
+                                      style: PanAfricanTypography.labelLarge(
+                                        context,
+                                      ).copyWith(
+                                        color: LqColors.accent,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                         if (body != null) ...[
                           SizedBox(height: 2.w),
                           Text(
@@ -770,6 +868,44 @@ class LessonFeedbackPanel extends StatelessWidget {
       builder: (_, t, c) =>
           FractionalTranslation(translation: Offset(0, t * 0.3), child: c),
       child: panel,
+    );
+  }
+}
+
+/// Flat white card with a solid 2px border (Home v3 look; no gradient
+/// border, glow or shadow). Tappable when [onTap] is set.
+class _LqOptionCard extends StatelessWidget {
+  const _LqOptionCard({
+    required this.child,
+    required this.backgroundColor,
+    required this.borderColor,
+    this.onTap,
+    this.padding,
+  });
+
+  final Widget child;
+  final Color backgroundColor;
+  final Color borderColor;
+  final VoidCallback? onTap;
+  final EdgeInsets? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final card = AnimatedContainer(
+      duration: lqMotion(context),
+      padding: padding ?? EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor, width: 2),
+      ),
+      child: child,
+    );
+    if (onTap == null) return card;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: card,
     );
   }
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
+import 'package:lingafriq/screens/quiz/interactive/line_art.dart';
 import 'package:lingafriq/services/quiz/item_graders.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 
@@ -63,7 +65,7 @@ class _PictureMatchItemState extends State<PictureMatchItem> {
           if (_grade != null)
             Text(
               _grade!.correct ? ItemCopy.correct : ItemCopy.wrong,
-              style: TextStyle(color: _grade!.correct ? context.panSuccess : context.panError),
+              style: TextStyle(color: lqVerdictInk(_grade!.correct)),
             ),
           for (final choice in widget.choices)
             Padding(
@@ -73,10 +75,18 @@ class _PictureMatchItemState extends State<PictureMatchItem> {
                 image: true,
                 label: choice.altText,
                 child: OutlinedButton(
+                  style: lqChoiceButtonStyle(),
                   onPressed: _grade == null ? () => _choose(choice) : null,
                   child: Column(
                     children: [
-                      if (_isRemote(choice.imageRef))
+                      if (choice.imageRef.startsWith('lineart:'))
+                        LineArt(
+                          concept: choice.imageRef.substring(8),
+                          size: PanAfricanSpacing.xxl * 2,
+                          framed: false,
+                          semanticLabel: choice.altText,
+                        )
+                      else if (_isRemote(choice.imageRef))
                         Image.network(
                           choice.imageRef,
                           height: PanAfricanSpacing.xxl,

@@ -1,3 +1,4 @@
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -283,22 +284,8 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen>
   /// Beautiful African-themed loading state
   Widget _buildAfricanLoadingState(bool isDark) {
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [
-                  LingAfriqTokens.hexFF0D2818,
-                  LingAfriqTokens.hexFF1A1A2E,
-                  LingAfriqTokens.hexFF16213E,
-                ]
-              : [
-                  PanAfricanColors.surfaceLight,
-                  PanAfricanColors.surfaceContainerLight,
-                  PanAfricanColors.surfaceLight,
-                ],
-        ),
+      decoration: const BoxDecoration(
+        color: LqColors.canvas,
       ),
       child: Center(
         child: Column(
@@ -316,12 +303,7 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen>
                     height: 100.sp,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: [
-                          context.panSecondary,
-                          context.panTertiary,
-                        ],
-                      ),
+                      color: LqColors.goldTint,
                       boxShadow: [
                         BoxShadow(
                           color: context.panSecondary.withValues(alpha: 0.3),
@@ -442,9 +424,7 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen>
         PanAfricanSpacing.sm,
       ),
       child: PanAfricanCard(
-        hasGradientBorder: true,
-        gradientStart: context.panSecondary,
-        gradientEnd: context.panTertiary,
+        backgroundColor: LqColors.canvas,
         padding: EdgeInsets.all(PanAfricanSpacing.lg),
         child: Row(
           children: [
@@ -454,7 +434,7 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen>
                 width: 64.w,
                 height: 64.w,
                 decoration: BoxDecoration(
-                  gradient: PanAfricanGradients.kenteVibrant,
+                  color: LqColors.accent,
                   borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
                 ),
                 child: Icon(Icons.auto_stories_rounded, color: Theme.of(context).colorScheme.onPrimary, size: 30.sp),
