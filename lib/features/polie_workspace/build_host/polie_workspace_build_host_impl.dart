@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/lingai/lingai_theme.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -383,6 +384,6 @@ class PolieWorkspaceBuildHost extends HookConsumerWidget {
 
     final modeTheme = polieThemeForMode(activeMode.value, colorScheme: Theme.of(context).colorScheme);
 
-    return polieWorkspaceBuildHostScaffold(host, modeTheme);
+    return LingAiTheme(child: polieWorkspaceBuildHostScaffold(host, modeTheme));
   }
 }

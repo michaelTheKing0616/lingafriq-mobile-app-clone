@@ -1,10 +1,10 @@
+import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:lingafriq/features/polie_workspace/polie_tutor_difficulty.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_tutor_practice.dart';
 import 'package:lingafriq/services/learning/living_dictionary_service.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
-import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 
 Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
   final layout = a.layout();
@@ -205,25 +205,11 @@ Widget buildPolieTutorModeSurface(PolieModeSurfaceArgs a) {
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  const LingAiMascot(pose: LingAiMascotPose.wave, size: 88),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Ready for a short lesson?',
-                    style: TextStyle(
-                      fontFamily: LingAfriqFonts.display,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: cs.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Pick a topic above or tap New lesson to learn a phrase and practise it.',
-                    textAlign: TextAlign.center,
-                    style: LingAfriqFonts.roleStyle(
-                      fontSize: 14,
-                      color: cs.onSurfaceVariant,
-                    ),
+                  LingAiGreetingHeading(
+                    language: a.translationTargetLang.value,
+                    fallback: 'Ready for a short lesson?',
+                    subtitle:
+                        'Pick a topic above or tap New lesson to learn a phrase and practise it.',
                   ),
                 ],
               ),

@@ -1,10 +1,10 @@
+import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_review_deck.dart';
 import 'package:lingafriq/screens/vocabulary/living_dictionary_screen.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
-import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 
 Widget buildPolieReviewModeSurface(PolieModeSurfaceArgs a) {
   return _LingAiReviewSurface(args: a);
@@ -104,20 +104,10 @@ class _LingAiReviewSurfaceState extends State<_LingAiReviewSurface> {
                         padding: const EdgeInsets.all(24),
                         child: Column(
                           children: [
-                            const LingAiMascot(
-                              pose: LingAiMascotPose.wave,
-                              size: 80,
-                              decorative: true,
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              'Not enough data yet',
-                              style: TextStyle(
-                                fontFamily: LingAfriqFonts.display,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: cs.onSurface,
-                              ),
+                            LingAiGreetingHeading(
+                              language: a.translationTargetLang.value,
+                              fallback: 'Not enough data yet',
+                              mascotSize: 96,
                             ),
                             const SizedBox(height: 6),
                             Text(

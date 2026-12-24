@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_ui_helpers.dart';
@@ -99,13 +100,14 @@ Widget buildLingAiRoleplayComposer({
                     : 'Voice input',
                 constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                 onPressed: a.isBusy ? null : a.onToggleConversationVoiceInput,
+                style: IconButton.styleFrom(
+                  backgroundColor: cs.primary,
+                  foregroundColor: cs.onPrimary,
+                ),
                 icon: Icon(
                   a.conversationVoiceListening
                       ? Icons.mic_rounded
                       : Icons.mic_none_rounded,
-                  color: a.conversationVoiceListening
-                      ? cs.primary
-                      : cs.onSurfaceVariant,
                 ),
               ),
               Expanded(
@@ -330,19 +332,19 @@ class _SummaryMetric extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
+        color: LingAiPalette.gold.withValues(alpha: 0.28),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cs.outlineVariant),
+        border: Border.all(color: LingAiPalette.gold),
       ),
       child: Column(
         children: [
           Text(
             value,
-            style: TextStyle(
+            style: const TextStyle(
               fontFamily: LingAfriqFonts.display,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: cs.primary,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: LingAiPalette.ink,
             ),
           ),
           const SizedBox(height: 2),
@@ -381,11 +383,11 @@ class LingAiRoleplayGoalStrip extends StatelessWidget {
           spacing: 6,
           runSpacing: 6,
           children: [
-            for (final g in goals)
+            for (final (i, g) in goals.indexed)
               FilterChip(
                 selected: checked.contains(g),
                 label: Text(
-                  g,
+                  '$i. $g',
                   style: LingAfriqFonts.roleStyle(
                     fontSize: 11.5,
                     color: checked.contains(g)
@@ -411,10 +413,12 @@ class LingAiRoleplayGoalPill extends StatelessWidget {
     super.key,
     required this.scene,
     required this.goal,
+    this.number,
   });
 
   final String scene;
   final String goal;
+  final int? number;
 
   @override
   Widget build(BuildContext context) {
@@ -447,7 +451,7 @@ class LingAiRoleplayGoalPill extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  goal,
+                  number == null ? goal : '$number. $goal',
                   style: LingAfriqFonts.roleStyle(
                     fontSize: 12.5,
                     color: done ? cs.onPrimaryContainer : cs.onSurface,

@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
@@ -19,7 +20,7 @@ Widget buildLingAiReplyBubble({
 }) {
   String formatReplyForShare(ConversationPayload p) =>
       formatLingAiReplyForShare(p);
-                    final effectiveTranslations = ai.translations.isNotEmpty
+  final effectiveTranslations = ai.translations.isNotEmpty
                         ? ai.translations
                         : ((ai.englishTranslation ?? '').trim().isNotEmpty
                               ? [
@@ -31,7 +32,10 @@ Widget buildLingAiReplyBubble({
                                 ]
                               : const <ConversationTranslation>[]);
 
-                    return Row(
+  return LingAiTapToTranslate(
+    alwaysShown: a.conversationIncludeEnglishTranslations.value,
+    hasTranslations: effectiveTranslations.isNotEmpty,
+    child: (bubbleContext, showTranslations) => Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Padding(
@@ -77,8 +81,7 @@ Widget buildLingAiReplyBubble({
                                     ),
                                   ),
                                 ),
-                              if (a.conversationIncludeEnglishTranslations
-                                      .value &&
+                              if (showTranslations &&
                                   effectiveTranslations.isNotEmpty) ...[
                                 const SizedBox(height: 8),
                                 for (final t in effectiveTranslations) ...[
@@ -188,6 +191,16 @@ Widget buildLingAiReplyBubble({
                                   ],
                                 ),
                               ],
+                              if (ai.newVocab.isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                LingAiNewVocabSaver(
+                                  language: a.translationTargetLang.value,
+                                  words: [
+                                    for (final v in ai.newVocab)
+                                      (word: v.word, meaning: v.meaning),
+                                  ],
+                                ),
+                              ],
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -290,5 +303,6 @@ Widget buildLingAiReplyBubble({
                           ),
                         ),
                       ],
-                    );
+                    ),
+  );
 }

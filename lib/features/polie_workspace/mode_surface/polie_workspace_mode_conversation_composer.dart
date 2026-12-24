@@ -62,12 +62,8 @@ Widget buildPolieConversationComposer(
                         ? null
                         : () => unawaited(a.onToggleConversationVoiceInput()),
                     style: IconButton.styleFrom(
-                      backgroundColor: a.conversationVoiceListening
-                          ? cs.primary
-                          : cs.surfaceContainerLow,
-                      foregroundColor: a.conversationVoiceListening
-                          ? cs.onPrimary
-                          : cs.onSurfaceVariant,
+                      backgroundColor: cs.primary,
+                      foregroundColor: cs.onPrimary,
                     ),
                     tooltip: a.conversationVoiceListening
                         ? 'Stop listening'

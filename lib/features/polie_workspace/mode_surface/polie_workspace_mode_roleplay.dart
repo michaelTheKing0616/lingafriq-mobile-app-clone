@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_roleplay_parts.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
@@ -237,29 +238,12 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                 ),
                 child: Column(
                   children: [
-                    const LingAiMascot(
+                    LingAiGreetingHeading(
+                      language: a.translationTargetLang.value,
+                      fallback: 'Say hello to ${character.name}',
                       pose: LingAiMascotPose.welcome,
-                      size: 84,
-                      decorative: true,
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Say hello to ${character.name}',
-                      style: TextStyle(
-                        fontFamily: LingAfriqFonts.display,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: cs.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Start with a greeting or pick a goal below.',
-                      textAlign: TextAlign.center,
-                      style: LingAfriqFonts.roleStyle(
-                        fontSize: 13.5,
-                        color: cs.onSurfaceVariant,
-                      ),
+                      mascotSize: 96,
+                      subtitle: 'Start with a greeting or pick a goal below.',
                     ),
                     if (goals.isNotEmpty) ...[
                       const SizedBox(height: 14),
@@ -268,8 +252,12 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                         runSpacing: 8,
                         alignment: WrapAlignment.center,
                         children: [
-                          for (final g in goals)
-                            LingAiRoleplayGoalPill(scene: scene, goal: g),
+                          for (final (i, g) in goals.indexed)
+                            LingAiRoleplayGoalPill(
+                              scene: scene,
+                              goal: g,
+                              number: i + 1,
+                            ),
                         ],
                       ),
                     ],
@@ -461,6 +449,18 @@ Widget buildPolieRoleplayModeSurface(PolieModeSurfaceArgs a) {
                 },
               ),
       ),
+      if (a.roleplayMessages.isNotEmpty &&
+          a.roleplayMessages.last.ai?.coaching.betterPhrasing != null)
+        LingAiSuggestedRepliesBar(
+          replies: [a.roleplayMessages.last.ai!.coaching.betterPhrasing!],
+          label: 'Try saying',
+          enabled: !a.isBusy,
+          onPick: (r) {
+            a.roleplayInput.text = r;
+            a.roleplayInput.selection =
+                TextSelection.collapsed(offset: r.length);
+          },
+        ),
       buildLingAiRoleplayComposer(a: a, cs: cs, character: character),
     ],
   );

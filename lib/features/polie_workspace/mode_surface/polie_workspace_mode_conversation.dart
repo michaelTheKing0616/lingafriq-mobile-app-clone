@@ -7,6 +7,7 @@ import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
+import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
 
 Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
   final layout = a.layout();
@@ -211,30 +212,12 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
                   child: Column(
                     children: [
                       const SizedBox(height: 16),
-                      const LingAiMascot(
-                        pose: LingAiMascotPose.wave,
-                        size: 88,
-                        decorative: true,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Hello! Ready to practise ${a.translationTargetLang.value}?',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: LingAfriqFonts.display,
-                          fontSize: 19,
-                          fontWeight: FontWeight.w700,
-                          color: cs.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Write or hold the mic to start talking. Open Settings to pick reply and translation languages.',
-                        textAlign: TextAlign.center,
-                        style: LingAfriqFonts.roleStyle(
-                          fontSize: 14,
-                          color: cs.onSurfaceVariant,
-                        ),
+                      LingAiGreetingHeading(
+                        language: a.translationTargetLang.value,
+                        fallback:
+                            'Hello! Ready to practise ${a.translationTargetLang.value}?',
+                        subtitle:
+                            'Write or hold the mic to start talking. Open Settings to pick reply and translation languages.',
                       ),
                       const SizedBox(height: 18),
                       Wrap(
@@ -379,6 +362,13 @@ Widget buildPolieConversationModeSurface(PolieModeSurfaceArgs a) {
                   },
                 ),
         ),
+        if (a.conversationMessages.isNotEmpty &&
+            a.conversationMessages.last.ai != null)
+          LingAiSuggestedRepliesBar(
+            replies: a.conversationMessages.last.ai!.suggestedReplies,
+            enabled: !a.isBusy,
+            onPick: (r) => a.onSendConversation(r),
+          ),
         buildPolieConversationComposer(a, layout),
       ],
     ),

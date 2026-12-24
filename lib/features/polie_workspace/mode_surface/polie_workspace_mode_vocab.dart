@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_models.dart';
 import 'package:flutter/services.dart';
@@ -144,16 +145,10 @@ Widget buildPolieVocabModeSurface(PolieModeSurfaceArgs a) {
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  const LingAiMascot(pose: LingAiMascotPose.idle, size: 80),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Ready for a new word?',
-                    style: TextStyle(
-                      fontFamily: LingAfriqFonts.display,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: cs.onSurface,
-                    ),
+                  LingAiGreetingHeading(
+                    language: a.translationTargetLang.value,
+                    fallback: 'Ready for a new word?',
+                    pose: LingAiMascotPose.idle,
                   ),
                   const SizedBox(height: 6),
                   Text(

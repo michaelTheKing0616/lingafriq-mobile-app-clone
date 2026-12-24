@@ -194,6 +194,8 @@ Widget buildPolieTranslationModeSurface(PolieModeSurfaceArgs a) {
   );
 
   Widget targetPanel() => layout.card(
+    // Target panel on a light brand-red tint (DeepL/Translate stacked panels).
+    color: cs.primaryContainer.withValues(alpha: 0.45),
     Padding(
       padding: const EdgeInsets.all(14),
       child: Column(

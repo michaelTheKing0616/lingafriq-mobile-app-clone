@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
 import 'package:lingafriq/widgets/bidi_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -303,7 +304,9 @@ class HomeTabMaterial3 extends HookConsumerWidget {
               // No subtitle here: the hero card right below already greets
               // the learner by name.
               PanAfricanAppBar(
-                title: word.word,
+                // Welcome in the learner's selected language when it has a reviewed
+                // greeting; otherwise today's Pan-African welcome word.
+                title: lingAiGreetingForLanguage(user?.learningLanguage) ?? word.word,
                 showBackButton: false,
                 actions: [
                   Semantics(

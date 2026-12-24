@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_layout.dart';
@@ -79,17 +80,11 @@ Widget buildPolieTutorPracticePanel(
                   label: a.tutorVoiceListening
                       ? 'Stop voice input'
                       : 'Speak your answer',
-                  child: IconButton.outlined(
+                  child: IconButton.filled(
                     style: IconButton.styleFrom(
                       minimumSize: const Size(46, 46),
-                      backgroundColor: a.tutorVoiceListening
-                          ? cs.primaryContainer
-                          : cs.surfaceContainerLowest,
-                      side: BorderSide(
-                        color: a.tutorVoiceListening
-                            ? cs.primary
-                            : cs.outlineVariant,
-                      ),
+                      backgroundColor: cs.primary,
+                      foregroundColor: cs.onPrimary,
                     ),
                     tooltip: a.tutorVoiceListening
                         ? 'Tap to stop recording'
@@ -99,9 +94,6 @@ Widget buildPolieTutorPracticePanel(
                       a.tutorVoiceListening
                           ? Icons.mic_rounded
                           : Icons.mic_none_rounded,
-                      color: a.tutorVoiceListening
-                          ? cs.primary
-                          : cs.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -183,12 +175,37 @@ Widget buildPolieTutorPracticePanel(
                     ),
                   ],
                   if (fb.why.trim().isNotEmpty && fb.why != '-') ...[
-                    const SizedBox(height: 6),
-                    Text(
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                      decoration: BoxDecoration(
+                        color: cs.surfaceContainerLowest,
+                        borderRadius: BorderRadius.circular(12),
+                        border: const Border(
+                          left: BorderSide(color: LingAiPalette.orange, width: 3),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Why',
+                            style: LingAfriqFonts.roleStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: cs.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
                       fb.why,
                       style: LingAfriqFonts.roleStyle(
-                        color: cs.onSurfaceVariant,
+                        color: cs.onSurface,
                         fontSize: 13.5,
+                      ),
+                    ),
+                        ],
                       ),
                     ),
                   ],

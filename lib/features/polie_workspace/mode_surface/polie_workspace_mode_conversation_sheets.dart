@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:lingafriq/features/polie_workspace/lingai_conversation_history.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
@@ -295,19 +296,19 @@ class _ChatStatTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
+        color: LingAiPalette.gold.withValues(alpha: 0.28),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cs.outlineVariant),
+        border: Border.all(color: LingAiPalette.gold),
       ),
       child: Column(
         children: [
           Text(
             value,
-            style: TextStyle(
+            style: const TextStyle(
               fontFamily: LingAfriqFonts.display,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: cs.primary,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: LingAiPalette.ink,
             ),
           ),
           const SizedBox(height: 2),
