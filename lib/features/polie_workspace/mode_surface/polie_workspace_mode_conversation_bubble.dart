@@ -202,28 +202,6 @@ Widget buildLingAiReplyBubble({
                                   ),
                                 ),
                               ],
-                              if (ai.suggestedReplies.isNotEmpty) ...[
-                                const SizedBox(height: 8),
-                                Wrap(
-                                  spacing: 6,
-                                  runSpacing: 6,
-                                  children: [
-                                    for (final r in ai.suggestedReplies.take(3))
-                                      ActionChip(
-                                        visualDensity: VisualDensity.compact,
-                                        label: Text(
-                                          r,
-                                          style: LingAfriqFonts.roleStyle(
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                        onPressed: a.isBusy
-                                            ? null
-                                            : () => a.onSendConversation(r),
-                                      ),
-                                  ],
-                                ),
-                              ],
                               if (ai.newVocab.isNotEmpty) ...[
                                 const SizedBox(height: 8),
                                 LingAiNewVocabSaver(
