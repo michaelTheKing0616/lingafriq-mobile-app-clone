@@ -491,28 +491,14 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
       return _buildWordReview(context);
     }
     return Dialog(
-      backgroundColor: Colors.transparent,
+      backgroundColor: LqColors.canvas,
+      surfaceTintColor: LqColors.canvas,
       insetPadding: EdgeInsets.all(20.w),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20.r),
+        side: const BorderSide(color: LqColors.border, width: 1.5),
+      ),
       child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Colors.orange.shade700,
-              Colors.deepOrange.shade900,
-              Colors.brown.shade800,
-            ],
-          ),
-          borderRadius: BorderRadius.circular(20.r),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.3),
-              blurRadius: 20,
-              spreadRadius: 5,
-            ),
-          ],
-        ),
         child: SingleChildScrollView(
           child: Padding(
             padding: EdgeInsets.all(24.w),
@@ -521,11 +507,11 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
               children: [
                 // African-themed header
                 Text(
-                  '🎉 Ancestral Blessing!',
+                  'Ancestral Blessing!',
                   style: TextStyle(
                     fontSize: 28.sp,
                     fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onPrimary,
+                    color: LqColors.ink,
                   ),
                 ).animate().fadeIn().scale(),
                 SizedBox(height: 8.h),
@@ -533,7 +519,7 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
                   'Your journey with LingAfriq has been remarkable!',
                   style: TextStyle(
                     fontSize: 16.sp,
-                    color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.9),
+                    color: LqColors.muted,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -545,7 +531,7 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
                   style: TextStyle(
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w600,
-                    color: Theme.of(context).colorScheme.onPrimary,
+                    color: LqColors.ink,
                   ),
                 ),
                 SizedBox(height: 16.h),
@@ -565,7 +551,7 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
                           _selectedRating != null && rating <= _selectedRating!
                               ? Icons.star
                               : Icons.star_border,
-                          color: Colors.amber,
+                          color: LqColors.goldLip,
                           size: 48.sp,
                         ),
                       ),
@@ -582,7 +568,7 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
                     'What do you love most?',
                     style: TextStyle(
                       fontSize: 16.sp,
-                    color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.9),
+                    color: LqColors.muted,
                   ),
                   ),
                   SizedBox(height: 12.h),
@@ -602,11 +588,11 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
                           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.3)
-                                : Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.1),
+                                ? LqColors.accentTint
+                                : LqColors.canvas,
                             borderRadius: BorderRadius.circular(20.r),
                             border: Border.all(
-                              color: isSelected ? Theme.of(context).colorScheme.onPrimary : Colors.transparent,
+                              color: isSelected ? LqColors.accent : LqColors.border,
                               width: 2,
                             ),
                           ),
@@ -614,15 +600,10 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                reason['emoji'] as String,
-                                style: TextStyle(fontSize: 20.sp),
-                              ),
-                              SizedBox(width: 8.w),
-                              Text(
                                 reason['text'] as String,
                                 style: TextStyle(
                                   fontSize: 14.sp,
-                                  color: Theme.of(context).colorScheme.onPrimary,
+                                  color: LqColors.ink,
                                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                 ),
                               ),
@@ -640,25 +621,28 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
                   Container(
                     padding: EdgeInsets.all(16.w),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.2),
+                      color: LqColors.goldTint,
+                      border: Border.all(color: LqColors.gold, width: 1.5),
                       borderRadius: BorderRadius.circular(12.r),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          '🎁',
-                          style: TextStyle(fontSize: 32.sp),
+                        const Icon(
+                          Icons.card_giftcard_rounded,
+                          size: 32,
+                          color: LqColors.warm,
                         ),
                         SizedBox(width: 12.w),
-                        Column(
+                        Flexible(
+                          child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Reward for your feedback!',
                               style: TextStyle(
                                 fontSize: 14.sp,
-                                color: Theme.of(context).colorScheme.onPrimary,
+                                color: LqColors.ink,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -666,10 +650,11 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
                               '50 Cowries + 5 Ancestral Beads',
                               style: TextStyle(
                                 fontSize: 12.sp,
-                                color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.9),
+                                color: LqColors.muted,
                               ),
                             ),
                           ],
+                          ),
                         ),
                       ],
                     ),
@@ -678,8 +663,11 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
                 ],
 
                 // Action buttons
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                Wrap(
+                  alignment: WrapAlignment.spaceEvenly,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8.w,
+                  runSpacing: 8.h,
                   children: [
                     // Decline button
                     HapticTextButton(
@@ -687,13 +675,13 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
                           ? null
                           : () => _handleDecline(reason: 'not_now'),
                       style: TextButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.8),
+                        foregroundColor: LqColors.muted,
                         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                       ),
                       child: Text(
                         'Maybe Later',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.8),
+                          color: LqColors.muted,
                           fontSize: 16.sp,
                         ),
                       ),
@@ -706,8 +694,8 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
                             ? null
                             : () => _submitRating(_selectedRating!),
                         style: FilledButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.surface,
-                          foregroundColor: Colors.deepOrange.shade900,
+                          backgroundColor: LqColors.accent,
+                          foregroundColor: Colors.white,
                           padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 12.h),
                         ),
                         child: _isSubmitting

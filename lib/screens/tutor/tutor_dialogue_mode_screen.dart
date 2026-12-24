@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:lingafriq/widgets/ai/ai_disclosure.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -219,19 +221,10 @@ Rules:
       isLoading: isLoading.value,
       message: 'Sending message...',
       child: Scaffold(
+        backgroundColor: LqColors.canvas,
         body: AiDisclosed(
           child: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  PolieColors.primary,
-                  PolieColors.primaryDark,
-                  PolieColors.obsidian,
-                ],
-              ),
-            ),
+            color: LqColors.canvas,
             child: SafeArea(
               child: Column(
                 children: [
@@ -250,7 +243,7 @@ Rules:
                           child: IconButton(
                             icon: const Icon(
                               Icons.arrow_back_rounded,
-                              color: PolieColors.textPrimary,
+                              color: LqColors.ink,
                               semanticLabel: 'Back',
                             ),
                             onPressed: () {
@@ -262,9 +255,7 @@ Rules:
                         Expanded(
                           child: Text(
                             'Practice Dialogue',
-                            style: PolieTypography.h2(
-                              context,
-                            ).copyWith(color: PolieColors.textPrimary),
+                            style: lqText(22, weight: FontWeight.w800),
                           ),
                         ),
                         Semantics(
@@ -274,33 +265,45 @@ Rules:
                           child: PolieLanguagePill(
                             label: selectedLanguage.value.displayName,
                             isSelected: true,
-                            accentColor: PolieColors.royalAmethyst,
+                            accentColor: LqColors.accent,
                             onTap: () {
                               showModalBottomSheet(
                                 context: context,
-                                backgroundColor: Colors.transparent,
+                                backgroundColor: LqColors.canvas,
+                                showDragHandle: true,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(20),
+                                  ),
+                                ),
                                 builder: (ctx) => Container(
                                   padding: EdgeInsets.all(PolieSpacing.lg),
-                                  decoration: BoxDecoration(
-                                    color: PolieColors.surfaceContainer,
-                                    borderRadius: BorderRadius.vertical(
-                                      top: Radius.circular(PolieRadius.xl),
-                                    ),
-                                  ),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
                                         'Language',
-                                        style: PolieTypography.h2(ctx),
+                                        style: lqText(20, weight: FontWeight.w800),
                                       ),
                                       SizedBox(height: PolieSpacing.md),
                                       ...availableLanguages.map(
                                         (lang) => ListTile(
                                           title: Text(
                                             lang.displayName,
-                                            style: PolieTypography.body(ctx),
+                                            style: lqText(
+                                              16,
+                                              weight:
+                                                  lang == selectedLanguage.value
+                                                  ? FontWeight.w800
+                                                  : FontWeight.w500,
+                                            ),
                                           ),
+                                          trailing: lang == selectedLanguage.value
+                                              ? const Icon(
+                                                  Icons.check_rounded,
+                                                  color: LqColors.accent,
+                                                )
+                                              : null,
                                           onTap: () {
                                             selectedLanguage.value = lang;
                                             Navigator.pop(ctx);
@@ -343,16 +346,22 @@ Rules:
                                     r['icon'] as IconData,
                                     size: 16.sp,
                                     color: isSelected
-                                        ? Theme.of(
-                                            context,
-                                          ).colorScheme.onPrimary
-                                        : PolieColors.textSecondary,
+                                        ? LqColors.accent
+                                        : LqColors.muted,
                                     semanticLabel: r['label'] as String,
                                   ),
                                   SizedBox(width: PolieSpacing.xs),
                                   Text(
                                     r['label'] as String,
-                                    style: PolieTypography.label(context),
+                                    style: lqText(
+                                      14,
+                                      weight: isSelected
+                                          ? FontWeight.w800
+                                          : FontWeight.w600,
+                                      color: isSelected
+                                          ? LqColors.accent
+                                          : LqColors.ink,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -361,11 +370,18 @@ Rules:
                                 HapticFeedback.selectionClick();
                                 selectedRole.value = id;
                               },
-                              selectedColor: PolieColors.royalAmethyst,
-                              checkmarkColor: Theme.of(
-                                context,
-                              ).colorScheme.onPrimary,
-                              backgroundColor: PolieColors.surfaceContainer,
+                              showCheckmark: false,
+                              selectedColor: LqColors.accentTint,
+                              backgroundColor: LqColors.canvas,
+                              side: BorderSide(
+                                color: isSelected
+                                    ? LqColors.accent
+                                    : LqColors.border,
+                                width: 1.5,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
                             ),
                           ),
                         );
@@ -384,18 +400,19 @@ Rules:
                         children: [
                           Text(
                             'Easier',
-                            style: PolieTypography.bodySmall(context),
+                            style: lqText(13, weight: FontWeight.w600, color: LqColors.muted),
                           ),
                           Expanded(
                             child: Slider(
                               value: difficulty.value,
                               onChanged: (v) => difficulty.value = v,
-                              activeColor: PolieColors.electricTeal,
+                              activeColor: LqColors.accent,
+                              inactiveColor: LqColors.track,
                             ),
                           ),
                           Text(
                             'Harder',
-                            style: PolieTypography.bodySmall(context),
+                            style: lqText(13, weight: FontWeight.w600, color: LqColors.muted),
                           ),
                         ],
                       ),
@@ -404,20 +421,29 @@ Rules:
                   Expanded(
                     child: messages.value.isEmpty
                         ? Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.chat_bubble_outline_rounded,
-                                  size: 64.sp,
-                                  color: PolieColors.textSecondary,
-                                ),
-                                SizedBox(height: PolieSpacing.md),
-                                Text(
-                                  'Start a conversation with Polie',
-                                  style: PolieTypography.body(context),
-                                ),
-                              ],
+                            child: Padding(
+                              padding: EdgeInsets.all(PolieSpacing.lg),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const LingAiMascot(
+                                    pose: LingAiMascotPose.wave,
+                                    size: 120,
+                                  ),
+                                  SizedBox(height: PolieSpacing.md),
+                                  Text(
+                                    'Start a conversation with Polie',
+                                    textAlign: TextAlign.center,
+                                    style: lqText(17, weight: FontWeight.w700),
+                                  ),
+                                  SizedBox(height: PolieSpacing.xs),
+                                  Text(
+                                    'Pick a role above, then type your first line.',
+                                    textAlign: TextAlign.center,
+                                    style: lqText(14, color: LqColors.muted),
+                                  ),
+                                ],
+                              ),
                             ),
                           )
                         : ListView.builder(
@@ -440,24 +466,52 @@ Rules:
                             },
                           ),
                   ),
-                  PolieGlassCard(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: PolieSpacing.md,
-                      vertical: PolieSpacing.sm,
+                  Container(
+                    decoration: const BoxDecoration(
+                      color: LqColors.canvas,
+                      border: Border(top: BorderSide(color: LqColors.border)),
                     ),
-                    child: Row(
+                    padding: EdgeInsets.fromLTRB(
+                      PolieSpacing.md,
+                      PolieSpacing.sm,
+                      PolieSpacing.md,
+                      PolieSpacing.sm,
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      child: Row(
                       children: [
                         Expanded(
                           child: Semantics(
                             label: 'Type your message',
                             child: TextField(
                               controller: messageController,
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 hintText: 'Type your message...',
-                                border: InputBorder.none,
-                                filled: false,
+                                hintStyle: lqText(16, color: LqColors.muted),
+                                filled: true,
+                                fillColor: LqColors.slot,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(24),
+                                  borderSide: BorderSide.none,
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(24),
+                                  borderSide: BorderSide.none,
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(24),
+                                  borderSide: const BorderSide(
+                                    color: LqColors.accent,
+                                    width: 1.5,
+                                  ),
+                                ),
                               ),
-                              style: PolieTypography.body(context),
+                              style: lqText(16),
                               onSubmitted: (_) => sendMessage(),
                             ),
                           ),
@@ -474,13 +528,15 @@ Rules:
                                     child: const CircularProgressIndicator(
                                       strokeWidth: 2,
                                       valueColor: AlwaysStoppedAnimation<Color>(
-                                        PolieColors.electricTeal,
+                                        LqColors.accent,
                                       ),
                                     ),
                                   )
-                                : const Icon(
+                                : Icon(
                                     Icons.send_rounded,
-                                    color: PolieColors.electricTeal,
+                                    color: isLoading.value
+                                        ? LqColors.muted
+                                        : LqColors.accent,
                                     semanticLabel: 'Send',
                                   ),
                             onPressed: isLoading.value ? null : sendMessage,
@@ -488,6 +544,7 @@ Rules:
                         ),
                       ],
                     ),
+                  ),
                   ),
                 ],
               ),
@@ -500,7 +557,7 @@ Rules:
 }
 
 /// Expression state for Polie avatar micro-expressions.
-enum _PolieExpression { neutral, speaking, thinking, encouraging }
+enum _PolieExpression { neutral, thinking, encouraging }
 
 /// Single message row: AI avatar for Polie, PolieChatBubble, correction overlay, confidence nudges (hints).
 class _DialogueMessageItem extends StatefulWidget {
@@ -556,17 +613,22 @@ class _DialogueMessageItemState extends State<_DialogueMessageItem> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               if (!isUser) ...[
-                _PolieAvatarAnimated(expression: expression, showGesture: true),
+                LingAiMascot(
+                  pose: switch (expression) {
+                    _PolieExpression.thinking => LingAiMascotPose.determined,
+                    _PolieExpression.encouraging =>
+                      LingAiMascotPose.thumbsUp,
+                    _ => LingAiMascotPose.idle,
+                  },
+                  size: 44.w,
+                  decorative: true,
+                ),
                 SizedBox(width: PolieSpacing.sm),
               ],
               Flexible(
-                child: PolieChatBubble(
+                child: _DialogueBubble(
                   text: text,
-                  role: isUser
-                      ? PolieChatBubbleRole.user
-                      : PolieChatBubbleRole.assistant,
-                  isCorrectionOverlay:
-                      correctionText != null && correctionText.isNotEmpty,
+                  isUser: isUser,
                   correctionText: correctionText,
                 ),
               ),
@@ -593,7 +655,7 @@ class _DialogueMessageItemState extends State<_DialogueMessageItem> {
                         HapticFeedback.selectionClick();
                         setState(() => _hintsExpanded = !_hintsExpanded);
                       },
-                      child: PolieGlassCard(
+                      child: _HintCard(
                         padding: EdgeInsets.symmetric(
                           horizontal: PolieSpacing.sm,
                           vertical: PolieSpacing.xs,
@@ -606,7 +668,7 @@ class _DialogueMessageItemState extends State<_DialogueMessageItem> {
                                   ? Icons.lightbulb_rounded
                                   : Icons.lightbulb_outline_rounded,
                               size: 16.sp,
-                              color: PolieColors.goldEmber,
+                              color: LqColors.warm,
                               semanticLabel: _hintsExpanded
                                   ? 'Hint expanded'
                                   : 'Hint',
@@ -616,7 +678,10 @@ class _DialogueMessageItemState extends State<_DialogueMessageItem> {
                               _hintsExpanded ? 'Hide hint' : 'Need a hint?',
                               style: PolieTypography.label(
                                 context,
-                              ).copyWith(color: PolieColors.goldEmber),
+                              ).copyWith(
+                                color: LqColors.ink,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                             SizedBox(width: PolieSpacing.xs),
                             Icon(
@@ -624,7 +689,7 @@ class _DialogueMessageItemState extends State<_DialogueMessageItem> {
                                   ? Icons.expand_less
                                   : Icons.expand_more,
                               size: 18.sp,
-                              color: PolieColors.goldEmber,
+                              color: LqColors.muted,
                             ),
                           ],
                         ),
@@ -634,7 +699,7 @@ class _DialogueMessageItemState extends State<_DialogueMessageItem> {
                   if (_hintsExpanded)
                     Padding(
                       padding: EdgeInsets.only(top: PolieSpacing.xs),
-                      child: PolieGlassCard(
+                      child: _HintCard(
                         padding: EdgeInsets.symmetric(
                           horizontal: PolieSpacing.sm,
                           vertical: PolieSpacing.xs,
@@ -667,212 +732,107 @@ class _DialogueMessageItemState extends State<_DialogueMessageItem> {
   }
 }
 
-/// Polie AI avatar with micro-expressions and cultural gesture animation.
-class _PolieAvatarAnimated extends StatefulWidget {
-  final _PolieExpression expression;
-  final bool showGesture;
-
-  const _PolieAvatarAnimated({
-    required this.expression,
-    this.showGesture = true,
+/// Chat bubble in the lesson/quiz style: soft red tint for the learner,
+/// light grey for LingAI, with a gentle correction card underneath.
+class _DialogueBubble extends StatelessWidget {
+  const _DialogueBubble({
+    required this.text,
+    required this.isUser,
+    this.correctionText,
   });
 
-  @override
-  State<_PolieAvatarAnimated> createState() => _PolieAvatarAnimatedState();
-}
-
-class _PolieAvatarAnimatedState extends State<_PolieAvatarAnimated>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _pulseController;
-  late AnimationController _gestureController;
-  bool _gesturePlayed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1800),
-    )..repeat(reverse: true);
-    _gestureController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    );
-    if (widget.showGesture) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!_gesturePlayed && mounted) {
-          _gesturePlayed = true;
-          _gestureController.forward();
-        }
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    _gestureController.dispose();
-    super.dispose();
-  }
+  final String text;
+  final bool isUser;
+  final String? correctionText;
 
   @override
   Widget build(BuildContext context) {
-    final isSpeaking = widget.expression == _PolieExpression.speaking;
-    final isThinking = widget.expression == _PolieExpression.thinking;
-    final isEncouraging = widget.expression == _PolieExpression.encouraging;
-
-    return SizedBox(
-      width: 44.w,
-      height: 44.w,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          AnimatedBuilder(
-            animation: _pulseController,
-            builder: (context, child) {
-              final scale =
-                  1.0 +
-                  (isSpeaking ? 0.04 * _pulseController.value : 0.0) +
-                  (isThinking
-                      ? 0.02 * (0.5 + 0.5 * _pulseController.value)
-                      : 0.0);
-              return Transform.scale(
-                scale: scale,
-                child: Transform.rotate(
-                  angle: isThinking
-                      ? 0.02 * (1 - 2 * _pulseController.value)
-                      : 0,
-                  child: child,
-                ),
-              );
-            },
-            child: Container(
-              width: 40.w,
-              height: 40.w,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [PolieColors.royalAmethyst, PolieColors.electricTeal],
-                ),
-                border: Border.all(
-                  color: isEncouraging
-                      ? PolieColors.goldEmber.withValues(alpha: 0.8)
-                      : PolieColors.goldEmber.withValues(alpha: 0.5),
-                  width: isEncouraging ? 2.0 : 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: PolieColors.royalAmethyst.withValues(alpha: 0.35),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [_PolieFaceExpression(expression: widget.expression)],
-              ),
-            ),
+    final correction = correctionText;
+    final hasCorrection = correction != null && correction.isNotEmpty;
+    return Align(
+      alignment: isUser
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
+      child: Container(
+        margin: EdgeInsets.symmetric(
+          vertical: PolieSpacing.xs,
+          horizontal: PolieSpacing.xs,
+        ),
+        padding: EdgeInsets.symmetric(
+          horizontal: PolieSpacing.md,
+          vertical: PolieSpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: isUser ? LqColors.accentTint : LqColors.slot,
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(18),
+            topRight: const Radius.circular(18),
+            bottomLeft: Radius.circular(isUser ? 18 : 4),
+            bottomRight: Radius.circular(isUser ? 4 : 18),
           ),
-          if (widget.showGesture)
-            Positioned(
-              right: -4.w,
-              bottom: -2.w,
-              child: AnimatedBuilder(
-                animation: _gestureController,
-                builder: (context, child) {
-                  final curve = Curves.easeOut.transform(
-                    _gestureController.value,
-                  );
-                  final opacity = curve < 0.5 ? curve * 2 : 2 * (1 - curve);
-                  final rotate = curve * 0.4;
-                  return Opacity(
-                    opacity: opacity.clamp(0.0, 1.0),
-                    child: Transform.rotate(angle: rotate, child: child),
-                  );
-                },
-                child: Icon(
-                  Icons.waving_hand_rounded,
-                  color: PolieColors.goldEmber,
-                  size: 18.sp,
+          border: Border.all(
+            color: isUser
+                ? LqColors.accent.withValues(alpha: 0.35)
+                : LqColors.border,
+            width: 1.5,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(text, style: lqText(16, height: 1.4)),
+            if (hasCorrection) ...[
+              SizedBox(height: PolieSpacing.xs),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: LqColors.goldTint,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.edit_note_rounded,
+                      size: 18,
+                      color: LqColors.ink,
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        correction,
+                        style: lqText(13, weight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Face with simple eyes and mouth for micro-expressions.
-class _PolieFaceExpression extends StatelessWidget {
-  final _PolieExpression expression;
-
-  const _PolieFaceExpression({required this.expression});
-
-  @override
-  Widget build(BuildContext context) {
-    final isThinking = expression == _PolieExpression.thinking;
-    final isEncouraging = expression == _PolieExpression.encouraging;
-    final onPrimary = Theme.of(context).colorScheme.onPrimary;
-
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _eye(onPrimary: onPrimary, offset: isThinking ? -0.5 : 0),
-            SizedBox(width: 6.w),
-            _eye(onPrimary: onPrimary, offset: isThinking ? -0.5 : 0),
+            ],
           ],
         ),
-        SizedBox(height: 4.w),
-        _mouth(
-          onPrimary: onPrimary,
-          smile: isEncouraging,
-          open: expression == _PolieExpression.speaking,
-        ),
-      ],
-    );
-  }
-
-  Widget _eye({required Color onPrimary, double offset = 0}) {
-    return Transform.translate(
-      offset: Offset(0, offset),
-      child: Container(
-        width: 5.w,
-        height: 5.w,
-        decoration: BoxDecoration(color: onPrimary, shape: BoxShape.circle),
       ),
     );
   }
+}
 
-  Widget _mouth({
-    required Color onPrimary,
-    bool smile = false,
-    bool open = false,
-  }) {
-    if (open) {
-      return Container(
-        width: 10.w,
-        height: 4.w,
-        decoration: BoxDecoration(
-          color: onPrimary.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(2),
-        ),
-      );
-    }
+/// Flat hint card: soft gold tint with a light border (no glass, no glow).
+class _HintCard extends StatelessWidget {
+  const _HintCard({required this.child, this.padding, this.borderRadius});
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+  final double? borderRadius;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      width: 8.w,
-      height: 2.w,
+      padding: padding ?? const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: onPrimary.withValues(alpha: smile ? 0.95 : 0.8),
-        borderRadius: BorderRadius.circular(1),
+        color: LqColors.goldTint,
+        borderRadius: BorderRadius.circular(borderRadius ?? 12),
+        border: Border.all(color: LqColors.gold, width: 1.5),
       ),
-      transform: Matrix4.translationValues(0, smile ? -1 : 0, 0),
+      child: child,
     );
   }
 }

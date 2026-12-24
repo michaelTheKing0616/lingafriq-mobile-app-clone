@@ -15,6 +15,7 @@ import 'package:lingafriq/utils/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/providers/tts_provider.dart';
 import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 
 /// Story Mode — cultural banner, paragraph reveal, tap-for-translation, TTS narration, moral card, save to library, alternate endings.
 class TutorStoryModeScreen extends HookConsumerWidget {
@@ -172,19 +173,10 @@ Quality requirements:
       isLoading: isLoading.value,
       message: 'Generating story...',
       child: Scaffold(
+        backgroundColor: LqColors.canvas,
         body: AiDisclosed(
           child: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  PolieColors.primary,
-                  PolieColors.primaryDark,
-                  PolieColors.obsidian,
-                ],
-              ),
-            ),
+            color: LqColors.canvas,
             child: SafeArea(
               child: Column(
                 children: [
@@ -366,14 +358,17 @@ Quality requirements:
             child: IconButton(
               icon: const Icon(
                 Icons.arrow_back_rounded,
-                color: PolieColors.textPrimary,
+                color: LqColors.ink,
                 semanticLabel: 'Back',
               ),
               onPressed: () => Navigator.pop(context),
             ),
           ),
           Expanded(
-            child: Text('Cultural Stories', style: PolieTypography.h2(context)),
+            child: Text(
+              'Cultural Stories',
+              style: lqText(22, weight: FontWeight.w800),
+            ),
           ),
           Semantics(
             label: showTranslation
@@ -385,9 +380,7 @@ Quality requirements:
                 showTranslation
                     ? Icons.translate_rounded
                     : Icons.translate_outlined,
-                color: showTranslation
-                    ? PolieColors.electricTeal
-                    : PolieColors.textSecondary,
+                color: showTranslation ? LqColors.accent : LqColors.muted,
                 semanticLabel: 'Toggle translation',
               ),
               onPressed: () => onTranslationToggle(!showTranslation),
@@ -404,9 +397,7 @@ Quality requirements:
                 showVocabulary
                     ? Icons.menu_book_rounded
                     : Icons.menu_book_outlined,
-                color: showVocabulary
-                    ? PolieColors.goldEmber
-                    : PolieColors.textSecondary,
+                color: showVocabulary ? LqColors.accent : LqColors.muted,
                 semanticLabel: 'Vocabulary',
               ),
               onPressed: () => onVocabularyToggle(!showVocabulary),
@@ -434,7 +425,10 @@ Quality requirements:
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Generate a Cultural Story', style: PolieTypography.h2(context)),
+          Text(
+            'Generate a Cultural Story',
+            style: lqText(22, weight: FontWeight.w800),
+          ),
           SizedBox(height: PolieSpacing.md),
           Semantics(
             label: 'Story theme',
@@ -465,7 +459,7 @@ Quality requirements:
                   child: DropdownButtonFormField<AppLanguage>(
                     initialValue: selectedLanguage.value,
                     isExpanded: true,
-                    dropdownColor: PolieColors.surfaceContainer,
+                    dropdownColor: LqColors.canvas,
                     decoration: const InputDecoration(
                       labelText: 'Language',
                       border: InputBorder.none,
@@ -498,7 +492,7 @@ Quality requirements:
                   child: DropdownButtonFormField<String>(
                     initialValue: userLevel,
                     isExpanded: true,
-                    dropdownColor: PolieColors.surfaceContainer,
+                    dropdownColor: LqColors.canvas,
                     decoration: const InputDecoration(
                       labelText: 'Level',
                       border: InputBorder.none,
@@ -617,7 +611,7 @@ Quality requirements:
                                 },
                                 icon: Icon(
                                   Icons.record_voice_over_rounded,
-                                  color: PolieColors.goldEmber,
+                                  color: LqColors.accent,
                                   size: 22.sp,
                                   semanticLabel: 'Listen',
                                 ),
@@ -644,8 +638,6 @@ Quality requirements:
                 if (moral != null && moral.isNotEmpty) ...[
                   SizedBox(height: PolieSpacing.lg),
                   PolieGlassCard(
-                    hasGlow: true,
-                    glowColor: PolieColors.royalAmethyst,
                     padding: EdgeInsets.all(PolieSpacing.md),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -654,7 +646,7 @@ Quality requirements:
                           children: [
                             Icon(
                               Icons.volunteer_activism_rounded,
-                              color: PolieColors.royalAmethyst,
+                              color: LqColors.warm,
                               size: 20.sp,
                             ),
                             SizedBox(width: PolieSpacing.xs),
@@ -724,8 +716,6 @@ Quality requirements:
                 if (alternateEnding != null && alternateEnding.isNotEmpty) ...[
                   SizedBox(height: PolieSpacing.md),
                   PolieGlassCard(
-                    hasGlow: true,
-                    glowColor: PolieColors.electricTeal,
                     padding: EdgeInsets.all(PolieSpacing.md),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -772,8 +762,6 @@ class _CulturalStoryBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PolieGlassCard(
-      hasGlow: true,
-      glowColor: PolieColors.goldEmber,
       padding: EdgeInsets.zero,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(PolieRadius.lg),
@@ -785,51 +773,26 @@ class _CulturalStoryBanner extends StatelessWidget {
                 vertical: PolieSpacing.lg,
                 horizontal: PolieSpacing.lg,
               ),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    PolieColors.goldEmber.withValues(alpha: 0.15),
-                    PolieColors.royalAmethyst.withValues(alpha: 0.1),
-                    PolieColors.primaryDark,
-                  ],
-                ),
-              ),
+              decoration: const BoxDecoration(color: LqColors.goldTint),
               child: Column(
                 children: [
                   Icon(
                     Icons.auto_stories_rounded,
                     size: 40.sp,
-                    color: PolieColors.goldEmber,
+                    color: LqColors.accent,
                   ),
                   SizedBox(height: PolieSpacing.sm),
                   Text(
                     title,
-                    style: PolieTypography.h2(context),
+                    style: lqText(22, weight: FontWeight.w800),
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: PolieSpacing.xs),
                   Text(
                     'Cultural Story',
-                    style: PolieTypography.bodySmall(
-                      context,
-                    ).copyWith(color: PolieColors.textSecondary),
+                    style: lqText(13, weight: FontWeight.w600, color: LqColors.muted),
                   ),
                 ],
-              ),
-            ),
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: Opacity(
-                opacity: 0.2,
-                child: CustomPaint(
-                  size: Size(120.w, 80.w),
-                  painter: _GeometricPatternPainter(
-                    color: PolieColors.goldEmber,
-                  ),
-                ),
               ),
             ),
           ],
@@ -837,27 +800,6 @@ class _CulturalStoryBanner extends StatelessWidget {
       ),
     );
   }
-}
-
-class _GeometricPatternPainter extends CustomPainter {
-  final Color color;
-
-  _GeometricPatternPainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    for (int i = 0; i < 6; i++) {
-      final r = (size.shortestSide / 2) * (1 - i * 0.12);
-      canvas.drawCircle(Offset(size.width * 0.7, size.height * 0.6), r, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Paragraph text with tap-for-translation on words (from vocabulary or show translation line).
@@ -885,7 +827,7 @@ class _TapToTranslateParagraph extends StatelessWidget {
           Text(
             translation,
             style: PolieTypography.bodySmall(context).copyWith(
-              color: PolieColors.electricTeal,
+              color: LqColors.muted,
               fontStyle: FontStyle.italic,
             ),
           ),
@@ -918,7 +860,7 @@ class _TapToTranslateParagraph extends StatelessWidget {
             showDialog(
               context: context,
               builder: (ctx) => AlertDialog(
-                backgroundColor: PolieColors.surfaceContainer,
+                backgroundColor: LqColors.canvas,
                 title: Text(
                   vocabMatch.first['term'] ?? word,
                   style: PolieTypography.label(ctx),
@@ -939,7 +881,7 @@ class _TapToTranslateParagraph extends StatelessWidget {
               decoration: vocabMatch.isNotEmpty
                   ? TextDecoration.underline
                   : null,
-              decorationColor: PolieColors.electricTeal,
+              decorationColor: LqColors.accent,
             ),
           ),
         );
@@ -958,14 +900,10 @@ class _VocabularyDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 200.h,
-      decoration: BoxDecoration(
-        color: PolieColors.surfaceContainer,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(PolieRadius.lg),
-        ),
-        border: Border.all(
-          color: PolieColors.textSecondary.withValues(alpha: 0.2),
-        ),
+      decoration: const BoxDecoration(
+        color: LqColors.canvas,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border(top: BorderSide(color: LqColors.border, width: 1.5)),
       ),
       child: Column(
         children: [
@@ -974,7 +912,7 @@ class _VocabularyDrawer extends StatelessWidget {
             height: 4.h,
             margin: EdgeInsets.symmetric(vertical: PolieSpacing.sm),
             decoration: BoxDecoration(
-              color: PolieColors.textSecondary.withValues(alpha: 0.5),
+              color: LqColors.border,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -988,7 +926,7 @@ class _VocabularyDrawer extends StatelessWidget {
                   margin: EdgeInsets.only(bottom: PolieSpacing.sm),
                   padding: EdgeInsets.symmetric(vertical: PolieSpacing.xs),
                   decoration: BoxDecoration(
-                    color: PolieColors.royalAmethyst.withValues(alpha: 0.15),
+                    color: LqColors.warmTint,
                     borderRadius: BorderRadius.circular(PolieRadius.md),
                   ),
                   child: ListTile(
@@ -1005,13 +943,13 @@ class _VocabularyDrawer extends StatelessWidget {
                         ? IconButton(
                             icon: const Icon(
                               Icons.info_outline_rounded,
-                              color: PolieColors.electricTeal,
+                              color: LqColors.accent,
                             ),
                             onPressed: () {
                               showDialog(
                                 context: context,
                                 builder: (ctx) => AlertDialog(
-                                  backgroundColor: PolieColors.surfaceContainer,
+                                  backgroundColor: LqColors.canvas,
                                   title: Text(
                                     'Example',
                                     style: PolieTypography.label(context),
@@ -1084,8 +1022,6 @@ class _ComprehensionQuizState extends State<_ComprehensionQuiz> {
     return Padding(
       padding: EdgeInsets.all(PolieSpacing.md),
       child: PolieGlassCard(
-        hasGlow: true,
-        glowColor: PolieColors.electricTeal,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1116,11 +1052,15 @@ class _ComprehensionQuizState extends State<_ComprehensionQuiz> {
                 margin: EdgeInsets.only(bottom: PolieSpacing.sm),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? (isCorrect
-                            ? PolieColors.success.withValues(alpha: 0.2)
-                            : PolieColors.error.withValues(alpha: 0.2))
-                      : PolieColors.surfaceContainer,
+                      ? (isCorrect ? LqColors.goldTint : LqColors.accentTint)
+                      : LqColors.canvas,
                   borderRadius: BorderRadius.circular(PolieRadius.md),
+                  border: Border.all(
+                    color: isSelected
+                        ? (isCorrect ? LqColors.gold : LqColors.accent)
+                        : LqColors.border,
+                    width: 1.5,
+                  ),
                 ),
                 child: Semantics(
                   label:
@@ -1137,8 +1077,8 @@ class _ComprehensionQuizState extends State<_ComprehensionQuiz> {
                                 ? Icons.check_circle_rounded
                                 : Icons.cancel_rounded,
                             color: isCorrect
-                                ? PolieColors.success
-                                : PolieColors.error,
+                                ? LqColors.ink
+                                : LqColors.accent,
                             semanticLabel: isCorrect ? 'Correct' : 'Incorrect',
                           )
                         : null,

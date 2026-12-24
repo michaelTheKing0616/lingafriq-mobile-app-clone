@@ -10,12 +10,11 @@ import 'package:lingafriq/screens/games/tone_trainer_game.dart';
 import 'package:lingafriq/screens/magazine/culture_magazine_screen_enhanced.dart';
 import 'package:lingafriq/screens/lesson/lesson_flow_stages.dart';
 import 'package:lingafriq/screens/lesson/widgets/lesson_complete_widget.dart';
+import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:lingafriq/screens/learning/lesson_recap_screen.dart';
 import 'package:lingafriq/services/audio/tts_prefetch_service.dart';
 import 'package:lingafriq/services/content/bundled_lesson_content_service.dart';
 import 'package:lingafriq/widgets/content/vocab_audio_controls.dart';
-import 'package:lingafriq/widgets/pan_african_components.dart';
-import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// Blueprint §39 — ten-stage authentic lesson flow from bundled curriculum.
 class AuthenticLessonFlowScreen extends HookConsumerWidget {
@@ -113,108 +112,184 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(lesson.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        bottom: PreferredSize(
-          preferredSize: Size.fromHeight(36.h),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 8.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Stage ${stageIndex.value + 1}/${_stages.length}: ${_stages[stageIndex.value]}',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: ModernGriotColors.primary,
+      backgroundColor: LqColors.canvas,
+      body: SafeArea(
+        bottom: isVictory,
+        child: Column(
+          children: [
+            // Same white lesson shell as LessonFlowScreen (Home v3 style).
+            Container(
+              decoration: const BoxDecoration(
+                color: LqColors.canvas,
+                border: Border(bottom: BorderSide(color: LqColors.border)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      IconButton(
+                        key: const Key('authentic-lesson-close'),
+                        tooltip: MaterialLocalizations.of(
+                          context,
+                        ).closeButtonTooltip,
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: LqColors.ink,
+                        ),
+                        onPressed: () => Navigator.maybePop(context),
+                      ),
+                      Expanded(
+                        child: Text(
+                          lesson.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: LqColors.ink,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 16.w),
+                    ],
                   ),
-                ),
-                SizedBox(height: 6.h),
-                LinearProgressIndicator(
-                  value: (stageIndex.value + 1) / _stages.length,
-                  backgroundColor: isDark ? Colors.grey[800] : Colors.grey[300],
-                  valueColor: const AlwaysStoppedAnimation(
-                    ModernGriotColors.primary,
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: 16.w,
+                      bottom: 6.h,
+                    ),
+                    child: Text(
+                      'Stage ${stageIndex.value + 1}/${_stages.length}: ${_stages[stageIndex.value]}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: LqColors.muted,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                  Semantics(
+                    label:
+                        'Stage ${stageIndex.value + 1} of ${_stages.length}: ${_stages[stageIndex.value]}',
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 10.h),
+                      child: Row(
+                        children: List.generate(_stages.length, (index) {
+                          final filled = index <= stageIndex.value;
+                          return Expanded(
+                            child: Padding(
+                              padding: EdgeInsetsDirectional.only(
+                                end: index == _stages.length - 1 ? 0 : 4,
+                              ),
+                              child: AnimatedContainer(
+                                duration: lqMotion(context, 300),
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(4),
+                                  color: filled
+                                      ? LqColors.accent
+                                      : LqColors.track,
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
-      ),
-      body: isVictory
-          ? LessonCompleteWidget(
-              totalXP: 0,
-              accuracy: practiceScore.value ?? 0,
-              totalQuestions: practiceScore.value == null ? 0 : 1,
-              timeTaken: (lesson.durationMin ?? 0) * 60,
-              onContinue: next,
-            )
-          : PageView(
-              controller: pageController,
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                _stageCard(
-                  isDark,
-                  _stages[0],
-                  lesson.objective ?? lesson.title,
-                  'Work through the items stored on this lesson. Missing stages stay empty.',
-                ),
-                _stageCard(
-                  isDark,
-                  _stages[1],
-                  dialogue?.notes ?? dialogue?.culturalContext ?? lesson.title,
-                  _dialogueText(dialogue).isEmpty
-                      ? 'This lesson has no dialogue stored.'
-                      : _dialogueText(dialogue),
-                ),
-                _vocabStage(vocab),
-                _pronunciationStage(context, vocab),
-                _stageCard(
-                  isDark,
-                  _stages[4],
-                  lesson.objective ?? 'Grammar in context',
-                  grammar.isEmpty
-                      ? 'This lesson has no grammar notes stored.'
-                      : grammar.join('\n'),
-                ),
-                LessonGuidedPracticeStage(
-                  lesson: lesson,
-                  language: language,
-                  unitQuiz: unitQuiz,
-                ),
-                _aiStage(context, ref),
-                _culturalStage(context, isDark, bundled, dialogue),
-                LessonRetentionStage(lesson: lesson, language: language),
-                const SizedBox.shrink(),
-              ],
+            Expanded(
+              child: isVictory
+                  ? LessonCompleteWidget(
+                      totalXP: 0,
+                      accuracy: practiceScore.value ?? 0,
+                      totalQuestions: practiceScore.value == null ? 0 : 1,
+                      timeTaken: (lesson.durationMin ?? 0) * 60,
+                      onContinue: next,
+                    )
+                  : PageView(
+                      controller: pageController,
+                      physics: const NeverScrollableScrollPhysics(),
+                      children: [
+                        _stageCard(
+                          isDark,
+                          _stages[0],
+                          lesson.objective ?? lesson.title,
+                          'Work through the items stored on this lesson. Missing stages stay empty.',
+                        ),
+                        _stageCard(
+                          isDark,
+                          _stages[1],
+                          dialogue?.notes ??
+                              dialogue?.culturalContext ??
+                              lesson.title,
+                          _dialogueText(dialogue).isEmpty
+                              ? 'This lesson has no dialogue stored.'
+                              : _dialogueText(dialogue),
+                        ),
+                        _vocabStage(vocab),
+                        _pronunciationStage(context, vocab),
+                        _stageCard(
+                          isDark,
+                          _stages[4],
+                          lesson.objective ?? 'Grammar in context',
+                          grammar.isEmpty
+                              ? 'This lesson has no grammar notes stored.'
+                              : grammar.join('\n'),
+                        ),
+                        LessonGuidedPracticeStage(
+                          lesson: lesson,
+                          language: language,
+                          unitQuiz: unitQuiz,
+                        ),
+                        _aiStage(context, ref),
+                        _culturalStage(context, isDark, bundled, dialogue),
+                        LessonRetentionStage(
+                          lesson: lesson,
+                          language: language,
+                        ),
+                        const SizedBox.shrink(),
+                      ],
+                    ),
             ),
-      bottomNavigationBar: isVictory
-          ? null
-          : SafeArea(
-              child: Padding(
-                padding: EdgeInsets.all(16.w),
-                child: FilledButton(
-                  onPressed: next,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: ModernGriotColors.primary,
-                    minimumSize: Size(double.infinity, 48.h),
-                  ),
-                  child: Text(
-                    stageIndex.value >= _stages.length - 2
-                        ? 'Finish lesson'
-                        : 'Continue',
+            if (!isVictory)
+              Container(
+                decoration: const BoxDecoration(
+                  color: LqColors.canvas,
+                  border: Border(top: BorderSide(color: LqColors.border)),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: EdgeInsets.all(16.w),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: LqButton(
+                        label: stageIndex.value >= _stages.length - 2
+                            ? 'Finish lesson'
+                            : 'Continue',
+                        onPressed: next,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _stageCard(bool isDark, String title, String headline, String body) {
     return SingleChildScrollView(
       padding: EdgeInsets.all(20.w),
-      child: PanAfricanCard(
+      child: _LqStageCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -257,6 +332,12 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
       itemBuilder: (_, i) {
         final v = vocab[i];
         return Card(
+          elevation: 0,
+          color: LqColors.canvas,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: const BorderSide(color: LqColors.border, width: 1.5),
+          ),
           margin: EdgeInsets.only(bottom: 10.h),
           child: ListTile(
             title: Text(
@@ -342,7 +423,7 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
             style: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 12.h),
-          PanAfricanCard(
+          _LqStageCard(
             child: Text(body, style: TextStyle(fontSize: 15.sp, height: 1.4)),
           ),
           SizedBox(height: 16.h),
@@ -396,6 +477,26 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Flat white card with a light border, matching the lesson/quiz cards.
+class _LqStageCard extends StatelessWidget {
+  const _LqStageCard({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: LqColors.canvas,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: LqColors.border, width: 1.5),
+      ),
+      child: child,
     );
   }
 }
