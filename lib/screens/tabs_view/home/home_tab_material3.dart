@@ -1,27 +1,31 @@
-import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
-import 'package:lingafriq/widgets/bidi_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/models/daily_goal_model.dart';
 import 'package:lingafriq/models/language_response.dart';
 import 'package:lingafriq/models/profile_model.dart';
 import 'package:lingafriq/providers/api_provider.dart';
 import 'package:lingafriq/providers/daily_goals_provider.dart';
+import 'package:lingafriq/providers/tts_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
-import 'package:lingafriq/models/daily_goal_model.dart';
-import 'package:lingafriq/services/age_tier_service.dart';
-import 'package:lingafriq/utils/modern_griot_design_system.dart';
-import 'package:lingafriq/utils/pan_african_design_system.dart';
-import 'package:lingafriq/widgets/pan_african_components.dart';
-import 'package:lingafriq/widgets/pan_african_app_bar.dart';
-import 'package:lingafriq/screens/tabs_view/home/language_detail_screen.dart';
+import 'package:lingafriq/screens/chat/lingchat_ai_conversation_screen.dart';
+import 'package:lingafriq/screens/games/games_screen_material3.dart';
 import 'package:lingafriq/screens/language/search_languages_page.dart';
-import 'package:lingafriq/screens/tabs_view/tabs_view.dart';
 import 'package:lingafriq/screens/tabs_view/home/home_parts.dart';
+import 'package:lingafriq/screens/tabs_view/home/language_detail_screen.dart';
+import 'package:lingafriq/screens/tabs_view/tabs_view.dart';
+import 'package:lingafriq/screens/vocabulary/living_dictionary_screen.dart';
+import 'package:lingafriq/services/age_tier_service.dart';
+import 'package:lingafriq/services/learning/living_dictionary_service.dart';
+import 'package:lingafriq/theme/lingafriq_fonts.dart';
+import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/utils/supported_languages.dart';
+import 'package:lingafriq/widgets/bidi_text.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
+import 'package:lingafriq/widgets/lingai/lingai_upgrade_widgets.dart';
 
 /// No silent auto-retry: a failed fetch shows the offline/error state at
 /// once, with a Retry button, instead of a skeleton that never ends.
@@ -31,12 +35,9 @@ final languagesProvider = FutureProvider.autoDispose(
 );
 
 /// Read-only check against the existing server-owned age-tier status (see
-/// [AgeTierService]) so a minor account that is still waiting on guardian
-/// approval sees an honest banner here, instead of Home silently pretending
-/// that gate doesn't exist. This is deliberately a thin, local read of the
-/// same status the age gate / guardian flows already use. It does not
-/// introduce a new consent model. Fails open (no banner) on error so this
-/// secondary, non-critical check never blocks the primary Home experience.
+/// [AgeTierService]) so a minor account waiting on guardian approval sees an
+/// honest banner here. Fails open (no banner) on error so this secondary check
+/// never blocks Home.
 final ageTierStatusProvider = FutureProvider.autoDispose<AgeTierStatus?>((
   ref,
 ) async {
@@ -47,18 +48,10 @@ final ageTierStatusProvider = FutureProvider.autoDispose<AgeTierStatus?>((
   }
 });
 
-/// True when the backend has placed this account in the same
-/// "pending_guardian" state surfaced by the age gate
-/// (see `AgeGateScreen.ageGatePendingGuardianTitle`): a minor whose
-/// guardian has not yet consented.
 bool _isPendingGuardianMinor(AgeTierStatus? status) {
   return status?.status == 'pending_guardian';
 }
 
-/// A connectivity-flavoured failure (vs. a generic server error), using the
-/// same substring heuristic already relied on elsewhere in the app (see
-/// `StreamErrorWidget`) so Home can show a distinct, actionable offline
-/// state instead of folding it into the generic error panel.
 bool _looksOffline(Object error) {
   final message = error.toString().toLowerCase();
   return message.contains('socketexception') ||
@@ -69,11 +62,8 @@ bool _looksOffline(Object error) {
       message.contains(l10nEn().shellConnectionTimedOut);
 }
 
-/// A small set of Pan-African welcome words. One is shown per calendar day
-/// (not on a repeating timer) so the greeting still feels alive across
-/// visits without forcing screen readers to re-announce the app bar title
-/// mid-session or causing needless rebuilds/jank on low-end phones. Each
-/// carries its language so the hero can teach the word, not just show it.
+/// Reviewed Pan-African welcome words. Used as fallback when the learner has
+/// no selected learning language stored.
 typedef WelcomeWord = ({
   String word,
   String Function(AppLocalizations)? language,
@@ -89,15 +79,93 @@ final List<WelcomeWord> kWelcomeWords = <WelcomeWord>[
   (word: 'Welcome', language: null),
 ];
 
-/// Today's welcome word. [now] is injectable so tests and goldens are stable.
+/// Fallback welcome word by calendar day. [now] is injectable for tests.
 WelcomeWord welcomeWordFor(DateTime now) =>
     kWelcomeWords[now.day % kWelcomeWords.length];
 
-/// Clock seam for the daily word; tests override it for stable goldens.
+/// Clock seam for tests and stable renders.
 final homeClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
-/// Stored username, then stored full name. A missing name stays unlabeled
-/// instead of inventing a default.
+/// Resolved greeting shown in Home's top bar, hero, and phrase card.
+/// Always prefers the learner's selected [learningLanguage] over day rotation.
+class HomeGreetingInfo {
+  const HomeGreetingInfo({
+    required this.word,
+    required this.meaning,
+    required this.languageKey,
+    required this.languageDisplay,
+    required this.fromSelectedLanguage,
+    required this.fallbackWord,
+  });
+
+  final String word;
+  final String meaning;
+  final String? languageKey;
+  final String? languageDisplay;
+  final bool fromSelectedLanguage;
+  final WelcomeWord fallbackWord;
+
+  bool get hasTargetPhrase =>
+      languageKey != null && languageDisplay != null && word.isNotEmpty;
+}
+
+String? _matchLanguageKey(String? raw) {
+  final trimmed = raw?.trim() ?? '';
+  if (trimmed.isEmpty) return null;
+  final byCode = SupportedLanguages.getKeyFromCode(trimmed) ?? trimmed;
+  final lower = byCode.toLowerCase();
+  for (final key in kLanguageIdentities().keys) {
+    if (lower == key || lower.contains(key)) return key;
+  }
+  return null;
+}
+
+String _prettyLanguageName(String key) {
+  if (key.isEmpty) return key;
+  return key[0].toUpperCase() + key.substring(1);
+}
+
+/// Resolves Home's greeting:
+/// 1. When [selectedLanguage] matches a curated identity, uses THAT language's
+///    reviewed greeting (never rotating by day of month).
+/// 2. Otherwise falls back to [welcomeWordFor] so existing day-based behavior
+///    remains honest when no learning language is stored.
+HomeGreetingInfo resolveHomeGreeting({
+  required String? selectedLanguage,
+  required DateTime now,
+}) {
+  final fallback = welcomeWordFor(now);
+  final selectedKey = _matchLanguageKey(selectedLanguage);
+  if (selectedKey != null) {
+    final id = kLanguageIdentities()[selectedKey];
+    final greeting = id?.greeting?.trim();
+    if (greeting != null && greeting.isNotEmpty) {
+      return HomeGreetingInfo(
+        word: greeting,
+        meaning: 'Welcome',
+        languageKey: selectedKey,
+        languageDisplay: id?.native ?? _prettyLanguageName(selectedKey),
+        fromSelectedLanguage: true,
+        fallbackWord: fallback,
+      );
+    }
+  }
+  final fallbackKey = _matchLanguageKey(
+    fallback.language?.call(l10nEn()),
+  );
+  return HomeGreetingInfo(
+    word: fallback.word,
+    meaning: 'Welcome',
+    languageKey: fallbackKey,
+    languageDisplay: fallbackKey != null
+        ? (kLanguageIdentities()[fallbackKey]?.native ??
+              _prettyLanguageName(fallbackKey))
+        : null,
+    fromSelectedLanguage: false,
+    fallbackWord: fallback,
+  );
+}
+
 String? _displayName(ProfileModel? user) {
   if (user == null) return null;
   final username = user.username.trim();
@@ -123,6 +191,29 @@ Language? pickContinueLanguage(List<Language> languages) {
   return best;
 }
 
+/// Checks whether [goals] contain real stored entries for days other than
+/// today in the current calendar week (Mon–Sun). Never fabricates history.
+({bool hasWeekHistory, List<({String label, bool done, bool isToday})> days})
+resolveWeeklyGoalState(List<DailyGoal> goals, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  final monday = today.subtract(Duration(days: today.weekday - DateTime.monday));
+  const labels = <String>['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+  var sawOtherDay = false;
+  final days = <({String label, bool done, bool isToday})>[];
+  for (var i = 0; i < 7; i++) {
+    final d = monday.add(Duration(days: i));
+    final dayGoals = goals.where(
+      (g) => g.date.year == d.year && g.date.month == d.month && g.date.day == d.day,
+    );
+    final isToday = d == today;
+    if (!isToday && dayGoals.isNotEmpty) sawOtherDay = true;
+    final done = dayGoals.isNotEmpty && dayGoals.every((g) => g.completed);
+    days.add((label: labels[i], done: done, isToday: isToday));
+  }
+  return (hasWeekHistory: sawOtherDay, days: days);
+}
+
 void _openLanguage(BuildContext context, Language language) {
   HapticFeedback.lightImpact();
   Navigator.push(
@@ -141,11 +232,339 @@ void _openSearch(BuildContext context) {
   );
 }
 
-/// Home: a summary-first "today" screen (reference pack home-dashboard:
-/// greeting + hero number, one continue card, then the list), in one scroll
-/// so nothing is squeezed on a 320 px phone at 200% text.
+void _openLivingDictionary(BuildContext context, String? languageCode) {
+  HapticFeedback.lightImpact();
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => LivingDictionaryScreen(languageCode: languageCode),
+    ),
+  );
+}
+
+void _openLingAi(BuildContext context) {
+  HapticFeedback.lightImpact();
+  Navigator.push(
+    context,
+    MaterialPageRoute(builder: (context) => const LearnerPolieScreen()),
+  );
+}
+
+void _openGames(BuildContext context) {
+  HapticFeedback.lightImpact();
+  Navigator.push(
+    context,
+    MaterialPageRoute(builder: (context) => const GamesScreenMaterial3()),
+  );
+}
+
+Future<void> _speakPhrase(
+  BuildContext context,
+  WidgetRef ref, {
+  required String text,
+  required String? languageKey,
+}) async {
+  HapticFeedback.selectionClick();
+  try {
+    final ok = await ref.read(ttsProvider.notifier).speak(
+      text,
+      languageName: languageKey ?? 'english',
+    );
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Audio unavailable for "$text" right now.')),
+      );
+    }
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Audio unavailable for "$text" right now.')),
+      );
+    }
+  }
+}
+
+Future<void> _showLessonDetailSheet(
+  BuildContext context, {
+  required Language language,
+  required bool isDark,
+  required VoidCallback onStart,
+  required VoidCallback onPractice,
+}) {
+  final percent = (_languageProgress(language) * 100).toInt();
+  final hasCounts = language.total_count > 0;
+  final nextLesson = hasCounts
+      ? (language.completed + 1).clamp(1, language.total_count)
+      : null;
+  final intro = language.Inrtoduction.trim();
+  final pal = homeLanguageCardPalette(language.name);
+  final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+  final muted = LingAiPalette.secondaryInk(context);
+  final sheetBg = isDark
+      ? Theme.of(context).colorScheme.surfaceContainerLow
+      : LingAiPalette.surface;
+
+  return showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (sheetCtx) => SafeArea(
+      top: false,
+      child: Container(
+        key: const Key('home-lesson-sheet'),
+        decoration: BoxDecoration(
+          color: sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: LingAiPalette.hairline(sheetCtx),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                _ContinueArtTile(
+                  name: language.name,
+                  imageUrl: language.background,
+                  width: 56,
+                  height: 56,
+                  radius: 14,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: pal.bg,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              language.level_language.trim().isNotEmpty
+                                  ? language.level_language.trim()
+                                  : 'Course',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: pal.fg,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            hasCounts
+                                ? '${language.completed}/${language.total_count} lessons'
+                                : '$percent% complete',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        nextLesson != null
+                            ? '${language.name} · Lesson $nextLesson'
+                            : language.name,
+                        style: TextStyle(
+                          fontFamily: LingAfriqFonts.display,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (intro.isNotEmpty) ...[
+              Text(
+                intro,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 14, height: 1.4, color: muted),
+              ),
+              const SizedBox(height: 14),
+            ],
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: LingAiPalette.tintWarm(sheetCtx),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _SheetStepRow(
+                    icon: Icons.play_arrow_rounded,
+                    title: nextLesson != null
+                        ? 'Resume Lesson $nextLesson'
+                        : 'Continue your course',
+                    subtitle: 'Guided practice in ${language.name}',
+                    ink: ink,
+                    muted: muted,
+                  ),
+                  const SizedBox(height: 10),
+                  _SheetStepRow(
+                    icon: Icons.forum_rounded,
+                    title: 'Practise speaking',
+                    subtitle: 'Short session with LingAI',
+                    ink: ink,
+                    muted: muted,
+                  ),
+                  const SizedBox(height: 10),
+                  _SheetStepRow(
+                    icon: Icons.style_rounded,
+                    title: 'Review saved words',
+                    subtitle: 'Living Dictionary deck',
+                    ink: ink,
+                    muted: muted,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            SizedBox(
+              height: 50,
+              child: FilledButton.icon(
+                onPressed: () {
+                  Navigator.pop(sheetCtx);
+                  onStart();
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor: LingAiPalette.red,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                icon: const Icon(Icons.play_arrow_rounded, size: 22),
+                label: const Text(
+                  'Start',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 46,
+              child: TextButton.icon(
+                onPressed: () {
+                  Navigator.pop(sheetCtx);
+                  onPractice();
+                },
+                style: TextButton.styleFrom(
+                  backgroundColor: LingAiPalette.tintWarm(sheetCtx),
+                  foregroundColor: ink,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                icon: const Icon(Icons.forum_rounded, size: 18),
+                label: const Text(
+                  'Practise with LingAI',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _SheetStepRow extends StatelessWidget {
+  const _SheetStepRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.ink,
+    required this.muted,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color ink;
+  final Color muted;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: LingAiPalette.surface,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 18, color: LingAiPalette.red),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: ink,
+                ),
+              ),
+              Text(
+                subtitle,
+                style: TextStyle(fontSize: 12, color: muted),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Redesigned LingAfriq Home implementing all 12 real-app-inspired upgrades:
+/// selected-language greeting hero, stats strip, honest weekly/today goal
+/// view, borderless mascot, quick actions row, solid unit header band,
+/// dominant Continue card, mini progress-step path, lesson detail sheet,
+/// word/phrase card saving to Living Dictionary, 2-column art cards, and
+/// branded states (loading, error, offline, empty, kids mode).
 class HomeTabMaterial3 extends HookConsumerWidget {
-  const HomeTabMaterial3({super.key});
+  const HomeTabMaterial3({
+    super.key,
+    this.dictionaryService,
+  });
+
+  /// Optional override for Living Dictionary saves (used in widget tests).
+  final LivingDictionaryService? dictionaryService;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -155,7 +574,11 @@ class HomeTabMaterial3 extends HookConsumerWidget {
     final user = ref.watch(userProvider);
     ref.watch(dailyGoalsProvider);
     final dailyGoals = ref.read(dailyGoalsProvider.notifier).goals;
-    final word = welcomeWordFor(ref.watch(homeClockProvider)());
+    final now = ref.watch(homeClockProvider)();
+    final greeting = resolveHomeGreeting(
+      selectedLanguage: user?.learningLanguage,
+      now: now,
+    );
     final displayName = _displayName(user);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final ageTierStatusAsync = ref.watch(ageTierStatusProvider);
@@ -170,11 +593,17 @@ class HomeTabMaterial3 extends HookConsumerWidget {
           orElse: () => false,
         );
     final side = PanAfricanSpacing.md;
+    final canvasBg = LingAiPalette.canvasBg(context);
+    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+    final weekState = resolveWeeklyGoalState(dailyGoals, now);
+    final streak = user?.streak;
+    final points = user?.completed_point;
 
-    Widget pad(Widget child, {double top = 0}) => SliverPadding(
-      padding: EdgeInsetsDirectional.fromSTEB(side, top, side, 0),
-      sliver: SliverToBoxAdapter(child: child),
-    );
+    Widget pad(Widget child, {double top = 0, double bottom = 0}) =>
+        SliverPadding(
+          padding: EdgeInsetsDirectional.fromSTEB(side, top, side, bottom),
+          sliver: SliverToBoxAdapter(child: child),
+        );
 
     final listSlivers = languagesAsync.when<List<Widget>>(
       data: (languages) {
@@ -184,7 +613,11 @@ class HomeTabMaterial3 extends HookConsumerWidget {
               child: HomeStatePanel(
                 key: const Key('home-state-empty'),
                 icon: Icons.travel_explore_rounded,
-                tint: Theme.of(context).colorScheme.primary,
+                tint: LingAiPalette.red,
+                surfaceColor: isDark
+                    ? Theme.of(context).colorScheme.surfaceContainerLow
+                    : LingAiPalette.goldTint,
+                mascotPose: LingAiMascotPose.pointRight,
                 title: l.homeNoLanguagesTitle,
                 body: l.homeNoLanguagesBody,
                 actionLabel: l.homeSearchLanguagesAction,
@@ -196,74 +629,140 @@ class HomeTabMaterial3 extends HookConsumerWidget {
         }
         final resume = pickContinueLanguage(languages.results);
         return [
-          if (resume != null)
+          if (resume != null) ...[
+            pad(
+              _UnitHeaderBand(
+                language: resume,
+                onOverviewTap: () => _showLessonDetailSheet(
+                  context,
+                  language: resume,
+                  isDark: isDark,
+                  onStart: () => _openLanguage(context, resume),
+                  onPractice: () => _openLingAi(context),
+                ),
+              ),
+              top: PanAfricanSpacing.sm,
+            ),
             pad(
               _ContinueCard(
                 language: resume,
                 isDark: isDark,
+                isKidsMode: isKidsMode,
                 onTap: () => _openLanguage(context, resume),
+                onCardTap: () => _showLessonDetailSheet(
+                  context,
+                  language: resume,
+                  isDark: isDark,
+                  onStart: () => _openLanguage(context, resume),
+                  onPractice: () => _openLingAi(context),
+                ),
+                onPractice: () => _openLingAi(context),
               ),
-              top: PanAfricanSpacing.md,
+              top: 10,
+            ),
+            pad(
+              _MiniLessonPath(
+                language: resume,
+                isDark: isDark,
+                onCurrentTap: () => _showLessonDetailSheet(
+                  context,
+                  language: resume,
+                  isDark: isDark,
+                  onStart: () => _openLanguage(context, resume),
+                  onPractice: () => _openLingAi(context),
+                ),
+              ),
+              top: 8,
+            ),
+          ],
+          if (greeting.hasTargetPhrase)
+            pad(
+              _PhraseOfTheDayCard(
+                greeting: greeting,
+                isDark: isDark,
+                dictionaryService: dictionaryService,
+                onListen: () => _speakPhrase(
+                  context,
+                  ref,
+                  text: greeting.word,
+                  languageKey: greeting.languageKey,
+                ),
+              ),
+              top: 8,
             ),
           pad(
-            Semantics(
-              header: true,
-              child: Text(
-                l.homeFeaturedLanguages,
-                style: PanAfricanTypography.headlineMedium(context),
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      l.homeFeaturedLanguages,
+                      style: TextStyle(
+                        fontFamily: LingAfriqFonts.display,
+                        fontSize: isKidsMode ? 24 : 21,
+                        fontWeight: FontWeight.w700,
+                        color: ink,
+                      ),
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => _openSearch(context),
+                  style: TextButton.styleFrom(
+                    foregroundColor: LingAiPalette.red,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    minimumSize: const Size(0, 36),
+                  ),
+                  child: const Text(
+                    'See all',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
             ),
-            top: PanAfricanSpacing.lg,
+            top: 10,
           ),
-          SliverPadding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              side,
-              PanAfricanSpacing.sm,
-              side,
-              PanAfricanSpacing.lg,
-            ),
-            sliver: SliverList.builder(
-              itemCount: languages.results.length,
-              itemBuilder: (context, index) {
-                final language = languages.results[index];
-                Widget card = _LanguageCard(
-                  language: language,
-                  isDark: isDark,
-                  onTap: () {
-                    if (!language.is_published) {
-                      HapticFeedback.selectionClick();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(l.homeComingSoonSnack(language.name)),
-                        ),
-                      );
-                      return;
-                    }
-                    _openLanguage(context, language);
-                  },
-                );
-                if (!reduceMotion) {
-                  card = card
-                      .animate(delay: (index * 40).ms)
-                      .fadeIn(duration: 300.ms)
-                      .slideY(begin: 0.08, duration: 300.ms);
+          pad(
+            _FeaturedLanguagesGrid(
+              languages: languages.results,
+              isDark: isDark,
+              isKidsMode: isKidsMode,
+              reduceMotion: reduceMotion,
+              onLanguageTap: (language) {
+                if (!language.is_published) {
+                  HapticFeedback.selectionClick();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l.homeComingSoonSnack(language.name)),
+                    ),
+                  );
+                  return;
                 }
-                return card;
+                _openLanguage(context, language);
               },
             ),
+            top: PanAfricanSpacing.xs,
+            bottom: PanAfricanSpacing.xl,
           ),
         ];
       },
       error: (e, s) {
         if (_looksOffline(e)) {
-          // A distinct, actionable state instead of folding connectivity
-          // failures into the generic server-error panel below.
           return [
             SliverToBoxAdapter(
               child: HomeStatePanel(
                 key: const Key('home-state-offline'),
                 icon: Icons.wifi_off_rounded,
-                tint: PanAfricanColors.onTertiaryContainer,
+                tint: LingAiPalette.orange,
+                surfaceColor: isDark
+                    ? Theme.of(context).colorScheme.surfaceContainerLow
+                    : LingAiPalette.warmTint,
+                mascotPose: LingAiMascotPose.idle,
+                buttonColor: LingAiPalette.orange,
+                buttonForegroundColor: LingAiPalette.ink,
                 title: l.homeOfflineTitle,
                 body: l.homeOfflineBody,
                 actionLabel: l.shellRetry,
@@ -277,7 +776,11 @@ class HomeTabMaterial3 extends HookConsumerWidget {
             child: HomeStatePanel(
               key: const Key('home-state-error'),
               icon: Icons.cloud_off_rounded,
-              tint: PanAfricanColors.kenteRed,
+              tint: LingAiPalette.red,
+              surfaceColor: isDark
+                  ? Theme.of(context).colorScheme.surfaceContainerLow
+                  : LingAiPalette.redTint,
+              mascotPose: LingAiMascotPose.sad,
               title: l.homeErrorTitle,
               body: l.homeErrorBody,
               actionLabel: l.shellRetry,
@@ -294,188 +797,99 @@ class HomeTabMaterial3 extends HookConsumerWidget {
     );
 
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              // No subtitle here: the hero card right below already greets
-              // the learner by name.
-              PanAfricanAppBar(
-                // Welcome in the learner's selected language when it has a reviewed
-                // greeting; otherwise today's Pan-African welcome word.
-                title: lingAiGreetingForLanguage(user?.learningLanguage) ?? word.word,
-                showBackButton: false,
-                actions: [
-                  Semantics(
-                    label: l.homeSearchLanguagesLabel,
-                    button: true,
-                    // Avoids a double announcement with the tooltip node.
-                    excludeSemantics: true,
-                    child: IconButton(
-                      icon: const Icon(Icons.search_rounded),
-                      onPressed: () => _openSearch(context),
-                      tooltip: l.homeSearchLanguagesAction,
+      backgroundColor: canvasBg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _HomeTopBar(
+              title: greeting.word,
+              streak: streak,
+              points: points,
+              isDark: isDark,
+              onSearch: () => _openSearch(context),
+              onMenu: () {
+                HapticFeedback.lightImpact();
+                ref.read(scaffoldKeyProvider).currentState?.openDrawer();
+              },
+            ),
+            Expanded(
+              child: CustomScrollView(
+                slivers: [
+                  if (isPendingGuardianMinor)
+                    pad(
+                      _NoticeBanner(
+                        key: const Key('home-guardian-banner'),
+                        icon: Icons.family_restroom_rounded,
+                        title: l.homeGuardianTitle,
+                        body: l.homeGuardianBody,
+                        label: l.homeGuardianLabel,
+                        reduceMotion: reduceMotion,
+                        background: LingAiPalette.tintWarm(context),
+                        foreground: isDark
+                            ? Theme.of(context).colorScheme.onSurface
+                            : LingAiPalette.ink,
+                        chipColor: LingAiPalette.orange,
+                        chipIconColor: LingAiPalette.ink,
+                      ),
+                      top: PanAfricanSpacing.sm,
+                    )
+                  else if (isKidsMode)
+                    pad(
+                      _NoticeBanner(
+                        key: const Key('home-kids-banner'),
+                        icon: Icons.child_care_rounded,
+                        title: l.homeKidsTitle,
+                        body: l.homeKidsBody,
+                        label: l.homeKidsLabel,
+                        reduceMotion: reduceMotion,
+                        background: LingAiPalette.tintGold(context),
+                        foreground: isDark
+                            ? Theme.of(context).colorScheme.onSurface
+                            : LingAiPalette.ink,
+                        chipColor: LingAiPalette.gold,
+                        chipIconColor: LingAiPalette.ink,
+                        mascotPose: LingAiMascotPose.thumbsUp,
+                      ),
+                      top: PanAfricanSpacing.sm,
                     ),
-                  ),
-                  Semantics(
-                    label: l.homeOpenMenu,
-                    button: true,
-                    excludeSemantics: true,
-                    child: IconButton(
-                      icon: const Icon(Icons.menu_rounded),
-                      onPressed: () {
-                        HapticFeedback.lightImpact();
-                        ref
-                            .read(scaffoldKeyProvider)
-                            .currentState
-                            ?.openDrawer();
-                      },
-                      tooltip: l.homeMenu,
+                  pad(
+                    _HeroCard(
+                      userName: displayName,
+                      dailyGoals: dailyGoals,
+                      weekState: weekState,
+                      isDark: isDark,
+                      isKidsMode: isKidsMode,
+                      streak: user?.streak,
+                      reduceMotion: reduceMotion,
+                      greeting: greeting,
+                      onListenGreeting: greeting.hasTargetPhrase
+                          ? () => _speakPhrase(
+                              context,
+                              ref,
+                              text: greeting.word,
+                              languageKey: greeting.languageKey,
+                            )
+                          : null,
                     ),
+                    top: PanAfricanSpacing.sm,
                   ),
+                  pad(
+                    _QuickActionsRow(
+                      isDark: isDark,
+                      isKidsMode: isKidsMode,
+                      onReview: () => _openLivingDictionary(
+                        context,
+                        user?.learningLanguage ?? greeting.languageKey,
+                      ),
+                      onLingAi: () => _openLingAi(context),
+                      onGames: () => _openGames(context),
+                      onSearch: () => _openSearch(context),
+                    ),
+                    top: 8,
+                  ),
+                  ...listSlivers,
                 ],
               ),
-              Expanded(
-                child: Container(
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? PanAfricanColors.surfaceDark
-                        : PanAfricanColors.surfaceLight,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(PanAfricanRadius.xl),
-                    ),
-                  ),
-                  child: CustomScrollView(
-                    slivers: [
-                      if (isPendingGuardianMinor)
-                        pad(
-                          _NoticeBanner(
-                            key: const Key('home-guardian-banner'),
-                            icon: Icons.family_restroom_rounded,
-                            title: l.homeGuardianTitle,
-                            body: l.homeGuardianBody,
-                            label: l.homeGuardianLabel,
-                            reduceMotion: reduceMotion,
-                          ),
-                          top: PanAfricanSpacing.lg,
-                        )
-                      else if (isKidsMode)
-                        pad(
-                          _NoticeBanner(
-                            key: const Key('home-kids-banner'),
-                            icon: Icons.child_care_rounded,
-                            title: l.homeKidsTitle,
-                            body: l.homeKidsBody,
-                            label: l.homeKidsLabel,
-                            reduceMotion: reduceMotion,
-                          ),
-                          top: PanAfricanSpacing.lg,
-                        ),
-                      pad(
-                        _HeroCard(
-                          userName: displayName,
-                          dailyGoals: dailyGoals,
-                          isDark: isDark,
-                          streak: user?.streak,
-                          reduceMotion: reduceMotion,
-                          word: word,
-                        ),
-                        top: PanAfricanSpacing.lg,
-                      ),
-                      ...listSlivers,
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The single main action on Home (pack: Busuu/Calm continue card): the
-/// language you were last furthest into, its progress, one Continue button.
-class _ContinueCard extends StatelessWidget {
-  const _ContinueCard({
-    required this.language,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  final Language language;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = l10nOf(context);
-    final percent = (_languageProgress(language) * 100).toInt();
-    final muted = isDark
-        ? PanAfricanColors.textSecondaryDark
-        : PanAfricanColors.textSecondaryLight;
-    return Semantics(
-      container: true,
-      label: l.homeContinueLabel(language.name, percent),
-      child: Container(
-        key: const Key('home-continue-card'),
-        padding: EdgeInsets.all(PanAfricanSpacing.md),
-        decoration: BoxDecoration(
-          color: isDark
-              ? PanAfricanColors.cardDark
-              : PanAfricanColors.cardLight,
-          borderRadius: PanAfricanRadius.lgBR,
-          boxShadow: PanAfricanShadows.sm,
-          border: const BorderDirectional(
-            start: BorderSide(color: ModernGriotColors.brandOrange, width: 4),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ExcludeSemantics(
-              child: Text(
-                l.homeContinueTitle(language.name),
-                style: PanAfricanTypography.titleMedium(context),
-              ),
-            ),
-            SizedBox(height: PanAfricanSpacing.xs),
-            ExcludeSemantics(
-              child: LinearProgressIndicator(
-                value: _languageProgress(language),
-                minHeight: 8,
-                backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  Theme.of(context).colorScheme.primary,
-                ),
-                borderRadius: BorderRadius.circular(PanAfricanRadius.xs),
-              ),
-            ),
-            SizedBox(height: PanAfricanSpacing.xxs),
-            ExcludeSemantics(
-              child: Text(
-                l.homePercentComplete(percent),
-                style: PanAfricanTypography.labelSmall(
-                  context,
-                ).copyWith(color: muted),
-              ),
-            ),
-            SizedBox(height: PanAfricanSpacing.sm),
-            FilledButton.icon(
-              key: const Key('home-continue-button'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                foregroundColor: Theme.of(context).colorScheme.onPrimary,
-              ),
-              onPressed: onTap,
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: Text(l.continueButton),
             ),
           ],
         ),
@@ -484,255 +898,173 @@ class _ContinueCard extends StatelessWidget {
   }
 }
 
-class _LanguageCard extends StatelessWidget {
-  final Language language;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  const _LanguageCard({
-    required this.language,
+/// Top bar with flat brand styling, selected-language greeting word,
+/// compact stats chips (only when data is stored — never coerced to 0),
+/// search and menu actions.
+class _HomeTopBar extends StatelessWidget {
+  const _HomeTopBar({
+    required this.title,
+    required this.streak,
+    required this.points,
     required this.isDark,
-    required this.onTap,
+    required this.onSearch,
+    required this.onMenu,
   });
+
+  final String title;
+  final int? streak;
+  final int? points;
+  final bool isDark;
+  final VoidCallback onSearch;
+  final VoidCallback onMenu;
 
   @override
   Widget build(BuildContext context) {
     final l = l10nOf(context);
-    final progress = _languageProgress(language);
-    final percent = (progress * 100).toInt();
-    // Defends against a backend ever including an unpublished/not-yet-ready
-    // language in the list, so the card stays truthful instead of opening a
-    // broken lesson flow.
-    final isLocked = !language.is_published;
+    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+    final compact = MediaQuery.sizeOf(context).width < 360 ||
+        MediaQuery.textScalerOf(context).scale(1) >= 1.4;
 
-    final semanticsLabel = isLocked
-        ? l.homeCardLocked(language.name)
-        : progress > 0
-        ? l.homeCardProgress(language.name, percent)
-        : l.homeCardStart(language.name);
-
-    // Dark/light-aware secondary colour for every quiet label and the
-    // trailing icon, verified >=4.5:1 against both card backgrounds.
-    final mutedIconTextColor = isDark
-        ? PanAfricanColors.textSecondaryDark
-        : PanAfricanColors.textSecondaryLight;
-
-    return Container(
-      margin: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
-      decoration: BoxDecoration(
-        color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
-        borderRadius: PanAfricanRadius.lgBR,
-        boxShadow: PanAfricanShadows.sm,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: Semantics(
-          label: semanticsLabel,
-          button: true,
-          // Without this, the card's own text nodes merge into the label.
-          excludeSemantics: true,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: PanAfricanRadius.lgBR,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: AdaptiveLayout.minTouchTarget,
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(PanAfricanSpacing.md),
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 8, 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: LingAfriqFonts.display,
+                    fontFamilyFallback: LingAfriqFonts.fallback,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: ink,
+                    height: 1.15,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (!compact && streak != null) ...[
+            Semantics(
+              label: l.homeStreakSemantics(streak!),
+              excludeSemantics: true,
+              child: Container(
+                key: const Key('home-top-streak-chip'),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: LingAiPalette.gold,
+                  borderRadius: BorderRadius.circular(999),
+                ),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Only this decorative image (not any text) is dimmed
-                    // for the locked state, so text keeps AA contrast.
-                    Semantics(
-                      label: l.homeFlag(language.name),
-                      excludeSemantics: true,
-                      child: Opacity(
-                        opacity: isLocked ? 0.5 : 1.0,
-                        child: LanguageArt(
-                          name: language.name,
-                          imageUrl: language.background,
-                        ),
-                      ),
+                    const Icon(
+                      Icons.local_fire_department_rounded,
+                      size: 15,
+                      color: LingAiPalette.ink,
                     ),
-                    SizedBox(width: PanAfricanSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            language.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: PanAfricanTypography.titleMedium(context),
-                          ),
-                          if (_nativeLine(language.name) case final line?)
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(top: 2),
-                              child: Text(
-                                line,
-                                key: const ValueKey('lang-native'),
-                                // In-language text keeps its own direction
-                                // inside an Arabic UI.
-                                textDirection: contentDirectionOf(
-                                  line,
-                                  Directionality.of(context),
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: PanAfricanTypography.bodySmall(context)
-                                    .copyWith(
-                                      color: mutedIconTextColor,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                              ),
-                            ),
-                          SizedBox(height: PanAfricanSpacing.xs),
-                          if (isLocked)
-                            Text(
-                              l.homeComingSoon,
-                              style: PanAfricanTypography.bodySmall(context)
-                                  .copyWith(
-                                    color: mutedIconTextColor,
-                                    fontStyle: FontStyle.italic,
-                                  ),
-                            )
-                          else if (progress > 0) ...[
-                            LinearProgressIndicator(
-                              value: progress,
-                              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                Theme.of(context).colorScheme.primary,
-                              ),
-                              minHeight: 6.h,
-                              borderRadius: BorderRadius.circular(
-                                PanAfricanRadius.xs,
-                              ),
-                            ),
-                            SizedBox(height: PanAfricanSpacing.xs),
-                            Text(
-                              l.homePercentComplete(percent),
-                              style: PanAfricanTypography.labelSmall(
-                                context,
-                              ).copyWith(color: mutedIconTextColor),
-                            ),
-                          ] else
-                            Text(
-                              l.homeStartLearning,
-                              style: PanAfricanTypography.bodySmall(
-                                context,
-                              ).copyWith(color: mutedIconTextColor),
-                            ),
-                        ],
-                      ),
-                    ),
-                    // chevron_right does not auto-mirror, so flip it for RTL.
-                    Transform.flip(
-                      flipX: Directionality.of(context) == TextDirection.rtl,
-                      child: Icon(
-                        isLocked
-                            ? Icons.lock_outline_rounded
-                            : Icons.chevron_right_rounded,
-                        color: mutedIconTextColor,
+                    const SizedBox(width: 4),
+                    Text(
+                      l.homeStreakBadge(streak!),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: LingAiPalette.ink,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A small, honest status banner for a minor account still waiting on
-/// guardian consent (see [AgeTierService]). Home stays fully usable for
-/// lessons; this explains why social/chat/purchase features are paused.
-class _NoticeBanner extends StatelessWidget {
-  const _NoticeBanner({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.body,
-    required this.label,
-    required this.reduceMotion,
-  });
-
-  final IconData icon;
-  final String title;
-  final String body;
-  final String label;
-  final bool reduceMotion;
-
-  @override
-  Widget build(BuildContext context) {
-    final banner = Semantics(
-      container: true,
-      liveRegion: true,
-      label: label,
-      excludeSemantics: true,
-      child: Container(
-        padding: EdgeInsets.all(PanAfricanSpacing.md),
-        decoration: BoxDecoration(
-          color: PanAfricanColors.secondaryContainer,
-          borderRadius: PanAfricanRadius.lgBR,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: PanAfricanColors.onSecondaryContainer),
-            SizedBox(width: PanAfricanSpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(width: 6),
+          ],
+          if (!compact && points != null) ...[
+            Container(
+              key: const Key('home-top-points-chip'),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: LingAiPalette.tintWarm(context),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    title,
-                    style: PanAfricanTypography.titleSmall(
-                      context,
-                    ).copyWith(color: PanAfricanColors.onSecondaryContainer),
+                  const Icon(
+                    Icons.bolt_rounded,
+                    size: 15,
+                    color: LingAiPalette.red,
                   ),
-                  SizedBox(height: PanAfricanSpacing.xxs),
+                  const SizedBox(width: 3),
                   Text(
-                    body,
-                    style: PanAfricanTypography.bodySmall(
-                      context,
-                    ).copyWith(color: PanAfricanColors.onSecondaryContainer),
+                    '$points',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: ink,
+                    ),
                   ),
                 ],
               ),
             ),
+            const SizedBox(width: 2),
           ],
-        ),
+          Semantics(
+            label: l.homeSearchLanguagesLabel,
+            button: true,
+            excludeSemantics: true,
+            child: IconButton(
+              icon: Icon(Icons.search_rounded, color: ink),
+              onPressed: onSearch,
+              tooltip: l.homeSearchLanguagesAction,
+            ),
+          ),
+          Semantics(
+            label: l.homeOpenMenu,
+            button: true,
+            excludeSemantics: true,
+            child: IconButton(
+              icon: Icon(Icons.menu_rounded, color: ink),
+              onPressed: onMenu,
+              tooltip: l.homeMenu,
+            ),
+          ),
+        ],
       ),
     );
-
-    if (reduceMotion) return banner;
-    return banner.animate().fadeIn(duration: 300.ms).slideY(begin: -0.1);
   }
 }
 
-/// Summary-first hero (pack: Monzo/Revolut hero number + Headspace greeting):
-/// the day's welcome word with its meaning, the learner's streak, and a
-/// progress ring for today's goals that fills once on open.
+/// Summary-first greeting hero with selected learning language greeting,
+/// borderless pose-aware mascot, daily goal ring, and honest weekly/today view.
 class _HeroCard extends StatelessWidget {
-  final String? userName;
-  final List<DailyGoal> dailyGoals;
-  final bool isDark;
-  final int? streak;
-  final bool reduceMotion;
-  final WelcomeWord word;
-
   const _HeroCard({
     required this.userName,
     required this.dailyGoals,
+    required this.weekState,
     required this.isDark,
+    required this.isKidsMode,
     required this.streak,
     required this.reduceMotion,
-    required this.word,
+    required this.greeting,
+    required this.onListenGreeting,
   });
+
+  final String? userName;
+  final List<DailyGoal> dailyGoals;
+  final ({bool hasWeekHistory, List<({String label, bool done, bool isToday})> days})
+  weekState;
+  final bool isDark;
+  final bool isKidsMode;
+  final int? streak;
+  final bool reduceMotion;
+  final HomeGreetingInfo greeting;
+  final VoidCallback? onListenGreeting;
 
   double _progress() {
     final todayGoals = dailyGoals.where((goal) => goal.isToday).toList();
@@ -741,8 +1073,6 @@ class _HeroCard extends StatelessWidget {
     return (total / todayGoals.length).clamp(0.0, 1.0);
   }
 
-  /// Missing streak stays unlabeled. A stored 0 uses the stored-count
-  /// string ("0 days"), matching ProfileTab, instead of start-today copy.
   String? _subtitleCopy(AppLocalizations l) {
     final value = streak;
     if (value == null) return null;
@@ -751,37 +1081,43 @@ class _HeroCard extends StatelessWidget {
     return l.homeStreakMany(value);
   }
 
+  LingAiMascotPose _mascotPose(double progress) {
+    if (progress >= 1.0) return LingAiMascotPose.celebrate;
+    if (streak != null && streak! > 0) return LingAiMascotPose.thumbsUp;
+    return LingAiMascotPose.wave;
+  }
+
+  String _mascotLine(double progress) {
+    if (progress >= 1.0) return 'Daily goal met';
+    if (streak != null && streak! > 0) return 'Keep it going';
+    return 'Ready when you are';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = l10nOf(context);
     final progress = _progress();
     final percent = (progress * 100).toInt();
-    final language = word.language?.call(l);
+    final fallbackLang = greeting.fallbackWord.language?.call(l);
+    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+    final muted = LingAiPalette.secondaryInk(context);
+    final heroBg = isDark
+        ? Theme.of(context).colorScheme.surfaceContainerLow
+        : LingAiPalette.warmTint;
+    final todayGoals = dailyGoals.where((g) => g.isToday).toList();
+    final completedToday = todayGoals.where((g) => g.completed).length;
 
     final card = Container(
+      key: const Key('home-hero-card'),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.tertiaryContainer,
-        borderRadius: BorderRadius.circular(PanAfricanRadius.xl),
-        border: Border.all(
-          color: ModernGriotColors.brandOrange.withValues(alpha: 0.35),
-        ),
-        boxShadow: PanAfricanShadows.sm,
+        color: heroBg,
+        borderRadius: BorderRadius.circular(24),
       ),
-      padding: EdgeInsets.all(PanAfricanSpacing.lg),
+      padding: EdgeInsets.all(isKidsMode ? 18 : 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (language != null) ...[
-            Text(
-              l.homeWordOfDay(word.word, language),
-              key: const Key('home-word-of-day'),
-              style: PanAfricanTypography.labelLarge(context).copyWith(
-                color: Theme.of(context).colorScheme.onTertiaryContainer,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            SizedBox(height: PanAfricanSpacing.sm),
-          ],
+          // Top greeting row: target language greeting + speaker + borderless mascot.
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -789,63 +1125,266 @@ class _HeroCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (userName != null)
+                    if (greeting.fromSelectedLanguage &&
+                        greeting.languageDisplay != null)
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: LingAiPalette.red,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              greeting.languageDisplay!.toUpperCase(),
+                              key: const Key('home-selected-language-chip'),
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.7,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          if (onListenGreeting != null)
+                            InkWell(
+                              key: const Key('home-hero-listen'),
+                              onTap: onListenGreeting,
+                              borderRadius: BorderRadius.circular(999),
+                              child: const Padding(
+                                padding: EdgeInsets.all(4),
+                                child: Icon(
+                                  Icons.volume_up_rounded,
+                                  size: 18,
+                                  color: LingAiPalette.red,
+                                ),
+                              ),
+                            ),
+                        ],
+                      )
+                    else if (fallbackLang != null)
+                      Text(
+                        l.homeWordOfDay(greeting.fallbackWord.word, fallbackLang),
+                        key: const Key('home-word-of-day'),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: LingAiPalette.red,
+                        ),
+                      ),
+                    const SizedBox(height: 8),
+                    if (greeting.fromSelectedLanguage) ...[
+                      Text(
+                        userName != null
+                            ? '${greeting.word}, $userName'
+                            : greeting.word,
+                        key: const Key('home-hero-greeting'),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: LingAfriqFonts.display,
+                          fontFamilyFallback: LingAfriqFonts.fallback,
+                          fontSize: isKidsMode ? 28 : 26,
+                          fontWeight: FontWeight.w700,
+                          height: 1.15,
+                          color: ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      if (userName != null)
+                        Text(
+                          l.homeWelcomeBack(userName!),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: muted,
+                          ),
+                        )
+                      else
+                        Text(
+                          greeting.meaning,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: muted,
+                          ),
+                        ),
+                    ] else if (userName != null) ...[
                       Text(
                         l.homeWelcomeBack(userName!),
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
-                        style: PanAfricanTypography.titleLarge(
-                          context,
-                        ).copyWith(color: Theme.of(context).colorScheme.onTertiaryContainer),
+                        style: TextStyle(
+                          fontFamily: LingAfriqFonts.display,
+                          fontSize: isKidsMode ? 26 : 24,
+                          fontWeight: FontWeight.w700,
+                          height: 1.15,
+                          color: ink,
+                        ),
                       ),
+                    ],
                     if (_subtitleCopy(l) case final subtitle?) ...[
-                      SizedBox(height: PanAfricanSpacing.xxs),
+                      const SizedBox(height: 6),
                       Text(
                         subtitle,
-                        style: PanAfricanTypography.bodyMedium(
-                          context,
-                        ).copyWith(
-                          color: Theme.of(context).colorScheme.onTertiaryContainer.withValues(alpha: 0.85),
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          color: muted,
+                          height: 1.35,
                         ),
                       ),
                     ],
                   ],
                 ),
               ),
-              SizedBox(width: PanAfricanSpacing.md),
-              _GoalRing(
-                progress: progress,
-                percent: percent,
-                reduceMotion: reduceMotion,
-                caption: l.homeGoalCaption,
-                label: l.homeGoalRing(percent),
+              const SizedBox(width: 10),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  LingAiMascot(
+                    pose: _mascotPose(progress),
+                    size: isKidsMode ? 72 : 62,
+                    decorative: true,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _mascotLine(progress),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: muted,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          SizedBox(height: PanAfricanSpacing.md),
+          const SizedBox(height: 10),
+          // Divider-free white inner panel: goal ring + weekly dots (only if real multi-day history exists) or today-only progress.
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Theme.of(context).colorScheme.surfaceContainerHigh
+                  : LingAiPalette.surface,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              children: [
+                _GoalRing(
+                  progress: progress,
+                  percent: percent,
+                  reduceMotion: reduceMotion,
+                  caption: l.homeGoalCaption,
+                  label: l.homeGoalRing(percent),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: weekState.hasWeekHistory
+                      ? _WeeklyDotsStrip(days: weekState.days, ink: ink, muted: muted)
+                      : _TodayGoalStrip(
+                          completed: completedToday,
+                          total: todayGoals.length,
+                          percent: percent,
+                          progress: progress,
+                          ink: ink,
+                          muted: muted,
+                        ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          // Accessible stat chips inside hero (preserves Daily goals and streak semantics labels).
           Wrap(
-            spacing: PanAfricanSpacing.sm,
-            runSpacing: PanAfricanSpacing.xxs,
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              // onXContainer tokens: pre-mixed high-contrast text colours,
-              // measured 8.5:1 / 6.2:1 on the badge's tinted fill.
-              if (streak != null)
+              if (streak != null &&
+                  (MediaQuery.sizeOf(context).width < 360 ||
+                      MediaQuery.textScalerOf(context).scale(1) >= 1.4))
                 Semantics(
                   label: l.homeStreakSemantics(streak!),
                   excludeSemantics: true,
-                  child: PanAfricanBadge(
-                    label: l.homeStreakBadge(streak!),
-                    color: Theme.of(context).colorScheme.onTertiaryContainer,
-                    icon: Icons.local_fire_department_rounded,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: LingAiPalette.gold,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.local_fire_department_rounded,
+                          size: 15,
+                          color: LingAiPalette.ink,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            l.homeStreakBadge(streak!),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: LingAiPalette.ink,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               Semantics(
                 label: l.homeDailyGoals,
                 excludeSemantics: true,
-                child: PanAfricanBadge(
-                  label: l.homeDailyGoals,
-                  color: Theme.of(context).colorScheme.primary,
-                  icon: Icons.flag_rounded,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? Theme.of(context).colorScheme.primaryContainer
+                        : LingAiPalette.redTint,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.flag_rounded,
+                        size: 14,
+                        color: LingAiPalette.red,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          l.homeDailyGoals,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: LingAiPalette.red,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -855,12 +1394,1457 @@ class _HeroCard extends StatelessWidget {
     );
 
     if (reduceMotion) return card;
-    return card.animate().fadeIn(duration: 300.ms).slideY(begin: 0.1);
+    return card.animate().fadeIn(duration: 280.ms).slideY(begin: 0.06);
   }
 }
 
-/// Today's goal as a ring (the pack's "hero number"). Fills over 600 ms on
-/// open; instant with Reduce Motion. Sized from the text so 200% still fits.
+class _WeeklyDotsStrip extends StatelessWidget {
+  const _WeeklyDotsStrip({
+    required this.days,
+    required this.ink,
+    required this.muted,
+  });
+
+  final List<({String label, bool done, bool isToday})> days;
+  final Color ink;
+  final Color muted;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const Key('home-weekly-dots'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'This week',
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w800,
+            color: ink,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (final d in days)
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: d.done
+                          ? LingAiPalette.gold
+                          : (d.isToday ? LingAiPalette.redTint : const Color(0xFFEFE7DF)),
+                      border: d.isToday
+                          ? Border.all(color: LingAiPalette.red, width: 2)
+                          : null,
+                    ),
+                    child: d.done
+                        ? const Icon(
+                            Icons.check_rounded,
+                            size: 14,
+                            color: LingAiPalette.ink,
+                          )
+                        : null,
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    d.label,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: d.isToday ? FontWeight.w800 : FontWeight.w600,
+                      color: d.isToday ? LingAiPalette.red : muted,
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Honest fallback when only today's goals are stored (no multi-day history).
+class _TodayGoalStrip extends StatelessWidget {
+  const _TodayGoalStrip({
+    required this.completed,
+    required this.total,
+    required this.percent,
+    required this.progress,
+    required this.ink,
+    required this.muted,
+  });
+
+  final int completed;
+  final int total;
+  final int percent;
+  final double progress;
+  final Color ink;
+  final Color muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle = total > 0
+        ? '$completed of $total daily goals done'
+        : 'Start a lesson to count today';
+    return Column(
+      key: const Key('home-today-goal-only'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Today's goal",
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w800,
+            color: ink,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          subtitle,
+          style: TextStyle(fontSize: 12, color: muted),
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 8,
+            backgroundColor: const Color(0xFFEFE7DF),
+            valueColor: AlwaysStoppedAnimation<Color>(
+              percent >= 100 ? LingAiPalette.gold : LingAiPalette.red,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Four flat shortcut tiles below the hero (Review, LingAI, Games, Search).
+/// Wraps gracefully to 2x2 on narrow or high text-scale screens.
+class _QuickActionsRow extends StatelessWidget {
+  const _QuickActionsRow({
+    required this.isDark,
+    required this.isKidsMode,
+    required this.onReview,
+    required this.onLingAi,
+    required this.onGames,
+    required this.onSearch,
+  });
+
+  final bool isDark;
+  final bool isKidsMode;
+  final VoidCallback onReview;
+  final VoidCallback onLingAi;
+  final VoidCallback onGames;
+  final VoidCallback onSearch;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = <({
+      Key key,
+      String label,
+      IconData icon,
+      Color bg,
+      Color fg,
+      VoidCallback onTap,
+    })>[
+      (
+        key: const Key('home-quick-review'),
+        label: 'Review',
+        icon: Icons.style_rounded,
+        bg: LingAiPalette.gold,
+        fg: LingAiPalette.ink,
+        onTap: onReview,
+      ),
+      (
+        key: const Key('home-quick-lingai'),
+        label: 'LingAI',
+        icon: Icons.forum_rounded,
+        bg: LingAiPalette.red,
+        fg: Colors.white,
+        onTap: onLingAi,
+      ),
+      (
+        key: const Key('home-quick-games'),
+        label: 'Games',
+        icon: Icons.sports_esports_rounded,
+        bg: LingAiPalette.orange,
+        fg: LingAiPalette.ink,
+        onTap: onGames,
+      ),
+      (
+        key: const Key('home-quick-search'),
+        label: 'Search',
+        icon: Icons.search_rounded,
+        bg: isDark
+            ? Theme.of(context).colorScheme.surfaceContainerHigh
+            : const Color(0xFFEBE2D8),
+        fg: isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink,
+        onTap: onSearch,
+      ),
+    ];
+
+    final useGrid = MediaQuery.sizeOf(context).width < 340 ||
+        MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+
+    Widget tile(({
+      Key key,
+      String label,
+      IconData icon,
+      Color bg,
+      Color fg,
+      VoidCallback onTap,
+    }) item) =>
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: item.key,
+            onTap: item.onTap,
+            borderRadius: BorderRadius.circular(18),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: isKidsMode ? 50 : 44,
+                    height: isKidsMode ? 50 : 44,
+                    decoration: BoxDecoration(
+                      color: item.bg,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Icon(item.icon, color: item.fg, size: 24),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: ink,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+    if (useGrid) {
+      return Column(
+        key: const Key('home-quick-actions'),
+        children: [
+          Row(
+            children: [
+              Expanded(child: tile(items[0])),
+              const SizedBox(width: 8),
+              Expanded(child: tile(items[1])),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(child: tile(items[2])),
+              const SizedBox(width: 8),
+              Expanded(child: tile(items[3])),
+            ],
+          ),
+        ],
+      );
+    }
+
+    return Row(
+      key: const Key('home-quick-actions'),
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          Expanded(child: tile(items[i])),
+          if (i < items.length - 1) const SizedBox(width: 8),
+        ],
+      ],
+    );
+  }
+}
+
+/// Solid #C7463A unit header band (flat fill, no gradient).
+class _UnitHeaderBand extends StatelessWidget {
+  const _UnitHeaderBand({
+    required this.language,
+    required this.onOverviewTap,
+  });
+
+  final Language language;
+  final VoidCallback onOverviewTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = (_languageProgress(language) * 100).toInt();
+    final level = language.level_language.trim().isNotEmpty
+        ? language.level_language.trim()
+        : 'UNIT';
+    final countLabel = language.total_count > 0
+        ? '${language.completed}/${language.total_count} lessons'
+        : '$percent%';
+
+    return Container(
+      key: const Key('home-unit-header'),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      decoration: BoxDecoration(
+        color: LingAiPalette.red,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$level · ${language.name}'.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.9,
+                    color: Color(0xFFFDE6DF),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Up next · $countLabel',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: LingAfriqFonts.display,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Material(
+            color: const Color(0xFFA9372D),
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              onTap: onOverviewTap,
+              borderRadius: BorderRadius.circular(12),
+              child: const Padding(
+                padding: EdgeInsets.all(9),
+                child: Icon(
+                  Icons.menu_book_rounded,
+                  size: 20,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Separate flat art tile for the Continue card & sheet (does not emit
+/// LanguageArt so LanguageArt count matches Featured Languages 1:1).
+class _ContinueArtTile extends StatelessWidget {
+  const _ContinueArtTile({
+    required this.name,
+    required this.imageUrl,
+    required this.width,
+    required this.height,
+    required this.radius,
+  });
+
+  final String name;
+  final String? imageUrl;
+  final double width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = languageArtAsset(name);
+    final pal = homeLanguageCardPalette(name);
+    final url = imageUrl?.trim() ?? '';
+    Widget inner;
+    if (url.isNotEmpty) {
+      inner = Image.network(
+        url,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _fallback(asset, pal),
+      );
+    } else {
+      inner = _fallback(asset, pal);
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: SizedBox(width: width, height: height, child: inner),
+    );
+  }
+
+  Widget _fallback(String? asset, HomeCardPalette pal) {
+    if (asset != null) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(asset, fit: BoxFit.cover),
+        ],
+      );
+    }
+    return ColoredBox(
+      color: pal.bg,
+      child: Center(
+        child: Text(
+          languageMonogram(name),
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(
+            fontFamily: LingAfriqFonts.display,
+            fontSize: (width < height ? width : height) * 0.44,
+            fontWeight: FontWeight.w900,
+            color: pal.fg,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dominant "up next" Continue card inspired by Memrise 2026 / Headspace / Pimsleur.
+class _ContinueCard extends StatelessWidget {
+  const _ContinueCard({
+    required this.language,
+    required this.isDark,
+    required this.isKidsMode,
+    required this.onTap,
+    required this.onCardTap,
+    required this.onPractice,
+  });
+
+  final Language language;
+  final bool isDark;
+  final bool isKidsMode;
+  final VoidCallback onTap;
+  final VoidCallback onCardTap;
+  final VoidCallback onPractice;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10nOf(context);
+    final progress = _languageProgress(language);
+    final percent = (progress * 100).toInt();
+    final hasCounts = language.total_count > 0;
+    final nextLesson = hasCounts
+        ? (language.completed + 1).clamp(1, language.total_count)
+        : null;
+    final pal = homeLanguageCardPalette(language.name);
+    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+    final muted = LingAiPalette.secondaryInk(context);
+    final cardBg = isDark
+        ? Theme.of(context).colorScheme.surfaceContainerLow
+        : LingAiPalette.surface;
+
+    return Semantics(
+      container: true,
+      label: l.homeContinueLabel(language.name, percent),
+      child: Material(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          key: const Key('home-continue-card'),
+          onTap: onCardTap,
+          borderRadius: BorderRadius.circular(24),
+          child: Padding(
+            padding: EdgeInsets.all(isKidsMode ? 16 : 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _ContinueArtTile(
+                      name: language.name,
+                      imageUrl: language.background,
+                      width: 72,
+                      height: 72,
+                      radius: 18,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              if (language.level_language.trim().isNotEmpty)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: pal.bg,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    language.level_language.trim(),
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: pal.fg,
+                                    ),
+                                  ),
+                                ),
+                              if (nextLesson != null)
+                                Text(
+                                  'Lesson $nextLesson of ${language.total_count}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: muted,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 5),
+                          ExcludeSemantics(
+                            child: Text(
+                              l.homeContinueTitle(language.name),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: LingAfriqFonts.display,
+                                fontSize: isKidsMode ? 21 : 19,
+                                fontWeight: FontWeight.w700,
+                                color: ink,
+                                height: 1.15,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          ExcludeSemantics(
+                            child: Text(
+                              l.homePercentComplete(percent),
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: muted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 52,
+                      height: 52,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          CircularProgressIndicator(
+                            value: progress,
+                            strokeWidth: 5.5,
+                            strokeCap: StrokeCap.round,
+                            backgroundColor: const Color(0xFFEFE7DF),
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                              LingAiPalette.red,
+                            ),
+                          ),
+                          Center(
+                            child: Text(
+                              '$percent%',
+                              textScaler: TextScaler.noScaling,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: ink,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: SizedBox(
+                        height: 48,
+                        child: FilledButton.icon(
+                          key: const Key('home-continue-button'),
+                          onPressed: onTap,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: LingAiPalette.red,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          icon: const Icon(Icons.play_arrow_rounded, size: 22),
+                          label: Text(
+                            l.continueButton,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 2,
+                      child: SizedBox(
+                        height: 48,
+                        child: TextButton.icon(
+                          key: const Key('home-continue-practice-button'),
+                          onPressed: onPractice,
+                          style: TextButton.styleFrom(
+                            backgroundColor: LingAiPalette.tintWarm(context),
+                            foregroundColor: isDark
+                                ? Theme.of(context).colorScheme.onSurface
+                                : LingAiPalette.ink,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          icon: const Icon(Icons.mic_rounded, size: 18),
+                          label: const Text(
+                            'Practise',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Honest mini progress-step path directly below Continue: derives up to 5
+/// numbered lesson steps strictly from [language.total_count]/[completed],
+/// or 4 milestone steps (25/50/75/100%) when lesson counts are not populated.
+class _MiniLessonPath extends StatelessWidget {
+  const _MiniLessonPath({
+    required this.language,
+    required this.isDark,
+    required this.onCurrentTap,
+  });
+
+  final Language language;
+  final bool isDark;
+  final VoidCallback onCurrentTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasCounts = language.total_count > 0;
+    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+    final muted = LingAiPalette.secondaryInk(context);
+    final bg = isDark
+        ? Theme.of(context).colorScheme.surfaceContainerLow
+        : LingAiPalette.surface;
+
+    final nodes = <({String label, bool done, bool current})>[];
+    if (hasCounts) {
+      final total = language.total_count;
+      final completed = language.completed.clamp(0, total);
+      final count = total < 5 ? total : 5;
+      final start = (completed - 1).clamp(0, (total - count).clamp(0, total));
+      for (var i = 0; i < count; i++) {
+        final idx = start + i;
+        nodes.add((
+          label: '${idx + 1}',
+          done: idx < completed,
+          current: idx == completed,
+        ));
+      }
+      if (nodes.every((n) => !n.current) && nodes.isNotEmpty) {
+        final last = nodes.last;
+        nodes[nodes.length - 1] = (label: last.label, done: last.done, current: true);
+      }
+    } else {
+      final pct = (_languageProgress(language) * 100).toInt();
+      const milestones = <int>[25, 50, 75, 100];
+      var foundCurrent = false;
+      for (final m in milestones) {
+        final done = pct >= m;
+        final current = !done && !foundCurrent;
+        if (current) foundCurrent = true;
+        nodes.add((label: '$m%', done: done, current: current));
+      }
+    }
+
+    return Container(
+      key: const Key('home-mini-path'),
+      padding: const EdgeInsets.fromLTRB(14, 9, 14, 10),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  hasCounts ? 'Unit steps' : 'Course milestones',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.4,
+                    color: muted,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'Tap current',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(fontSize: 11, color: muted),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              for (var i = 0; i < nodes.length; i++) ...[
+                _PathNodeChip(
+                  label: nodes[i].label,
+                  done: nodes[i].done,
+                  current: nodes[i].current,
+                  ink: ink,
+                  muted: muted,
+                  onTap: nodes[i].current ? onCurrentTap : null,
+                ),
+                if (i < nodes.length - 1)
+                  Expanded(
+                    child: Container(
+                      height: 4,
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: nodes[i].done
+                            ? LingAiPalette.gold
+                            : const Color(0xFFEAE1D8),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PathNodeChip extends StatelessWidget {
+  const _PathNodeChip({
+    required this.label,
+    required this.done,
+    required this.current,
+    required this.ink,
+    required this.muted,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool done;
+  final bool current;
+  final Color ink;
+  final Color muted;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = current
+        ? LingAiPalette.red
+        : (done ? LingAiPalette.gold : const Color(0xFFEFE7DF));
+    final fg = current
+        ? Colors.white
+        : (done ? LingAiPalette.ink : muted);
+    final circle = Container(
+      width: current ? 42 : 34,
+      height: current ? 42 : 34,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: fill,
+        border: current
+            ? Border.all(color: LingAiPalette.gold, width: 3)
+            : null,
+      ),
+      child: Center(
+        child: done
+            ? Icon(Icons.check_rounded, size: 18, color: fg)
+            : Text(
+                label,
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontSize: label.length > 2 ? 9.5 : 13,
+                  fontWeight: FontWeight.w800,
+                  color: fg,
+                ),
+              ),
+      ),
+    );
+
+    final wrapped = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (current)
+          Container(
+            margin: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: LingAiPalette.gold,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: const Text(
+              'START',
+              textScaler: TextScaler.noScaling,
+              style: TextStyle(
+                fontSize: 9,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.4,
+                color: LingAiPalette.ink,
+              ),
+            ),
+          )
+        else
+          const SizedBox(height: 18),
+        circle,
+      ],
+    );
+
+    if (onTap == null) return wrapped;
+    return InkWell(
+      key: const Key('home-path-current-node'),
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(24),
+      child: wrapped,
+    );
+  }
+}
+
+/// Word / phrase card in the selected learning language with Listen and
+/// Save to Living Dictionary (deduplicated via [LingAiSavedWords]).
+class _PhraseOfTheDayCard extends StatefulWidget {
+  const _PhraseOfTheDayCard({
+    required this.greeting,
+    required this.isDark,
+    required this.onListen,
+    this.dictionaryService,
+  });
+
+  final HomeGreetingInfo greeting;
+  final bool isDark;
+  final VoidCallback onListen;
+  final LivingDictionaryService? dictionaryService;
+
+  @override
+  State<_PhraseOfTheDayCard> createState() => _PhraseOfTheDayCardState();
+}
+
+class _PhraseOfTheDayCardState extends State<_PhraseOfTheDayCard> {
+  bool _saving = false;
+
+  Future<void> _saveToDictionary() async {
+    final langKey = widget.greeting.languageKey;
+    if (langKey == null || _saving) return;
+    final word = widget.greeting.word;
+    if (LingAiSavedWords.isSaved(langKey, word)) return;
+    setState(() => _saving = true);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      await (widget.dictionaryService ?? LivingDictionaryService()).addEntry(
+        language: langKey,
+        lemma: word,
+        translation: widget.greeting.meaning,
+        entrySource: 'home_phrase',
+      );
+      LingAiSavedWords.mark(langKey, word);
+      messenger?.showSnackBar(
+        SnackBar(content: Text('Saved "$word" to Living Dictionary')),
+      );
+    } catch (_) {
+      messenger?.showSnackBar(
+        SnackBar(content: Text('Could not save "$word" right now')),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final langKey = widget.greeting.languageKey ?? '';
+    final langDisplay = widget.greeting.languageDisplay ?? '';
+    final ink = widget.isDark
+        ? Theme.of(context).colorScheme.onSurface
+        : LingAiPalette.ink;
+    final muted = LingAiPalette.secondaryInk(context);
+    final cardBg = widget.isDark
+        ? Theme.of(context).colorScheme.surfaceContainerLow
+        : LingAiPalette.surface;
+
+    return Container(
+      key: const Key('home-phrase-card'),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'PHRASE · ${langDisplay.toUpperCase()}',
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.7,
+                    color: LingAiPalette.red,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                BidiText(
+                  widget.greeting.word,
+                  style: TextStyle(
+                    fontFamily: LingAfriqFonts.text,
+                    fontFamilyFallback: LingAfriqFonts.textFallback,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: ink,
+                    height: LingAfriqFonts.bodyMinHeight,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  widget.greeting.meaning,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            key: const Key('home-phrase-listen'),
+            onPressed: widget.onListen,
+            tooltip: 'Listen',
+            style: IconButton.styleFrom(
+              backgroundColor: LingAiPalette.tintWarm(context),
+              foregroundColor: LingAiPalette.ink,
+            ),
+            icon: const Icon(Icons.volume_up_rounded, size: 20),
+          ),
+          const SizedBox(width: 6),
+          ValueListenableBuilder<Set<String>>(
+            valueListenable: LingAiSavedWords.saved,
+            builder: (context, _, __) {
+              final saved = LingAiSavedWords.isSaved(
+                langKey,
+                widget.greeting.word,
+              );
+              return FilledButton.icon(
+                key: const Key('home-phrase-save'),
+                onPressed: (saved || _saving) ? null : _saveToDictionary,
+                style: FilledButton.styleFrom(
+                  backgroundColor: saved
+                      ? LingAiPalette.gold
+                      : LingAiPalette.red,
+                  foregroundColor: saved ? LingAiPalette.ink : Colors.white,
+                  disabledBackgroundColor: LingAiPalette.gold,
+                  disabledForegroundColor: LingAiPalette.ink,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  minimumSize: const Size(0, 40),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: Icon(
+                  saved ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
+                  size: 17,
+                ),
+                label: Text(
+                  saved ? 'Saved' : (_saving ? '...' : 'Save'),
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 2-column grid of Featured Languages as flat editorial art cards
+/// (falls back to 1 column on narrow phones or large text scale).
+/// Uses a single outer [LayoutBuilder] (no [IntrinsicHeight] / nested
+/// [LayoutBuilder]) so layout and semantics stay clean at every size/scale.
+class _FeaturedLanguagesGrid extends StatelessWidget {
+  const _FeaturedLanguagesGrid({
+    required this.languages,
+    required this.isDark,
+    required this.isKidsMode,
+    required this.reduceMotion,
+    required this.onLanguageTap,
+  });
+
+  final List<Language> languages;
+  final bool isDark;
+  final bool isKidsMode;
+  final bool reduceMotion;
+  final ValueChanged<Language> onLanguageTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final singleCol = screenWidth < 350 || scale >= 1.5;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final totalW = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : screenWidth - 32;
+        final cardW = singleCol ? totalW : (totalW - 12) / 2;
+
+        Widget buildCard(int index) {
+          final lang = languages[index];
+          Widget card = _LanguageArtCard(
+            language: lang,
+            artWidth: cardW,
+            isDark: isDark,
+            isKidsMode: isKidsMode,
+            onTap: () => onLanguageTap(lang),
+          );
+          if (!reduceMotion) {
+            card = card
+                .animate(delay: (index * 35).ms)
+                .fadeIn(duration: 260.ms)
+                .slideY(begin: 0.06, duration: 260.ms);
+          }
+          return card;
+        }
+
+        if (singleCol) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < languages.length; i++) ...[
+                buildCard(i),
+                if (i < languages.length - 1) const SizedBox(height: 12),
+              ],
+            ],
+          );
+        }
+
+        final rows = <Widget>[];
+        for (var i = 0; i < languages.length; i += 2) {
+          rows.add(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: buildCard(i)),
+                const SizedBox(width: 12),
+                if (i + 1 < languages.length)
+                  Expanded(child: buildCard(i + 1))
+                else
+                  const Expanded(child: SizedBox.shrink()),
+              ],
+            ),
+          );
+          if (i + 2 < languages.length) rows.add(const SizedBox(height: 12));
+        }
+        return Column(children: rows);
+      },
+    );
+  }
+}
+
+class _LanguageArtCard extends StatelessWidget {
+  const _LanguageArtCard({
+    required this.language,
+    required this.artWidth,
+    required this.isDark,
+    required this.isKidsMode,
+    required this.onTap,
+  });
+
+  final Language language;
+  final double artWidth;
+  final bool isDark;
+  final bool isKidsMode;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10nOf(context);
+    final progress = _languageProgress(language);
+    final percent = (progress * 100).toInt();
+    final isLocked = !language.is_published;
+    final pal = homeLanguageCardPalette(language.name);
+    final semanticsLabel = isLocked
+        ? l.homeCardLocked(language.name)
+        : progress > 0
+        ? l.homeCardProgress(language.name, percent)
+        : l.homeCardStart(language.name);
+    final cardBg = isDark
+        ? Theme.of(context).colorScheme.surfaceContainerLow
+        : LingAiPalette.surface;
+    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+    final muted = LingAiPalette.secondaryInk(context);
+    final artHeight = isKidsMode ? 96.0 : 84.0;
+
+    return Opacity(
+      opacity: isLocked ? 0.65 : 1.0,
+      child: Semantics(
+        button: !isLocked,
+        label: semanticsLabel,
+        excludeSemantics: true,
+        child: Material(
+          color: cardBg,
+          borderRadius: BorderRadius.circular(20),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  label: l.homeFlag(language.name),
+                  excludeSemantics: true,
+                  child: Stack(
+                    children: [
+                      LanguageArt(
+                        name: language.name,
+                        imageUrl: language.background,
+                        width: artWidth,
+                        height: artHeight,
+                        borderRadius: BorderRadius.zero,
+                        flat: true,
+                        showMotif: false,
+                        monogramFontSize: 38,
+                      ),
+                      if (isLocked)
+                        PositionedDirectional(
+                          top: 8,
+                          end: 8,
+                          child: Container(
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              color: LingAiPalette.ink.withValues(alpha: 0.72),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.lock_outline_rounded,
+                              size: 14,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.all(isKidsMode ? 14 : 12),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: isKidsMode ? 90 : 82),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              language.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: LingAfriqFonts.display,
+                                fontSize: isKidsMode ? 17 : 16,
+                                fontWeight: FontWeight.w700,
+                                color: ink,
+                              ),
+                            ),
+                            if (_nativeLine(language.name) case final line?) ...[
+                              const SizedBox(height: 2),
+                              BidiText(
+                                line,
+                                key: const ValueKey('lang-native'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: LingAfriqFonts.text,
+                                  fontFamilyFallback: LingAfriqFonts.textFallback,
+                                  fontSize: 12,
+                                  color: muted,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        if (isLocked)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Theme.of(context).colorScheme.surfaceContainerHigh
+                                  : const Color(0xFFEFE7DF),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              l.homeComingSoon,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: muted,
+                              ),
+                            ),
+                          )
+                        else if (progress > 0) ...[
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(999),
+                            child: LinearProgressIndicator(
+                              value: progress,
+                              minHeight: 5,
+                              backgroundColor: const Color(0xFFEFE7DF),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                LingAiPalette.red,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  l.homePercentComplete(percent),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: muted,
+                                  ),
+                                ),
+                              ),
+                              const Text(
+                                'Continue',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: LingAiPalette.red,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ] else
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  l.homeStartLearning,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: muted,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: pal.bg,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  'Start',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: pal.fg,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Restyled Kids mode / pending guardian banner as a friendly flat labelled card.
+class _NoticeBanner extends StatelessWidget {
+  const _NoticeBanner({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.label,
+    required this.reduceMotion,
+    required this.background,
+    required this.foreground,
+    required this.chipColor,
+    required this.chipIconColor,
+    this.mascotPose,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final String label;
+  final bool reduceMotion;
+  final Color background;
+  final Color foreground;
+  final Color chipColor;
+  final Color chipIconColor;
+  final LingAiMascotPose? mascotPose;
+
+  @override
+  Widget build(BuildContext context) {
+    final banner = Semantics(
+      container: true,
+      liveRegion: true,
+      label: label,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: chipColor,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, size: 20, color: chipIconColor),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: foreground,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    body,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: foreground.withValues(alpha: 0.85),
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (mascotPose != null) ...[
+              const SizedBox(width: 8),
+              LingAiMascot(
+                pose: mascotPose!,
+                size: 46,
+                decorative: true,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+
+    if (reduceMotion) return banner;
+    return banner.animate().fadeIn(duration: 260.ms).slideY(begin: -0.06);
+  }
+}
+
+/// Today's goal as a ring. Fills over 600 ms on open; instant with Reduce Motion.
 class _GoalRing extends StatelessWidget {
   const _GoalRing({
     required this.progress,
@@ -878,7 +2862,10 @@ class _GoalRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.textScalerOf(context).scale(64).clamp(64.0, 96.0);
+    final size = MediaQuery.textScalerOf(context).scale(64).clamp(64.0, 92.0);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final ink = isDark ? Theme.of(context).colorScheme.onSurface : LingAiPalette.ink;
+
     return Semantics(
       label: label,
       excludeSemantics: true,
@@ -897,13 +2884,11 @@ class _GoalRing extends StatelessWidget {
             children: [
               CircularProgressIndicator(
                 value: value,
-                strokeWidth: 6,
+                strokeWidth: 6.5,
                 strokeCap: StrokeCap.round,
-                backgroundColor: Theme.of(context).colorScheme.onTertiaryContainer.withValues(
-                  alpha: 0.18,
-                ),
+                backgroundColor: const Color(0xFFEFE7DF),
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  Theme.of(context).colorScheme.primary,
+                  percent >= 100 ? LingAiPalette.gold : LingAiPalette.red,
                 ),
               ),
               Padding(
@@ -914,17 +2899,19 @@ class _GoalRing extends StatelessWidget {
                     children: [
                       Text(
                         l10nOf(context).shellPercent(percent.toString()),
-                        style: PanAfricanTypography.titleSmall(context)
-                            .copyWith(
-                              color: Theme.of(context).colorScheme.onTertiaryContainer,
-                              fontWeight: FontWeight.w800,
-                            ),
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: ink,
+                        ),
                       ),
                       Text(
                         caption,
-                        style: PanAfricanTypography.labelSmall(
-                          context,
-                        ).copyWith(color: Theme.of(context).colorScheme.onTertiaryContainer),
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          color: LingAiPalette.secondaryInk(context),
+                        ),
                       ),
                     ],
                   ),
@@ -939,7 +2926,6 @@ class _GoalRing extends StatelessWidget {
 }
 
 /// "Kiswahili · Habari": the language's own name and a greeting in it.
-/// Omitted when it would only repeat the English name.
 String? _nativeLine(String name) {
   final id = languageIdentity(name);
   final parts = [

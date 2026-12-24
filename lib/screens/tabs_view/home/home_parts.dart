@@ -5,6 +5,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 
 /// Bundled illustrations for languages that ship with their own art.
 const Map<String, String> kLanguageArtAssets = {
@@ -209,58 +210,183 @@ String languageMonogram(String name) {
   return ch.toUpperCase();
 }
 
+/// Brand-safe flat editorial colours for Home art cards:
+/// #C7463A crimson, #EB8937 warm orange (dark ink), #F7CB46 gold (dark ink),
+/// terracotta, plum, espresso, ochre, warm charcoal, burnt sienna.
+/// No navy, no #1B7340/green, no gradients. All pairs clear AA contrast.
+typedef HomeCardPalette = ({Color bg, Color fg, Color chipBg, Color chipFg});
+
+const List<HomeCardPalette> _kHomeCardPalettes = <HomeCardPalette>[
+  (
+    bg: Color(0xFFC7463A),
+    fg: Color(0xFFFFFFFF),
+    chipBg: Color(0xFF9F3329),
+    chipFg: Color(0xFFFFFFFF),
+  ),
+  (
+    bg: Color(0xFFEB8937),
+    fg: Color(0xFF2B2320),
+    chipBg: Color(0xFFD57220),
+    chipFg: Color(0xFF2B2320),
+  ),
+  (
+    bg: Color(0xFFF7CB46),
+    fg: Color(0xFF2B2320),
+    chipBg: Color(0xFFDFB026),
+    chipFg: Color(0xFF2B2320),
+  ),
+  (
+    bg: Color(0xFF7A342A),
+    fg: Color(0xFFFFFFFF),
+    chipBg: Color(0xFF5E261E),
+    chipFg: Color(0xFFFFFFFF),
+  ),
+  (
+    bg: Color(0xFF6B3548),
+    fg: Color(0xFFFFFFFF),
+    chipBg: Color(0xFF502535),
+    chipFg: Color(0xFFFFFFFF),
+  ),
+  (
+    bg: Color(0xFF5A3921),
+    fg: Color(0xFFFFFFFF),
+    chipBg: Color(0xFF422917),
+    chipFg: Color(0xFFFFFFFF),
+  ),
+  (
+    bg: Color(0xFF8A4A10),
+    fg: Color(0xFFFFFFFF),
+    chipBg: Color(0xFF6B380A),
+    chipFg: Color(0xFFFFFFFF),
+  ),
+  (
+    bg: Color(0xFF4A423C),
+    fg: Color(0xFFFFFFFF),
+    chipBg: Color(0xFF332D29),
+    chipFg: Color(0xFFFFFFFF),
+  ),
+];
+
+const Map<String, int> _kNamedHomePaletteIndex = <String, int>{
+  'swahili': 0,
+  'yoruba': 1,
+  'hausa': 6,
+  'zulu': 4,
+  'igbo': 2,
+  'pidgin': 5,
+  'amharic': 3,
+  'twi': 7,
+  'xhosa': 4,
+  'igala': 3,
+  'tiv': 1,
+  'wolof': 0,
+  'shona': 5,
+  'somali': 6,
+  'darija': 7,
+};
+
+HomeCardPalette homeLanguageCardPalette(String name) {
+  final lower = name.toLowerCase();
+  for (final e in _kNamedHomePaletteIndex.entries) {
+    if (lower.contains(e.key)) {
+      return _kHomeCardPalettes[e.value];
+    }
+  }
+  return _kHomeCardPalettes[_stableHash(lower) % _kHomeCardPalettes.length];
+}
+
 /// A designed tile per language: remote art when the API has it, else the
-/// bundled illustration framed in the language's colour, else its palette,
-/// geometric motif and native-script monogram. Never the generic globe.
+/// bundled illustration framed in the language's colour, else its palette
+/// and native-script monogram. When [flat] is true, renders a clean solid
+/// editorial surface with no gradients, no outer border frame, and no
+/// texture motif (used on the redesigned Home art cards).
 class LanguageArt extends StatelessWidget {
-  const LanguageArt({super.key, required this.name, this.imageUrl, this.size});
+  const LanguageArt({
+    super.key,
+    required this.name,
+    this.imageUrl,
+    this.size,
+    this.width,
+    this.height,
+    this.borderRadius,
+    this.flat = false,
+    this.showMotif = true,
+    this.monogramFontSize,
+  });
 
   final String name;
   final String? imageUrl;
   final double? size;
+  final double? width;
+  final double? height;
+  final BorderRadius? borderRadius;
+  final bool flat;
+  final bool showMotif;
+  final double? monogramFontSize;
 
   @override
   Widget build(BuildContext context) {
     final s = size ?? 56.w;
+    final w = width ?? s;
+    final h = height ?? s;
     final id = languageIdentity(name);
-    final local = _local(context, s, id);
+    final local = _local(context, w, h, id);
     final url = imageUrl ?? '';
     final child = url.isEmpty
         ? local
         : CachedNetworkImage(
             imageUrl: url,
-            width: s,
-            height: s,
+            width: w,
+            height: h,
             fit: BoxFit.cover,
             placeholder: (_, __) => local,
             errorWidget: (_, __, ___) => local,
           );
+    final radius = borderRadius ?? BorderRadius.circular(PanAfricanRadius.md);
+    if (flat) {
+      return SizedBox(
+        width: w,
+        height: h,
+        child: ClipRRect(borderRadius: radius, child: child),
+      );
+    }
     return Container(
-      width: s,
-      height: s,
+      width: w,
+      height: h,
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
         color: id.accent,
         borderRadius: BorderRadius.circular(PanAfricanRadius.md + 2),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(PanAfricanRadius.md),
+        borderRadius: radius,
         child: child,
       ),
     );
   }
 
-  Widget _local(BuildContext context, double s, LanguageIdentity id) {
+  Widget _local(
+    BuildContext context,
+    double w,
+    double h,
+    LanguageIdentity id,
+  ) {
     final asset = languageArtAsset(name);
+    final shortest = w < h ? w : h;
+    final pal = homeLanguageCardPalette(name);
+    final fgColor = flat ? pal.fg : Colors.white;
+    final bgColor = flat ? pal.bg : id.base;
     final mono = Text(
       languageMonogram(name),
       textScaler: TextScaler.noScaling,
       style: PanAfricanTypography.headlineLarge(context).copyWith(
         fontWeight: FontWeight.w900,
-        fontSize: s * 0.42,
+        fontSize: monogramFontSize ?? shortest * 0.44,
         height: 1,
-        color: Colors.white,
-        shadows: const [Shadow(blurRadius: 4, color: LingAfriqTokens.hex66000000)],
+        color: fgColor,
+        shadows: flat
+            ? null
+            : const [Shadow(blurRadius: 4, color: LingAfriqTokens.hex66000000)],
       ),
     );
     if (asset != null) {
@@ -269,16 +395,40 @@ class LanguageArt extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(asset, fit: BoxFit.cover),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.transparent, id.base.withValues(alpha: 0.85)],
+          if (flat)
+            Align(
+              alignment: AlignmentDirectional.bottomStart,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: pal.bg,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    languageMonogram(name),
+                    textScaler: TextScaler.noScaling,
+                    style: PanAfricanTypography.labelLarge(context).copyWith(
+                      color: pal.fg,
+                      fontWeight: FontWeight.w900,
+                      height: 1,
+                    ),
+                  ),
+                ),
+              ),
+            )
+          else ...[
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: id.base.withValues(alpha: 0.45),
               ),
             ),
-          ),
-          Align(alignment: const Alignment(0, 0.55), child: mono),
+            Align(alignment: const Alignment(0, 0.55), child: mono),
+          ],
         ],
       );
     }
@@ -286,19 +436,12 @@ class LanguageArt extends StatelessWidget {
       key: const ValueKey('lang-art-monogram'),
       fit: StackFit.expand,
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color.lerp(id.base, id.accent, 0.18)!, id.base],
-            ),
+        ColoredBox(color: bgColor),
+        if (showMotif)
+          CustomPaint(
+            key: ValueKey('motif-${id.motif.name}'),
+            painter: MotifPainter(id.motif, id.accent),
           ),
-        ),
-        CustomPaint(
-          key: ValueKey('motif-${id.motif.name}'),
-          painter: MotifPainter(id.motif, id.accent),
-        ),
         Center(child: mono),
       ],
     );
@@ -427,8 +570,9 @@ class MotifPainter extends CustomPainter {
       old.motif != motif || old.color != color;
 }
 
-/// One designed panel for Home's empty / offline / error states: a tinted
-/// medallion, a title, one sentence and one action.
+/// One designed panel for Home's empty / offline / error states: a calm flat
+/// tinted card with Tope's borderless mascot (or medallion icon fallback),
+/// a clear title, one sentence, and one high-contrast action button.
 class HomeStatePanel extends StatelessWidget {
   const HomeStatePanel({
     super.key,
@@ -439,6 +583,10 @@ class HomeStatePanel extends StatelessWidget {
     required this.actionLabel,
     required this.onAction,
     this.actionIcon,
+    this.mascotPose,
+    this.surfaceColor,
+    this.buttonColor,
+    this.buttonForegroundColor,
   });
 
   final IconData icon;
@@ -448,9 +596,27 @@ class HomeStatePanel extends StatelessWidget {
   final String actionLabel;
   final IconData? actionIcon;
   final VoidCallback onAction;
+  final LingAiMascotPose? mascotPose;
+  final Color? surfaceColor;
+  final Color? buttonColor;
+  final Color? buttonForegroundColor;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = surfaceColor ??
+        (isDark
+            ? Theme.of(context).colorScheme.surfaceContainerLow
+            : tint.withValues(alpha: 0.08));
+    final ink = isDark
+        ? Theme.of(context).colorScheme.onSurface
+        : const Color(0xFF2B2320);
+    final muted = isDark
+        ? Theme.of(context).colorScheme.onSurfaceVariant
+        : const Color(0xFF6B5C54);
+    final btnBg = buttonColor ?? const Color(0xFFC7463A);
+    final btnFg = buttonForegroundColor ?? Colors.white;
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
         PanAfricanSpacing.md,
@@ -461,90 +627,113 @@ class HomeStatePanel extends StatelessWidget {
       child: Semantics(
         container: true,
         liveRegion: true,
-        child: Column(
-          children: [
-            SizedBox(
-              width: 112.w,
-              height: 112.w,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: tint.withValues(alpha: 0.14),
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(
+            horizontal: PanAfricanSpacing.lg,
+            vertical: PanAfricanSpacing.xl,
+          ),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Column(
+            children: [
+              if (mascotPose != null)
+                Stack(
+                  alignment: Alignment.bottomRight,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 10, bottom: 4),
+                      child: LingAiMascot(
+                        pose: mascotPose!,
+                        size: 96,
+                        decorative: true,
+                      ),
                     ),
-                  ),
-                  Container(
-                    width: 76.w,
-                    height: 76.w,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: tint.withValues(alpha: 0.24),
+                    ExcludeSemantics(
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: isDark ? const Color(0xFF2B2320) : Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(icon, size: 18, color: tint),
+                      ),
                     ),
+                  ],
+                )
+              else
+                SizedBox(
+                  width: 96.w,
+                  height: 96.w,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: tint.withValues(alpha: 0.14),
+                        ),
+                      ),
+                      ExcludeSemantics(
+                        child: Icon(icon, size: 40.w, color: tint),
+                      ),
+                    ],
                   ),
-                  ExcludeSemantics(
-                    child: Icon(icon, size: 40.w, color: tint),
+                ),
+              SizedBox(height: PanAfricanSpacing.md),
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: PanAfricanTypography.titleLarge(context).copyWith(
+                    color: ink,
+                    fontWeight: FontWeight.w800,
                   ),
-                  PositionedDirectional(
-                    top: 8.w,
-                    end: 10.w,
-                    child: _Dot(context.panSecondary, 12),
-                  ),
-                  PositionedDirectional(
-                    bottom: 14.w,
-                    start: 6.w,
-                    child: _Dot(context.panTertiary, 8),
-                  ),
-                ],
+                ),
               ),
-            ),
-            SizedBox(height: PanAfricanSpacing.md),
-            Semantics(
-              header: true,
-              child: Text(
-                title,
+              SizedBox(height: PanAfricanSpacing.xs),
+              Text(
+                body,
                 textAlign: TextAlign.center,
-                style: PanAfricanTypography.titleLarge(context),
+                style: PanAfricanTypography.bodyMedium(context).copyWith(
+                  color: muted,
+                  height: 1.4,
+                ),
               ),
-            ),
-            SizedBox(height: PanAfricanSpacing.xs),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: PanAfricanTypography.bodyMedium(context),
-            ),
-            SizedBox(height: PanAfricanSpacing.lg),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48, minWidth: 160),
-              child: FilledButton.icon(
-                onPressed: onAction,
-                icon: Icon(actionIcon ?? Icons.refresh_rounded),
-                label: Text(actionLabel),
+              SizedBox(height: PanAfricanSpacing.lg),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48, minWidth: 180),
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: btnBg,
+                    foregroundColor: btnFg,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  onPressed: onAction,
+                  icon: Icon(actionIcon ?? Icons.refresh_rounded, size: 20),
+                  label: Text(
+                    actionLabel,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _Dot extends StatelessWidget {
-  const _Dot(this.color, this.size);
-  final Color color;
-  final double size;
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-  );
-}
-
-/// Skeleton for the language list while it loads: a Continue-card block and
-/// three tile rows in the real layout, softly pulsing (static under reduced
-/// motion), plus a visible caption so the wait is explained in words.
+/// Skeleton shaped like the redesigned Home: quick-actions row, unit header
+/// band, dominant Continue card, phrase card, and 2-column Featured Languages
+/// art cards. Soft flat pulse (static under reduced motion).
 class HomeSkeleton extends StatefulWidget {
   const HomeSkeleton({super.key, required this.caption});
   final String caption;
@@ -581,12 +770,12 @@ class _HomeSkeletonState extends State<HomeSkeleton>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final base = isDark
-        ? PanAfricanColors.neutralDark
-        : PanAfricanColors.neutralLightest;
+        ? Theme.of(context).colorScheme.surfaceContainerHigh
+        : const Color(0xFFEDE5DC);
     final hi = isDark
-        ? PanAfricanColors.neutralMedium
-        : LingAfriqTokens.hexFFE3E8E5;
-    Widget block(double h, {double? w, double r = 12}) => AnimatedBuilder(
+        ? Theme.of(context).colorScheme.surfaceContainerHighest
+        : const Color(0xFFF6F1EB);
+    Widget block(double h, {double? w, double r = 14}) => AnimatedBuilder(
       animation: _c,
       builder: (_, __) => Container(
         height: h,
@@ -606,30 +795,42 @@ class _HomeSkeletonState extends State<HomeSkeleton>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ExcludeSemantics(child: block(120.w, r: 20)),
-            SizedBox(height: PanAfricanSpacing.lg),
-            ExcludeSemantics(child: block(22.w, w: 180.w, r: 8)),
-            for (var i = 0; i < 3; i++) ...[
-              SizedBox(height: PanAfricanSpacing.sm),
-              ExcludeSemantics(
-                child: Row(
-                  children: [
-                    block(56.w, w: 56.w),
-                    SizedBox(width: PanAfricanSpacing.md),
+            ExcludeSemantics(
+              child: Row(
+                children: [
+                  for (var i = 0; i < 4; i++) ...[
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          block(16.w, w: 140.w, r: 6),
-                          SizedBox(height: PanAfricanSpacing.xs),
-                          block(10.w, r: 6),
+                          block(52, r: 16),
+                          const SizedBox(height: 6),
+                          block(10, w: 42, r: 5),
                         ],
                       ),
                     ),
+                    if (i < 3) const SizedBox(width: 10),
                   ],
-                ),
+                ],
               ),
-            ],
+            ),
+            SizedBox(height: PanAfricanSpacing.lg),
+            ExcludeSemantics(child: block(46, r: 14)),
+            const SizedBox(height: 10),
+            ExcludeSemantics(child: block(158, r: 22)),
+            SizedBox(height: PanAfricanSpacing.md),
+            ExcludeSemantics(child: block(86, r: 20)),
+            SizedBox(height: PanAfricanSpacing.lg),
+            ExcludeSemantics(child: block(22, w: 180, r: 8)),
+            SizedBox(height: PanAfricanSpacing.sm),
+            ExcludeSemantics(
+              child: Row(
+                children: [
+                  Expanded(child: block(168, r: 20)),
+                  const SizedBox(width: 12),
+                  Expanded(child: block(168, r: 20)),
+                ],
+              ),
+            ),
             SizedBox(height: PanAfricanSpacing.md),
             Center(
               child: Text(
