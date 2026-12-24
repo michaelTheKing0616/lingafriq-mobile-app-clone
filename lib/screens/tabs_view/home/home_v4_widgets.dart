@@ -504,7 +504,7 @@ class HomeV4StreakCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          padding: const EdgeInsets.fromLTRB(14, 9, 12, 9),
           decoration: BoxDecoration(
             color: celebration
                 ? LingAiPalette.goldTint
@@ -525,7 +525,7 @@ class HomeV4StreakCard extends StatelessWidget {
                 child: Icon(
                   celebration
                       ? Icons.workspace_premium_rounded
-                      : Icons.flag_rounded,
+                      : Icons.local_fire_department_rounded,
                   color: LingAiPalette.ink,
                   size: 22,
                 ),

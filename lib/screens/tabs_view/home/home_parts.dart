@@ -929,31 +929,9 @@ class HomeStatePanel extends StatelessWidget {
           ),
           child: Column(
             children: [
+              // The mascot stands alone: no corner badge (v6).
               if (mascotPose != null)
-                Stack(
-                  alignment: Alignment.bottomRight,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 10, bottom: 4),
-                      child: LingAiMascot(
-                        pose: mascotPose!,
-                        size: 96,
-                        decorative: true,
-                      ),
-                    ),
-                    ExcludeSemantics(
-                      child: Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF2B2320) : Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(icon, size: 18, color: tint),
-                      ),
-                    ),
-                  ],
-                )
+                LingAiMascot(pose: mascotPose!, size: 96, decorative: true)
               else
                 SizedBox(
                   width: 96.w,

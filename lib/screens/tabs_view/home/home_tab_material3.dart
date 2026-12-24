@@ -772,7 +772,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                 ),
                 onPractice: () => _openLingAi(context),
               ),
-              top: 10,
+              top: 8,
             ),
             pad(
               _MiniLessonPath(
@@ -786,7 +786,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                   onPractice: () => _openLingAi(context),
                 ),
               ),
-              top: 8,
+              top: 4,
             ),
           ],
           pad(
@@ -1062,7 +1062,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                     ),
                     top: PanAfricanSpacing.sm,
                   ),
-                  if (streakCard != null) pad(streakCard, top: 12),
+                  if (streakCard != null) pad(streakCard, top: 8),
                   ...listSlivers,
                 ],
               ),
@@ -1454,7 +1454,7 @@ class _HeroCard extends StatelessWidget {
                 ),
               ],
             ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           // Daily goal as a clear target with a flat red bar (v4 item 3).
           Semantics(
             label: onDailyGoals == null ? null : 'Daily goals',
@@ -1468,7 +1468,7 @@ class _HeroCard extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
-                  vertical: 12,
+                  vertical: 8,
                 ),
                 decoration: BoxDecoration(
                   color: isDark
@@ -1480,7 +1480,7 @@ class _HeroCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           // Week streak strip, always shown; days without stored entries stay
           // neutral (never invented).
           _WeeklyDotsStrip(
@@ -1650,35 +1650,7 @@ class _TodayGoalStrip extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            if (!done) ...[
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: LingAiPalette.gold,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.bolt_rounded,
-                      size: 13,
-                      color: LingAiPalette.ink,
-                    ),
-                    SizedBox(width: 2),
-                    Text(
-                      'XP reward',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: LingAiPalette.ink,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            // No XP pill: daily goals store no XP amount (v6).
             if (done) ...[
               const SizedBox(width: 8),
               Container(
@@ -1941,7 +1913,7 @@ class _UnitHeaderBand extends StatelessWidget {
         : null;
     return Container(
       key: const Key('home-unit-header'),
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 10, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 10, 10),
       decoration: BoxDecoration(
         color: LingAiPalette.red,
         borderRadius: BorderRadius.circular(18),
@@ -2157,7 +2129,7 @@ class _ContinueCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                height: isKidsMode ? 160 : 148,
+                height: isKidsMode ? 84 : 66,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -2165,7 +2137,7 @@ class _ContinueCard extends StatelessWidget {
                       name: language.name,
                       imageUrl: language.background,
                       width: double.infinity,
-                      height: isKidsMode ? 160 : 148,
+                      height: isKidsMode ? 84 : 66,
                       radius: 0,
                     ),
                   ],
@@ -2174,9 +2146,9 @@ class _ContinueCard extends StatelessWidget {
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   isKidsMode ? 16 : 14,
-                  12,
+                  8,
                   isKidsMode ? 16 : 14,
-                  isKidsMode ? 16 : 14,
+                  isKidsMode ? 14 : 10,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2207,7 +2179,7 @@ class _ContinueCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     Row(
                       children: [
                         Expanded(
@@ -2311,7 +2283,7 @@ class _MiniLessonPath extends StatelessWidget {
   static const double _node = 64;
   static const double _currentNode = 76;
   static const double _rowH = 100;
-  static const double _topPad = 8;
+  static const double _topPad = 0;
   static const List<double> _wave = [0, 0.62, 0.95, 0.62, 0, -0.62, -0.95];
 
   @override
