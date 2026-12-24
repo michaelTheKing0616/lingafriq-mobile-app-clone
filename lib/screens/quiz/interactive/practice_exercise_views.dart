@@ -401,15 +401,18 @@ class _ImageChoiceState extends State<_ImageChoice> {
                   return LqTactile(
                     selected: sel,
                     state: state,
-                    semanticLabel: 'Picture: $t',
+                    semanticLabel: 'Picture ${widget.tiles.indexOf(t) + 1}',
                     onTap: v == null ? () => setState(() => _sel = t) : null,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Expanded(child: Center(child: LineArt(concept: t, size: 96, framed: false))),
-                        const SizedBox(height: 6),
-                        Text(t, style: lqText(14, color: LqColors.muted)),
-                      ],
+                    // No visible caption: the English concept name would give
+                    // the answer away. Screen readers hear only the position.
+                    child: Center(
+                      child: LineArt(
+                        concept: t,
+                        size: 120,
+                        framed: false,
+                        semanticLabel:
+                            'Picture ${widget.tiles.indexOf(t) + 1}',
+                      ),
                     ),
                   );
                 },
