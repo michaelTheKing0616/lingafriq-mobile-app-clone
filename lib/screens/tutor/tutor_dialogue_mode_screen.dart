@@ -254,13 +254,16 @@ Rules:
                           ),
                         ),
                         Expanded(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(
-                              'Practice Dialogue',
-                              maxLines: 1,
-                              style: lqText(22, weight: FontWeight.w800),
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 12),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                'Practice Dialogue',
+                                maxLines: 1,
+                                style: lqText(22, weight: FontWeight.w800),
+                              ),
                             ),
                           ),
                         ),

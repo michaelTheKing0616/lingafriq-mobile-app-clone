@@ -10,6 +10,7 @@ import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'package:lingafriq/screens/magazine/culture_magazine_screen_enhanced.dart';
 import 'package:lingafriq/services/content/curriculum_audio_service.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
+import 'package:lingafriq/widgets/portrait_video_player.dart';
 
 /// Engaging stage bodies for the ten-stage authentic lesson flow
 /// (lesson engagement plan, items 1-5). White canvas, red / orange / gold.
@@ -387,6 +388,85 @@ class AuthenticOpeningStage extends ConsumerWidget {
   }
 }
 
+
+/// Optional, skippable context-scene lesson video (16:9) built on the shared
+/// [PortraitPlayerPage]. In widget tests a still preview card is shown instead
+/// so tests never start the network video player.
+class ContextSceneVideo extends StatelessWidget {
+  const ContextSceneVideo({
+    super.key,
+    required this.videoUrl,
+    required this.language,
+    this.onSkip,
+  });
+
+  final String videoUrl;
+  final String language;
+  final VoidCallback? onSkip;
+
+  static bool get _inWidgetTest =>
+      WidgetsBinding.instance.runtimeType.toString().contains(
+        'TestWidgetsFlutterBinding',
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final player = _inWidgetTest
+        ? Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                lqScenicAsset(language),
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
+              const ColoredBox(color: Color(0x33000000)),
+              const Center(
+                child: Icon(
+                  Icons.play_circle_fill_rounded,
+                  size: 64,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          )
+        : PortraitPlayerPage(videoUrl: videoUrl);
+    return Column(
+      key: const Key('context-scene-video'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Watch the scene',
+                style: lqText(16, weight: FontWeight.w800),
+              ),
+            ),
+            if (onSkip != null)
+              TextButton(
+                key: const Key('context-scene-video-skip'),
+                onPressed: onSkip,
+                child: Text(
+                  'Skip video',
+                  style: lqText(14, weight: FontWeight.w800, color: LqColors.accent),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Semantics(
+          label: 'Lesson video',
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: AspectRatio(aspectRatio: 16 / 9, child: player),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 // ---------------------------------------------------------------- stage 2
 
 /// Context scene: the lesson dialogue as chat bubbles between two cast
@@ -410,6 +490,7 @@ class _AuthenticDialogueStageState
   final Set<int> _shown = {};
   bool _showAll = false;
   bool _playing = false;
+  bool _videoSkipped = false;
 
   List<Map<String, String>> get _lines =>
       (widget.lesson.dialogue?.script ?? const <Map<String, String>>[])
@@ -440,9 +521,20 @@ class _AuthenticDialogueStageState
       'assets/images/cast_still_Zuri.png',
     ];
     final scene = (d?.scene ?? '').trim();
+    final videoUrl = (widget.lesson.videoUrl ?? '').trim();
+    final showVideo = videoUrl.isNotEmpty && !_videoSkipped;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
+        if (showVideo) ...[
+          ContextSceneVideo(
+            videoUrl: videoUrl,
+            language: widget.language,
+            onSkip: () => setState(() => _videoSkipped = true),
+          ),
+          const SizedBox(height: 14),
+        ],
+        if (!showVideo)
         LqScenicBanner(
           language: widget.language,
           caption: scene.isEmpty ? 'Listen to the scene' : scene,
@@ -907,8 +999,8 @@ class _AuthenticVocabStageState extends ConsumerState<AuthenticVocabStage> {
     final meanings = [...pairs]
       ..sort((a, b) => b.meaning.compareTo(a.meaning));
     final done = _matched.length == pairs.length;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -995,16 +1087,10 @@ class _AuthenticVocabStageState extends ConsumerState<AuthenticVocabStage> {
             ),
           ],
         ),
-        Expanded(
-          child: Center(
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(18),
                     child: AspectRatio(
-                      aspectRatio: 16 / 7,
+                      aspectRatio: 16 / 5,
                       child: Image.asset(
                         lqScenicAsset(widget.language),
                         fit: BoxFit.cover,
@@ -1012,7 +1098,7 @@ class _AuthenticVocabStageState extends ConsumerState<AuthenticVocabStage> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
                   Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -1020,7 +1106,7 @@ class _AuthenticVocabStageState extends ConsumerState<AuthenticVocabStage> {
               pose: done
                   ? LingAiMascotPose.thumbsUp
                   : LingAiMascotPose.pointRight,
-              size: 150,
+              size: 104,
             ),
             const SizedBox(width: 8),
             Text(
@@ -1029,7 +1115,7 @@ class _AuthenticVocabStageState extends ConsumerState<AuthenticVocabStage> {
             ),
           ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
@@ -1049,12 +1135,7 @@ class _AuthenticVocabStageState extends ConsumerState<AuthenticVocabStage> {
                       style: lqText(15, weight: FontWeight.w700),
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
+        ],
       ),
     );
   }

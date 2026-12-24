@@ -55,6 +55,7 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
         .toList();
     final hasDialogue = (dialogue?.script ?? const <Map<String, String>>[])
         .any((d) => (d['text'] ?? '').trim().isNotEmpty);
+    final hasContextVideo = (lesson.videoUrl ?? '').trim().isNotEmpty;
     final cultureNote =
         (lesson.culturalNotes ??
                 bundled?['cultural_notes']?.toString() ??
@@ -73,7 +74,7 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
 
     final available = <int>[
       0,
-      if (hasDialogue) 1,
+      if (hasDialogue || hasContextVideo) 1,
       if (vocab.isNotEmpty) 2,
       if (vocab.isNotEmpty) 3,
       if (grammar.isNotEmpty || vocab.isNotEmpty) 4,

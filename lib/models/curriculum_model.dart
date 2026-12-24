@@ -169,6 +169,9 @@ class CurriculumLesson {
   final String? polieRoleplayPrompt;
   final String? polieRoleplayPersona;
 
+  /// Optional context-scene lesson video (e.g. `lesson/Session_01_Lesson_01.mp4`).
+  final String? videoUrl;
+
   CurriculumLesson({
     required this.id,
     required this.title,
@@ -183,6 +186,7 @@ class CurriculumLesson {
     this.culturalNotes,
     this.polieRoleplayPrompt,
     this.polieRoleplayPersona,
+    this.videoUrl,
   });
 
   factory CurriculumLesson.fromMap(Map<String, dynamic> map) {
@@ -222,6 +226,10 @@ class CurriculumLesson {
       culturalNotes: map['cultural_notes'] as String?,
       polieRoleplayPrompt: roleplay?['prompt'] as String?,
       polieRoleplayPersona: roleplay?['persona'] as String?,
+      videoUrl:
+          (map['video_url'] ?? map['videoUrl'] ?? map['video'])
+              ?.toString()
+              .trim(),
     );
   }
 

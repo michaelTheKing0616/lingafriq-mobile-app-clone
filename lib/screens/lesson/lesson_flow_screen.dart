@@ -17,6 +17,8 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/lingafriq_scaffold.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
+import 'package:lingafriq/widgets/points_and_profile_image_builder.dart'
+    show kHeaderAvatarDisc;
 import 'package:lingafriq/widgets/portrait_video_player.dart';
 import 'package:loading_overlay_pro/loading_overlay_pro.dart';
 import 'package:lingafriq/widgets/gamification/combo_display_widget.dart';
@@ -536,18 +538,24 @@ class _LessonFlowBody extends HookConsumerWidget {
                                 ),
                               ],
                             ).expand(),
-                            Container(
+                            DecoratedBox(
+                              key: const Key('header-avatar-disc'),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: kHeaderAvatarDisc,
+                                border: Border.all(color: Colors.white, width: 2),
+                              ),
+                              child: SizedBox(
                               width: 0.07.sh,
                               height: 0.07.sh,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: LqColors.surface,
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              alignment: Alignment.center,
+                              child: ClipOval(
+                              child: Center(
                               child: LingAiMascot(
                                 pose: LingAiMascotPose.determined,
                                 size: 0.06.sh,
+                              ),
+                              ),
+                              ),
                               ),
                             ),
                             SizedBox(width: 16.w),
