@@ -24,19 +24,14 @@ class GamificationPreloader extends StatelessWidget {
       icon: Icons.emoji_events_rounded,
       terms: [
         FeatureTerm(
-          term: 'Ngwenya',
-          definition: 'Main currency earned from all activities. Use for purchases and upgrades.',
-          example: 'Earn 50 Ngwenya for completing a lesson',
-        ),
-        FeatureTerm(
           term: 'Cowries',
-          definition: 'Traditional currency earned from daily check-ins and streaks.',
+          definition: 'Everyday currency earned from lessons, daily check-ins and streaks.',
           example: 'Get 20 Cowries for your daily check-in',
         ),
         FeatureTerm(
-          term: 'Ancestral Beads',
-          definition: 'Rare currency from special achievements and cultural milestones.',
-          example: 'Earn 5 Beads for perfect week streak',
+          term: 'Manillas',
+          definition: 'Rare currency earned from special badges and cultural milestones.',
+          example: 'Earn Manillas for a 100-day streak badge',
         ),
         FeatureTerm(
           term: 'Ubuntu Streak',

@@ -118,7 +118,6 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
           // Award bonus currency for high ratings
           await ref.read(gamificationProvider.notifier).awardCurrency(
             cowries: 50, // Bonus cowries for review
-            ancestralBeads: 5, // Bonus beads
           );
         }
 
@@ -624,7 +623,7 @@ class _GamifiedReviewScreenState extends ConsumerState<GamifiedReviewScreen> {
                     // A real reward is granted for 4-5 star ratings, so it is
                     // stated quietly (no gift icon).
                     Text(
-                      'Thanks for rating: 50 Cowries + 5 Ancestral Beads',
+                      'Thanks for rating: 50 Cowries',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13.sp,

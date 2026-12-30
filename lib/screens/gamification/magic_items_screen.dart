@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/gamification/collectible_emblem.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -82,9 +83,9 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
       payload: _gamificationPayload,
       keys: const <String>['cowries', 'ngwenya'],
     );
-    final int? storedBeads = _honestBalance(
+    final int? storedManillas = _honestBalance(
       payload: _gamificationPayload,
-      keys: const <String>['ancestralBeads', 'ancestral_beads'],
+      keys: const <String>['manillas'],
     );
 
     if (_isLoading && _availableItems.isEmpty && !_loadFailed) {
@@ -149,7 +150,7 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
                       children: [
                         _buildCurrencyDisplay(
                           context,
-                          emoji: '🐚',
+                          currency: WalletCurrency.cowries,
                           value: storedCowries,
                           label: 'Cowries',
                         ),
@@ -160,9 +161,9 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
                         ),
                         _buildCurrencyDisplay(
                           context,
-                          emoji: '💎',
-                          value: storedBeads,
-                          label: 'Beads',
+                          currency: WalletCurrency.manillas,
+                          value: storedManillas,
+                          label: 'Manillas',
                         ),
                       ],
                     ),
@@ -197,7 +198,7 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
 
   Widget _buildCurrencyDisplay(
     BuildContext context, {
-    required String emoji,
+    required WalletCurrency currency,
     required int? value,
     required String label,
   }) {
@@ -205,7 +206,7 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
 
     return Column(
       children: [
-        Text(emoji, style: TextStyle(fontSize: 28.sp)),
+        CurrencyIcon(currency: currency, size: 28.w),
         SizedBox(height: PanAfricanSpacing.xxs),
         if (value != null)
           Text(
@@ -233,20 +234,20 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
       payload: _gamificationPayload,
       keys: const <String>['cowries', 'ngwenya'],
     );
-    final int? storedBeads = _honestBalance(
+    final int? storedManillas = _honestBalance(
       payload: _gamificationPayload,
-      keys: const <String>['ancestralBeads', 'ancestral_beads'],
+      keys: const <String>['manillas'],
     );
 
     if (item.costBeads != null &&
         item.costBeads! > 0 &&
-        storedBeads != null &&
-        storedBeads < item.costBeads!) {
+        storedManillas != null &&
+        storedManillas < item.costBeads!) {
       HapticFeedback.heavyImpact();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Not enough Ancestral Beads',
+            'Not enough Manillas',
             style: PanAfricanTypography.bodyMedium(
               context,
               color: colorScheme.onPrimary,
@@ -365,7 +366,7 @@ class _MagicItemsScreenState extends ConsumerState<MagicItemsScreen> {
                     ),
                   ),
                 if (item.costBeads != null && item.costBeads! > 0) ...[
-                  Text('💎', style: TextStyle(fontSize: 18.sp)),
+                  const CurrencyIcon(currency: WalletCurrency.manillas, size: 18),
                   SizedBox(width: PanAfricanSpacing.xxs),
                   Text(
                     '${item.costBeads}',
@@ -697,7 +698,7 @@ class _MagicItemCard extends StatelessWidget {
                           item.costBeads! > 0)
                         Text(' + ', style: PanAfricanTypography.labelSmall(context)),
                       if (item.costBeads != null && item.costBeads! > 0) ...[
-                        Text('💎', style: TextStyle(fontSize: 12.sp)),
+                        const CurrencyIcon(currency: WalletCurrency.manillas, size: 14),
                         SizedBox(width: PanAfricanSpacing.xxxs),
                         Text(
                           '${item.costBeads}',

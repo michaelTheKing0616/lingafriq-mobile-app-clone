@@ -365,7 +365,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'user_gamification': jsonEncode(<String, dynamic>{
         'cowries': 17,
-        'ancestralBeads': 2,
+        'manillas': 2,
       }),
     });
     _adapter.catalog = const _RouteResponse(
@@ -387,7 +387,7 @@ void main() {
     await _pump(
       tester,
       overrides: _overrides(
-        model: UserGamificationModel(cowries: 17, ancestralBeads: 2),
+        model: UserGamificationModel(cowries: 17, manillas: 2),
       ),
     );
 
@@ -398,7 +398,7 @@ void main() {
     await _dispose(tester);
   });
 
-  testWidgets('missing cowries and beads stay unlabeled', (tester) async {
+  testWidgets('missing cowries and manillas stay unlabeled', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'user_gamification': jsonEncode(<String, dynamic>{}),
     });
@@ -414,7 +414,7 @@ void main() {
 
     expect(find.text('0'), findsNothing);
     expect(find.text('Cowries'), findsOneWidget);
-    expect(find.text('Beads'), findsOneWidget);
+    expect(find.text('Manillas'), findsOneWidget);
     await _dispose(tester);
   });
 
@@ -422,7 +422,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'user_gamification': jsonEncode(<String, dynamic>{
         'cowries': 0,
-        'ancestralBeads': 0,
+        'manillas': 0,
       }),
     });
     _adapter.catalog = const _RouteResponse(
@@ -433,7 +433,7 @@ void main() {
     await _pump(
       tester,
       overrides: _overrides(
-        model: UserGamificationModel(cowries: 0, ancestralBeads: 0),
+        model: UserGamificationModel(cowries: 0, manillas: 0),
       ),
     );
 

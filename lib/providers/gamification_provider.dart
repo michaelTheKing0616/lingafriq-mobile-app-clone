@@ -400,12 +400,12 @@ class GamificationProvider extends Notifier<GamificationState> {
 
     final newBadges = List<String>.from(state.gamification.unlockedBadges)..add(badgeId);
 
-    // Rare badges used to pay Ancestral Beads; they now pay Manillas.
+    // Rare badges pay Manillas. The server credits them when the unlocked badge
+    // syncs, so the balance shown comes from the server, not a local tally.
     final cowriesBonus = badge.cowriesReward;
     state = state.copyWith(gamification: state.gamification.copyWith(
       unlockedBadges: newBadges,
       cowries: state.gamification.cowries + cowriesBonus,
-      manillas: state.gamification.manillas + badge.beadsReward,
     ));
 
     // Award XP for badge
@@ -413,6 +413,9 @@ class GamificationProvider extends Notifier<GamificationState> {
 
     await _saveGamification();
     await _syncToBackend();
+    if (badge.beadsReward > 0) {
+      await _pushBadgeSyncAndRefresh();
+    }
 
     // React with Rive
     try {
@@ -847,7 +850,13 @@ class GamificationProvider extends Notifier<GamificationState> {
         final data = (balanceRes.data as Map)['data'] as Map?;
         final backendData = await api.getGamification(user.id.toString());
         if (backendData != null && backendData.isNotEmpty) {
-          final merged = Map<String, dynamic>.from(backendData);
+          final merged = Map<String, dynamic>.from(
+            backendData['data'] is Map ? backendData['data'] as Map : backendData,
+          );
+          if (!merged.containsKey('manillas')) {
+            // Older server without Manillas: keep the last known balance.
+            merged['manillas'] = state.gamification.manillas;
+          }
           if (data != null) {
             merged['xp'] = data['xp'];
             merged['cowries'] = data['cowries'];
@@ -866,6 +875,26 @@ class GamificationProvider extends Notifier<GamificationState> {
       logger.error('Error syncing gamification with backend', tag: 'gamification', error: e);
       state = state.copyWith();
     }
+  }
+
+  /// Push unlocked badges now so the server can credit rare-badge Manillas, then
+  /// reload the wallet from the server ledger. Offline: the outbox retries later.
+  Future<void> _pushBadgeSyncAndRefresh() async {
+    try {
+      final user = ref.read(userProvider);
+      if (user == null) return;
+      await ref.read(client).post(
+        ApiContract.url(ApiContract.gamification.sync),
+        data: {
+          'user_id': user.id.toString(),
+          'gamification': state.gamification.toSyncPayload(),
+          'timestamp': DateTime.now().toIso8601String(),
+        },
+      );
+    } catch (e) {
+      logger.warn('Badge sync deferred to outbox', tag: 'gamification');
+    }
+    await _syncWithBackend();
   }
 
   Future<void> _syncToBackend() async {
