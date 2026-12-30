@@ -3,12 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/screens/passport/passport_credential_screen.dart';
 import 'package:lingafriq/services/passport/passport_service.dart';
 
+import '../../compliance/golden_kit.dart';
 import '../../golden/golden_harness.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() {
+  setUpAll(() async {
+    await loadComplianceFonts('test/screens/passport/passport_credential_share_golden_test.dart');
     goldenFileComparator = ThresholdGoldenComparator(
       Uri.parse('test/screens/passport/passport_credential_share_golden_test.dart'),
     );
@@ -22,7 +24,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(fontFamily: goldenFontFamily),
+        theme: complianceTheme(),
         home: PassportCredentialScreen(
           verifyToken: 'payload.sig',
           level: 'B1',

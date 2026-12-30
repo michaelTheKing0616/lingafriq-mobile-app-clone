@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/ai/personas/persona_claim_chip.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 
+import '../compliance/golden_kit.dart';
 import 'golden_harness.dart';
 
 void main() {
@@ -10,6 +11,7 @@ void main() {
 
   setUpAll(() async {
     await loadPinnedFont();
+    await loadComplianceFonts('test/golden/persona_claim_chip_test.dart');
     goldenFileComparator = ThresholdGoldenComparator(
       Uri.parse('test/golden/persona_claim_chip_test.dart'),
     );
@@ -19,7 +21,7 @@ void main() {
     await pinSurface(tester, size: const Size(360, 140));
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(fontFamily: goldenFontFamily),
+        theme: complianceTheme(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const Scaffold(
@@ -42,7 +44,7 @@ void main() {
     await pinSurface(tester, size: const Size(360, 140));
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(fontFamily: goldenFontFamily),
+        theme: complianceTheme(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const Scaffold(

@@ -2,21 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/screens/passport/passport_credential_screen.dart';
 
+import '../../compliance/golden_kit.dart';
 import '../../golden/golden_harness.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() {
+  setUpAll(() async {
+    await loadComplianceFonts('test/screens/passport/passport_credential_methodology_test.dart');
     goldenFileComparator = ThresholdGoldenComparator(
       Uri.parse('test/screens/passport/passport_credential_methodology_test.dart'),
     );
   });
 
   testWidgets('methodology_link_golden shows CEFR methodology row', (tester) async {
+    tester.view.physicalSize = const Size(400, 1100);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(fontFamily: goldenFontFamily),
+        theme: complianceTheme(),
         home: const PassportCredentialScreen(
           verifyToken: 'payload.sig',
           level: 'B1',

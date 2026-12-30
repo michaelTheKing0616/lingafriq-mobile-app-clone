@@ -9,6 +9,7 @@ import 'package:lingafriq/avatars/cast/cast_file_cache.dart';
 import 'package:lingafriq/screens/onboarding/unified_onboarding_screen.dart';
 import 'package:rive/rive.dart';
 
+import '../compliance/golden_kit.dart';
 import '../golden/golden_harness.dart';
 import 'onboarding_art.dart';
 import '../screens/onboarding/unified_onboarding_screen_test.dart' hide main;
@@ -84,6 +85,7 @@ void main() {
       Uri.parse('test/onboarding/unified_steps_golden_test.dart'),
     );
     await loadPinnedFont();
+    await loadComplianceFonts('test/onboarding/unified_steps_golden_test.dart');
     await GoogleFonts.pendingFonts([
       for (final w in [
         FontWeight.w400,

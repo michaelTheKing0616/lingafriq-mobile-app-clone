@@ -1,6 +1,9 @@
 // P1-029 AC4 widget test: pumps CurriculumScreenMaterial3 in its real coming-soon state.
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lingafriq/app_theme.dart';
+
+import '../../compliance/golden_kit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
@@ -44,6 +47,9 @@ class _LoadedBundleCurriculumProvider extends CurriculumProvider {
 }
 
 void main() {
+  setUpAll(
+    () => loadComplianceFonts('test/screens/curriculum/p1_029_coming_soon_widget_test.dart'),
+  );
   testWidgets('P1-029_AC4_unverified_language_shows_coming_soon_widget',
       (tester) async {
     // The test font (Ahem) is far wider than real fonts; a larger surface keeps
@@ -79,12 +85,8 @@ void main() {
     semantics.dispose();
   });
 
-  // ux_spec.goldens: language_coming_soon, light + dark. The design system
-  // exposes no ThemeData, so the stock Material light/dark themes are used.
-  for (final entry in {
-    'light': ThemeData.light(),
-    'dark': ThemeData.dark(),
-  }.entries) {
+  // ux_spec.goldens: language_coming_soon, light + dark, using the app themes.
+  for (final entry in {'light': lightTheme, 'dark': darkTheme}.entries) {
     testWidgets('P1-029_AC4_language_coming_soon_golden_${entry.key}',
         (tester) async {
       tester.view.physicalSize = const Size(1600, 2400);
