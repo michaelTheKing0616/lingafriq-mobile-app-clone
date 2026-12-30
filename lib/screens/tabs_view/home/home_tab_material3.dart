@@ -1748,8 +1748,8 @@ class _TodayGoalStrip extends StatelessWidget {
             value: progress,
             minHeight: 10,
             backgroundColor: Theme.of(context).brightness == Brightness.dark
-                ? const Color(0xFF9C8E84)
-                : const Color(0xFF8C7B70),
+                ? const Color(0xFF4A403B)
+                : const Color(0xFFEDE7E1),
             valueColor: AlwaysStoppedAnimation<Color>(
               done ? LingAiPalette.gold : LingAiPalette.red,
             ),
