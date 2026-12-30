@@ -655,9 +655,11 @@ class UnifiedOnboardingScreen extends HookConsumerWidget {
                 currentStep.value == 0 &&
                 !villageStoryOpen.value)
               Positioned(
+                // Below the progress bar so the labelled control never covers it.
                 top:
                     MediaQuery.of(context).padding.top +
-                    ModernGriotSpacing.xxs.h,
+                    ModernGriotSpacing.xxs.h +
+                    20,
                 right: ModernGriotSpacing.sm.w,
                 child: _VillageStoryButton(
                   onPressed: () => villageStoryOpen.value = true,
@@ -1124,30 +1126,22 @@ class _VillageStoryButton extends StatelessWidget {
         label: _bidi(context, label),
         button: true,
         child: ExcludeSemantics(
-          child: IconButton(
-          key: const ValueKey('village-story-open'),
-          tooltip: label,
-          onPressed: onPressed,
-          padding: EdgeInsets.zero,
-          icon: const Icon(
-            Icons.park_rounded,
-            color: ModernGriotColors.onSurface,
-            size: 22,
-          ),
-          style: IconButton.styleFrom(
-            foregroundColor: ModernGriotColors.onSurface,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            minimumSize: const Size(
-              ModernGriotLayout.minTouchTarget,
-              ModernGriotLayout.minTouchTarget,
+          child: TextButton.icon(
+            key: const ValueKey('village-story-open'),
+            onPressed: onPressed,
+            icon: const Icon(Icons.auto_stories_outlined, size: 20),
+            label: Text(_bidi(context, label.replaceAll('\n', ' '))),
+            style: TextButton.styleFrom(
+              foregroundColor: ModernGriotColors.onSurface,
+              minimumSize: const Size(
+                ModernGriotLayout.minTouchTarget,
+                ModernGriotLayout.minTouchTarget,
+              ),
+              padding: EdgeInsets.symmetric(
+                horizontal: ModernGriotSpacing.sm.w,
+              ),
             ),
-            maximumSize: const Size(
-              ModernGriotLayout.minTouchTarget,
-              ModernGriotLayout.minTouchTarget,
-            ),
-            padding: EdgeInsets.zero,
           ),
-        ),
         ),
       ),
     );

@@ -16,17 +16,16 @@ class _WelcomeStep extends StatelessWidget {
               SizedBox(
                     width: side,
                     height: side,
-                    child: ClipRect(
-                      child: OverflowBox(
-                        maxHeight: double.infinity,
-                        alignment: Alignment.topCenter,
-                        child: OnboardingAvatarWidget(
-                          step: OnboardingStep.welcome,
-                          size: side,
-                          animate: true,
-                          showDialogue: false,
-                          showCaption: false,
-                        ),
+                    // Scale down to fit instead of clipping, so the LingAI
+                    // circle always stays a full circle.
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: OnboardingAvatarWidget(
+                      step: OnboardingStep.welcome,
+                      size: side,
+                      animate: true,
+                      showDialogue: false,
+                      showCaption: false,
                       ),
                     ),
                   )
@@ -190,27 +189,18 @@ class _WelcomeStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            ModernGriotColors.tertiaryContainer,
-            ModernGriotColors.surface,
-            ModernGriotColors.surfaceContainerLow,
-          ],
-          stops: [0.0, 0.55, 1.0],
-        ),
-      ),
+      color: Colors.white,
       child: ResponsiveSafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             final textScale = MediaQuery.textScalerOf(context).scale(1);
             final useScroll = textScale >= 1.5;
+            // Room for the labelled village-story control under the progress bar.
+            final storyBand = ModernGriotLayout.minTouchTarget.h;
             final polieSide = math.min(
               constraints.maxWidth - ModernGriotSpacing.lg.w * 2,
               // ~55% of the viewport at default scale; shrink when text grows.
-              constraints.maxHeight * (useScroll ? 0.28 : 0.55),
+              (constraints.maxHeight - storyBand) * (useScroll ? 0.2 : 0.55),
             );
 
             if (useScroll) {
@@ -229,7 +219,7 @@ class _WelcomeStep extends StatelessWidget {
                       child: SingleChildScrollView(
                         child: Column(
                           children: [
-                            SizedBox(height: ModernGriotSpacing.xl.h),
+                            SizedBox(height: storyBand + ModernGriotSpacing.md.h),
                             SizedBox(
                               height: polieSide,
                               width: double.infinity,
@@ -256,6 +246,7 @@ class _WelcomeStep extends StatelessWidget {
               ),
               child: Column(
                 children: [
+                  SizedBox(height: storyBand),
                   Expanded(flex: 55, child: _poliePlane(context, polieSide)),
                   ..._copyAndActions(context),
                   SizedBox(height: ModernGriotSpacing.xs.h),
