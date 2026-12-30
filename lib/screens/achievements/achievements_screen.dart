@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/gamification/collectible_emblem.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart' hide Badge;
@@ -312,12 +313,15 @@ class _StoredAwardsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<_AwardCellData> awards = <_AwardCellData>[
       ...badges.map(
-        (Badge badge) => _AwardCellData(label: badge.name, iconText: badge.icon),
+        (Badge badge) =>
+            _AwardCellData(label: badge.name, iconText: badge.icon, id: badge.id, catalog: 'badge'),
       ),
       ...achievements.map(
         (Achievement achievement) => _AwardCellData(
           label: achievement.name,
           iconText: achievement.icon,
+          id: achievement.id,
+          catalog: 'achievement',
         ),
       ),
     ];
@@ -345,10 +349,17 @@ class _StoredAwardsSection extends StatelessWidget {
 }
 
 class _AwardCellData {
-  const _AwardCellData({required this.label, required this.iconText});
+  const _AwardCellData({
+    required this.label,
+    required this.iconText,
+    this.id = '',
+    this.catalog,
+  });
 
   final String label;
   final String iconText;
+  final String id;
+  final String? catalog;
 }
 
 class _AwardCell extends StatelessWidget {
@@ -368,7 +379,7 @@ class _AwardCell extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(award.iconText, style: TextStyle(fontSize: 20.sp)),
+          CollectibleBadgeIcon(id: award.id, catalog: award.catalog, size: 44),
           SizedBox(height: 4.h),
           Text(
             award.label,

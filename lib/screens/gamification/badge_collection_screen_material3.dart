@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/gamification/collectible_emblem.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -238,7 +239,6 @@ class _BadgeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final rarity = badge['rarity'] ?? 'common';
     final color = _getRarityColor(context, rarity);
-    final icon = badge['icon'] ?? '🏆';
     final colorScheme = Theme.of(context).colorScheme;
 
     final badgeName = badge['name'] ?? 'Badge';
@@ -304,9 +304,11 @@ class _BadgeCard extends StatelessWidget {
                     ),
                     child: Center(
                       child: ExcludeSemantics(
-                        child: Text(
-                          icon,
-                          style: TextStyle(fontSize: 32.sp),
+                        child: CollectibleBadgeIcon(
+                          id: badge['id']?.toString() ?? '',
+                          catalog: 'badge',
+                          size: 56.w,
+                          locked: !isUnlocked,
                         ),
                       ),
                     ),

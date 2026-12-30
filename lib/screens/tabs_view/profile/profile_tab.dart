@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/gamification/collectible_emblem.dart';
 import 'dart:convert';
 
 import 'package:intl/intl.dart' show DateFormat;
@@ -1096,14 +1097,6 @@ class _LangRow extends StatelessWidget {
   }
 }
 
-IconData _badgeIcon(AchievementType t) => switch (t) {
-  AchievementType.streak => Icons.local_fire_department_rounded,
-  AchievementType.xp => Icons.bolt_rounded,
-  AchievementType.trophy => Icons.emoji_events_rounded,
-  AchievementType.medal => Icons.military_tech_rounded,
-  AchievementType.milestone => Icons.flag_rounded,
-  AchievementType.badge => Icons.workspace_premium_rounded,
-};
 
 /// Pack 05/10: three badges (unlocked first, locked as outlines) + view all.
 class _Badges extends StatelessWidget {
@@ -1197,10 +1190,11 @@ class _BadgeView extends StatelessWidget {
                 width: 3,
               ),
             ),
-            child: Icon(
-              on ? _badgeIcon(a.type) : Icons.lock_rounded,
-              size: 30,
-              color: on ? LingAfriqTokens.hexFF5C3B00 : scheme.onSurfaceVariant,
+            child: CollectibleBadgeIcon(
+              id: a.id,
+              catalog: 'achievement',
+              size: 52,
+              locked: !on,
             ),
           ),
           SizedBox(height: PanAfricanSpacing.xxs),

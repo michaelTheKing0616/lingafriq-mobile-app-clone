@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/gamification/collectible_emblem.dart';
 import 'package:flutter/material.dart' hide Badge;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../providers/gamification_provider.dart';
@@ -116,12 +117,11 @@ class _BadgeCard extends StatelessWidget {
                     : Colors.transparent,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                _getBadgeIcon(badge.category.name),
-                size: 32.sp,
-                color: isUnlocked
-                    ? context.panSecondary
-                    : (isDark ? Colors.grey[600] : Colors.grey[400]),
+              child: CollectibleBadgeIcon(
+                id: badge.id,
+                catalog: 'badge',
+                size: 40.sp,
+                locked: !isUnlocked,
               ),
             ),
             SizedBox(height: PanAfricanSpacing.xxs),
@@ -163,24 +163,6 @@ class _BadgeCard extends StatelessWidget {
     );
   }
 
-  IconData _getBadgeIcon(String category) {
-    switch (category.toLowerCase()) {
-      case 'streak':
-        return Icons.local_fire_department_rounded;
-      case 'level':
-        return Icons.star_rounded;
-      case 'achievement':
-        return Icons.emoji_events_rounded;
-      case 'social':
-        return Icons.people_rounded;
-      case 'learning':
-        return Icons.school_rounded;
-      case 'game':
-        return Icons.sports_esports_rounded;
-      default:
-        return Icons.workspace_premium_rounded;
-    }
-  }
 }
 
 /// Badge detail dialog
@@ -220,10 +202,11 @@ class BadgeDetailDialog extends StatelessWidget {
                     : Colors.grey.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.workspace_premium_rounded,
-                size: 64.sp,
-                color: isUnlocked ? context.panSecondary : Colors.grey,
+              child: CollectibleBadgeIcon(
+                id: badge.id,
+                catalog: 'badge',
+                size: 80.sp,
+                locked: !isUnlocked,
               ),
             ),
             SizedBox(height: PanAfricanSpacing.md),

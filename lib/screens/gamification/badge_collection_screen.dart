@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/gamification/collectible_emblem.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart' hide Badge;
@@ -308,9 +309,11 @@ class _BadgeCard extends StatelessWidget {
                       boxShadow: isUnlocked ? PanAfricanShadows.glow(rarityColor) : null,
                     ),
                     child: Center(
-                      child: Text(
-                        badge.icon,
-                        style: TextStyle(fontSize: 32.sp),
+                      child: CollectibleBadgeIcon(
+                        id: badge.id,
+                        catalog: 'badge',
+                        size: 56.w,
+                        locked: !isUnlocked,
                       ),
                     ),
                   ),
