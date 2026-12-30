@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/avatars/cast/cast_file_cache.dart';
 import 'package:lingafriq/avatars/cast/cast_session.dart';
 import 'package:lingafriq/avatars/cast/cast_stage.dart';
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 import 'package:rive/rive.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 
 import '../../golden/golden_harness.dart';
 
@@ -60,11 +62,22 @@ void main() {
               ),
             ),
           );
-          await _untilRive(tester);
+          await _untilMascot(tester);
           session.expression(expression, 0.85);
-          final widget = tester.widget<RiveWidget>(find.byType(RiveWidget));
-          widget.controller.active = false;
           await tester.pump();
+          await _untilMascot(tester);
+          const expected = <String, LingAiMascotPose>{
+            'neutral': LingAiMascotPose.idle,
+            'happy': LingAiMascotPose.welcome,
+            'encouraging': LingAiMascotPose.welcome,
+            'thinking': LingAiMascotPose.idle,
+            'concerned': LingAiMascotPose.sad,
+          };
+          expect(find.byType(LingAiCharacter), findsOneWidget);
+          expect(
+            tester.widget<LingAiCharacter>(find.byType(LingAiCharacter)).pose,
+            expected[expression],
+          );
 
           expect(tester.getSize(find.byType(CastChip)), Size.square(size));
           await expectLater(
@@ -79,14 +92,33 @@ void main() {
   }
 }
 
-Future<void> _untilRive(WidgetTester tester) async {
+Future<void> _untilMascot(WidgetTester tester) async {
+  final mascot = find.descendant(
+    of: find.byType(CastStage),
+    matching: find.byType(LingAiCharacter),
+  );
   for (var i = 0; i < 40; i++) {
-    // Let real-time asset futures settle; the fake clock cannot run them.
+    if (mascot.evaluate().isNotEmpty) {
+      final images = find
+          .descendant(of: mascot, matching: find.byType(Image))
+          .evaluate()
+          .toList();
+      await tester.runAsync(() async {
+        for (final e in images) {
+          await precacheImage((e.widget as Image).image, e);
+        }
+      });
+      await tester.pump();
+      final raw = find.descendant(of: mascot, matching: find.byType(RawImage));
+      if (raw.evaluate().isNotEmpty &&
+          tester.widget<RawImage>(raw).image != null) {
+        return;
+      }
+    }
     await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
     );
     await tester.pump(const Duration(milliseconds: 50));
-    if (find.byType(RiveWidget).evaluate().isNotEmpty) return;
   }
-  fail('CharacterChip did not produce a RiveWidget');
+  fail('CharacterChip did not produce a decoded LingAI mascot');
 }

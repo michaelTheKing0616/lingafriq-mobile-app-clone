@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/avatars/cast/cast_stage.dart';
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 import 'package:lingafriq/avatars/onboarding/onboarding_avatar_widget.dart';
 import 'package:rive/rive.dart';
 
@@ -96,35 +97,27 @@ void expectLastItemAboveBar(WidgetTester tester, String where) {
 /// (not the still), then advances a fixed 1 s so the intro has settled
 /// before a golden is taken. Fails if Rive never loads.
 Future<void> settleRive(WidgetTester tester) async {
-  for (var i = 0; i < 80; i++) {
-    final stages = find.byType(CastStage).evaluate().toList();
-    final loaded = stages.every(
-      (e) => find
-          .descendant(
-            of: find.byWidget(e.widget),
-            matching: find.byType(RiveWidget),
-          )
-          .evaluate()
-          .isNotEmpty,
-    );
-    if (stages.isNotEmpty && loaded) break;
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump();
-  }
+  await settleArt(tester);
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
+  await settleArt(tester);
   expect(find.byType(CastStage), findsWidgets, reason: 'welcome shows Polie');
   for (final e in find.byType(CastStage).evaluate()) {
+    final of = find.byWidget(e.widget);
     expect(
-      find.descendant(
-        of: find.byWidget(e.widget),
-        matching: find.byType(RiveWidget),
-      ),
+      find.descendant(of: of, matching: find.byType(LingAiCharacter)),
       findsOneWidget,
-      reason: 'golden must capture the settled Rive frame, not the still',
+      reason: 'golden must capture the LingAI mascot',
+    );
+    final raws = find
+        .descendant(of: of, matching: find.byType(RawImage))
+        .evaluate()
+        .map((e) => e.widget as RawImage);
+    expect(
+      raws.any((r) => r.image != null),
+      isTrue,
+      reason: 'golden must capture the decoded LingAI mascot',
     );
   }
 }
