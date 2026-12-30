@@ -503,6 +503,41 @@ class _LessonFlowBody extends HookConsumerWidget {
                       children: [
                         Row(
                           children: [
+                              if (MediaQuery.textScalerOf(context).scale(10) > 13)
+                                Row(
+                                  children: [
+                                    IconButton(
+                                  key: const Key('lesson-close'),
+                                  tooltip: l.lessonExit,
+                                  constraints: const BoxConstraints(
+                                    minWidth: 48,
+                                    minHeight: 48,
+                                  ),
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    color: LqColors.ink,
+                                  ),
+                                  onPressed: askToExit,
+                                ),
+                                    Expanded(
+                                      child: BidiText(
+                                        lessonTitle,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: PanAfricanTypography.titleLarge(
+                                          context,
+                                        ).copyWith(
+                                          color: LqColors.ink,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 18,
+                                          height: 1.15,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                  ],
+                                ).expand()
+                              else
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [

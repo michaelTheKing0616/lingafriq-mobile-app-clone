@@ -75,12 +75,17 @@ class _TutorialSectionWidgetState extends ConsumerState<TutorialSectionWidget> {
         Expanded(
           child: LayoutBuilder(
             builder: (context, box) {
-              final gap = box.maxHeight < 420 ? 12.0 : 20.0;
+              final gap =
+                  MediaQuery.textScalerOf(context).scale(10) > 13
+                      ? 4.0
+                      : box.maxHeight < 420
+                      ? 12.0
+                      : 20.0;
               final scale = MediaQuery.textScalerOf(context).scale(1);
               // Large text makes the phrase and example taller, so the
               // presenter gives up height and they stay fully visible.
               final speakerH = scale > 1.3
-                  ? (box.maxHeight * 0.30 / (scale * scale)).clamp(48.0, 240.0)
+                  ? (box.maxHeight * 0.24).clamp(72.0, 112.0)
                   : (box.maxHeight * 0.30).clamp(110.0, 240.0);
               final speaker =
                   kTutorialSpeakers[c.sectionId.abs() %
@@ -149,7 +154,7 @@ class _TutorialSectionWidgetState extends ConsumerState<TutorialSectionWidget> {
                 );
               }
               return SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: gap),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: scale > 1.3 ? 2 : gap),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     minHeight: (box.maxHeight - gap * 2).clamp(0, 1e9),
@@ -161,7 +166,36 @@ class _TutorialSectionWidgetState extends ConsumerState<TutorialSectionWidget> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _Eyebrow(label: l.lessonNewPhrase),
+                          if (scale > 1.3 && !hasVideo && !hasImage)
+                      Builder(
+                        builder: (context) {
+                          final topSpeaker =
+                              kTutorialSpeakers[c.sectionId.abs() %
+                                  kTutorialSpeakers.length];
+                          return Row(
+                            children: [
+                              Expanded(
+                                child: _Eyebrow(label: l.lessonNewPhrase),
+                              ),
+                              const SizedBox(width: 8),
+                              ExcludeSemantics(
+                  child: LingAiCharacter(
+                    key: const Key('tutorial-speaker'),
+                    pose: LingAiMascotPose.values.firstWhere(
+                      (p) => p.assetPath == topSpeaker,
+                      orElse: () => LingAiMascotPose.welcome,
+                    ),
+                    width: speakerH >= 96 ? 96 : 68,
+                    height: speakerH >= 96 ? 96 : 68,
+                    decorative: true,
+                  ),
+                ),
+                            ],
+                          );
+                        },
+                      )
+                    else
+                      _Eyebrow(label: l.lessonNewPhrase),
                           SizedBox(height: gap),
                           if (hasVideo)
                             Semantics(
@@ -190,7 +224,7 @@ class _TutorialSectionWidgetState extends ConsumerState<TutorialSectionWidget> {
                             ),
                           _PhraseBubble(
                             key: const Key('tutorial-phrase'),
-                            speaker: hasVideo || hasImage
+                            speaker: scale > 1.3 || hasVideo || hasImage
                                 ? null
                                 : kTutorialSpeakers[c.sectionId.abs() %
                                       kTutorialSpeakers.length],
@@ -237,7 +271,9 @@ class _TutorialSectionWidgetState extends ConsumerState<TutorialSectionWidget> {
         SafeArea(
           top: false,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.w),
+            padding: MediaQuery.textScalerOf(context).scale(10) > 13
+                ? const EdgeInsets.fromLTRB(16, 6, 16, 8)
+                : EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.w),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
@@ -375,8 +411,19 @@ class _PhraseBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = l10nOf(context);
+    final large = stacked && MediaQuery.textScalerOf(context).scale(10) > 13;
+    final title = BidiText(
+      phrase,
+      style: PanAfricanTypography.headlineSmall(context).copyWith(
+        fontWeight: FontWeight.w800,
+        fontSize: large ? 20 : null,
+        height: large ? 1.15 : null,
+      ),
+    );
     final bubble = Container(
-      padding: EdgeInsets.all(MediaQuery.sizeOf(context).width >= 600 ? 16 : 12),
+      padding: large
+          ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
+          : EdgeInsets.all(MediaQuery.sizeOf(context).width >= 600 ? 16 : 12),
       decoration: BoxDecoration(
         color: Theme.of(context).brightness == Brightness.dark
             ? PanAfricanColors.cardDark
@@ -387,17 +434,12 @@ class _PhraseBubble extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          BidiText(
-            phrase,
-            style: PanAfricanTypography.headlineSmall(
-              context,
-            ).copyWith(fontWeight: FontWeight.w800),
-          ),
+          title,
           if (onPlay != null) ...[
-            SizedBox(height: 12.w),
+            SizedBox(height: large ? 4 : 12.w),
             Wrap(
               spacing: 8,
-              runSpacing: 8,
+              runSpacing: large ? 4 : 8,
               children: [
                 _PlayButton(
                   key: const Key('tutorial-play'),
@@ -419,7 +461,7 @@ class _PhraseBubble extends StatelessWidget {
         ],
       ),
     );
-    if (speaker == null) return bubble;
+    if (speaker == null || large) return bubble;
     if (stacked) {
       return LayoutBuilder(
         builder: (context, constraints) {
@@ -514,6 +556,7 @@ class _PlayButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = ButtonStyle(
       minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+tapTargetSize: MediaQuery.textScalerOf(context).scale(10) > 13 ? MaterialTapTargetSize.shrinkWrap : null,
       padding: const WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
@@ -557,8 +600,9 @@ class _ExampleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final large = MediaQuery.textScalerOf(context).scale(10) > 13;
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: large ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6) : EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: PanAfricanColors.secondaryContainer,
         borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
@@ -576,12 +620,12 @@ class _ExampleCard extends StatelessWidget {
               fontWeight: FontWeight.w800,
             ),
           ),
-          SizedBox(height: 6.w),
+          SizedBox(height: large ? 2 : 6.w),
           BidiText(
             text,
             style: PanAfricanTypography.bodyLarge(
               context,
-            ).copyWith(height: 1.5, color: PanAfricanColors.neutralDarkest),
+            ).copyWith(height: large ? 1.2 : 1.5, color: PanAfricanColors.neutralDarkest),
           ),
         ],
       ),

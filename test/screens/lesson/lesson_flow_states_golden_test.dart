@@ -203,6 +203,14 @@ void main() {
         ).overrideWith((ref) => _FixtureNotifier(ref, _Mode.quiz)),
       ],
     );
+    final mascotContext = t.element(find.byType(LessonFlowScreen));
+    await t.runAsync(
+      () => precacheImage(
+        const AssetImage('assets/images/mascots/mascot_idle.png'),
+        mascotContext,
+      ),
+    );
+    await t.pumpAndSettle();
     expectNoLayoutErrors(t);
     await _golden(t, 'exercise_${goldenVariants.last.name}');
   });

@@ -14,6 +14,7 @@ import '../models/lesson_content.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 
 import 'lq_kit.dart';
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 import 'package:lingafriq/services/audio/african_tts_service.dart';
 import 'package:lingafriq/models/quiz_model.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
@@ -440,14 +441,36 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
             child: _LqOptionCard(
               backgroundColor: LqColors.canvas,
               borderColor: LqColors.border,
-              padding: EdgeInsets.all(compact ? 12 : 20.w),
+              padding: EdgeInsets.all(compact ? 10 : 20.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  BidiText(
-                    question.question,
-                    style: PanAfricanTypography.headlineSmall(context),
-                  ),
+                  Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: BidiText(
+                            question.question,
+                            style: compact
+                                ? PanAfricanTypography.headlineSmall(
+                                    context,
+                                  ).copyWith(fontSize: 18, height: 1.15)
+                                : PanAfricanTypography.headlineSmall(context),
+                          ),
+                        ),
+                        if (compact) ...[
+                          const SizedBox(width: 8),
+                          const ExcludeSemantics(
+                            child: LingAiCharacter(
+                              pose: LingAiMascotPose.idle,
+                              width: 64,
+                              height: 64,
+                              decorative: true,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   if (widget.vocabAudioLanguage != null &&
                       widget.vocabAudioText != null &&
                       widget.vocabAudioText!.trim().isNotEmpty) ...[
