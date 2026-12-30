@@ -392,7 +392,9 @@ class _Champion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = l10nOf(context);
-    final compact = MediaQuery.textScalerOf(context).scale(10) > 15;
+    final compact =
+        MediaQuery.textScalerOf(context).scale(10) > 15 ||
+        MediaQuery.sizeOf(context).height < 650;
     final xp = entry.xp;
     final xpLabel = xp == null ? null : l.lbXp(xp);
     if (compact) {
@@ -422,7 +424,7 @@ class _Champion extends StatelessWidget {
                     Text(
                       xpLabel,
                       style: const TextStyle(
-                        color: _gold,
+                        color: Colors.white,
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
@@ -455,7 +457,7 @@ class _Champion extends StatelessWidget {
               Text(
                 l.lbLeader,
                 style: const TextStyle(
-                  color: Colors.white70,
+                  color: Colors.white,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -506,7 +508,7 @@ class _Champion extends StatelessWidget {
                 Text(
                   xpLabel,
                   style: const TextStyle(
-                    color: _gold,
+                    color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
@@ -842,7 +844,7 @@ class _MeBar extends StatelessWidget {
                 Text(
                   l.lbXp(storedXp),
                   style: const TextStyle(
-                    color: _gold,
+                    color: Colors.white,
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                   ),
