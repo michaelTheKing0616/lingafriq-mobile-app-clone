@@ -138,7 +138,7 @@ PreferredSizeWidget _bar(
   required Widget title,
   List<Widget> actions = const [],
 }) => AppBar(
-  backgroundColor: _chatRed,
+  backgroundColor: _navy,
   foregroundColor: Colors.white,
   elevation: 0,
   toolbarHeight: _compact(context) ? 72 : 64,
@@ -1083,7 +1083,7 @@ class _ChannelHero extends StatelessWidget {
             ),
             child: Text(
               l.gcGreetingIn('\u2068$greeting\u2069'),
-              style: TextStyle(color: accent, fontWeight: FontWeight.w700),
+              style: const TextStyle(color: _ink, fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(height: 8),
@@ -1159,7 +1159,7 @@ class _PolieTile extends StatelessWidget {
         key: const Key('gc-polie'),
         leading: const CircleAvatar(
           backgroundColor: Color(0xFFFBEAE7),
-          child: Icon(Icons.smart_toy_outlined, color: _navy),
+          child: Icon(Icons.smart_toy_outlined, color: _chatRed),
         ),
         title: Text(
           l.gcPolieTitle,
@@ -1314,7 +1314,7 @@ class _Avatar extends StatelessWidget {
       foregroundImage: m.avatarUrl == null ? null : NetworkImage(m.avatarUrl!),
       onForegroundImageError: m.avatarUrl == null ? null : (_, _) {},
       child: m.isPolie
-          ? const Icon(Icons.smart_toy_outlined, size: 18, color: _navy)
+          ? const Icon(Icons.smart_toy_outlined, size: 18, color: _chatRed)
           : Text(
               initial,
               style: const TextStyle(
