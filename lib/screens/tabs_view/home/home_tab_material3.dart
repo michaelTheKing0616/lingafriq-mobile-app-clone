@@ -945,12 +945,14 @@ class HomeTabMaterial3 extends HookConsumerWidget {
           SliverToBoxAdapter(
             child: HomeStatePanel(
               key: const Key('home-state-error'),
-              icon: Icons.cloud_off_rounded,
-              tint: LingAiPalette.red,
+              icon: Icons.error_outline_rounded,
+              tint: isDark
+                  ? Theme.of(context).colorScheme.error
+                  : const Color(0xFF8E1428),
               surfaceColor: isDark
                   ? Theme.of(context).colorScheme.surfaceContainerLow
-                  : LingAiPalette.redTint,
-              mascotPose: LingAiMascotPose.sad,
+                  : const Color(0xFFF9E3E7),
+              showErrorIcon: true,
               title: l.homeErrorTitle,
               body: l.homeErrorBody,
               actionLabel: l.shellRetry,

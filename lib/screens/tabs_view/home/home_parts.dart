@@ -898,6 +898,7 @@ class HomeStatePanel extends StatelessWidget {
     this.surfaceColor,
     this.buttonColor,
     this.buttonForegroundColor,
+    this.showErrorIcon = false,
   });
 
   final IconData icon;
@@ -911,6 +912,7 @@ class HomeStatePanel extends StatelessWidget {
   final Color? surfaceColor;
   final Color? buttonColor;
   final Color? buttonForegroundColor;
+  final bool showErrorIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -979,7 +981,7 @@ class HomeStatePanel extends StatelessWidget {
                   title,
                   textAlign: TextAlign.center,
                   style: PanAfricanTypography.titleLarge(context).copyWith(
-                    color: ink,
+                    color: showErrorIcon ? tint : ink,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
