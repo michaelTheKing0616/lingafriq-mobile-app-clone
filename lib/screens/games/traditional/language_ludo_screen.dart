@@ -895,11 +895,11 @@ class _LanguageLudoGameState extends BaseGameScreenState<LanguageLudoGame> {
       case LudoColor.red:
         return PanAfricanColors.kenteRed;
       case LudoColor.green:
-        return Colors.green;
+        return const Color(0xFF8A4B2A);
       case LudoColor.yellow:
         return PanAfricanColors.kenteGold;
       case LudoColor.blue:
-        return Colors.blue;
+        return const Color(0xFF5A2418);
     }
   }
 }

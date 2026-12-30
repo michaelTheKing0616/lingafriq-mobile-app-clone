@@ -10,9 +10,10 @@ import 'package:lingafriq/design/tokens.g.dart';
 /// #E2E5F6 / #151C4F). The reference pair already clears WCAG AA (navy on
 /// white, and #151C4F on #E2E5F6), and the guarded goldens were captured
 /// against it.
-const Color kBrandNavy = LingAfriqTokens.navy;
-const Color kBrandNavyContainer = LingAfriqTokens.hexFFE2E5F6;
-const Color kBrandOnNavyContainer = LingAfriqTokens.hexFF151C4F;
+// Guarded screens follow the app palette: brand red replaces the old navy.
+const Color kBrandNavy = Color(0xFFC7463A);
+const Color kBrandNavyContainer = Color(0xFFFBEAE7);
+const Color kBrandOnNavyContainer = Color(0xFF5A1A14);
 
 /// Headlines on guarded screens grow with the user's text size up to 160%,
 /// so a 200% Arabic title at 320dp still fits; body text is not capped.
@@ -24,9 +25,9 @@ ThemeData guardedTheme(ThemeData base) {
   final cs = base.colorScheme;
   final dark = cs.brightness == Brightness.dark;
   final scheme = cs.copyWith(
-    primary: dark ? LingAfriqTokens.hexFFB9C1F2 : kBrandNavy,
+    primary: dark ? const Color(0xFFF0A08A) : kBrandNavy,
     onPrimary: dark ? kBrandOnNavyContainer : LingAfriqTokens.onNavy,
-    primaryContainer: dark ? LingAfriqTokens.hexFF2A3370 : kBrandNavyContainer,
+    primaryContainer: dark ? const Color(0xFF5A1A14) : kBrandNavyContainer,
     onPrimaryContainer: dark ? kBrandNavyContainer : kBrandOnNavyContainer,
   );
   return base.copyWith(

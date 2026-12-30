@@ -23,18 +23,18 @@ final leaderboardOnlineProvider = FutureProvider.autoDispose<bool>(
 );
 
 const _navy = ModernGriotColors.primary;
-const _navyDeep = LingAfriqTokens.hexFF1F2766;
+const _navyDeep = Color(0xFF5A2418);
 const _gold = LingAfriqTokens.hexFFFFC53D;
-const _ink = LingAfriqTokens.hexFF1F2340;
-const _muted = LingAfriqTokens.hexFF5B607A;
-const _line = LingAfriqTokens.hexFFE3E5EF;
+const _ink = Color(0xFF2B2320);
+const _muted = Color(0xFF6B5C54);
+const _line = Color(0xFFEDE6E1);
 const _up = LingAfriqTokens.hexFF1B7F4B;
 const _down = LingAfriqTokens.hexFFB3261E;
 const _medals = [LingAfriqTokens.hexFFFFC53D, LingAfriqTokens.hexFFB8C0CC, LingAfriqTokens.hexFFD08A4E];
 const _discs = [
   LingAfriqTokens.hexFF1B7F4B,
-  LingAfriqTokens.hexFF8C3B9E,
-  LingAfriqTokens.hexFF0B6E99,
+  Color(0xFF9E3429),
+  Color(0xFFB8741A),
   LingAfriqTokens.hexFFB4462B,
   LingAfriqTokens.hexFF6B5B00,
   ModernGriotColors.primary,
@@ -963,14 +963,14 @@ class _Skeleton extends StatelessWidget {
                     width: 72,
                     height: 72,
                     decoration: const BoxDecoration(
-                      color: LingAfriqTokens.hexFF4A559E,
+                      color: Color(0xFFC7463A),
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  bar(120, 16, c: LingAfriqTokens.hexFF4A559E),
+                  bar(120, 16, c: const Color(0xFFC7463A)),
                   const SizedBox(height: 8),
-                  bar(60, 12, c: LingAfriqTokens.hexFF4A559E),
+                  bar(60, 12, c: const Color(0xFFC7463A)),
                 ],
               ),
             ),

@@ -373,6 +373,9 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
     final compact = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
     return SingleChildScrollView(
       padding: EdgeInsets.all(compact ? 8 : 16.w),
+      // Always scrollable so every answer can be reached when large text
+      // pushes later options below the fold.
+      physics: const AlwaysScrollableScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -437,7 +440,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
             child: _LqOptionCard(
               backgroundColor: LqColors.canvas,
               borderColor: LqColors.border,
-              padding: EdgeInsets.all(20.w),
+              padding: EdgeInsets.all(compact ? 12 : 20.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -459,7 +462,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
               ),
             ),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: compact ? 8 : 16.h),
 
           // Options
           ...question.options.asMap().entries.map((entry) {
@@ -471,7 +474,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
             final showIncorrect = isChecked && isSelected && !option.isCorrect;
 
             return Padding(
-              padding: EdgeInsets.only(bottom: 12.h),
+              padding: EdgeInsets.only(bottom: compact ? 6 : 12.h),
               child: AnimatedBuilder(
                 animation: _shakeController,
                 builder: (context, child) {
@@ -501,15 +504,17 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                                 _selectAnswer(questionId, option.text);
                               },
                         backgroundColor: showCorrect
-                            ? LqColors.goldTint
+                            ? LqColors.successTint
                             : showIncorrect
-                            ? LqColors.accentTint
+                            ? LqColors.errorTint
                             : isSelected
                             ? LqColors.accentTint
                             : LqColors.canvas,
                         borderColor: showCorrect
-                            ? LqColors.goldLip
-                            : showIncorrect || isSelected
+                            ? LqColors.success
+                            : showIncorrect
+                            ? LqColors.error
+                            : isSelected
                             ? LqColors.accent
                             : LqColors.border,
                         padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 16.w, vertical: compact ? 6 : 16.w),
@@ -527,9 +532,9 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                                 // correct state reuses our (darker) brand
                                 // primary green instead.
                                 color: showCorrect
-                                    ? LqColors.gold
+                                    ? LqColors.success
                                     : showIncorrect
-                                    ? LqColors.accent
+                                    ? LqColors.error
                                     : isSelected
                                     ? LqColors.accent
                                     : LqColors.slot,
@@ -545,9 +550,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                                             (showCorrect ||
                                                 showIncorrect ||
                                                 isSelected)
-                                            ? (showCorrect
-                                                  ? LqColors.ink
-                                                  : Colors.white)
+                                            ? Colors.white
                                             : LqColors.muted,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -581,9 +584,9 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                                     ? Icons.cancel_rounded
                                     : null,
                                 color: showCorrect
-                                    ? LqColors.ink
+                                    ? LqColors.success
                                     : showIncorrect
-                                    ? LqColors.accent
+                                    ? LqColors.error
                                     : null,
                                 size: 24.sp,
                               ),
@@ -671,9 +674,9 @@ class LessonFeedbackPanel extends StatelessWidget {
     final l = l10nOf(context);
     // Distinct verdicts without green: gold + check for correct, soft red +
     // X for wrong (shape, icon and surface all differ).
-    final bg = correct ? LqColors.goldTint : LqColors.accentTint;
+    final bg = correct ? LqColors.successTint : LqColors.errorTint;
     const fg = LqColors.ink;
-    final accent = correct ? LqColors.gold : LqColors.accent;
+    final accent = correct ? LqColors.success : LqColors.error;
     final title = correct ? l.lessonCorrectTitle : l.lessonIncorrectTitle;
     final body = correct
         ? l.lessonCorrectBody
@@ -711,7 +714,7 @@ class LessonFeedbackPanel extends StatelessWidget {
                     ),
                     child: Icon(
                       correct ? Icons.check_rounded : Icons.close_rounded,
-                      color: correct ? LqColors.ink : Colors.white,
+                      color: Colors.white,
                     ),
                   ),
                   SizedBox(width: 12.w),

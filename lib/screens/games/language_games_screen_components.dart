@@ -114,10 +114,10 @@ class GameSection extends StatelessWidget {
     // Generate gradients based on game type
     final gradients = [
       const LinearGradient(colors: [LingAfriqTokens.hexFFCE1126, LingAfriqTokens.hexFFFF6B35]),
-      const LinearGradient(colors: [LingAfriqTokens.hexFF007A3D, LingAfriqTokens.hexFF00A8E8]),
+      const LinearGradient(colors: [Color(0xFFC7463A), Color(0xFFEB8937)]),
       const LinearGradient(colors: [LingAfriqTokens.hexFFFCD116, LingAfriqTokens.hexFFFF6B35]),
-      const LinearGradient(colors: [LingAfriqTokens.hexFF7B2CBF, LingAfriqTokens.hexFFCE1126]),
-      const LinearGradient(colors: [LingAfriqTokens.hexFF00A8E8, LingAfriqTokens.hexFF007A3D]),
+      const LinearGradient(colors: [Color(0xFF9E3429), LingAfriqTokens.hexFFCE1126]),
+      const LinearGradient(colors: [Color(0xFFEB8937), Color(0xFFC7463A)]),
     ];
     return gradients[game.index % gradients.length];
   }

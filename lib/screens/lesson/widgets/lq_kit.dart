@@ -26,6 +26,14 @@ class LqColors {
   static const Color goldTint = Color(0xFFFEF9E3);
   static const Color slot = Color(0xFFF3F4F6);
   static const Color track = Color(0xFFE5E7EB);
+  // Semantic colours (Tope 2026-12-30): green only for correct/success,
+  // a deep crimson for wrong/error that is clearly darker than brand red.
+  static const Color success = Color(0xFF1E7A3C);
+  static const Color successLip = Color(0xFF145A2B);
+  static const Color successTint = Color(0xFFE3F3E8);
+  static const Color error = Color(0xFF8E1428);
+  static const Color errorLip = Color(0xFF6B0E1E);
+  static const Color errorTint = Color(0xFFF9E3E7);
 }
 
 bool lqReduceMotion(BuildContext context) =>
@@ -87,13 +95,13 @@ class _LqTactileState extends State<LqTactile> {
     Color fill = widget.fill ?? LqColors.canvas;
     switch (widget.state) {
       case LqTileState.correct:
-        border = LqColors.goldLip;
-        lip = LqColors.goldLip;
-        fill = LqColors.goldTint;
+        border = LqColors.success;
+        lip = LqColors.successLip;
+        fill = LqColors.successTint;
       case LqTileState.wrong:
-        border = LqColors.accent;
-        lip = LqColors.accentLip;
-        fill = LqColors.accentTint;
+        border = LqColors.error;
+        lip = LqColors.errorLip;
+        fill = LqColors.errorTint;
       case LqTileState.muted:
         fill = LqColors.slot;
       case LqTileState.idle:
@@ -431,8 +439,8 @@ class LqFeedbackSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ok = verdict.correct;
-    final bg = ok ? LqColors.goldTint : LqColors.accentTint;
-    final top = ok ? LqColors.gold : LqColors.accent;
+    final bg = ok ? LqColors.successTint : LqColors.errorTint;
+    final top = ok ? LqColors.success : LqColors.error;
     final panel = Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -454,12 +462,12 @@ class LqFeedbackSheet extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: ok ? LqColors.gold : LqColors.accent,
+                      color: ok ? LqColors.success : LqColors.error,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       ok ? Icons.check_rounded : Icons.close_rounded,
-                      color: ok ? LqColors.ink : Colors.white,
+                      color: Colors.white,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -804,7 +812,8 @@ ButtonStyle lqActionButtonStyle() => FilledButton.styleFrom(
 );
 
 /// Verdict text colour without green: dark ink for correct, red for wrong.
-Color lqVerdictInk(bool correct) => correct ? LqColors.ink : LqColors.accent;
+Color lqVerdictInk(bool correct) =>
+    correct ? LqColors.successLip : LqColors.error;
 
 /// Shared floating bottom action bar (Check / Continue) for lesson and quiz
 /// screens, drawn with the quiet glass finish.

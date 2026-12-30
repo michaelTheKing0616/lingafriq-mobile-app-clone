@@ -255,7 +255,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
                           name: 'Stories',
                           icon: Icons.menu_book_rounded,
                           gradient: const LinearGradient(
-                            colors: [LingAfriqTokens.hexFF007A3D, LingAfriqTokens.hexFF00A8E8],
+                            colors: [Color(0xFFC7463A), Color(0xFFEB8937)],
                           ),
                           articles: _allArticles.where((a) => a.type == ContentType.story || a.type == ContentType.lore).length,
                           onTap: () {
@@ -283,7 +283,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
                           name: 'History',
                           icon: Icons.public_rounded,
                           gradient: const LinearGradient(
-                            colors: [LingAfriqTokens.hexFF7B2CBF, LingAfriqTokens.hexFFCE1126],
+                            colors: [Color(0xFF9E3429), LingAfriqTokens.hexFFCE1126],
                           ),
                           articles: _allArticles.where((a) => a.type == ContentType.lore).length,
                           onTap: () {
@@ -297,7 +297,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
                           name: 'Festivals',
                           icon: Icons.celebration_rounded,
                           gradient: const LinearGradient(
-                            colors: [LingAfriqTokens.hexFFFF6B35, LingAfriqTokens.hexFF7B2CBF],
+                            colors: [LingAfriqTokens.hexFFFF6B35, Color(0xFF9E3429)],
                           ),
                           articles: _allArticles.where((a) => a.type == ContentType.festival).length,
                           onTap: () {
@@ -311,7 +311,7 @@ class _CultureMagazineScreenState extends ConsumerState<CultureMagazineScreen> {
                           name: 'Recipes',
                           icon: Icons.restaurant_rounded,
                           gradient: const LinearGradient(
-                            colors: [LingAfriqTokens.hexFF00A8E8, LingAfriqTokens.hexFF007A3D],
+                            colors: [Color(0xFFEB8937), Color(0xFFC7463A)],
                           ),
                           articles: _allArticles.where((a) => a.type == ContentType.recipe).length,
                           onTap: () {

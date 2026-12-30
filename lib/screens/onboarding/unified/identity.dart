@@ -25,18 +25,18 @@ Map<String, String> _greetings(BuildContext context) => {
 
 /// Decorative accents only (never text); each is >= 3:1 on surface white.
 const Map<String, Color> _accents = {
-  'yo': LingAfriqTokens.hexFF2B3A8F, // indigo dye
+  'yo': Color(0xFF8A4B2A), // warm earth
   'ha': LingAfriqTokens.hexFF1E6B4F, // savanna green
   'ig': LingAfriqTokens.hexFF8A3B12, // uli earth
   'tw': LingAfriqTokens.hexFF8A6200, // woven gold
-  'wo': LingAfriqTokens.hexFF00695C, // Atlantic teal
+  'wo': Color(0xFFB8741A), // warm amber
   'pcm': LingAfriqTokens.hexFF2E7D32,
-  'sw': LingAfriqTokens.hexFF0B6E8A, // coast blue
+  'sw': Color(0xFF9E3429), // deep brand red
   'am': LingAfriqTokens.hexFF7B2D26, // highland red
   'zu': LingAfriqTokens.hexFFB0381C, // bead red
-  'xh': LingAfriqTokens.hexFF6A3D9A,
+  'xh': Color(0xFF7A4A1E),
   'ar-maghreb': LingAfriqTokens.hexFF9C2A3A,
-  'ber': LingAfriqTokens.hexFF1558B0,
+  'ber': Color(0xFFA8551F),
 };
 
 Color _accentFor(String? code) =>

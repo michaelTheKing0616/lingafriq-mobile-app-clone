@@ -76,7 +76,12 @@ class _TutorialSectionWidgetState extends ConsumerState<TutorialSectionWidget> {
           child: LayoutBuilder(
             builder: (context, box) {
               final gap = box.maxHeight < 420 ? 12.0 : 20.0;
-              final speakerH = (box.maxHeight * 0.30).clamp(110.0, 240.0);
+              final scale = MediaQuery.textScalerOf(context).scale(1);
+              // Large text makes the phrase and example taller, so the
+              // presenter gives up height and they stay fully visible.
+              final speakerH = scale > 1.3
+                  ? (box.maxHeight * 0.30 / (scale * scale)).clamp(48.0, 240.0)
+                  : (box.maxHeight * 0.30).clamp(110.0, 240.0);
               final speaker =
                   kTutorialSpeakers[c.sectionId.abs() %
                       kTutorialSpeakers.length];
@@ -190,6 +195,12 @@ class _TutorialSectionWidgetState extends ConsumerState<TutorialSectionWidget> {
                                 : kTutorialSpeakers[c.sectionId.abs() %
                                       kTutorialSpeakers.length],
                             speakerHeight: speakerH,
+                            // Large text leaves too little width for a
+                            // side-by-side presenter, which then gets
+                            // squeezed and clipped; stack it instead.
+                            stacked:
+                                MediaQuery.textScalerOf(context).scale(10) >
+                                13,
                             phrase: c.title,
                             onPlay: _hasTts ? () => _speak(slow: false) : null,
                             onPlaySlow: _hasTts
@@ -318,20 +329,21 @@ class _Stage extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
       child: LayoutBuilder(
         builder: (context, box) => Stack(
-          alignment: Alignment.bottomCenter,
+          alignment: Alignment.center,
           children: [
             // scaleDown only bites on unusually short stages (large text
             // in a small window); normally the scene renders 1:1.
-            SingleChildScrollView(
-              primary: false,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: box.maxHeight),
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: SizedBox(
-                    width: box.maxWidth,
-                    child: builder((box.maxHeight * 0.92).clamp(110.0, 360.0)),
-                  ),
+            // Top-aligned so the phrase card starts near the top of the
+            // stage instead of leaving a large empty band above it. When
+            // the phrase and presenter are taller than a short stage,
+            // scaleDown shrinks them so the presenter is never clipped.
+            SizedBox.expand(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  width: box.maxWidth,
+                  child: builder((box.maxHeight * 0.92).clamp(110.0, 360.0)),
                 ),
               ),
             ),

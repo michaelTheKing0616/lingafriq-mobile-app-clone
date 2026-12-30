@@ -17,7 +17,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 
 /// Header colour shared with leaderboard, games hub and settings subscreens.
-const _navy = LingAfriqTokens.navy;
+const _navy = Color(0xFFC7463A);
 
 /// Snapshot of today's goals. The notifier keeps goals in private fields, so
 /// this watches its state (bumped on refresh) and reads the getters.

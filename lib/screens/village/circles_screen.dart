@@ -534,9 +534,15 @@ class CirclesScreen extends HookConsumerWidget {
                       if (pill != null) ...[
                         const SizedBox(height: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12,
+                            // Grows with the label so large text keeps
+                            // clear space above and below it.
+                            vertical:
+                                4 *
+                                MediaQuery.textScalerOf(
+                                  context,
+                                ).scale(1).clamp(1.0, 2.0),
                           ),
                           decoration: BoxDecoration(
                             color: open

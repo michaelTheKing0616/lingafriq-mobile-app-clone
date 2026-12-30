@@ -508,9 +508,9 @@ class _WordBankState extends State<_WordBank> {
               for (var s = 0; s < math.max(widget.tokens.length, _placed.length); s++)
                 LqUnderline(
                   color: slotState == LqTileState.correct
-                      ? LqColors.goldLip
+                      ? LqColors.success
                       : slotState == LqTileState.wrong
-                      ? LqColors.accent
+                      ? LqColors.error
                       : LqColors.muted,
                   child: s < _placed.length
                       ? LqChip(

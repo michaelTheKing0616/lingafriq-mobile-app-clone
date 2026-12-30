@@ -35,19 +35,19 @@ final gamesHubLanguageProvider = FutureProvider.autoDispose<String>(
       resolveGamesHubLanguageSync(await SharedPreferences.getInstance()),
 );
 
-const _ink = LingAfriqTokens.hexFF1F2340;
-const _muted = LingAfriqTokens.hexFF5B607A;
+const _ink = Color(0xFF2B2320);
+const _muted = Color(0xFF6B5C54);
 const _navy = ModernGriotColors.primary;
 const _line = LingAfriqTokens.hexFFE3E5EF;
 
 /// Tile colours (NYT Games hub pattern, recoloured to the LingAfriq
 /// palette). All carry dark ink at >= 4.5:1.
 const _tiles = [
-  LingAfriqTokens.hexFF8FB4F2, // sky
+  Color(0xFFF6C9A8), // warm peach
   LingAfriqTokens.hexFFFFD34D, // gold
   LingAfriqTokens.hexFFF2A07B, // terracotta
-  LingAfriqTokens.hexFF8ED1A5, // savanna green
-  LingAfriqTokens.hexFFC7A6E8, // dusk purple
+  Color(0xFFF2B35B), // warm amber
+  Color(0xFFF0A08A), // soft brand
 ];
 
 const _cats = [

@@ -1135,11 +1135,11 @@ class _CardWidget extends StatelessWidget {
   Color _suitColor(WhotSuit suit) {
     switch (suit) {
       case WhotSuit.circle:
-        return Colors.blue;
+        return const Color(0xFF5A2418);
       case WhotSuit.cross:
         return PanAfricanColors.kenteRed;
       case WhotSuit.square:
-        return Colors.green;
+        return const Color(0xFF8A4B2A);
       case WhotSuit.star:
         return PanAfricanColors.kenteGold;
       case WhotSuit.whot:

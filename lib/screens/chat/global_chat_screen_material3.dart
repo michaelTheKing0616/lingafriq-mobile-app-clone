@@ -15,10 +15,10 @@ import 'package:lingafriq/screens/social/revived_social_screens.dart';
 import 'package:lingafriq/services/social/revived_social.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 
-const _navy = LingAfriqTokens.navy;
+const _navy = Color(0xFFC7463A);
 const _bg = LingAfriqTokens.hexFFF4F5FA;
-const _ink = LingAfriqTokens.hexFF1B1F3B;
-const _muted = LingAfriqTokens.hexFF555B78;
+const _ink = Color(0xFF2B2320);
+const _muted = Color(0xFF6B5C54);
 const _line = LingAfriqTokens.hexFFDADDEB;
 
 bool _compact(BuildContext c) => MediaQuery.textScalerOf(c).scale(10) > 15;
@@ -34,11 +34,11 @@ String channelLabel(AppLocalizations l, String id) {
 
 /// Channel identity: accent colour and a native greeting (content, not UI copy).
 const _channelLook = <String, (Color, String)>{
-  'general': (LingAfriqTokens.navy, 'Hello · Bonjour · مرحبا'),
-  'yoruba': (LingAfriqTokens.hexFF1B7F5A, 'Ẹ n lẹ́ o'),
+  'general': (Color(0xFFC7463A), 'Hello · Bonjour · مرحبا'),
+  'yoruba': (Color(0xFF8A4B2A), 'Ẹ n lẹ́ o'),
   'hausa': (LingAfriqTokens.hexFF8A4B08, 'Sannu'),
-  'igbo': (LingAfriqTokens.hexFF7A2E8A, 'Ndewo'),
-  'pidgin': (LingAfriqTokens.hexFF0F6E8C, 'How far?'),
+  'igbo': (Color(0xFF9E3429), 'Ndewo'),
+  'pidgin': (Color(0xFFB8741A), 'How far?'),
   'swahili': (LingAfriqTokens.hexFFB0372B, 'Habari'),
   'zulu': (LingAfriqTokens.hexFF4A5A12, 'Sawubona'),
 };
@@ -223,7 +223,7 @@ class _LockedBody extends StatelessWidget {
           width: compact ? 56 : 84,
           height: compact ? 56 : 84,
           decoration: const BoxDecoration(
-            color: LingAfriqTokens.hexFFE6E8F5,
+            color: Color(0xFFFBEAE7),
             shape: BoxShape.circle,
           ),
           child: Icon(
@@ -723,7 +723,7 @@ class _ChatViewState extends ConsumerState<_ChatView> {
               key: Key('gc-syncing'),
               minHeight: 3,
               color: _navy,
-              backgroundColor: LingAfriqTokens.hexFFE6E8F5,
+              backgroundColor: Color(0xFFFBEAE7),
             ),
           Expanded(
             child: Center(
@@ -1149,7 +1149,7 @@ class _PolieTile extends StatelessWidget {
       child: ListTile(
         key: const Key('gc-polie'),
         leading: const CircleAvatar(
-          backgroundColor: LingAfriqTokens.hexFFE6E8F5,
+          backgroundColor: Color(0xFFFBEAE7),
           child: Icon(Icons.smart_toy_outlined, color: _navy),
         ),
         title: Text(
@@ -1301,7 +1301,7 @@ class _Avatar extends StatelessWidget {
     final initial = name.isEmpty ? '' : name.characters.first.toUpperCase();
     return CircleAvatar(
       radius: 18,
-      backgroundColor: m.isPolie ? LingAfriqTokens.hexFFE6E8F5 : _navy,
+      backgroundColor: m.isPolie ? const Color(0xFFFBEAE7) : _navy,
       foregroundImage: m.avatarUrl == null ? null : NetworkImage(m.avatarUrl!),
       onForegroundImageError: m.avatarUrl == null ? null : (_, _) {},
       child: m.isPolie

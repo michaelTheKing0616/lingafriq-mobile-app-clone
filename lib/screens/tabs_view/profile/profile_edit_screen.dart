@@ -36,8 +36,8 @@ final profileDeleteProvider =
     );
 
 const _navy = ModernGriotColors.primary;
-const _ink = LingAfriqTokens.hexFF1F2340;
-const _muted = LingAfriqTokens.hexFF5B607A;
+const _ink = Color(0xFF2B2320);
+const _muted = Color(0xFF6B5C54);
 const _line = LingAfriqTokens.hexFFE3E5EF;
 const _soft = LingAfriqTokens.hexFFF4F5FA;
 const _danger = LingAfriqTokens.hexFFB3261E;
