@@ -110,7 +110,7 @@ Map<String, LanguageIdentity> kLanguageIdentities() => {
     greeting: 'Sawubona',
   ),
   'igbo': LanguageIdentity(
-    base: const Color(0xFF8A4B2A),
+    base: const Color(0xFF7B356F),
     accent: const Color(0xFFF2B35B),
     motif: LanguageMotif.lozenges,
     native: l10nEn().shellAsSIgbo,
