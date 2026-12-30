@@ -587,7 +587,7 @@ class _Field extends StatelessWidget {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    error,
+                    error!,
                     maxLines: 3,
                     style: const TextStyle(color: _danger, fontSize: 12),
                   ),
