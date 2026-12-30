@@ -34,7 +34,7 @@ class _InkComparator extends GoldenFileComparator {
       final r = pixels[i];
       final g = pixels[i + 1];
       final b = pixels[i + 2];
-      if (r < 90 && g < 100 && b > 90 && b > r + 30) navy++;
+      if (r > 150 && r < 235 && g < 130 && b < 120 && r > g + 60) navy++;
     }
     _navyInk = navy;
     return true;
@@ -137,7 +137,7 @@ void main() {
       find.byType(ClassroomStudentRequestsScreen),
       matchesGoldenFile('retry-ink.png'),
     );
-    expect(_navyInk, greaterThan(200), reason: 'navy ink count $_navyInk');
+    expect(_navyInk, greaterThan(200), reason: 'brand red ink count $_navyInk');
     final callsBefore = f.calls.length;
     await t.tap(find.byType(OutlinedButton));
     await t.pump();
