@@ -279,7 +279,7 @@ class AuthenticLessonFlowScreen extends HookConsumerWidget {
                             for (final i in available) _stages[i],
                           ],
                         ),
-                        hasDialogue
+                        hasDialogue || hasContextVideo
                             ? AuthenticDialogueStage(
                                 lesson: lesson,
                                 language: language,
