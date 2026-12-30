@@ -761,7 +761,21 @@ class _ErrorPanel extends StatelessWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
-              child: FilledButton(onPressed: onRetry, child: Text(l.gapRetry)),
+              child: FilledButton(
+                  onPressed: onRetry,
+                  style: MediaQuery.textScalerOf(context).scale(10) > 15
+                      ? FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        )
+                      : null,
+                  child: Text(l.gapRetry, textAlign: TextAlign.center),
+                ),
             ),
           ),
         ],

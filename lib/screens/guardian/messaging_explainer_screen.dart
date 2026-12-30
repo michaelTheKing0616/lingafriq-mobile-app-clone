@@ -452,11 +452,26 @@ class _ErrorPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            message,
-            style: PanAfricanTypography.bodyMedium(
-              context,
-            ).copyWith(color: scheme.onErrorContainer),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.error_outline_rounded,
+                size: 20,
+                color: scheme.brightness == Brightness.dark
+                    ? scheme.onErrorContainer
+                    : const Color(0xFF8E1428),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: PanAfricanTypography.bodyMedium(
+                    context,
+                  ).copyWith(color: scheme.onErrorContainer),
+                ),
+              ),
+            ],
           ),
           SizedBox(height: PanAfricanSpacing.sm.h),
           Align(

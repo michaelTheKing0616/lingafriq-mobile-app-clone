@@ -207,13 +207,29 @@ class CirclesScreen extends HookConsumerWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: FilledButton.icon(
-                onPressed: () {
-                  HapticFeedback.lightImpact();
-                  reload();
-                },
-                icon: const Icon(Icons.refresh),
-                label: Text(l.gcirRetry),
-              ),
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    reload();
+                  },
+                  style: MediaQuery.textScalerOf(context).scale(10) > 15
+                      ? FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        )
+                      : null,
+                  icon: MediaQuery.textScalerOf(context).scale(10) > 15
+                      ? const Padding(
+                          padding: EdgeInsetsDirectional.only(end: 10),
+                          child: Icon(Icons.refresh),
+                        )
+                      : const Icon(Icons.refresh),
+                  label: Text(l.gcirRetry, textAlign: TextAlign.center),
+                ),
             ),
           ),
         ],
@@ -621,9 +637,24 @@ class _WrappingActionButton extends StatelessWidget {
         ),
       ],
     );
+    final large = MediaQuery.textScalerOf(context).scale(10) > 15;
+    const padding = EdgeInsets.symmetric(horizontal: 16, vertical: 14);
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
     final button = filled
-        ? FilledButton(onPressed: onPressed, child: child)
-        : OutlinedButton(onPressed: onPressed, child: child);
+        ? FilledButton(
+            onPressed: onPressed,
+            style: large
+                ? FilledButton.styleFrom(padding: padding, shape: shape)
+                : null,
+            child: child,
+          )
+        : OutlinedButton(
+            onPressed: onPressed,
+            style: large
+                ? OutlinedButton.styleFrom(padding: padding, shape: shape)
+                : null,
+            child: child,
+          );
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: button,
@@ -746,18 +777,22 @@ class _ErrorIllustration extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: offline
-                      ? scheme.secondaryContainer
-                      : scheme.errorContainer,
+                  color: scheme.brightness == Brightness.dark
+                      ? (offline ? scheme.secondaryContainer : scheme.errorContainer)
+                      : (offline ? const Color(0xFFFFF3CD) : const Color(0xFFFBE4E8)),
                   shape: BoxShape.circle,
                   border: Border.all(color: scheme.surface, width: 3),
                 ),
                 child: Icon(
                   offline ? Icons.cloud_off_outlined : Icons.link_off,
                   size: 24,
-                  color: offline
-                      ? scheme.onSecondaryContainer
-                      : scheme.onErrorContainer,
+                  color: scheme.brightness == Brightness.dark
+                      ? (offline
+                            ? scheme.onSecondaryContainer
+                            : scheme.onErrorContainer)
+                      : (offline
+                            ? const Color(0xFF5A3D00)
+                            : const Color(0xFF8E1428)),
                 ),
               ),
             ),

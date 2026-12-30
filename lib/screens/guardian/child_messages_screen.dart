@@ -149,7 +149,10 @@ class _GuardianChildMessagesScreenState
     Widget body;
     if (_error) {
       body = _Centered(
-        icon: Icons.cloud_off_outlined,
+        icon: Icons.error_outline_rounded,
+        iconColor: theme.brightness == Brightness.dark
+            ? const Color(0xFFFFB2C0)
+            : const Color(0xFF8E1428),
         title: l.gdmError,
         action: OutlinedButton(
           onPressed: _load,
@@ -508,8 +511,10 @@ class _Centered extends StatelessWidget {
     required this.title,
     this.body,
     this.action,
+    this.iconColor,
   });
   final IconData icon;
+  final Color? iconColor;
   final String title;
   final String? body;
   final Widget? action;
@@ -520,9 +525,14 @@ class _Centered extends StatelessWidget {
     // Compact padding and a smaller illustration so 320dp / 200% still shows
     // the empty/error title and keeps the next action on the same scroll.
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        MediaQuery.textScalerOf(context).scale(10) > 15 ? 4 : 20,
+        16,
+        24,
+      ),
       children: [
-        Icon(icon, size: _icon(context, 24), color: theme.colorScheme.primary),
+        Icon(icon, size: _icon(context, 24), color: iconColor ?? theme.colorScheme.primary),
         const SizedBox(height: 4),
         Text(
           title,

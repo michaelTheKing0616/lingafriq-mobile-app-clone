@@ -211,7 +211,7 @@ class _ClassroomStudentRequestsScreenState
         padding: const EdgeInsets.all(32),
         children: [
           Icon(
-            Icons.group_add_outlined,
+            Icons.group_outlined,
             size: 48,
             color: theme.colorScheme.primary,
           ),
