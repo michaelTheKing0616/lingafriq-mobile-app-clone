@@ -50,6 +50,30 @@ class _SvgPainter extends CustomPainter {
       old.source != source || old.locked != locked;
 }
 
+/// Emblem keys by display name, for awards whose stored id is not a catalog id.
+const Map<String, String> kEmblemKeyByName = <String, String>{
+  'week warrior': 'achievement:streak_7',
+  'monthly master': 'achievement:streak_30',
+  'century champion': 'achievement:streak_100',
+  'word explorer': 'achievement:words_100',
+  'vocabulary virtuoso': 'achievement:words_1000',
+  'lesson learner': 'achievement:lessons_50',
+  'quiz master': 'achievement:quizzes_100',
+  'dedicated learner': 'achievement:time_10h',
+  'time titan': 'achievement:time_100h',
+  'polyglot': 'achievement:language_master',
+  'first steps': 'milestone:firstWord',
+};
+
+/// Catalog lookup first; if the id is unknown, fall back to the display name.
+String? emblemSourceForAward(String id, {String? catalog, String? name}) {
+  final String? byId = emblemSourceFor(id, catalog: catalog);
+  if (byId != null) return byId;
+  if (name == null) return null;
+  final String? key = kEmblemKeyByName[name.trim().toLowerCase()];
+  return key == null ? null : kEmblemSvg[key];
+}
+
 /// Collectible badge emblem. Falls back to a neutral pendant, never an emoji.
 class CollectibleBadgeIcon extends StatelessWidget {
   const CollectibleBadgeIcon({
@@ -59,9 +83,12 @@ class CollectibleBadgeIcon extends StatelessWidget {
     this.size = 48,
     this.locked = false,
     this.semanticLabel,
+    this.name,
   });
 
   final String id;
+  /// Display name, used only when [id] is not in the emblem catalog.
+  final String? name;
   final String? catalog;
   final double size;
   final bool locked;
@@ -70,7 +97,8 @@ class CollectibleBadgeIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String source =
-        emblemSourceFor(id, catalog: catalog) ?? kEmblemSvg['milestone:firstBadge']!;
+        emblemSourceForAward(id, catalog: catalog, name: name) ??
+            kEmblemSvg['milestone:firstBadge']!;
     final Widget art = CustomPaint(
       size: Size.square(size),
       painter: _SvgPainter(source, locked: locked),

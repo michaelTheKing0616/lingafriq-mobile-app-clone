@@ -118,9 +118,9 @@ List<Override> _o({
     ],
   ),
   profileBadgesProvider.overrideWithValue([
-    _badge('a', 'Week Warrior', AchievementType.streak, true),
-    _badge('b', 'First Steps', AchievementType.milestone, true),
-    _badge('c', 'Monthly Master', AchievementType.streak, false),
+    _badge('streak_7', 'Week Warrior', AchievementType.streak, true),
+    _badge('firstWord', 'First Steps', AchievementType.milestone, true),
+    _badge('streak_30', 'Monthly Master', AchievementType.streak, false),
     _badge('d', 'XP Hunter', AchievementType.xp, false),
   ]),
   profileShareProvider.overrideWithValue(shared.add),

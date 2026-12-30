@@ -23,11 +23,12 @@ List<NecklaceUnit> _yoruba({required int mastered}) {
 Widget _app(Widget child, {Brightness brightness = Brightness.light}) => MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(brightness: brightness, fontFamily: 'Roboto'),
-      home: Scaffold(
-        backgroundColor: brightness == Brightness.dark ? const Color(0xFF161412) : Colors.white,
-        body: Center(
+      home: Material(type: MaterialType.transparency, child: ColoredBox(
+        color: brightness == Brightness.dark ? const Color(0xFF161412) : Colors.white,
+        child: Center(
           child: Padding(padding: const EdgeInsets.all(16), child: child),
         ),
+      ),
       ),
     );
 
@@ -44,20 +45,20 @@ void main() {
   setUpAll(() => loadComplianceFonts('test/widgets/gamification/language_necklace_test.dart'));
 
   testWidgets('labels the necklace with mastered units', (t) async {
-    await t.pumpWidget(SizedBox(width: 390, height: 250, child: _app(LanguageNecklace(languageName: "Yoruba", units: _yoruba(mastered: 9)))));
+    await t.pumpWidget(SizedBox(width: 390, child: _app(LanguageNecklace(languageName: "Yoruba", units: _yoruba(mastered: 9)))));
     expect(find.bySemanticsLabel('Yoruba necklace: 9 of 42 units'), findsOneWidget);
     expect(find.text('9 of 42 units'), findsOneWidget);
   });
 
   testWidgets('new learner sees the empty state', (t) async {
-    await t.pumpWidget(SizedBox(width: 390, height: 250, child: _app(LanguageNecklace(languageName: 'Yoruba', units: _yoruba(mastered: 0)))));
+    await t.pumpWidget(SizedBox(width: 390, child: _app(LanguageNecklace(languageName: 'Yoruba', units: _yoruba(mastered: 0)))));
     expect(find.bySemanticsLabel('Yoruba necklace: 0 of 42 units'), findsOneWidget);
     expect(find.textContaining('Master a unit to add your first bead'), findsOneWidget);
   });
 
   testWidgets('render necklace light and dark', (t) async {
     t.view.devicePixelRatio = 1;
-    t.view.physicalSize = const Size(390, 800);
+    t.view.physicalSize = const Size(390, 1400);
     addTearDown(t.view.reset);
     final key = GlobalKey();
     await t.pumpWidget(RepaintBoundary(
@@ -65,9 +66,9 @@ void main() {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(width: 390, height: 250, child: _app(LanguageNecklace(languageName: 'Yoruba', units: _yoruba(mastered: 9)))),
-          SizedBox(width: 390, height: 250, child: _app(LanguageNecklace(languageName: 'Yoruba', units: _yoruba(mastered: 0)))),
-          SizedBox(width: 390, height: 250, child: _app(LanguageNecklace(languageName: 'Yoruba', units: _yoruba(mastered: 16)), brightness: Brightness.dark)),
+          SizedBox(width: 390, child: _app(LanguageNecklace(languageName: 'Yoruba', units: _yoruba(mastered: 9)))),
+          SizedBox(width: 390, child: _app(LanguageNecklace(languageName: 'Yoruba', units: _yoruba(mastered: 0)))),
+          SizedBox(width: 390, child: _app(LanguageNecklace(languageName: 'Yoruba', units: _yoruba(mastered: 16)), brightness: Brightness.dark)),
         ],
       ),
     ));

@@ -1193,6 +1193,7 @@ class _BadgeView extends StatelessWidget {
             child: CollectibleBadgeIcon(
               id: a.id,
               catalog: 'achievement',
+              name: a.name,
               size: 52,
               locked: !on,
             ),

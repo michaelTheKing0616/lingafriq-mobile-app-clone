@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/scheduler.dart';
@@ -92,10 +93,11 @@ class LanguageNecklace extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              SizedBox(
-                height: units.length > 24 ? 76 : 44,
-                width: double.infinity,
-                child: CustomPaint(painter: _NecklacePainter(units: units, dark: dark)),
+              LayoutBuilder(
+                builder: (context, box) => CustomPaint(
+                  size: Size(box.maxWidth, _NecklacePainter.heightFor(units, box.maxWidth)),
+                  painter: _NecklacePainter(units: units, dark: dark),
+                ),
               ),
               const SizedBox(height: 6),
               Text(
@@ -117,52 +119,169 @@ class _NecklacePainter extends CustomPainter {
   final List<NecklaceUnit> units;
   final bool dark;
 
+  static List<List<int>> _levels(List<NecklaceUnit> units) {
+    final out = <List<int>>[];
+    String? cur;
+    for (var i = 0; i < units.length; i++) {
+      if (units[i].level != cur) {
+        out.add(<int>[]);
+        cur = units[i].level;
+      }
+      out.last.add(i);
+    }
+    return out;
+  }
+
+  /// Drop of the U. Deep enough that 42 beads can be ~14 px on one strand.
+  static double sagFor(List<NecklaceUnit> units, double width) {
+    final n = units.length;
+    if (n <= 14) return 22;
+    return (width * 0.62).clamp(60.0, 230.0).toDouble();
+  }
+
+  static double heightFor(List<NecklaceUnit> units, double width) {
+    final bead = _beadSize(units, width);
+    return sagFor(units, width) + bead * 1.9 + 10;
+  }
+
+  /// Bead diameter from the strand length, kept between 9 and 17 px.
+  static double _beadSize(List<NecklaceUnit> units, double width) {
+    final n = units.isEmpty ? 1 : units.length;
+    final levels = _levels(units).length;
+    final sag = sagFor(units, width);
+    final arcLen = (width - 20) * 0.9 + sag * 1.9;
+    final per = arcLen / (n + levels * 0.8);
+    return (per / 1.04).clamp(9.0, 18.0).toDouble();
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
+    if (units.isEmpty) return;
+    final d0 = _beadSize(units, size.width) * 0.8;
     final ink = dark ? const Color(0xFFF4EBDD) : const Color(0xFF1A1C24);
+    final w = size.width;
+    // Gentle U: quadratic curve from left shoulder down to the middle and up.
+    final sag = sagFor(units, w);
+    Offset at(double t) {
+      // Parametrize by angle so beads spread evenly along a hanging U.
+      final ang = 3.14159265 * (1 - t); // pi .. 0
+      final rx = (w - 20) / 2;
+      final x = w / 2 + rx * math.cos(ang) * (sag < 30 ? 1 : 1);
+      final y = 8 + d0 + sag * math.sin(ang) * (sag < 30 ? (1) : 1);
+      // shallow case: flatten into a gentle curve
+      if (sag < 30) {
+        final xx = 8 + (w - 16) * t;
+        final u = 2 * t - 1;
+        return Offset(xx, 8 + sag * (1 - u * u));
+      }
+      return Offset(x, y);
+    }
+
+    Offset tangent(double t) {
+      final a = at((t - 0.01).clamp(0.0, 1.0));
+      final b = at((t + 0.01).clamp(0.0, 1.0));
+      final d = b - a;
+      final len = d.distance == 0 ? 1.0 : d.distance;
+      return d / len;
+    }
+
     final cord = Paint()
       ..color = const Color(0xFFB96F36)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
+      ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
-    final n = units.length;
-    final rows = n > 24 ? 2 : 1;
-    final perRow = (n / rows).ceil();
-    final rowH = size.height / rows;
-    final slot = (size.width - 24) / perRow;
-    final base = (slot * 0.40).clamp(3.0, 6.5).toDouble();
-    for (var i = 0; i < n; i++) {
-      final row = i ~/ perRow;
-      final col = i % perRow;
-      final count = row == rows - 1 ? n - perRow * (rows - 1) : perRow;
-      final t = count == 1 ? 0.5 : col / (count - 1);
-      final sag = rows == 1 ? 14.0 : 6.0;
-      double yAt(double tt) => row * rowH + rowH * 0.36 + sag * (1 - (2 * tt - 1) * (2 * tt - 1));
-      final x = 12 + (size.width - 24) * t;
-      final y = yAt(t);
-      if (col < count - 1) {
-        final t2 = (col + 1) / (count - 1);
-        canvas.drawLine(Offset(x, y), Offset(12 + (size.width - 24) * t2, yAt(t2)), cord);
+    final path = Path()..moveTo(at(0).dx, at(0).dy);
+    for (var i = 1; i <= 60; i++) {
+      final p = at(i / 60);
+      path.lineTo(p.dx, p.dy);
+    }
+    canvas.drawPath(path, cord);
+
+    final d = _beadSize(units, w);
+    final levels = _levels(units);
+    // Weight slots: bead 1.12d, milestone 1.5d, clasp 0.9d.
+    final slots = <(int, double)>[]; // (unit index or -1 clasp, weight)
+    for (var li = 0; li < levels.length; li++) {
+      if (li > 0) slots.add((-1, 0.9));
+      for (final i in levels[li]) {
+        slots.add((i, units[i].milestone ? 1.5 : 1.12));
       }
-      final c = Offset(x, y);
-      final u = i < units.length ? units[i] : null;
-      final milestone = u?.milestone ?? false;
-      final mastered = u?.mastered ?? false;
-      final r = milestone ? base * 1.35 : base;
-      final Color fill = mastered
-          ? (milestone ? const Color(0xFFC7463A) : const Color(0xFFFFF4DC))
-          : (dark ? const Color(0xFF2E2A26) : Colors.white);
-      canvas.drawCircle(c, r, Paint()..color = fill);
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..color = mastered ? ink : (milestone ? const Color(0xFFC7463A) : ink.withValues(alpha: 0.40))
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = milestone ? 1.8 : 1.3,
-      );
-      if (mastered && milestone) {
-        canvas.drawCircle(c, r * 0.38, Paint()..color = const Color(0xFFF7CB46));
+    }
+    final total = slots.fold<double>(0, (a, s) => a + s.$2);
+    var acc = 0.0;
+    for (final (idx, wt) in slots) {
+      final t = (acc + wt / 2) / total;
+      acc += wt;
+      final c = at(t);
+      if (idx < 0) {
+        // Clasp between levels: small gold bead with ink outline.
+        canvas.drawCircle(c, d * 0.26, Paint()..color = const Color(0xFFF7CB46));
+        canvas.drawCircle(
+          c,
+          d * 0.26,
+          Paint()
+            ..color = ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.1,
+        );
+        continue;
+      }
+      final u = units[idx];
+      if (u.milestone) {
+        final tan = tangent(t);
+        final angle = tan.direction;
+        canvas.save();
+        canvas.translate(c.dx, c.dy);
+        canvas.rotate(angle);
+        final rect = RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset.zero, width: d * 1.45, height: d * 1.0),
+          Radius.circular(d * 0.42),
+        );
+        if (u.mastered) {
+          canvas.drawRRect(rect, Paint()..color = const Color(0xFFC7463A));
+          canvas.drawRRect(
+            rect,
+            Paint()
+              ..color = ink
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.4,
+          );
+          canvas.drawCircle(Offset(-d * 0.34, -d * 0.18), d * 0.12, Paint()..color = const Color(0xFFF7CB46));
+        } else {
+          canvas.drawRRect(rect, Paint()..color = const Color(0xFFE8A39B));
+          canvas.drawRRect(
+            rect,
+            Paint()
+              ..color = const Color(0xFFC7463A)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.3,
+          );
+        }
+        canvas.restore();
+        continue;
+      }
+      final r = d / 2;
+      if (u.mastered) {
+        canvas.drawCircle(c, r, Paint()..color = const Color(0xFFF7CB46));
+        canvas.drawCircle(
+          c,
+          r,
+          Paint()
+            ..color = ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.3,
+        );
+        canvas.drawCircle(c.translate(-r * 0.32, -r * 0.34), r * 0.24, Paint()..color = const Color(0xFFFFF4DC));
+      } else {
+        canvas.drawCircle(c, r * 0.86, Paint()..color = dark ? const Color(0xFF2A2622) : const Color(0xFFFFFBF5));
+        canvas.drawCircle(
+          c,
+          r * 0.86,
+          Paint()
+            ..color = ink.withValues(alpha: 0.32)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.1,
+        );
       }
     }
   }
