@@ -100,7 +100,9 @@ class CurrencyIcon extends StatelessWidget {
     final Widget art = CustomPaint(
       size: Size.square(size),
       painter: _SvgPainter(
-        currency == WalletCurrency.cowries ? kCowrieSvg : kManillaSvg,
+        currency == WalletCurrency.cowries
+            ? (size <= 32 ? kCowrieSmallSvg : kCowrieSvg)
+            : kManillaSvg,
       ),
     );
     if (semanticLabel == null) return ExcludeSemantics(child: art);
