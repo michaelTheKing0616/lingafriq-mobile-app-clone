@@ -553,9 +553,9 @@ class _RevivedChatWelcomeScreenState
       key: RevivedChatWelcomeScreen.pledgeKey,
       padding: const EdgeInsets.all(24),
       children: <Widget>[
-        Text(l10n.revChatWelcomeTitle),
+        _welcomeText(context, l10n.revChatWelcomeTitle),
         const SizedBox(height: 12),
-        Text(l10n.revChatWelcomeBody),
+        _welcomeText(context, l10n.revChatWelcomeBody),
         const SizedBox(height: 24),
         if (accepted) ...<Widget>[
           Text(
@@ -585,6 +585,40 @@ class _RevivedChatWelcomeScreenState
       ],
     );
   }
+}
+
+/// Lay out fallback translations in their own direction and keep terminal
+/// punctuation attached to the preceding word.
+Widget _welcomeText(BuildContext context, String text) {
+  var direction = Directionality.of(context);
+  for (final rune in text.runes) {
+    if (rune >= 0x0590 && rune <= 0x08FF) {
+      direction = TextDirection.rtl;
+      break;
+    }
+    if (RegExp(r'[A-Za-z\u00C0-\u024F]').hasMatch(String.fromCharCode(rune))) {
+      direction = TextDirection.ltr;
+      break;
+    }
+  }
+  final joined = text.replaceAllMapped(
+    RegExp(r'(\S)([.!?؟،])'),
+    (match) => match[1]! + '\u2060' + match[2]!,
+  );
+  return Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: SizedBox(
+      width: double.infinity,
+      child: Text(
+        joined,
+        textDirection: direction,
+        textAlign: direction == Directionality.of(context)
+            ? TextAlign.start
+            : TextAlign.end,
+        semanticsLabel: text,
+      ),
+    ),
+  );
 }
 
 class RevivedFamilyDashboardScreen extends StatefulWidget {

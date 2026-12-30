@@ -195,6 +195,12 @@ class SubscriptionTermsDisclosure extends ConsumerWidget {
             key: const ValueKey('manage-subscription'),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
+              padding: MediaQuery.textScalerOf(context).scale(10) > 15
+                  ? const EdgeInsets.symmetric(horizontal: 16, vertical: 14)
+                  : null,
+              shape: MediaQuery.textScalerOf(context).scale(10) > 15
+                  ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))
+                  : null,
             ),
             icon: const Icon(Icons.open_in_new_rounded, size: 18),
             onPressed: () => launchUrl(
@@ -203,6 +209,8 @@ class SubscriptionTermsDisclosure extends ConsumerWidget {
             ),
             label: Text(l.paywallManage, textAlign: TextAlign.center),
           ),
+          if (MediaQuery.textScalerOf(context).scale(10) > 15)
+            const SizedBox(height: 12),
           // Each link is one tap target that moves as a unit: no orphaned
           // words when the row wraps at 320 dp / 200 % text.
           Wrap(
