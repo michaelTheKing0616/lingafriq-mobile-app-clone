@@ -244,7 +244,7 @@ void main() {
       await _flush(tester);
 
       expect(find.text('Unavailable'), findsOneWidget);
-      expect(find.text('Pre-class with Polie'), findsNothing);
+      expect(find.text('Pre-class with LingAI'), findsNothing);
       final unavailable = tester.widget<OutlinedButton>(
         find.widgetWithText(OutlinedButton, 'Unavailable'),
       );
@@ -285,9 +285,9 @@ void main() {
     await _flush(tester);
 
     await _chooseLanguage(tester, 'Yoruba');
-    expect(find.text('Pre-class with Polie'), findsOneWidget);
+    expect(find.text('Pre-class with LingAI'), findsOneWidget);
 
-    await tester.tap(find.text('Pre-class with Polie'));
+    await tester.tap(find.text('Pre-class with LingAI'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
@@ -304,7 +304,7 @@ void main() {
     await _flush(tester);
 
     await _chooseLanguage(tester, 'Hausa');
-    await tester.tap(find.text('Pre-class with Polie'));
+    await tester.tap(find.text('Pre-class with LingAI'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 

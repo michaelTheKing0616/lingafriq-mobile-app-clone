@@ -247,7 +247,7 @@ void main() {
     expect(composer, contains('PolieEnhancedConversationBar'));
     expect(scaffold, contains('surprisePolieModeOnSurface'));
     expect(scaffold, contains('onboardingConversation'));
-    expect(scaffold, contains('polie-progress'));
+    expect(scaffold, contains('host.openHarvestedProgress()'));
     expect(scaffold, contains('flushConversationTracking'));
     expect(send, contains('noteConversationUserTurn'));
   });

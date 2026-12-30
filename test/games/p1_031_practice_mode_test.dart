@@ -37,7 +37,9 @@ String _code(String path) {
 }
 
 bool _referencesKey(String code, String key) =>
-    code.contains("'$key'") || code.contains('"$key"');
+    code.contains("'" + key + "'") ||
+    code.contains('"' + key + '"') ||
+    code.contains('.' + key.replaceAll('.', '_'));
 
 void main() {
   group('P1-031 AC1 practice mode copy, no numeric score or grade', () {

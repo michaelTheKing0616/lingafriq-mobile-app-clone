@@ -133,8 +133,11 @@ void main() {
       expect(find.byKey(const Key('gc-welcome')), findsOneWidget);
       expect(find.text('Chat guidelines'), findsOneWidget);
       expect(
-        find.text(
-          'Be kind. Do not share private information. Report a problem if someone is unsafe.',
+        find.byWidgetPredicate(
+          (w) =>
+              w is Text &&
+              w.data?.replaceAll('\u2060', '') ==
+                  'Be kind. Do not share private information. Report a problem if someone is unsafe.',
         ),
         findsOneWidget,
       );

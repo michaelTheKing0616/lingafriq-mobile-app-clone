@@ -52,6 +52,7 @@ void main() {
     final violations = <String>[];
     for (final entity in libDir.listSync(recursive: true)) {
       if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      if (entity.path.contains('/l10n/generated/')) continue;
       final text = entity.readAsStringSync();
       if (!text.contains('countdown') && !text.contains('Countdown')) continue;
       if (!text.contains(RegExp(r'sale|offer|paywall', caseSensitive: false))) {

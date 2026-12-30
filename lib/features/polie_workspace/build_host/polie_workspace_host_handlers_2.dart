@@ -18,10 +18,10 @@ import 'package:lingafriq/features/polie_workspace/polie_tutor_difficulty.dart';
 mixin PolieWorkspaceHostHandlers2 on PolieWorkspaceHostState, PolieWorkspaceHostHandlers1 {
 Future<void> loadTutorLesson() async {
   if (tutorAutoLoadInFlight.value) return;
-  tutorAutoLoadInFlight.value = true;
-  isBusy.value = true;
-  tutorFeedback.value = null;
-  tutorFlipped.value = false;
+  if (context.mounted) tutorAutoLoadInFlight.value = true;
+  if (context.mounted) isBusy.value = true;
+  if (context.mounted) tutorFeedback.value = null;
+  if (context.mounted) tutorFlipped.value = false;
   try {
     final selectedDifficulty = storedPolieTutorDifficulty(tutorDifficulty.value);
     final difficultyGuide = switch (selectedDifficulty) {
@@ -85,7 +85,7 @@ Nonce: ${DateTime.now().microsecondsSinceEpoch}
               retryJson,
               modeResponse.value,
             );
-            tutorSeenConcepts.value = {
+            if (context.mounted) tutorSeenConcepts.value = {
               ...tutorSeenConcepts.value,
               retryParsed.concept.trim().toLowerCase(),
             };
@@ -94,21 +94,21 @@ Nonce: ${DateTime.now().microsecondsSinceEpoch}
               difficulty: selectedDifficulty,
               conceptKey: retryParsed.concept.trim().toLowerCase(),
             );
-            tutorLesson.value = retryParsed;
+            if (context.mounted) tutorLesson.value = retryParsed;
             await refreshTutorSavedCards();
           } else {
-            tutorLesson.value = parsed;
+            if (context.mounted) tutorLesson.value = parsed;
             await refreshTutorSavedCards();
           }
           return;
         }
-        tutorSeenConcepts.value = {...tutorSeenConcepts.value, conceptKey};
+        if (context.mounted) tutorSeenConcepts.value = {...tutorSeenConcepts.value, conceptKey};
         await PolieTutorSavedCardsService.addSeenConceptKey(
           targetLanguage: targetLanguage,
           difficulty: selectedDifficulty,
           conceptKey: conceptKey,
         );
-        tutorLesson.value = parsed;
+        if (context.mounted) tutorLesson.value = parsed;
         await refreshTutorSavedCards();
       } else {
         // Retry once with stricter completeness constraints.
@@ -127,13 +127,13 @@ Do not leave concept or explanation empty.
 Generate a complete tutor card for $targetLanguage${polieTutorDifficultyLevelPhrase(selectedDifficulty)}.
 ''');
         if (retryJson != null) {
-          tutorLesson.value = TutorLessonPayload.fromJson(
+          if (context.mounted) tutorLesson.value = TutorLessonPayload.fromJson(
             retryJson,
             modeResponse.value,
           );
           final ck = tutorLesson.value!.concept.trim().toLowerCase();
           if (ck.isNotEmpty) {
-            tutorSeenConcepts.value = {...tutorSeenConcepts.value, ck};
+            if (context.mounted) tutorSeenConcepts.value = {...tutorSeenConcepts.value, ck};
             await PolieTutorSavedCardsService.addSeenConceptKey(
               targetLanguage: targetLanguage,
               difficulty: selectedDifficulty,
@@ -145,11 +145,14 @@ Generate a complete tutor card for $targetLanguage${polieTutorDifficultyLevelPhr
       }
     }
   } catch (e) {
-    modeError.value =
+    if (context.mounted) modeError.value =
         'Failed to load tutor card: ${e.toString().length > 80 ? e.toString().substring(0, 80) : e}';
   } finally {
-    isBusy.value = false;
-    tutorAutoLoadInFlight.value = false;
+    // The screen may close while the tutor card is still loading.
+    if (context.mounted) {
+      if (context.mounted) isBusy.value = false;
+      if (context.mounted) tutorAutoLoadInFlight.value = false;
+    }
   }
 }
 

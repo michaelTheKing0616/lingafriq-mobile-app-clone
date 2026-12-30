@@ -102,11 +102,13 @@ class PrivacySettingsScreen extends HookConsumerWidget {
         remote = null;
       }
       if (remote == null) {
+        // Server unreachable: keep the Retry state for the server-backed
+        // switches, but still load and show the practice-recordings consent,
+        // which has its own endpoint.
         loadFailed.value = true;
-        isLoading.value = false;
-        return;
       }
 
+      if (remote != null) {
       analyticsEnabled.value = _storedBool(remote, 'analytics');
       dataSharingEnabled.value = _storedBool(remote, 'data_sharing');
       personalizedAdsEnabled.value = _storedBool(remote, 'personalized_ads');
@@ -163,6 +165,7 @@ class PrivacySettingsScreen extends HookConsumerWidget {
       if (profileVisibility.value.isNotEmpty) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_prefProfileVisibility, profileVisibility.value);
+      }
       }
       try {
         final voiceRes = await ApiService.get('$voiceStorageConsentApiPath/status');
@@ -580,9 +583,42 @@ class PrivacySettingsScreen extends HookConsumerWidget {
           backgroundColor: ModernGriotColors.primary,
         ),
         body: Center(
-          child: FilledButton(
-            onPressed: () => loadSettings(api),
-            child: const Text('Retry'),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(PanAfricanSpacing.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: FilledButton(
+                    onPressed: () => loadSettings(api),
+                    child: const Text('Retry'),
+                  ),
+                ),
+                SizedBox(height: PanAfricanSpacing.lg),
+                // Not animated: this state can be torn down before a delay timer fires.
+                Text(
+                  'Practice recordings',
+                  style: PanAfricanTypography.titleMedium(context).copyWith(
+                    color: ModernGriotColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(height: PanAfricanSpacing.sm),
+                _PrivacySwitchTile(
+                  icon: Icons.mic_none_rounded,
+                  title: 'Save my practice recordings',
+                  subtitle: voiceConsentCopy.value ??
+                      'Off by default. We delete audio after scoring unless you turn this on. '
+                      'Stored clips are kept up to one year, or removed within 30 days after you turn this off.',
+                  value: voiceStorageEnabled.value,
+                  onChanged: voiceWithdrawing.value
+                      ? (_) {}
+                      : (v) => updateVoiceStorage(v, context),
+                  isDark: isDark,
+                ),
+              ],
+            ),
           ),
         ),
       );

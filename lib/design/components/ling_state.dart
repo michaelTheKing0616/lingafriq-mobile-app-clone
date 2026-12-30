@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/design/brand_fill.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/design/typography.dart';
 
@@ -157,12 +158,12 @@ _Paint _paintFor({
   required double restingElevation,
 }) {
   final Color base = role == LingFillRole.brand
-      ? const Color(0xFFAD3328)
+      ? LingBrandFill.fill
       : role == LingFillRole.accent
       ? palette.accent
       : palette.surfaceContainer;
   final Color foreground = role == LingFillRole.brand
-      ? const Color(0xFFFFFFFF)
+      ? LingBrandFill.onFill
       : role == LingFillRole.accent
       ? palette.onAccent
       : palette.onSurface;
@@ -177,7 +178,7 @@ _Paint _paintFor({
   };
   final Border? border = switch (state) {
     LingForcedState.focused => Border.all(
-      color: role == LingFillRole.brand ? const Color(0xFFAD3328) : palette.accent,
+      color: role == LingFillRole.brand ? LingBrandFill.fill : palette.accent,
       width: LingAfriqTokens.strokeregular,
     ),
     LingForcedState.disabled => Border.all(

@@ -149,7 +149,7 @@ void main() {
     });
     await tester.pumpWidget(_host(const LingChatAiConversationScreen()));
     await _drainConnectivity(tester);
-    expect(find.text('Practise privately with Polie (AI)'), findsWidgets);
+    expect(find.text('Practice privately with LingAI (AI)'), findsWidgets);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });

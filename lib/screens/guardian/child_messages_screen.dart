@@ -527,7 +527,7 @@ class _Centered extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(
         16,
-        MediaQuery.textScalerOf(context).scale(10) > 15 ? 4 : 20,
+        MediaQuery.textScalerOf(context).scale(10) > 15 ? 2 : 20,
         16,
         24,
       ),

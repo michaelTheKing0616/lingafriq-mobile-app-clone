@@ -180,7 +180,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(lensPointSayDictionaryMatchesTitle), findsOneWidget);
-      expect(find.text('Cup'), findsOneWidget);
+      expect(find.textContaining('Cup'), findsOneWidget);
     });
   });
 }

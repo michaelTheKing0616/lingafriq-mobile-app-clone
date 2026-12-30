@@ -3,6 +3,7 @@ import 'package:lingafriq/widgets/ai/ai_disclosure.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/providers/dio_provider.dart';
+import 'package:lingafriq/services/ai/historical_personality_service.dart';
 import 'package:lingafriq/services/ai_gateway_client.dart';
 import 'package:lingafriq/services/content/persona_mission_service.dart';
 import 'package:lingafriq/services/content/polie_conversation_service.dart';
@@ -27,7 +28,6 @@ class PersonaMissionSessionScreen extends ConsumerStatefulWidget {
 class _PersonaMissionSessionScreenState
     extends ConsumerState<PersonaMissionSessionScreen> {
   static const _personaErrorRetryKey = 'persona_error_retry';
-  static const _cannedFallback = 'I hear you. Let us continue.';
 
   final _input = TextEditingController();
   final List<_Turn> _turns = [];
@@ -110,7 +110,7 @@ class _PersonaMissionSessionScreenState
       final reply = gateway.extractContent(data);
       final complete = reply.contains('[STEP_COMPLETE]');
       final clean = reply.replaceAll('[STEP_COMPLETE]', '').trim();
-      if (clean.isEmpty || clean == _cannedFallback) {
+      if (clean.isEmpty || clean == HistoricalPersonalityService.cannedPersonaReply) {
         throw Exception('empty persona reply');
       }
       if (!mounted) return;

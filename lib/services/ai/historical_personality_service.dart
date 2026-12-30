@@ -281,11 +281,11 @@ class HistoricalPersonalityService {
     throw Exception('Historical personality API returned an empty assistant response');
   }
 
-  static const cannedPersonaFallback = 'I hear you. Let us continue.';
+  static const cannedPersonaReply = 'I hear you. Let us continue.';
 
   PersonalityMessage _requireGroundedReply(PersonalityMessage message) {
     final content = message.content.trim();
-    if (content.isEmpty || content == cannedPersonaFallback) {
+    if (content.isEmpty || content == cannedPersonaReply) {
       throw Exception('Historical personality API returned an empty assistant response');
     }
     return message;

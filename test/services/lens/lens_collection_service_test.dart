@@ -110,6 +110,12 @@ class _StubLivingDictionary extends LivingDictionaryService {
     int? endMs,
     String? context,
     bool idiom = false,
+    String? entrySource,
+    String? reviewStatus,
+    String? pronunciation,
+    String? example,
+    String? toneMarks,
+    String? audioUrl,
     bool consentAcknowledged = true,
   }) async {
     return onAdd(language, lemma);

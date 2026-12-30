@@ -117,7 +117,7 @@ void main() {
 
     expect(find.text('Speak'), findsOneWidget);
     const List<(String, String, Type)> rows = <(String, String, Type)>[
-      ('polie', 'Polie', LearnerPolieScreen),
+      ('polie', 'LingAI', LearnerPolieScreen),
       ('scenarios', 'Scenarios', ConversationScenariosScreen),
       ('personas', 'Personas and Missions', SpeakNotAvailablePage),
       ('shadowing', 'Shadowing', ShadowingExerciseScreen),
@@ -222,9 +222,9 @@ void main() {
     expect(find.byKey(SpeakHub.emptyKey), findsOneWidget);
     expect(find.text('Speak has nothing to open yet.'), findsOneWidget);
     expect(find.text('No speaking place is listed.'), findsOneWidget);
-    expect(find.text('Open Polie and hold to talk.'), findsOneWidget);
+    expect(find.text('Open LingAI and hold to talk.'), findsOneWidget);
     expect(find.byKey(SpeakHub.placeKey('scenarios')), findsNothing);
-    await tester.tap(find.text('Open Polie'));
+    await tester.tap(find.text('Open LingAI'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(LearnerPolieScreen), findsOneWidget);
@@ -238,7 +238,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hold to talk'));
     await tester.pumpAndSettle();
-    expect(find.text('Polie has not spoken.'), findsOneWidget);
+    expect(find.text('LingAI has not spoken.'), findsOneWidget);
     expect(find.text('You have not held to talk.'), findsOneWidget);
     expect(find.text('Ẹ kú àárọ̀'), findsNothing);
   });
