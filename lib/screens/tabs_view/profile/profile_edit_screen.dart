@@ -571,7 +571,29 @@ class _Field extends StatelessWidget {
     onChanged: (_) => onChanged(),
     decoration: InputDecoration(
       labelText: label,
-      errorText: error,
+      error: error == null
+          ? null
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Icon(
+                    Icons.error_outline_rounded,
+                    size: MediaQuery.textScalerOf(context).scale(14),
+                    color: _danger,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    error,
+                    maxLines: 3,
+                    style: const TextStyle(color: _danger, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
       filled: true,
       fillColor: _soft,
       labelStyle: const TextStyle(color: _muted),
