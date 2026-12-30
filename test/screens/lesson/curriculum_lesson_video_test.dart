@@ -18,6 +18,26 @@ const _assets = [
 const _expected =
     'https://admin.lingafriq.com/media/lesson/Session_01_Lesson_01.mp4';
 
+const _base = 'https://admin.lingafriq.com/media/lesson/';
+const _prefixes = {
+  'nigerian_pidgin': 'Nigerian Pidgin',
+  'pidgin': 'Nigerian Pidgin',
+  'yoruba': 'Yoruba',
+  'swahili': 'Swahili',
+  'hausa': 'Hausa',
+};
+const _mappings =
+    <String, ({String language, String lesson, String word})>{
+      'Session_01_Lesson_01.mp4': (language: 'nigerian_pidgin', lesson: 'A1-u1-l1', word: 'How far?'),
+      'Session_01_Lesson_03.mp4': (language: 'nigerian_pidgin', lesson: 'A1-u1-l2', word: 'Abeg'),
+      'Session_01_Lesson_08.mp4': (language: 'nigerian_pidgin', lesson: 'A1-u1-l3', word: 'I dey learn Pidgin'),
+      'Session_02_Lesson_01.mp4': (language: 'yoruba', lesson: 'A1-u1-l1', word: 'Orúkọ mi ni'),
+      'Session_02_Lesson_02.mp4': (language: 'swahili', lesson: 'A1-u1-l1', word: 'Habari'),
+      'Session_02_Lesson_04.mp4': (language: 'yoruba', lesson: 'A2-u2-l2', word: 'Mo fẹ́'),
+      'Session_03_Lesson_05.mp4': (language: 'yoruba', lesson: 'A1-u3-l2', word: 'Ẹ́élo ni?'),
+      'Session_03_Lesson_06.mp4': (language: 'hausa', lesson: 'A1-u4-l3', word: 'Ina jin Hausa'),
+    };
+
 Map<String, dynamic> _load(String path) =>
     jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
 
@@ -44,6 +64,7 @@ void main() {
         r'^https://admin\.lingafriq\.com/media/lesson/Session_(\d{2})_Lesson_(\d{2})\.mp4$',
       );
       final mapped = <String>[];
+      final unique = <String, Set<String>>{};
       final languages = data['languages'] as Map<String, dynamic>;
       for (final language in languages.entries) {
         final levels = language.value as Map<String, dynamic>;
@@ -58,12 +79,18 @@ void main() {
               final match = pattern.firstMatch(url);
               expect(match, isNotNull, reason: lesson.id);
               expect(resolveMediaUrl(url), url);
-              expect(level.key, 'A1');
-              expect(int.parse(match!.group(1)!), unit['unit']);
+              final mappedClip = 'Session_${match!.group(1)}_Lesson_${match.group(2)}.mp4';
+              final expectedMapping = _mappings[mappedClip];
+              expect(expectedMapping, isNotNull, reason: lesson.id);
               expect(
-                lesson.id,
-                endsWith('-u${unit['unit']}-l${int.parse(match.group(2)!)}'),
+                [expectedMapping!.language, if (expectedMapping.language == 'nigerian_pidgin') 'pidgin'],
+                contains(language.key),
               );
+              expect(lesson.id, endsWith('${_prefixes[language.key]}-${expectedMapping.lesson}'));
+              expect(lesson.vocabObjects.map((v) => v.word), contains(expectedMapping.word));
+              unique.putIfAbsent(mappedClip, () => <String>{});
+              assert(unique[mappedClip] != null);
+              unique[mappedClip]!.add(lesson.id);
               mapped.add('${language.key}/${lesson.id}/$url');
             }
           }
@@ -72,10 +99,19 @@ void main() {
       expect(
         mapped,
         unorderedEquals([
-          'nigerian_pidgin/Nigerian Pidgin-A1-u1-l1/$_expected',
-          'pidgin/Nigerian Pidgin-A1-u1-l1/$_expected',
+          for (final entry in _mappings.entries)
+            if (path == _assets.first || entry.value.lesson.startsWith('A1-'))
+              for (final language in [
+                entry.value.language,
+                if (entry.value.language == 'nigerian_pidgin') 'pidgin',
+              ])
+                '$language/${_prefixes[language]}-${entry.value.lesson}/$_base${entry.key}',
         ]),
       );
+      for (final entry in unique.entries) {
+        expect(entry.value, hasLength(1), reason: entry.key);
+      }
+      expect(unique.length, path == _assets.first ? _mappings.length : _mappings.length - 1);
     });
   }
 
