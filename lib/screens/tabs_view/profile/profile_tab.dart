@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/gamification/language_necklace.dart';
 import 'package:lingafriq/widgets/gamification/collectible_emblem.dart';
 import 'dart:convert';
 
@@ -314,6 +315,13 @@ class _ProfileBody extends ConsumerWidget {
                           ref.watch(profileLanguagesProvider).value ?? const [],
                       learningSlug: slug,
                     ),
+                    if (slug != null && langName != null) ...[
+                      SizedBox(height: PanAfricanSpacing.lg),
+                      LanguageNecklace(
+                        languageName: langName,
+                        units: ref.watch(languageNecklaceProvider(slug)),
+                      ),
+                    ],
                     section(l.profBadges),
                     _Badges(
                       badges: ref.watch(profileBadgesProvider),
