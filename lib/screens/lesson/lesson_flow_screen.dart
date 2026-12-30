@@ -16,10 +16,11 @@ import 'package:lingafriq/content/lingafriq_ux_voice.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/lingafriq_scaffold.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
-import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:lingafriq/widgets/points_and_profile_image_builder.dart'
     show kHeaderAvatarDisc;
 import 'package:lingafriq/widgets/portrait_video_player.dart';
+import 'package:lingafriq/screens/tabs_view/profile/profile_tab.dart'
+    show ProfileImageBuilder;
 import 'package:loading_overlay_pro/loading_overlay_pro.dart';
 import 'package:lingafriq/widgets/gamification/combo_display_widget.dart';
 import 'lesson_provider.dart';
@@ -550,9 +551,20 @@ class _LessonFlowBody extends HookConsumerWidget {
                               height: 0.07.sh,
                               child: ClipOval(
                               child: Center(
-                              child: LingAiMascot(
-                                pose: LingAiMascotPose.determined,
-                                size: 0.06.sh,
+                              child: ClipOval(
+                                child: SizedBox.expand(
+                                  child: FittedBox(
+                                    fit: BoxFit.cover,
+                                    child: SizedBox(
+                                      width: 0.3.sw,
+                                      height: 0.3.sw,
+                                      child: ProfileImageBuilder(
+                                        size: Size(0.3.sw, 0.3.sw),
+                                        showEditIcon: false,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                               ),
                               ),

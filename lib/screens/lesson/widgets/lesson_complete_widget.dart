@@ -193,7 +193,10 @@ class LessonCompleteWidget extends StatelessWidget {
     final maxW = wide ? 640.0 : 520.0;
     final body = LayoutBuilder(
       builder: (context, box) {
-        final heroH = (box.maxHeight * 0.30).clamp(96.0, wide ? 380.0 : 260.0);
+        final heroH = box.maxHeight < 500 &&
+                MediaQuery.textScalerOf(context).scale(1) >= 1.35
+            ? 64.0
+            : (box.maxHeight * 0.30).clamp(96.0, wide ? 380.0 : 260.0);
         return SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: gap, vertical: gap),
           child: ConstrainedBox(
@@ -380,8 +383,8 @@ class SunburstPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height * 0.55);
-    final r = size.height * 0.62;
+    final c = Offset(size.width / 2, size.height / 2);
+    final r = (size.shortestSide - 4) / 2;
     // Flat gold-tinted disc (replaces the radial sunburst rays).
     canvas.drawCircle(c, r, Paint()..color = LqColors.goldTint);
     canvas.drawCircle(
@@ -391,14 +394,6 @@ class SunburstPainter extends CustomPainter {
         ..color = LqColors.gold
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(size.width / 2, size.height - 4),
-        width: size.height * 1.3,
-        height: 10,
-      ),
-      Paint()..color = LingAfriqTokens.hex22000000,
     );
   }
 

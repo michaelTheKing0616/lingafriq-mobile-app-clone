@@ -370,8 +370,9 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
     final isChecked = _checkedAnswers[questionId] ?? false;
 
     final l = l10nOf(context);
+    final compact = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
     return SingleChildScrollView(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(compact ? 8 : 16.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -511,7 +512,7 @@ class _QuizSectionWidgetState extends State<QuizSectionWidget>
                             : showIncorrect || isSelected
                             ? LqColors.accent
                             : LqColors.border,
-                        padding: EdgeInsets.all(16.w),
+                        padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 16.w, vertical: compact ? 6 : 16.w),
                         child: Row(
                           children: [
                             // Option label

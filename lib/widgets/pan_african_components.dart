@@ -204,12 +204,22 @@ class _PanAfricanButtonState extends State<PanAfricanButton>
           // labelLarge carries its own (dark) colour, which would beat the
           // button's foregroundColor and fail contrast on the green fill.
           style: PanAfricanTypography.labelLarge(context).copyWith(
-            color: fgColor,
+            color: widget.onPressed == null && !widget.isLoading
+                ? const Color(0xFF2B2320)
+                : fgColor,
           ),
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: bgColor,
           foregroundColor: fgColor,
+          disabledBackgroundColor:
+              widget.onPressed == null && !widget.isLoading
+                  ? const Color(0xFFE7DDD3)
+                  : null,
+          disabledForegroundColor:
+              widget.onPressed == null && !widget.isLoading
+                  ? const Color(0xFF2B2320)
+                  : null,
           padding: EdgeInsets.symmetric(
             horizontal: PanAfricanSpacing.lg,
             vertical: widget.height ?? PanAfricanSpacing.md,

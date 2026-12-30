@@ -306,6 +306,59 @@ void main() {
       const HomeTabMaterial3(),
       overrides: _overrides(_langs),
     );
+    // v5: the taller lesson path puts Featured Languages below the 1400 px fold.
+    await tester.scrollUntilVisible(
+      find.text('Featured Languages'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.language), findsNothing);
+    expect(find.byType(LanguageArt), findsNWidgets(4));
+    // All four featured languages now ship their own bundled illustration.
+    expect(
+      find.byKey(const ValueKey('lang-art-image')),
+      findsNWidgets(4),
+      reason: 'Hausa and the other featured languages use bundled illustrations',
+    );
+    for (final name in ['Swahili', 'Yoruba', 'Hausa', 'Zulu']) {
+      final tile = find.byWidgetPredicate(
+        (w) => w is LanguageArt && w.name == name,
+      );
+      expect(tile, findsOneWidget);
+      final images = tester.widgetList<Image>(
+        find.descendant(of: tile, matching: find.byType(Image)),
+      );
+      expect(
+        images.map((i) => (i.image as AssetImage).assetName),
+        contains(kLanguageArtAssets[name.toLowerCase()]),
+      );
+    }
+    expect(languageTileColor('Swahili'), languageTileColor('Swahili'));
+    expect(find.text('Kiswahili · “Habari”'), findsOneWidget);
+    expect(find.text('Yorùbá · “Ẹ káàbọ̀”'), findsOneWidget);
+    expect(find.text('isiZulu · “Sawubona”'), findsOneWidget);
+    expect(languageMonogram('Zulu'), 'Z');
+
+    // Languages without an illustration still render distinct monogram motifs.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpVariant(
+      tester,
+      const GoldenVariant('tall', Size(390, 1400)),
+      const HomeTabMaterial3(),
+      overrides: _overrides([
+        _lang(5, 'Hausa', score: 40),
+        _lang(11, 'Luganda'),
+        _lang(12, 'Fulfulde'),
+        _lang(13, 'Ga'),
+      ]),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Featured Languages'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(find.byIcon(Icons.language), findsNothing);
     expect(find.byType(LanguageArt), findsNWidgets(4));
     expect(
@@ -314,16 +367,9 @@ void main() {
       reason: 'Hausa uses its bundled illustration',
     );
     expect(find.byKey(const ValueKey('lang-art-monogram')), findsNWidgets(3));
-    expect(languageTileColor('Swahili'), languageTileColor('Swahili'));
-    // Each monogram tile has its own motif, and the card shows the
-    // language's own name and a greeting in it.
     for (final m in ['waves', 'circles', 'triangles']) {
       expect(find.byKey(ValueKey('motif-$m')), findsOneWidget);
     }
-    expect(find.text('Kiswahili · “Habari”'), findsOneWidget);
-    expect(find.text('Yorùbá · “Ẹ káàbọ̀”'), findsOneWidget);
-    expect(find.text('isiZulu · “Sawubona”'), findsOneWidget);
-    expect(languageMonogram('Zulu'), 'Z');
   });
 
   test('language identities: AA contrast and distinct hues', () {
@@ -342,10 +388,16 @@ void main() {
     for (final n in names) {
       final id = languageIdentity(n);
       expect(
-        ratio(Colors.white, id.base),
+        ratio(id.foreground, id.base),
         greaterThanOrEqualTo(4.5),
         reason: '$n monogram on its tile',
       );
+      if (id.base == const Color(0xFFEB8937) ||
+          id.base == const Color(0xFFF7CB46)) {
+        expect(id.foreground, const Color(0xFF2B2320));
+      } else {
+        expect(id.foreground, Colors.white);
+      }
     }
     // Curated neighbours in the default list differ clearly in hue.
     final hues = [

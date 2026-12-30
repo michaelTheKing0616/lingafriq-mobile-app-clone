@@ -1,4 +1,5 @@
 import 'lq_kit.dart';
+import 'package:lingafriq/theme/lingafriq_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -16,10 +17,10 @@ import 'package:lingafriq/utils/modern_griot_design_system.dart';
 /// Speakers who present new phrases (bundled cast stills), picked per
 /// section so a lesson feels like meeting people, not reading cards.
 const List<String> kTutorialSpeakers = [
-  'assets/images/cast_still_Amara.png',
-  'assets/images/cast_still_Kofi.png',
-  'assets/images/cast_still_Zuri.png',
-  'assets/images/cast_still_Adisa.png',
+  'assets/images/tutorial_warm_Amara.png',
+  'assets/images/tutorial_warm_Kofi.png',
+  'assets/images/tutorial_warm_Zuri.png',
+  'assets/images/tutorial_warm_Adisa.png',
 ];
 
 /// Teach step (lesson-flow pack: character + speech bubble, play button,
@@ -319,12 +320,17 @@ class _Stage extends StatelessWidget {
           children: [
             // scaleDown only bites on unusually short stages (large text
             // in a small window); normally the scene renders 1:1.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.bottomCenter,
-              child: SizedBox(
-                width: box.maxWidth,
-                child: builder((box.maxHeight * 0.92).clamp(110.0, 360.0)),
+            SingleChildScrollView(
+              primary: false,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SizedBox(
+                    width: box.maxWidth,
+                    child: builder((box.maxHeight * 0.92).clamp(110.0, 360.0)),
+                  ),
+                ),
               ),
             ),
           ],
@@ -354,7 +360,7 @@ class _PhraseBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = l10nOf(context);
     final bubble = Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(MediaQuery.sizeOf(context).width >= 600 ? 16 : 12),
       decoration: BoxDecoration(
         color: Theme.of(context).brightness == Brightness.dark
             ? PanAfricanColors.cardDark
@@ -398,16 +404,21 @@ class _PhraseBubble extends StatelessWidget {
       ),
     );
     if (speaker == null) return bubble;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+    final speakerW = constraints.maxWidth.isFinite
+        ? (speakerHeight * 0.50).clamp(0.0, constraints.maxWidth * 0.32)
+        : speakerHeight * 0.50;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         ExcludeSemantics(
           child: SizedBox(
-            width: speakerHeight * 0.42,
+            width: speakerW.toDouble(),
             height: speakerHeight,
             child: Image.asset(
               speaker!,
-              fit: BoxFit.cover,
+              fit: BoxFit.contain,
               key: const Key('tutorial-speaker'),
             ),
           ),
@@ -420,6 +431,8 @@ class _PhraseBubble extends StatelessWidget {
           ),
         ),
       ],
+    );
+      },
     );
   }
 }
@@ -442,6 +455,17 @@ class _PlayButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = ButtonStyle(
       minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+      textStyle: WidgetStatePropertyAll(
+        (Theme.of(context).textTheme.labelLarge ?? const TextStyle()).copyWith(
+          fontFamily: LingAfriqFonts.text,
+          fontFamilyFallback: LingAfriqFonts.fallback,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       ),

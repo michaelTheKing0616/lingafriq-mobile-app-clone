@@ -749,7 +749,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
                   onPractice: () => _openLingAi(context),
                 ),
               ),
-              top: 6,
+              top: 16,
             ),
             pad(
               _ContinueCard(
@@ -1535,7 +1535,10 @@ class _HeroCard extends StatelessWidget {
     );
 
     if (reduceMotion) return card;
-    return card.animate().fadeIn(duration: 280.ms).slideY(begin: 0.06);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: card.animate().fadeIn(duration: 280.ms),
+    );
   }
 }
 
@@ -1592,7 +1595,12 @@ class _WeeklyDotsStrip extends StatelessWidget {
                                             : const Color(0xFFF3F2F1)))),
                       border: d.isToday
                           ? Border.all(color: LingAiPalette.red, width: 2)
-                          : null,
+                          : Border.all(
+                              color: Theme.of(context).brightness == Brightness.dark
+                                  ? const Color(0xFFD8CCC3)
+                                  : LingAiPalette.mutedInk,
+                              width: 1.5,
+                            ),
                     ),
                     child: d.done
                         ? const Icon(
@@ -1738,8 +1746,8 @@ class _TodayGoalStrip extends StatelessWidget {
             value: progress,
             minHeight: 10,
             backgroundColor: Theme.of(context).brightness == Brightness.dark
-                ? const Color(0xFF4A403B)
-                : const Color(0xFFE4E1DF),
+                ? const Color(0xFF9C8E84)
+                : const Color(0xFF8C7B70),
             valueColor: AlwaysStoppedAnimation<Color>(
               done ? LingAiPalette.gold : LingAiPalette.red,
             ),
@@ -1989,8 +1997,10 @@ class _UnitHeaderBand extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: MediaQuery.textScalerOf(context).scale(1) >= 1.35 ? 3 : 1,
+                  overflow: MediaQuery.textScalerOf(context).scale(1) >= 1.35
+                      ? TextOverflow.visible
+                      : TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: LingAfriqFonts.display,
                     fontSize: 18,
@@ -2931,7 +2941,7 @@ class _LanguageArtCard extends StatelessWidget {
         : const Color(0xFF1C1917);
     final muted = isDark
         ? LingAiPalette.secondaryInk(context)
-        : const Color(0xFF6B7280);
+        : const Color(0xFF4F433D);
     final artHeight = isKidsMode ? 132.0 : 122.0;
 
     return Opacity(
@@ -3219,7 +3229,7 @@ class _NoticeBanner extends StatelessWidget {
                     body,
                     style: TextStyle(
                       fontSize: 12,
-                      color: foreground.withValues(alpha: 0.85),
+                      color: foreground,
                       height: 1.3,
                     ),
                   ),

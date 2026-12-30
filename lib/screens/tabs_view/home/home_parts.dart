@@ -52,7 +52,7 @@ class LanguageIdentity {
     this.greeting,
   });
 
-  /// Tile fill; white text on it clears 4.5:1 (see the contrast test).
+  /// Tile fill; [foreground] on it clears 4.5:1 (see the contrast test).
   final Color base;
 
   /// Lighter partner hue used by the motif.
@@ -60,13 +60,30 @@ class LanguageIdentity {
   final LanguageMotif motif;
   final String? native;
   final String? greeting;
+
+  Color get foreground => languageForeground(base);
+}
+
+double languageContrast(Color a, Color b) {
+  final x = a.computeLuminance(), y = b.computeLuminance();
+  return (x > y ? x + 0.05 : y + 0.05) / (x > y ? y + 0.05 : x + 0.05);
+}
+
+/// White on darker tiles; dark ink on orange, gold and other light tiles.
+Color languageForeground(Color background) {
+  const ink = Color(0xFF2B2320);
+  if (languageContrast(Colors.white, background) >= 4.5) return Colors.white;
+  return languageContrast(ink, background) >=
+          languageContrast(Colors.white, background)
+      ? ink
+      : Colors.white;
 }
 
 /// Known languages. Hues are spread around the wheel so neighbours differ.
 Map<String, LanguageIdentity> kLanguageIdentities() => {
   'swahili': const LanguageIdentity(
-    base: LingAfriqTokens.hexFF0B6262,
-    accent: LingAfriqTokens.hexFF5FD0C4,
+    base: LingAfriqTokens.hexFFEB8937,
+    accent: LingAfriqTokens.hexFFF7CB46,
     motif: LanguageMotif.waves,
     native: 'Kiswahili',
     greeting: 'Habari',
@@ -79,7 +96,7 @@ Map<String, LanguageIdentity> kLanguageIdentities() => {
     greeting: l10nEn().shellKB,
   ),
   'hausa': LanguageIdentity(
-    base: LingAfriqTokens.hexFF8A4A10,
+    base: const Color(0xFF756600),
     accent: LingAfriqTokens.hexFFF2B35B,
     motif: LanguageMotif.lozenges,
     native: l10nEn().shellHarshenHausa,
@@ -280,8 +297,8 @@ const List<HomeCardPalette> _kHomeCardPalettes = <HomeCardPalette>[
 ];
 
 const Map<String, int> _kNamedHomePaletteIndex = <String, int>{
-  'swahili': 0,
-  'yoruba': 1,
+  'swahili': 1,
+  'yoruba': 0,
   'hausa': 6,
   'zulu': 4,
   'igbo': 2,
@@ -387,8 +404,12 @@ class LanguageArt extends StatelessWidget {
     final asset = languageArtAsset(name);
     final shortest = w < h ? w : h;
     final pal = homeLanguageCardPalette(name);
-    final fgColor = flat ? pal.fg : Colors.white;
-    final bgColor = flat ? pal.bg : id.base;
+    final fgColor = flat && id.base != const Color(0xFFEB8937)
+        ? pal.fg
+        : id.foreground;
+    final bgColor = flat && id.base != const Color(0xFFEB8937)
+        ? pal.bg
+        : id.base;
     final mono = Text(
       languageMonogram(name),
       textScaler: TextScaler.noScaling,
@@ -902,8 +923,8 @@ class HomeStatePanel extends StatelessWidget {
         ? Theme.of(context).colorScheme.onSurface
         : const Color(0xFF2B2320);
     final muted = isDark
-        ? Theme.of(context).colorScheme.onSurfaceVariant
-        : const Color(0xFF6B5C54);
+        ? Theme.of(context).colorScheme.onSurface
+        : const Color(0xFF2B2320);
     final btnBg = buttonColor ?? const Color(0xFFC7463A);
     final btnFg = buttonForegroundColor ?? Colors.white;
 
@@ -987,7 +1008,7 @@ class HomeStatePanel extends StatelessWidget {
                   icon: Icon(actionIcon ?? Icons.refresh_rounded, size: 20),
                   label: Text(
                     actionLabel,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: FontWeight.w700, color: btnFg),
                   ),
                 ),
               ),

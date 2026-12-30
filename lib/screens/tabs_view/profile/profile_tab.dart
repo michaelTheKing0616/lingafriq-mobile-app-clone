@@ -192,7 +192,7 @@ class _ProfileBody extends ConsumerWidget {
       if (private)
         _Stat(
           Icons.lock_rounded,
-          scheme.onSurfaceVariant,
+          _profileSecondary(scheme),
           l.profPrivateValue,
           l.profRankLabel,
           key: const Key('profile-private'),
@@ -210,7 +210,7 @@ class _ProfileBody extends ConsumerWidget {
       if (storedLevel.isNotEmpty)
         _Stat(
           Icons.school_rounded,
-          LingAfriqTokens.hexFF6A3FA0,
+          ModernGriotColors.primary,
           storedLevel,
           l.profLevelLabel,
         ),
@@ -226,7 +226,7 @@ class _ProfileBody extends ConsumerWidget {
         child: Text(
           title.toUpperCase(),
           style: PanAfricanTypography.labelLarge(context).copyWith(
-            color: scheme.onSurfaceVariant,
+            color: _profileSecondary(scheme),
             fontWeight: FontWeight.w800,
             letterSpacing: 0.8,
           ),
@@ -261,7 +261,7 @@ class _ProfileBody extends ConsumerWidget {
                       ].join(' · ').toUpperCase(),
                       key: const Key('profile-handle'),
                       style: PanAfricanTypography.labelLarge(context).copyWith(
-                        color: scheme.onSurfaceVariant,
+                        color: _profileSecondary(scheme),
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.6,
                       ),
@@ -335,7 +335,7 @@ class _ProfileBody extends ConsumerWidget {
                         ),
                         (
                           Icons.diamond_rounded,
-                          LingAfriqTokens.hexFF6A3FA0,
+                          ModernGriotColors.primary,
                           wallet.$3,
                           l.profBeads,
                         ),
@@ -454,6 +454,7 @@ class _ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final id = languageIdentity(slug ?? 'lingafriq');
     final base = slug == null ? ModernGriotColors.primary : id.base;
+    final onBase = slug == null ? Colors.white : languageForeground(base);
     final avatar = (MediaQuery.sizeOf(context).width * 0.30).clamp(96.0, 148.0);
     return DecoratedBox(
       key: const Key('profile-header'),
@@ -499,7 +500,7 @@ class _ProfileHeader extends StatelessWidget {
                               key: const Key('profile-name'),
                               style: PanAfricanTypography.headlineSmall(context)
                                   .copyWith(
-                                    color: Colors.white,
+                                    color: onBase,
                                     fontWeight: FontWeight.w800,
                                   ),
                             ),
@@ -514,9 +515,9 @@ class _ProfileHeader extends StatelessWidget {
                           minWidth: AdaptiveLayout.minTouchTarget,
                           minHeight: AdaptiveLayout.minTouchTarget,
                         ),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.edit_rounded,
-                          color: Colors.white,
+                          color: onBase,
                         ),
                       ),
                     ],
@@ -632,7 +633,7 @@ class _StatTile extends StatelessWidget {
                 Text(
                   s.label,
                   style: PanAfricanTypography.bodySmall(context)
-                      .copyWith(color: scheme.onSurfaceVariant),
+                      .copyWith(color: _profileSecondary(scheme)),
                 ),
               ],
             ),
@@ -642,7 +643,7 @@ class _StatTile extends StatelessWidget {
               Directionality.of(context) == TextDirection.rtl
                   ? Icons.chevron_left_rounded
                   : Icons.chevron_right_rounded,
-              color: scheme.onSurfaceVariant,
+              color: _profileSecondary(scheme),
             ),
         ],
       ),
@@ -696,7 +697,7 @@ class _Wallet extends StatelessWidget {
               i.$4,
               textAlign: TextAlign.center,
               style: PanAfricanTypography.bodySmall(context)
-                  .copyWith(color: scheme.onSurfaceVariant),
+                  .copyWith(color: _profileSecondary(scheme)),
             ),
           ],
         ),
@@ -768,7 +769,7 @@ class _Group extends StatelessWidget {
               ),
               trailing: Icon(
                 rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
-                color: scheme.onSurfaceVariant,
+                color: _profileSecondary(scheme),
               ),
               onTap: r.onTap,
             ),
@@ -797,7 +798,7 @@ class _Note extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 20.sp, color: scheme.onSurfaceVariant),
+            Icon(icon, size: 20.sp, color: _profileSecondary(scheme)),
             SizedBox(width: PanAfricanSpacing.xs),
             Expanded(
               child: Text(
@@ -867,6 +868,11 @@ class _StateBar extends ConsumerWidget {
 /// Brand primary (restored LingAfriq red) used behind the profile header in loading/default states.
 const kProfileNavy = ModernGriotColors.primary;
 
+Color _profileSecondary(ColorScheme scheme) =>
+    scheme.brightness == Brightness.dark
+        ? const Color(0xFFE8DED6)
+        : const Color(0xFF4F433D);
+
 BoxDecoration _cardDeco(ColorScheme scheme) => BoxDecoration(
   color: scheme.surface,
   borderRadius: BorderRadius.circular(16),
@@ -923,7 +929,7 @@ class _WeekStrip extends StatelessWidget {
                                 DateFormat('EEEEE', locale).format(day),
                                 style: PanAfricanTypography.labelMedium(context)
                                     .copyWith(
-                                      color: scheme.onSurfaceVariant,
+                                      color: _profileSecondary(scheme),
                                       fontWeight: FontWeight.w700,
                                     ),
                               ),
@@ -1012,7 +1018,7 @@ class _Languages extends StatelessWidget {
         child: Text(
           l.profLangEmpty,
           style: PanAfricanTypography.bodyMedium(context)
-              .copyWith(color: scheme.onSurfaceVariant),
+              .copyWith(color: _profileSecondary(scheme)),
         ),
       );
     }
@@ -1069,7 +1075,7 @@ class _LangRow extends StatelessWidget {
                 Text(
                   l.profLangProgress(lang.level_language, pct),
                   style: PanAfricanTypography.bodySmall(context)
-                      .copyWith(color: scheme.onSurfaceVariant),
+                      .copyWith(color: _profileSecondary(scheme)),
                 ),
                 SizedBox(height: PanAfricanSpacing.xxs),
                 ClipRRect(
@@ -1229,6 +1235,7 @@ class _ShareCard extends StatelessWidget {
     final l = l10nOf(context);
     final id = languageIdentity(slug ?? 'lingafriq');
     final base = slug == null ? ModernGriotColors.primary : id.base;
+    final onBase = slug == null ? Colors.white : languageForeground(base);
     return ClipRRect(
       key: const Key('profile-share'),
       borderRadius: BorderRadius.circular(16),
@@ -1254,7 +1261,7 @@ class _ShareCard extends StatelessWidget {
                   Text(
                     l.profShareTitle,
                     style: PanAfricanTypography.titleMedium(context).copyWith(
-                      color: Colors.white,
+                      color: onBase,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -1262,7 +1269,7 @@ class _ShareCard extends StatelessWidget {
                   Text(
                     l.profShareBody,
                     style: PanAfricanTypography.bodyMedium(context)
-                        .copyWith(color: Colors.white),
+                        .copyWith(color: onBase),
                   ),
                   SizedBox(height: PanAfricanSpacing.sm),
                   FilledButton.icon(
@@ -1270,7 +1277,7 @@ class _ShareCard extends StatelessWidget {
                     onPressed: onShare,
                     style: FilledButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: LingAfriqTokens.hexFF14321F,
+                      foregroundColor: const Color(0xFF2B2320),
                       minimumSize: const Size(0, AdaptiveLayout.minTouchTarget),
                     ),
                     icon: const Icon(Icons.ios_share_rounded),
@@ -1603,7 +1610,7 @@ class _TeenPrivacyCard extends StatelessWidget {
       key: const Key('profile-teen-card'),
       padding: EdgeInsets.all(PanAfricanSpacing.sm),
       decoration: BoxDecoration(
-        color: LingAfriqTokens.hexFFE9ECFA,
+        color: const Color(0xFFFDF1E6),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: kProfileNavy.withValues(alpha: 0.35),
