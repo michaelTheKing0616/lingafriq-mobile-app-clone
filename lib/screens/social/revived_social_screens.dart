@@ -565,6 +565,7 @@ class _RevivedChatWelcomeScreenState
           const SizedBox(height: 16),
           LingButton(
             key: RevivedChatWelcomeScreen.reopenKey,
+            role: LingButtonRole.brand,
             label: l10n.gcGuidelines,
             unavailableLabel: l10n.commonStateUnavailable,
             onPressed: () => CommunityGuidelinesScreen.open(context),
@@ -572,6 +573,7 @@ class _RevivedChatWelcomeScreenState
         ] else
           LingButton(
             key: RevivedChatWelcomeScreen.acceptKey,
+            role: LingButtonRole.brand,
             label: l10n.revChatWelcomeAccept,
             unavailableLabel: l10n.commonStateUnavailable,
             onPressed: learnerId == null ? null : () => _accept(learnerId),

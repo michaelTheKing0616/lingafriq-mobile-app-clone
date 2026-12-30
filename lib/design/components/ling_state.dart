@@ -27,7 +27,7 @@ enum LingForcedState {
 }
 
 /// One filled accent means the primary action. A quiet control uses container.
-enum LingFillRole { accent, container }
+enum LingFillRole { accent, container, brand }
 
 /// Keys a golden or a widget test can read without relying on a gesture.
 abstract final class LingMarks {
@@ -156,10 +156,14 @@ _Paint _paintFor({
   required bool reducedMotion,
   required double restingElevation,
 }) {
-  final Color base = role == LingFillRole.accent
+  final Color base = role == LingFillRole.brand
+      ? const Color(0xFFAD3328)
+      : role == LingFillRole.accent
       ? palette.accent
       : palette.surfaceContainer;
-  final Color foreground = role == LingFillRole.accent
+  final Color foreground = role == LingFillRole.brand
+      ? const Color(0xFFFFFFFF)
+      : role == LingFillRole.accent
       ? palette.onAccent
       : palette.onSurface;
   final Color fill = switch (state) {
@@ -173,7 +177,7 @@ _Paint _paintFor({
   };
   final Border? border = switch (state) {
     LingForcedState.focused => Border.all(
-      color: palette.accent,
+      color: role == LingFillRole.brand ? const Color(0xFFAD3328) : palette.accent,
       width: LingAfriqTokens.strokeregular,
     ),
     LingForcedState.disabled => Border.all(

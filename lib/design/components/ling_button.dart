@@ -22,7 +22,9 @@ class LingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final LingFillRole fill = role == LingButtonRole.accent
+    final LingFillRole fill = role == LingButtonRole.brand
+        ? LingFillRole.brand
+        : role == LingButtonRole.accent
         ? LingFillRole.accent
         : LingFillRole.container;
     return LingInteraction(
@@ -45,4 +47,4 @@ class LingButton extends StatelessWidget {
   }
 }
 
-enum LingButtonRole { accent, quiet }
+enum LingButtonRole { accent, quiet, brand }
