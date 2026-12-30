@@ -16,10 +16,11 @@ import 'package:lingafriq/services/social/revived_social.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 
 const _navy = Color(0xFFC7463A);
-const _bg = LingAfriqTokens.hexFFF4F5FA;
+const _bg = Color(0xFFFFFCF8);
+const _chatRed = Color(0xFFAD3328);
 const _ink = Color(0xFF2B2320);
-const _muted = Color(0xFF6B5C54);
-const _line = LingAfriqTokens.hexFFDADDEB;
+const _muted = Color(0xFF594A42);
+const _line = Color(0xFFE3D8CE);
 
 bool _compact(BuildContext c) => MediaQuery.textScalerOf(c).scale(10) > 15;
 
@@ -137,10 +138,10 @@ PreferredSizeWidget _bar(
   required Widget title,
   List<Widget> actions = const [],
 }) => AppBar(
-  backgroundColor: _navy,
+  backgroundColor: _chatRed,
   foregroundColor: Colors.white,
   elevation: 0,
-  toolbarHeight: _compact(context) ? 84 : 64,
+  toolbarHeight: _compact(context) ? 72 : 64,
   leading: IconButton(
     key: const Key('gc-back'),
     tooltip: MaterialLocalizations.of(context).backButtonTooltip,
@@ -206,20 +207,33 @@ class _LockedBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = l10nOf(context);
     final compact = _compact(context);
-    final button = FilledButton.icon(
-      key: const Key('gc-locked-polie'),
-      style: FilledButton.styleFrom(
-        backgroundColor: _navy,
-        minimumSize: const Size(48, 48),
-      ),
-      onPressed: () => Navigator.pushNamed(context, 'lingchat_ai'),
-      icon: const Icon(Icons.smart_toy_outlined),
-      label: Text(l.gcPracticePolie, textAlign: TextAlign.center),
+    final buttonStyle = FilledButton.styleFrom(
+      backgroundColor: _chatRed,
+      foregroundColor: Colors.white,
+      padding: compact
+          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
+          : null,
+      minimumSize: const Size(48, 48),
     );
+    void openPolie() => Navigator.pushNamed(context, 'lingchat_ai');
+    final button = compact
+        ? FilledButton(
+            key: const Key('gc-locked-polie'),
+            style: buttonStyle,
+            onPressed: openPolie,
+            child: Text(l.gcPracticePolie, textAlign: TextAlign.center),
+          )
+        : FilledButton.icon(
+            key: const Key('gc-locked-polie'),
+            style: buttonStyle,
+            onPressed: openPolie,
+            icon: const Icon(Icons.chat_bubble_outline_rounded),
+            label: Text(l.gcPracticePolie, textAlign: TextAlign.center),
+          );
     final copy = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
+        if (!compact) Container(
           width: compact ? 56 : 84,
           height: compact ? 56 : 84,
           decoration: const BoxDecoration(
@@ -232,7 +246,7 @@ class _LockedBody extends StatelessWidget {
             color: _navy,
           ),
         ),
-        SizedBox(height: compact ? 12 : 20),
+        SizedBox(height: compact ? 0 : 20),
         Text(
           title,
           key: const Key('gc-locked-title'),
@@ -250,7 +264,7 @@ class _LockedBody extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: compact ? 14 : 15,
-            height: 1.4,
+            height: compact ? 1.25 : 1.4,
             color: _muted,
           ),
         ),
@@ -276,29 +290,15 @@ class _LockedBody extends StatelessWidget {
       child: Column(
         children: [
           Expanded(
-            child: ShaderMask(
-              shaderCallback: (r) => LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: const [
-                  LingAfriqTokens.hexFF000000,
-                  LingAfriqTokens.hex00000000,
-                ],
-                stops: [
-                  r.height <= 0 ? 1 : (1 - 40 / r.height).clamp(0.0, 1.0),
-                  1,
-                ],
-              ).createShader(r),
-              blendMode: BlendMode.dstIn,
-              child: SingleChildScrollView(
+            child: SingleChildScrollView(
                 key: const Key('gc-locked-scroll'),
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
-                child: copy,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: SizedBox(width: double.infinity, child: copy),
               ),
-            ),
           ),
+          const Divider(height: 1, thickness: 1, color: _line),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: SizedBox(width: double.infinity, child: button),
           ),
         ],
@@ -466,14 +466,20 @@ class _ChatViewState extends ConsumerState<_ChatView> {
                   color: _navy,
                 ),
                 title: Text(isMuted ? l.gcUnmute : l.gcMute),
-                subtitle: Text(l.gcMuteSub),
+                subtitle: Text(
+                l.gcMuteSub,
+                style: const TextStyle(color: _muted),
+              ),
                 onTap: () => Navigator.pop(c, 'mute'),
               ),
               ListTile(
                 key: const Key('gc-act-report'),
                 leading: const Icon(Icons.flag_outlined, color: _navy),
                 title: Text(l.gcReport),
-                subtitle: Text(l.gcReportSub),
+                subtitle: Text(
+                l.gcReportSub,
+                style: const TextStyle(color: _muted),
+              ),
                 onTap: () => Navigator.pop(c, 'report'),
               ),
               ListTile(
@@ -486,7 +492,10 @@ class _ChatViewState extends ConsumerState<_ChatView> {
                   l.gcBlock,
                   style: const TextStyle(color: LingAfriqTokens.hexFFB3261E),
                 ),
-                subtitle: Text(l.gcBlockSub),
+                subtitle: Text(
+                l.gcBlockSub,
+                style: const TextStyle(color: _muted),
+              ),
                 onTap: () => Navigator.pop(c, 'block'),
               ),
             ],
@@ -1411,7 +1420,7 @@ class _BubbleState extends State<_Bubble> {
     final bubble = Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: mine ? _navy : Colors.white,
+        color: mine ? _chatRed : Colors.white,
         border: mine ? null : Border.all(color: _line),
         borderRadius: BorderRadiusDirectional.only(
           topStart: const Radius.circular(18),
