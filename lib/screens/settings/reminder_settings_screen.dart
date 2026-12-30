@@ -39,10 +39,10 @@ final reminderRequestPermissionProvider = Provider<Future<bool> Function()>(
 
 const _navy = ModernGriotColors.primary;
 const _gold = LingAfriqTokens.hexFFFFC53D;
-const _ink = LingAfriqTokens.hexFF1F2340;
-const _muted = LingAfriqTokens.hexFF5B607A;
-const _line = LingAfriqTokens.hexFFE3E5EF;
-const _soft = LingAfriqTokens.hexFFF4F5FA;
+const _ink = Color(0xFF2B2320);
+const _muted = Color(0xFF594A42);
+const _line = Color(0xFFE3D8CE);
+const _soft = Color(0xFFF5F0EA);
 
 /// Preset reminder slots (hour, minute); all outside quiet hours.
 const _slots = [(7, 30), (12, 30), (18, 30)];
@@ -158,6 +158,7 @@ class _ReminderSettingsScreenState
         _Banner(
           key: const Key('rm-check-error'),
           icon: Icons.error_outline_rounded,
+          isError: true,
           title: l.rmCheckError,
           action: l.rmRetry,
           actionKey: const Key('rm-retry'),
@@ -243,30 +244,80 @@ class _ReminderSettingsScreenState
         ),
       const SizedBox(height: 8),
       _Card(
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-          leading: const Icon(Icons.public_rounded, color: _navy),
-          title: Text(l.rmTimezone),
-          subtitle: Text(
-            s.timezone,
-            textDirection: TextDirection.ltr,
-            textAlign: Directionality.of(context) == TextDirection.rtl
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final scaler = MediaQuery.textScalerOf(context);
+            final theme = Theme.of(context);
+            double widthOf(String text, TextStyle? style) {
+              final painter = TextPainter(
+                text: TextSpan(text: text, style: style),
+                textDirection: Directionality.of(context),
+                textScaler: scaler,
+                maxLines: 1,
+              )..layout();
+              final width = painter.width;
+              painter.dispose();
+              return width;
+            }
+
+            final titleWidth = widthOf(l.rmTimezone, theme.textTheme.bodyLarge);
+            final zoneWidth = widthOf(s.timezone, theme.textTheme.bodyMedium);
+            final actionWidth =
+                widthOf(
+                  l.rmUseDevice,
+                  theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ) +
+                32;
+            final detailsWidth = titleWidth > zoneWidth
+                ? titleWidth
+                : zoneWidth;
+            // Leading icon, gaps and horizontal padding take 88 px.
+            final stacked =
+                detailsWidth + actionWidth + 88 > constraints.maxWidth;
+            final align = Directionality.of(context) == TextDirection.rtl
                 ? TextAlign.right
-                : TextAlign.left,
-          ),
-          trailing: TextButton(
-            key: const Key('rm-tz'),
-            style: TextButton.styleFrom(
-              minimumSize: const Size(48, 48),
-              foregroundColor: _navy,
-            ),
-            onPressed: () {
-              HapticFeedback.selectionClick();
-              _touch();
-              n.updateTimezone(tz.local.name);
-            },
-            child: Text(l.rmUseDevice),
-          ),
+                : TextAlign.left;
+            final action = TextButton(
+              key: const Key('rm-tz'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                foregroundColor: _navy,
+              ),
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                _touch();
+                n.updateTimezone(tz.local.name);
+              },
+              child: Text(l.rmUseDevice),
+            );
+            final tile = ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              leading: const Icon(Icons.public_rounded, color: _navy),
+              title: Text(l.rmTimezone),
+              subtitle: Text(
+                s.timezone,
+                textDirection: TextDirection.ltr,
+                textAlign: align,
+              ),
+              trailing: stacked ? null : action,
+            );
+            if (!stacked) return tile;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                tile,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: action,
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
       _Section(l.rmAbout),
@@ -707,20 +758,22 @@ class _Banner extends StatelessWidget {
     required this.action,
     required this.actionKey,
     required this.onAction,
+    this.isError = false,
   });
   final IconData icon;
   final String title, action;
   final String? body;
   final Key actionKey;
   final VoidCallback onAction;
+  final bool isError;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: LingAfriqTokens.hexFFFFF4D6,
+      color: isError ? const Color(0xFFFFF0F2) : LingAfriqTokens.hexFFFFF4D6,
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: LingAfriqTokens.hexFFE8C46A),
+      border: Border.all(color: isError ? const Color(0xFF8E1428) : LingAfriqTokens.hexFFE8C46A),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -728,14 +781,14 @@ class _Banner extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: LingAfriqTokens.hexFF8C5A00),
+            Icon(icon, color: isError ? const Color(0xFF8E1428) : LingAfriqTokens.hexFF8C5A00),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w800,
-                  color: _ink,
+                  color: isError ? const Color(0xFF8E1428) : _ink,
                   fontSize: 15,
                 ),
               ),
@@ -750,7 +803,7 @@ class _Banner extends StatelessWidget {
         FilledButton(
           key: actionKey,
           style: FilledButton.styleFrom(
-            backgroundColor: _navy,
+            backgroundColor: isError ? const Color(0xFF8E1428) : _navy,
             minimumSize: const Size(48, 48),
           ),
           onPressed: onAction,

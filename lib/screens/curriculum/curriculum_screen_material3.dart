@@ -192,6 +192,9 @@ class _CurriculumScreenMaterial3Body extends HookConsumerWidget {
     final levelComplete = allLessons.isNotEmpty && completedLessons == allLessons.length;
 
     return Scaffold(
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? const Color(0xFF211C19)
+          : Colors.white,
       appBar: AppBar(
         title: const Text('Bundled path'),
         backgroundColor: Colors.transparent,
@@ -231,18 +234,7 @@ class _CurriculumScreenMaterial3Body extends HookConsumerWidget {
         ],
       ),
       body: Container(
-        decoration: BoxDecoration(
-          gradient: isDark
-              ? PanAfricanGradients.darkSurface
-              : const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    PanAfricanColors.surfaceLight,
-                    PanAfricanColors.surfaceContainerLight,
-                  ],
-                ),
-        ),
+        color: isDark ? const Color(0xFF211C19) : Colors.white,
         child: Column(
           children: [
             // Language and Level Selectors
@@ -250,8 +242,8 @@ class _CurriculumScreenMaterial3Body extends HookConsumerWidget {
               padding: EdgeInsets.all(PanAfricanSpacing.md),
               decoration: BoxDecoration(
                 color: isDark
-                    ? PanAfricanColors.surfaceContainerDark
-                    : PanAfricanColors.surfaceContainerLight,
+                    ? const Color(0xFF302723)
+                    : const Color(0xFFFFFCF8),
                 boxShadow: PanAfricanShadows.sm,
               ),
               child: Row(
@@ -268,8 +260,8 @@ class _CurriculumScreenMaterial3Body extends HookConsumerWidget {
                           ),
                           filled: true,
                           fillColor: isDark
-                              ? PanAfricanColors.surfaceDark
-                              : PanAfricanColors.surfaceLight,
+                              ? const Color(0xFF211C19)
+                              : Colors.white,
                         ),
                         items: languages.map((lang) {
                           final hasContent = languageHasContent(lang);
@@ -311,8 +303,8 @@ class _CurriculumScreenMaterial3Body extends HookConsumerWidget {
                           ),
                           filled: true,
                           fillColor: isDark
-                              ? PanAfricanColors.surfaceDark
-                              : PanAfricanColors.surfaceLight,
+                              ? const Color(0xFF211C19)
+                              : Colors.white,
                         ),
                         items: levels.map((level) {
                           final hasContent = levelHasContent(level);

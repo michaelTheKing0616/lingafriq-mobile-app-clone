@@ -97,6 +97,7 @@ class _BirthYearStep extends HookConsumerWidget {
                 context: context,
                 color: ModernGriotColors.onSurface,
               ),
+              cursorColor: const Color(0xFFAD3328),
               decoration: InputDecoration(
                 counterText: '',
                 labelText: _bidi(context, l10nOf(context).onboardingBirthYear),
@@ -109,6 +110,11 @@ class _BirthYearStep extends HookConsumerWidget {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(ModernGriotRadius.lg),
                 ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(ModernGriotRadius.lg),
+                  borderSide: const BorderSide(color: Color(0xFFC7463A), width: 2),
+                ),
+                floatingLabelStyle: const TextStyle(color: Color(0xFFAD3328)),
               ),
               onChanged: (v) {
                 if (v.length != 4) return;
@@ -264,7 +270,7 @@ class _AskParentPanel extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(ModernGriotSpacing.md.w),
         decoration: BoxDecoration(
-          color: ModernGriotColors.secondaryContainer,
+          color: const Color(0xFFFBEAE7),
           borderRadius: BorderRadius.circular(ModernGriotRadius.xl),
         ),
         child: Column(
@@ -274,7 +280,7 @@ class _AskParentPanel extends StatelessWidget {
               _bidi(context, l10nOf(context).onboardingAskAParent),
               style: ModernGriotTypography.titleMedium(
                 context: context,
-                color: ModernGriotColors.onSecondaryContainer,
+                color: const Color(0xFF2B2320),
               ),
             ),
             SizedBox(height: ModernGriotSpacing.xxs.h),
@@ -285,7 +291,7 @@ class _AskParentPanel extends StatelessWidget {
               ),
               style: ModernGriotTypography.bodyMedium(
                 context: context,
-                color: ModernGriotColors.onSecondaryContainer,
+                color: const Color(0xFF2B2320),
               ),
             ),
             SizedBox(height: ModernGriotSpacing.sm.h),
@@ -320,7 +326,7 @@ class _AskParentPanel extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: ModernGriotTypography.labelLarge(
                   context: context,
-                  color: ModernGriotColors.onSecondaryContainer,
+                  color: const Color(0xFF2B2320),
                 ),
               ),
             ),

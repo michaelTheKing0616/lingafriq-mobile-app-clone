@@ -28,8 +28,8 @@ PersonaClaimSupport? personaClaimSupportFromString(String raw) {
 abstract final class PersonaClaimChipColors {
   static const documentedSurface = ModernGriotColors.primaryContainer;
   static const documentedText = ModernGriotColors.onPrimaryContainer;
-  static const inferredSurface = LingAfriqTokens.hexFFE3F2FD;
-  static const inferredText = LingAfriqTokens.hexFF1565C0;
+  static const inferredSurface = Color(0xFFFFF3CD);
+  static const inferredText = Color(0xFF5A3D00);
   static const legendSurface = PanAfricanColors.tertiaryContainer;
   static const legendText = PanAfricanColors.onTertiaryContainer;
   static const mutedSurface = PanAfricanColors.neutralLight;

@@ -27,7 +27,7 @@ class AppEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final iconColor =
-        isDark ? PanAfricanColors.neutralLight : PanAfricanColors.neutralMedium;
+        isDark ? const Color(0xFFF0A08A) : const Color(0xFFAD3328);
 
     return Center(
       child: Padding(
@@ -43,8 +43,8 @@ class AppEmptyState extends StatelessWidget {
               height: 80.w,
               decoration: BoxDecoration(
                 color: isDark
-                    ? PanAfricanColors.surfaceContainerDark
-                    : PanAfricanColors.surfaceContainerLight,
+                    ? const Color(0xFF4A2C26)
+                    : const Color(0xFFFBEAE7),
                 shape: BoxShape.circle,
               ),
               child: Icon(

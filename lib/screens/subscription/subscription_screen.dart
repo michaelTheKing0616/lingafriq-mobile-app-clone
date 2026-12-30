@@ -131,6 +131,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
           key: const Key('sub-current'),
           icon: Icons.verified_rounded,
           text: l.subYouHavePlus(_planName(l, sub.tier)),
+          kind: _NoteKind.success,
         ),
       ] else if (gated) ...[
         SizedBox(height: g),
@@ -150,8 +151,9 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
         else if (storedPrices == null) ...[
           _Note(
             key: const Key('sub-price-error'),
-            icon: Icons.info_outline_rounded,
+            icon: Icons.error_outline_rounded,
             text: l.subPriceError,
+            kind: _NoteKind.error,
           ),
           SizedBox(height: PanAfricanSpacing.sm),
           OutlinedButton(
@@ -506,7 +508,7 @@ class _FreePromise extends StatelessWidget {
     key: const Key('sub-free-forever'),
     padding: EdgeInsets.all(PanAfricanSpacing.sm),
     decoration: BoxDecoration(
-      color: LingAfriqTokens.hexFFE6F4EA,
+      color: const Color(0xFFFFFCF8),
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: ModernGriotColors.primary, width: 2),
     ),
@@ -522,7 +524,7 @@ class _FreePromise extends StatelessWidget {
           child: Text(
             text,
             style: PanAfricanTypography.bodyMedium(context).copyWith(
-              color: LingAfriqTokens.hexFF0F3D22,
+              color: const Color(0xFF2B2320),
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -813,7 +815,7 @@ class _ParentCard extends StatelessWidget {
       key: const Key('sub-parent'),
       padding: EdgeInsets.all(PanAfricanSpacing.md),
       decoration: BoxDecoration(
-        color: LingAfriqTokens.hexFFE9ECFA,
+        color: const Color(0xFFFBEAE7),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _navy.withValues(alpha: 0.35), width: 2),
       ),
@@ -920,31 +922,49 @@ class _ParentGateState extends State<_ParentGate> {
   }
 }
 
+enum _NoteKind { neutral, success, error }
+
 class _Note extends StatelessWidget {
-  const _Note({super.key, required this.icon, required this.text});
+  const _Note({
+    super.key,
+    required this.icon,
+    required this.text,
+    this.kind = _NoteKind.neutral,
+  });
   final IconData icon;
   final String text;
+  final _NoteKind kind;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final background = switch (kind) {
+      _NoteKind.success => dark ? const Color(0xFF173D26) : const Color(0xFFE7F4EA),
+      _NoteKind.error => dark ? const Color(0xFF46131D) : const Color(0xFFFFF0F2),
+      _NoteKind.neutral => dark ? const Color(0xFF302723) : const Color(0xFFF5F0EA),
+    };
+    final foreground = switch (kind) {
+      _NoteKind.success => dark ? const Color(0xFFBDECC9) : const Color(0xFF185C30),
+      _NoteKind.error => dark ? const Color(0xFFFFC2CC) : const Color(0xFF8E1428),
+      _NoteKind.neutral => dark ? const Color(0xFFF5F0EA) : const Color(0xFF2B2320),
+    };
     return Container(
       padding: EdgeInsets.all(PanAfricanSpacing.sm),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
+        color: background,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: scheme.onSurfaceVariant),
+          Icon(icon, size: 20, color: foreground),
           SizedBox(width: PanAfricanSpacing.xs),
           Expanded(
             child: Text(
               text,
               style: PanAfricanTypography.bodySmall(
                 context,
-              ).copyWith(color: scheme.onSurface),
+              ).copyWith(color: foreground),
             ),
           ),
         ],
