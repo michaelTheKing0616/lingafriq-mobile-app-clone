@@ -128,6 +128,10 @@ void main() {
           ],
         );
 
+        // Use a phone-sized viewport matching ScreenUtil's design size.
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
         await tester.pumpWidget(
           _wrapWithFailingCompletion(lessonId: 1, fixtureSections: [section]),
         );

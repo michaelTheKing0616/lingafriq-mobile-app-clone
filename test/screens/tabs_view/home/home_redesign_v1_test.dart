@@ -303,6 +303,12 @@ void main() {
     expect(find.byKey(const Key('home-continue-card')), findsOneWidget);
     expect(find.byKey(const Key('home-mini-path')), findsOneWidget);
 
+    // Center the node so the floating top stats bar does not cover it.
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(const Key('home-path-current-node'))),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('home-path-current-node')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-lesson-sheet')), findsOneWidget);

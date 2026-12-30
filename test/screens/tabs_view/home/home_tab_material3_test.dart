@@ -241,6 +241,8 @@ void main() {
       findsOneWidget,
     );
 
+    await tester.ensureVisible(find.text('Darija'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Darija'));
     // A single pump (not pumpAndSettle) avoids racing the SnackBar's
     // auto-dismiss timer while still letting it appear.

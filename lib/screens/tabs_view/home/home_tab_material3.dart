@@ -1340,7 +1340,7 @@ class _HeroCard extends StatelessWidget {
         : const Color(0xFF1C1917);
     final muted = isDark
         ? LingAiPalette.secondaryInk(context)
-        : const Color(0xFF6B7280);
+        : const Color(0xFF4F433D);
     final todayGoals = dailyGoals.where((g) => g.isToday).toList();
     final completedToday = todayGoals.where((g) => g.completed).length;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
