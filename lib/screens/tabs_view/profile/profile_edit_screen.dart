@@ -38,9 +38,9 @@ final profileDeleteProvider =
 const _navy = ModernGriotColors.primary;
 const _ink = Color(0xFF2B2320);
 const _muted = Color(0xFF6B5C54);
-const _line = LingAfriqTokens.hexFFE3E5EF;
-const _soft = LingAfriqTokens.hexFFF4F5FA;
-const _danger = LingAfriqTokens.hexFFB3261E;
+const _line = Color(0xFFE3D8CE);
+const _soft = Color(0xFFFBF8F4);
+const _danger = Color(0xFF8E1428);
 
 String _iso(BuildContext c, String s) =>
     Directionality.of(c) == TextDirection.rtl ? '\u2066$s\u2069' : s;
@@ -182,7 +182,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
 
     final big = MediaQuery.textScalerOf(context).scale(10) > 15;
     final appBar = AppBar(
-      toolbarHeight: big ? 88 : null,
+      toolbarHeight: big ? 104 : null,
       backgroundColor: Colors.white,
       foregroundColor: _ink,
       elevation: 0,
@@ -259,8 +259,10 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               child: FilledButton(
                 key: const Key('pe-save'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: _navy,
-                  disabledBackgroundColor: _line,
+                  backgroundColor: const Color(0xFFAD3328),
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: const Color(0xFFF0E8E0),
+                  disabledForegroundColor: _muted,
                   minimumSize: const Size.fromHeight(52),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -288,14 +290,26 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             children: [
               Container(
                 key: const Key('pe-avatar-card'),
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+                padding: big
+                    ? const EdgeInsets.all(12)
+                    : const EdgeInsets.fromLTRB(16, 20, 16, 16),
                 decoration: BoxDecoration(
-                  color: _navy,
+                  color: const Color(0xFFAD3328),
                   borderRadius: BorderRadius.circular(24),
                 ),
-                child: Column(
-                  children: [
-                    Stack(
+                child: Flex(
+                direction: big ? Axis.horizontal : Axis.vertical,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: big ? 96 : 120,
+                    height: big ? 96 : 120,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: SizedBox(
+                        width: 128,
+                        height: 128,
+                        child: Center(child: Stack(
                       clipBehavior: Clip.none,
                       children: [
                         Semantics(
@@ -310,7 +324,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                               border: Border.all(color: Colors.white, width: 3),
                             ),
                             child: const ProfileImageBuilder(
-                              size: Size(112, 112),
+                              size: const Size(112, 112),
                               showEditIcon: false,
                             ),
                           ),
@@ -334,8 +348,13 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                           ),
                         ),
                       ],
+                    )),
+                      ),
                     ),
-                    const SizedBox(height: 12),
+                  ),
+                  SizedBox(width: big ? 12 : 0, height: big ? 0 : 12),
+                  if (big)
+                    Expanded(child: Column(children: [
                     Text(
                       _iso(context, u.username),
                       textAlign: TextAlign.center,
@@ -350,12 +369,34 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                       l.peAvatarHint,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: LingAfriqTokens.hexFFD9DCF2,
+                        color: Colors.white,
                         fontSize: 14,
                       ),
                     ),
-                  ],
-                ),
+                  ]))
+                  else
+                    Column(children: [
+                    Text(
+                      _iso(context, u.username),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l.peAvatarHint,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ]),
+                ],
+              ),
               ),
               if (_failed)
                 Container(
@@ -533,9 +574,29 @@ class _Field extends StatelessWidget {
       errorText: error,
       filled: true,
       fillColor: _soft,
+      labelStyle: const TextStyle(color: _muted),
+      floatingLabelStyle: TextStyle(color: error != null ? _danger : _ink),
+      errorStyle: const TextStyle(color: _danger),
+      errorMaxLines: 3,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide.none,
+        borderSide: const BorderSide(color: Color(0xFF8C7A6E)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFF8C7A6E)),
+      ),
+      disabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _line),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _danger, width: 1.5),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _danger, width: 2),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -567,7 +628,10 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     key: rowKey,
     color: _soft,
-    borderRadius: BorderRadius.circular(14),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(14),
+      side: const BorderSide(color: _line),
+    ),
     child: InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
