@@ -493,7 +493,7 @@ class _GoalCard extends StatelessWidget {
     'quizzes': (Icons.track_changes_rounded, LingAfriqTokens.hexFFB4541F),
     'games': (Icons.sports_esports_rounded, Color(0xFF8A4B2A)),
     'chat_minutes': (Icons.forum_rounded, Color(0xFFB8741A)),
-    'words_learned': (Icons.translate_rounded, LingAfriqTokens.hexFFA8326E),
+    'words_learned': (Icons.translate_rounded, Color(0xFF8A4B2A)),
   };
 
   @override
