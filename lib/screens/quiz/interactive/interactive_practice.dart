@@ -8,6 +8,7 @@ import 'package:lingafriq/services/content/curriculum_audio_service.dart';
 
 import 'practice_exercise_views.dart';
 import 'picture_vocab.dart';
+import 'line_art.dart' show kPictureQuizPhotos;
 
 /// A word in the language being learned with its English meaning, taken
 /// from the lesson's own content.
@@ -60,6 +61,142 @@ class PracticeExercise {
 String _norm(String s) =>
     s.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
 
+/// One graded exercise result, reported through
+/// [InteractivePracticeScreen.onExerciseResult] so spaced-repetition / review
+/// services can record word mastery and misses.
+class PracticeOutcome {
+  const PracticeOutcome({
+    required this.style,
+    required this.item,
+    required this.correct,
+    this.review = false,
+    this.nearMiss = false,
+  });
+
+  final PracticeStyle style;
+
+  /// The word, phrase or concept the exercise practised.
+  final String item;
+
+  /// Whether the learner's first attempt on this presentation was correct.
+  final bool correct;
+
+  /// True when this presentation was a re-queued "Review mistake" item.
+  final bool review;
+
+  /// True when a wrong answer differed from the answer only by diacritics.
+  final bool nearMiss;
+}
+
+/// Result of a finished round, reported through
+/// [InteractivePracticeScreen.onRoundComplete].
+class PracticeRoundSummary {
+  const PracticeRoundSummary({
+    required this.outcomes,
+    required this.correct,
+    required this.total,
+    required this.xp,
+    required this.bestStreak,
+  });
+
+  final List<PracticeOutcome> outcomes;
+  final int correct;
+  final int total;
+  final int xp;
+  final int bestStreak;
+
+  /// Items missed on their first attempt (original presentations only).
+  List<String> get missedItems => [
+    for (final o in outcomes)
+      if (!o.correct && !o.review) o.item,
+  ];
+}
+
+/// Base XP for a correct first attempt.
+const int kPracticeBaseXp = 10;
+
+/// Combo bonus on top of [kPracticeBaseXp]: +1 XP from the 3rd consecutive
+/// correct first attempt, growing by 1 every 2 further correct answers, capped
+/// at +5 so base XP stays the main reward.
+int practiceComboBonus(int streak) =>
+    streak < 3 ? 0 : math.min(5, 1 + (streak - 3) ~/ 2);
+
+const Map<int, String> _baseLetters = {
+  0x00E0: 'a', 0x00E1: 'a', 0x00E2: 'a', 0x00E3: 'a', 0x00E4: 'a', 0x00E5: 'a',
+  0x00E8: 'e', 0x00E9: 'e', 0x00EA: 'e', 0x00EB: 'e', 0x1EB9: 'e',
+  0x00EC: 'i', 0x00ED: 'i', 0x00EE: 'i', 0x00EF: 'i',
+  0x00F2: 'o', 0x00F3: 'o', 0x00F4: 'o', 0x00F5: 'o', 0x00F6: 'o', 0x1ECD: 'o',
+  0x00F9: 'u', 0x00FA: 'u', 0x00FB: 'u', 0x00FC: 'u',
+  0x00F1: 'n', 0x0144: 'n', 0x01F9: 'n', 0x1E63: 's', 0x00E7: 'c',
+  0x1E3F: 'm',
+};
+
+/// Lower-cased letters/digits with every diacritic (tone marks, underdots)
+/// removed, handling both precomposed (NFC) and decomposed text.
+String practiceBaseLetters(String s) {
+  final buf = StringBuffer();
+  for (final r in s.toLowerCase().runes) {
+    if (r >= 0x0300 && r <= 0x036F) continue;
+    final mapped = _baseLetters[r];
+    if (mapped != null) {
+      buf.write(mapped);
+    } else {
+      buf.writeCharCode(r);
+    }
+  }
+  return buf.toString().replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
+}
+
+/// True when [attempt] and [answer] share the same base letters but differ
+/// only in diacritics / tone marks.
+bool isDiacriticNearMiss(String attempt, String answer) {
+  final a = practiceBaseLetters(attempt), b = practiceBaseLetters(answer);
+  return a.isNotEmpty && a == b && _norm(attempt) != _norm(answer);
+}
+
+int _editDistance(String a, String b) {
+  final m = a.runes.toList(), n = b.runes.toList();
+  var prev = List<int>.generate(n.length + 1, (j) => j);
+  for (var i = 1; i <= m.length; i++) {
+    final cur = List<int>.filled(n.length + 1, 0)..[0] = i;
+    for (var j = 1; j <= n.length; j++) {
+      final cost = m[i - 1] == n[j - 1] ? 0 : 1;
+      cur[j] = math.min(math.min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + cost);
+    }
+    prev = cur;
+  }
+  return prev[n.length];
+}
+
+/// How confusable [candidate] is with [correct]: tone/diacritic minimal pairs
+/// rank highest, then same length, shared first letter and small edit distance.
+int practiceConfusability(String correct, String candidate) {
+  final a = _norm(correct), b = _norm(candidate);
+  if (a.isEmpty || b.isEmpty) return 0;
+  var score = 0;
+  final ba = practiceBaseLetters(correct), bb = practiceBaseLetters(candidate);
+  if (ba == bb) {
+    score += 6;
+  } else {
+    final d = _editDistance(ba, bb);
+    if (d == 1) {
+      score += 3;
+    } else if (d == 2) {
+      score += 1;
+    }
+  }
+  if ((a.runes.length - b.runes.length).abs() <= 1) score += 2;
+  if (ba.isNotEmpty && bb.isNotEmpty && ba.runes.first == bb.runes.first) {
+    score += 1;
+  }
+  return score;
+}
+
+int _freshSeed() =>
+    DateTime.now().microsecondsSinceEpoch ^
+    math.Random().nextInt(1 << 32) ^
+    identityHashCode(Object());
+
 /// Builds the interactive Practice round for a lesson from its own words and
 /// dialogue. Styles whose content is missing are skipped (sensible fallback:
 /// the round simply uses the styles the content supports).
@@ -67,9 +204,11 @@ List<PracticeExercise> buildPracticeRound({
   required String language,
   required List<PracticePair> vocab,
   List<PracticeLine> dialogue = const [],
-  int seed = 7,
+  int? seed,
 }) {
-  final rng = math.Random(seed);
+  // Explicit seeds stay fully deterministic (tests, previews); otherwise every
+  // session gets a fresh shuffle and a fresh pick of pictures.
+  final rng = math.Random(seed ?? _freshSeed());
   final pairs = <PracticePair>[];
   final seen = <String>{};
   for (final p in vocab) {
@@ -80,20 +219,93 @@ List<PracticeExercise> buildPracticeRound({
   }
   final pics = pictureWordsFor(language);
   final lessonWords = {for (final p in pairs) _norm(p.word)};
-  // Pictures whose word appears in this lesson come first.
-  final picEntries = pics.entries.toList()
-    ..sort((a, b) {
-      final ai = lessonWords.contains(_norm(a.value)) ? 0 : 1;
-      final bi = lessonWords.contains(_norm(b.value)) ? 0 : 1;
-      return ai.compareTo(bi);
-    });
+  // Pictures whose word appears in this lesson come first; within each group
+  // the order is shuffled so the round does not always open on the same picture.
+  final inLesson = pics.entries
+      .where((e) => lessonWords.contains(_norm(e.value)))
+      .toList()
+    ..shuffle(rng);
+  final notInLesson = pics.entries
+      .where((e) => !lessonWords.contains(_norm(e.value)))
+      .toList()
+    ..shuffle(rng);
+  final picEntries = [...inLesson, ...notInLesson];
+  final lessonPicCount = inLesson.length;
   final out = <PracticeExercise>[];
 
+  /// Smart distractors: strictly deduplicated after [_norm] (and never equal
+  /// to [correct] or to each other), ranked by confusability
+  /// (tone/diacritic minimal pairs, same length, shared first letter), with a
+  /// seeded shuffle breaking ties.
   List<String> distractors(String correct, Iterable<String> pool, int n) {
-    final list = pool.where((x) => _norm(x) != _norm(correct)).toSet().toList()
-      ..shuffle(rng);
-    return list.take(n).toList();
+    final seen = <String>{_norm(correct)};
+    final list = <String>[];
+    final shuffledPool = pool.toList()..shuffle(rng);
+    for (final x in shuffledPool) {
+      final k = _norm(x);
+      if (k.isEmpty || !seen.add(k)) continue;
+      list.add(x);
+    }
+    // Rank by confusability; stable because the pool was pre-shuffled.
+    final indexed = [for (var i = 0; i < list.length; i++) (i, list[i])];
+    indexed.sort((p, q) {
+      final c = practiceConfusability(correct, q.$2)
+          .compareTo(practiceConfusability(correct, p.$2));
+      return c != 0 ? c : p.$1.compareTo(q.$1);
+    });
+    final out = <String>[];
+    for (final (_, x) in indexed) {
+      if (out.length >= n) break;
+      out.add(x);
+    }
+    return out;
   }
+
+  /// Picture distractor concepts for [concept]: same semantic category first,
+  /// and when the lesson's own pictures can fill [n] slots only those are used
+  /// (no unrelated concepts from outside the lesson).
+  List<String> pictureConceptDistractors(String concept, int n) {
+    var pool = pictureDistractorConcepts(concept, pics, kPictureQuizPhotos);
+    if (lessonPicCount >= n + 1 ||
+        (lessonWords.contains(_norm(pics[concept] ?? '')) &&
+            inLesson.where((e) => pool.contains(e.key)).length >= n)) {
+      final lessonOnly = [
+        for (final e in inLesson)
+          if (pool.contains(e.key)) e.key,
+      ];
+      if (lessonOnly.length >= n) pool = lessonOnly;
+    }
+    final cat = pictureCategoryOf(concept);
+    final same = pool.where((c) => pictureCategoryOf(c) == cat).toList()
+      ..shuffle(rng);
+    final other = pool.where((c) => pictureCategoryOf(c) != cat).toList()
+      ..shuffle(rng);
+    // Same-category first; within the category prefer confusable words.
+    final ranked = distractors(pics[concept] ?? '', [
+      for (final c in same) pics[c]!,
+    ], same.length);
+    final orderedSame = [
+      for (final w in ranked)
+        same.firstWhere((c) => _norm(pics[c]!) == _norm(w)),
+    ];
+    return [...orderedSame, ...other].take(n).toList();
+  }
+
+  /// Picture-word distractors (the words shown as text options).
+  List<String> pictureWordDistractors(String concept, int n) {
+    final chosen = pictureConceptDistractors(concept, n);
+    final words = [for (final c in chosen) pics[c]!];
+    if (words.length < n && pairs.length >= 3) {
+      // Top up from the lesson's own words before unrelated pictures.
+      for (final w in distractors(pics[concept] ?? '', [for (final p in pairs) p.word], n)) {
+        if (words.length >= n) break;
+        if (words.any((x) => _norm(x) == _norm(w))) continue;
+        words.add(w);
+      }
+    }
+    return words;
+  }
+
 
   List<String> shuffled(Iterable<String> xs) => xs.toList()..shuffle(rng);
 
@@ -102,9 +314,10 @@ List<PracticeExercise> buildPracticeRound({
     final e = picEntries.first;
     final options = shuffled([
       e.value,
-      ...distractors(e.value, pics.values, 3),
+      ...pictureWordDistractors(e.key, 3),
     ]);
-    if (options.length >= 2) {
+    if (options.length >= 2 &&
+        options.map(_norm).toSet().length == options.length) {
       out.add(
         PracticeExercise(PracticeStyle.pictureChoice, {
           'concept': e.key,
@@ -144,17 +357,17 @@ List<PracticeExercise> buildPracticeRound({
   // 3. Duolingo-style image multiple choice (line-art tiles).
   if (picEntries.length >= 2) {
     final target = picEntries.length > 2 ? picEntries[2] : picEntries.first;
-    final tiles = [target, ...picEntries.where((e) => e.key != target.key)]
-        .take(4)
-        .toList()
-      ..shuffle(rng);
+    final tiles = [target.key, ...pictureConceptDistractors(target.key, 3)];
+    if (tiles.length >= 2) {
+    tiles.shuffle(rng);
     out.add(
       PracticeExercise(PracticeStyle.imageChoice, {
         'prompt': target.value,
         'answer': target.key,
-        'tiles': [for (final t in tiles) t.key],
+        'tiles': tiles,
       }),
     );
+    }
   }
 
   // 4. Word bank: translate the phrase by tapping chips into underlined slots.
@@ -179,7 +392,15 @@ List<PracticeExercise> buildPracticeRound({
 
   // 5. Matching pairs.
   if (pairs.length >= 2) {
-    final set = pairs.take(4).toList();
+    final set = <PracticePair>[];
+    final seenMeanings = <String>{};
+    for (final p in pairs) {
+      if (set.length >= 4) break;
+      // Two tiles with the same meaning would make matching ambiguous.
+      if (!seenMeanings.add(_norm(p.meaning))) continue;
+      set.add(p);
+    }
+    if (set.length >= 2) {
     out.add(
       PracticeExercise(PracticeStyle.matchPairs, {
         'pairs': [for (final p in set) [p.word, p.meaning]],
@@ -187,6 +408,7 @@ List<PracticeExercise> buildPracticeRound({
         'right': shuffled(set.map((p) => p.meaning)),
       }),
     );
+    }
   }
 
   // 6. Listen and choose.
@@ -208,7 +430,7 @@ List<PracticeExercise> buildPracticeRound({
       final e = picEntries[rng.nextInt(picEntries.length)];
       final shown = truth
           ? e.value
-          : (distractors(e.value, pics.values, 1).firstOrNull ?? e.value);
+          : (pictureWordDistractors(e.key, 1).firstOrNull ?? e.value);
       out.add(
         PracticeExercise(PracticeStyle.trueFalse, {
           'concept': e.key,
@@ -378,7 +600,20 @@ List<PracticeExercise> buildPracticeRound({
       }),
     );
   }
-  return out;
+  // Empty/single-option guard: a choice with nothing to choose between is
+  // never shown.
+  return [
+    for (final ex in out)
+      if (!_tooFewChoices(ex)) ex,
+  ];
+}
+
+bool _tooFewChoices(PracticeExercise ex) {
+  for (final key in const ['options', 'tiles']) {
+    final v = ex.data[key];
+    if (v is List && v.length < 2) return true;
+  }
+  return false;
 }
 
 /// Full-screen interactive Practice round (white Home v3 shell).
@@ -392,6 +627,9 @@ class InteractivePracticeScreen extends ConsumerStatefulWidget {
     this.speak,
     this.only,
     this.childMode = false,
+    this.seed,
+    this.onExerciseResult,
+    this.onRoundComplete,
   });
 
   final String language;
@@ -406,6 +644,17 @@ class InteractivePracticeScreen extends ConsumerStatefulWidget {
   /// Child-safe mode: no failure counts, "Practice to keep going".
   final bool childMode;
 
+  /// Optional fixed seed for the round shuffle. When null (default) every
+  /// session gets a fresh order and picture selection.
+  final int? seed;
+
+  /// Called once per exercise presentation with the first-attempt result, so
+  /// a spaced-repetition / review service can record mastery or misses.
+  final void Function(PracticeOutcome outcome)? onExerciseResult;
+
+  /// Called once when the round finishes (after any re-queued reviews).
+  final void Function(PracticeRoundSummary summary)? onRoundComplete;
+
   @override
   ConsumerState<InteractivePracticeScreen> createState() =>
       _InteractivePracticeScreenState();
@@ -414,6 +663,15 @@ class InteractivePracticeScreen extends ConsumerStatefulWidget {
 class _InteractivePracticeScreenState
     extends ConsumerState<InteractivePracticeScreen> {
   late List<PracticeExercise> _items;
+  late List<bool> _review;
+  final Set<int> _requeued = {};
+  final List<PracticeOutcome> _outcomes = [];
+  int _planned = 0;
+  int _streak = 0;
+  int _bestStreak = 0;
+  bool _missedCurrent = false;
+  bool _recordedCurrent = false;
+  String Function()? _attemptText;
   int _index = 0;
   int _correct = 0;
   int _mistakes = 0;
@@ -431,6 +689,7 @@ class _InteractivePracticeScreenState
       language: widget.language,
       vocab: widget.vocab,
       dialogue: widget.dialogue,
+      seed: widget.seed,
     );
     _items = widget.only == null
         ? all
@@ -438,6 +697,49 @@ class _InteractivePracticeScreenState
             for (final s in widget.only!)
               ...all.where((e) => e.style == s).take(1),
           ];
+    _items = [..._items];
+    _review = List<bool>.filled(_items.length, false, growable: true);
+    _planned = _items.length;
+  }
+
+  String _itemKey(PracticeExercise ex) {
+    final d = ex.data;
+    for (final k in const ['word', 'audio', 'prompt', 'answer', 'concept', 'truth']) {
+      final v = d[k];
+      if (v is String && v.trim().isNotEmpty) return v;
+    }
+    final pairs = d['pairs'];
+    if (pairs is List && pairs.isNotEmpty) {
+      return [for (final p in pairs) (p as List).first].join(', ');
+    }
+    final toks = d['tokens'];
+    if (toks is List) return toks.join(' ');
+    return ex.style.title;
+  }
+
+  /// Records the first attempt on the current presentation: stats, combo XP,
+  /// mistake flag for re-queueing, and the SRS hook.
+  void _recordFirst(bool correct, {bool nearMiss = false}) {
+    if (_recordedCurrent) return;
+    _recordedCurrent = true;
+    final review = _review[_index];
+    if (correct) {
+      _streak++;
+      if (_streak > _bestStreak) _bestStreak = _streak;
+      _xp += kPracticeBaseXp + practiceComboBonus(_streak);
+    } else {
+      _streak = 0;
+      if (!review) _missedCurrent = true;
+    }
+    final outcome = PracticeOutcome(
+      style: _items[_index].style,
+      item: _itemKey(_items[_index]),
+      correct: correct,
+      review: review,
+      nearMiss: !correct && nearMiss,
+    );
+    _outcomes.add(outcome);
+    widget.onExerciseResult?.call(outcome);
   }
 
   Future<void> _speak(String text, {bool slow = false}) async {
@@ -449,8 +751,13 @@ class _InteractivePracticeScreenState
     } catch (_) {}
   }
 
-  void _register(bool Function() grader, bool ready) {
+  void _register(
+    bool Function() grader,
+    bool ready, {
+    String Function()? attempt,
+  }) {
     _grader = grader;
+    _attemptText = attempt;
     if (ready != _canCheck && mounted) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) setState(() => _canCheck = ready);
@@ -464,10 +771,13 @@ class _InteractivePracticeScreenState
       _verdict = LqVerdict(correct: correct, correctAnswer: answer, why: why);
       if (correct) {
         _correct++;
-        _xp += 10;
+        if (_recordedCurrent) {
+          _xp += kPracticeBaseXp;
+        }
       } else {
         _mistakes++;
       }
+      _recordFirst(correct);
     });
   }
 
@@ -476,18 +786,31 @@ class _InteractivePracticeScreenState
     if (g == null) return;
     final ok = g();
     final ex = _items[_index];
+    final answer = _answerText(ex);
+    final attempt = _attemptText?.call();
+    final nearMiss = !ok &&
+        attempt != null &&
+        answer != null &&
+        isDiacriticNearMiss(attempt, answer);
     setState(() {
       _verdict = LqVerdict(
         correct: ok,
-        correctAnswer: ok ? null : _answerText(ex),
-        why: ok ? null : _whyText(ex),
+        correctAnswer: ok ? null : answer,
+        why: ok
+            ? null
+            : nearMiss
+            ? 'Almost! Watch the tone marks.'
+            : _whyText(ex),
       );
       if (ok) {
         _correct++;
-        _xp += 10;
+        if (_recordedCurrent) {
+          _xp += kPracticeBaseXp;
+        }
       } else {
         _mistakes++;
       }
+      _recordFirst(ok, nearMiss: nearMiss);
     });
   }
 
@@ -521,7 +844,7 @@ class _InteractivePracticeScreenState
       case PracticeStyle.wordBank:
         return 'The phrase means "${d['prompt']}".';
       case PracticeStyle.imageChoice:
-        return 'Look for the drawing of "${d['answer']}".';
+        return 'Look for the photo of "${d['answer']}".';
       default:
         return null;
     }
@@ -529,6 +852,7 @@ class _InteractivePracticeScreenState
 
   void _retry() {
     setState(() {
+      _attemptText = null;
       _verdict = null;
       _canCheck = false;
       _attempt++;
@@ -536,8 +860,23 @@ class _InteractivePracticeScreenState
   }
 
   void _next() {
+    // Re-queue a missed exercise once at the end of the round.
+    if (_missedCurrent && !_review[_index] && _requeued.add(_index)) {
+      _items.add(_items[_index]);
+      _review.add(true);
+    }
+    _missedCurrent = false;
     if (_index >= _items.length - 1) {
       setState(() => _finished = true);
+      widget.onRoundComplete?.call(
+        PracticeRoundSummary(
+          outcomes: List.unmodifiable(_outcomes),
+          correct: _correct,
+          total: _planned,
+          xp: _xp,
+          bestStreak: _bestStreak,
+        ),
+      );
       return;
     }
     setState(() {
@@ -545,6 +884,8 @@ class _InteractivePracticeScreenState
       _verdict = null;
       _canCheck = false;
       _grader = null;
+      _attemptText = null;
+      _recordedCurrent = false;
     });
   }
 
@@ -620,6 +961,19 @@ class _InteractivePracticeScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (_review[_index]) ...[
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: LqPill(
+                          key: ValueKey('practice-review-mistake'),
+                          text: 'Review mistake',
+                          icon: Icons.replay_rounded,
+                          color: LqColors.warmTint,
+                          ink: LqColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     Text(
                       ex.style.title.toUpperCase(),
                       style: lqText(
@@ -689,8 +1043,8 @@ class _InteractivePracticeScreenState
   }
 
   Widget _summary() {
-    final total = _items.length;
-    final acc = total == 0 ? 0 : (_correct / total * 100).round();
+    final total = _planned == 0 ? _items.length : _planned;
+    final acc = total == 0 ? 0 : (math.min(_correct, total) / total * 100).round();
     Widget tile(String label, String value, Color c, Color bg) => Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),

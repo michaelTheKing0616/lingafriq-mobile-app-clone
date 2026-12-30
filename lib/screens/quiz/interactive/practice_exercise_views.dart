@@ -7,7 +7,14 @@ import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
 import 'interactive_practice.dart';
 import 'line_art.dart';
 
-typedef PracticeRegister = void Function(bool Function() grader, bool ready);
+typedef PracticeRegister = void Function(
+  bool Function() grader,
+  bool ready, {
+
+  /// Optional getter for the learner's current typed/selected answer, used
+  /// for diacritic near-miss feedback.
+  String Function()? attempt,
+});
 typedef PracticeReport = void Function(bool correct, {String? answer, String? why});
 
 /// Renders one interactive exercise in its reference-app style.
@@ -298,7 +305,7 @@ class _ChoiceExerciseState extends State<_ChoiceExercise> {
   @override
   Widget build(BuildContext context) {
     final v = widget.verdict;
-    widget.register(() => _sel != null && _n(_sel!) == _n(widget.answer), _sel != null);
+    widget.register(() => _sel != null && _n(_sel!) == _n(widget.answer), _sel != null, attempt: () => _sel ?? '');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -457,6 +464,7 @@ class _WordBankState extends State<_WordBank> {
     widget.register(
       () => _n(built.join(' ')) == _n(widget.tokens.join(' ')),
       _placed.isNotEmpty,
+      attempt: () => built.join(' '),
     );
     final slotState = v == null
         ? LqTileState.idle
@@ -564,7 +572,7 @@ class _LetterWheelState extends State<_LetterWheel> {
   Widget build(BuildContext context) {
     final v = widget.verdict;
     final built = [for (final i in _picked) widget.letters[i]].join();
-    widget.register(() => _n(built) == _n(widget.answer), _picked.isNotEmpty);
+    widget.register(() => _n(built) == _n(widget.answer), _picked.isNotEmpty, attempt: () => built);
     final target = widget.answer.replaceAll(' ', '');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -684,7 +692,7 @@ class _FillBlankState extends State<_FillBlank> {
   @override
   Widget build(BuildContext context) {
     final v = widget.verdict;
-    widget.register(() => _sel != null && _n(_sel!) == _n(widget.answer), _sel != null);
+    widget.register(() => _sel != null && _n(_sel!) == _n(widget.answer), _sel != null, attempt: () => _sel ?? '');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1673,7 +1681,7 @@ class _TeachCheckState extends State<_TeachCheck> {
   @override
   Widget build(BuildContext context) {
     final v = widget.verdict;
-    widget.register(() => _sel != null && _n(_sel!) == _n(widget.meaning), _sel != null);
+    widget.register(() => _sel != null && _n(_sel!) == _n(widget.meaning), _sel != null, attempt: () => _sel ?? '');
     final hint = widget.example?.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

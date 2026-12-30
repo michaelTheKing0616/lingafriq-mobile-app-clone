@@ -220,3 +220,72 @@ Map<String, String> pictureWordsFor(String language) {
       if (e.value[key] != null) e.key: e.value[key]!,
   };
 }
+
+/// Semantic category of each picture concept, used to pick picture-quiz
+/// distractors from the same category first (fair, challenging choices
+/// instead of absurd pairings such as a drink next to a vehicle).
+enum PictureCategory { foodDrink, peopleFamily, placesTransport, objectsNature }
+
+const Map<String, PictureCategory> kPictureCategories = {
+  'water': PictureCategory.foodDrink,
+  'food': PictureCategory.foodDrink,
+  'pepper': PictureCategory.foodDrink,
+  'meat': PictureCategory.foodDrink,
+  'tea': PictureCategory.foodDrink,
+  'banana': PictureCategory.foodDrink,
+  'corn': PictureCategory.foodDrink,
+  'coffee': PictureCategory.foodDrink,
+  'chicken': PictureCategory.foodDrink,
+  'mother': PictureCategory.peopleFamily,
+  'father': PictureCategory.peopleFamily,
+  'family': PictureCategory.peopleFamily,
+  'child': PictureCategory.peopleFamily,
+  'house': PictureCategory.placesTransport,
+  'car': PictureCategory.placesTransport,
+  'market': PictureCategory.placesTransport,
+  'road': PictureCategory.placesTransport,
+  'shop': PictureCategory.placesTransport,
+  'school': PictureCategory.placesTransport,
+  'money': PictureCategory.objectsNature,
+  'book': PictureCategory.objectsNature,
+  'rain': PictureCategory.objectsNature,
+  'clothing': PictureCategory.objectsNature,
+};
+
+PictureCategory? pictureCategoryOf(String concept) =>
+    kPictureCategories[concept];
+
+String _picNorm(String s) =>
+    s.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
+
+/// Concepts that may appear as picture distractors for [concept] in a quiz
+/// whose pictures are [pictures] (concept -> photo asset, when known).
+///
+/// A concept is excluded when it is [concept] itself, when its word in this
+/// language reads the same as the answer (after unicode-safe normalisation),
+/// when it shares the same photo, or when another kept concept already uses
+/// the same word or photo. So every tile is a distinct concept with its own
+/// distinct picture and word (e.g. meat = "ẹran" and chicken = "adiye" may
+/// appear together because both have their own photo and word).
+List<String> pictureDistractorConcepts(
+  String concept,
+  Map<String, String> words,
+  Map<String, String> pictures,
+) {
+  final answer = words[concept];
+  if (answer == null) return const [];
+  final seenWords = <String>{_picNorm(answer)};
+  final seenPhotos = <String>{if (pictures[concept] != null) pictures[concept]!};
+  final out = <String>[];
+  for (final e in words.entries) {
+    if (e.key == concept) continue;
+    final w = _picNorm(e.value);
+    if (w.isEmpty || seenWords.contains(w)) continue;
+    final photo = pictures[e.key];
+    if (photo != null && seenPhotos.contains(photo)) continue;
+    seenWords.add(w);
+    if (photo != null) seenPhotos.add(photo);
+    out.add(e.key);
+  }
+  return out;
+}
