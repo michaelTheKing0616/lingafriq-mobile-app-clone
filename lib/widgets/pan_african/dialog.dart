@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
+import 'package:lingafriq/widgets/griot/quiet_glass.dart';
 
 /// Pan-African styled dialog with consistent design
 /// 
@@ -106,14 +107,11 @@ class PanAfricanDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      child: Container(
+      child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 340.w),
-        decoration: BoxDecoration(
-          color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
+        child: QuietGlass(
           borderRadius: PanAfricanRadius.xlBR,
-          boxShadow: PanAfricanShadows.xl,
-        ),
-        child: Column(
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Header
@@ -163,6 +161,7 @@ class PanAfricanDialog extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ).animate()
           .fadeIn(duration: 150.ms)
           .scale(begin: const Offset(0.9, 0.9), end: const Offset(1, 1), duration: 200.ms, curve: Curves.easeOutBack),

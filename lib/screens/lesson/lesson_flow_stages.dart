@@ -258,10 +258,7 @@ class _LessonGuidedPracticeStageState extends State<LessonGuidedPracticeStage> {
                   ),
           )
         else
-          Container(
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: LqColors.border)),
-            ),
+          LqBottomBar(
             padding: EdgeInsets.all(16.w),
             child: SizedBox(
               width: double.infinity,

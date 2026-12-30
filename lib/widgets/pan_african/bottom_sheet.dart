@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
+import 'package:lingafriq/widgets/griot/quiet_glass.dart';
 
 /// Pan-African styled bottom sheet with consistent design
 /// 
@@ -71,14 +72,11 @@ class PanAfricanBottomSheet extends StatelessWidget {
       constraints: BoxConstraints(
         maxHeight: maxHeight ?? MediaQuery.of(context).size.height * 0.85,
       ),
-      decoration: BoxDecoration(
-        color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
+      child: QuietGlass(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(PanAfricanRadius.xl),
         ),
-        boxShadow: PanAfricanShadows.xl,
-      ),
-      child: Column(
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           // Drag Handle
@@ -108,7 +106,7 @@ class PanAfricanBottomSheet extends StatelessWidget {
           ),
         ],
       ),
-    ).animate()
+    )).animate()
         .fadeIn(duration: 200.ms)
         .slideY(begin: 0.1, end: 0, duration: 250.ms, curve: Curves.easeOutCubic);
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
+import 'package:lingafriq/widgets/griot/quiet_glass.dart';
 import 'package:lingafriq/widgets/learning_path/path_motion.dart';
 import 'package:lingafriq/widgets/learning_path/path_tokens.dart';
 
@@ -53,12 +54,6 @@ class PathStickyHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fadeT = (scrollPixels / PathLayout.headerFadeScrollPx).clamp(0.0, 1.0);
-    final bg = Color.lerp(
-      cs.surface.withValues(alpha: 0),
-      cs.surface.withValues(alpha: isDark ? 0.96 : 0.94),
-      fadeT,
-    )!;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final backIcon =
         isRtl ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded;
@@ -66,10 +61,12 @@ class PathStickyHeader extends StatelessWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final compact = textScale >= 1.35;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    return QuietGlass(
+      hairline: QuietGlassHairline.bottomOnly,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
       value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Material(
-        color: bg,
+        color: Colors.transparent,
         child: SizedBox(
           height: PathLayout.stickyHeaderHeight.h,
           child: Padding(
@@ -237,6 +234,7 @@ class PathStickyHeader extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 

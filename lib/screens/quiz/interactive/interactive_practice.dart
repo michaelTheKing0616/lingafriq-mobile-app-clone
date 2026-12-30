@@ -1222,10 +1222,7 @@ class _InteractivePracticeScreenState
                 ),
               )
             else if (!_selfGraded(ex.style))
-              Container(
-                decoration: const BoxDecoration(
-                  border: Border(top: BorderSide(color: LqColors.border)),
-                ),
+              LqBottomBar(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 child: LqButton(
                   label: 'Check',

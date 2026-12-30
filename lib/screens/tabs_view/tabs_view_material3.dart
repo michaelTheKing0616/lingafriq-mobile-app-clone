@@ -12,6 +12,7 @@ import 'package:lingafriq/screens/chat/lingchat_ai_conversation_screen.dart';
 import 'package:lingafriq/screens/social/language_villages_screen.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/offline/offline_indicator.dart';
+import 'package:lingafriq/widgets/griot/quiet_glass.dart';
 import 'package:lingafriq/widgets/lingafriq_scaffold.dart';
 import 'package:lingafriq/avatars/avatars.dart';
 import 'package:lingafriq/providers/offline_download_provider.dart';
@@ -167,9 +168,6 @@ class _Material3BottomNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final colorScheme = Theme.of(context).colorScheme;
-
     return SafeArea(
       top: false,
       bottom: true,
@@ -177,13 +175,16 @@ class _Material3BottomNavigationBar extends StatelessWidget {
       right: false,
       maintainBottomViewPadding: true,
       minimum: EdgeInsets.zero,
-      child: NavigationBar(
+      child: QuietGlass(
+        showShadow: true,
+        shadowUp: true,
+        child: NavigationBar(
         selectedIndex: currentIndex,
         onDestinationSelected: onTap,
-        backgroundColor: isDark
-            ? PanAfricanColors.surfaceContainerDark
-            : PanAfricanColors.surfaceContainerLight,
-        indicatorColor: colorScheme.primaryContainer,
+        backgroundColor: Colors.transparent,
+        indicatorColor: Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xFF62372F)
+            : const Color(0xFFF3D3CC),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         elevation: 0,
         destinations: [
@@ -234,6 +235,7 @@ class _Material3BottomNavigationBar extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }

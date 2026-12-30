@@ -611,7 +611,7 @@ class HomeTabMaterial3 extends HookConsumerWidget {
         );
     final side = PanAfricanSpacing.md;
     final canvasBg = isDark
-        ? Theme.of(context).colorScheme.surface
+        ? const Color(0xFF1C1917)
         : const Color(0xFFFFFFFF);
     final ink = isDark
         ? Theme.of(context).colorScheme.onSurface
@@ -1395,10 +1395,10 @@ class _HeroCard extends StatelessWidget {
             l.homeWordOfDay(greeting.fallbackWord.word, fallbackLang),
             key: const Key('home-word-of-day'),
             softWrap: true,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: LingAiPalette.red,
+              color: isDark ? const Color(0xFFF0A097) : LingAiPalette.red,
             ),
           ),
         const SizedBox(height: 8),
@@ -1580,10 +1580,16 @@ class _WeeklyDotsStrip extends StatelessWidget {
                       color: d.done
                           ? LingAiPalette.gold
                           : (d.isToday
-                                ? LingAiPalette.redTint
+                                ? (Theme.of(context).brightness == Brightness.dark
+                                      ? const Color(0xFF4A302B)
+                                      : LingAiPalette.redTint)
                                 : (d.stored
-                                      ? const Color(0xFFE4E1DF)
-                                      : const Color(0xFFF3F2F1))),
+                                      ? (Theme.of(context).brightness == Brightness.dark
+                                            ? const Color(0xFF4A403B)
+                                            : const Color(0xFFE4E1DF))
+                                      : (Theme.of(context).brightness == Brightness.dark
+                                            ? const Color(0xFF2F2926)
+                                            : const Color(0xFFF3F2F1)))),
                       border: d.isToday
                           ? Border.all(color: LingAiPalette.red, width: 2)
                           : null,
@@ -1602,7 +1608,11 @@ class _WeeklyDotsStrip extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 10.5,
                       fontWeight: d.isToday ? FontWeight.w800 : FontWeight.w600,
-                      color: d.isToday ? LingAiPalette.red : muted,
+                      color: d.isToday
+                          ? (Theme.of(context).brightness == Brightness.dark
+                                ? const Color(0xFFF0A097)
+                                : LingAiPalette.red)
+                          : muted,
                     ),
                   ),
                 ],
@@ -1727,7 +1737,9 @@ class _TodayGoalStrip extends StatelessWidget {
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 10,
-            backgroundColor: const Color(0xFFE4E1DF),
+            backgroundColor: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xFF4A403B)
+                : const Color(0xFFE4E1DF),
             valueColor: AlwaysStoppedAnimation<Color>(
               done ? LingAiPalette.gold : LingAiPalette.red,
             ),
@@ -2320,7 +2332,7 @@ class _MiniLessonPath extends StatelessWidget {
   final VoidCallback onCurrentTap;
 
   static const double _node = 64;
-  static const double _currentNode = 76;
+  static const double _currentNode = 68;
   static const double _rowH = 90;
   static const double _topPad = 0;
   static const List<double> _wave = [0, 0.62, 0.95, 0.62, 0, -0.62, -0.95];
@@ -2398,6 +2410,8 @@ class _MiniLessonPath extends StatelessWidget {
             ),
           ];
           var currentIndex = nodes.indexWhere((n) => n.current);
+          final onRightSide =
+              currentIndex < 0 || centers[currentIndex].dx <= cx;
           for (var i = 0; i < nodes.length; i++) {
             final n = nodes[i];
             final size = n.current ? _currentNode : _node;
@@ -2414,6 +2428,7 @@ class _MiniLessonPath extends StatelessWidget {
                     ink: ink,
                     muted: muted,
                     onTap: n.current ? onCurrentTap : null,
+                    startOnLeft: rtl ? !onRightSide : onRightSide,
                   ),
                 ),
               ),
@@ -2486,6 +2501,7 @@ class _PathNodeChip extends StatelessWidget {
     required this.ink,
     required this.muted,
     required this.onTap,
+    this.startOnLeft = false,
   });
 
   final String label;
@@ -2495,33 +2511,41 @@ class _PathNodeChip extends StatelessWidget {
   final Color muted;
   final VoidCallback? onTap;
 
+  /// START sits beside the current node, opposite the LingAI mascot.
+  final bool startOnLeft;
+
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final fill = current
-        ? LingAiPalette.red
-        : (done ? LingAiPalette.gold : const Color(0xFFE4E1DF));
+        ? const Color(0xFFF8DCD6)
+        : (done ? LingAiPalette.gold : (dark ? const Color(0xFF4A403B) : const Color(0xFFE4E1DF)));
     final fg = current
-        ? Colors.white
-        : (done ? LingAiPalette.ink : const Color(0xFF8C8681));
+        ? const Color(0xFF2B2320)
+        : (done ? LingAiPalette.ink : (dark ? const Color(0xFFE4DCD6) : const Color(0xFF6F6964)));
     final size = current ? _MiniLessonPath._currentNode : _MiniLessonPath._node;
     // Flat "3D" lip under each node, Duolingo-style, no gradient or glow.
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // Current node: slim 3D lip so it sits close to the locked nodes.
+    final lipDepth = current ? 3.0 : 6.0;
     final lip = current
-        ? const Color(0xFF9E3429)
-        : (done ? const Color(0xFFD9A927) : const Color(0xFFCFCBC7));
+        ? LingAiPalette.red
+        : (done ? const Color(0xFFD9A927) : (isDark ? const Color(0xFF352D29) : const Color(0xFFCFCBC7)));
     final locked = !done && !current;
     final circle = Container(
       width: size,
-      height: size + 6,
+      height: size + lipDepth,
       decoration: BoxDecoration(
         color: lip,
         borderRadius: BorderRadius.circular(size),
       ),
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: EdgeInsets.only(bottom: lipDepth),
       child: Container(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: fill,
-          border: current ? Border.all(color: Colors.white, width: 4) : null,
+          // Soft, thin accent halo instead of the old heavy white ring.
+          border: current ? Border.all(color: LingAiPalette.red, width: 2) : null,
         ),
         child: Center(
           child: done
@@ -2546,14 +2570,17 @@ class _PathNodeChip extends StatelessWidget {
         ? circle
         : SizedBox(
             width: size,
-            height: size + 6,
+            height: size + lipDepth,
             child: Stack(
               clipBehavior: Clip.none,
               children: [
                 circle,
+                // START sits beside the current node, opposite the LingAI
+                // mascot, so the two never overlap.
                 Positioned(
-                  left: size + 10,
-                  top: (size + 6) / 2 - 15,
+                  left: startOnLeft ? null : size + 10,
+                  right: startOnLeft ? size + 10 : null,
+                  top: (size + lipDepth) / 2 - 15,
                   child: Center(
                     child: Container(
                       padding: const EdgeInsets.symmetric(

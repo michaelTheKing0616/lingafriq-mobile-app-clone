@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
+import 'package:lingafriq/widgets/griot/quiet_glass.dart';
 
 /// Pan-African Design System Components
 /// Reusable, culturally-inspired UI components
@@ -470,20 +471,14 @@ class PanAfricanBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor =
-        isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight;
     final textPrimary =
         isDark ? PanAfricanColors.textPrimaryDark : PanAfricanColors.textPrimaryLight;
     final textSecondary =
         isDark ? PanAfricanColors.textSecondaryDark : PanAfricanColors.textSecondaryLight;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(PanAfricanRadius.xl),
-        ),
-        boxShadow: PanAfricanShadows.lg,
+    return QuietGlass(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(PanAfricanRadius.xl),
       ),
       child: Padding(
         padding: padding ?? EdgeInsets.all(PanAfricanSpacing.lg),
@@ -572,8 +567,6 @@ class PanAfricanDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor =
-        isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight;
     final textPrimary =
         isDark ? PanAfricanColors.textPrimaryDark : PanAfricanColors.textPrimaryLight;
     final textSecondary =
@@ -583,8 +576,11 @@ class PanAfricanDialog extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
       ),
-      backgroundColor: surfaceColor,
-      child: Padding(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      child: QuietGlass(
+        borderRadius: BorderRadius.circular(PanAfricanRadius.lg),
+        child: Padding(
         padding: EdgeInsets.all(PanAfricanSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -614,6 +610,7 @@ class PanAfricanDialog extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

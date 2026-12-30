@@ -21,6 +21,7 @@ class QuietGlass extends StatelessWidget {
     this.padding,
     this.solid = false,
     this.showShadow = true,
+    this.shadowUp = false,
     this.hairline = QuietGlassHairline.all,
   });
 
@@ -29,6 +30,7 @@ class QuietGlass extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final bool solid;
   final bool showShadow;
+  final bool shadowUp;
   final QuietGlassHairline hairline;
 
   /// Low-end phone flag: set at startup from device capability if known.
@@ -87,7 +89,7 @@ class QuietGlass extends StatelessWidget {
                 BoxShadow(
                   color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
                   blurRadius: 8,
-                  offset: const Offset(0, 2),
+                  offset: Offset(0, shadowUp ? -2 : 2),
                 ),
               ]
             : null,

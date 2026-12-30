@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../theme/lingafriq_fonts.dart';
+import '../../../widgets/griot/quiet_glass.dart';
 
 /// Shared Home v3 look for lesson and quiz surfaces: white canvas, red
 /// accent, warm orange and gold with dark ink. No navy, no green, no
@@ -804,3 +805,21 @@ ButtonStyle lqActionButtonStyle() => FilledButton.styleFrom(
 
 /// Verdict text colour without green: dark ink for correct, red for wrong.
 Color lqVerdictInk(bool correct) => correct ? LqColors.ink : LqColors.accent;
+
+/// Shared floating bottom action bar (Check / Continue) for lesson and quiz
+/// screens, drawn with the quiet glass finish.
+class LqBottomBar extends StatelessWidget {
+  const LqBottomBar({super.key, required this.child, this.padding});
+
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return QuietGlass(
+      hairline: QuietGlassHairline.all,
+      padding: padding ?? const EdgeInsets.all(16),
+      child: child,
+    );
+  }
+}

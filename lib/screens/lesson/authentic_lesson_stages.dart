@@ -1501,10 +1501,7 @@ class _AuthenticGrammarStageState extends State<AuthenticGrammarStage> {
       children: [
         Expanded(child: body),
         if (pending != null)
-          Container(
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: LqColors.border)),
-            ),
+          LqBottomBar(
             padding: const EdgeInsets.all(16),
             child: SizedBox(
               width: double.infinity,
