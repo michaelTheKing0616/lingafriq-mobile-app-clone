@@ -32,7 +32,7 @@ const _up = LingAfriqTokens.hexFF1B7F4B;
 const _down = LingAfriqTokens.hexFFB3261E;
 const _medals = [LingAfriqTokens.hexFFFFC53D, LingAfriqTokens.hexFFB8C0CC, LingAfriqTokens.hexFFD08A4E];
 const _discs = [
-  LingAfriqTokens.hexFF1B7F4B,
+  Color(0xFF8A4B2A),
   Color(0xFF9E3429),
   Color(0xFFB8741A),
   LingAfriqTokens.hexFFB4462B,

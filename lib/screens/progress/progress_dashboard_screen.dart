@@ -153,7 +153,7 @@ class _Body extends ConsumerWidget {
             if (m.hasListeningHours)
               _Tile(
                 Icons.headphones_rounded,
-                LingAfriqTokens.hexFF1F5FA8,
+                LingAfriqTokens.hexFFC7463A,
                 h(m.listeningHours),
                 l.pgListening,
               ),
@@ -738,7 +738,7 @@ class _StreakHeroState extends State<StreakHero>
                             l.pgStreakTitle.toUpperCase(),
                             style: PanAfricanTypography.labelLarge(context)
                                 .copyWith(
-                                  color: LingAfriqTokens.hexFFC9D1FF,
+                                  color: Colors.white,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 0.8,
                                 ),
