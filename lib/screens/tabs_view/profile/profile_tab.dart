@@ -52,7 +52,7 @@ import 'package:lingafriq/utils/modern_griot_design_system.dart';
 /// Wallet balances shown on the profile (overridable in tests).
 final profileWalletProvider = Provider.autoDispose<(int, int, int)>((ref) {
   final g = ref.watch(gamificationProvider.notifier).gamification;
-  return (g.ngwenya, g.cowries, g.ancestralBeads);
+  return (g.cowries, g.manillas, 0);
 });
 
 /// Achievements for the badge row (overridable in tests).
@@ -323,22 +323,14 @@ class _ProfileBody extends ConsumerWidget {
                     _Wallet(
                       items: [
                         (
-                          Icons.toll_rounded,
-                          LingAfriqTokens.hexFF8C5A00,
+                          WalletCurrency.cowries,
                           wallet.$1,
-                          l.profNgwenya,
-                        ),
-                        (
-                          Icons.spa_rounded,
-                          LingAfriqTokens.hexFFB4401A,
-                          wallet.$2,
                           l.profCowries,
                         ),
                         (
-                          Icons.diamond_rounded,
-                          ModernGriotColors.primary,
-                          wallet.$3,
-                          l.profBeads,
+                          WalletCurrency.manillas,
+                          wallet.$2,
+                          'Manillas',
                         ),
                       ],
                       oneColumn: bigText,
@@ -675,27 +667,27 @@ class _StatTile extends StatelessWidget {
 
 class _Wallet extends StatelessWidget {
   const _Wallet({required this.items, required this.oneColumn});
-  final List<(IconData, Color, int, String)> items;
+  final List<(WalletCurrency, int, String)> items;
   final bool oneColumn;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    Widget cell((IconData, Color, int, String) i) => MergeSemantics(
+    Widget cell((WalletCurrency, int, String) i) => MergeSemantics(
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: PanAfricanSpacing.sm),
         child: Column(
           children: [
-            Icon(i.$1, color: i.$2, size: 24.sp),
+            CurrencyIcon(currency: i.$1, size: 44),
             SizedBox(height: PanAfricanSpacing.xxs),
             Text(
-              l10nOf(context).shellValue75ce('${i.$3}'),
+              l10nOf(context).shellValue75ce('${i.$2}'),
               style: PanAfricanTypography.titleMedium(
                 context,
               ).copyWith(fontWeight: FontWeight.w800, color: scheme.onSurface),
             ),
             Text(
-              i.$4,
+              i.$3,
               textAlign: TextAlign.center,
               style: PanAfricanTypography.bodySmall(context)
                   .copyWith(color: _profileSecondary(scheme)),

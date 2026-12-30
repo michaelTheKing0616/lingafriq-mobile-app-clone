@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../providers/gamification_provider.dart';
-import 'package:lingafriq/utils/modern_griot_design_system.dart';
+import 'package:lingafriq/widgets/gamification/collectible_emblem.dart';
 
-/// Displays the three currencies: Ngwenya, Cowries, and Ancestral Beads
+/// Displays the live currencies: Cowries and Manillas. Ngwenya and Ancestral Beads are retired.
 class CurrencyDisplayWidget extends ConsumerWidget {
   final bool compact;
   final bool showLabels;
@@ -31,28 +31,19 @@ class CurrencyDisplayWidget extends ConsumerWidget {
       children: [
         _buildCurrencyItem(
           context,
-          icon: '🪙',
-          amount: gamification.ngwenya,
-          label: 'Ngwenya',
+          icon: WalletCurrency.cowries,
+          amount: gamification.cowries,
+          label: 'Cowries',
           color: Colors.amber,
           compact: true,
         ),
         const SizedBox(width: 8),
         _buildCurrencyItem(
           context,
-          icon: '🐚',
-          amount: gamification.cowries,
-          label: 'Cowries',
+          icon: WalletCurrency.manillas,
+          amount: gamification.manillas,
+          label: 'Manillas',
           color: Colors.orange,
-          compact: true,
-        ),
-        const SizedBox(width: 8),
-        _buildCurrencyItem(
-          context,
-          icon: '💎',
-          amount: gamification.ancestralBeads,
-          label: 'Beads',
-          color: ModernGriotColors.brandOrange,
           compact: true,
         ),
       ],
@@ -70,9 +61,9 @@ class CurrencyDisplayWidget extends ConsumerWidget {
           children: [
             _buildCurrencyItem(
               context,
-              icon: '🪙',
-              amount: gamification.ngwenya,
-              label: 'Ngwenya',
+              icon: WalletCurrency.cowries,
+              amount: gamification.cowries,
+              label: 'Cowries',
               color: Colors.amber,
             ),
             Container(
@@ -82,22 +73,10 @@ class CurrencyDisplayWidget extends ConsumerWidget {
             ),
             _buildCurrencyItem(
               context,
-              icon: '🐚',
-              amount: gamification.cowries,
-              label: 'Cowries',
+              icon: WalletCurrency.manillas,
+              amount: gamification.manillas,
+              label: 'Manillas',
               color: Colors.orange,
-            ),
-            Container(
-              width: 1,
-              height: 40,
-              color: Colors.grey[300],
-            ),
-            _buildCurrencyItem(
-              context,
-              icon: '💎',
-              amount: gamification.ancestralBeads,
-              label: 'Beads',
-              color: ModernGriotColors.brandOrange,
             ),
           ],
         ),
@@ -107,7 +86,7 @@ class CurrencyDisplayWidget extends ConsumerWidget {
 
   Widget _buildCurrencyItem(
     BuildContext context, {
-    required String icon,
+    required WalletCurrency icon,
     required int amount,
     required String label,
     required Color color,
@@ -117,10 +96,7 @@ class CurrencyDisplayWidget extends ConsumerWidget {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            icon,
-            style: const TextStyle(fontSize: 16),
-          ),
+          CurrencyIcon(currency: icon, size: 18),
           const SizedBox(width: 4),
           Text(
             _formatAmount(amount),
@@ -137,10 +113,7 @@ class CurrencyDisplayWidget extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          icon,
-          style: const TextStyle(fontSize: 24),
-        ),
+        CurrencyIcon(currency: icon, size: 28),
         const SizedBox(height: 4),
         Text(
           _formatAmount(amount),

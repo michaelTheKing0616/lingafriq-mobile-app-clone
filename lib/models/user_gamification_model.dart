@@ -6,6 +6,8 @@ class UserGamificationModel {
   final int ngwenya;
   final int cowries;
   final int ancestralBeads;
+  /// Rare prestige currency earned from rare badge unlocks.
+  final int manillas;
   final int dailyStreak;
   final int perfectWeekStreak;
   final int tonalMasteryStreak;
@@ -37,6 +39,7 @@ class UserGamificationModel {
     this.ngwenya = 0,
     this.cowries = 0,
     this.ancestralBeads = 0, // P10-902: always 0; server migration folds legacy into cowries
+    this.manillas = 0,
     this.dailyStreak = 0,
     this.perfectWeekStreak = 0,
     this.tonalMasteryStreak = 0,
@@ -67,6 +70,7 @@ class UserGamificationModel {
     int? ngwenya,
     int? cowries,
     int? ancestralBeads,
+    int? manillas,
     int? dailyStreak,
     int? perfectWeekStreak,
     int? tonalMasteryStreak,
@@ -96,6 +100,7 @@ class UserGamificationModel {
       ngwenya: ngwenya ?? this.ngwenya,
       cowries: cowries ?? this.cowries,
       ancestralBeads: ancestralBeads ?? this.ancestralBeads,
+      manillas: manillas ?? this.manillas,
       dailyStreak: dailyStreak ?? this.dailyStreak,
       perfectWeekStreak: perfectWeekStreak ?? this.perfectWeekStreak,
       tonalMasteryStreak: tonalMasteryStreak ?? this.tonalMasteryStreak,
@@ -134,6 +139,7 @@ class UserGamificationModel {
         'level': level,
         'levelTitle': levelTitle,
         'cowries': cowries,
+        'manillas': manillas,
         'dailyStreak': dailyStreak,
         'perfectWeekStreak': perfectWeekStreak,
         'tonalMasteryStreak': tonalMasteryStreak,
@@ -167,6 +173,7 @@ class UserGamificationModel {
       'ngwenya',
       'cowries',
       'ancestralBeads',
+      'manillas',
       'totalXP',
     ]) {
       payload.remove(key);
@@ -181,6 +188,7 @@ class UserGamificationModel {
         levelTitle: json['levelTitle'] as String? ?? 'Stranger at the Village Gate',
         ngwenya: 0,
         cowries: _cowriesFromServerJson(json),
+        manillas: (json['manillas'] as num?)?.toInt() ?? 0,
         ancestralBeads: 0,
         dailyStreak: (json['dailyStreak'] as num?)?.toInt() ?? 0,
         perfectWeekStreak: (json['perfectWeekStreak'] as num?)?.toInt() ?? 0,

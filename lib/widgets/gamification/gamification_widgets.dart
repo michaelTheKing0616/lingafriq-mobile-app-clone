@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/gamification/collectible_emblem.dart';
 // Gamification widgets export file
 //
 // Usage:
@@ -50,7 +51,7 @@ class CowriesBalanceChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.waves, size: compact ? 18 : 22, color: ModernGriotColors.primary),
+                CurrencyIcon(currency: WalletCurrency.cowries, size: compact ? 18 : 22),
                 SizedBox(width: PanAfricanSpacing.xs),
                 Text(
                   _format(amount),

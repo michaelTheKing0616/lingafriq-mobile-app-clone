@@ -400,10 +400,12 @@ class GamificationProvider extends Notifier<GamificationState> {
 
     final newBadges = List<String>.from(state.gamification.unlockedBadges)..add(badgeId);
 
-    final cowriesBonus = badge.cowriesReward + badge.beadsReward;
+    // Rare badges used to pay Ancestral Beads; they now pay Manillas.
+    final cowriesBonus = badge.cowriesReward;
     state = state.copyWith(gamification: state.gamification.copyWith(
       unlockedBadges: newBadges,
       cowries: state.gamification.cowries + cowriesBonus,
+      manillas: state.gamification.manillas + badge.beadsReward,
     ));
 
     // Award XP for badge
