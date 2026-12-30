@@ -1,3 +1,4 @@
+import 'package:lingafriq/design/brand_fill.dart';
 import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:flutter/material.dart';

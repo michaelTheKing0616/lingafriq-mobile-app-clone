@@ -1,3 +1,4 @@
+import 'package:lingafriq/design/brand_fill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -17,7 +18,7 @@ import 'package:lingafriq/design/tokens.g.dart';
 
 const _navy = Color(0xFFC7463A);
 const _bg = Color(0xFFFFFCF8);
-const _chatRed = Color(0xFFAD3328);
+const _chatRed = LingBrandFill.fill;
 const _ink = Color(0xFF2B2320);
 const _muted = Color(0xFF594A42);
 const _line = Color(0xFFE3D8CE);

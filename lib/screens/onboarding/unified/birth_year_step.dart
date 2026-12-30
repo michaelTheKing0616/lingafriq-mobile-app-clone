@@ -97,7 +97,7 @@ class _BirthYearStep extends HookConsumerWidget {
                 context: context,
                 color: ModernGriotColors.onSurface,
               ),
-              cursorColor: const Color(0xFFAD3328),
+              cursorColor: LingBrandFill.fill,
               decoration: InputDecoration(
                 counterText: '',
                 labelText: _bidi(context, l10nOf(context).onboardingBirthYear),
@@ -114,7 +114,7 @@ class _BirthYearStep extends HookConsumerWidget {
                   borderRadius: BorderRadius.circular(ModernGriotRadius.lg),
                   borderSide: const BorderSide(color: Color(0xFFC7463A), width: 2),
                 ),
-                floatingLabelStyle: const TextStyle(color: Color(0xFFAD3328)),
+                floatingLabelStyle: const TextStyle(color: LingBrandFill.fill),
               ),
               onChanged: (v) {
                 if (v.length != 4) return;

@@ -1,3 +1,4 @@
+import 'package:lingafriq/design/brand_fill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -259,7 +260,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               child: FilledButton(
                 key: const Key('pe-save'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFAD3328),
+                  backgroundColor: LingBrandFill.fill,
                   foregroundColor: Colors.white,
                   disabledBackgroundColor: const Color(0xFFF0E8E0),
                   disabledForegroundColor: _muted,
@@ -294,7 +295,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                     ? const EdgeInsets.all(12)
                     : const EdgeInsets.fromLTRB(16, 20, 16, 16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFAD3328),
+                  color: LingBrandFill.fill,
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Flex(

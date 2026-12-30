@@ -1,3 +1,4 @@
+import 'package:lingafriq/design/brand_fill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../utils/pan_african_design_system.dart';
@@ -27,7 +28,7 @@ class AppEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final iconColor =
-        isDark ? const Color(0xFFF0A08A) : const Color(0xFFAD3328);
+        isDark ? const Color(0xFFF0A08A) : LingBrandFill.fill;
 
     return Center(
       child: Padding(
