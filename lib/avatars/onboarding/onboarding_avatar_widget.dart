@@ -1,3 +1,5 @@
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -222,7 +224,7 @@ class _OnboardingAvatarWidgetState extends State<OnboardingAvatarWidget>
           ),
         ],
       ),
-      child: ClipOval(child: CastStage(session: _controller!.session)),
+      child: CastStage(session: _controller!.session),
     );
   }
 
@@ -307,12 +309,12 @@ class _OnboardingAvatarWidgetState extends State<OnboardingAvatarWidget>
               ],
             ),
             // The character's own still, never an emoji stand-in.
-            child: ClipOval(
-              child: Image.asset(
-                'assets/images/cast_still_'
-                '${presetForAvatar(onboardingAvatarType(widget.step))}.png',
-                fit: BoxFit.contain,
-                excludeFromSemantics: true,
+            child: Center(
+              child: LingAiCharacter(
+                pose: LingAiMascotPose.welcome,
+                width: innerSize,
+                height: innerSize,
+                decorative: true,
                 errorBuilder: (_, _, _) =>
                     Center(child: Icon(info.icon, size: innerSize * 0.42)),
               ),

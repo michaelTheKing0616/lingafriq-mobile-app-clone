@@ -390,10 +390,11 @@ class _SignInHero extends StatelessWidget {
           Row(
             key: const ValueKey('signin-hero-compact'),
             children: [
-              Image.asset(
-                'assets/images/cast_still_PaLingAfriq.png',
+              LingAiCharacter(
+                pose: LingAiMascotPose.welcome,
+                width: 40,
                 height: 40,
-                excludeFromSemantics: true,
+                decorative: true,
                 errorBuilder: (_, _, _) =>
                     const SizedBox(width: 30, height: 40),
               ),
@@ -422,10 +423,11 @@ class _SignInHero extends StatelessWidget {
         SizedBox(height: ModernGriotSpacing.sm.h),
         Row(
           children: [
-            Image.asset(
-              'assets/images/cast_still_PaLingAfriq.png',
-              height: 96,
-              excludeFromSemantics: true,
+            LingAiCharacter(
+                pose: LingAiMascotPose.welcome,
+                width: 96,
+                height: 96,
+                decorative: true,
               errorBuilder: (_, _, _) => const SizedBox(width: 72, height: 96),
             ),
             SizedBox(width: ModernGriotSpacing.sm.w),

@@ -1,3 +1,5 @@
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 import 'lq_kit.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -14,13 +16,12 @@ import 'package:lingafriq/widgets/portrait_video_player.dart';
 import '../models/lesson_content.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
-/// Speakers who present new phrases (bundled cast stills), picked per
-/// section so a lesson feels like meeting people, not reading cards.
+/// LingAI poses used by the presenter, varied per section.
 const List<String> kTutorialSpeakers = [
-  'assets/images/tutorial_warm_Amara.png',
-  'assets/images/tutorial_warm_Kofi.png',
-  'assets/images/tutorial_warm_Zuri.png',
-  'assets/images/tutorial_warm_Adisa.png',
+  'assets/images/mascots/mascot_wave.png',
+  'assets/images/mascots/mascot_welcome.png',
+  'assets/images/mascots/mascot_thumbs_up.png',
+  'assets/images/mascots/mascot_idle.png',
 ];
 
 /// Teach step (lesson-flow pack: character + speech bubble, play button,
@@ -106,6 +107,7 @@ class _TutorialSectionWidgetState extends ConsumerState<TutorialSectionWidget> {
                                 key: const Key('tutorial-phrase'),
                                 speaker: speaker,
                                 speakerHeight: h,
+                                stacked: true,
                                 phrase: c.title,
                                 onPlay: _hasTts
                                     ? () => _speak(slow: false)
@@ -345,6 +347,7 @@ class _PhraseBubble extends StatelessWidget {
     super.key,
     required this.speaker,
     required this.speakerHeight,
+    this.stacked = false,
     required this.phrase,
     this.onPlay,
     this.onPlaySlow,
@@ -352,6 +355,7 @@ class _PhraseBubble extends StatelessWidget {
 
   final String? speaker;
   final double speakerHeight;
+  final bool stacked;
   final String phrase;
   final VoidCallback? onPlay;
   final VoidCallback? onPlaySlow;
@@ -404,10 +408,49 @@ class _PhraseBubble extends StatelessWidget {
       ),
     );
     if (speaker == null) return bubble;
+    if (stacked) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : speakerHeight;
+          final artSize = [speakerHeight * 0.56, width * 0.62, 210.0]
+              .reduce((a, b) => a < b ? a : b);
+          return ConstrainedBox(
+            constraints: BoxConstraints(minHeight: speakerHeight),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: bubble,
+                  ),
+                  const SizedBox(height: 12),
+                  ExcludeSemantics(
+                    child: LingAiCharacter(
+                      key: const Key('tutorial-speaker'),
+                      pose: LingAiMascotPose.values.firstWhere(
+                        (p) => p.assetPath == speaker,
+                        orElse: () => LingAiMascotPose.welcome,
+                      ),
+                      width: artSize,
+                      height: artSize,
+                      decorative: true,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
     final speakerW = constraints.maxWidth.isFinite
-        ? (speakerHeight * 0.50).clamp(0.0, constraints.maxWidth * 0.32)
+        ? (speakerHeight * 0.80).clamp(0.0, constraints.maxWidth * 0.40)
         : speakerHeight * 0.50;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -416,10 +459,14 @@ class _PhraseBubble extends StatelessWidget {
           child: SizedBox(
             width: speakerW.toDouble(),
             height: speakerHeight,
-            child: Image.asset(
-              speaker!,
-              fit: BoxFit.contain,
+            child: LingAiCharacter(
               key: const Key('tutorial-speaker'),
+              pose: LingAiMascotPose.values.firstWhere(
+                (p) => p.assetPath == speaker,
+                orElse: () => LingAiMascotPose.welcome,
+              ),
+              alignment: Alignment.bottomCenter,
+              decorative: true,
             ),
           ),
         ),

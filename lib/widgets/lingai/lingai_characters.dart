@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lingafriq/avatars/polie/polie_avatar.dart';
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
 
 /// Poses of the LingAfriq bean mascot (reactions, empty states, celebrations).
@@ -38,22 +38,13 @@ class LingAiMascot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final img = Image.asset(
-      pose.assetPath,
+    final img = LingAiCharacter(
+      pose: pose,
       width: size,
       height: size,
-      fit: BoxFit.contain,
-      gaplessPlayback: true,
-      semanticLabel: decorative ? null : (semanticLabel ?? pose.defaultLabel),
-      errorBuilder: (_, __, ___) => SizedBox(
-        width: size,
-        height: size,
-        child: Icon(
-          Icons.sentiment_satisfied_rounded,
-          size: size * 0.55,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-      ),
+      semanticLabel: semanticLabel,
+      decorative: decorative,
+      filterQuality: FilterQuality.medium,
     );
     if (decorative) {
       return ExcludeSemantics(child: img);
@@ -81,22 +72,6 @@ class LingAiGuideAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    if (useRive) {
-      return Semantics(
-        label: semanticLabel,
-        image: true,
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: PolieAvatar(
-            size: size,
-            showAura: false,
-            showParticles: false,
-            interactive: false,
-          ),
-        ),
-      );
-    }
     return Semantics(
       label: semanticLabel,
       image: true,
@@ -109,11 +84,11 @@ class LingAiGuideAvatar extends StatelessWidget {
         ),
         padding: EdgeInsets.all(size * 0.08),
         clipBehavior: Clip.antiAlias,
-        child: Image.asset(
-          pose.assetPath,
-          fit: BoxFit.contain,
-          gaplessPlayback: true,
-          filterQuality: FilterQuality.medium,
+        child: LingAiCharacter(
+          pose: pose,
+          width: size * 0.84,
+          height: size * 0.84,
+          decorative: true,
           errorBuilder: (_, __, ___) => Center(
             child: Text(
               'LA',

@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 import 'package:flutter/material.dart';
 
 import '../customisation/palette.dart';
@@ -44,31 +45,19 @@ class StaticAvatarChip extends StatelessWidget {
               width: 1,
             ),
           ),
-          child: Icon(
-            _expressionIcon(expression),
-            size: size * 0.45,
-            color: scheme.onSurface.withValues(alpha: 0.85),
+          child: Padding(
+            padding: EdgeInsets.all(size * 0.12),
+            child: LingAiCharacter.forState(
+              activity: 'idle',
+              expression: expression,
+              decorative: true,
+            ),
           ),
         ),
       ),
     );
   }
 
-  static IconData _expressionIcon(String expression) {
-    switch (expression) {
-      case 'happy':
-      case 'proud':
-        return Icons.sentiment_satisfied_alt_outlined;
-      case 'encouraging':
-        return Icons.emoji_emotions_outlined;
-      case 'thinking':
-        return Icons.psychology_outlined;
-      case 'concerned':
-        return Icons.sentiment_dissatisfied_outlined;
-      default:
-        return Icons.face_outlined;
-    }
-  }
 }
 
 /// Picks [staticChip] in long lists; otherwise builds [liveChip].

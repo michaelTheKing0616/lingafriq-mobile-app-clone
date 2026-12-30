@@ -1,7 +1,8 @@
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import '../director/avatar_director.dart';
 import '../cast/cast_stage.dart';
 import 'package:lingafriq/design/tokens.g.dart';
@@ -121,8 +122,6 @@ class _PolieAvatarState extends State<PolieAvatar>
             // Main avatar
             _buildAvatar(),
 
-            // Glow ring
-            _buildGlowRing(),
           ],
         ),
       ),
@@ -166,78 +165,16 @@ class _PolieAvatarState extends State<PolieAvatar>
 
   Widget _buildAvatar() {
     if (!_isLoaded || _controller == null) {
-      return _buildFallbackAvatar();
+      return SizedBox(
+        width: widget.size,
+        height: widget.size,
+        child: const LingAiCharacter(pose: LingAiMascotPose.welcome),
+      );
     }
-
-    return Container(
-      width: widget.size * 0.8,
-      height: widget.size * 0.8,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: PolieAvatarColors.electricTeal.withValues(alpha: 0.3),
-            blurRadius: 20,
-            spreadRadius: 5,
-          ),
-        ],
-      ),
-      child: ClipOval(
-        child: CastStage(
-          session: _controller!.session,
-          onTap: widget.interactive ? _handleTap : null,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFallbackAvatar() {
-    return Container(
-          width: widget.size * 0.8,
-          height: widget.size * 0.8,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: PolieAvatarColors.glowGradient,
-            boxShadow: [
-              BoxShadow(
-                color: PolieAvatarColors.electricTeal.withValues(alpha: 0.4),
-                blurRadius: 30,
-                spreadRadius: 10,
-              ),
-            ],
-          ),
-          child: Center(
-            child: Icon(
-              Icons.lightbulb_outline_rounded,
-              size: widget.size * 0.4,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
-          ),
-        )
-        .animate(onPlay: (c) => c.repeat(reverse: true))
-        .shimmer(
-          duration: 2.seconds,
-          color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.24),
-        );
-  }
-
-  Widget _buildGlowRing() {
-    return AnimatedBuilder(
-      animation: _glowController,
-      builder: (context, child) {
-        final opacity = 0.3 + (_glowController.value * 0.3);
-        return Container(
-          width: widget.size * 0.9,
-          height: widget.size * 0.9,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: PolieAvatarColors.electricTeal.withValues(alpha: opacity),
-              width: 2,
-            ),
-          ),
-        );
-      },
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: CastStage(session: _controller!.session),
     );
   }
 

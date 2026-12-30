@@ -1,3 +1,5 @@
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 import 'package:lingafriq/utils/structured_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -109,10 +111,11 @@ class SignInOptionsView extends StatelessWidget {
             children: [
               hero ??
                   Center(
-                    child: Image.asset(
-                      'assets/images/cast_still_PaLingAfriq.png',
+                    child: LingAiCharacter(
+                      pose: LingAiMascotPose.welcome,
+                      width: 112,
                       height: 112,
-                      excludeFromSemantics: true,
+                      decorative: true,
                       errorBuilder: (_, _, _) => const SizedBox(height: 112),
                     ),
                   ),

@@ -20,10 +20,9 @@ const kLessonResultXp = LingAfriqTokens.hexFF8C5A00;
 const kLessonResultAccuracy = ModernGriotColors.primary;
 const kLessonResultTime = LingAfriqTokens.hexFFA3322B;
 
-/// Cast who celebrate the learner (bundled stills shared with the tutorial).
+/// LingAI art that celebrates the learner.
 const kLessonCompleteCast = [
-  'assets/images/cast_still_Amara.png',
-  'assets/images/cast_still_Kofi.png',
+  'assets/images/mascots/mascot_celebrate.png',
 ];
 
 /// Lesson complete (lesson-flow pack: cheering characters over a ground line,

@@ -1,3 +1,5 @@
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -402,10 +404,11 @@ class _Hero extends StatelessWidget {
         alignment: Alignment.bottomCenter,
         children: [
           const Positioned.fill(child: CustomPaint(painter: _Burst())),
-          Image.asset(
-            'assets/images/cast_still_Amara.png',
+          LingAiCharacter(
+            pose: LingAiMascotPose.celebrate,
+            width: 96,
             height: 108,
-            excludeFromSemantics: true,
+            decorative: true,
             errorBuilder: (_, _, _) => const SizedBox(),
           ),
         ],

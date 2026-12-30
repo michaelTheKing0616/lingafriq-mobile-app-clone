@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -515,11 +516,6 @@ class _AuthenticDialogueStageState
       final s = (l['speaker'] ?? 'A').trim();
       if (!speakers.contains(s)) speakers.add(s);
     }
-    const cast = [
-      'assets/images/cast_still_Amara.png',
-      'assets/images/cast_still_Kofi.png',
-      'assets/images/cast_still_Zuri.png',
-    ];
     final scene = (d?.scene ?? '').trim();
     final videoUrl = (widget.lesson.videoUrl ?? '').trim();
     final showVideo = videoUrl.isNotEmpty && !_videoSkipped;
@@ -597,12 +593,15 @@ class _AuthenticDialogueStageState
               final mine = idx.isOdd;
               final tr = (l['translation'] ?? '').trim();
               final show = _showAll || _shown.contains(i);
-              final avatar = Image.asset(
-                cast[idx % cast.length],
-                width: 44,
+              final avatar = LingAiCharacter(
+                pose: idx == 0
+                    ? LingAiMascotPose.wave
+                    : idx.isOdd
+                        ? LingAiMascotPose.idle
+                        : LingAiMascotPose.welcome,
+                width: 48,
                 height: 56,
-                fit: BoxFit.contain,
-                excludeFromSemantics: true,
+                decorative: true,
               );
               final bubble = Flexible(
                 child: GestureDetector(

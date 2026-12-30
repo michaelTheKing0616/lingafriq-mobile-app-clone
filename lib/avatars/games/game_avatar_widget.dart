@@ -113,7 +113,7 @@ class _GameAvatarWidgetState extends State<GameAvatarWidget>
           ),
         ],
       ),
-      child: ClipOval(child: CastStage(session: _controller!.session)),
+      child: CastStage(session: _controller!.session),
     );
   }
 
