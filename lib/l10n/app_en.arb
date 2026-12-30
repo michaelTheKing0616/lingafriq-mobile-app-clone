@@ -15269,5 +15269,26 @@
   "gamesMasteryResultsAddedToReview": "Added to review",
   "@gamesMasteryResultsAddedToReview": {
     "description": "F-056 AC2 state after a mistake was put in the review queue"
+  },
+  "practiceReviewMistake": "Review mistake",
+  "@practiceReviewMistake": {
+    "description": "Badge on a practice exercise repeated after a mistake"
+  },
+  "practiceAlmostWatchToneMarks": "Almost! Watch the tone marks.",
+  "@practiceAlmostWatchToneMarks": {
+    "description": "Feedback when an answer differs only in tone marks"
+  },
+  "practiceLookForPhoto": "Look for the photo of \"{concept}\".",
+  "@practiceLookForPhoto": {
+    "description": "Hint telling the learner which photo to find",
+    "placeholders": {
+      "concept": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceReviewNext": "Review",
+  "@practiceReviewNext": {
+    "description": "Button that opens the review of a missed practice exercise"
   }
 }

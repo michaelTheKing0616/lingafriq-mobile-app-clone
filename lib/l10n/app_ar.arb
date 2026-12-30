@@ -991,5 +991,9 @@
   "gccPreviewChange": "استخدم رمزًا آخر",
   "gtpVerified": "موثّق من المدرسة",
   "gtpAllowUntil": "مسموح حتى {date}",
-  "gtpExpiresIn": "{count, plural, =0{ينتهي اليوم} =1{ينتهي خلال يوم واحد} other{ينتهي خلال {count} أيام}}"
+  "gtpExpiresIn": "{count, plural, =0{ينتهي اليوم} =1{ينتهي خلال يوم واحد} other{ينتهي خلال {count} أيام}}",
+  "practiceReviewMistake": "مراجعة الخطأ",
+  "practiceAlmostWatchToneMarks": "اقتربت! انتبه إلى علامات النبرة.",
+  "practiceLookForPhoto": "ابحث عن صورة «{concept}».",
+  "practiceReviewNext": "مراجعة"
 }

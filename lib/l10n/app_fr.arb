@@ -991,5 +991,9 @@
   "gccPreviewChange": "Utiliser un autre code",
   "gtpVerified": "Vérifié par l’école",
   "gtpAllowUntil": "Autorisé jusqu’au {date}",
-  "gtpExpiresIn": "{count, plural, =0{Expire aujourd’hui} =1{Expire dans 1 jour} other{Expire dans {count} jours}}"
+  "gtpExpiresIn": "{count, plural, =0{Expire aujourd’hui} =1{Expire dans 1 jour} other{Expire dans {count} jours}}",
+  "practiceReviewMistake": "Revoir l’erreur",
+  "practiceAlmostWatchToneMarks": "Presque ! Faites attention aux tons.",
+  "practiceLookForPhoto": "Cherchez la photo correspondant à « {concept} ».",
+  "practiceReviewNext": "Réviser"
 }

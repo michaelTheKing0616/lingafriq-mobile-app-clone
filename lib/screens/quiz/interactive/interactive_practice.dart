@@ -3,7 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/models/offline/local_vocabulary.dart';
+import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/screens/lesson/widgets/lq_kit.dart';
+import 'package:lingafriq/services/offline/local_database_service.dart';
+import 'package:lingafriq/services/offline/vocabulary_store.dart';
+import 'package:lingafriq/utils/structured_logger.dart';
 import 'package:lingafriq/services/content/curriculum_audio_service.dart';
 
 import 'practice_exercise_views.dart';
@@ -71,7 +77,11 @@ class PracticeOutcome {
     required this.correct,
     this.review = false,
     this.nearMiss = false,
+    this.vocabulary = const [],
   });
+
+  /// Target-language words or phrases saved to the learner's review store.
+  final List<PracticePair> vocabulary;
 
   final PracticeStyle style;
 
@@ -194,7 +204,7 @@ int practiceConfusability(String correct, String candidate) {
 
 int _freshSeed() =>
     DateTime.now().microsecondsSinceEpoch ^
-    math.Random().nextInt(1 << 32) ^
+    math.Random().nextInt(0x7fffffff) ^
     identityHashCode(Object());
 
 /// Builds the interactive Practice round for a lesson from its own words and
@@ -672,6 +682,8 @@ class _InteractivePracticeScreenState
   bool _missedCurrent = false;
   bool _recordedCurrent = false;
   String Function()? _attemptText;
+  static Future<void>? _reviewWrites;
+  final Set<String> _missedWords = {};
   int _index = 0;
   int _correct = 0;
   int _mistakes = 0;
@@ -717,6 +729,181 @@ class _InteractivePracticeScreenState
     return ex.style.title;
   }
 
+  List<PracticePair> _reviewVocabulary(PracticeExercise ex) {
+    final d = ex.data;
+    String str(String key) => d[key] is String ? (d[key] as String).trim() : '';
+    String tokens() => (d['tokens'] as List?)?.join(' ') ?? '';
+    final result = <PracticePair>[];
+
+    void add(Object? word, [Object? meaning]) {
+      final w = word is String ? word.trim() : '';
+      if (w.isEmpty) return;
+      var m = meaning is String ? meaning.trim() : '';
+      for (final pair in widget.vocab) {
+        if (_norm(pair.word) == _norm(w) && pair.meaning.trim().isNotEmpty) {
+          m = pair.meaning.trim();
+          break;
+        }
+      }
+      result.add(PracticePair(w, m));
+    }
+
+    switch (ex.style) {
+      case PracticeStyle.pictureChoice:
+      case PracticeStyle.pictureBuild:
+        add(str('answer'), str('concept'));
+      case PracticeStyle.imageChoice:
+      case PracticeStyle.choiceCheck:
+        add(str('prompt'), str('answer'));
+      case PracticeStyle.listenChoose:
+        add(str('audio'), str('answer'));
+      case PracticeStyle.wordBank:
+        add(tokens(), str('prompt'));
+      case PracticeStyle.dialogue:
+        final lines = d['lines'] as List?;
+        final index = d['replyIndex'];
+        String? meaning;
+        if (lines != null && index is int && index >= 0 && index < lines.length) {
+          final line = lines[index] as List;
+          if (line.length > 2 && line[2] is String) meaning = line[2] as String;
+        }
+        add(tokens(), meaning);
+      case PracticeStyle.matchPairs:
+        for (final pair in (d['pairs'] as List? ?? const [])) {
+          final values = pair as List;
+          if (values.length >= 2) add(values[0], values[1]);
+        }
+      case PracticeStyle.trueFalse:
+        if (str('word').isNotEmpty) {
+          add(str('word'), str('truth'));
+        } else {
+          add(str('truth'), str('concept'));
+        }
+      case PracticeStyle.fillBlank:
+        add(tokens(), str('meaning'));
+      case PracticeStyle.flashcard:
+      case PracticeStyle.speak:
+      case PracticeStyle.teachCheck:
+        add(str('word'), str('meaning'));
+      case PracticeStyle.speakPhoto:
+        add(str('word'), str('concept'));
+      case PracticeStyle.nativeClip:
+        for (final pill in (d['pills'] as List? ?? const [])) {
+          final values = pill as List;
+          if (values.isNotEmpty) {
+            add(values[0], values.length > 1 ? values[1] : null);
+          }
+        }
+      case PracticeStyle.roleplay:
+        for (final task in (d['tasks'] as List? ?? const [])) {
+          add(task);
+        }
+    }
+    return List.unmodifiable(result);
+  }
+
+  void _queueReviewWrite(Future<void> Function(VocabularyStore, String) write) {
+    final requestedLanguage = widget.language.trim();
+    Future<void> run() async {
+      try {
+        final language = requestedLanguage.isNotEmpty
+            ? requestedLanguage
+            : (await resolveNamedRouteStoredLearnerLanguage() ?? '');
+        if (language.isEmpty) return;
+        await LocalDatabaseService().init();
+        await write(VocabularyStore(), language);
+      } catch (e, stack) {
+        logger.error(
+          'Could not save interactive practice to the review store',
+          error: e,
+          stackTrace: stack,
+        );
+      }
+    }
+
+    // Serialize writes across Practice screens, including one just closed.
+    final previous = _reviewWrites;
+    final current = previous == null ? run() : previous.then((_) => run());
+    _reviewWrites = current;
+    current.whenComplete(() {
+      if (identical(_reviewWrites, current)) _reviewWrites = null;
+    });
+  }
+
+  LocalVocabulary? _storedReviewWord(
+    VocabularyStore store,
+    String language,
+    PracticePair pair,
+  ) {
+    for (final word in store.getVocabularyByLanguage(language)) {
+      if (_norm(word.word) == _norm(pair.word)) return word;
+    }
+    return null;
+  }
+
+  LocalVocabulary _newReviewWord(String language, PracticePair pair) =>
+      LocalVocabulary(
+        id: 'practice_${Uri.encodeComponent(language.toLowerCase())}_${Uri.encodeComponent(_norm(pair.word))}',
+        word: pair.word,
+        translation: pair.meaning,
+        language: language,
+      );
+
+  Future<void> _ensureReviewDue(
+    VocabularyStore store,
+    String language,
+    PracticePair pair,
+  ) async {
+    final existing = _storedReviewWord(store, language, pair);
+    final now = DateTime.now();
+    if (existing == null) {
+      await store.addWord(
+        _newReviewWord(language, pair).copyWith(nextReviewDate: now),
+      );
+    } else if (existing.nextReviewDate != null &&
+        existing.nextReviewDate!.isAfter(now)) {
+      await store.addWord(existing.copyWith(nextReviewDate: now));
+    }
+  }
+
+  void _saveExerciseToReview(PracticeOutcome outcome) {
+    if (outcome.vocabulary.isEmpty) return;
+    final keys = {for (final pair in outcome.vocabulary) _norm(pair.word)};
+    if (!outcome.correct) _missedWords.addAll(keys);
+    final missed = {for (final key in keys) if (_missedWords.contains(key)) key};
+    _queueReviewWrite((store, language) async {
+      for (final pair in outcome.vocabulary) {
+        if (outcome.review) {
+          // Keep the original mistake due for a later review.
+          await _ensureReviewDue(store, language, pair);
+          continue;
+        }
+        var existing = _storedReviewWord(store, language, pair);
+        if (existing == null) {
+          existing = _newReviewWord(language, pair);
+          await store.addWord(existing);
+        }
+        await store.reviewWord(existing.id, outcome.correct ? 5 : 0);
+        if (!outcome.correct || missed.contains(_norm(pair.word))) {
+          await _ensureReviewDue(store, language, pair);
+        }
+      }
+    });
+  }
+
+  void _saveRoundToReview(PracticeRoundSummary summary) {
+    final missed = <PracticePair>[
+      for (final outcome in summary.outcomes)
+        if (!outcome.correct) ...outcome.vocabulary,
+    ];
+    if (missed.isEmpty) return;
+    _queueReviewWrite((store, language) async {
+      for (final pair in missed) {
+        await _ensureReviewDue(store, language, pair);
+      }
+    });
+  }
+
   /// Records the first attempt on the current presentation: stats, combo XP,
   /// mistake flag for re-queueing, and the SRS hook.
   void _recordFirst(bool correct, {bool nearMiss = false}) {
@@ -737,8 +924,10 @@ class _InteractivePracticeScreenState
       correct: correct,
       review: review,
       nearMiss: !correct && nearMiss,
+      vocabulary: _reviewVocabulary(_items[_index]),
     );
     _outcomes.add(outcome);
+    _saveExerciseToReview(outcome);
     widget.onExerciseResult?.call(outcome);
   }
 
@@ -799,7 +988,7 @@ class _InteractivePracticeScreenState
         why: ok
             ? null
             : nearMiss
-            ? 'Almost! Watch the tone marks.'
+            ? l10nOf(context).practiceAlmostWatchToneMarks
             : _whyText(ex),
       );
       if (ok) {
@@ -844,7 +1033,7 @@ class _InteractivePracticeScreenState
       case PracticeStyle.wordBank:
         return 'The phrase means "${d['prompt']}".';
       case PracticeStyle.imageChoice:
-        return 'Look for the photo of "${d['answer']}".';
+        return l10nOf(context).practiceLookForPhoto('${d['answer']}');
       default:
         return null;
     }
@@ -859,24 +1048,27 @@ class _InteractivePracticeScreenState
     });
   }
 
+  bool get _willReviewCurrent =>
+      _missedCurrent && !_review[_index] && !_requeued.contains(_index);
+
   void _next() {
     // Re-queue a missed exercise once at the end of the round.
-    if (_missedCurrent && !_review[_index] && _requeued.add(_index)) {
+    if (_willReviewCurrent && _requeued.add(_index)) {
       _items.add(_items[_index]);
       _review.add(true);
     }
     _missedCurrent = false;
     if (_index >= _items.length - 1) {
       setState(() => _finished = true);
-      widget.onRoundComplete?.call(
-        PracticeRoundSummary(
-          outcomes: List.unmodifiable(_outcomes),
-          correct: _correct,
-          total: _planned,
-          xp: _xp,
-          bestStreak: _bestStreak,
-        ),
+      final summary = PracticeRoundSummary(
+        outcomes: List.unmodifiable(_outcomes),
+        correct: _correct,
+        total: _planned,
+        xp: _xp,
+        bestStreak: _bestStreak,
       );
+      _saveRoundToReview(summary);
+      widget.onRoundComplete?.call(summary);
       return;
     }
     setState(() {
@@ -962,11 +1154,11 @@ class _InteractivePracticeScreenState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (_review[_index]) ...[
-                      const Align(
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: LqPill(
-                          key: ValueKey('practice-review-mistake'),
-                          text: 'Review mistake',
+                          key: const ValueKey('practice-review-mistake'),
+                          text: l10nOf(context).practiceReviewMistake,
                           icon: Icons.replay_rounded,
                           color: LqColors.warmTint,
                           ink: LqColors.ink,
@@ -1015,7 +1207,11 @@ class _InteractivePracticeScreenState
                       Expanded(
                         flex: 2,
                         child: LqButton(
-                          label: _index >= _items.length - 1 ? 'Finish' : 'Continue',
+                          label: _index < _items.length - 1
+                            ? 'Continue'
+                            : _willReviewCurrent
+                            ? l10nOf(context).practiceReviewNext
+                            : 'Finish',
                           onPressed: _next,
                           color: v.correct ? LqColors.gold : LqColors.accent,
                           foreground: v.correct ? LqColors.ink : Colors.white,

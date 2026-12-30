@@ -87,6 +87,7 @@ void main() {
           seed: seed,
         );
         final ex = _find(r, PracticeStyle.imageChoice);
+        expect(ex, isNotNull, reason: 'imageChoice missing for seed $seed');
         if (ex == null) continue;
         checked++;
         final answer = ex.data['answer'] as String;
@@ -111,8 +112,18 @@ void main() {
           vocab: _yorubaLesson,
           seed: seed,
         );
+        expect(_find(r, PracticeStyle.pictureChoice), isNotNull,
+            reason: 'pictureChoice missing for seed $seed');
+        expect(_find(r, PracticeStyle.imageChoice), isNotNull,
+            reason: 'imageChoice missing for seed $seed');
         for (final e in r) {
           final concept = e.data['concept'];
+          if (e.style == PracticeStyle.pictureChoice ||
+              e.style == PracticeStyle.pictureBuild ||
+              e.style == PracticeStyle.speakPhoto) {
+            expect(concept, isA<String>(),
+                reason: 'Missing concept for seed $seed');
+          }
           if (concept is! String) continue;
           if (e.style == PracticeStyle.pictureChoice ||
               e.style == PracticeStyle.pictureBuild) {
@@ -155,15 +166,20 @@ void main() {
           ],
           seed: seed,
         );
+        expect(_find(r, PracticeStyle.choiceCheck), isNotNull,
+            reason: 'choiceCheck missing for seed $seed');
+        var checkedChoices = 0;
         for (final e in r) {
           for (final key in const ['options', 'tiles']) {
             final opts = e.data[key];
             if (opts is! List) continue;
+            checkedChoices++;
             final keys = [for (final o in opts.cast<String>()) _n(o)];
             expect(keys.toSet().length, keys.length, reason: '${e.style} $opts');
             expect(opts.length, greaterThanOrEqualTo(2));
           }
         }
+        expect(checkedChoices, greaterThan(0));
       }
     });
 
@@ -216,6 +232,7 @@ void main() {
         final r = buildPracticeRound(language: 'yoruba', vocab: _yorubaLesson);
         sigs.add(_sig(r).join('|'));
         final pc = _find(r, PracticeStyle.pictureChoice);
+        expect(pc, isNotNull, reason: 'pictureChoice missing in unseeded round');
         if (pc != null) firstPics.add(pc.data['concept'] as String);
       }
       expect(sigs.length, greaterThan(1));
@@ -233,6 +250,7 @@ void main() {
           seed: s,
         );
         final pc = _find(r, PracticeStyle.pictureChoice);
+        expect(pc, isNotNull, reason: 'pictureChoice missing for seed $s');
         if (pc != null) {
           expect(['chicken', 'house'], contains(pc.data['concept']));
         }
@@ -314,7 +332,7 @@ void main() {
       expect(find.text('Review mistake'), findsNothing);
       await answerChoice(tester, correct: false);
       expect(results.single.correct, isFalse);
-      await tester.tap(find.text('Finish'));
+      await tester.tap(find.text('Review'));
       await tester.pumpAndSettle();
       expect(find.text('Review mistake'), findsOneWidget);
       await answerChoice(tester, correct: false);

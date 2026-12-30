@@ -61,5 +61,9 @@
   "tooltipFlbHeritageArchive": "FLB Heritage archive",
   "tooltipTribeDiscovery": "Tribe discovery",
   "drawerFlbHeritageArchive": "FLB Heritage Archive",
-  "tooltipTribes": "Tribes"
+  "tooltipTribes": "Tribes",
+  "practiceReviewMistake": "Rever o erro",
+  "practiceAlmostWatchToneMarks": "Quase! Preste atenção às marcas de tom.",
+  "practiceLookForPhoto": "Procure a foto de “{concept}”.",
+  "practiceReviewNext": "Rever"
 }

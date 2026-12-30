@@ -11802,4 +11802,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gamesMasteryResultsAddedToReview => 'Added to review';
+
+  @override
+  String get practiceReviewMistake => 'Revoir l’erreur';
+
+  @override
+  String get practiceAlmostWatchToneMarks =>
+      'Presque ! Faites attention aux tons.';
+
+  @override
+  String practiceLookForPhoto(String concept) {
+    return 'Cherchez la photo correspondant à « $concept ».';
+  }
+
+  @override
+  String get practiceReviewNext => 'Réviser';
 }

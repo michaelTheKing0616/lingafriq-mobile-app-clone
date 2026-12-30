@@ -20161,6 +20161,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Added to review'**
   String get gamesMasteryResultsAddedToReview;
+
+  /// Badge on a practice exercise repeated after a mistake
+  ///
+  /// In en, this message translates to:
+  /// **'Review mistake'**
+  String get practiceReviewMistake;
+
+  /// Feedback when an answer differs only in tone marks
+  ///
+  /// In en, this message translates to:
+  /// **'Almost! Watch the tone marks.'**
+  String get practiceAlmostWatchToneMarks;
+
+  /// Hint telling the learner which photo to find
+  ///
+  /// In en, this message translates to:
+  /// **'Look for the photo of \"{concept}\".'**
+  String practiceLookForPhoto(String concept);
+
+  /// Button that opens the review of a missed practice exercise
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get practiceReviewNext;
 }
 
 class _AppLocalizationsDelegate
