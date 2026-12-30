@@ -766,7 +766,7 @@ void main() {
       }
     });
 
-    testWidgets('header is navy with a back arrow', (t) async {
+    testWidgets('header is brand red with a back arrow', (t) async {
       await pumpChat(
         t,
         base,
@@ -774,7 +774,7 @@ void main() {
         overrides: _o(),
       );
       final bar = t.widget<AppBar>(find.byType(AppBar));
-      expect(bar.backgroundColor, const Color(0xFF2E3A87));
+      expect(bar.backgroundColor, const Color(0xFFC7463A));
       expect(find.byKey(const Key('gc-back')), findsOneWidget);
     });
 

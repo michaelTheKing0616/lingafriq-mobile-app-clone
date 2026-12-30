@@ -792,11 +792,6 @@ class _StreakHeroState extends State<StreakHero>
                   ],
                 ),
               ),
-              const SizedBox(
-                height: 14,
-                width: double.infinity,
-                child: CustomPaint(painter: _KentePainter()),
-              ),
             ],
           ),
         ),
@@ -858,35 +853,6 @@ class _FlamePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Kente-style band: repeating gold/green/red/black blocks with a stripe.
-class _KentePainter extends CustomPainter {
-  const _KentePainter();
-
-  @override
-  void paint(Canvas canvas, Size sz) {
-    const colors = [
-      kProgressGold,
-      LingAfriqTokens.hexFF1E7B47,
-      LingAfriqTokens.hexFFC0392B,
-      LingAfriqTokens.hexFF1B1B1B,
-    ];
-    const bw = 18.0;
-    var i = 0;
-    for (var x = 0.0; x < sz.width; x += bw, i++) {
-      canvas.drawRect(
-        Rect.fromLTWH(x, 0, bw, sz.height),
-        Paint()..color = colors[i % colors.length],
-      );
-      canvas.drawRect(
-        Rect.fromLTWH(x, sz.height / 2 - 1.5, bw / 2, 3),
-        Paint()..color = kProgressGold,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
 
 /// Full-page error: illustrated banner, reassurance, retry.
 class _ErrorPage extends StatelessWidget {
@@ -925,10 +891,6 @@ class _ErrorPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(
-                    height: 14,
-                    child: CustomPaint(painter: _KentePainter()),
                   ),
                   Padding(
                     padding: EdgeInsets.all(PanAfricanSpacing.md),

@@ -268,7 +268,7 @@ void main() {
     expect(find.byIcon(Icons.favorite), findsNothing);
   });
 
-  testWidgets('navy header with a back arrow that pops', (t) async {
+  testWidgets('brand-red header with a back arrow that pops', (t) async {
     await pumpVariant(
       t,
       base,
@@ -287,7 +287,7 @@ void main() {
     await t.tap(find.text('open'));
     await t.pumpAndSettle();
     final bar = t.widget<AppBar>(find.byType(AppBar));
-    expect(bar.backgroundColor, const Color(0xFF2E3A87));
+    expect(bar.backgroundColor, const Color(0xFFC7463A));
     expect(bar.foregroundColor, Colors.white);
     await t.tap(find.byKey(const Key('dg-back')));
     await t.pumpAndSettle();
