@@ -171,7 +171,7 @@ Map<String, LanguageIdentity> kLanguageIdentities() => {
     greeting: 'Mhoro',
   ),
   'lingala': const LanguageIdentity(
-    base: Color(0xFFB8741A),
+    base: Color(0xFF965A12),
     accent: Color(0xFFF2C9A0),
     motif: LanguageMotif.triangles,
     native: 'Lingála',
