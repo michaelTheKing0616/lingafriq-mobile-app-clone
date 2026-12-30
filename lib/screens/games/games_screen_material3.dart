@@ -214,6 +214,9 @@ class _GamesScreenMaterial3State extends ConsumerState<GamesScreenMaterial3> {
                   Expanded(
                     child: i + j < rest.length
                         ? _Tile(
+                            tileWidth:
+                                (width.clamp(0, 900) - 32 - 12 * (cols - 1)) /
+                                cols,
                             game: rest[i + j],
                             color: _tiles[(i + j + 1) % _tiles.length],
                             category: _catLabel(l, rest[i + j].category),
@@ -396,10 +399,9 @@ class _GamesScreenMaterial3State extends ConsumerState<GamesScreenMaterial3> {
                     }),
                   ),
                 const SizedBox(height: 8),
-                SingleChildScrollView(
+                Wrap(
                   key: const Key('gm-cats'),
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
+                  runSpacing: 4,
                     children: [
                       chip(
                         'gm-cat-all',
@@ -414,8 +416,7 @@ class _GamesScreenMaterial3State extends ConsumerState<GamesScreenMaterial3> {
                           _category == c,
                           () => setState(() => _category = c),
                         ),
-                    ],
-                  ),
+                  ],
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -572,15 +573,44 @@ class _Featured extends StatelessWidget {
 
 class _Tile extends StatelessWidget {
   const _Tile({
+    required this.tileWidth,
     required this.game,
     required this.color,
     required this.category,
     required this.onTap,
   });
+  final double tileWidth;
   final GameCatalogEntry game;
   final Color color;
   final String category;
   final VoidCallback onTap;
+
+  TextStyle _tileTitleStyle(BuildContext context, String title) {
+    const base = TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w900,
+      color: _ink,
+    );
+    final available = tileWidth - 28;
+    var widest = 0.0;
+    for (final word in title.split(RegExp(r'\s+'))) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: word,
+          style: DefaultTextStyle.of(context).style.merge(base),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+      painter.dispose();
+    }
+    if (available > 0 && widest > available) {
+      return base.copyWith(fontSize: 16 * available / widest * 0.97);
+    }
+    return base;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -605,22 +635,9 @@ class _Tile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _gName(context, game),
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          color: _ink,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Icon(game.icon, color: _ink, size: 26),
-                  ],
+                Text(
+                  _gName(context, game),
+                  style: _tileTitleStyle(context, _gName(context, game)),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -631,7 +648,14 @@ class _Tile extends StatelessWidget {
                 ),
                 const Spacer(),
                 const SizedBox(height: 10),
-                _Pill(category),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(child: _Pill(category)),
+                    const SizedBox(width: 6),
+                    Icon(game.icon, color: _ink, size: 26),
+                  ],
+                ),
               ],
             ),
           ),
