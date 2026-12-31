@@ -75,6 +75,12 @@ class CommunityChatScreen extends HookConsumerWidget {
             'page': page.value,
             'limit': 50,
           },
+          // Keep the server's explanation, such as the adults-only safety message.
+          // ApiService otherwise replaces HTTP errors with a generic exception.
+          options: Options(
+            validateStatus: (status) =>
+                status != null && status >= 200 && status < 500,
+          ),
         );
 
         if (response.statusCode != 200) {

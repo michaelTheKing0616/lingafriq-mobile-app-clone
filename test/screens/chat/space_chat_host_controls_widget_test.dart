@@ -21,7 +21,7 @@ class _Adapter implements HttpClientAdapter {
   @override
   Future<ResponseBody> fetch(RequestOptions o, Stream<List<int>>? s, Future<void>? c) async {
     final path = o.uri.path;
-    calls.add(o.method + ' ' + path);
+    calls.add('${o.method} $path');
     if (failStatus != null && path.contains('/chat/community/')) {
       return _json(jsonEncode({'success': false, 'message': failMessage}), failStatus!);
     }
