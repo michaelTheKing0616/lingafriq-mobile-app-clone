@@ -188,6 +188,10 @@ class PolieVoiceInputService {
       throw StateError('Hold-to-talk recording file is missing.');
     }
     final Uint8List bytes = await file.readAsBytes();
+    // Audio is never kept on disk after it is read.
+    try {
+      await file.delete();
+    } catch (_) {}
     if (bytes.isEmpty) {
       throw StateError('Hold-to-talk recording was empty.');
     }

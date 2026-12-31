@@ -258,6 +258,12 @@ class PersonalityChatScreen extends HookConsumerWidget {
                     language: personality.language,
                     partner: 'persona',
                     personaName: personality.name,
+                    personaId: personality.id,
+                    replyLanguage: replyMode.value,
+                    requestContext: {
+                      ...learnerContext,
+                      ...replyPrefs.toJson(),
+                    },
                   ),
                 ),
               );

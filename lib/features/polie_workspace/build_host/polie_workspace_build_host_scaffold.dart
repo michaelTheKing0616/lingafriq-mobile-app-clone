@@ -14,6 +14,7 @@ import 'package:lingafriq/widgets/ai/ai_disclosure.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:lingafriq/widgets/polie/polie_components.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lingafriq/screens/voice/realtime_voice_chat_screen.dart';
 
 IconData _iconForLingAiMode(PolieMode mode) {
   return switch (mode) {
@@ -79,6 +80,20 @@ Widget polieWorkspaceBuildHostScaffold(
             ],
           ),
           actions: [
+            IconButton(
+              tooltip: 'Voice chat with LingAI',
+              icon: const Icon(Icons.record_voice_over_outlined),
+              onPressed: () {
+                Navigator.of(host.context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => RealtimeVoiceChatScreen(
+                      language: host.targetLanguage,
+                      partner: 'tutor',
+                    ),
+                  ),
+                );
+              },
+            ),
             InkWell(
               borderRadius: BorderRadius.circular(18),
               onTap: host.isBusy.value

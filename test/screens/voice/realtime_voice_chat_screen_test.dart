@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -7,7 +8,7 @@ import 'package:lingafriq/screens/voice/realtime_voice_chat_screen.dart';
 import 'package:lingafriq/services/ai/polie_voice_input_service.dart';
 import 'package:lingafriq/services/realtime_voice_turn_client.dart';
 
-class _FakeMic implements VoiceChatMic {
+class _FakeMic extends VoiceChatMic {
   final _ctrl = StreamController<PolieVoiceTranscript>.broadcast();
   bool available = true;
   @override
@@ -74,7 +75,43 @@ class _FakeTurns extends RealtimeVoiceTurnClient {
   Future<void> reportProgress({required String turnId, required int spokenChars}) async {}
 }
 
+class _RecordingMic extends _FakeMic {
+  @override
+  Future<Uint8List?> stopRecording() async => Uint8List.fromList([82, 73, 70, 70]);
+}
+
 void main() {
+  testWidgets('uploads recorded audio with the device transcript and persona context', (tester) async {
+    final turns = _FakeTurns()
+      ..script = const [
+        VoiceTurnEvent('reply.sentence', {'text': 'Mo wà.'}),
+        VoiceTurnEvent('turn.complete', {'reply': 'Mo wà.'}),
+      ];
+    await tester.pumpWidget(MaterialApp(
+      home: RealtimeVoiceChatScreen(
+        language: 'Yoruba',
+        partner: 'persona',
+        personaName: 'Queen Amina',
+        personaId: 'queen-amina',
+        requestContext: const {'target_language': 'Yoruba'},
+        mic: _RecordingMic(),
+        player: _FakePlayer(),
+        turnClient: turns,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('This is an AI recreation based on sources.'), findsOneWidget);
+    await tester.tap(find.text('Type'));
+    await tester.pumpAndSettle();
+    // Typed turns carry no audio; spoken turns upload the recording.
+    await tester.enterText(find.byKey(const Key('voice_text_field')), 'Báwo ni');
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pumpAndSettle();
+    expect(turns.bodies.single.containsKey('audioBase64'), isFalse);
+    expect(turns.bodies.single['personaId'], 'queen-amina');
+    expect((turns.bodies.single['requestContext'] as Map)['replyLanguage'], 'mix');
+  });
+
   testWidgets('voice chat shows partial transcript, streams reply captions, keeps going', (tester) async {
     final mic = _FakeMic();
     final turns = _FakeTurns()

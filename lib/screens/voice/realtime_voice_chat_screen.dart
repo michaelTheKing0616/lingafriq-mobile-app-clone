@@ -28,6 +28,16 @@ abstract class VoiceChatMic {
   Future<bool> initialize();
   Future<void> start({required String language});
   Future<void> stop();
+
+  /// Records audio for server STT while listening. Optional.
+  Future<void> startRecording({required String language}) => start(language: language);
+
+  /// Returns the recorded WAV bytes, or null when nothing was recorded.
+  /// Implementations must delete any temporary recording.
+  Future<Uint8List?> stopRecording() async {
+    await stop();
+    return null;
+  }
 }
 
 class _PolieMic implements VoiceChatMic {
@@ -41,6 +51,32 @@ class _PolieMic implements VoiceChatMic {
       _svc.start(language: language, pauseFor: const Duration(milliseconds: 1200));
   @override
   Future<void> stop() => _svc.stop();
+  bool _recording = false;
+
+  @override
+  Future<void> startRecording({required String language}) async {
+    try {
+      await _svc.startHold(language: language);
+      _recording = true;
+    } catch (_) {
+      _recording = false;
+      await _svc.start(language: language);
+    }
+  }
+
+  @override
+  Future<Uint8List?> stopRecording() async {
+    if (!_recording) {
+      await _svc.stop();
+      return null;
+    }
+    _recording = false;
+    try {
+      return await _svc.stopHold();
+    } catch (_) {
+      return null;
+    }
+  }
 }
 
 /// Test seam: plays one synthesized sentence and completes when it ends.
@@ -76,6 +112,8 @@ class RealtimeVoiceChatScreen extends ConsumerStatefulWidget {
     this.personaName,
     this.learnerLanguage = 'English',
     this.replyLanguage = 'mix',
+    this.personaId,
+    this.requestContext,
     this.mic,
     this.player,
     this.turnClient,
@@ -86,6 +124,10 @@ class RealtimeVoiceChatScreen extends ConsumerStatefulWidget {
   final String? personaName;
   final String learnerLanguage;
   final String replyLanguage;
+  final String? personaId;
+
+  /// Same learner context the persona text chat sends (target language, level, reply prefs).
+  final Map<String, dynamic>? requestContext;
   final VoiceChatMic? mic;
   final VoiceChatPlayer? player;
   final RealtimeVoiceTurnClient? turnClient;
@@ -150,7 +192,7 @@ class _RealtimeVoiceChatScreenState extends ConsumerState<RealtimeVoiceChatScree
     if (!mounted || _phase == VoiceChatPhase.ended || _input == VoiceChatInputMode.text) return;
     setState(() => _phase = VoiceChatPhase.listening);
     try {
-      await _mic.start(language: widget.language);
+      await _mic.startRecording(language: widget.language);
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -206,7 +248,12 @@ class _RealtimeVoiceChatScreenState extends ConsumerState<RealtimeVoiceChatScree
   Future<void> _sendTurn(String transcript, {required String capture}) async {
     final text = transcript.trim();
     if (text.isEmpty || _phase == VoiceChatPhase.ended) return;
-    await _mic.stop();
+    Uint8List? audio;
+    if (capture != 'text') {
+      audio = await _mic.stopRecording();
+    } else {
+      await _mic.stop();
+    }
     final turnId = 'turn-${++_turnSeq}-${DateTime.now().millisecondsSinceEpoch}';
     _turnId = turnId;
     _currentReply = '';
@@ -239,6 +286,10 @@ class _RealtimeVoiceChatScreenState extends ConsumerState<RealtimeVoiceChatScree
       'partner': widget.partner,
       if (widget.personaName != null) 'personaName': widget.personaName,
       'transcript': text,
+      if (audio != null && audio.isNotEmpty) 'audioBase64': base64Encode(audio),
+      if (widget.personaId != null) 'personaId': widget.personaId,
+      if (widget.requestContext != null)
+        'requestContext': {...widget.requestContext!, 'replyLanguage': _replyLanguage},
       'capture': capture,
       'history': history.length > 12 ? history.sublist(history.length - 12) : history,
     })) {
@@ -376,6 +427,15 @@ class _RealtimeVoiceChatScreenState extends ConsumerState<RealtimeVoiceChatScree
       body: SafeArea(
         child: Column(
           children: [
+            if (widget.partner == 'persona')
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                child: Text(
+                  'This is an AI recreation based on sources.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: _muted, fontSize: 12),
+                ),
+              ),
             _replyLanguageBar(),
             Expanded(
               child: ListView.builder(
