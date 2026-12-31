@@ -17,6 +17,7 @@ import '../../providers/dio_provider.dart';
 import '../../providers/user_provider.dart';
 import '../lesson/widgets/lq_kit.dart';
 import 'persona_gallery_data.dart';
+import '../voice/realtime_voice_chat_screen.dart';
 import 'personality_profile_screen.dart' show PersonaLessonCard;
 
 const _personaAiDisclosure = 'This is an AI recreation based on sources.';
@@ -247,6 +248,21 @@ class PersonalityChatScreen extends HookConsumerWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Voice chat',
+            icon: const Icon(Icons.record_voice_over_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => RealtimeVoiceChatScreen(
+                    language: personality.language,
+                    partner: 'persona',
+                    personaName: personality.name,
+                  ),
+                ),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.info_outline),
             onPressed: () {
