@@ -19,6 +19,8 @@ import 'package:lingafriq/utils/transport_error_policy.dart';
 import 'package:lingafriq/widgets/lingafriq_ui_helpers.dart';
 import 'package:lingafriq/widgets/performance/optimized_list_view.dart';
 import 'package:lingafriq/avatars/avatars.dart';
+import 'package:lingafriq/screens/chat/report_block_sheet.dart';
+import 'package:lingafriq/utils/api.dart';
 
 int? _numericSenderIdFromTribeMessage(Map<String, dynamic> message) {
   final s = message['sender_id'];
@@ -57,6 +59,8 @@ class TribeChatScreen extends HookConsumerWidget {
     final members = useState<List<Map<String, dynamic>>>([]);
     final isLoading = useState(false);
     final loadError = useState<String?>(null);
+    final canPost = useState(true);
+    final spaceKind = useState<String?>(null);
     final scrollController = useScrollController();
     final showMembers = useState(false);
 
@@ -93,6 +97,11 @@ class TribeChatScreen extends HookConsumerWidget {
 
         if (response.statusCode == 200 && response.data != null) {
           final data = response.data as Map<String, dynamic>?;
+          final space = data?['space'];
+          if (space is Map) {
+            canPost.value = space['can_post'] != false;
+            spaceKind.value = space['kind']?.toString();
+          }
           final list = data?['data'] != null
               ? parseList(data!['data'])
               : data?['messages'] != null
@@ -135,10 +144,12 @@ class TribeChatScreen extends HookConsumerWidget {
           '/chat/tribe/$tribeId',
           data: {
             'message': text,
+            'client_message_id':
+                '${DateTime.now().microsecondsSinceEpoch}-${text.hashCode}',
           },
         );
 
-        ok = response.statusCode == 200;
+        ok = response.statusCode == 200 || response.statusCode == 201;
         if (ok) {
           messageController.clear();
           await loadMessages();
@@ -162,7 +173,7 @@ class TribeChatScreen extends HookConsumerWidget {
             useSocket: true,
           );
           if (outcome != null) {
-            if (outcome.rateLimited) {
+            if (outcome.rateLimited && context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Too many @Polie requests. Try again in about a minute.'),
@@ -174,6 +185,40 @@ class TribeChatScreen extends HookConsumerWidget {
           }
         } catch (_) {}
       }
+    }
+
+    Future<void> reportMessage(Map<String, dynamic> message) async {
+      final messageId = (message['_id'] ?? message['id'])?.toString() ?? '';
+      final senderNumeric = _numericSenderIdFromTribeMessage(message);
+      if (messageId.isEmpty) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (ctx) => ReportBlockSheet(
+          onReport: (reason) async {
+            final response = await ApiService.post(
+              '/chat/messages/$messageId/report',
+              data: {'reason': reason},
+            );
+            final body = response.data;
+            final referenceId =
+                body is Map ? body['referenceId']?.toString() ?? '' : '';
+            if (referenceId.isEmpty) {
+              throw StateError('missing reference');
+            }
+            return referenceId;
+          },
+          onBlock: () async {
+            if (senderNumeric == null) return;
+            await ApiService.post(
+              Api.connectionBlock(),
+              data: {'targetUserId': senderNumeric.toString()},
+            );
+            await loadMessages();
+          },
+        ),
+      );
     }
 
     useEffect(() {
@@ -268,18 +313,9 @@ class TribeChatScreen extends HookConsumerWidget {
           // Messages Area
           Expanded(
             child: Container(
-              decoration: BoxDecoration(
-                gradient: isDark
-                    ? PanAfricanGradients.darkSurface
-                    : const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          PanAfricanColors.surfaceLight,
-                          PanAfricanColors.surfaceContainerLight,
-                        ],
-                      ),
-              ),
+              color: isDark
+                  ? Theme.of(context).colorScheme.surface
+                  : Colors.white,
               child: Column(
                 children: [
                   // Messages List
@@ -288,8 +324,6 @@ class TribeChatScreen extends HookConsumerWidget {
                         ? Center(
                             child: PanAfricanCard(
                               padding: EdgeInsets.all(PanAfricanSpacing.lg),
-                              hasGlow: true,
-                              glowColor: context.panSecondary,
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -336,6 +370,7 @@ class TribeChatScreen extends HookConsumerWidget {
                               return _TribeMessageBubble(
                                 message: message,
                                 isDark: isDark,
+                                onReport: () => reportMessage(message),
                                 onOpenSenderProfile: () {
                                   final uid = _numericSenderIdFromTribeMessage(message);
                                   if (uid == null) {
@@ -363,6 +398,31 @@ class TribeChatScreen extends HookConsumerWidget {
                   ),
 
                   // Input Area
+                  if (!canPost.value)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        PanAfricanSpacing.md,
+                        PanAfricanSpacing.sm,
+                        PanAfricanSpacing.md,
+                        0,
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.info_outline,
+                            size: 18,
+                            color: PanAfricanColors.warning,
+                          ),
+                          SizedBox(width: PanAfricanSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              'Your teacher has turned off student messages in this classroom.',
+                              style: PanAfricanTypography.bodySmall(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   Container(
                     padding: EdgeInsets.all(PanAfricanSpacing.md),
                     decoration: BoxDecoration(
@@ -395,7 +455,7 @@ class TribeChatScreen extends HookConsumerWidget {
                             label: 'Send',
                             icon: Icons.send_rounded,
                             isLoading: isLoading.value,
-                            onPressed: isLoading.value
+                            onPressed: isLoading.value || !canPost.value
                                 ? null
                                 : () {
                                     HapticFeedback.lightImpact();
@@ -483,11 +543,13 @@ class _TribeMessageBubble extends StatelessWidget {
   final Map<String, dynamic> message;
   final bool isDark;
   final VoidCallback? onOpenSenderProfile;
+  final VoidCallback? onReport;
 
   const _TribeMessageBubble({
     required this.message,
     required this.isDark,
     this.onOpenSenderProfile,
+    this.onReport,
   });
 
   @override
@@ -505,7 +567,11 @@ class _TribeMessageBubble extends StatelessWidget {
       label: senderName == null
           ? 'Message: $messageText'
           : 'Message from $senderName: $messageText',
-      child: Container(
+      hint: onReport == null ? null : 'Long press to report or block',
+      onLongPress: onReport,
+      child: GestureDetector(
+        onLongPress: onReport,
+        child: Container(
         margin: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -587,6 +653,7 @@ class _TribeMessageBubble extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
