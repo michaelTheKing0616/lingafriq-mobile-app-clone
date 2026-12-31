@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lingafriq/avatars/cast/cast_file_cache.dart';
+import '../../support/cast_file_cache.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/screens/onboarding/unified_onboarding_screen.dart';
 import 'package:rive/rive.dart' hide File;

@@ -3,7 +3,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/avatars/a11y/avatar_semantics.dart';
 import 'package:lingafriq/avatars/cast/cast_contract.dart';
-import 'package:lingafriq/avatars/cast/cast_file_cache.dart';
+import '../../support/cast_file_cache.dart';
 import 'package:lingafriq/avatars/cast/cast_session.dart';
 import 'package:rive/rive.dart';
 

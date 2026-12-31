@@ -1,5 +1,4 @@
-// Regenerates the still images CastStage shows while Rive loads or when it
-// cannot load (offline first frame, low-memory devices, tests).
+// Regenerates LingAI still images in the system temporary directory.
 //
 //   GEN_CAST_STILLS=1 flutter test --update-goldens \
 //     test/tool/cast_stills_gen_test.dart
@@ -7,14 +6,12 @@ import 'dart:io' as io;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lingafriq/avatars/cast/cast_file_cache.dart';
 import 'package:lingafriq/avatars/cast/cast_session.dart';
 import 'package:lingafriq/avatars/cast/cast_stage.dart';
-import 'package:rive/rive.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  CastFileCache.instance.renderer = Factory.flutter;
+  const presets = ['PaLingAfriq', 'Adisa', 'Zuri', 'Learner', 'Kofi', 'Amara'];
   final enabled = io.Platform.environment['GEN_CAST_STILLS'] == '1';
 
   testWidgets('render cast stills', (tester) async {
@@ -25,7 +22,7 @@ void main() {
       MaterialApp(
         home: Row(
           children: [
-            for (final p in CastStage.stillPresets)
+            for (final p in presets)
               SizedBox(
                 key: ValueKey(p),
                 width: 512,
@@ -47,7 +44,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 50));
     }
-    for (final p in CastStage.stillPresets) {
+    for (final p in presets) {
       await expectLater(
         find
             .descendant(
@@ -55,7 +52,11 @@ void main() {
               matching: find.byType(RepaintBoundary),
             )
             .first,
-        matchesGoldenFile('../../assets/images/cast_still_$p.png'),
+        matchesGoldenFile(
+            io.File(
+              '${io.Directory.systemTemp.path}/lingai_still_$p.png',
+            ).uri,
+          ),
       );
     }
   }, skip: !enabled);

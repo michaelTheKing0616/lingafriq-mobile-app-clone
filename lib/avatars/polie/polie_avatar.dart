@@ -16,18 +16,6 @@ class PolieAvatarColors {
   static const Color ancestralGold = LingAfriqTokens.hexFFD4AF37;
   static const Color deepSpace = LingAfriqTokens.hexFF1A1A2E;
   static const Color nebulaPurple = LingAfriqTokens.hexFF6B5B95;
-
-  static const LinearGradient glowGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [electricTeal, cosmicBlue, royalAmethyst],
-  );
-
-  static const LinearGradient auraGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [LingAfriqTokens.hex4000D4AA, LingAfriqTokens.hex209B59B6, LingAfriqTokens.hex00000000],
-  );
 }
 
 /// Polie Avatar Widget - Main AI companion avatar

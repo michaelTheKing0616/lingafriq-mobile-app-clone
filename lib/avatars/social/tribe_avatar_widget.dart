@@ -117,18 +117,7 @@ class TribeAvatarWidget extends StatelessWidget {
               height: size,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [tribe.primaryColor, tribe.secondaryColor],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: tribe.primaryColor.withValues(alpha: 0.4),
-                    blurRadius: 12,
-                    spreadRadius: 2,
-                  ),
-                ],
+                color: tribe.primaryColor,
               ),
               padding: const EdgeInsets.all(3),
               child: UserAvatarDisplay(
@@ -292,11 +281,6 @@ class _BattleAvatarWidgetState extends State<BattleAvatarWidget>
         Stack(
           alignment: Alignment.center,
           children: [
-            // Battle aura
-            if (widget.state == BattleState.attacking || 
-                widget.state == BattleState.victory)
-              _buildBattleAura(),
-            
             // Main avatar
             TribeAvatarWidget(
               userConfig: widget.userConfig,
@@ -390,23 +374,6 @@ class _BattleAvatarWidgetState extends State<BattleAvatarWidget>
         ),
       ],
     );
-  }
-  
-  Widget _buildBattleAura() {
-    return Container(
-      width: widget.size * 1.3,
-      height: widget.size * 1.3,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [
-            widget.tribe.primaryColor.withValues(alpha: 0.5),
-            widget.tribe.primaryColor.withValues(alpha: 0.0),
-          ],
-        ),
-      ),
-    ).animate(onPlay: (c) => c.repeat())
-      .scale(begin: const Offset(0.9, 0.9), end: const Offset(1.1, 1.1), duration: 500.ms);
   }
   
   Widget _buildVictoryEffect() {

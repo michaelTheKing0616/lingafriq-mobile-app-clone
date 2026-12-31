@@ -1,7 +1,8 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:rive/rive.dart';
 
-/// Canonical cast asset decoded once per process via [RiveFileCache].
+/// Legacy cast fixture used only by runtime tests; not bundled in the app.
 abstract final class RiveRuntimeAssets {
   static const cast = 'assets/rive/lingafriq_cast.riv';
 }
@@ -17,6 +18,9 @@ class RiveFileCache {
   final Map<String, Future<File>> _inFlight = {};
 
   Factory renderer = Factory.rive;
+
+  @visibleForTesting
+  Future<ByteData> Function(String key)? debugLegacyLoader;
 
   /// How many assets have finished decoding (for tests).
   int get cachedAssetCount => _decoded.length;
@@ -37,7 +41,10 @@ class RiveFileCache {
 
   Future<File> _decode(String assetPath) async {
     try {
-      final data = await rootBundle.load(assetPath);
+      final loader = debugLegacyLoader;
+      final data = await (loader != null && assetPath == RiveRuntimeAssets.cast
+          ? loader(assetPath)
+          : rootBundle.load(assetPath));
       final file = await File.decode(
         data.buffer.asUint8List(),
         riveFactory: renderer,

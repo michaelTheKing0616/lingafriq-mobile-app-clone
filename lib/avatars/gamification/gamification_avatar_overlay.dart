@@ -143,13 +143,6 @@ class _GamificationAvatarOverlayState extends ConsumerState<GamificationAvatarOv
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: PolieAvatarColors.electricTeal.withValues(alpha: 0.3),
-              blurRadius: 10,
-              spreadRadius: 2,
-            ),
-          ],
         ),
         child: PolieAvatarCompact(
           size: size,
@@ -431,13 +424,6 @@ class _AchievementAvatarPresenterState extends State<AchievementAvatarPresenter>
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: widget.color.withValues(alpha: 0.3),
-                  blurRadius: 20,
-                  spreadRadius: 5,
-                ),
-              ],
             ),
             child: Column(
               children: [

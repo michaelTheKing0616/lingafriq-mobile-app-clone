@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lingafriq/avatars/cast/cast_file_cache.dart';
+import '../support/cast_file_cache.dart';
 import 'package:rive/rive.dart';
 
 import '../screens/onboarding/unified_onboarding_screen_test.dart' hide main;

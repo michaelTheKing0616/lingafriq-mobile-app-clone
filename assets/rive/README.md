@@ -1,3 +1,13 @@
+# Current character rendering
+
+All in-app characters render through lib/widgets/lingai/lingai_character.dart.
+The old lingafriq_cast.riv remains only as an unbundled fixture for existing
+contract and runtime tests. lingafriq_cast.contract.json is still bundled because
+the learner avatar editor loads its customisation catalogue from it.
+The historical description below explains the legacy Rive format.
+
+# Historical notes
+
 # LingAfriq cast
 
 `lingafriq_cast.riv` is the only character file the app loads. `lingafriq_cast.contract.json` is the source of truth for CharacterVM: 32 properties, the enums, and the part lists.

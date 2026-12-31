@@ -243,13 +243,6 @@ class _UserAvatarCustomizerState extends State<UserAvatarCustomizer>
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: SkinToneOption.options[_config.skinTone].color,
-        boxShadow: [
-          BoxShadow(
-            color: OutfitOption.options[_config.outfit].primaryColor.withValues(alpha: 0.4),
-            blurRadius: 20,
-            spreadRadius: 5,
-          ),
-        ],
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -335,9 +328,6 @@ class _UserAvatarCustomizerState extends State<UserAvatarCustomizer>
                 color: isSelected ? Theme.of(context).primaryColor : Colors.transparent,
                 width: 3,
               ),
-              boxShadow: isSelected
-                  ? [BoxShadow(color: option.color.withValues(alpha: 0.5), blurRadius: 10)]
-                  : null,
             ),
             child: Center(
               child: isSelected
@@ -414,20 +404,12 @@ class _UserAvatarCustomizerState extends State<UserAvatarCustomizer>
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  option.primaryColor,
-                  option.primaryColor.withValues(alpha: 0.7),
-                ],
-              ),
+              color: option.primaryColor,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: isSelected ? Theme.of(context).colorScheme.onPrimary : Colors.transparent,
                 width: 3,
               ),
-              boxShadow: isSelected
-                  ? [BoxShadow(color: option.primaryColor.withValues(alpha: 0.5), blurRadius: 10)]
-                  : null,
             ),
             child: Stack(
               children: [
@@ -603,13 +585,6 @@ class UserAvatarDisplay extends StatelessWidget {
         border: showBorder
             ? Border.all(color: outfitColor, width: 2)
             : null,
-        boxShadow: [
-          BoxShadow(
-            color: outfitColor.withValues(alpha: 0.25),
-            blurRadius: 8,
-            spreadRadius: 1,
-          ),
-        ],
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -708,12 +683,6 @@ class LingAfriqAvatar extends ConsumerWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: color,
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.3),
-              blurRadius: 6,
-            ),
-          ],
         ),
         child: Center(
           child: initial.isEmpty

@@ -72,7 +72,7 @@ Future<void> _pump(
   if (settle) {
     await t.runAsync(() async {
       await precacheImage(
-        const AssetImage('assets/images/cast_still_Amara.png'),
+        const AssetImage('assets/images/mascots/mascot_idle.png'),
         t.element(find.byType(SubscriptionScreen)),
       );
     });

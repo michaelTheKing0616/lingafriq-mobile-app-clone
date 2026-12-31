@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:lingafriq/screens/auth/sign_in_options.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lingafriq/avatars/cast/cast_file_cache.dart';
+import '../support/cast_file_cache.dart';
 import 'package:lingafriq/screens/onboarding/unified_onboarding_screen.dart';
 import 'package:rive/rive.dart';
 

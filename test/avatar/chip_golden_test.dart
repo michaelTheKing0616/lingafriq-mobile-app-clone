@@ -3,7 +3,7 @@ import 'dart:io' as io;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lingafriq/avatars/cast/cast_file_cache.dart';
+import '../support/cast_file_cache.dart';
 import 'package:lingafriq/avatars/cast/cast_session.dart';
 import 'package:lingafriq/avatars/cast/cast_stage.dart';
 import 'package:lingafriq/widgets/lingai/lingai_character.dart';

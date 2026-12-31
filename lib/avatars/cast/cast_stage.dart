@@ -20,16 +20,6 @@ class CastStage extends StatefulWidget {
   final VoidCallback? onTap;
   final bool useStill;
 
-  /// Presets with a bundled still at `assets/images/cast_still_<preset>.png`.
-  static const stillPresets = [
-    'PaLingAfriq',
-    'Adisa',
-    'Zuri',
-    'Learner',
-    'Kofi',
-    'Amara',
-  ];
-
   @override
   State<CastStage> createState() => _CastStageState();
 }

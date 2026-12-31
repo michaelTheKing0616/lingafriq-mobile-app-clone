@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../cast/cast_contract.dart';
-import '../cast/cast_file_cache.dart';
 import '../cast/cast_session.dart';
 import '../cast/phoneme_viseme.dart';
 import '../contract/character_vm.dart';
@@ -813,7 +812,6 @@ class AvatarEngine {
     final personality =
         _personalitySystem.getPersonality(personalityId) ??
         _personalitySystem.getPersonality('polie')!;
-    await CastFileCache.instance.load();
     final controller = AvatarController(type: type, personality: personality);
     _controllers[key] = controller;
     return controller;

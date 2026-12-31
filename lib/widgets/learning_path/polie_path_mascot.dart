@@ -21,8 +21,6 @@ String poliePathMoodWireName(PoliePathMood mood) {
   }
 }
 
-const String kPoliePathRivAsset = 'assets/rive/path/polie_path.riv';
-
 /// LingAI on the lesson path, rendered by the shared character widget.
 class PoliePathMascot extends StatefulWidget {
   const PoliePathMascot({
@@ -39,7 +37,7 @@ class PoliePathMascot extends StatefulWidget {
   final PoliePathMood mood;
   final bool reducedMotion;
   final bool bundleLicensed;
-  /// Set true when [kPoliePathRivAsset] is in the asset bundle (F-007 copy).
+  /// Legacy compatibility option; LingAI is rendered regardless of this value.
   final bool rivAssetPresent;
   final String polieLabel;
   final VoidCallback? onTap;

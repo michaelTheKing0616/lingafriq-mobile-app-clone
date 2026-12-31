@@ -119,9 +119,6 @@ class LingAiRoleplayCharacter {
   final String mood;
   final String initials;
 
-  String get chipAssetPath =>
-      'assets/rive/lingafriq/silhouettes/${preset}_chip_64.png';
-
   /// Maps a roleplay [scene] and target [language] to a distinct character
   /// from assets/rive/lingafriq/CHARACTER_BIBLE.md.
   static LingAiRoleplayCharacter forSceneAndLanguage({

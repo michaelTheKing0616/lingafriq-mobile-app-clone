@@ -203,7 +203,6 @@ flutter:
     - assets/images/
     - assets/images/mascots/
     - assets/images/picture_quiz/
-    - assets/rive/lingafriq/silhouettes/
     - assets/alphabets/
     - assets/fonts/
     - assets/fonts/lingafriq/licenses/
@@ -226,7 +225,8 @@ flutter:
     - assets/data/review_checklist.json
     - assets/data/word_repo_game_seed.json
     - assets/lipsync/maps/
-    - assets/rive/
+    # Learner avatar customisation catalogue.
+    - assets/rive/lingafriq_cast.contract.json
     - assets/lens/african_object_set.json
     - assets/data/lens/ocr_diacritic_fixtures.json
     - assets/data/lens/ml_kit_latin_ocr_ledger.json

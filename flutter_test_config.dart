@@ -1,9 +1,12 @@
+import 'dart:io' as io;
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lingafriq/avatars/cast/cast_file_cache.dart';
 import 'package:lingafriq/avatars/runtime/rive_file_cache.dart';
 import 'package:rive/rive.dart';
 
 import 'test/golden/golden_harness.dart';
+import 'test/support/cast_file_cache.dart';
 
 /// macOS CI rasterizes the same widgets a few percent differently from the
 /// machine that stored the goldens. Behavior checks still fail on a real miss.
@@ -17,6 +20,8 @@ import 'test/golden/golden_harness.dart';
 Future<void> testExecutable(Future<void> Function() testMain) async {
   CastFileCache.instance.renderer = Factory.flutter;
   RiveFileCache.instance.renderer = Factory.flutter;
+  RiveFileCache.instance.debugLegacyLoader = (key) async =>
+      ByteData.sublistView(await io.File(key).readAsBytes());
   final GoldenFileComparator current = goldenFileComparator;
   if (current is LocalFileComparator) {
     goldenFileComparator = ThresholdGoldenComparator(
