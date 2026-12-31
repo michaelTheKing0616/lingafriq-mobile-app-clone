@@ -164,6 +164,7 @@ void main() {
     final start = adapter.to('/chat/start');
     expect(start, hasLength(1));
     expect(start.single['initial_context'], {
+      'replyLanguage': 'mix',
       'target_language': 'yoruba',
       'learner_level': 'A2',
     });

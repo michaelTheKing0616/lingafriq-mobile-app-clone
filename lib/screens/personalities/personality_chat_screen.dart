@@ -3,9 +3,12 @@
 // 
 // Production-ready implementation (December 2025)
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../services/ai/historical_personality_service.dart';
 import '../../utils/pan_african_design_system.dart';
 import '../../utils/error_handler.dart';
@@ -48,7 +51,55 @@ class PersonalityChatScreen extends HookConsumerWidget {
       if ((user?.level ?? '').trim().isNotEmpty)
         'learner_level': user!.level!.trim(),
     };
+    final replyKey = personaReplyLanguageKey(personality.id, user?.id);
+    final replyPrefs = useMemoized(() => _ReplyPrefs(), [replyKey]);
+    final replyMode = useState<String>('mix');
     final starters = useState<List<String>>(const []);
+
+    useEffect(() {
+      var active = true;
+      replyMode.value = 'mix';
+      replyPrefs.loaded = () async {
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          final saved = prefs.get(replyKey);
+          if (!replyPrefs.changed) {
+            replyPrefs.mode =
+                saved is String && personaReplyLanguages.contains(saved)
+                    ? saved
+                    : 'mix';
+          }
+          String? clean(Object? v) =>
+              v is String && v.trim().isNotEmpty ? v.trim() : null;
+          var proficiency = clean(prefs.get('proficiency_language'));
+          final onboarding = prefs.get('onboarding_data');
+          if (proficiency == null && onboarding is String) {
+            try {
+              final decoded = jsonDecode(onboarding);
+              if (decoded is Map) {
+                proficiency = clean(decoded['proficiency_language']);
+              }
+            } catch (_) {}
+          }
+          replyPrefs.proficiency = proficiency;
+          replyPrefs.uiLanguage = clean(prefs.get('app_language'));
+        } catch (_) {}
+        if (active) replyMode.value = replyPrefs.mode;
+      }();
+      return () => active = false;
+    }, [replyKey]);
+
+    Future<void> selectReplyLanguage(String mode) async {
+      replyPrefs.changed = true;
+      replyPrefs.mode = mode;
+      replyMode.value = mode;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(replyKey, mode);
+      } catch (_) {
+        // The current conversation still uses the selected mode.
+      }
+    }
 
     useEffect(() {
       var active = true;
@@ -95,6 +146,7 @@ class PersonalityChatScreen extends HookConsumerWidget {
           isInitializingSession,
           sessionError,
         learnerContext,
+              replyPrefs,
         );
       }
       return null;
@@ -117,6 +169,7 @@ class PersonalityChatScreen extends HookConsumerWidget {
             isInitializingSession,
             sessionError,
           learnerContext,
+              replyPrefs,
           );
         }
         return;
@@ -137,10 +190,11 @@ class PersonalityChatScreen extends HookConsumerWidget {
 
       try {
         isLoading.value = true;
+        await replyPrefs.loaded;
         final response = await personalityService.sendMessage(
           sessionId: session.value!.sessionId,
           message: userMessage,
-          context: learnerContext,
+          context: {...learnerContext, ...replyPrefs.toJson()},
         );
 
         // Add personality response
@@ -244,6 +298,7 @@ class PersonalityChatScreen extends HookConsumerWidget {
                             isInitializingSession,
                             sessionError,
                           learnerContext,
+              replyPrefs,
                           );
                         }
                       },
@@ -318,14 +373,24 @@ class PersonalityChatScreen extends HookConsumerWidget {
                   );
                   }),
           ),
-          // Hints
+          // Reply language and hints
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+            child: _ReplyLanguageControl(
+              value: replyMode.value,
+              targetLabel: personaReplyTargetLabel(personality, learnerLanguage),
+              onChanged: selectReplyLanguage,
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
             child: Align(
               alignment: Alignment.centerLeft,
               child: LqHintButton(
-                steps: personaHintSteps(
+                key: ValueKey('persona-hint-${replyMode.value}'),
+                steps: personaReplyHintSteps(
                   personality,
+                  mode: replyMode.value,
                   learnerLanguage: learnerLanguage,
                 ),
               ),
@@ -381,14 +446,16 @@ class PersonalityChatScreen extends HookConsumerWidget {
     ValueNotifier<bool> isInitializingSession,
     ValueNotifier<String?> sessionError,
     Map<String, dynamic> learnerContext,
+    _ReplyPrefs replyPrefs,
   ) async {
     try {
       isInitializingSession.value = true;
       sessionError.value = null;
+      await replyPrefs.loaded;
       final newSession = await service.startChatSession(
         personalityId: personality.id,
         userId: userId,
-        initialContext: learnerContext,
+        initialContext: {...learnerContext, ...replyPrefs.toJson()},
       );
       session.value = newSession;
     } catch (e) {
@@ -622,6 +689,151 @@ class _PersonaCompletionCard extends StatelessWidget {
             icon: const Icon(Icons.close_rounded, size: 20, color: LqColors.ink),
           ),
         ],
+      ),
+    );
+  }
+}
+
+
+const List<String> personaReplyLanguages = ['native', 'target', 'mix'];
+
+/// SharedPreferences key for the reply-language choice of one persona.
+String personaReplyLanguageKey(String personalityId, [Object? userId]) =>
+    "persona_reply_language_${userId ?? 'guest'}_$personalityId";
+
+const Map<String, String> _replyLanguageNames = {
+  'yo': 'Yoruba', 'ha': 'Hausa', 'ig': 'Igbo', 'sw': 'Swahili',
+  'zu': 'Zulu', 'xh': 'Xhosa', 'am': 'Amharic', 'tw': 'Twi',
+  'af': 'Afrikaans', 'pcm': 'Pidgin', 'wo': 'Wolof', 'so': 'Somali',
+  'ln': 'Lingala', 'sn': 'Shona', 'en': 'English', 'fr': 'French',
+};
+
+/// Name shown for the target-language choice.
+String personaReplyTargetLabel(HistoricalPersonality p, String? learnerLanguage) {
+  final learner = learnerLanguage?.trim() ?? '';
+  final raw = learner.isNotEmpty ? learner : p.language.trim();
+  if (raw.isEmpty) return 'Target language';
+  final mapped = _replyLanguageNames[raw.toLowerCase()];
+  if (mapped != null) return mapped;
+  return raw[0].toUpperCase() + raw.substring(1);
+}
+
+/// Hints for the selected reply language.
+List<String> personaReplyHintSteps(
+  HistoricalPersonality p, {
+  required String mode,
+  String? learnerLanguage,
+}) {
+  final steps = personaHintSteps(p, learnerLanguage: learnerLanguage);
+  if (mode == 'native') {
+    return [
+      'Write in your own language. You can ask about any topic.',
+      'Ask a follow-up about daily life, family, work or an event from their time.',
+      if (steps.isNotEmpty) 'If you want to try a new phrase: ${steps.first}',
+    ];
+  }
+  if (mode == 'mix') {
+    return [
+      ...steps,
+      'You can also write in your own language. Change the reply language above at any time.',
+    ];
+  }
+  return steps;
+}
+
+class _ReplyPrefs {
+  String mode = 'mix';
+  String? proficiency;
+  String? uiLanguage;
+  bool changed = false;
+  Future<void> loaded = Future<void>.value();
+
+  Map<String, dynamic> toJson() => {
+        'replyLanguage': mode,
+        if (proficiency != null) 'proficiencyLanguage': proficiency,
+        if (uiLanguage != null) 'uiLanguage': uiLanguage,
+      };
+}
+
+class _ReplyLanguageControl extends StatelessWidget {
+  const _ReplyLanguageControl({
+    required this.value,
+    required this.targetLabel,
+    required this.onChanged,
+  });
+
+  final String value;
+  final String targetLabel;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final options = <String, String>{
+      'native': 'My language',
+      'target': targetLabel,
+      'mix': 'Mix',
+    };
+    return Semantics(
+      container: true,
+      label: 'Reply language',
+      child: Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: LqColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: LqColors.border),
+        ),
+        child: Row(
+          children: [
+            for (final option in options.entries)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: value == option.key,
+                  child: Material(
+                    color: value == option.key
+                        ? LqColors.goldTint
+                        : Colors.transparent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(9),
+                      side: BorderSide(
+                        color: value == option.key
+                            ? LqColors.accent
+                            : Colors.transparent,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      key: ValueKey('persona-reply-${option.key}'),
+                      onTap: () => onChanged(option.key),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 38),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 6),
+                          child: Center(
+                            child: Text(
+                              option.value,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: lqText(
+                                13,
+                                weight: value == option.key
+                                    ? FontWeight.w800
+                                    : FontWeight.w600,
+                                color: LqColors.ink,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
