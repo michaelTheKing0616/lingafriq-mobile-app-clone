@@ -10,7 +10,11 @@ import '../../services/ai/historical_personality_service.dart';
 import '../../utils/pan_african_design_system.dart';
 import '../../utils/error_handler.dart';
 import '../../services/monitoring/sentry_service.dart';
+import '../../providers/dio_provider.dart';
 import '../../providers/user_provider.dart';
+import '../lesson/widgets/lq_kit.dart';
+import 'persona_gallery_data.dart';
+import 'personality_profile_screen.dart' show PersonaLessonCard;
 
 const _personaAiDisclosure = 'This is an AI recreation based on sources.';
 
@@ -32,6 +36,44 @@ class PersonalityChatScreen extends HookConsumerWidget {
     final session = useState<PersonalityChatSession?>(null);
     final isInitializingSession = useState(false);
     final sessionError = useState<String?>(null);
+    final learnerLanguage = user?.learningLanguage;
+    final exchanges = useState(0);
+    final rewardState = useState<_PersonaRewardState>(_PersonaRewardState.none);
+    final starters = useState<List<String>>(const []);
+
+    useEffect(() {
+      var active = true;
+      personaConversationStarters(personality, learnerLanguage: learnerLanguage)
+          .then((list) {
+        if (active) starters.value = list;
+      });
+      return () => active = false;
+    }, [personality.id, learnerLanguage]);
+
+    Future<void> claimReward() async {
+      rewardState.value = _PersonaRewardState.pending;
+      try {
+        final res = await ref.read(client).post(
+          '/api/rewards/learning-event',
+          data: {
+            'evidence_id': 'persona_conversation_${personality.id}',
+            'rule_id': 'persona_conversation_completed',
+          },
+        );
+        final data = res.data is Map ? (res.data['data'] ?? res.data) : null;
+        final awarded = data is Map
+            ? (num.tryParse((data['cowries_awarded'] ?? 0).toString()) ?? 0)
+            : 0;
+        final duplicate = data is Map && data['duplicate'] == true;
+        rewardState.value = duplicate
+            ? _PersonaRewardState.alreadyClaimed
+            : awarded > 0
+                ? _PersonaRewardState.awarded
+                : _PersonaRewardState.unavailable;
+      } catch (_) {
+        rewardState.value = _PersonaRewardState.unavailable;
+      }
+    }
 
     // Initialize chat session
     useEffect(() {
@@ -94,6 +136,12 @@ class PersonalityChatScreen extends HookConsumerWidget {
           ...messages.value,
           response,
         ];
+        if (response.content.trim().isNotEmpty) {
+          exchanges.value = exchanges.value + 1;
+          if (exchanges.value == kPersonaCompletionExchanges) {
+            claimReward();
+          }
+        }
       } catch (e) {
         if (context.mounted) {
           ErrorHandler.showError(context, e);
@@ -112,7 +160,10 @@ class PersonalityChatScreen extends HookConsumerWidget {
     }
 
     return Scaffold(
+      backgroundColor: LqColors.canvas,
       appBar: AppBar(
+        backgroundColor: LqColors.canvas,
+        surfaceTintColor: Colors.transparent,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -185,27 +236,40 @@ class PersonalityChatScreen extends HookConsumerWidget {
           // Messages
           Expanded(
             child: messages.value.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.chat_bubble_outline, size: 64, color: Colors.grey),
+                ? ListView(
+                    padding: EdgeInsets.all(PanAfricanSpacing.md),
+                    children: [
+                      Text(
+                        'Start a conversation with ${personality.name}',
+                        style: lqText(18, weight: FontWeight.w800),
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: PanAfricanSpacing.md),
+                      if (personaLesson(personality).isNotEmpty) ...[
+                        PersonaLessonCard(lesson: personaLesson(personality)),
                         SizedBox(height: PanAfricanSpacing.md),
-                        Text(
-                          'Start a conversation with ${personality.name}',
-                          style: PanAfricanTypography.bodyLarge(context),
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: PanAfricanSpacing.sm),
-                        Text(
-                          personality.biography,
-                          style: PanAfricanTypography.bodyMedium(context),
-                          textAlign: TextAlign.center,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                        ),
                       ],
-                    ),
+                      if (starters.value.isNotEmpty) ...[
+                        Text('Try asking',
+                            style: lqText(14,
+                                weight: FontWeight.w700,
+                                color: LqColors.muted)),
+                        SizedBox(height: PanAfricanSpacing.sm),
+                        for (final starter in starters.value)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: _StarterChip(
+                              text: starter,
+                              onTap: () {
+                                messageController.text = starter;
+                                messageController.selection =
+                                    TextSelection.collapsed(
+                                        offset: starter.length);
+                              },
+                            ),
+                          ),
+                      ],
+                    ],
                   )
                 : ListView.builder(
                     padding: EdgeInsets.all(PanAfricanSpacing.md),
@@ -220,18 +284,30 @@ class PersonalityChatScreen extends HookConsumerWidget {
                     },
                   ),
           ),
+          if (exchanges.value >= kPersonaCompletionExchanges)
+            _PersonaCompletionCard(
+              personalityName: personality.name,
+              reward: rewardState.value,
+            ),
+          // Hints
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: LqHintButton(
+                steps: personaHintSteps(
+                  personality,
+                  learnerLanguage: learnerLanguage,
+                ),
+              ),
+            ),
+          ),
           // Input
           Container(
             padding: EdgeInsets.all(PanAfricanSpacing.md),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 4,
-                  offset: const Offset(0, -2),
-                ),
-              ],
+              border: const Border(top: BorderSide(color: LqColors.border)),
             ),
             child: Row(
               children: [
@@ -418,3 +494,96 @@ class _MessageBubble extends StatelessWidget {
   }
 }
 
+
+/// Learner replies needed before a persona conversation counts as complete.
+const int kPersonaCompletionExchanges = 3;
+
+enum _PersonaRewardState { none, pending, awarded, alreadyClaimed, unavailable }
+
+class _StarterChip extends StatelessWidget {
+  const _StarterChip({required this.text, required this.onTap});
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: LqColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: LqColors.border),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              const Icon(Icons.chat_bubble_outline_rounded,
+                  size: 18, color: LqColors.accent),
+              const SizedBox(width: 10),
+              Expanded(child: Text(text, style: lqText(14))),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PersonaCompletionCard extends StatelessWidget {
+  const _PersonaCompletionCard({
+    required this.personalityName,
+    required this.reward,
+  });
+  final String personalityName;
+  final _PersonaRewardState reward;
+
+  @override
+  Widget build(BuildContext context) {
+    final rewardLine = switch (reward) {
+      _PersonaRewardState.awarded => 'You earned Cowries for this conversation.',
+      _PersonaRewardState.alreadyClaimed =>
+        'Cowries for this conversation were already collected.',
+      _ => null,
+    };
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: LqColors.goldTint,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: LqColors.gold),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.check_circle_outline_rounded,
+              color: LqColors.success, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Conversation complete',
+                    style: lqText(14, weight: FontWeight.w800)),
+                Text(
+                  'You practised $kPersonaCompletionExchanges replies with $personalityName.',
+                  style: lqText(13, color: LqColors.muted),
+                ),
+                if (rewardLine != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(rewardLine,
+                        style: lqText(13, weight: FontWeight.w700)),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
