@@ -243,16 +243,9 @@ class EditProfileScreen extends HookConsumerWidget {
       ),
       body: Container(
         decoration: BoxDecoration(
-          gradient: isDark
-              ? PanAfricanGradients.darkSurface
-              : LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    ModernGriotColors.primary.withValues(alpha: 0.05),
-                    PanAfricanColors.surfaceLight,
-                  ],
-                ),
+          color: isDark
+              ? PanAfricanColors.surfaceDark
+              : PanAfricanColors.surfaceLight,
         ),
         child: ResponsiveSafeArea(
           child: SingleChildScrollView(

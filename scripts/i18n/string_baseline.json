@@ -9653,9 +9653,6 @@
       "— {regionTag}",
       "→ {correctionText}"
     ],
-    "lib/widgets/profile_card.dart": [
-      "Rank #{rank}"
-    ],
     "lib/widgets/pronunciation/realtime_pronunciation_feedback.dart": [
       "Start recording to see waveform",
       "Real-time Feedback",

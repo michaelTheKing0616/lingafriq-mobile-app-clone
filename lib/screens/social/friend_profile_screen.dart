@@ -68,15 +68,7 @@ class FriendProfileScreen extends HookConsumerWidget {
       child: Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              PolieColors.primary,
-              PolieColors.primaryDark,
-              PolieColors.obsidian,
-            ],
-          ),
+          color: PolieColors.primaryDark,
         ),
         child: SafeArea(
           child: isLoading.value

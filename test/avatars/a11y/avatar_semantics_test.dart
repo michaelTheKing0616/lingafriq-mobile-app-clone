@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lingafriq/avatars/a11y/avatar_semantics.dart';
 import 'package:lingafriq/avatars/cast/cast_contract.dart';

@@ -138,9 +138,9 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
       child: Scaffold(
         body: Container(
           decoration: BoxDecoration(
-            gradient: isDark
-                ? PanAfricanGradients.darkSurface
-                : PanAfricanGradients.forest,
+            color: isDark
+                ? PanAfricanGradients.darkSurface.colors.first
+                : PanAfricanGradients.forest.colors.first,
           ),
           child: ResponsiveSafeArea(
             child: Column(
@@ -177,9 +177,6 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                     vertical: PanAfricanSpacing.md,
                   ),
                   child: PanAfricanCard(
-                    hasGradientBorder: true,
-                    gradientStart: context.panSecondary,
-                    gradientEnd: context.panTertiary,
                     padding: EdgeInsets.all(PanAfricanSpacing.md),
                     child: Row(
                       children: [
@@ -286,9 +283,6 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
 
                           // Achievements Summary
                           PanAfricanCard(
-                            hasGradientBorder: true,
-                            gradientStart: ModernGriotColors.primary,
-                            gradientEnd: context.panSecondary,
                             padding: EdgeInsets.all(PanAfricanSpacing.lg),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

@@ -399,7 +399,6 @@
     "lib/widgets/pan_african_components.dart",
     "lib/widgets/primary_button.dart",
     "lib/widgets/primary_text_field.dart",
-    "lib/widgets/profile_card.dart",
     "lib/widgets/safety/safety_actions_sheet.dart",
     "lib/widgets/social/language_village_card.dart",
     "lib/widgets/social/leaderboard_card.dart",

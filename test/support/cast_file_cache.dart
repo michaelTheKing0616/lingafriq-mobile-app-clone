@@ -27,7 +27,7 @@ class CastFileCache {
   }
 
   Future<File> _decode() async {
-    final data = ByteData.sublistView(await io.File(assetPath).readAsBytes());
+    final data = ByteData.sublistView(io.File(assetPath).readAsBytesSync());
     final decoded = await File.decode(
       data.buffer.asUint8List(),
       riveFactory: renderer,

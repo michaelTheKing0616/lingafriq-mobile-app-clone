@@ -437,7 +437,7 @@ Future<void> _deleteAccount(
   ref.read(authProvider.notifier).signOut(deleteAccount: true);
 }
 
-/// Language-identity header: base colour gradient with its code-drawn motif,
+/// Language-identity header: flat base colour with its code-drawn motif,
 /// name at the top, edit action, and the avatar on a cream disc.
 class _ProfileHeader extends StatelessWidget {
   const _ProfileHeader({
@@ -460,11 +460,7 @@ class _ProfileHeader extends StatelessWidget {
     return DecoratedBox(
       key: const Key('profile-header'),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [base, Color.lerp(base, Colors.black, 0.25)!],
-        ),
+        color: base,
       ),
       child: Stack(
         clipBehavior: Clip.hardEdge,

@@ -148,10 +148,10 @@ class UserProfileScreen extends HookConsumerWidget {
           isDark ? PanAfricanColors.surfaceDark : PanAfricanColors.surfaceLight,
       body: Column(
         children: [
-          // Gradient Header
+          // Flat header
           Container(
             decoration: BoxDecoration(
-              gradient: PanAfricanGradients.sunset,
+              color: PanAfricanGradients.sunset.colors.first,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(PanAfricanRadius.xl),
                 bottomRight: Radius.circular(PanAfricanRadius.xl),

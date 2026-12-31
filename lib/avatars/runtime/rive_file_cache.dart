@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:rive/rive.dart';
 
@@ -19,7 +18,6 @@ class RiveFileCache {
 
   Factory renderer = Factory.rive;
 
-  @visibleForTesting
   Future<ByteData> Function(String key)? debugLegacyLoader;
 
   /// How many assets have finished decoding (for tests).

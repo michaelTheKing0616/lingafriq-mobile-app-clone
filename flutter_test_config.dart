@@ -21,7 +21,7 @@ Future<void> testExecutable(Future<void> Function() testMain) async {
   CastFileCache.instance.renderer = Factory.flutter;
   RiveFileCache.instance.renderer = Factory.flutter;
   RiveFileCache.instance.debugLegacyLoader = (key) async =>
-      ByteData.sublistView(await io.File(key).readAsBytes());
+      ByteData.sublistView(io.File(key).readAsBytesSync());
   final GoldenFileComparator current = goldenFileComparator;
   if (current is LocalFileComparator) {
     goldenFileComparator = ThresholdGoldenComparator(

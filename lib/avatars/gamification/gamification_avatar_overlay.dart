@@ -141,7 +141,7 @@ class _GamificationAvatarOverlayState extends ConsumerState<GamificationAvatarOv
       child: Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           shape: BoxShape.circle,
         ),
         child: PolieAvatarCompact(
