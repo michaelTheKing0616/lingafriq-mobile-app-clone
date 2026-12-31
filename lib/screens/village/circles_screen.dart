@@ -8,6 +8,7 @@ import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
 import 'package:lingafriq/screens/chat/tribe_chat_screen.dart';
 import 'package:lingafriq/screens/classroom/class_code_join_sheet.dart';
+import 'package:lingafriq/screens/chat/space_host_controls.dart';
 
 /// Stored circle maps from a list payload. Non-maps are dropped; nothing is invented.
 List<Map<String, dynamic>> storedCircleMaps(Object? raw) {
@@ -295,6 +296,13 @@ class CirclesScreen extends HookConsumerWidget {
                   label: l.gcirJoinWithCode,
                   onPressed: () =>
                       ClassCodeJoinSheet.show(context, onJoined: reload),
+                ),
+                TextButton.icon(
+                  key: const Key('circles-invite-join'),
+                  onPressed: () =>
+                      SpaceInviteJoinSheet.show(context, onJoined: reload),
+                  icon: const Icon(Icons.link_rounded),
+                  label: const Text('Use invite link'),
                 ),
                 const SizedBox(height: 12),
                 _WrappingActionButton(

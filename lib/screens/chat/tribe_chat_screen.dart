@@ -20,6 +20,7 @@ import 'package:lingafriq/widgets/lingafriq_ui_helpers.dart';
 import 'package:lingafriq/widgets/performance/optimized_list_view.dart';
 import 'package:lingafriq/avatars/avatars.dart';
 import 'package:lingafriq/screens/chat/report_block_sheet.dart';
+import 'package:lingafriq/screens/chat/space_host_controls.dart';
 import 'package:lingafriq/utils/api.dart';
 
 int? _numericSenderIdFromTribeMessage(Map<String, dynamic> message) {
@@ -61,6 +62,8 @@ class TribeChatScreen extends HookConsumerWidget {
     final loadError = useState<String?>(null);
     final canPost = useState(true);
     final spaceKind = useState<String?>(null);
+    final isHost = useState(false);
+    final spaceBase = '/chat/tribe/$tribeId';
     final scrollController = useScrollController();
     final showMembers = useState(false);
 
@@ -101,6 +104,7 @@ class TribeChatScreen extends HookConsumerWidget {
           if (space is Map) {
             canPost.value = space['can_post'] != false;
             spaceKind.value = space['kind']?.toString();
+            isHost.value = spaceRoleIsHost(space);
           }
           final list = data?['data'] != null
               ? parseList(data!['data'])
@@ -221,6 +225,63 @@ class TribeChatScreen extends HookConsumerWidget {
       );
     }
 
+    Future<void> hostMessageActions(Map<String, dynamic> message) async {
+      final choice = await showModalBottomSheet<String>(
+        context: context,
+        showDragHandle: true,
+        builder: (ctx) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.flag_outlined),
+                title: const Text('Report or block'),
+                onTap: () => Navigator.of(ctx).pop('report'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.delete_outline),
+                title: const Text('Delete message'),
+                onTap: () => Navigator.of(ctx).pop('delete'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (!context.mounted) return;
+      if (choice == 'report') {
+        await reportMessage(message);
+      } else if (choice == 'delete') {
+        final messageId = (message['_id'] ?? message['id'])?.toString() ?? '';
+        if (messageId.isEmpty || !await confirmSpaceDelete(context)) return;
+        try {
+          await hostDeleteSpaceMessage(spaceBase, messageId);
+          await loadMessages();
+        } catch (e) {
+          if (context.mounted) ErrorHandler.showError(context, e);
+        }
+      }
+    }
+
+    Future<void> hostMuteMember(Map<String, dynamic> member) async {
+      final target = (member['_id'] ?? member['id'])?.toString() ?? '';
+      if (target.isEmpty) return;
+      final minutes = await showSpaceMuteDurationSheet(
+        context,
+        storedTribeChatPersonName(member) ?? '',
+      );
+      if (minutes == null || !context.mounted) return;
+      try {
+        await hostMuteSpaceMember(spaceBase, target, minutes);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Member muted.')),
+          );
+        }
+      } catch (e) {
+        if (context.mounted) ErrorHandler.showError(context, e);
+      }
+    }
+
     useEffect(() {
       loadMessages();
       loadMembers();
@@ -288,6 +349,21 @@ class TribeChatScreen extends HookConsumerWidget {
           backgroundColor: Colors.transparent,
           elevation: 0,
           actions: [
+            if (isHost.value)
+              IconButton(
+                key: const Key('space-invite-button'),
+                tooltip: 'Invite link',
+                icon: const Icon(Icons.person_add_alt_1_outlined),
+                onPressed: () => showSpaceInviteSheet(
+                  context,
+                  kind: spaceKind.value == 'classroom'
+                      ? 'classroom'
+                      : circleMode
+                          ? 'circle'
+                          : 'tribe',
+                  spaceId: tribeId,
+                ),
+              ),
             Semantics(
               label: showMembers.value ? 'Hide ${circleMode ? 'circle' : 'tribe'} members' : 'Show ${circleMode ? 'circle' : 'tribe'} members',
               button: true,
@@ -370,7 +446,9 @@ class TribeChatScreen extends HookConsumerWidget {
                               return _TribeMessageBubble(
                                 message: message,
                                 isDark: isDark,
-                                onReport: () => reportMessage(message),
+                                onReport: () => isHost.value
+                                    ? hostMessageActions(message)
+                                    : reportMessage(message),
                                 onOpenSenderProfile: () {
                                   final uid = _numericSenderIdFromTribeMessage(message);
                                   if (uid == null) {
@@ -515,6 +593,14 @@ class TribeChatScreen extends HookConsumerWidget {
                           child: PanAfricanListTile(
                             title: name ?? '',
                             subtitle: globalId != null ? '@${globalId.toString()}' : null,
+                            trailing: isHost.value && member['role'] != 'host'
+                                ? IconButton(
+                                    key: Key('space-mute-$index'),
+                                    tooltip: 'Mute member',
+                                    icon: const Icon(Icons.volume_off_outlined),
+                                    onPressed: () => hostMuteMember(member),
+                                  )
+                                : null,
                             leading: Semantics(
                               label: name == null ? 'Avatar' : 'Avatar for $name',
                               excludeSemantics: true,
@@ -600,14 +686,18 @@ class _TribeMessageBubble extends StatelessWidget {
                       Expanded(
                         child: Row(
                           children: [
-                            InkWell(
+                            Flexible(
+                              child: InkWell(
                               onTap: onOpenSenderProfile,
                               borderRadius: BorderRadius.circular(6),
                               child: Text(
                                 senderName ?? '',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: PanAfricanTypography.labelMedium(context)
                                     .copyWith(color: context.panSecondary),
                               ),
+                            ),
                             ),
                             if (globalId != null) ...[
                               SizedBox(width: PanAfricanSpacing.xxs),

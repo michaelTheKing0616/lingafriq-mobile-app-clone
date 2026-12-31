@@ -6,6 +6,7 @@ import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/services/capability_gate.dart';
 import 'package:lingafriq/services/chat/chat_room_learning_service.dart';
 import 'package:lingafriq/utils/api_service.dart';
+import 'package:lingafriq/screens/chat/community_chat_screen.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/widgets/chat/tone_lens_sheet.dart';
 import 'package:lingafriq/widgets/responsive_safe_area.dart';
@@ -119,6 +120,22 @@ class SquareScreen extends HookConsumerWidget {
           isDark ? PanAfricanColors.backgroundDark : PanAfricanColors.backgroundLight,
       appBar: AppBar(
         title: Text(kSquareTitle, style: PanAfricanTypography.titleLarge(context)),
+        actions: [
+          if (!minorBlocked.value && (storedLanguage?.trim().isNotEmpty ?? false))
+            IconButton(
+              key: const Key('village-chat-button'),
+              tooltip: 'Village chat',
+              icon: const Icon(Icons.forum_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CommunityChatScreen(
+                    villageId: storedLanguage!.trim().toLowerCase(),
+                    villageName: kSquareTitle,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
       floatingActionButton: minorBlocked.value || readOnly.value || me == null
           ? null

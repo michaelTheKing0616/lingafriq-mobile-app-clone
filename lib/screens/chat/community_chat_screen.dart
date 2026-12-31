@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -15,6 +17,9 @@ import 'package:lingafriq/providers/chat_socket_provider.dart';
 import 'package:lingafriq/services/polie_social_chat_helper.dart';
 import 'package:lingafriq/screens/feed/x_profile_screen.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
+import 'package:lingafriq/screens/chat/space_host_controls.dart';
+import 'package:lingafriq/screens/chat/report_block_sheet.dart';
+import 'package:lingafriq/utils/api.dart';
 
 int? _numericSenderIdFromCommunityMessage(Map<String, dynamic> message) {
   final s = message['sender_id'];
@@ -51,6 +56,10 @@ class CommunityChatScreen extends HookConsumerWidget {
     final isLoading = useState(false);
     final scrollController = useScrollController();
     final page = useState(1);
+    final isHost = useState(false);
+    final canPost = useState(true);
+    final loadError = useState<String?>(null);
+    final villageBase = '/chat/community/$villageId';
     final socketNotifier = ref.read(chatSocketProvider.notifier);
     final socketState = ref.watch(chatSocketProvider);
     final currentUser = ref.watch(userProvider);
@@ -68,13 +77,103 @@ class CommunityChatScreen extends HookConsumerWidget {
           },
         );
 
-        if (response.statusCode == 200 && response.data['data'] != null) {
+        if (response.statusCode != 200) {
+          final data = response.data;
+          loadError.value = data is Map && data['message'] is String
+              ? data['message'] as String
+              : 'Unable to load village chat.';
+        } else if (response.data['data'] != null) {
           messages.value = List<Map<String, dynamic>>.from(response.data['data']);
+          final space = response.data is Map ? response.data['space'] : null;
+          isHost.value = spaceRoleIsHost(space);
+          canPost.value = !(space is Map && space['can_post'] == false);
+          loadError.value = null;
         }
       } catch (e) {
-        if (context.mounted) {
-          ErrorHandler.showError(context, e);
+        Object? data = e is DioException ? e.response?.data : null;
+        if (data is String) {
+          try {
+            data = jsonDecode(data);
+          } catch (_) {}
         }
+        loadError.value = data is Map && data['message'] is String
+            ? data['message'] as String
+            : 'Unable to load village chat.';
+      }
+    }
+
+    Future<void> messageActions(Map<String, dynamic> message) async {
+      final messageId = (message['_id'] ?? message['id'])?.toString() ?? '';
+      if (messageId.isEmpty) return;
+      final senderNumeric = _numericSenderIdFromCommunityMessage(message);
+      final choice = await showModalBottomSheet<String>(
+        context: context,
+        showDragHandle: true,
+        builder: (ctx) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.flag_outlined),
+                title: const Text('Report or block'),
+                onTap: () => Navigator.of(ctx).pop('report'),
+              ),
+              if (isHost.value)
+                ListTile(
+                  leading: const Icon(Icons.delete_outline),
+                  title: const Text('Delete message'),
+                  onTap: () => Navigator.of(ctx).pop('delete'),
+                ),
+              if (isHost.value && senderNumeric != null)
+                ListTile(
+                  leading: const Icon(Icons.volume_off_outlined),
+                  title: const Text('Mute member'),
+                  onTap: () => Navigator.of(ctx).pop('mute'),
+                ),
+            ],
+          ),
+        ),
+      );
+      if (!context.mounted || choice == null) return;
+      try {
+        if (choice == 'report') {
+          await showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            showDragHandle: true,
+            builder: (ctx) => ReportBlockSheet(
+              onReport: (reason) async {
+                final response = await ApiService.post(
+                  '/chat/messages/$messageId/report',
+                  data: {'reason': reason},
+                );
+                final body = response.data;
+                final referenceId =
+                    body is Map ? body['referenceId']?.toString() ?? '' : '';
+                if (referenceId.isEmpty) throw StateError('missing reference');
+                return referenceId;
+              },
+              onBlock: () async {
+                if (senderNumeric == null) return;
+                await ApiService.post(
+                  Api.connectionBlock(),
+                  data: {'targetUserId': senderNumeric.toString()},
+                );
+                await loadMessages();
+              },
+            ),
+          );
+        } else if (choice == 'delete') {
+          if (!await confirmSpaceDelete(context)) return;
+          await hostDeleteSpaceMessage(villageBase, messageId);
+          await loadMessages();
+        } else if (choice == 'mute' && senderNumeric != null) {
+          final minutes = await showSpaceMuteDurationSheet(context, '');
+          if (minutes == null) return;
+          await hostMuteSpaceMember(villageBase, senderNumeric.toString(), minutes);
+        }
+      } catch (e) {
+        if (context.mounted) ErrorHandler.showError(context, e);
       }
     }
 
@@ -89,6 +188,8 @@ class CommunityChatScreen extends HookConsumerWidget {
           '/chat/community/$villageId',
           data: {
             'message': text,
+            'client_message_id':
+                '${DateTime.now().microsecondsSinceEpoch}-${text.hashCode}',
           },
         );
 
@@ -114,7 +215,7 @@ class CommunityChatScreen extends HookConsumerWidget {
             chatContext: 'Language village: $villageName',
           );
           if (outcome != null) {
-            if (outcome.rateLimited) {
+            if (outcome.rateLimited && context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Too many @Polie requests. Try again in about a minute.'),
@@ -211,7 +312,35 @@ class CommunityChatScreen extends HookConsumerWidget {
           children: [
             // Messages List
             Expanded(
-              child: messages.value.isEmpty
+              child: loadError.value != null && messages.value.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(PanAfricanSpacing.lg),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.lock_outline,
+                              size: 40,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                            SizedBox(height: PanAfricanSpacing.sm),
+                            Text(
+                              loadError.value!,
+                              key: const Key('village-chat-error'),
+                              textAlign: TextAlign.center,
+                              style: PanAfricanTypography.bodyMedium(context),
+                            ),
+                            SizedBox(height: PanAfricanSpacing.md),
+                            OutlinedButton(
+                              onPressed: () => loadMessages(),
+                              child: const Text('Try again'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : messages.value.isEmpty
                   ? Semantics(
                       label: 'No messages yet. Be the first to start the conversation.',
                       child: Center(
@@ -253,7 +382,9 @@ class CommunityChatScreen extends HookConsumerWidget {
                         final isFromCurrentUser = currentUser != null &&
                             senderId != null &&
                             senderId.toString() == currentUser.id.toString();
-                        return _CommunityMessageBubble(
+                        return GestureDetector(
+                          onLongPress: () => messageActions(message),
+                          child: _CommunityMessageBubble(
                           message: message,
                           isDark: isDark,
                           isFromCurrentUser: isFromCurrentUser,
@@ -278,6 +409,7 @@ class CommunityChatScreen extends HookConsumerWidget {
                                     ),
                                   );
                                 },
+                        ),
                         )
                             .animate(delay: (index * 30).ms)
                             .fadeIn(duration: 200.ms);
@@ -358,7 +490,7 @@ class CommunityChatScreen extends HookConsumerWidget {
                               child: const CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.send),
-                      onPressed: isLoading.value
+                      onPressed: isLoading.value || !canPost.value
                           ? null
                           : () {
                               HapticFeedback.lightImpact();
