@@ -146,7 +146,7 @@ void main() {
     await tester.tap(find.text('Hint'));
     await tester.pump();
     expect(find.text('Xhosa: "Molo" means "Hello".'), findsOneWidget);
-    expect(find.text('Conversation complete'), findsNothing);
+    expect(find.text('Practice milestone'), findsNothing);
     expect(kPersonaCompletionExchanges, 3);
   });
 

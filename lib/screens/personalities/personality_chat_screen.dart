@@ -39,6 +39,15 @@ class PersonalityChatScreen extends HookConsumerWidget {
     final learnerLanguage = user?.learningLanguage;
     final exchanges = useState(0);
     final rewardState = useState<_PersonaRewardState>(_PersonaRewardState.none);
+    // The reward is an inline note. It never ends or limits the conversation.
+    final rewardNoteAfter = useState<int?>(null);
+    final rewardNoteDismissed = useState(false);
+    final learnerContext = <String, dynamic>{
+      if ((learnerLanguage ?? '').trim().isNotEmpty)
+        'target_language': learnerLanguage!.trim(),
+      if ((user?.level ?? '').trim().isNotEmpty)
+        'learner_level': user!.level!.trim(),
+    };
     final starters = useState<List<String>>(const []);
 
     useEffect(() {
@@ -85,13 +94,14 @@ class PersonalityChatScreen extends HookConsumerWidget {
           session,
           isInitializingSession,
           sessionError,
+        learnerContext,
         );
       }
       return null;
     }, [user?.id]);
 
     Future<void> sendMessage() async {
-      if (messageController.text.trim().isEmpty) return;
+      if (messageController.text.trim().isEmpty || isLoading.value) return;
       if (session.value == null) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -106,6 +116,7 @@ class PersonalityChatScreen extends HookConsumerWidget {
             session,
             isInitializingSession,
             sessionError,
+          learnerContext,
           );
         }
         return;
@@ -129,6 +140,7 @@ class PersonalityChatScreen extends HookConsumerWidget {
         final response = await personalityService.sendMessage(
           sessionId: session.value!.sessionId,
           message: userMessage,
+          context: learnerContext,
         );
 
         // Add personality response
@@ -139,10 +151,16 @@ class PersonalityChatScreen extends HookConsumerWidget {
         if (response.content.trim().isNotEmpty) {
           exchanges.value = exchanges.value + 1;
           if (exchanges.value == kPersonaCompletionExchanges) {
+            rewardNoteAfter.value = messages.value.length;
             claimReward();
           }
         }
       } catch (e) {
+        if (context.mounted && messageController.text.trim().isEmpty) {
+          messageController.text = userMessage;
+          messageController.selection =
+              TextSelection.collapsed(offset: userMessage.length);
+        }
         if (context.mounted) {
           ErrorHandler.showError(context, e);
         }
@@ -225,6 +243,7 @@ class PersonalityChatScreen extends HookConsumerWidget {
                             session,
                             isInitializingSession,
                             sessionError,
+                          learnerContext,
                           );
                         }
                       },
@@ -271,24 +290,34 @@ class PersonalityChatScreen extends HookConsumerWidget {
                       ],
                     ],
                   )
-                : ListView.builder(
+                : Builder(builder: (context) {
+                    final showReward = rewardNoteAfter.value != null &&
+                        !rewardNoteDismissed.value;
+                    final anchor = rewardNoteAfter.value ?? -1;
+                    return ListView.builder(
                     padding: EdgeInsets.all(PanAfricanSpacing.md),
-                    itemCount: messages.value.length,
+                    itemCount: messages.value.length + (showReward ? 1 : 0),
                     itemBuilder: (context, index) {
-                      final message = messages.value[index];
+                      if (showReward && index == anchor) {
+                        return _PersonaCompletionCard(
+                          key: const ValueKey('persona-reward-note'),
+                          personalityName: personality.name,
+                          reward: rewardState.value,
+                          onDismiss: () => rewardNoteDismissed.value = true,
+                        );
+                      }
+                      final messageIndex =
+                          showReward && index > anchor ? index - 1 : index;
+                      final message = messages.value[messageIndex];
                       return _MessageBubble(
                         message: message,
                         isUser: message.role == 'user',
                         personalityName: personality.name,
                       );
                     },
-                  ),
+                  );
+                  }),
           ),
-          if (exchanges.value >= kPersonaCompletionExchanges)
-            _PersonaCompletionCard(
-              personalityName: personality.name,
-              reward: rewardState.value,
-            ),
           // Hints
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
@@ -351,6 +380,7 @@ class PersonalityChatScreen extends HookConsumerWidget {
     ValueNotifier<PersonalityChatSession?> session,
     ValueNotifier<bool> isInitializingSession,
     ValueNotifier<String?> sessionError,
+    Map<String, dynamic> learnerContext,
   ) async {
     try {
       isInitializingSession.value = true;
@@ -358,6 +388,7 @@ class PersonalityChatScreen extends HookConsumerWidget {
       final newSession = await service.startChatSession(
         personalityId: personality.id,
         userId: userId,
+        initialContext: learnerContext,
       );
       session.value = newSession;
     } catch (e) {
@@ -534,11 +565,14 @@ class _StarterChip extends StatelessWidget {
 
 class _PersonaCompletionCard extends StatelessWidget {
   const _PersonaCompletionCard({
+    super.key,
     required this.personalityName,
     required this.reward,
+    required this.onDismiss,
   });
   final String personalityName;
   final _PersonaRewardState reward;
+  final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -550,7 +584,7 @@ class _PersonaCompletionCard extends StatelessWidget {
     };
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: LqColors.goldTint,
@@ -567,10 +601,10 @@ class _PersonaCompletionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Conversation complete',
+                Text('Practice milestone',
                     style: lqText(14, weight: FontWeight.w800)),
                 Text(
-                  'You practised $kPersonaCompletionExchanges replies with $personalityName.',
+                  'Keep the conversation going. Ask $personalityName about any topic.',
                   style: lqText(13, color: LqColors.muted),
                 ),
                 if (rewardLine != null)
@@ -581,6 +615,11 @@ class _PersonaCompletionCard extends StatelessWidget {
                   ),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: 'Dismiss note',
+            onPressed: onDismiss,
+            icon: const Icon(Icons.close_rounded, size: 20, color: LqColors.ink),
           ),
         ],
       ),

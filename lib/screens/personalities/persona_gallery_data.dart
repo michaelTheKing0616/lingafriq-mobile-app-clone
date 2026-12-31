@@ -88,6 +88,22 @@ const Map<String, List<PersonaPhrase>> kPersonaPhrases = {
   ],
 };
 
+const Map<String, String> _personaLanguageCodes = {
+  'yo': 'yoruba',
+  'ha': 'hausa',
+  'ig': 'igbo',
+  'sw': 'swahili',
+  'zu': 'zulu',
+  'xh': 'xhosa',
+  'am': 'amharic',
+  'tw': 'twi',
+  'af': 'afrikaans',
+  'wo': 'wolof',
+  'so': 'somali',
+  'ln': 'lingala',
+  'sn': 'shona',
+};
+
 const Map<String, String> _languageAliases = {
   'akan': 'twi',
   'asante twi': 'twi',
@@ -110,8 +126,9 @@ String? personaPhraseLanguage(String language, {String? learnerLanguage}) {
       .toList();
   final learner = learnerLanguage?.trim().toLowerCase();
   if (learner != null && learner.isNotEmpty) {
-    final l = _languageAliases[learner] ?? learner;
-    if (parts.contains(l) && kPersonaPhrases.containsKey(l)) return l;
+    final l = _languageAliases[_personaLanguageCodes[learner] ?? learner] ??
+        (_personaLanguageCodes[learner] ?? learner);
+    if (kPersonaPhrases.containsKey(l)) return l;
   }
   for (final p in parts) {
     if (kPersonaPhrases.containsKey(p)) return p;
