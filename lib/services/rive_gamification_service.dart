@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../games/animation/rive_game_guide.dart';
+import '../providers/dio_provider.dart';
 import '../providers/gamification_provider.dart';
 import '../providers/user_provider.dart';
 import '../providers/base_provider.dart';
@@ -13,10 +14,14 @@ final riveGamificationServiceProvider = Provider<RiveGamificationService>((ref) 
   return RiveGamificationService(ref);
 });
 
+final riveStateServiceProvider = Provider<RiveStateService>((ref) {
+  return RiveStateService(dio: ref.watch(client));
+});
+
 class RiveGamificationService {
   final Ref _ref;
   RiveGameGuideController? _controller;
-  final RiveStateService _stateService = RiveStateService();
+  RiveStateService get _stateService => _ref.read(riveStateServiceProvider);
 
   RiveGamificationService(this._ref);
 
