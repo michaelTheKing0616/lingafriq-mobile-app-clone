@@ -77,9 +77,12 @@ class _CastStageState extends State<CastStage> {
   Widget build(BuildContext context) {
     final pose = widget.session.pose;
     Widget child = LingAiCharacter.forState(
-      activity: pose.activity,
+      activity: widget.session.gesture == 'wave' ? 'waving' : pose.activity,
       expression: pose.expression,
       decorative: true,
+      reducedMotion: pose.reducedMotion,
+      speechLevel: pose.jawOpen,
+      gestureSerial: widget.session.gestureSerial,
     );
     if (widget.onTap != null) {
       child = GestureDetector(

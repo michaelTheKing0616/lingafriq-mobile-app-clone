@@ -38,7 +38,6 @@ import 'config/secrets_manager.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rive/rive.dart';
 import 'app_theme.dart';
-import 'avatars/runtime/rive_file_cache.dart';
 import 'screens/splash/splash_ready_gate.dart';
 import 'screens/splash/splash_screen_material3.dart';
 import 'utils/performance_utils.dart';
@@ -248,7 +247,6 @@ Future<PreparedLaunch> _prepareLaunch(Stopwatch coldStart) async {
     deferred: {
       'offline': _startDeferredServices,
       'recommendations': () => SmartRecommendationsService().initialize(),
-      'rive_cast': () => RiveFileCache.instance.load(RiveRuntimeAssets.cast),
     },
     onFirstFrame: (task) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

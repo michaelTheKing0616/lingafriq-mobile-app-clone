@@ -722,6 +722,7 @@ class AvatarController {
   void wave() {
     session.fire('wave');
     setEmotion(AvatarEmotion.happy);
+    session.finishWaveRequest();
   }
 
   void nod() => session.fire('nod');

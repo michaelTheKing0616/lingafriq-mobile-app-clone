@@ -1180,11 +1180,13 @@ class _AuthenticPronunciationStageState
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            LingAiMascot(
-              pose: said
-                  ? LingAiMascotPose.thumbsUp
-                  : LingAiMascotPose.determined,
-              size: 96,
+            SizedBox(
+              width: 96,
+              height: 96,
+              child: LingAiCharacter.forState(
+                activity: said ? 'encouraging' : 'listening',
+                expression: said ? 'proud' : 'curious',
+              ),
             ),
             const SizedBox(width: 8),
             Expanded(

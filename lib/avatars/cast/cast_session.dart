@@ -91,6 +91,10 @@ class CastSession extends ChangeNotifier {
   ViewModelInstance? _bound;
   ViewModelInstanceTrigger? _tapped;
   VoidCallback? onTapped;
+
+  /// Increments whenever a gesture is requested, so the LingAI rig can react.
+  int gestureSerial = 0;
+  String? gesture;
   LipSyncTrack? _track;
   Duration _audioPosition = Duration.zero;
 
@@ -141,6 +145,15 @@ class CastSession extends ChangeNotifier {
       return true;
     }());
     _bound?.trigger(trigger)?.trigger();
+    gestureSerial++;
+    if (trigger == 'wave') gesture = 'wave';
+    notifyListeners();
+  }
+
+  void finishWaveRequest() {
+    gesture = 'wave';
+    gestureSerial++;
+    notifyListeners();
   }
 
   void energy(double value) => _set(pose.copyWith(energy: value.clamp(0, 1)));
@@ -149,7 +162,10 @@ class CastSession extends ChangeNotifier {
     _set(pose.copyWith(viseme: value, jawOpen: jaw.clamp(0, 1)));
   }
 
-  void reducedMotion(bool on) => _set(pose.copyWith(reducedMotion: on));
+  void reducedMotion(bool on) {
+    if (pose.reducedMotion == on) return;
+    _set(pose.copyWith(reducedMotion: on));
+  }
 
   void wheelchair(bool on) => _set(pose.copyWith(wheelchair: on));
 
@@ -223,6 +239,9 @@ class CastSession extends ChangeNotifier {
   }
 
   void _set(CastPose next) {
+    if (next.activity != pose.activity || next.expression != pose.expression) {
+      gesture = null;
+    }
     pose = next;
     _writePose();
     notifyListeners();

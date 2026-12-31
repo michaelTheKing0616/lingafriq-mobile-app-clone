@@ -1,3 +1,5 @@
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -37,11 +39,19 @@ class GamekitDuelOpponentStrip extends StatelessWidget {
       backgroundColor: isBot
           ? theme.colorScheme.secondaryContainer
           : theme.colorScheme.primaryContainer,
-      child: Icon(
-        isBot ? Icons.smart_toy_outlined : Icons.person_outline,
-        semanticLabel: isBot ? GamekitBotLabelCopy.title : 'Opponent',
-        size: 28.sp,
-      ),
+      child: isBot
+          ? Padding(
+              padding: EdgeInsets.all(4.sp),
+              child: const LingAiCharacter(
+                pose: LingAiMascotPose.idle,
+                semanticLabel: GamekitBotLabelCopy.title,
+              ),
+            )
+          : Icon(
+              Icons.person_outline,
+              semanticLabel: 'Opponent',
+              size: 28.sp,
+            ),
     );
 
     final nameRow = Row(

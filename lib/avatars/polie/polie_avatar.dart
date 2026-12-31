@@ -53,32 +53,13 @@ class PolieAvatar extends StatefulWidget {
   State<PolieAvatar> createState() => _PolieAvatarState();
 }
 
-class _PolieAvatarState extends State<PolieAvatar>
-    with TickerProviderStateMixin {
+class _PolieAvatarState extends State<PolieAvatar> {
   AvatarController? _controller;
-  late AnimationController _pulseController;
-  late AnimationController _glowController;
-  late AnimationController _particleController;
   bool _isLoaded = false;
 
   @override
   void initState() {
     super.initState();
-
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2000),
-    )..repeat(reverse: true);
-
-    _glowController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 3000),
-    )..repeat(reverse: true);
-
-    _particleController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 5000),
-    )..repeat();
 
     _initializeController();
   }
@@ -96,14 +77,6 @@ class _PolieAvatarState extends State<PolieAvatar>
   }
 
   @override
-  void dispose() {
-    _pulseController.dispose();
-    _glowController.dispose();
-    _particleController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: widget.interactive ? _handleTap : null,
@@ -113,11 +86,16 @@ class _PolieAvatarState extends State<PolieAvatar>
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // Aura effect
-            if (widget.showAura) _buildAura(),
-
-            // Particles
-            if (widget.showParticles) _buildParticles(),
+            // Flat supporting disc replaces the former aura and particles.
+            if (widget.showAura || widget.showParticles)
+              Container(
+                width: widget.size,
+                height: widget.size,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Color(0xFFFBEAE7),
+                ),
+              ),
 
             // Main avatar
             _buildAvatar(),
@@ -125,41 +103,6 @@ class _PolieAvatarState extends State<PolieAvatar>
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildAura() {
-    return AnimatedBuilder(
-      animation: _pulseController,
-      builder: (context, child) {
-        final scale = 1.0 + (_pulseController.value * 0.1);
-        return Transform.scale(
-          scale: scale,
-          child: Container(
-            width: widget.size * 1.4,
-            height: widget.size * 1.4,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: PolieAvatarColors.auraGradient,
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildParticles() {
-    return AnimatedBuilder(
-      animation: _particleController,
-      builder: (context, child) {
-        return CustomPaint(
-          size: Size(widget.size * 1.5, widget.size * 1.5),
-          painter: _ParticlePainter(
-            progress: _particleController.value,
-            color: PolieAvatarColors.electricTeal,
-          ),
-        );
-      },
     );
   }
 
@@ -182,57 +125,6 @@ class _PolieAvatarState extends State<PolieAvatar>
     HapticFeedback.lightImpact();
     _controller?.wave();
     widget.onTap?.call();
-  }
-}
-
-/// Particle painter for ambient effect
-class _ParticlePainter extends CustomPainter {
-  final double progress;
-  final Color color;
-
-  _ParticlePainter({required this.progress, required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color.withValues(alpha: 0.6)
-      ..style = PaintingStyle.fill;
-
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2;
-
-    // Draw orbiting particles
-    for (int i = 0; i < 8; i++) {
-      final angle = (progress * 2 * 3.14159) + (i * 3.14159 / 4);
-      final particleRadius = radius * (0.7 + (i % 3) * 0.1);
-      final x = center.dx + particleRadius * _cos(angle);
-      final y = center.dy + particleRadius * _sin(angle);
-
-      final particleSize = 2.0 + (i % 3);
-      final opacity = 0.3 + ((i % 4) * 0.15);
-
-      paint.color = color.withValues(alpha: opacity);
-      canvas.drawCircle(Offset(x, y), particleSize, paint);
-    }
-  }
-
-  double _cos(double angle) => _cosApprox(angle);
-  double _sin(double angle) => _sinApprox(angle);
-
-  // Simple approximations to avoid importing dart:math
-  double _cosApprox(double x) {
-    x = x % (2 * 3.14159);
-    return 1 - (x * x / 2) + (x * x * x * x / 24);
-  }
-
-  double _sinApprox(double x) {
-    x = x % (2 * 3.14159);
-    return x - (x * x * x / 6) + (x * x * x * x * x / 120);
-  }
-
-  @override
-  bool shouldRepaint(_ParticlePainter oldDelegate) {
-    return oldDelegate.progress != progress;
   }
 }
 
@@ -263,7 +155,7 @@ class PolieSpeakingIndicator extends StatefulWidget {
   const PolieSpeakingIndicator({
     super.key,
     required this.isSpeaking,
-    this.color = PolieAvatarColors.electricTeal,
+    this.color = const Color(0xFFC7463A),
   });
 
   @override

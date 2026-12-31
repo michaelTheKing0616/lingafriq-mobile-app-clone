@@ -3,9 +3,9 @@ import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/widgets/learning_path/path_tokens.dart';
-import 'package:rive/rive.dart' as rive;
+import 'dart:math' as math;
 
-/// Polie moods from polie_path.riv / PolieVM (v3).
+/// LingAI moods on the learning path.
 enum PoliePathMood { idle, cheer, pointUp, sleepy }
 
 String poliePathMoodWireName(PoliePathMood mood) {
@@ -23,7 +23,7 @@ String poliePathMoodWireName(PoliePathMood mood) {
 
 const String kPoliePathRivAsset = 'assets/rive/path/polie_path.riv';
 
-/// Polie on the lesson path: Rive when licensed asset exists; labelled still otherwise (P7-953 AC4).
+/// LingAI on the lesson path, rendered by the shared character widget.
 class PoliePathMascot extends StatefulWidget {
   const PoliePathMascot({
     super.key,
@@ -54,10 +54,6 @@ class PoliePathMascot extends StatefulWidget {
 class _PoliePathMascotState extends State<PoliePathMascot>
     with SingleTickerProviderStateMixin {
   late final AnimationController _bob;
-  final bool _assetOk = false;
-  rive.RiveWidgetController? _controller;
-  rive.ViewModelInstance? _vm;
-
   @override
   void initState() {
     super.initState();
@@ -80,17 +76,11 @@ class _PoliePathMascotState extends State<PoliePathMascot>
       } else {
         _bob.repeat(reverse: true);
       }
-      _vm?.boolean('reducedMotion')?.value = widget.reducedMotion;
-    }
-    if (oldWidget.mood != widget.mood) {
-      _vm?.enumerator('mood')?.value = poliePathMoodWireName(widget.mood);
     }
   }
 
   @override
   void dispose() {
-    _vm?.dispose();
-    _controller?.dispose();
     _bob.dispose();
     super.dispose();
   }
@@ -107,7 +97,6 @@ class _PoliePathMascotState extends State<PoliePathMascot>
         label: widget.polieLabel,
         animate: !widget.reducedMotion,
         bob: _bob,
-        hintRiveReady: _assetOk,
         compact: widget.compact,
       ),
     );
@@ -117,7 +106,6 @@ class _PoliePathMascotState extends State<PoliePathMascot>
       label: widget.polieLabel,
       child: GestureDetector(
         onTap: () {
-          _vm?.trigger('tapped')?.trigger();
           widget.onTap?.call();
         },
         behavior: HitTestBehavior.opaque,
@@ -127,7 +115,7 @@ class _PoliePathMascotState extends State<PoliePathMascot>
   }
 }
 
-/// Static / lightly bobbing Polie frame (Rive absent, unlicensed, or reduced motion).
+/// Static or lightly moving LingAI frame (still under reduced motion).
 class PoliePathStillFrame extends StatelessWidget {
   const PoliePathStillFrame({
     super.key,
@@ -192,13 +180,17 @@ class PoliePathStillFrame extends StatelessWidget {
       ),
     );
 
-    if (animate && bob != null) {
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (animate && bob != null && !still) {
       body = AnimatedBuilder(
         animation: bob!,
         builder: (context, child) {
+          // Zero at the initial frame; eases in and out of each gentle breath.
           final t = bob!.value;
+          final eased = (1 - math.cos(t * math.pi)) / 2;
+          final amplitude = mood == PoliePathMood.sleepy ? 1.5 : 3.0;
           return Transform.translate(
-            offset: Offset(0, (t - 0.5) * 6),
+            offset: Offset(0, -eased * amplitude),
             child: child,
           );
         },

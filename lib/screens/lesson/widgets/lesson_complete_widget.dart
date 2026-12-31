@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,9 +22,7 @@ const kLessonResultAccuracy = ModernGriotColors.primary;
 const kLessonResultTime = LingAfriqTokens.hexFFA3322B;
 
 /// LingAI art that celebrates the learner.
-const kLessonCompleteCast = [
-  'assets/images/mascots/mascot_celebrate.png',
-];
+const kLessonCompleteCast = LingAiCharacter.lessonCompleteCast;
 
 /// Lesson complete (lesson-flow pack: cheering characters over a ground line,
 /// big headline, labelled stat tiles, actions pinned to a bottom bar).

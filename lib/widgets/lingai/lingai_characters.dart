@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:lingafriq/widgets/lingai/lingai_character.dart';
-import 'package:lingafriq/theme/lingafriq_fonts.dart';
 
 /// Poses of the LingAfriq bean mascot (reactions, empty states, celebrations).
 enum LingAiMascotPose {
@@ -54,7 +53,7 @@ class LingAiMascot extends StatelessWidget {
 }
 
 /// Calm neutral avatar for the LingAI guide using Tope's full-color bean
-/// mascot (or live Rive guide when requested) with no outer border or glow.
+/// mascot, rendered through the shared LingAI character, without glow.
 class LingAiGuideAvatar extends StatelessWidget {
   const LingAiGuideAvatar({
     super.key,
@@ -224,8 +223,8 @@ class LingAiRoleplayCharacter {
   }
 }
 
-/// Crisp warm-palette monogram portrait for roleplay characters.
-/// Uses flat brand colours with verified text contrast (dark ink on orange/gold).
+/// LingAI in a roleplay role. The role's name remains available to screen
+/// readers and in the surrounding conversation.
 class LingAiCharacterPortrait extends StatelessWidget {
   const LingAiCharacterPortrait({
     super.key,
@@ -236,36 +235,24 @@ class LingAiCharacterPortrait extends StatelessWidget {
   final LingAiRoleplayCharacter character;
   final double size;
 
-  static const _swatches = <(Color bg, Color fg)>[
-    (Color(0xFFEB8937), Color(0xFF2B2320)), // orange + dark ink
-    (Color(0xFFC7463A), Color(0xFFFFFFFF)), // brand red + white
-    (Color(0xFFF7CB46), Color(0xFF2B2320)), // gold + dark ink
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final hash = character.preset.codeUnits.fold<int>(0, (a, b) => a + b);
-    final (bg, fg) = _swatches[hash % _swatches.length];
     return Semantics(
       label: '${character.name}, ${character.role}',
       image: true,
+      excludeSemantics: true,
       child: Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(
-          color: bg,
+        padding: EdgeInsets.all(size * 0.08),
+        decoration: const BoxDecoration(
+          color: Color(0xFFFBEAE7),
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
-        child: Text(
-          character.initials,
-          style: TextStyle(
-            fontFamily: LingAfriqFonts.display,
-            color: fg,
-            fontWeight: FontWeight.w800,
-            fontSize: size * 0.36,
-            letterSpacing: 0.3,
-          ),
+        child: const LingAiCharacter(
+          pose: LingAiMascotPose.welcome,
+          decorative: true,
         ),
       ),
     );

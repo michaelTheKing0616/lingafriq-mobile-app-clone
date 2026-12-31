@@ -36,7 +36,12 @@ class _RiveGlobalGuideState extends ConsumerState<RiveGlobalGuide> {
     
     // Load Rive asset and connect to gamification service
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await RiveAssetLoader.loadRiveAsset(_controller);
+      try {
+        await RiveAssetLoader.loadRiveAsset(_controller);
+      } catch (_) {
+        // LingAiCharacter renders its own fallback if the artwork cannot load.
+      }
+      if (!mounted) return;
       ref.read(riveGamificationServiceProvider).setController(_controller);
     });
   }

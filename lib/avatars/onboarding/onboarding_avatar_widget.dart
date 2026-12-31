@@ -1,6 +1,5 @@
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:lingafriq/widgets/lingai/lingai_character.dart';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../director/avatar_director.dart';
@@ -11,8 +10,7 @@ import 'package:lingafriq/design/tokens.g.dart';
 
 /// Onboarding Avatar Widget - Animated guide for onboarding steps
 ///
-/// Loads a Rive avatar if .riv assets exist; otherwise renders a polished
-/// character portrait fallback with layered gradients, glow, and themed icons.
+/// Renders the shared LingAI character, including while its session loads.
 /// The entrance animation fires unconditionally so the widget is never invisible.
 class OnboardingAvatarWidget extends StatefulWidget {
   final OnboardingStep step;
@@ -45,7 +43,6 @@ class _OnboardingAvatarWidgetState extends State<OnboardingAvatarWidget>
   AvatarController? _controller;
   late AnimationController _entranceController;
   late AnimationController _floatController;
-  late AnimationController _pulseController;
   bool _hasRiveArtboard = false;
 
   @override
@@ -62,11 +59,6 @@ class _OnboardingAvatarWidgetState extends State<OnboardingAvatarWidget>
       duration: const Duration(milliseconds: 2500),
     );
 
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1800),
-    );
-
     _loadAvatar();
   }
 
@@ -79,12 +71,9 @@ class _OnboardingAvatarWidgetState extends State<OnboardingAvatarWidget>
     // Honour the OS reduce-motion setting: idle loops stay still.
     if (_reduceMotion) {
       _floatController.stop();
-      _pulseController.stop();
       _floatController.value = 0.5;
-      _pulseController.value = 0;
     } else if (!_floatController.isAnimating) {
       _floatController.repeat(reverse: true);
-      _pulseController.repeat(reverse: true);
     }
   }
 
@@ -132,7 +121,6 @@ class _OnboardingAvatarWidgetState extends State<OnboardingAvatarWidget>
   void dispose() {
     _entranceController.dispose();
     _floatController.dispose();
-    _pulseController.dispose();
     super.dispose();
   }
 
@@ -213,168 +201,63 @@ class _OnboardingAvatarWidgetState extends State<OnboardingAvatarWidget>
   }
 
   Widget _buildRiveAvatar(OnboardingAvatarInfo info) {
-    return Container(
+    // Flat version of the full circle behind LingAI; no glow.
+    return DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: info.primaryColor.withValues(alpha: 0.3),
-            blurRadius: 20,
-            spreadRadius: 5,
-          ),
-        ],
+        color: info.primaryColor.withValues(alpha: 0.3),
       ),
       child: CastStage(session: _controller!.session),
     );
   }
 
-  /// Rich character portrait — multi-layer design:
-  ///   1. Outer pulsing glow ring
-  ///   2. Decorative dashed orbit
-  ///   3. Gradient-filled circle
-  ///   4. Character still at centre
-  ///   5. Themed icon badge in bottom-right
+  /// LingAI portrait on a flat, warm disc while the session loads.
   Widget _buildCharacterPortrait(OnboardingAvatarInfo info) {
     final innerSize = widget.size * 0.78;
     final badgeSize = widget.size * 0.28;
 
-    return AnimatedBuilder(
-      animation: _pulseController,
-      builder: (context, child) {
-        final pulse = 0.92 + 0.08 * _pulseController.value;
-        return Transform.scale(scale: pulse, child: child);
-      },
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Outer glow ring
-          Container(
-            width: widget.size,
-            height: widget.size,
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Container(
+          width: innerSize,
+          height: innerSize,
+          padding: EdgeInsets.all(innerSize * 0.05),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0xFFFBEAE7),
+            border: Border.all(color: const Color(0xFFE8D5CF)),
+          ),
+          child: Center(
+            child: LingAiCharacter(
+              pose: LingAiMascotPose.welcome,
+              width: innerSize,
+              height: innerSize,
+              decorative: true,
+              errorBuilder: (_, _, _) =>
+                  Center(child: Icon(info.icon, size: innerSize * 0.42)),
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: widget.size * 0.02,
+          right: widget.size * 0.06,
+          child: Container(
+            width: badgeSize,
+            height: badgeSize,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  info.primaryColor.withValues(alpha: 0.25),
-                  info.primaryColor.withValues(alpha: 0.08),
-                  Colors.transparent,
-                ],
-                stops: const [0.6, 0.85, 1.0],
-              ),
+              color: Theme.of(context).colorScheme.surface,
+              border: Border.all(color: const Color(0xFFC7463A), width: 1.5),
+            ),
+            child: Icon(
+              info.icon,
+              size: badgeSize * 0.55,
+              color: const Color(0xFFAD3328),
             ),
           ),
-
-          // Decorative ring
-          CustomPaint(
-            size: Size(widget.size * 0.92, widget.size * 0.92),
-            painter: _OrbitRingPainter(
-              color: info.primaryColor.withValues(alpha: 0.3),
-              dotCount: 12,
-            ),
-          ),
-
-          // Main circle with gradient
-          Container(
-            width: innerSize,
-            height: innerSize,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  info.primaryColor,
-                  info.secondaryColor,
-                  info.secondaryColor.withValues(alpha: 0.85),
-                ],
-                stops: const [0.0, 0.6, 1.0],
-              ),
-              border: Border.all(
-                color: Theme.of(
-                  context,
-                ).colorScheme.onPrimary.withValues(alpha: 0.35),
-                width: 2.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: info.primaryColor.withValues(alpha: 0.45),
-                  blurRadius: 24,
-                  spreadRadius: 2,
-                ),
-                BoxShadow(
-                  color: info.secondaryColor.withValues(alpha: 0.2),
-                  blurRadius: 40,
-                  spreadRadius: 8,
-                ),
-              ],
-            ),
-            // The character's own still, never an emoji stand-in.
-            child: Center(
-              child: LingAiCharacter(
-                pose: LingAiMascotPose.welcome,
-                width: innerSize,
-                height: innerSize,
-                decorative: true,
-                errorBuilder: (_, _, _) =>
-                    Center(child: Icon(info.icon, size: innerSize * 0.42)),
-              ),
-            ),
-          ),
-
-          // Inner highlight (top-left shine)
-          Positioned(
-            top: widget.size * 0.14,
-            left: widget.size * 0.18,
-            child: Container(
-              width: innerSize * 0.22,
-              height: innerSize * 0.15,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(100),
-                gradient: LinearGradient(
-                  colors: [
-                    Theme.of(
-                      context,
-                    ).colorScheme.onPrimary.withValues(alpha: 0.45),
-                    Theme.of(
-                      context,
-                    ).colorScheme.onPrimary.withValues(alpha: 0.0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // Icon badge (bottom-right)
-          Positioned(
-            bottom: widget.size * 0.02,
-            right: widget.size * 0.06,
-            child: Container(
-              width: badgeSize,
-              height: badgeSize,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Theme.of(context).colorScheme.surface,
-                border: Border.all(
-                  color: info.primaryColor.withValues(alpha: 0.5),
-                  width: 2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.15),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Icon(
-                info.icon,
-                size: badgeSize * 0.55,
-                color: info.primaryColor,
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -413,41 +296,6 @@ class _OnboardingAvatarWidgetState extends State<OnboardingAvatarWidget>
       ),
     ).animate().fadeIn(delay: 500.ms).slideY(begin: 0.2, end: 0);
   }
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Decorative orbit-ring painter
-// ═══════════════════════════════════════════════════════════════════════════
-class _OrbitRingPainter extends CustomPainter {
-  final Color color;
-  final int dotCount;
-
-  _OrbitRingPainter({required this.color, this.dotCount = 12});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final centre = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2;
-
-    // Dashed ring
-    final ringPaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    canvas.drawCircle(centre, radius, ringPaint);
-
-    // Small dots around the ring
-    final dotPaint = Paint()..color = color;
-    for (var i = 0; i < dotCount; i++) {
-      final angle = (2 * pi * i) / dotCount;
-      final dx = centre.dx + radius * cos(angle);
-      final dy = centre.dy + radius * sin(angle);
-      canvas.drawCircle(Offset(dx, dy), 2.5, dotPaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

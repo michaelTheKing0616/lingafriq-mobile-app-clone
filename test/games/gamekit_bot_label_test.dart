@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +31,13 @@ void main() {
     await tester.pump();
     expect(find.text('Bot'), findsWidgets);
     expect(find.textContaining('Practice opponent'), findsOneWidget);
-    expect(find.byIcon(Icons.smart_toy_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.smart_toy_outlined), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is LingAiCharacter && w.semanticLabel != null && !w.decorative,
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('gamekit_bot_label_playing golden', (tester) async {

@@ -1,3 +1,5 @@
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:lingafriq/design/brand_fill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1160,7 +1162,13 @@ class _PolieTile extends StatelessWidget {
         key: const Key('gc-polie'),
         leading: const CircleAvatar(
           backgroundColor: Color(0xFFFBEAE7),
-          child: Icon(Icons.smart_toy_outlined, color: _chatRed),
+          child: Padding(
+            padding: EdgeInsets.all(4),
+            child: LingAiCharacter(
+              pose: LingAiMascotPose.wave,
+              decorative: true,
+            ),
+          ),
         ),
         title: Text(
           l.gcPolieTitle,
@@ -1315,7 +1323,13 @@ class _Avatar extends StatelessWidget {
       foregroundImage: m.avatarUrl == null ? null : NetworkImage(m.avatarUrl!),
       onForegroundImageError: m.avatarUrl == null ? null : (_, _) {},
       child: m.isPolie
-          ? const Icon(Icons.smart_toy_outlined, size: 18, color: _chatRed)
+          ? const Padding(
+              padding: EdgeInsets.all(3),
+              child: LingAiCharacter(
+                pose: LingAiMascotPose.welcome,
+                decorative: true,
+              ),
+            )
           : Text(
               initial,
               style: const TextStyle(

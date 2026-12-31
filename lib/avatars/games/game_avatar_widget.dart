@@ -1,3 +1,5 @@
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
+import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -100,59 +102,19 @@ class _GameAvatarWidgetState extends State<GameAvatarWidget>
       return _buildFallbackAvatar(size);
     }
 
-    return Container(
+    return SizedBox(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: _getCategoryColor().withValues(alpha: 0.3),
-            blurRadius: 15,
-            spreadRadius: 3,
-          ),
-        ],
-      ),
       child: CastStage(session: _controller!.session),
     );
   }
 
   Widget _buildFallbackAvatar(double size) {
-    return Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                _getCategoryColor(),
-                _getCategoryColor().withValues(alpha: 0.7),
-              ],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: _getCategoryColor().withValues(alpha: 0.4),
-                blurRadius: 15,
-                spreadRadius: 3,
-              ),
-            ],
-          ),
-          child: Center(
-            child: Icon(
-              _getCategoryIcon(),
-              size: size * 0.5,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
-          ),
-        )
-        .animate(onPlay: (c) => c.repeat(reverse: true))
-        .scale(
-          begin: const Offset(1, 1),
-          end: const Offset(1.05, 1.05),
-          duration: 1.seconds,
-        );
+    return SizedBox(
+      width: size,
+      height: size,
+      child: const LingAiCharacter(pose: LingAiMascotPose.welcome),
+    );
   }
 
   Widget _buildSpeechBubble() {
@@ -180,32 +142,6 @@ class _GameAvatarWidgetState extends State<GameAvatarWidget>
         textAlign: TextAlign.center,
       ),
     ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.2, end: 0);
-  }
-
-  Color _getCategoryColor() {
-    switch (widget.category) {
-      case GameCategory.vocabulary:
-        return LingAfriqTokens.hexFF00D4AA; // Teal for Malaika
-      case GameCategory.cultural:
-        return LingAfriqTokens.hexFFD4AF37; // Gold for Baba
-      case GameCategory.pronunciation:
-        return LingAfriqTokens.hexFF9B59B6; // Purple for Okonkwo
-      case GameCategory.grammar:
-        return LingAfriqTokens.hexFF3498DB; // Blue for Nneka
-    }
-  }
-
-  IconData _getCategoryIcon() {
-    switch (widget.category) {
-      case GameCategory.vocabulary:
-        return Icons.auto_stories;
-      case GameCategory.cultural:
-        return Icons.public;
-      case GameCategory.pronunciation:
-        return Icons.record_voice_over;
-      case GameCategory.grammar:
-        return Icons.format_shapes;
-    }
   }
 
   void _handleTap() {

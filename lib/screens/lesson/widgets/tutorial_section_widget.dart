@@ -1,4 +1,3 @@
-import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
 import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 import 'lq_kit.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
@@ -17,12 +16,7 @@ import '../models/lesson_content.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
 
 /// LingAI poses used by the presenter, varied per section.
-const List<String> kTutorialSpeakers = [
-  'assets/images/mascots/mascot_wave.png',
-  'assets/images/mascots/mascot_welcome.png',
-  'assets/images/mascots/mascot_thumbs_up.png',
-  'assets/images/mascots/mascot_idle.png',
-];
+const List<String> kTutorialSpeakers = LingAiCharacter.tutorialSpeakers;
 
 /// Teach step (lesson-flow pack: character + speech bubble, play button,
 /// example, one primary action). The body fills the viewport so short
@@ -181,10 +175,7 @@ class _TutorialSectionWidgetState extends ConsumerState<TutorialSectionWidget> {
                               ExcludeSemantics(
                   child: LingAiCharacter(
                     key: const Key('tutorial-speaker'),
-                    pose: LingAiMascotPose.values.firstWhere(
-                      (p) => p.assetPath == topSpeaker,
-                      orElse: () => LingAiMascotPose.welcome,
-                    ),
+                    pose: LingAiCharacter.poseForTutorialSpeaker(topSpeaker),
                     width: speakerH >= 96 ? 96 : 68,
                     height: speakerH >= 96 ? 96 : 68,
                     decorative: true,
@@ -485,10 +476,7 @@ class _PhraseBubble extends StatelessWidget {
                   ExcludeSemantics(
                     child: LingAiCharacter(
                       key: const Key('tutorial-speaker'),
-                      pose: LingAiMascotPose.values.firstWhere(
-                        (p) => p.assetPath == speaker,
-                        orElse: () => LingAiMascotPose.welcome,
-                      ),
+                      pose: LingAiCharacter.poseForTutorialSpeaker(speaker),
                       width: artSize,
                       height: artSize,
                       decorative: true,
@@ -515,10 +503,7 @@ class _PhraseBubble extends StatelessWidget {
             height: speakerHeight,
             child: LingAiCharacter(
               key: const Key('tutorial-speaker'),
-              pose: LingAiMascotPose.values.firstWhere(
-                (p) => p.assetPath == speaker,
-                orElse: () => LingAiMascotPose.welcome,
-              ),
+              pose: LingAiCharacter.poseForTutorialSpeaker(speaker),
               alignment: Alignment.bottomCenter,
               decorative: true,
             ),

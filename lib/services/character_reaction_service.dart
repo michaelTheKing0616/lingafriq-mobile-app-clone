@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lingafriq/widgets/animations/polie_reaction_widget.dart';
 
 /// Service for character (Polie) reactions without shipping Lottie JSON.
-/// Uses [PolieReactionWidget] with CustomPainter + flutter_animate for
+/// Uses [PolieReactionWidget] with the shared LingAI character for
 /// consistent, app-wide reaction animations.
 class CharacterReactionService {
   CharacterReactionService._();

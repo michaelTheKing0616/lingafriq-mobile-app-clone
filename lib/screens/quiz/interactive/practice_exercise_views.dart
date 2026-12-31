@@ -1,3 +1,4 @@
+import 'package:lingafriq/widgets/lingai/lingai_character.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -1427,9 +1428,15 @@ class _NativeClipState extends State<_NativeClip> {
                 right: 0,
                 bottom: 0,
                 child: Center(
-                  child: CustomPaint(
-                    size: const Size(190, 200),
-                    painter: _SpeakerSilhouette(),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 42),
+                    child: LingAiCharacter.forState(
+                      activity: 'speaking',
+                      expression: 'neutral',
+                      width: 152,
+                      height: 152,
+                      decorative: true,
+                    ),
                   ),
                 ),
               ),
@@ -1512,48 +1519,6 @@ class _NativeClipState extends State<_NativeClip> {
   }
 }
 
-/// Simple original line-art bust of a speaker (same stroke style).
-class _SpeakerSilhouette extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.height / 200;
-    canvas.scale(s);
-    final p = Paint()
-      ..color = LqColors.ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
-      ..strokeCap = StrokeCap.round;
-    canvas.drawCircle(const Offset(95, 62), 34, p);
-    final body = Path()
-      ..moveTo(20, 200)
-      ..quadraticBezierTo(26, 120, 95, 112)
-      ..quadraticBezierTo(164, 120, 170, 200);
-    canvas.drawPath(body, p);
-    final smile = Path()
-      ..moveTo(82, 72)
-      ..quadraticBezierTo(95, 82, 108, 72);
-    canvas.drawPath(smile, p);
-    // sound lines
-    for (var i = 0; i < 2; i++) {
-      canvas.drawArc(
-        Rect.fromCircle(center: const Offset(150, 60), radius: 14.0 + i * 10),
-        -0.7,
-        1.4,
-        false,
-        Paint()
-          ..color = LqColors.accent
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// ELSA-style roleplay task checklist.
 class _Roleplay extends StatefulWidget {
   const _Roleplay({
     required this.scene,
