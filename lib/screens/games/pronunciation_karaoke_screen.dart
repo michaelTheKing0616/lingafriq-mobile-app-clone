@@ -42,6 +42,8 @@ class _PronunciationKaraokeGameState
   Widget build(BuildContext context) {
     return EchoKaraokeScreen(
       language: widget.language,
+      level: widget.level,
+      sessionResolver: waitForGameSession,
       onBack: widget.onBack ?? () => Navigator.of(context).pop(),
     );
   }

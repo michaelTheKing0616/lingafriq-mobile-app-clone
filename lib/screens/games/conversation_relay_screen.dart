@@ -563,6 +563,13 @@ class _ConversationRelayGameState
     if (!check.isAvailable || reply == null || reply.isEmpty) {
       setState(() {
         _waiting = false;
+        if (_history.isNotEmpty && _history.last['type'] == 'user') {
+          _history.removeLast();
+        }
+        if (_controller.text.isEmpty) {
+          _controller.text = text;
+          _controller.selection = TextSelection.collapsed(offset: text.length);
+        }
         _checkNotice = l10nOf(context).conversationRelay080CheckUnavailable;
       });
       return;
@@ -570,8 +577,21 @@ class _ConversationRelayGameState
 
     setState(() {
       _history.add({'type': 'partner', 'text': reply});
-      _waiting = false;
     });
+
+    // Keep input locked while saving so the same turn cannot be sent twice.
+    await recordRoundTurn(
+      index: _itemIndex,
+      cardId: item.id,
+      result: GameResult.correct,
+      confidence: 1.0,
+      feedback: turnFeedbackWithWord(
+        {'prompt': item.prompt, 'partner_reply': reply},
+        word: text,
+      ),
+      userAction: text,
+    );
+    if (!mounted) return;
 
     if (_itemIndex >= _items.length - 1) {
       await finishGame();
@@ -580,6 +600,7 @@ class _ConversationRelayGameState
 
     setState(() {
       _itemIndex++;
+      _waiting = false;
     });
     _prepareTurn();
   }
@@ -680,11 +701,24 @@ class _ConversationRelayGameState
         if (_checkNotice != null)
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
-            child: Text(
-              _checkNotice!,
-              key: ConversationRelayGame.checkUnavailableKey,
-              style: ModernGriotTypography.bodySmall(context: context),
-              textAlign: TextAlign.center,
+            child: Semantics(
+              liveRegion: true,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.warning_amber_rounded,
+                      size: 18, color: Color(0xFF8A5A00)),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      _checkNotice!,
+                      key: ConversationRelayGame.checkUnavailableKey,
+                      style: ModernGriotTypography.bodySmall(context: context),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         Expanded(

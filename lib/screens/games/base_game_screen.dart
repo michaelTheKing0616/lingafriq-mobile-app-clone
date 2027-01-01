@@ -162,7 +162,62 @@ abstract class BaseGameScreenState<T extends BaseGameScreen> extends ConsumerSta
     super.initState();
     _comboTracker = ComboTracker();
     _loadingFact = gameKitLoadingFact(random: Random(widget.language.hashCode));
-    _initializeGame();
+    unawaited(
+      _initializeGame().whenComplete(() {
+        if (!_initializedCompleter.isCompleted) {
+          _initializedCompleter.complete();
+        }
+      }),
+    );
+  }
+
+  final Completer<void> _initializedCompleter = Completer<void>();
+  final Set<int> _recordedRoundTurns = <int>{};
+  DateTime? _lastRoundTurnAt;
+
+  Future<GameSession?> waitForGameSession() async {
+    await _initializedCompleter.future;
+    return _session;
+  }
+
+  /// Records each answer of a round once through the shared progress path.
+  @protected
+  Future<bool> recordRoundTurn({
+    required int index,
+    required String cardId,
+    required GameResult result,
+    double? confidence,
+    Map<String, dynamic>? feedback,
+    String? userAction,
+    bool deferred = false,
+  }) async {
+    await waitForGameSession();
+    if (!mounted) return false;
+    if (_isFinishingGame || _hasShownCompletionDialog) return false;
+    if (!_recordedRoundTurns.add(index)) return false;
+    final now = DateTime.now();
+    final started = _lastRoundTurnAt ?? _startTime ?? now;
+    _lastRoundTurnAt = now;
+    final durationMs = now.difference(started).inMilliseconds;
+    if (deferred || result == GameResult.skipped) {
+      await ref.read(gameProvider.notifier).completeTurn(
+        cardId: cardId,
+        result: result,
+        durationMs: durationMs,
+        confidence: confidence,
+        feedback: feedback,
+        userAction: userAction,
+      );
+      return true;
+    }
+    return completeTurn(
+      cardId: cardId,
+      result: result,
+      durationMs: durationMs,
+      confidence: confidence,
+      feedback: feedback,
+      userAction: userAction,
+    );
   }
   
   @override
@@ -877,5 +932,62 @@ class _GameHud extends StatelessWidget {
     if (value >= 10000) return '${(value / 1000).toStringAsFixed(1)}K';
     if (value >= 1000) return '${(value / 1000).toStringAsFixed(2)}K';
     return value.toString();
+  }
+}
+
+/// Completes a round for a game that keeps its own results screen.
+/// Uses the same turn, session, progress and XP path as [BaseGameScreen].
+Future<bool> finishStandaloneGameRound({
+  required ProviderContainer container,
+  required GameType gameType,
+  required String language,
+  String? level,
+  GameSession? existingSession,
+  required String cardId,
+  required GameResult result,
+  required int durationMs,
+  double? confidence,
+  Map<String, dynamic>? feedback,
+}) async {
+  try {
+    final gameProv = container.read(gameProvider.notifier);
+    if (existingSession == null) {
+      final user = container.read(userProvider);
+      final userId =
+          user?.id.toString() ?? 'guest_${DateTime.now().millisecondsSinceEpoch}';
+      await gameProv.startGame(
+        userId: userId,
+        gameType: gameType,
+        language: language,
+        level: level,
+        cardCount: 1,
+      );
+    } else {
+      final current = gameProv.currentSession;
+      if (current == null || current.sessionId != existingSession.sessionId) {
+        return false;
+      }
+    }
+    await gameProv.completeTurn(
+      cardId: cardId,
+      result: result,
+      durationMs: durationMs,
+      confidence: confidence,
+      feedback: feedback,
+    );
+    var ended = withSessionWordsFromTurns(await gameProv.endGame());
+    var learnerSaved = true;
+    try {
+      ended = await writeVerifiedPlayEventsForEndedSession(ended);
+    } catch (_) {
+      learnerSaved = false;
+    }
+    await container.read(gamificationProvider.notifier).awardXP(
+      'game_complete',
+      sourceId: '${gameType.name}_${ended.sessionId}',
+    );
+    return learnerSaved;
+  } catch (_) {
+    return false;
   }
 }

@@ -16,6 +16,9 @@ import '../../games/gamekit/game_session.dart' as gamekit_session;
 import '../../games/gamekit/game_turn_context.dart';
 import '../../learning/pronunciation/tone_models.dart';
 import '../../providers/dio_provider.dart' show client;
+import '../../models/game/game_session_model.dart' show GameSession, GameType, GameResult;
+import '../../screens/games/base_game_screen.dart'
+    show finishStandaloneGameRound, turnFeedbackWithWord;
 import '../../services/feature_flag_service.dart';
 import '../../services/lens/lens_scoring_client.dart';
 import '../../services/voice/audio_recording_service.dart';
@@ -47,7 +50,14 @@ class EchoKaraokeScreen extends ConsumerStatefulWidget {
     this.onBack,
     this.initialPhase,
     this.previewPiece,
+    this.level,
+    this.sessionResolver,
+    @visibleForTesting this.recordingForTesting,
   });
+
+  final String? level;
+  final Future<GameSession?> Function()? sessionResolver;
+  final Future<String?> Function()? recordingForTesting;
 
   static const title = 'Echo Karaoke';
   static const instructions =
@@ -96,6 +106,12 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
   String? _lastTakePath;
   late gamekit_session.GameSession _kitSession;
   int _turnCounter = 0;
+  bool _scoringTake = false;
+  bool _progressStarted = false;
+  bool _progressSaving = false;
+  bool _progressFailed = false;
+  bool _initialSessionUsed = false;
+  DateTime _roundStartedAt = DateTime.now();
 
   String get _catalogLanguage =>
       echoKaraokeCatalogCodeForPlayLanguage(widget.language);
@@ -113,6 +129,9 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
     if (widget.initialPhase != null) {
       _phase = widget.initialPhase!;
       _piece = widget.previewPiece;
+      if (widget.recordingForTesting != null) {
+        unawaited(_loadTestToneModel());
+      }
     } else {
       _resolvePracticeMode();
       unawaited(_bootstrap());
@@ -125,6 +144,13 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
     _ampSub?.cancel();
     _recorder.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadTestToneModel() async {
+    final catalog = await loadToneModelsCatalogFromAsset();
+    if (!mounted || _piece == null) return;
+    _toneModel = resolveToneModel(catalog, _piece!.languageCode);
+    _targetContour = targetContourForPiece(_piece!, _toneModel!);
   }
 
   void _resolvePracticeMode() {
@@ -183,7 +209,10 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
 
   void _startRound() {
     final piece = _piece;
-    if (piece == null) return;
+    if (piece == null || _progressSaving || _scoringTake) return;
+    _progressStarted = false;
+    _progressFailed = false;
+    _roundStartedAt = DateTime.now();
     setState(() {
       _phase = EchoKaraokePhase.playing;
       _scrollProgress = 0;
@@ -212,6 +241,8 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
   }
 
   Future<void> _holdMicDown() async {
+    if (_scoringTake || _progressStarted) return;
+    if (widget.recordingForTesting != null) return;
     HapticFeedback.lightImpact();
     final granted = await _recorder.requestPermission();
     if (!mounted) return;
@@ -223,14 +254,20 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
       return;
     }
     await _recorder.startRecording();
+    if (!mounted) return;
     _ampSub?.cancel();
     // Amplitude is not a pitch contour. Do not invent live F0 samples.
     _liveSamples = const [];
   }
 
   Future<void> _releaseMic() async {
+    if (!mounted || _scoringTake || _progressStarted) return;
     _ampSub?.cancel();
-    final path = await _recorder.stopRecording();
+    final testRecording = widget.recordingForTesting;
+    final path = testRecording != null
+        ? await testRecording()
+        : await _recorder.stopRecording();
+    if (!mounted) return;
     _lastTakePath = path;
     await _scoreTake(path);
   }
@@ -262,6 +299,16 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
   }
 
   Future<void> _scoreTake(String? path) async {
+    if (_scoringTake || _progressStarted) return;
+    _scoringTake = true;
+    try {
+      await _scoreTakeOnce(path);
+    } finally {
+      _scoringTake = false;
+    }
+  }
+
+  Future<void> _scoreTakeOnce(String? path) async {
     final piece = _piece;
     final model = _toneModel;
     if (!_takeStillAvailable(path) || piece == null || model == null) {
@@ -356,7 +403,59 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
         _scorerUnsure = gameScore.isUnsure;
       });
 
-      await _recordGraphTurn(gameScore, alignment);
+      _progressStarted = true;
+      _progressSaving = true;
+      _scrollTimer?.cancel();
+      final container = ProviderScope.containerOf(context, listen: false);
+      try {
+        await _recordGraphTurn(gameScore, alignment);
+      } catch (_) {
+        // The shared session below still records the completed round.
+      }
+      final verified =
+          gameScore.source == GameScoreSource.realScorer && !gameScore.isUnsure;
+      final GameResult result;
+      if (!verified) {
+        result = GameResult.skipped;
+      } else if (gameScore.isCorrect) {
+        result = GameResult.correct;
+      } else {
+        result = GameResult.partial;
+      }
+
+      var saved = false;
+      try {
+        GameSession? existing;
+        var canSave = true;
+        if (!_initialSessionUsed && widget.sessionResolver != null) {
+          _initialSessionUsed = true;
+          existing = await widget.sessionResolver!();
+          canSave = existing != null;
+        }
+        if (canSave) {
+          saved = await finishStandaloneGameRound(
+            container: container,
+            gameType: GameType.pronunciationKaraoke,
+            language: widget.language,
+            level: widget.level,
+            existingSession: existing,
+            cardId: piece.id,
+            result: result,
+            durationMs: DateTime.now().difference(_roundStartedAt).inMilliseconds,
+            confidence: verified ? gameScore.accuracy : null,
+            feedback: turnFeedbackWithWord(
+              {'practice': practice},
+              word: piece.lyrics,
+              audioPath: piece.audioUri,
+            ),
+          );
+        }
+      } catch (_) {
+        saved = false;
+      } finally {
+        _progressSaving = false;
+      }
+      _progressFailed = !saved;
       if (!mounted) return;
 
       if (!gameScore.isUnsure && gameScore.accuracy < 0.55) {
@@ -420,7 +519,9 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
     final l10n = l10nOf(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Scaffold(
-      backgroundColor: PanAfricanColors.surface,
+      backgroundColor: Theme.of(context).brightness == Brightness.light
+          ? Colors.white
+          : PanAfricanColors.surface,
       appBar: AppBar(
         title: Text(l10n.echoKaraoke075Title),
         leading: IconButton(
@@ -477,6 +578,22 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (_phase == EchoKaraokePhase.scorerUnsure)
+                    Padding(
+                      padding: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: const Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.warning_amber_rounded,
+                                color: Color(0xFF8A5A00)),
+                            SizedBox(width: 8),
+                            Expanded(child: Text(lensSayUnsureCopy)),
+                          ],
+                        ),
+                      ),
+                    ),
                   if (_practiceNotScored)
                     Padding(
                       padding: EdgeInsets.only(bottom: PanAfricanSpacing.sm),
@@ -546,9 +663,19 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.echoKaraoke075WhyWrong,
-            style: PanAfricanTypography.bodyLarge(context),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.cancel_outlined,
+                  color: Theme.of(context).colorScheme.error),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.echoKaraoke075WhyWrong,
+                  style: PanAfricanTypography.bodyLarge(context),
+                ),
+              ),
+            ],
           ),
           SizedBox(height: PanAfricanSpacing.md),
           PitchLineView(
@@ -601,11 +728,51 @@ class _EchoKaraokeScreenState extends ConsumerState<EchoKaraokeScreen> {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
+          if (_progressFailed)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Semantics(
+                liveRegion: true,
+                child: Row(
+                  children: [
+                    Icon(Icons.error_outline,
+                        color: Theme.of(context).colorScheme.error),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text('Your progress could not be fully saved.'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           SizedBox(height: PanAfricanSpacing.xl),
           FilledButton(
             onPressed: widget.onBack ?? () => Navigator.of(context).maybePop(),
             child: Text(l10n.echoKaraoke075Done),
           ),
+          if (_piece != null && _toneModel != null) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: const ValueKey<String>('echo-karaoke-next'),
+              onPressed: _progressSaving
+                  ? null
+                  : () {
+                      final current = _catalog.indexWhere(
+                        (piece) => piece.id == _piece!.id,
+                      );
+                      if (current >= 0 && current + 1 < _catalog.length) {
+                        _piece = _catalog[current + 1];
+                        _targetContour =
+                            targetContourForPiece(_piece!, _toneModel!);
+                      }
+                      _lastTakePath = null;
+                      _scrollProgress = 0;
+                      _startRound();
+                    },
+              icon: const Icon(Icons.replay),
+              label: const Text('Practice again'),
+            ),
+          ],
         ],
       ),
     );

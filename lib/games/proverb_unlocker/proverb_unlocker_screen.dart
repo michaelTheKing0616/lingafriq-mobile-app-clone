@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/brand_fill.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 
 import '../../models/game/game_session_model.dart';
@@ -34,6 +35,7 @@ class ProverbUnlockerScreen extends BaseGameScreen {
 
   static const Key emptyKey = ValueKey<String>('proverb-unlocker-empty');
   static const Key retryKey = ValueKey<String>('proverb-unlocker-retry');
+  static const Key nextKey = ValueKey<String>('proverb-unlocker-next');
 
   @override
   GameType getGameType() => GameType.proverbUnlocker;
@@ -51,6 +53,9 @@ class _ProverbUnlockerScreenState
   String? _selected;
   _ProverbUnlockerStatus _status = _ProverbUnlockerStatus.loading;
   List<ProverbUnlockerReviewedItem> _items = [];
+  Future<bool>? _answerWrite;
+  bool _advancing = false;
+  bool _finished = false;
 
   @override
   bool get requiresPhraseCards => false;
@@ -89,7 +94,7 @@ class _ProverbUnlockerScreenState
         return;
       }
       setState(() {
-        _items = playable;
+        _items = playable.take(getCardCount()).toList();
         _status = _ProverbUnlockerStatus.ready;
       });
     } catch (_) {
@@ -106,13 +111,16 @@ class _ProverbUnlockerScreenState
     final l10n = l10nOf(context);
     final theme = Theme.of(context);
     return Scaffold(
+      backgroundColor:
+          theme.brightness == Brightness.light ? Colors.white : null,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed:
                     widget.onBack ?? () => Navigator.of(context).maybePop(),
                 icon: const Icon(Icons.close),
@@ -136,14 +144,65 @@ class _ProverbUnlockerScreenState
     );
   }
 
+  void _selectAnswer(ProverbUnlockerReviewedItem item, String option) {
+    if (_selected != null || _advancing || _finished) return;
+    setState(() => _selected = option);
+    final correct = option == item.correctAnswer;
+    _answerWrite = recordRoundTurn(
+      index: _round,
+      cardId: item.id,
+      result: correct ? GameResult.correct : GameResult.incorrect,
+      confidence: correct ? 1.0 : 0.0,
+      feedback: turnFeedbackWithWord(
+        {'selected': option, 'correct': item.correctAnswer},
+        word: item.proverb,
+      ),
+      userAction: option,
+    );
+  }
+
+  Future<void> _nextProverb() async {
+    if (_selected == null || _advancing || _finished) return;
+    setState(() => _advancing = true);
+    await _answerWrite;
+    if (!mounted) return;
+    if (_round + 1 >= _items.length) {
+      _finished = true;
+      await finishGame();
+      return;
+    }
+    setState(() {
+      _round += 1;
+      _selected = null;
+      _answerWrite = null;
+      _advancing = false;
+    });
+  }
+
   Widget _buildReady(ThemeData theme) {
     if (_items.isEmpty) return const SizedBox.shrink();
-    final item = _items[_round % _items.length];
+    final item = _items[_round];
     final selected = _selected;
     final choices = item.choices;
+    final correct = selected == item.correctAnswer;
+    final dark = theme.brightness == Brightness.dark;
+    final feedbackColor = correct
+        ? (dark ? const Color(0xFF8FD9A8) : const Color(0xFF1E7A3C))
+        : theme.colorScheme.error;
+    final isLast = _round + 1 >= _items.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(
+          '${_round + 1}/${_items.length}',
+          style: theme.textTheme.labelLarge,
+        ),
+        const SizedBox(height: 4),
+        LinearProgressIndicator(
+          value: (_round + (selected == null ? 0 : 1)) / _items.length,
+          color: const Color(0xFFC7463A),
+        ),
+        const SizedBox(height: 16),
         Text(item.proverb, style: theme.textTheme.headlineSmall),
         const SizedBox(height: 8),
         Text(item.translation, style: theme.textTheme.bodyMedium),
@@ -152,30 +211,70 @@ class _ProverbUnlockerScreenState
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+              ),
               onPressed: selected == null
-                  ? () => setState(() => _selected = option)
+                  ? () => _selectAnswer(item, option)
                   : null,
-              child: Text(option),
+              child: Text(option, textAlign: TextAlign.center),
             ),
           ),
         if (selected != null) ...[
           const SizedBox(height: 16),
-          Text(
-            proverbChoiceFeedback(
-              correct: selected == item.correctAnswer,
-              meaning: item.meaning,
+          Semantics(
+            liveRegion: true,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  correct
+                      ? Icons.check_circle_outline
+                      : Icons.cancel_outlined,
+                  color: feedbackColor,
+                  semanticLabel: correct ? 'Correct' : 'Incorrect',
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        correct ? 'Correct' : 'Incorrect',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: feedbackColor,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        proverbChoiceFeedback(
+                          correct: correct,
+                          meaning: item.meaning,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
+          const SizedBox(height: 16),
           Align(
-            alignment: Alignment.centerRight,
-            child: IconButton(
-              onPressed: () {
-                setState(() {
-                  _round += 1;
-                  _selected = null;
-                });
-              },
-              icon: const Icon(Icons.arrow_forward),
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton.icon(
+              key: ProverbUnlockerScreen.nextKey,
+              style: FilledButton.styleFrom(
+                backgroundColor: LingBrandFill.fill,
+                foregroundColor: LingBrandFill.onFill,
+                minimumSize: const Size(48, 48),
+              ),
+              onPressed: _advancing || _finished ? null : _nextProverb,
+              icon: Icon(isLast ? Icons.check : Icons.arrow_forward),
+              label: Text(isLast ? 'Finish' : 'Next'),
             ),
           ),
         ],

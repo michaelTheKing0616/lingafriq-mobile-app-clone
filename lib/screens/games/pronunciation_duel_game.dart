@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:lingafriq/design/brand_fill.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/utils/media_url_resolver.dart';
@@ -65,7 +66,10 @@ class PronunciationDuelGame extends BaseGameScreen {
     super.onBack,
     this.loadedCardsResolver,
     this.playNativeAudio,
+    @visibleForTesting this.recordingForTesting,
   });
+
+  final Future<String?> Function()? recordingForTesting;
 
   final List<PhraseCard> Function()? loadedCardsResolver;
   final Future<void> Function(String audioPath)? playNativeAudio;
@@ -158,12 +162,16 @@ class _PronunciationDuelGameState
   final List<({String vocabId, bool correct})> _verifiedOutcomes =
       <({String vocabId, bool correct})>[];
   bool _outcomesWritten = false;
+  bool _finishingDuel = false;
+  bool _advancingDuel = false;
+  final Map<String, bool> _duelProgress = <String, bool>{};
 
   void _recordVerifiedOutcome(List<SyllableToneOverlayRow> rows) {
     final card = _currentCard;
     final id = card?.cardId.trim() ?? '';
     if (id.isEmpty || rows.isEmpty) return;
     if (rows.any((row) => row.isUnsure || row.correct == null)) return;
+    _duelProgress[id] = rows.every((row) => row.correct == true);
     _verifiedOutcomes.add((
       vocabId: id,
       correct: rows.every((row) => row.correct == true),
@@ -180,6 +188,30 @@ class _PronunciationDuelGameState
 
   @override
   Future<void> finishGame() async {
+    if (_finishingDuel) return;
+    _finishingDuel = true;
+    final progress = Map<String, bool>.of(_duelProgress);
+    await waitForGameSession();
+    if (!mounted) return;
+    for (var i = 0; i < _cards.length; i++) {
+      final card = _cards[i];
+      final correct = progress[card.cardId.trim()];
+      // Skipped, unavailable and unsure attempts are not mastery evidence.
+      if (correct == null) continue;
+      await recordRoundTurn(
+        index: i,
+        cardId: card.cardId,
+        result: correct ? GameResult.correct : GameResult.incorrect,
+        confidence: correct ? 1.0 : 0.0,
+        feedback: turnFeedbackWithWord(
+          const <String, dynamic>{},
+          word: card.text,
+          audioPath: card.audioNativeUrl,
+        ),
+        deferred: true,
+      );
+      if (!mounted) return;
+    }
     if (!_outcomesWritten && _verifiedOutcomes.isNotEmpty) {
       _outcomesWritten = true;
       await wordMatchVocabularyWritebackMetadata(
@@ -190,6 +222,7 @@ class _PronunciationDuelGameState
         base: const <String, dynamic>{},
       );
     }
+    if (!mounted) return;
     await super.finishGame();
   }
 
@@ -275,7 +308,11 @@ class _PronunciationDuelGameState
   }
 
   Future<void> _startRecording() async {
-    final path = await _recorder.startRecording();
+    if (_finishingDuel || _advancingDuel || _isScoring) return;
+    final testRecording = widget.recordingForTesting;
+    final path = testRecording != null
+        ? await testRecording()
+        : await _recorder.startRecording();
     if (!mounted) return;
     if (path == null || path.isEmpty) {
       setState(() {
@@ -294,7 +331,9 @@ class _PronunciationDuelGameState
       _scoringUnavailable = false;
       _userAmplitudes = [];
     });
-    _pulseController.repeat(reverse: true);
+    if (!(MediaQuery.maybeOf(context)?.disableAnimations ?? false)) {
+      _pulseController.repeat(reverse: true);
+    }
     _amplitudeSub = _recorder.amplitudeStream.listen((amplitude) {
       if (!mounted || !_isRecording) return;
       setState(() {
@@ -310,7 +349,10 @@ class _PronunciationDuelGameState
     _pulseController.value = 0;
     await _amplitudeSub?.cancel();
     _amplitudeSub = null;
-    final path = await _recorder.stopRecording();
+    final testRecording = widget.recordingForTesting;
+    final path = testRecording != null
+        ? await testRecording()
+        : await _recorder.stopRecording();
     if (!mounted) return;
     setState(() {
       _isRecording = false;
@@ -466,8 +508,19 @@ class _PronunciationDuelGameState
   }
 
   Future<void> _nextCard() async {
+    if (_advancingDuel || _finishingDuel || _isRecording || _isScoring) return;
+    _advancingDuel = true;
+    try {
+      await _advanceCard();
+    } finally {
+      _advancingDuel = false;
+    }
+  }
+
+  Future<void> _advanceCard() async {
     if (_currentIndex < _cards.length - 1) {
       await _audioPlayer?.stop();
+      if (!mounted) return;
       setState(() {
         _currentIndex++;
         _userAmplitudes = [];
@@ -546,7 +599,7 @@ class _PronunciationDuelGameState
         child: Column(
           children: [
             SizedBox(height: PanAfricanSpacing.sm),
-            GriotProgressBar(value: progress, height: 6, showGlowTip: true),
+            GriotProgressBar(value: progress, height: 6, showGlowTip: false),
             SizedBox(height: PanAfricanSpacing.sm),
             _PronPracticeBanner(
               scoringUnavailable: _scoringUnavailable,
@@ -690,29 +743,31 @@ class _PronunciationDuelGameState
                 scale: _isRecording ? _pulseAnim.value : 1.0,
                 child: child,
               ),
-              child: GestureDetector(
+              child: Semantics(
+                button: true,
+                label: _isRecording ? 'Stop recording' : 'Start recording',
+                child: GestureDetector(
                 onTap: _isScoring ? null : _toggleRecording,
                 child: Container(
                   width: 72.w,
                   height: 72.w,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: _isRecording
-                        ? null
-                        : ModernGriotGradients.signatureGradient,
-                    color: _isRecording ? ModernGriotColors.error : null,
-                    boxShadow: ModernGriotShadows.fab,
+                    color: _isRecording
+                        ? ModernGriotColors.error
+                        : LingBrandFill.fill,
                   ),
                   child: Icon(
                     _isRecording ? Icons.stop_rounded : Icons.mic_rounded,
-                    color: ModernGriotColors.onPrimary,
+                    color: LingBrandFill.onFill,
                     size: 32.sp,
                   ),
                 ),
               ),
+              ),
             ),
             SizedBox(height: PanAfricanSpacing.md),
-            GriotGradientButton(
+            _DuelActionButton(
               label: _currentIndex < _cards.length - 1
                   ? l10n.pronunciationDuel073NextWord
                   : l10n.pronunciationDuel073Finish,
@@ -829,6 +884,33 @@ class _DuelScoreResult extends StatelessWidget {
                 status: toneStatus!,
                 syllables: toneRows,
               ),
+            if (toneRows.isNotEmpty &&
+                !toneRows.any((row) => row.isUnsure || row.correct == null))
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  children: [
+                    Icon(
+                      toneRows.every((row) => row.correct == true)
+                          ? Icons.check_circle_outline
+                          : Icons.cancel_outlined,
+                      size: 20,
+                      color: toneRows.every((row) => row.correct == true)
+                          ? const Color(0xFF1E7A3C)
+                          : cs.error,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        toneRows.every((row) => row.correct == true)
+                            ? 'Correct'
+                            : 'Incorrect',
+                        style: ModernGriotTypography.bodyMedium(context: context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             if (feedback != null && feedback!.isNotEmpty) ...[
               if (toneRows.isNotEmpty) SizedBox(height: PanAfricanSpacing.xs),
               Text(
@@ -859,12 +941,38 @@ class _DuelScoringUnavailable extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         SizedBox(height: PanAfricanSpacing.sm),
-        GriotGradientButton(
+        _DuelActionButton(
           label: l10n.pronunciationDuel073Retry,
           icon: Icons.refresh_rounded,
           onPressed: onRetry,
         ),
       ],
+    );
+  }
+}
+
+class _DuelActionButton extends StatelessWidget {
+  const _DuelActionButton({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton.icon(
+      style: FilledButton.styleFrom(
+        backgroundColor: LingBrandFill.fill,
+        foregroundColor: LingBrandFill.onFill,
+        minimumSize: const Size(48, 48),
+      ),
+      onPressed: onPressed,
+      icon: Icon(icon),
+      label: Text(label),
     );
   }
 }
