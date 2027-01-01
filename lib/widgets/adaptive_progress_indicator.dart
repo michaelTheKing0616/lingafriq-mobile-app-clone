@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:lingafriq/utils/utils.dart';
 
@@ -17,7 +18,7 @@ class AdaptiveProgressIndicator extends StatelessWidget {
         child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        if (Platform.isIOS)
+        if (!kIsWeb && Platform.isIOS)
           const CupertinoActivityIndicator()
         else
           CircularProgressIndicator(

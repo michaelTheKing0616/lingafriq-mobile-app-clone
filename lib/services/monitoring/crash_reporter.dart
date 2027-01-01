@@ -34,7 +34,7 @@ class CrashReporter {
   }) async {
     try {
       this.release = release ?? this.release;
-      this.device = device ?? Platform.operatingSystem;
+      this.device = device ?? (kIsWeb ? 'web' : Platform.operatingSystem);
       if (start != null) await start();
       ready = true;
       diagnostic = null;

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -33,7 +34,7 @@ class DialogProvider {
     return showDialog(
       context: context,
       builder: (context) {
-        return (Platform.isAndroid)
+        return (!kIsWeb && Platform.isAndroid)
             ? AlertDialog(
                 title: Text(title),
                 content: content,

@@ -164,13 +164,16 @@ class PersistedOutboxService {
       unawaited(_refreshConnectivity());
     });
     try {
-      await Workmanager().initialize(backgroundSyncCallback, isInDebugMode: kDebugMode);
-      await Workmanager().registerPeriodicTask(
-        'background-sync',
-        'backgroundSync',
-        frequency: const Duration(hours: 1),
-        constraints: Constraints(networkType: NetworkType.connected),
-      );
+      // Browsers rely on the in-page connectivity timer started above.
+      if (!kIsWeb) {
+        await Workmanager().initialize(backgroundSyncCallback, isInDebugMode: kDebugMode);
+        await Workmanager().registerPeriodicTask(
+          'background-sync',
+          'backgroundSync',
+          frequency: const Duration(hours: 1),
+          constraints: Constraints(networkType: NetworkType.connected),
+        );
+      }
     } catch (error, stack) {
       logger.error('Background sync did not start', error: error, stackTrace: stack);
     }

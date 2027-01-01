@@ -76,7 +76,7 @@ class _FirstWinStep extends HookConsumerWidget {
       HapticFeedback.selectionClick();
       audioStatus.value = _GreetingAudioStatus.playing;
       // Widget tests have no audio pipeline — still show an honest outcome.
-      if (Platform.environment.containsKey('FLUTTER_TEST')) {
+      if (!kIsWeb && Platform.environment.containsKey('FLUTTER_TEST')) {
         audioStatus.value = _GreetingAudioStatus.unavailable;
         heard.value = true;
         return;

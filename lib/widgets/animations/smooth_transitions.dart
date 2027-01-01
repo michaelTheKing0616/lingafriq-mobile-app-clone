@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// Smooth page route for navigation with custom transitions
 class SmoothPageRoute<T> extends PageRouteBuilder<T> {
@@ -39,7 +40,7 @@ class SmoothPageRoute<T> extends PageRouteBuilder<T> {
 
   /// Use this when pushing routes to preserve iOS back-swipe.
   static Route<T> platform<T>({required Widget child}) {
-    if (Platform.isIOS || Platform.isMacOS) {
+    if (!kIsWeb && (Platform.isIOS || Platform.isMacOS)) {
       return CupertinoPageRoute<T>(builder: (_) => child);
     }
     return SmoothPageRoute<T>(child: child);
