@@ -245,24 +245,29 @@ class CirclesScreen extends HookConsumerWidget {
           Expanded(
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+              padding: MediaQuery.textScalerOf(context).scale(10) > 15
+                  ? const EdgeInsets.fromLTRB(24, 16, 24, 16)
+                  : const EdgeInsets.fromLTRB(24, 24, 24, 16),
               children: [
-                Center(
-                  child: Container(
-                    width: 96,
-                    height: 96,
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.groups_outlined,
-                      size: 48,
-                      color: scheme.onPrimaryContainer,
+                // At large text sizes, give the message priority over decoration.
+                if (MediaQuery.textScalerOf(context).scale(10) <= 15) ...[
+                  Center(
+                    child: Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(
+                        color: scheme.primaryContainer,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.groups_outlined,
+                        size: 48,
+                        color: scheme.onPrimaryContainer,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 24),
+                  const SizedBox(height: 24),
+                ],
                 Semantics(
                   header: true,
                   child: Text(
@@ -285,7 +290,9 @@ class CirclesScreen extends HookConsumerWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: MediaQuery.textScalerOf(context).scale(10) > 15
+                ? const EdgeInsets.fromLTRB(16, 12, 16, 8)
+                : const EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -302,9 +309,11 @@ class CirclesScreen extends HookConsumerWidget {
                   onPressed: () =>
                       SpaceInviteJoinSheet.show(context, onJoined: reload),
                   icon: const Icon(Icons.link_rounded),
-                  label: const Text('Use invite link'),
+                  label: Text(l.gcirUseInviteLink, textAlign: TextAlign.center),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(
+                  height: MediaQuery.textScalerOf(context).scale(10) > 15 ? 4 : 12,
+                ),
                 _WrappingActionButton(
                   key: const ValueKey('gcir-explore'),
                   filled: false,

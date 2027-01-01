@@ -3774,6 +3774,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gcirLoading => 'Chargement des cercles';
 
   @override
+  String get gcirUseInviteLink => 'Utiliser un lien d’invitation';
+
+  @override
   String get gcirJoinWithCode => 'Rejoindre avec un code de classe';
 
   @override

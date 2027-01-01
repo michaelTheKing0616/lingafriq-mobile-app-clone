@@ -6433,6 +6433,12 @@ abstract class AppLocalizations {
   /// **'Loading circles'**
   String get gcirLoading;
 
+  /// gcirUseInviteLink
+  ///
+  /// In en, this message translates to:
+  /// **'Use invite link'**
+  String get gcirUseInviteLink;
+
   /// gcirJoinWithCode
   ///
   /// In en, this message translates to:

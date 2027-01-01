@@ -4949,6 +4949,7 @@
   "@gcirLoading": {
     "description": "gcirLoading"
   },
+  "gcirUseInviteLink": "Use invite link",
   "gcirJoinWithCode": "Join with a class code",
   "@gcirJoinWithCode": {
     "description": "gcirJoinWithCode"

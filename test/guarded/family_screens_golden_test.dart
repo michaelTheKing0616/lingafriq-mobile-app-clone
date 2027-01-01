@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/screens/guardian/approvals_screen.dart';
 import 'package:lingafriq/screens/guardian/family_tools_section.dart';
 import 'package:lingafriq/screens/guardian/guardian_link_screen.dart';
@@ -229,6 +230,19 @@ void main() {
         if (mode == 'loading') await t.pump(const Duration(milliseconds: 100));
         if (mode == 'error' || mode == 'offline') {
           expect(find.byKey(const ValueKey('gcir-error-art')), findsOneWidget);
+        }
+        if (mode == 'empty') {
+          final context = t.element(find.byType(CirclesScreen));
+          expect(
+            find.descendant(
+              of: find.byKey(const Key('circles-invite-join')),
+              matching: find.text(AppLocalizations.of(context)!.gcirUseInviteLink),
+            ),
+            findsOneWidget,
+          );
+          if (v.locale.languageCode != 'en') {
+            expect(find.text('Use invite link'), findsNothing);
+          }
         }
         expectNoLayoutErrors(t);
         await expectLater(

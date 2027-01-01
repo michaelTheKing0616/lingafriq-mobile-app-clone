@@ -916,6 +916,7 @@
   "gccFormatHint": "6 à 8 lettres ou chiffres, donnés par votre enseignant",
   "gccChecking": "Vérification du code…",
   "gcirLoading": "Chargement des cercles",
+  "gcirUseInviteLink": "Utiliser un lien d’invitation",
   "gcirJoinWithCode": "Rejoindre avec un code de classe",
   "gcirExplore": "Explorer les villages",
   "gcirPillOpen": "Ouvert",

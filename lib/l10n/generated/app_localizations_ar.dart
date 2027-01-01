@@ -3787,6 +3787,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gcirLoading => 'جارٍ تحميل الحلقات';
 
   @override
+  String get gcirUseInviteLink => 'رابط الدعوة';
+
+  @override
   String get gcirJoinWithCode => 'انضم برمز الصف';
 
   @override
