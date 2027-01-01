@@ -10,7 +10,9 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:lingafriq/services/lens/point_say_model_store.dart';
-import 'package:tflite_flutter/tflite_flutter.dart';
+import 'tflite_engine_native.dart'
+    if (dart.library.js_interop) 'package:lingafriq/web_support/tflite_engine_stub.dart'
+    show TflitePointSayEngine;
 
 /// Licence metadata mirrored from `curriculum/sources/licence_register.json`.
 class PointSayModelLicence {
@@ -81,24 +83,6 @@ abstract class PointSayInferenceEngine {
   );
 
   void close();
-}
-
-class TflitePointSayEngine implements PointSayInferenceEngine {
-  TflitePointSayEngine(Uint8List modelBytes)
-      : _interpreter = Interpreter.fromBuffer(modelBytes);
-
-  final Interpreter _interpreter;
-
-  @override
-  void run(
-    List<List<List<List<double>>>> input,
-    List<List<double>> output,
-  ) {
-    _interpreter.run(input, output);
-  }
-
-  @override
-  void close() => _interpreter.close();
 }
 
 typedef PointSayEngineFactory = PointSayInferenceEngine Function(Uint8List bytes);

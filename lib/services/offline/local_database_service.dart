@@ -1,6 +1,7 @@
 import 'dart:convert';
-import 'dart:io';
-import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import '../../web_support/fs.dart';
+import '../../web_support/drift_executor.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -109,9 +110,12 @@ class LocalDatabaseService {
   int get schemaVersion => _schemaVersion;
 
   Future<void> _openDrift() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dir.path, 'lingafriq.sqlite'));
-    final db = LingAfriqDatabase(NativeDatabase(file));
+    // Browsers have no documents directory; the web database uses this name
+    // as its browser-storage key.
+    final file = kIsWeb
+        ? File('lingafriq.sqlite')
+        : File(p.join((await getApplicationDocumentsDirectory()).path, 'lingafriq.sqlite'));
+    final db = LingAfriqDatabase(openLocalDriftExecutor(file.path));
     if (db.clearsSessionOnUpgrade) {
       throw StateError('a version change must not clear the session');
     }

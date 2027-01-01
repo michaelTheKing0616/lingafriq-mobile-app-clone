@@ -11,7 +11,7 @@ import 'package:lingafriq/config/bundled_fonts.dart';
 import 'package:lingafriq/services/offline/local_database_service.dart';
 import 'package:lingafriq/services/local_schema_migrator.dart';
 
-import 'dart:io';
+import 'web_support/platform_info.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'firebase_options.dart';
 import 'my_app.dart';
@@ -233,6 +233,10 @@ Future<PreparedLaunch> _prepareLaunch(Stopwatch coldStart) async {
         prefs = await SharedPreferences.getInstance();
       },
       'firebase': () async {
+        if (kIsWeb && !DefaultFirebaseOptions.webConfigured) {
+          logger.warning('Firebase is not configured for web; push setup is skipped');
+          return;
+        }
         final options = DefaultFirebaseOptions.currentPlatform;
         if (options.apiKey.isEmpty) {
           logger.warning('Firebase API key is missing; push setup is skipped');
@@ -293,7 +297,7 @@ Future<void> _startCrashReporter() async {
     final sentryDsn = SecretsManager().sentryDsn;
     CrashReporter.instance.log = (message) => logger.error(message);
     final started = await CrashReporter.instance.initialize(
-      device: Platform.operatingSystem,
+      device: platformOperatingSystem,
       start: () async {
         if (sentryDsn != null && sentryDsn.isNotEmpty) {
           await SentryService().initialize(
@@ -360,7 +364,7 @@ Future<void> _applyLanguage(SharedPreferences prefs) async {
         await DynamicLocalizationService.setLanguage(profLang);
         logger.info('Applied onboarding UI language: $profLang');
       } else {
-        final deviceLocale = Platform.localeName.split('_').first.toLowerCase();
+        final deviceLocale = platformLocaleName.split('_').first.toLowerCase();
         final detectedLanguage = _detectLanguageFromLocale(deviceLocale);
         if (detectedLanguage != null) {
           await DynamicLocalizationService.setLanguage(detectedLanguage.code);

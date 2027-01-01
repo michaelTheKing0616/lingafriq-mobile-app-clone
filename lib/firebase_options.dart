@@ -19,6 +19,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
+      if (webConfigured) return web;
       throw UnsupportedError(
         'DefaultFirebaseOptions have not been configured for web - '
         'you can reconfigure this by running the FlutterFire CLI again.',
@@ -40,6 +41,19 @@ class DefaultFirebaseOptions {
         );
     }
   }
+
+  static const bool webConfigured =
+      String.fromEnvironment('FIREBASE_API_KEY_WEB') != '' &&
+      String.fromEnvironment('FIREBASE_APP_ID_WEB') != '';
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: String.fromEnvironment('FIREBASE_API_KEY_WEB'),
+    appId: String.fromEnvironment('FIREBASE_APP_ID_WEB'),
+    messagingSenderId: '202890241823',
+    projectId: 'lingafriq-mobile-app',
+    authDomain: 'lingafriq-mobile-app.firebaseapp.com',
+    storageBucket: 'lingafriq-mobile-app.appspot.com',
+  );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: String.fromEnvironment('FIREBASE_API_KEY_ANDROID'),

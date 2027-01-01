@@ -33,6 +33,20 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <script src="vendor/passkeys-2.4.0.js"></script>
+  <script src="vendor/sql-wasm.js"></script>
+  <script>
+    // sql.js otherwise looks for its WASM file relative to the current page.
+    (function () {
+      var load = window.initSqlJs;
+      var base = new URL("vendor/", document.baseURI);
+      window.initSqlJs = function (config) {
+        config = Object.assign({}, config);
+        config.locateFile = function (file) { return new URL(file, base).href; };
+        return load(config);
+      };
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -129,6 +129,24 @@ class SecretsManager {
     return null;
   }
 
+  /// Build-time --dart-define values. Each name must be a literal, because
+  /// String.fromEnvironment only accepts a constant key.
+  static const Map<String, String> _buildTimeDefines = {
+    'SENTRY_DSN': String.fromEnvironment('SENTRY_DSN'),
+    'BACKEND_URL': String.fromEnvironment('BACKEND_URL'),
+    'VOICE_SERVICE_URL': String.fromEnvironment('VOICE_SERVICE_URL'),
+    'TRANSLATION_SERVICE_URL': String.fromEnvironment('TRANSLATION_SERVICE_URL'),
+    'PRONUNCIATION_API_URL': String.fromEnvironment('PRONUNCIATION_API_URL'),
+    'WAV2VEC2_SERVICE_URL': String.fromEnvironment('WAV2VEC2_SERVICE_URL'),
+    'MFA_SERVICE_URL': String.fromEnvironment('MFA_SERVICE_URL'),
+    'TONE_ANALYSIS_URL': String.fromEnvironment('TONE_ANALYSIS_URL'),
+    'AFRITEVA_URL': String.fromEnvironment('AFRITEVA_URL'),
+    'MIXPANEL_TOKEN': String.fromEnvironment('MIXPANEL_TOKEN'),
+    'AMPLITUDE_API_KEY': String.fromEnvironment('AMPLITUDE_API_KEY'),
+    'REVENUECAT_API_KEY_IOS': String.fromEnvironment('REVENUECAT_API_KEY_IOS'),
+    'REVENUECAT_API_KEY_ANDROID': String.fromEnvironment('REVENUECAT_API_KEY_ANDROID'),
+  };
+
   /// Get build-time environment variable (--dart-define)
   /// Maps common secret keys to their --dart-define equivalents
   String? _getBuildTimeEnv(String key) {
@@ -155,7 +173,7 @@ class SecretsManager {
     // Use String.fromEnvironment to get build-time variables
     // These are set via: flutter build --dart-define=KEY=value
     // Note: This is compile-time only, so it only works if set during build
-    final value = String.fromEnvironment(dartDefineKey, defaultValue: '');
+    final value = _buildTimeDefines[dartDefineKey] ?? '';
     if (value.isNotEmpty) {
       return value;
     }

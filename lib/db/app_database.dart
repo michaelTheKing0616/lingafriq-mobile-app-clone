@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
+import '../web_support/drift_executor.dart';
 
 import 'migrations/local_sql.dart';
 import 'schema_version_policy.dart';
@@ -29,7 +29,7 @@ class DriftMigrationFailure implements Exception {
 class LingAfriqDatabase extends GeneratedDatabase {
   LingAfriqDatabase(super.executor, {this.failAtStep});
 
-  LingAfriqDatabase.memory({this.failAtStep}) : super(NativeDatabase.memory());
+  LingAfriqDatabase.memory({this.failAtStep}) : super(openMemoryDriftExecutor());
 
   static const int latestSchema = 5;
 

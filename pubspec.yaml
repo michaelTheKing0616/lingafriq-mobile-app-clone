@@ -141,6 +141,9 @@ dependency_overrides:
   # Also avoids the deprecated embedding v1 Registrar compilation errors seen with flutter_webrtc 0.9.47.
   flutter_webrtc: 0.12.12+hotfix.1
 
+  # dio 5.9 added fileAccessMode to download; dio_web_adapter 2.0.0 does not implement it, which breaks the web build.
+  dio_web_adapter: 2.2.2
+
 # Exclude Linux platform to avoid record_linux compatibility issues
 # This will prevent Linux builds but allow Android/iOS to work
 platforms:

@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:lingafriq/config/url_constants.dart';
 import 'package:lingafriq/services/env_config.dart';
+import 'package:lingafriq/web_support/web_online.dart' as web_online;
 
 /// Single connectivity domain service used across app layers.
 class ConnectivityService {
@@ -23,7 +25,7 @@ class ConnectivityService {
 
   /// Android Data Saver. Other platforms and a missing channel report off.
   static Future<bool> isDataSaverOn() async {
-    if (!Platform.isAndroid) return false;
+    if (kIsWeb || !Platform.isAndroid) return false;
     try {
       final enabled = await _dataSaver.invokeMethod<bool>('isDataSaverOn');
       return enabled ?? false;
@@ -50,6 +52,14 @@ class ConnectivityService {
     if (_lastInternetResult != null &&
         _lastInternetCheckAt != null &&
         now.difference(_lastInternetCheckAt!) < _internetCacheTtl) {
+      return _lastInternetResult!;
+    }
+
+    if (kIsWeb) {
+      // Browsers cannot do DNS lookups, and HEAD requests to Google or
+      // Cloudflare fail CORS. Use the browser's own online flag instead.
+      _lastInternetResult = web_online.isBrowserOnline();
+      _lastInternetCheckAt = now;
       return _lastInternetResult!;
     }
 
