@@ -353,7 +353,19 @@ class ApiHandleTransport implements HandleTransport {
 /// Save asks the server about uniqueness and profanity. A missing check
 /// is an error, and the screen does not say the handle was saved.
 class GlobalHandleEditScreen extends StatefulWidget {
-  const GlobalHandleEditScreen({super.key, this.currentGlobalId, this.client});
+  const GlobalHandleEditScreen({
+    super.key,
+    this.currentGlobalId,
+    this.client,
+    this.onConfirmed,
+  });
+
+  static const Key closeKey = ValueKey<String>('me-handle-close');
+  static const Key doneKey = ValueKey<String>('me-handle-done');
+
+  /// Set by a setup offer. Receives each handle the server confirmed, opens
+  /// the form directly and adds a way back to the offer.
+  final ValueChanged<String>? onConfirmed;
 
   /// App route `/me/handle`. The map key drops the leading slash.
   static const String routePath = '/me/handle';
@@ -515,6 +527,7 @@ class _GlobalHandleEditScreenState extends State<GlobalHandleEditScreen> {
         _handle = loaded;
         _field.text = loaded;
         _editing = true;
+        widget.onConfirmed?.call(loaded);
       } else {
         _status =
             view.status == HandlePageStatus.loading ||
@@ -523,7 +536,8 @@ class _GlobalHandleEditScreenState extends State<GlobalHandleEditScreen> {
             : view.status;
         _handle = null;
         _field.text = '';
-        _editing = false;
+        _editing =
+            widget.onConfirmed != null && _status == HandlePageStatus.empty;
       }
     });
   }
@@ -589,6 +603,8 @@ class _GlobalHandleEditScreenState extends State<GlobalHandleEditScreen> {
         return;
       }
       final String stored = await _client.save(handle);
+      final String? confirmed = _plainHandle(stored);
+      if (confirmed != null) widget.onConfirmed?.call(confirmed);
       if (!mounted) return;
       final String? kept = _plainHandle(stored);
       if (kept == null) {
@@ -627,6 +643,17 @@ class _GlobalHandleEditScreenState extends State<GlobalHandleEditScreen> {
         child: ListView(
           padding: const EdgeInsets.all(LingAfriqTokens.spacing16),
           children: <Widget>[
+            if (widget.onConfirmed != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: IconButton(
+                  key: GlobalHandleEditScreen.closeKey,
+                  tooltip: l10n.f138Close,
+                  color: palette.onSurface,
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
             Text(
               l10n.revRvMeHandleTitle,
               style: lingBody(palette.onSurface),
@@ -838,6 +865,15 @@ class _GlobalHandleEditScreenState extends State<GlobalHandleEditScreen> {
           unavailableLabel: l10n.commonStateUnavailable,
           onPressed: _saving ? null : _save,
         ),
+        if (_saved && widget.onConfirmed != null) ...<Widget>[
+          const SizedBox(height: LingAfriqTokens.spacing12),
+          LingButton(
+            key: GlobalHandleEditScreen.doneKey,
+            label: l10n.f138Done,
+            unavailableLabel: l10n.commonStateUnavailable,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ],
       ],
     );
   }

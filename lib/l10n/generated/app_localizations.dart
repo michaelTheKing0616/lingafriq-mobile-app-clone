@@ -21889,6 +21889,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The lessons you did stay saved.'**
   String get journeySwitchBody;
+
+  /// F-138 title of the handle setup offer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a handle'**
+  String get f138OfferTitle;
+
+  /// F-138 body of the handle setup offer for adults.
+  ///
+  /// In en, this message translates to:
+  /// **'A handle is the @name people use to find you in the app.'**
+  String get f138OfferBody;
+
+  /// F-138 body of the handle setup offer for minors or unknown age.
+  ///
+  /// In en, this message translates to:
+  /// **'A handle is your @name in the app.'**
+  String get f138OfferBodyPrivate;
+
+  /// F-138 privacy tip for minors or unknown age.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a nickname. Keep your full name out of it.'**
+  String get f138MinorTip;
+
+  /// F-138 button that opens the handle editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a handle'**
+  String get f138Choose;
+
+  /// F-138 button that skips handle setup in onboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get f138Skip;
+
+  /// F-138 note under the skip button.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add one later in your profile.'**
+  String get f138Later;
+
+  /// F-138 button that leaves the editor after saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setup'**
+  String get f138Done;
+
+  /// F-138 label of the close button in the handle editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Close handle setup'**
+  String get f138Close;
+
+  /// F-138 action on the stored handle row.
+  ///
+  /// In en, this message translates to:
+  /// **'Change handle'**
+  String get f138Change;
 }
 
 class _AppLocalizationsDelegate

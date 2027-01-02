@@ -12764,4 +12764,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get journeySwitchBody => 'Vos leçons terminées restent enregistrées.';
+
+  @override
+  String get f138OfferTitle => 'Choisissez un pseudo';
+
+  @override
+  String get f138OfferBody =>
+      'Le pseudo est le nom avec @ que les autres utilisent pour vous trouver dans l’appli.';
+
+  @override
+  String get f138OfferBodyPrivate =>
+      'Le pseudo est votre nom avec @ dans l’appli.';
+
+  @override
+  String get f138MinorTip =>
+      'Prenez un surnom. N’y mettez pas votre nom complet.';
+
+  @override
+  String get f138Choose => 'Choisir un pseudo';
+
+  @override
+  String get f138Skip => 'Passer pour l’instant';
+
+  @override
+  String get f138Later =>
+      'Vous pourrez en ajouter un plus tard dans votre profil.';
+
+  @override
+  String get f138Done => 'Terminer';
+
+  @override
+  String get f138Close => 'Fermer le choix du pseudo';
+
+  @override
+  String get f138Change => 'Changer de pseudo';
 }

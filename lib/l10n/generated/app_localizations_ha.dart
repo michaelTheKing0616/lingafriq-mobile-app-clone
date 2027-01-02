@@ -12697,4 +12697,35 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get journeySwitchBody => 'The lessons you did stay saved.';
+
+  @override
+  String get f138OfferTitle => 'Pick a handle';
+
+  @override
+  String get f138OfferBody =>
+      'A handle is the @name people use to find you in the app.';
+
+  @override
+  String get f138OfferBodyPrivate => 'A handle is your @name in the app.';
+
+  @override
+  String get f138MinorTip => 'Use a nickname. Keep your full name out of it.';
+
+  @override
+  String get f138Choose => 'Choose a handle';
+
+  @override
+  String get f138Skip => 'Skip for now';
+
+  @override
+  String get f138Later => 'You can add one later in your profile.';
+
+  @override
+  String get f138Done => 'Finish setup';
+
+  @override
+  String get f138Close => 'Close handle setup';
+
+  @override
+  String get f138Change => 'Change handle';
 }

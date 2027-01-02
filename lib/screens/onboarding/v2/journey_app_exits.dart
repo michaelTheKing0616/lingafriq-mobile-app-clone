@@ -10,6 +10,7 @@ import 'package:lingafriq/screens/auth/world_class_login_screen.dart';
 import 'package:lingafriq/screens/home_screen.dart';
 import 'package:lingafriq/screens/onboarding/placement_quiz_screen.dart';
 import 'package:lingafriq/screens/onboarding/v2/journey_ui.dart';
+import 'package:lingafriq/screens/profile/handle_setup_offer.dart';
 import 'package:lingafriq/utils/structured_logger.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
 
@@ -36,6 +37,7 @@ JourneyExits appJourneyExits(Ref ref) => JourneyExits(
   ),
   enterApp: (context) => unawaited(_enter(ref, context)),
   retake: openPlacementRetake,
+  afterSignUp: (context) => offerHandleAfterSignUp(ref, context),
 );
 
 Future<void> _enter(Ref ref, BuildContext context) async {

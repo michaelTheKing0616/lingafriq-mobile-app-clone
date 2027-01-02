@@ -11,6 +11,8 @@ import 'package:lingafriq/screens/gamification/leaderboard_screen.dart';
 import 'package:lingafriq/screens/gamification/quest_screen.dart';
 import 'package:lingafriq/screens/progress/progress_dashboard_screen.dart';
 import 'package:lingafriq/providers/user_provider.dart';
+import 'package:lingafriq/screens/profile/handle_setup_offer.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/models/profile_model.dart';
 import 'package:lingafriq/providers/gamification_provider.dart';
 import 'package:lingafriq/screens/tabs_view/profile/profile_edit_screen.dart';
@@ -113,6 +115,9 @@ class ProfileScreenMaterial3 extends HookConsumerWidget {
 
                         // Profile Info Card
                         _buildProfileInfoCard(context, isDark, user, ref),
+                        const ProfileHandleSetup(
+                          padding: EdgeInsets.only(top: LingAfriqTokens.spacing16),
+                        ),
                         SizedBox(height: PanAfricanSpacing.lg),
 
                         // Stats

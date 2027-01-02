@@ -1279,5 +1279,15 @@
   "journeyRetakeHint": "Un court test trouve où commencer.",
   "journeyPathHere": "Vous êtes ici",
   "journeySwitchLanguage": "Changer de langue",
-  "journeySwitchBody": "Vos leçons terminées restent enregistrées."
+  "journeySwitchBody": "Vos leçons terminées restent enregistrées.",
+  "f138OfferTitle": "Choisissez un pseudo",
+  "f138OfferBody": "Le pseudo est le nom avec @ que les autres utilisent pour vous trouver dans l’appli.",
+  "f138OfferBodyPrivate": "Le pseudo est votre nom avec @ dans l’appli.",
+  "f138MinorTip": "Prenez un surnom. N’y mettez pas votre nom complet.",
+  "f138Choose": "Choisir un pseudo",
+  "f138Skip": "Passer pour l’instant",
+  "f138Later": "Vous pourrez en ajouter un plus tard dans votre profil.",
+  "f138Done": "Terminer",
+  "f138Close": "Fermer le choix du pseudo",
+  "f138Change": "Changer de pseudo"
 }

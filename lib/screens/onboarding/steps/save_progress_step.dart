@@ -94,7 +94,22 @@ class _SaveProgressStepState extends ConsumerState<SaveProgressStep> {
     _close();
   }
 
-  void _close() => ref.journey.closePrompt(JourneyStep.save);
+  Future<void> _close() async {
+    final offer = ref.read(journeyExitsProvider).afterSignUp;
+    if (offer != null) {
+      if (_offering) return;
+      _offering = true;
+      try {
+        await offer(context);
+      } catch (e) {
+        logger.warn('offer after sign-up failed', tag: 'onboarding_v2', error: e);
+      }
+      if (!mounted) return;
+    }
+    ref.journey.closePrompt(JourneyStep.save);
+  }
+
+  bool _offering = false;
 
   void _choose(LinkMethod m) {
     _method = m;

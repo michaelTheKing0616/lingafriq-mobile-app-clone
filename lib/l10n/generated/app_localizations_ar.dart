@@ -12756,4 +12756,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get journeySwitchBody => 'ستبقى الدروس التي أنهيتها محفوظة.';
+
+  @override
+  String get f138OfferTitle => 'اختر معرّفًا';
+
+  @override
+  String get f138OfferBody =>
+      'المعرّف هو الاسم الذي يبدأ بـ @ ويستخدمه الآخرون للعثور عليك في التطبيق.';
+
+  @override
+  String get f138OfferBodyPrivate => 'المعرّف هو اسمك في التطبيق ويبدأ بـ @.';
+
+  @override
+  String get f138MinorTip => 'استخدم لقبًا ولا تضع فيه اسمك الكامل.';
+
+  @override
+  String get f138Choose => 'اختر معرّفًا';
+
+  @override
+  String get f138Skip => 'تخطَّ الآن';
+
+  @override
+  String get f138Later => 'يمكنك إضافته لاحقًا من ملفك الشخصي.';
+
+  @override
+  String get f138Done => 'أنهِ الإعداد';
+
+  @override
+  String get f138Close => 'أغلق إعداد المعرّف';
+
+  @override
+  String get f138Change => 'غيّر المعرّف';
 }

@@ -19,12 +19,24 @@ class UserProvider extends Notifier<ProfileModel?> {
     return null;
   }
 
+  // ProfileModel equality covers only id and username.
+  @override
+  bool updateShouldNotify(ProfileModel? previous, ProfileModel? next) =>
+      previous != next || previous?.global_id != next?.global_id;
+
   void overrideUser(ProfileModel? user) {
     state = user;
     if (user != null) {
       JourneyAccountScope.claimFor(user.id);
       _syncLearningLanguagePrefsFromProfile(user);
     }
+  }
+
+  /// Keeps a handle the server confirmed for account [userId].
+  void keepHandle(int userId, String handle) {
+    final user = state;
+    if (user == null || user.id != userId) return;
+    state = user.copyWith(global_id: handle);
   }
 
   void resetUser() {

@@ -47,12 +47,16 @@ class JourneyExits {
     required this.signIn,
     required this.enterApp,
     this.retake,
+    this.afterSignUp,
   });
   final void Function(BuildContext) signIn;
   final void Function(BuildContext) enterApp;
 
   /// Opens the server-validated level check for signed-in learners.
   final Future<void> Function(BuildContext)? retake;
+
+  /// Optional offer shown once a new account holds the learner's progress.
+  final Future<void> Function(BuildContext)? afterSignUp;
 }
 
 final journeyExitsProvider = Provider<JourneyExits>(appJourneyExits);
