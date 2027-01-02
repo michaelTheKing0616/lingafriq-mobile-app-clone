@@ -13034,4 +13034,33 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get f045MeHint => 'Your week and your coach chats';
+
+  @override
+  String get f060SayItHint =>
+      'Say each word after you answer to earn bonus points.';
+
+  @override
+  String f060SayItTotal(int points) {
+    return 'Bonus points so far: $points';
+  }
+
+  @override
+  String f060SayItEarned(int points) {
+    return 'Bonus points earned: $points';
+  }
+
+  @override
+  String get f060SayItNone => 'No bonus points this time. Keep practicing.';
+
+  @override
+  String get f060SayItUnsure =>
+      'Practice mode. We could not hear that clearly, so there is no score. Try again.';
+
+  @override
+  String get f060SayItChecking => 'Checking how you said it';
+
+  @override
+  String f060SayItFinal(int points) {
+    return 'Say-it bonus points in this game: $points';
+  }
 }

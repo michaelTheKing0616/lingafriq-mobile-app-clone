@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
@@ -6,8 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/components/ling_button.dart';
+import 'package:lingafriq/design/components/ling_state.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
 import 'package:lingafriq/design/states/error_state.dart';
+import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/game/game_session_model.dart';
@@ -20,6 +24,9 @@ import 'package:lingafriq/utils/modern_griot_design_system.dart';
 import 'package:lingafriq/widgets/griot/griot_widgets.dart';
 
 import 'base_game_screen.dart';
+import 'picture_word_say_it.dart';
+
+export 'picture_word_say_it.dart';
 
 /// True when [imageUrl] is a reviewed illustration, not a placeholder or sample.
 bool pictureWordHasReviewedIllustration(String? imageUrl) {
@@ -110,8 +117,10 @@ class _UnderReviewPanel extends StatelessWidget {
       color: cs.surfaceContainerHighest,
       child: Padding(
         padding: EdgeInsets.all(12.w),
-        child: Column(
+        child: _FitInSlot(
+          child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.hourglass_empty_rounded,
@@ -141,56 +150,34 @@ class _UnderReviewPanel extends StatelessWidget {
             ],
           ],
         ),
+        ),
       ),
     );
   }
 }
 
-/// F-060 AC2/AC3: outcome of one say-it attempt.
-///
-/// [verifiedScore] is set only when the server scorer returned a numeric
-/// score for this attempt. Unavailable, unsure, or unscored attempts stay
-/// practice mode with no number.
-class PictureWordSayItOutcome {
-  const PictureWordSayItOutcome.unavailable() : verifiedScore = null;
-  const PictureWordSayItOutcome.verified(num score) : verifiedScore = score;
+/// Shrinks [child] only when a small grid cell cannot hold it.
+class _FitInSlot extends StatelessWidget {
+  const _FitInSlot({required this.child});
 
-  final num? verifiedScore;
-}
+  final Widget child;
 
-typedef PictureWordSayItScorer = Future<PictureWordSayItOutcome> Function(
-  String audioPath,
-  String expectedText,
-  String language,
-);
-
-typedef PictureWordSayItRecorder = Future<String?> Function();
-
-/// Reads a verified numeric score from a /api/ai/score/utterance reply.
-/// Never derives a number from syllables or feedback.
-PictureWordSayItOutcome pictureWordSayItOutcomeFromResponse(
-  int? statusCode,
-  Object? data,
-) {
-  final body = data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
-  if (statusCode != 200) return const PictureWordSayItOutcome.unavailable();
-  if (body['retryable'] == true ||
-      body['code'] == 'scorer_unavailable' ||
-      body['code'] == 'pronunciation_unavailable' ||
-      body['model'] == 'fallback') {
-    return const PictureWordSayItOutcome.unavailable();
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (!box.hasBoundedHeight || !box.hasBoundedWidth) {
+          return Center(child: child);
+        }
+        return Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox(width: box.maxWidth, child: child),
+          ),
+        );
+      },
+    );
   }
-  final status = (body['status'] as String?)?.toLowerCase() ?? '';
-  if (body['retry_requested'] == true || status == 'unsure') {
-    return const PictureWordSayItOutcome.unavailable();
-  }
-  for (final key in const ['score', 'overall_score', 'pronunciation_score']) {
-    final value = body[key];
-    if (value is num && value.isFinite) {
-      return PictureWordSayItOutcome.verified(value);
-    }
-  }
-  return const PictureWordSayItOutcome.unavailable();
 }
 
 enum _PictureWordLoadStatus { loading, empty, unavailable, ready }
@@ -220,8 +207,10 @@ class PictureWordGame extends BaseGameScreen {
   static const Key emptyKey = ValueKey<String>('picture-word-empty');
   static const Key unavailableKey = ValueKey<String>('picture-word-unavailable');
   static const Key checkKey = ValueKey<String>('picture-word-check');
-  static const Key practiceModeKey =
-      ValueKey<String>('picture-word-practice-mode');
+  static const Key sayItBannerKey =
+      ValueKey<String>('picture-word-say-it-banner');
+  static const Key sayItTotalKey =
+      ValueKey<String>('picture-word-say-it-total');
   static const Key sayItRecordKey = ValueKey<String>('picture-word-say-it');
   static const Key sayItNextKey = ValueKey<String>('picture-word-say-it-next');
   static const Key sayItBonusKey = ValueKey<String>('picture-word-say-it-bonus');
@@ -246,11 +235,40 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
   double _shakeOffset = 0;
   _PictureWordLoadStatus _status = _PictureWordLoadStatus.loading;
   int _illustrationEpoch = 0;
-  final AudioRecordingService _sayItRecorder = AudioRecordingService();
+  AudioRecordingService get _sayItRecorder => AudioRecordingService();
   bool _sayItRecording = false;
   bool _sayItScoring = false;
   bool _sayItAttempted = false;
-  num? _sayItVerifiedScore;
+  PictureWordSayItOutcome _sayItOutcome =
+      const PictureWordSayItOutcome.unavailable();
+  final Map<String, int> _sayItPoints = {};
+
+  int get _sayItTotal => _sayItPoints.values.fold(0, (sum, p) => sum + p);
+
+  @override
+  void dispose() {
+    // The recorder is shared app-wide, so only this game's take is dropped.
+    if (_sayItRecording && widget.sayItRecordStop == null) {
+      unawaited(_sayItRecorder.cancelRecording());
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget? buildResultsExtraAction() {
+    if (_sayItPoints.isEmpty) return null;
+    final total = _sayItTotal;
+    return Builder(
+      builder: (context) => Text(
+        l10nOf(context).f060SayItFinal(total),
+        key: PictureWordGame.sayItTotalKey,
+        textAlign: TextAlign.center,
+        style: lingBody(
+          LingPalette.of(Theme.of(context).brightness).onSurface,
+        ),
+      ),
+    );
+  }
 
   @override
   int getCardCount() => 10;
@@ -263,6 +281,7 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
   Future<void> _loadIllustratedCards() async {
     _status = _PictureWordLoadStatus.loading;
     _cards.clear();
+    _sayItPoints.clear();
     _options = [];
     _currentIndex = 0;
     _selectedOption = null;
@@ -330,6 +349,10 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
       _showResult = false;
       _shakeOffset = 0;
       _roundStart = DateTime.now();
+      _sayItRecording = false;
+      _sayItScoring = false;
+      _sayItAttempted = false;
+      _sayItOutcome = const PictureWordSayItOutcome.unavailable();
     });
   }
 
@@ -362,7 +385,7 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
         ? DateTime.now().difference(_roundStart!).inMilliseconds
         : 0;
 
-    final canContinue = await completeTurn(
+    await completeTurn(
       cardId: _cards[_currentIndex].cardId,
       result: correct ? GameResult.correct : GameResult.incorrect,
       durationMs: ms,
@@ -373,17 +396,6 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
         'round': _currentIndex + 1,
       }, word: _cards[_currentIndex].text, audioPath: _cards[_currentIndex].audioNativeUrl),
     );
-    if (!canContinue) {
-      return;
-    }
-
-    // Say-it bonus: the learner may say the word, then continues with Next.
-    setState(() {
-      _sayItRecording = false;
-      _sayItScoring = false;
-      _sayItAttempted = false;
-      _sayItVerifiedScore = null;
-    });
   }
 
   Future<void> _nextAfterSayIt() async {
@@ -396,7 +408,7 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
   }
 
   Future<void> _toggleSayIt() async {
-    if (_sayItScoring) return;
+    if (_sayItScoring || _sayItOutcome.bonusPoints != null) return;
     if (_sayItRecording) {
       await _stopSayItRecording(score: true);
       return;
@@ -410,15 +422,16 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
         _sayItRecording = path != null;
         if (!_sayItRecording) {
           _sayItAttempted = true;
-          _sayItVerifiedScore = null;
+          _sayItOutcome = const PictureWordSayItOutcome.unavailable();
         }
       });
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Say-it recording did not start: $error');
       if (!mounted) return;
       setState(() {
         _sayItRecording = false;
         _sayItAttempted = true;
-        _sayItVerifiedScore = null;
+        _sayItOutcome = const PictureWordSayItOutcome.unavailable();
       });
     }
   }
@@ -428,7 +441,8 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
     try {
       final stop = widget.sayItRecordStop;
       path = stop != null ? await stop() : await _sayItRecorder.stopRecording();
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Say-it recording did not stop: $error');
       path = null;
     }
     if (!mounted) return;
@@ -438,50 +452,54 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
     if (path == null || path.isEmpty || card.text.trim().isEmpty) {
       setState(() {
         _sayItAttempted = true;
-        _sayItVerifiedScore = null;
+        _sayItOutcome = const PictureWordSayItOutcome.unavailable();
       });
       return;
     }
     setState(() => _sayItScoring = true);
+    // A fallback deck opens its session in another language.
+    final sessionLanguage = session?.language.trim() ?? '';
+    final language =
+        sessionLanguage.isEmpty ? widget.language : sessionLanguage;
     PictureWordSayItOutcome outcome;
     try {
       final scorer = widget.sayItScorer;
       outcome = scorer != null
-          ? await scorer(path, card.text.trim(), widget.language)
-          : await _scoreSayItOnServer(path, card.text.trim());
-    } catch (_) {
+          ? await scorer(path, card.text.trim(), language)
+          : await _scoreSayItOnServer(path, card.text.trim(), language);
+    } catch (error) {
+      debugPrint('Say-it scoring failed: $error');
       outcome = const PictureWordSayItOutcome.unavailable();
     }
     if (!mounted) return;
-    final verified = outcome.verifiedScore;
+    final points = outcome.bonusPoints;
     setState(() {
       _sayItScoring = false;
       _sayItAttempted = true;
-      _sayItVerifiedScore = verified;
+      _sayItOutcome = outcome;
+      if (points != null) _sayItPoints[card.cardId] = points;
     });
   }
 
   Future<PictureWordSayItOutcome> _scoreSayItOnServer(
     String audioPath,
     String expected,
-  ) async {
-    final response = await ref.read(client).post(
-          '/api/ai/score/utterance',
-          data: FormData.fromMap({
-            'audio': await MultipartFile.fromFile(
-              audioPath,
-              filename: 'picture_word_say_it.wav',
-            ),
-            'expected_text': expected,
-            'language': widget.language,
-          }),
-          options: Options(
-            validateStatus: (status) => status != null && status < 600,
-          ),
-        );
-    return pictureWordSayItOutcomeFromResponse(
-      response.statusCode,
-      response.data,
+    String language,
+  ) {
+    final dio = ref.read(client);
+    return scorePictureWordSayIt(
+      post: (path, data) => dio.post<dynamic>(
+        path,
+        data: data,
+        options: Options(
+          validateStatus: (status) => status != null && status < 600,
+        ),
+      ),
+      audioPath: audioPath,
+      expectedText: expected,
+      language: language,
+      sessionId: session?.sessionId ?? '',
+      userId: session?.userId ?? '',
     );
   }
 
@@ -586,8 +604,10 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
           child: GriotGlassPanel(
             padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
             child: Text(
-              l10n.pictureWord060PracticeMode,
-              key: PictureWordGame.practiceModeKey,
+              _sayItPoints.isEmpty
+                  ? l10n.f060SayItHint
+                  : l10n.f060SayItTotal(_sayItTotal),
+              key: PictureWordGame.sayItBannerKey,
               style: ModernGriotTypography.labelMedium(
                 context: context,
                 color: cs.primary,
@@ -690,36 +710,61 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
   }
 
   Widget _buildSayIt(AppLocalizations l10n) {
-    final score = _sayItVerifiedScore;
+    final points = _sayItOutcome.bonusPoints;
+    final palette = LingPalette.of(Theme.of(context).brightness);
+    final String message;
+    if (points == null) {
+      message = _sayItOutcome.isUnsure
+          ? l10n.f060SayItUnsure
+          : l10n.pictureWord060PracticeMode;
+    } else {
+      message = points > 0 ? l10n.f060SayItEarned(points) : l10n.f060SayItNone;
+    }
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+      padding: const EdgeInsets.symmetric(
+        horizontal: LingAfriqTokens.spacing20,
+        vertical: LingAfriqTokens.spacing8,
+      ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextButton.icon(
-            key: PictureWordGame.sayItRecordKey,
-            onPressed: _sayItScoring ? null : _toggleSayIt,
-            icon: Icon(
-              _sayItRecording ? Icons.stop_rounded : Icons.mic_rounded,
-            ),
-            label: Text(
-              _sayItRecording
-                  ? l10n.pictureWord060SayItStop
-                  : l10n.pictureWord060SayIt,
-            ),
-          ),
-          if (_sayItScoring) const LinearProgressIndicator(),
-          if (_sayItAttempted && !_sayItScoring)
-            score != null
-                ? Text(
-                    l10n.pictureWord060SayItVerifiedScore(score.toString()),
-                    key: PictureWordGame.sayItBonusKey,
-                    textAlign: TextAlign.center,
-                  )
-                : Text(
-                    l10n.pictureWord060PracticeMode,
-                    key: PictureWordGame.sayItPracticeKey,
-                    textAlign: TextAlign.center,
-                  ),
+          if (_sayItScoring)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                l10n.f060SayItChecking,
+                style: lingBody(palette.onSurfaceVariant),
+                textAlign: TextAlign.center,
+              ),
+            )
+          else ...[
+            if (_sayItAttempted)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  message,
+                  key: points != null
+                      ? PictureWordGame.sayItBonusKey
+                      : PictureWordGame.sayItPracticeKey,
+                  style: lingBody(palette.onSurface),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            // One verified attempt per word, so retries cannot add points.
+            if (points == null) ...[
+              if (_sayItAttempted)
+                const SizedBox(height: LingAfriqTokens.spacing8),
+              LingButton(
+                key: PictureWordGame.sayItRecordKey,
+                role: LingButtonRole.quiet,
+                label: _sayItRecording
+                    ? l10n.pictureWord060SayItStop
+                    : l10n.pictureWord060SayIt,
+                unavailableLabel: l10n.commonStateUnavailable,
+                onPressed: _toggleSayIt,
+              ),
+            ],
+          ],
         ],
       ),
     );

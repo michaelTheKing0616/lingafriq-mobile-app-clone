@@ -1377,5 +1377,12 @@
   "f045Open": "Voir tous les conseils",
   "f045Start": "Commencer une conversation",
   "f045MeTitle": "Voir mes progrès",
-  "f045MeHint": "Votre semaine et vos conversations avec le coach"
+  "f045MeHint": "Votre semaine et vos conversations avec le coach",
+  "f060SayItHint": "Dis chaque mot après ta réponse pour gagner des points bonus.",
+  "f060SayItTotal": "Points bonus gagnés : {points}",
+  "f060SayItEarned": "Points bonus obtenus : {points}",
+  "f060SayItNone": "Pas de points bonus cette fois. Continue à t'entraîner.",
+  "f060SayItUnsure": "Mode entraînement. On ne t'a pas bien entendu, donc pas de score. Réessaie.",
+  "f060SayItChecking": "Vérification de ta prononciation",
+  "f060SayItFinal": "Points bonus de prononciation dans cette partie : {points}"
 }

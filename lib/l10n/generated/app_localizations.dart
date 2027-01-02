@@ -22477,6 +22477,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your week and your coach chats'**
   String get f045MeHint;
+
+  /// Picture-Word banner explaining the say-it bonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Say each word after you answer to earn bonus points.'**
+  String get f060SayItHint;
+
+  /// Running total of say-it bonus points in this game.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus points so far: {points}'**
+  String f060SayItTotal(int points);
+
+  /// Bonus points from one verified say-it attempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus points earned: {points}'**
+  String f060SayItEarned(int points);
+
+  /// A verified say-it attempt earned no bonus points.
+  ///
+  /// In en, this message translates to:
+  /// **'No bonus points this time. Keep practicing.'**
+  String get f060SayItNone;
+
+  /// The scorer was unsure about a say-it attempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice mode. We could not hear that clearly, so there is no score. Try again.'**
+  String get f060SayItUnsure;
+
+  /// Shown while a say-it recording is being scored.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking how you said it'**
+  String get f060SayItChecking;
+
+  /// Total say-it bonus points on the results screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Say-it bonus points in this game: {points}'**
+  String f060SayItFinal(int points);
 }
 
 class _AppLocalizationsDelegate

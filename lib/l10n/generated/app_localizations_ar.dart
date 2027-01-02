@@ -13089,4 +13089,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get f045MeHint => 'أسبوعك ومحادثاتك مع المدرّب';
+
+  @override
+  String get f060SayItHint => 'انطق كل كلمة بعد إجابتك لتربح نقاطًا إضافية.';
+
+  @override
+  String f060SayItTotal(int points) {
+    return 'النقاط الإضافية حتى الآن: $points';
+  }
+
+  @override
+  String f060SayItEarned(int points) {
+    return 'النقاط الإضافية المكتسبة: $points';
+  }
+
+  @override
+  String get f060SayItNone => 'لا نقاط إضافية هذه المرة. واصل التدريب.';
+
+  @override
+  String get f060SayItUnsure =>
+      'وضع التدريب. لم نسمعك بوضوح، لذلك لا توجد نتيجة. حاول مرة أخرى.';
+
+  @override
+  String get f060SayItChecking => 'جارٍ التحقق من نطقك';
+
+  @override
+  String f060SayItFinal(int points) {
+    return 'النقاط الإضافية للنطق في هذه اللعبة: $points';
+  }
 }

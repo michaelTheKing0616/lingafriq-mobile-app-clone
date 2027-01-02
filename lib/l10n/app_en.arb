@@ -16053,5 +16053,19 @@
   "f045MeTitle": "See my progress",
   "@f045MeTitle": {"description": "F-045 UI copy."},
   "f045MeHint": "Your week and your coach chats",
-  "@f045MeHint": {"description": "F-045 UI copy."}
+  "@f045MeHint": {"description": "F-045 UI copy."},
+  "f060SayItHint": "Say each word after you answer to earn bonus points.",
+  "@f060SayItHint": {"description": "Picture-Word banner explaining the say-it bonus."},
+  "f060SayItTotal": "Bonus points so far: {points}",
+  "@f060SayItTotal": {"description": "Running total of say-it bonus points in this game.", "placeholders": {"points": {"type": "int"}}},
+  "f060SayItEarned": "Bonus points earned: {points}",
+  "@f060SayItEarned": {"description": "Bonus points from one verified say-it attempt.", "placeholders": {"points": {"type": "int"}}},
+  "f060SayItNone": "No bonus points this time. Keep practicing.",
+  "@f060SayItNone": {"description": "A verified say-it attempt earned no bonus points."},
+  "f060SayItUnsure": "Practice mode. We could not hear that clearly, so there is no score. Try again.",
+  "@f060SayItUnsure": {"description": "The scorer was unsure about a say-it attempt."},
+  "f060SayItChecking": "Checking how you said it",
+  "@f060SayItChecking": {"description": "Shown while a say-it recording is being scored."},
+  "f060SayItFinal": "Say-it bonus points in this game: {points}",
+  "@f060SayItFinal": {"description": "Total say-it bonus points on the results screen.", "placeholders": {"points": {"type": "int"}}}
 }

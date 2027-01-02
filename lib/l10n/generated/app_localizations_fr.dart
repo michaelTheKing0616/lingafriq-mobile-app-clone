@@ -13114,4 +13114,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get f045MeHint => 'Votre semaine et vos conversations avec le coach';
+
+  @override
+  String get f060SayItHint =>
+      'Dis chaque mot après ta réponse pour gagner des points bonus.';
+
+  @override
+  String f060SayItTotal(int points) {
+    return 'Points bonus gagnés : $points';
+  }
+
+  @override
+  String f060SayItEarned(int points) {
+    return 'Points bonus obtenus : $points';
+  }
+
+  @override
+  String get f060SayItNone =>
+      'Pas de points bonus cette fois. Continue à t\'entraîner.';
+
+  @override
+  String get f060SayItUnsure =>
+      'Mode entraînement. On ne t\'a pas bien entendu, donc pas de score. Réessaie.';
+
+  @override
+  String get f060SayItChecking => 'Vérification de ta prononciation';
+
+  @override
+  String f060SayItFinal(int points) {
+    return 'Points bonus de prononciation dans cette partie : $points';
+  }
 }
