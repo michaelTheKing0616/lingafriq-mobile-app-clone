@@ -96,7 +96,13 @@ risks:
 - consent ages under NDPA 2023, GDPR Art. 8 and COPPA differ; counsel confirms table before release [verify]
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Done in docs/plan/CARD_STATUS.tsv"
+- "lib/services/age_tier_service.dart"
+- "lib/services/journey_age_sync.dart"
+- "test/services/age_tier_service_test.dart"
+- "test/onboarding_v2/recovery_test.dart"
 skills:
   worker:
   - prime/mobile-app-ui-design

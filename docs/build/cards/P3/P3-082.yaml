@@ -83,7 +83,15 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "lib/screens/onboarding/steps/guardian_route.dart"
+- "lib/services/guardian_flow_service.dart"
+- "test/onboarding_v2/services_test.dart"
+- "test/onboarding_v2/phase2_test.dart"
+- "test/onboarding_v2/recovery_test.dart"
+- "AC4 is server-side (P1-021, Done in docs/plan/CARD_STATUS.tsv); client handling in test/providers/age_policy_provider_test.dart."
+- "Residual OW-188: no pre-account consent endpoint (C14)."
 skills:
   worker:
   - prime/navigation-patterns

@@ -73,7 +73,15 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "lib/screens/onboarding/steps/notification_step.dart"
+- "lib/services/notification_permission_service.dart"
+- "android/app/src/main/AndroidManifest.xml"
+- "test/onboarding_v2/adapters_test.dart"
+- "test/onboarding_v2/phase6_test.dart"
+- "test/onboarding_v2/recovery_test.dart"
+- "Residual OW-189: not run on a physical device."
 skills:
   worker:
   - prime/mobile-app-ui-design

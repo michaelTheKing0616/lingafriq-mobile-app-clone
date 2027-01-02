@@ -187,3 +187,25 @@ P4-071,build,T1,grok-4.7,n/a,n/a,1,pass,Required licence fields block save. NC a
 P4-067,build,T1,cursor-grok-4.6-high-fast,n/a,n/a,1,pass,Reviewer approval publishes Beta Reviewed or Native-verified with reviewer id. Unapproved review_required items return REVIEW_REQUIRED. Auto-Beta from P4-064 routing needs no reviewer. 6 tests.
 P4-111,adr,T2,cursor-grok-4.6-high-fast,n/a,n/a,1,pass,Wave 2 (14) and Wave 3 (25) rosters with §6.4 scores; Wave 4 gate rule; ar-eg/ary Wave 4 per D15. 4 tests.
 P4-115,adr,T2,cursor-grok-4.6-high-fast,n/a,n/a,1,pass,Stage 1 dialect standards + marked regional tags; dialectPreference hook owner/review date. 4 tests.
+P3-075,build,T4,grok-5,n/a,n/a,1,pass,"Tiles play bundled native clips, show audio coming otherwise, save the family flag. Recordings pending EXT-13."
+P3-076,build,T4,grok-5,n/a,n/a,1,pass,"First word with Tone Lens, mic-denied path, skip event. About 20 s in a scripted web walk."
+P3-077,build,T4,grok-5,n/a,n/a,1,pass,"One-syllable feedback, unsure and unavailable states, no invented score."
+P3-078,build,T4,grok-5,n/a,n/a,1,pass,"IRT selector with split skills, skip to A1, ladder fallback, editable start unit."
+P3-079,build,T4,grok-5,n/a,n/a,1,pass,"Goal and time on one screen, no learning style, family words first."
+P3-080,build,T4,grok-5,n/a,n/a,1,pass,"Copy deck keys in ARB, grade 7 gate, old phrases absent."
+P3-081,build,T4,grok-5,n/a,n/a,1,pass,"Neutral year entry, band feeds minor gates, sync carries band and salted hash."
+P3-082,build,T4,grok-5,n/a,n/a,1,pass,Child route holds with no way back; unavailable state in production.
+P3-083,build,T4,grok-5,n/a,n/a,1,pass,"Account after lesson 1, four methods, daily cap, merge with retry."
+P3-084,build,T4,grok-5,n/a,n/a,1,pass,"In-context reminder ask, no re-prompt, in-app fallback."
+P3-085,build,T4,grok-5,n/a,n/a,1,pass,"Avatar locked until lesson 2, optional, failure keeps default."
+P3-086,build,T4,grok-5,n/a,n/a,1,pass,"Funnel, time to first word, D1/D7 by path, consent respected."
+E-P3-ONBOARDING,build,T4,grok-5,n/a,n/a,1,pass,All 14 member cards Done; integration test in CI.
+F-148,build,T4,grok-5,n/a,n/a,1,pass,"First greeting within budget, typed JSON, skip never blocks."
+F-012,build,T4,grok-5,n/a,n/a,1,pass,"Adaptive placement, A1 skip, retake from Path applies validated level."
+F-150,build,T4,grok-5,n/a,n/a,1,pass,All features reachable from the live profile tab.
+P1-020,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled from CARD_STATUS.tsv; v2 adds the device child lock.
+P9-912,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled from CARD_STATUS.tsv; v2 routes tier assignment with retry.
+P3-018,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled from CARD_STATUS.tsv; visual approval of 21 November 2026 is at the top of the spec.
+P3-001,build,T4,grok-5,n/a,n/a,1,pass,13 sourced baselines within the 12-search cap.
+P12-021,build,T4,grok-5,n/a,n/a,1,blocked,Blocked on EXT-27 human audit.
+P3-099,triage,T4,grok-5,n/a,n/a,1,draft,G3 gate stays open for the phase review.

@@ -97,7 +97,14 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "lib/screens/onboarding/steps/placement_step.dart"
+- "lib/screens/onboarding/placement_quiz_screen.dart"
+- "lib/screens/curriculum/authentic_curriculum_entry_screen.dart"
+- "test/onboarding_v2/phase3_test.dart"
+- "test/onboarding_v2/wiring_test.dart"
+- "Residual OW-187."
 skills:
   worker:
   - prime/onboarding-ux

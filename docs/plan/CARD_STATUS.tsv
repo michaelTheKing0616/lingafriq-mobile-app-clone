@@ -30,7 +30,7 @@ E-P3-A11Y-I18N	Draft	Accessibility baseline and localisation	P3/E-P3-A11Y-I18N.y
 E-P3-COMPONENTS	Draft	Component library with every state	P3/E-P3-COMPONENTS.yaml
 E-P3-DESIGN-SYSTEM	Draft	Design system, IA shell, onboarding v2	P3/E-P3-DESIGN-SYSTEM.yaml
 E-P3-DESIGN-WORKFLOW	Draft	'Design workflow: benchmark to hi-fi screens'	P3/E-P3-DESIGN-WORKFLOW.yaml
-E-P3-ONBOARDING	Draft	Onboarding v2 in eight steps	P3/E-P3-ONBOARDING.yaml
+E-P3-ONBOARDING	Done	Onboarding v2 in eight steps	P3/E-P3-ONBOARDING.yaml
 E-P3-REVIVE	Draft	Revive, consolidate, dev move	P3/E-P3-REVIVE.yaml
 E-P3-SHELL	Draft	Five-tab shell, search, lens, directory	P3/E-P3-SHELL.yaml
 E-P3-TOKENS	Draft	Tokens, type and compliance lint	P3/E-P3-TOKENS.yaml
@@ -102,7 +102,7 @@ F-008	Partial	Elevate Authentic Path (A1–C1)	P7/F-008.yaml
 F-009	Partial	Elevate Lesson Flow	P7/F-009.yaml
 F-010	Partial	Elevate Lesson detail & Level certificate	P7/F-010.yaml
 F-011	Partial	Elevate Learning Path (personal plan)	P7/F-011.yaml
-F-012	Partial	Elevate Placement test	P7/F-012.yaml
+F-012	Done	Elevate Placement test	P7/F-012.yaml
 F-013	Partial	Elevate Grammar Hub	P7/F-013.yaml
 F-014	Partial	Elevate Vocabulary Builder	P7/F-014.yaml
 F-015	Partial	Elevate My Words & Review (SRS)	P7/F-015.yaml
@@ -238,9 +238,9 @@ F-144	Partial	Elevate Subscription & Plans	P10/F-144.yaml
 F-145	Partial	Elevate Family / Guardian Dashboard	P10/F-145.yaml
 F-146	Partial	Elevate About & Policy	P10/F-146.yaml
 F-147	Partial	Elevate Sign in, Sign up & Email Verification	P10/F-147.yaml
-F-148	Partial	Elevate Onboarding & Placement	P10/F-148.yaml
+F-148	Done	Elevate Onboarding & Placement	P10/F-148.yaml
 F-149	Partial	Elevate Splash	P10/F-149.yaml
-F-150	Partial	Elevate Features Guide & First-use Tips	P10/F-150.yaml
+F-150	Done	Elevate Features Guide & First-use Tips	P10/F-150.yaml
 F-151	Partial	Elevate Staff & Micro-mentor Reports	P10/F-151.yaml
 P0-INT-01	Done	Install token-economy charter rule and root AGENTS.md	P0/P0-INT-01.yaml
 P0-INT-02	Done	Wire agent-file charter check into pre-commit and CI (.githooks, install_hooks.sh, agent-files.yml)	P0/P0-INT-02.yaml
@@ -295,7 +295,7 @@ P1-017	Done	Make currency grants server-only via event rules	P1/P1-017.yaml
 P1-018	Done	Compute XP server-side with idempotency keys and daily caps	P1/P1-018.yaml
 P1-019	Done	Reconcile and remove fraudulent currency and XP balances	P1/P1-019.yaml
 P1-020	Done	Age gate before account creation: birth year only, server band validation, child blocked without consent	P1/P1-020.yaml
-P1-021	Done	ageRestriction.middleware.ts: DM/snap/public feed + socket acks, age_restricted (P1/P1-021.yaml)
+P1-021	Done	ageRestriction.middleware.ts: DM/snap/public feed + socket acks, age_restricted	P1/P1-021.yaml
 P1-022	Done	Hide social for under-18/unknown: age_policy_provider, home_screen, chat_list_screen	P1/P1-022.yaml
 P1-023	Done	Replace toxicity filter with hosted moderation API	P1/P1-023.yaml
 P1-024	Done	Add report and block endpoints and UX	P1/P1-024.yaml
@@ -453,7 +453,7 @@ P12-017	Done	Rollback drill at 10% gate failure (rollback_drill.py, rollback-dri
 P12-018	Done	Quarterly Mongo PIT restore drill (mongo_pit_restore_drill.py, mongo-pit-restore-drill.yml)	P12/P12-018.yaml
 P12-019	Done	Chaos/offline resilience: fault injector, harness, AC1–AC4 tests	P12/P12-019.yaml
 P12-020	Done	Rehearse schema-versioned local migrations drill (local_migration_drill_harness.dart, local_migration_drill.py)	P12/P12-020.yaml
-P12-021	Draft	Conduct accessibility audit with disabled users	P12/P12-021.yaml
+P12-021	Blocked-External	Conduct accessibility audit with disabled users	P12/P12-021.yaml
 P12-022	Done	Release readiness from CI evidence only (release_readiness_checklist.py, items yaml)	P12/P12-022.yaml
 P13-001	Done	Later-wave admission YAML template + validator (later_wave_admission.py)	P13/P13-001.yaml
 P13-002	Done	Lanfrica discovery worksheet + FSI/Peace Corps cross-check (lanfrica_discovery.py)	P13/P13-002.yaml
@@ -523,7 +523,7 @@ P2-054	Done	Add conversation tasks scored against can-dos	P2/P2-054.yaml
 P2-055	Done	Show correct form with audio and a one-sentence reason	P2/P2-055.yaml
 P2-056	Done	Map unit checkpoints to can-dos and credential evidence	P2/P2-056.yaml
 P2-057	Done	Revive preloader help screens as contextual first-use tips	P2/P2-057.yaml
-P3-001	Draft	Benchmark Duolingo and three rivals into baselines	P3/P3-001.yaml
+P3-001	Done	Benchmark Duolingo and three rivals into baselines	P3/P3-001.yaml
 P3-002	Done	Write design principles and three job journey maps	P3/P3-002.yaml
 P3-003	Done	Design three art directions with hero screens	P3/P3-003.yaml
 P3-004	Done	'ADR-010: choose the art direction'	P3/P3-004.yaml
@@ -597,18 +597,18 @@ P3-071	Done	Move developer examples to dev/ outside the app build	P3/P3-071.yaml
 P3-072	Draft	Verify consolidation harvest lists are complete	P3/P3-072.yaml
 P3-073	Done	Remove forced splash delay	P3/P3-073.yaml
 P3-074	Done	Persist onboarding steps with typed JSON	P3/P3-074.yaml
-P3-075	Draft	'Build onboarding step 1: language tiles with greeting audio'	P3/P3-075.yaml
-P3-076	Draft	'Build onboarding step 2: first spoken word screen'	P3/P3-076.yaml
-P3-077	Draft	Give honest scorer feedback on the first syllable	P3/P3-077.yaml
-P3-078	Draft	'Build onboarding step 3: disguised micro-placement'	P3/P3-078.yaml
-P3-079	Draft	'Build onboarding step 4: goal and daily time'	P3/P3-079.yaml
-P3-080	Draft	Replace village questionnaire copy with grade-7 strings	P3/P3-080.yaml
-P3-081	Draft	'Build onboarding step 5: neutral age assurance'	P3/P3-081.yaml
-P3-082	Draft	Route under-13 learners to the guardian flow	P3/P3-082.yaml
-P3-083	Draft	'Build step 6: account later after lesson 1'	P3/P3-083.yaml
-P3-084	Draft	Ask for notifications in context after lesson 1	P3/P3-084.yaml
-P3-085	Draft	Unlock optional avatar creation after lesson 2	P3/P3-085.yaml
-P3-086	Draft	Track onboarding funnel and time to first word	P3/P3-086.yaml
+P3-075	Done	'Build onboarding step 1: language tiles with greeting audio'	P3/P3-075.yaml
+P3-076	Done	'Build onboarding step 2: first spoken word screen'	P3/P3-076.yaml
+P3-077	Done	Give honest scorer feedback on the first syllable	P3/P3-077.yaml
+P3-078	Done	'Build onboarding step 3: disguised micro-placement'	P3/P3-078.yaml
+P3-079	Done	'Build onboarding step 4: goal and daily time'	P3/P3-079.yaml
+P3-080	Done	Replace village questionnaire copy with grade-7 strings	P3/P3-080.yaml
+P3-081	Done	'Build onboarding step 5: neutral age assurance'	P3/P3-081.yaml
+P3-082	Done	Route under-13 learners to the guardian flow	P3/P3-082.yaml
+P3-083	Done	'Build step 6: account later after lesson 1'	P3/P3-083.yaml
+P3-084	Done	Ask for notifications in context after lesson 1	P3/P3-084.yaml
+P3-085	Done	Unlock optional avatar creation after lesson 2	P3/P3-085.yaml
+P3-086	Done	Track onboarding funnel and time to first word	P3/P3-086.yaml
 P3-087	Done	Audit screen-reader labels and switch or keyboard navigation	P3/P3-087.yaml
 P3-088	Done	Support 200% text without clipping	P3/P3-088.yaml
 P3-089	Done	Enforce WCAG 2.2 AA contrast in CI	P3/P3-089.yaml

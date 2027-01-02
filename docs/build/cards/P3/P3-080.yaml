@@ -77,7 +77,11 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "lib/l10n/app_en.arb"
+- "test/onboarding_v2/copy_test.dart"
+- "C19: grade gate applies to strings of four words or more."
 skills:
   worker:
   - prime/ux-writing

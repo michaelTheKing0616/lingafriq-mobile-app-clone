@@ -54,7 +54,11 @@ risks:
 - 'Waived by Tope on 2026-11-22: this benchmark does not wait on E-P2-PLATFORM. Fifty-nine of sixty platform cards are Done. P2-032 stays Blocked-External until Atlas access exists, and E-P1-CONTAINMENT stays open because secrets, the AI gateway, and the licence choice are unfinished. Those are not inputs to this benchmark.'
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "docs/build/design/BENCHMARK.md (13 numeric rows)"
+- "docs/build/onboarding-v2-pack/REPORT.md cites B01 to B13"
+- "Residual OW-191: rows B04 to B13 are Duolingo capture counts outside the five named metrics."
 skills:
   worker:
   - prime/design-audit

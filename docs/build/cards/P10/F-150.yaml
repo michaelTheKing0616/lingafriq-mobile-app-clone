@@ -48,7 +48,15 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "lib/screens/onboarding/v2/journey_in_app.dart"
+- "lib/screens/tabs_view/all_features_screen.dart"
+- "lib/navigation/feature_directory.dart"
+- "lib/widgets/first_use_tip.dart"
+- "test/navigation/feature_directory_test.dart"
+- "test/help/first_use_tip_test.dart"
+- "test/onboarding_v2/wiring_test.dart"
 test_plan:
   unit:
   - directory index

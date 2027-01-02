@@ -93,7 +93,12 @@ risks:
 - Existing users have unknown age (handled by P1-021)
 gate: G1
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Done in docs/plan/CARD_STATUS.tsv"
+- "test/onboarding/p1_020_registration_age_test.dart"
+- "lib/services/age_band_service.dart"
+- "test/onboarding_v2/recovery_test.dart"
 skills:
   worker:
   - prime/mobile-app-ui-design

@@ -84,7 +84,14 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "lib/screens/onboarding/steps/placement_step.dart"
+- "lib/services/placement/irt_selector.dart"
+- "lib/screens/onboarding/steps/plan_settings_screen.dart"
+- "test/services/irt_selector_test.dart"
+- "test/onboarding_v2/phase3_test.dart"
+- "Residual OW-187: no calibrated item bank ships, so the ladder fallback runs (C15)."
 skills:
   worker:
   - prime/onboarding-ux

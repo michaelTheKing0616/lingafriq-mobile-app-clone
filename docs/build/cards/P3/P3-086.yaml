@@ -59,7 +59,13 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "lib/services/onboarding_metrics.dart"
+- "lib/services/journey_platform.dart"
+- "test/onboarding_v2/services_test.dart"
+- "test/onboarding_v2/recovery_test.dart"
+- "Residual OW-190: guest events wait for sign-in."
 skills:
   worker:
   - adaptive/08-coding-and-debugging

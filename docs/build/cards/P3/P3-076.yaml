@@ -86,7 +86,12 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "lib/screens/onboarding/steps/first_word_step.dart"
+- "test/onboarding_v2/phase2_test.dart"
+- "test/onboarding_v2/flow_test.dart"
+- "Residual OW-185: AC2 measured on web and by tap budget, not on a reference device."
 skills:
   worker:
   - prime/onboarding-ux

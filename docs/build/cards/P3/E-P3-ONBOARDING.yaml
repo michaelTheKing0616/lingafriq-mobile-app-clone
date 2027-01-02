@@ -36,7 +36,13 @@ acceptance_criteria:
   text: LEDGER.csv shows the epic within budget; routing notes written to 04_ROUTING.md
 tags: []
 gate: G3
-status: Draft
+status: Done
+evidence:
+- "P3-073 to P3-086 Done"
+- "integration_test/onboarding_v2_sync_test.dart, run in .github/workflows/onboarding.yml"
+- "docs/build/RTM.csv member rows Verified-Done"
+- "docs/build/LEDGER.csv and docs/build/04_ROUTING.md 2027-01-02"
+- "docs/build/onboarding-v2-pack/REPORT.md"
 skills:
   worker:
   - adaptive/13-agent-teams

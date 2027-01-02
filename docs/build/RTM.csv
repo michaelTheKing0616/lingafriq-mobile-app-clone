@@ -1,5 +1,5 @@
 req_id,source_doc,anchor,type,verbatim_hook,priority,owner,card_ids,status
-EP-§0-01,ELEVATION,§0:L21-L22,informational,LingAfriq has enormous surface area and very little load-bearing substance.,P1,agent,P0-INT-08,Mapped
+EP-§0-01,ELEVATION,§0:L21-L22,informational,LingAfriq has enormous surface area and very little load-bearing substance.,P1,agent,P0-INT-08,Verified-Done
 EP-§0-02,ELEVATION,§0:L22,informational,319 status Markdown files in the app root alone,P1,agent,P0-INT-09,Mapped
 EP-§0-03,ELEVATION,§0:L23-L24,informational,and roughly 150 more in the backend.,P1,agent,P0-INT-09,Mapped
 EP-§0-04,ELEVATION,§0:L25,informational,"The curriculum, the product's core, is mostly placeholder or template output.",P1,agent,P0-INT-10,Mapped
@@ -43,24 +43,24 @@ EP-§0-41,ELEVATION,§0:L62-L63,informational,"POST /api/gamification/xp/award a
 EP-§0-42,ELEVATION,§0:L64,informational,Updates log every user out and repeat onboarding.,P1,agent,P0-INT-10,Mapped
 EP-§0-43,ELEVATION,§0:L64-L65,informational,"Any semver change, even 1.6.1 → 1.6.2, clears tokens, credentials and onboarding",P1,agent,P0-INT-10,Mapped
 EP-§0-44,ELEVATION,§0:L66,informational,Retention resets with every release.,P1,agent,P0-INT-10,Mapped
-EP-§0-45,ELEVATION,§0:L67,informational,"A huge, ambitious feature set with no spine connecting it to",P1,agent,P0-INT-08,Mapped
-EP-§0-46,ELEVATION,§0:L67-L68,informational,"WhatsApp-style (wa-*), Snapchat-style (snap-*) and X-style (x-*) surfaces",P1,agent,P0-INT-08,Mapped
-EP-§0-47,ELEVATION,§0:L68-L69,informational,"a Clubhouse-style audio room, villages, tribes, classrooms, micro-mentors and a culture",P1,agent,P0-INT-08,Mapped
-EP-§0-48,ELEVATION,§0:L70,informational,none is yet tied into the learning loop.,P1,agent,P0-INT-08,Mapped
-EP-§0-49,ELEVATION,§0:L70-L71,informational,88 finished screens are unreachable from main.dart,P1,agent,P0-INT-08,Mapped
-EP-§0-50,ELEVATION,§0:L71,informational,330 files by reachability; 183 files that no file imports at all,P1,agent,P0-INT-08,Mapped
-EP-§0-51,ELEVATION,§0:L71-L73,informational,"including the moderation tools, native-speaker verification, offline downloads, lesson recap, the guardian",P1,agent,P0-INT-08,Mapped
-EP-§0-52,ELEVATION,§0:L73-L74,informational,§17.5 revives 25 of them.,P1,agent,P0-INT-08,Mapped
+EP-§0-45,ELEVATION,§0:L67,informational,"A huge, ambitious feature set with no spine connecting it to",P1,agent,P0-INT-08,Verified-Done
+EP-§0-46,ELEVATION,§0:L67-L68,informational,"WhatsApp-style (wa-*), Snapchat-style (snap-*) and X-style (x-*) surfaces",P1,agent,P0-INT-08,Verified-Done
+EP-§0-47,ELEVATION,§0:L68-L69,informational,"a Clubhouse-style audio room, villages, tribes, classrooms, micro-mentors and a culture",P1,agent,P0-INT-08,Verified-Done
+EP-§0-48,ELEVATION,§0:L70,informational,none is yet tied into the learning loop.,P1,agent,P0-INT-08,Verified-Done
+EP-§0-49,ELEVATION,§0:L70-L71,informational,88 finished screens are unreachable from main.dart,P1,agent,P0-INT-08,Verified-Done
+EP-§0-50,ELEVATION,§0:L71,informational,330 files by reachability; 183 files that no file imports at all,P1,agent,P0-INT-08,Verified-Done
+EP-§0-51,ELEVATION,§0:L71-L73,informational,"including the moderation tools, native-speaker verification, offline downloads, lesson recap, the guardian",P1,agent,P0-INT-08,Verified-Done
+EP-§0-52,ELEVATION,§0:L73-L74,informational,§17.5 revives 25 of them.,P1,agent,P0-INT-08,Verified-Done
 EP-§0-53,ELEVATION,§0:L75,informational,The opportunity is real and unclaimed.,P1,agent,ADR-002,Mapped
 EP-§0-54,ELEVATION,§0:L75-L76,informational,"No app in 2026 teaches African languages with tone-accurate audio, native-validated content",P1,agent,ADR-002,Mapped
 EP-§0-55,ELEVATION,§0:L77,informational,"LingAfriq already has the right instincts: the Intron proxy, tone service scaffolding",P1,agent,ADR-002,Mapped
 EP-§0-56,ELEVATION,§0:L77-L78,informational,"persona registries with primary-source fields, CEFR framing and a village metaphor.",P1,agent,ADR-002,Mapped
-EP-§0-57,ELEVATION,§0:L78-L79,informational,"The plan below is to harden, connect and deepen every feature",P1,agent,P0-INT-08,Mapped
-EP-§0-58,ELEVATION,§0:L79,informational,one coherent learning loop that every feature plugs into,P1,agent,P0-INT-08,Mapped
-EP-§0-59,ELEVATION,§0:L79-L80,informational,"one trustworthy social layer, one design system, and content that can survive",P1,agent,P0-INT-08,Mapped
-EP-§0-60,ELEVATION,§0:L81,informational,Nothing is cut; every feature gets a home in the new IA,P1,agent,P0-INT-08,Mapped
-P0-1,ELEVATION,§1:L84-L102,requirement,Firebase Admin SDK private key,P0,agent,EXT-21;P1-001;P1-002,Mapped
-P0-2,ELEVATION,§1:L104-L112,requirement,Apple .p8 key in repo root,P0,agent,EXT-21;P1-001;P1-002,Mapped
+EP-§0-57,ELEVATION,§0:L78-L79,informational,"The plan below is to harden, connect and deepen every feature",P1,agent,P0-INT-08,Verified-Done
+EP-§0-58,ELEVATION,§0:L79,informational,one coherent learning loop that every feature plugs into,P1,agent,P0-INT-08,Verified-Done
+EP-§0-59,ELEVATION,§0:L79-L80,informational,"one trustworthy social layer, one design system, and content that can survive",P1,agent,P0-INT-08,Verified-Done
+EP-§0-60,ELEVATION,§0:L81,informational,Nothing is cut; every feature gets a home in the new IA,P1,agent,P0-INT-08,Verified-Done
+P0-1,ELEVATION,§1:L84-L102,requirement,Firebase Admin SDK private key,P0,agent,EXT-21;P1-001;P1-002,Blocked-External
+P0-2,ELEVATION,§1:L104-L112,requirement,Apple .p8 key in repo root,P0,agent,EXT-21;P1-001;P1-002,Blocked-External
 P0-3,ELEVATION,§1:L114-L129,requirement,Paid AI keys compiled into,P0,agent,EXT-21;F-002;F-004;F-018;F-026;F-035;F-036;F-037;F-038;F-039;F-040;F-041;F-043;F-044;F-047;F-050;F-080;F-125;P1-001;P1-006;P1-008;P1-009;P1-011,Mapped
 P0-4,ELEVATION,§1:L131-L140,requirement,Any user can listen to any,P0,agent,F-053;F-111;F-113;F-114;P1-013;P1-016,Mapped
 P0-5,ELEVATION,§1:L142-L149,requirement,Socket identity spoofing,P0,agent,F-053;F-111;F-113;F-114;P1-014;P1-016,Mapped
@@ -77,84 +77,84 @@ P0-15,ELEVATION,§1:L258-L268,requirement,Persona told to deny being AI,P0,agent
 P0-16,ELEVATION,§1:L270-L276,requirement,Curriculum is placeholder or,P0,agent,F-007;F-008;P1-029,Mapped
 P0-17,ELEVATION,§1:L278-L288,requirement,False tone and grammar,P0,agent,F-072;P1-030,Mapped
 P0-18,ELEVATION,§1:L290-L300,requirement,Fake pronunciation,P0,agent,F-040;F-052;F-073;F-075;F-119;P1-031;P8-909;P8-910;P8-911,Mapped
-P0-19,ELEVATION,§1:L302-L313,requirement,Pronunciation backend lies,P0,agent,P1-032,Mapped
+P0-19,ELEVATION,§1:L302-L313,requirement,Pronunciation backend lies,P0,agent,P1-032,Verified-Done
 P0-20,ELEVATION,§1:L315-L320,requirement,Every release logs everyone,P0,agent,F-147;P1-033;P12-020,Mapped
-P0-21,ELEVATION,§1:L322-L331,requirement,Onboarding answers,P0,agent,F-148;P1-034,Mapped
+P0-21,ELEVATION,§1:L322-L331,requirement,Onboarding answers,P0,agent,F-148;P1-034,Verified-Done
 P0-22,ELEVATION,§1:L333-L342,requirement,Offline queue drops data,P0,agent,P1-035;P12-019,Mapped
 P0-23,ELEVATION,§1:L344-L357,requirement,"Push spam, duplicated",P0,agent,EXT-23;F-006;P1-037;P1-038;P1-039,Mapped
 P0-24,ELEVATION,§1:L359-L375,requirement,Non- commercial,P0,agent,F-051;F-052;P1-040;P1-041,Mapped
 P0-25,ELEVATION,§1:L377-L386,requirement,"Login enumeration,",P0,agent,F-147;P1-043;P1-044;P1-045;P1-047;P1-053,Mapped
-P0-26,ELEVATION,§1:L388-L396,requirement,Unofficial Google,P0,agent,P1-042,Mapped
+P0-26,ELEVATION,§1:L388-L396,requirement,Unofficial Google,P0,agent,P1-042,Verified-Done
 P0-27,ELEVATION,§1:L398-L409,requirement,Purchases not verified server-,P0,agent,EXT-19;EXT-23;F-144;P1-039;P1-061;P1-062,Mapped
-EP-§2-01,ELEVATION,§2:L416-L424,informational,Partial About 15 sequential awaited inits,P1,agent,P0-INT-08,Mapped
-EP-§2-02,ELEVATION,§2:L425-L434,informational,Partial 9 question screens before any,P1,agent,P0-INT-08,Mapped
-EP-§2-03,ELEVATION,§2:L435-L440,informational,Partial Offered in an AlertDialog after,P1,agent,P0-INT-08,Mapped
-EP-§2-04,ELEVATION,§2:L443-L453,informational,Partial Enumeration (P0-25); 7-day HS256 token,P1,agent,P0-INT-08,Mapped
-EP-§2-05,ELEVATION,§2:L454-L460,informational,Partial Feature dump IA; two dashboards,P1,agent,P0-INT-08,Mapped
-EP-§2-06,ELEVATION,§2:L461-L474,informational,Partial Master index is loaded first,P1,agent,P0-INT-08,Mapped
-EP-§2-07,ELEVATION,§2:L477-L478,informational,"Partial 10 declared stages, but content is",P1,agent,P0-INT-08,Mapped
-EP-§2-08,ELEVATION,§2:L479-L482,informational,Partial Grammar copy is generic (§6),P1,agent,P0-INT-08,Mapped
-EP-§2-09,ELEVATION,§2:L483-L494,informational,Partial Four separate memory models: SM-2,P1,agent,P0-INT-08,Mapped
-EP-§2-10,ELEVATION,§2:L495-L499,informational,Partial No audio corpus ships (§6),P1,agent,P0-INT-08,Mapped
-EP-§2-11,ELEVATION,§2:L500-L505,informational,Partial Feature tours rather than skill,P1,agent,P0-INT-08,Mapped
-EP-§2-12,ELEVATION,§2:L506-L514,informational,Partial Unit quizzes in placeholder bundles,P1,agent,P0-INT-08,Mapped
-EP-§2-13,ELEVATION,§2:L515-L525,informational,Partial/Fake Random pronunciation scores; tone trainer,P1,agent,P0-INT-08,Mapped
-EP-§2-14,ELEVATION,§2:L526-L538,informational,Fake/Broken P0-18/19; tone service falls,P1,agent,P0-INT-08,Mapped
-EP-§2-15,ELEVATION,§2:L541-L547,informational,Partial Direct Groq calls with a client,P1,agent,P0-INT-08,Mapped
-EP-§2-16,ELEVATION,§2:L553-L554,informational,"Partial Prompt-only, with no grounding in curriculum",P1,agent,P0-INT-08,Mapped
-EP-§2-17,ELEVATION,§2:L556-L560,informational,Partial Same client-key issue,P1,agent,P0-INT-08,Mapped
-EP-§2-18,ELEVATION,§2:L561-L578,informational,Partial/Broken Two persona systems (27 client,P1,agent,P0-INT-08,Mapped
-EP-§2-19,ELEVATION,§2:L579-L583,informational,Partial Built on the unofficial Google,P1,agent,P0-INT-08,Mapped
-UNV-E01,ELEVATION,§2:L583,external,[Unverified which path is live] (P0-26) [Unverified which path is live],P1,external,EXT-23;P0-VER-01,Mapped
-EP-§2-20,ELEVATION,§2:L584-L587,informational,Partial ML Kit labels are English; the,P1,agent,P0-INT-08,Mapped
-EP-§2-21,ELEVATION,§2:L588-L598,informational,Partial culture_magazine_screen.dart is an unreachable,P1,agent,P0-INT-08,Mapped
-EP-§2-22,ELEVATION,§2:L603-L604,informational,"Partial Duplicate routes (tribe, tribe-hub, tribe-",P1,agent,P0-INT-08,Mapped
-EP-§2-23,ELEVATION,§2:L612-L616,informational,Partial/Fake flashcard_focus_screen.dart:26-34 shows mock,P1,agent,P0-INT-08,Mapped
-EP-§2-24,ELEVATION,§2:L617-L625,informational,Partial live_classroom_screen.dart and classroom_chat_livekit_screen.dart,P1,agent,P0-INT-08,Mapped
-EP-§2-25,ELEVATION,§2:L626-L629,informational,Partial No moderation (P0-11); rooms by,P1,agent,P0-INT-08,Mapped
-EP-§2-26,ELEVATION,§2:L632-L640,informational,Broken (privacy) P0-4/5/6; no E2EE;,P1,agent,P0-INT-08,Mapped
-EP-§2-27,ELEVATION,§2:L641-L646,informational,Broken (safety) P0-12; streak counts are,P1,agent,P0-INT-08,Mapped
-EP-§2-28,ELEVATION,§2:L647-L648,informational,Partial Public by default (feed.route.ts:23); no,P1,agent,P0-INT-08,Mapped
-EP-§2-29,ELEVATION,§2:L649-L652,informational,Partial No recording consent or moderation,P1,agent,P0-INT-08,Mapped
+EP-§2-01,ELEVATION,§2:L416-L424,informational,Partial About 15 sequential awaited inits,P1,agent,P0-INT-08,Verified-Done
+EP-§2-02,ELEVATION,§2:L425-L434,informational,Partial 9 question screens before any,P1,agent,P0-INT-08,Verified-Done
+EP-§2-03,ELEVATION,§2:L435-L440,informational,Partial Offered in an AlertDialog after,P1,agent,P0-INT-08,Verified-Done
+EP-§2-04,ELEVATION,§2:L443-L453,informational,Partial Enumeration (P0-25); 7-day HS256 token,P1,agent,P0-INT-08,Verified-Done
+EP-§2-05,ELEVATION,§2:L454-L460,informational,Partial Feature dump IA; two dashboards,P1,agent,P0-INT-08,Verified-Done
+EP-§2-06,ELEVATION,§2:L461-L474,informational,Partial Master index is loaded first,P1,agent,P0-INT-08,Verified-Done
+EP-§2-07,ELEVATION,§2:L477-L478,informational,"Partial 10 declared stages, but content is",P1,agent,P0-INT-08,Verified-Done
+EP-§2-08,ELEVATION,§2:L479-L482,informational,Partial Grammar copy is generic (§6),P1,agent,P0-INT-08,Verified-Done
+EP-§2-09,ELEVATION,§2:L483-L494,informational,Partial Four separate memory models: SM-2,P1,agent,P0-INT-08,Verified-Done
+EP-§2-10,ELEVATION,§2:L495-L499,informational,Partial No audio corpus ships (§6),P1,agent,P0-INT-08,Verified-Done
+EP-§2-11,ELEVATION,§2:L500-L505,informational,Partial Feature tours rather than skill,P1,agent,P0-INT-08,Verified-Done
+EP-§2-12,ELEVATION,§2:L506-L514,informational,Partial Unit quizzes in placeholder bundles,P1,agent,P0-INT-08,Verified-Done
+EP-§2-13,ELEVATION,§2:L515-L525,informational,Partial/Fake Random pronunciation scores; tone trainer,P1,agent,P0-INT-08,Verified-Done
+EP-§2-14,ELEVATION,§2:L526-L538,informational,Fake/Broken P0-18/19; tone service falls,P1,agent,P0-INT-08,Verified-Done
+EP-§2-15,ELEVATION,§2:L541-L547,informational,Partial Direct Groq calls with a client,P1,agent,P0-INT-08,Verified-Done
+EP-§2-16,ELEVATION,§2:L553-L554,informational,"Partial Prompt-only, with no grounding in curriculum",P1,agent,P0-INT-08,Verified-Done
+EP-§2-17,ELEVATION,§2:L556-L560,informational,Partial Same client-key issue,P1,agent,P0-INT-08,Verified-Done
+EP-§2-18,ELEVATION,§2:L561-L578,informational,Partial/Broken Two persona systems (27 client,P1,agent,P0-INT-08,Verified-Done
+EP-§2-19,ELEVATION,§2:L579-L583,informational,Partial Built on the unofficial Google,P1,agent,P0-INT-08,Verified-Done
+UNV-E01,ELEVATION,§2:L583,external,[Unverified which path is live] (P0-26) [Unverified which path is live],P1,external,EXT-23;P0-VER-01,Blocked-External
+EP-§2-20,ELEVATION,§2:L584-L587,informational,Partial ML Kit labels are English; the,P1,agent,P0-INT-08,Verified-Done
+EP-§2-21,ELEVATION,§2:L588-L598,informational,Partial culture_magazine_screen.dart is an unreachable,P1,agent,P0-INT-08,Verified-Done
+EP-§2-22,ELEVATION,§2:L603-L604,informational,"Partial Duplicate routes (tribe, tribe-hub, tribe-",P1,agent,P0-INT-08,Verified-Done
+EP-§2-23,ELEVATION,§2:L612-L616,informational,Partial/Fake flashcard_focus_screen.dart:26-34 shows mock,P1,agent,P0-INT-08,Verified-Done
+EP-§2-24,ELEVATION,§2:L617-L625,informational,Partial live_classroom_screen.dart and classroom_chat_livekit_screen.dart,P1,agent,P0-INT-08,Verified-Done
+EP-§2-25,ELEVATION,§2:L626-L629,informational,Partial No moderation (P0-11); rooms by,P1,agent,P0-INT-08,Verified-Done
+EP-§2-26,ELEVATION,§2:L632-L640,informational,Broken (privacy) P0-4/5/6; no E2EE;,P1,agent,P0-INT-08,Verified-Done
+EP-§2-27,ELEVATION,§2:L641-L646,informational,Broken (safety) P0-12; streak counts are,P1,agent,P0-INT-08,Verified-Done
+EP-§2-28,ELEVATION,§2:L647-L648,informational,Partial Public by default (feed.route.ts:23); no,P1,agent,P0-INT-08,Verified-Done
+EP-§2-29,ELEVATION,§2:L649-L652,informational,Partial No recording consent or moderation,P1,agent,P0-INT-08,Verified-Done
 UNV-E02,ELEVATION,§2:L652,external,[Unverified] [Unverified],P1,external,P0-VER-02,Mapped
-EP-§2-30,ELEVATION,§2:L653-L659,informational,Partial friendQuest.controller.ts:325 takes amount from,P1,agent,P0-INT-08,Mapped
-EP-§2-31,ELEVATION,§2:L660-L663,informational,Partial Paid/peer tutoring without safeguarding,P1,agent,P0-INT-08,Mapped
-EP-§2-32,ELEVATION,§2:L664-L671,informational,Partial native_speaker_contribution_screen.dart and lesson_item_verification_screen.dart,P1,agent,P0-INT-08,Mapped
-EP-§2-33,ELEVATION,§2:L672-L683,informational,Broken (integrity) P0-7/8; 3 currencies (ngwenya,P1,agent,P0-INT-08,Mapped
-EP-§2-34,ELEVATION,§2:L684-L690,informational,"Partial A ""credential"" built on template",P1,agent,P0-INT-08,Mapped
-EP-§2-35,ELEVATION,§2:L691-L702,informational,Not built yet The Rive avatars have,P1,agent,P0-INT-08,Mapped
-EP-§2-36,ELEVATION,§2:L703-L705,informational,Partial Not audited line by line,P1,agent,P0-INT-08,Mapped
-EP-§2-37,ELEVATION,§2:L706-L710,informational,"Broken P0-23; streak-loss copy (""Your N-day",P1,agent,P0-INT-08,Mapped
-EP-§2-38,ELEVATION,§2:L711-L714,informational,Partial P0-27,P1,agent,P0-INT-08,Mapped
-EP-§2-39,ELEVATION,§2:L715-L725,informational,Broken P0-22; AES via the encrypt,P1,agent,P0-INT-08,Mapped
-EP-§2-40,ELEVATION,§2:L728-L729,informational,"Partial Only 103 keys exist; 1,104 hard-coded",P1,agent,P0-INT-08,Mapped
-EP-§2-41,ELEVATION,§2:L733-L735,informational,Partial 471 Semantics( uses (good start); no,P1,agent,P0-INT-08,Mapped
-EP-§2-42,ELEVATION,§2:L738-L739,informational,"Partial No native-review workflow, no content versioning,",P1,agent,P0-INT-08,Mapped
-EP-§2-43,ELEVATION,§2:L742-L752,informational,Partial No auth on the voice service,P1,agent,P0-INT-08,Mapped
-EP-§2-44,ELEVATION,§2:L753-L760,informational,Partial flutter analyze --no-fatal-warnings; 64 Flutter,P1,agent,P0-INT-08,Mapped
-EP-§2-45,ELEVATION,§2:L758,metric,64 Flutter test files for 306k,P1,agent,P0-INT-08,Mapped
-EP-§2-46,ELEVATION,§2:L758,metric,52 backend tests,P1,agent,P0-INT-08,Mapped
-EP-§2-47,ELEVATION,§2:L761,metric,Feature areas audited: 44 (this table),P1,agent,P0-INT-08,Mapped
-EP-§2-48,ELEVATION,§2:L762,informational,151 user-facing features each with its,P1,agent,P0-INT-08,Mapped
-EP-§2-49,ELEVATION,§2:L762-L763,metric,"183 Dart files / 49,074 lines are",P1,agent,P0-INT-08,Mapped
-EP-§2-50,ELEVATION,§2:L762-L763,metric,"49,074 lines are never imported by",P1,agent,P0-INT-08,Mapped
-EP-§2-51,ELEVATION,§2:L763,metric,330 unreachable files,P1,agent,P0-INT-08,Mapped
-EP-§2-52,ELEVATION,§2:L763,metric,88 of them screens,P1,agent,P0-INT-08,Mapped
-EP-§2-53,ELEVATION,§2:L764-L765,informational,§17.5 revives 25 screen-level features,P1,agent,P0-INT-08,Mapped
-EP-§2-54,ELEVATION,§2:L765,metric,moves 3 developer examples out of,P1,agent,P0-INT-08,Mapped
-EP-§3.1-01,ELEVATION,§3.1:L768-L769,requirement,"daily, voice-first practice companion that gets diaspora, heritage and curious learners speaking",P1,agent,P3-001;P3-033,Mapped
+EP-§2-30,ELEVATION,§2:L653-L659,informational,Partial friendQuest.controller.ts:325 takes amount from,P1,agent,P0-INT-08,Verified-Done
+EP-§2-31,ELEVATION,§2:L660-L663,informational,Partial Paid/peer tutoring without safeguarding,P1,agent,P0-INT-08,Verified-Done
+EP-§2-32,ELEVATION,§2:L664-L671,informational,Partial native_speaker_contribution_screen.dart and lesson_item_verification_screen.dart,P1,agent,P0-INT-08,Verified-Done
+EP-§2-33,ELEVATION,§2:L672-L683,informational,Broken (integrity) P0-7/8; 3 currencies (ngwenya,P1,agent,P0-INT-08,Verified-Done
+EP-§2-34,ELEVATION,§2:L684-L690,informational,"Partial A ""credential"" built on template",P1,agent,P0-INT-08,Verified-Done
+EP-§2-35,ELEVATION,§2:L691-L702,informational,Not built yet The Rive avatars have,P1,agent,P0-INT-08,Verified-Done
+EP-§2-36,ELEVATION,§2:L703-L705,informational,Partial Not audited line by line,P1,agent,P0-INT-08,Verified-Done
+EP-§2-37,ELEVATION,§2:L706-L710,informational,"Broken P0-23; streak-loss copy (""Your N-day",P1,agent,P0-INT-08,Verified-Done
+EP-§2-38,ELEVATION,§2:L711-L714,informational,Partial P0-27,P1,agent,P0-INT-08,Verified-Done
+EP-§2-39,ELEVATION,§2:L715-L725,informational,Broken P0-22; AES via the encrypt,P1,agent,P0-INT-08,Verified-Done
+EP-§2-40,ELEVATION,§2:L728-L729,informational,"Partial Only 103 keys exist; 1,104 hard-coded",P1,agent,P0-INT-08,Verified-Done
+EP-§2-41,ELEVATION,§2:L733-L735,informational,Partial 471 Semantics( uses (good start); no,P1,agent,P0-INT-08,Verified-Done
+EP-§2-42,ELEVATION,§2:L738-L739,informational,"Partial No native-review workflow, no content versioning,",P1,agent,P0-INT-08,Verified-Done
+EP-§2-43,ELEVATION,§2:L742-L752,informational,Partial No auth on the voice service,P1,agent,P0-INT-08,Verified-Done
+EP-§2-44,ELEVATION,§2:L753-L760,informational,Partial flutter analyze --no-fatal-warnings; 64 Flutter,P1,agent,P0-INT-08,Verified-Done
+EP-§2-45,ELEVATION,§2:L758,metric,64 Flutter test files for 306k,P1,agent,P0-INT-08,Verified-Done
+EP-§2-46,ELEVATION,§2:L758,metric,52 backend tests,P1,agent,P0-INT-08,Verified-Done
+EP-§2-47,ELEVATION,§2:L761,metric,Feature areas audited: 44 (this table),P1,agent,P0-INT-08,Verified-Done
+EP-§2-48,ELEVATION,§2:L762,informational,151 user-facing features each with its,P1,agent,P0-INT-08,Verified-Done
+EP-§2-49,ELEVATION,§2:L762-L763,metric,"183 Dart files / 49,074 lines are",P1,agent,P0-INT-08,Verified-Done
+EP-§2-50,ELEVATION,§2:L762-L763,metric,"49,074 lines are never imported by",P1,agent,P0-INT-08,Verified-Done
+EP-§2-51,ELEVATION,§2:L763,metric,330 unreachable files,P1,agent,P0-INT-08,Verified-Done
+EP-§2-52,ELEVATION,§2:L763,metric,88 of them screens,P1,agent,P0-INT-08,Verified-Done
+EP-§2-53,ELEVATION,§2:L764-L765,informational,§17.5 revives 25 screen-level features,P1,agent,P0-INT-08,Verified-Done
+EP-§2-54,ELEVATION,§2:L765,metric,moves 3 developer examples out of,P1,agent,P0-INT-08,Verified-Done
+EP-§3.1-01,ELEVATION,§3.1:L768-L769,requirement,"daily, voice-first practice companion that gets diaspora, heritage and curious learners speaking",P1,agent,P3-001;P3-033,Verified-Done
 EP-§3.1-02,ELEVATION,§3.1:L769-L770,constraint,Every screen should serve one of three jobs,P1,agent,P3-002;P3-099,Mapped
-EP-§3.1-03,ELEVATION,§3.1:L770,requirement,learn it (comprehensible input + retrieval),P1,agent,P3-002,Mapped
-EP-§3.1-04,ELEVATION,§3.1:L770-L771,requirement,"say it (pronunciation, tone, conversation)",P1,agent,P3-002,Mapped
-EP-§3.1-05,ELEVATION,§3.1:L771,requirement,"live it (community, culture, people)",P1,agent,P3-002,Mapped
-EP-§3.1-06,ELEVATION,§3.1:L771-L772,requirement,Every existing feature is mapped to at least one of these,P1,agent,P3-002,Mapped
-EP-§3.1-07,ELEVATION,§3.1:L772,constraint,a feature that doesn't yet serve one is redesigned until it does,P1,agent,P3-002,Mapped
-EP-§3.2-01,ELEVATION,§3.2:L774,informational,my_app.dart:277-480 registers roughly 120 named routes,P1,agent,P3-036,Mapped
-EP-§3.2-02,ELEVATION,§3.2:L774,metric,roughly 120 named routes,P1,agent,P3-036,Mapped
-EP-§3.2-03,ELEVATION,§3.2:L774-L775,informational,"including WhatsApp-, Snapchat- and X-style surfaces",P1,agent,P3-036,Mapped
-EP-§3.2-04,ELEVATION,§3.2:L775-L776,metric,The 36-item drawer,P1,agent,P3-036,Mapped
-EP-§3.2-05,ELEVATION,§3.2:L776-L777,informational,features compete for attention instead of feeding one learning loop,P1,agent,P3-036,Mapped
-EP-§3.2-06,ELEVATION,§3.2:L777-L778,constraint,"The fix is placement and depth (§17, §18), not removal.",P1,agent,P3-036,Mapped
+EP-§3.1-03,ELEVATION,§3.1:L770,requirement,learn it (comprehensible input + retrieval),P1,agent,P3-002,Verified-Done
+EP-§3.1-04,ELEVATION,§3.1:L770-L771,requirement,"say it (pronunciation, tone, conversation)",P1,agent,P3-002,Verified-Done
+EP-§3.1-05,ELEVATION,§3.1:L771,requirement,"live it (community, culture, people)",P1,agent,P3-002,Verified-Done
+EP-§3.1-06,ELEVATION,§3.1:L771-L772,requirement,Every existing feature is mapped to at least one of these,P1,agent,P3-002,Verified-Done
+EP-§3.1-07,ELEVATION,§3.1:L772,constraint,a feature that doesn't yet serve one is redesigned until it does,P1,agent,P3-002,Verified-Done
+EP-§3.2-01,ELEVATION,§3.2:L774,informational,my_app.dart:277-480 registers roughly 120 named routes,P1,agent,P3-036,Verified-Done
+EP-§3.2-02,ELEVATION,§3.2:L774,metric,roughly 120 named routes,P1,agent,P3-036,Verified-Done
+EP-§3.2-03,ELEVATION,§3.2:L774-L775,informational,"including WhatsApp-, Snapchat- and X-style surfaces",P1,agent,P3-036,Verified-Done
+EP-§3.2-04,ELEVATION,§3.2:L775-L776,metric,The 36-item drawer,P1,agent,P3-036,Verified-Done
+EP-§3.2-05,ELEVATION,§3.2:L776-L777,informational,features compete for attention instead of feeding one learning loop,P1,agent,P3-036,Verified-Done
+EP-§3.2-06,ELEVATION,§3.2:L777-L778,constraint,"The fix is placement and depth (§17, §18), not removal.",P1,agent,P3-036,Verified-Done
 EP-§3.2-07,ELEVATION,§3.2:L779,metric,Seven design systems at once,P1,agent,P3-014,Mapped
 EP-§3.2-08,ELEVATION,§3.2:L779-L781,informational,"utils/african_theme.dart, app_colors.dart, design_system.dart, modern_griot_design_system.dart, pan_african_design_system.dart, polie_design_tokens.dart, stitch_theme_extensions.dart",P1,agent,P3-014,Mapped
 EP-§3.2-09,ELEVATION,§3.2:L781-L783,metric,There are 740 hard-coded Color(0x...) literals,P1,agent,P3-013;P3-014,Mapped
@@ -163,24 +163,24 @@ EP-§3.2-11,ELEVATION,§3.2:L784,informational,Bundled Dosis is almost unused.,P
 EP-§3.2-12,ELEVATION,§3.2:L785,informational,google_fonts fetches fonts at runtime.,P1,agent,P3-011,Mapped
 EP-§3.2-13,ELEVATION,§3.2:L785-L786,risk,"On a first offline launch the fonts fall back, and stacked",P1,agent,P3-011,Mapped
 UNV-E03,ELEVATION,§3.2:L786,external,"[Unverified on device] Yoruba diacritics (ọ̀, ẹ́) can mis-render in fallback fonts",P1,external,P0-VER-03,Mapped
-EP-§3.2-14,ELEVATION,§3.2:L787,informational,Every state does not exist (Playbook law 8).,P1,agent,P3-019;P3-020,Mapped
-EP-§3.2-15,ELEVATION,§3.2:L787-L788,informational,Errors are caught and swallowed in most screens,P1,agent,P3-022,Mapped
-EP-§3.2-16,ELEVATION,§3.2:L788-L789,informational,Users see wrong data rather than an error state.,P1,agent,P3-022,Mapped
-EP-§3.3-01,ELEVATION,§3.3:L790,decision,Target IA (five tabs + Me; every feature kept),P1,Tope,P3-006,Mapped
-EP-§3.3-02,ELEVATION,§3.3:L790,metric,five tabs + Me,P1,agent,P3-006;P3-037,Mapped
+EP-§3.2-14,ELEVATION,§3.2:L787,informational,Every state does not exist (Playbook law 8).,P1,agent,P3-019;P3-020,Verified-Done
+EP-§3.2-15,ELEVATION,§3.2:L787-L788,informational,Errors are caught and swallowed in most screens,P1,agent,P3-022,Verified-Done
+EP-§3.2-16,ELEVATION,§3.2:L788-L789,informational,Users see wrong data rather than an error state.,P1,agent,P3-022,Verified-Done
+EP-§3.3-01,ELEVATION,§3.3:L790,decision,Target IA (five tabs + Me; every feature kept),P1,Tope,P3-006,Verified-Done
+EP-§3.3-02,ELEVATION,§3.3:L790,metric,five tabs + Me,P1,agent,P3-006;P3-037,Verified-Done
 EP-§3.3-03,ELEVATION,§3.3:L792-L796,requirement,Today: One adaptive session (10–15 min) mixing review,P1,agent,P3-015;P3-038,Mapped
 EP-§3.3-04,ELEVATION,§3.3:L792,metric,One adaptive session (10–15 min),P1,agent,P3-015;P3-038,Mapped
 EP-§3.3-05,ELEVATION,§3.3:L797-L801,requirement,"Learn: CEFR-aligned Path, lessons, Words & Review, Grammar,",P1,agent,P3-015;P3-039,Mapped
 EP-§3.3-06,ELEVATION,§3.3:L802-L805,requirement,Speak: Polie with all tutor modes,P1,agent,P3-017;P3-040,Mapped
 EP-§3.3-07,ELEVATION,§3.3:L806-L809,requirement,Play: The Arcade: every game on skill shelves,P1,agent,P3-017;P3-041,Mapped
 EP-§3.3-08,ELEVATION,§3.3:L810-L813,requirement,"Village Map, Circles, Square feed, Chats, Status, Clips, Radio, School,",P1,agent,P3-017;P3-042,Mapped
-EP-§3.3-09,ELEVATION,§3.3:L814-L819,requirement,"Me (avatar, top-left): Avatar, progress, achievements, leagues, family, Plus,",P1,agent,P3-018;P3-043,Mapped
+EP-§3.3-09,ELEVATION,§3.3:L814-L819,requirement,"Me (avatar, top-left): Avatar, progress, achievements, leagues, family, Plus,",P1,agent,P3-018;P3-043,Verified-Done
 EP-§3.3-10,ELEVATION,§3.3:L820,requirement,"Global Search, the Lens camera",P1,agent,P3-016;P3-046,Mapped
-EP-§3.3-11,ELEVATION,§3.3:L820,requirement,"the Lens camera (Point & Say, Live Translate, Import Media)",P1,agent,P3-046,Mapped
+EP-§3.3-11,ELEVATION,§3.3:L820,requirement,"the Lens camera (Point & Say, Live Translate, Import Media)",P1,agent,P3-046,Verified-Done
 EP-§3.3-12,ELEVATION,§3.3:L820-L821,requirement,the long-press Word Card (Living Dictionary) are available on every tab,P1,agent,P3-016;P3-047,Mapped
-EP-§3.3-13,ELEVATION,§3.3:L821-L822,requirement,Games are a full destination (Play),P1,agent,P3-041,Mapped
-EP-§3.3-14,ELEVATION,§3.3:L821-L822,requirement,surfaced inside Today and Path as practice formats,P1,agent,P3-044,Mapped
-EP-§3.3-15,ELEVATION,§3.3:L822,requirement,so they update the learner model,P1,agent,P3-044,Mapped
+EP-§3.3-13,ELEVATION,§3.3:L821-L822,requirement,Games are a full destination (Play),P1,agent,P3-041,Verified-Done
+EP-§3.3-14,ELEVATION,§3.3:L821-L822,requirement,surfaced inside Today and Path as practice formats,P1,agent,P3-044,Verified-Done
+EP-§3.3-15,ELEVATION,§3.3:L822,requirement,so they update the learner model,P1,agent,P3-044,Verified-Done
 EP-§3.4-01,ELEVATION,§3.4:L825,requirement,Tokens in one package (lib/design/),P1,agent,P3-007;P3-099,Mapped
 EP-§3.4-02,ELEVATION,§3.4:L825,requirement,colour roles in OKLCH ramps,P1,agent,P3-008,Mapped
 EP-§3.4-03,ELEVATION,§3.4:L825-L826,constraint,one accent with one meaning,P1,agent,P3-008,Mapped
@@ -200,23 +200,23 @@ EP-§3.4-16,ELEVATION,§3.4:L834,metric,Target-language text never below 18 sp,P
 EP-§3.4-17,ELEVATION,§3.4:L834,metric,with leading ≥ 1.5 so tone marks don't collide,P1,agent,P3-012;P3-035,Mapped
 EP-§3.4-18,ELEVATION,§3.4:L835-L836,requirement,Every target-language word can show a thin pitch contour above it (H/M/L/rising/falling/downstep),P1,agent,P3-016;P3-034,Mapped
 EP-§3.4-19,ELEVATION,§3.4:L836-L837,requirement,derived from orthography and validated audio,P1,agent,P3-016;P3-034,Mapped
-EP-§3.4-20,ELEVATION,§3.4:L837,constraint,"It looks the same in lessons, chat, games, personas and the dictionary.",P1,agent,P3-034,Mapped
-EP-§3.4-21,ELEVATION,§3.4:L838-L839,constraint,It must never be colour-only (accessibility); use contour shape plus optional colour.,P1,agent,P3-034,Mapped
+EP-§3.4-20,ELEVATION,§3.4:L837,constraint,"It looks the same in lessons, chat, games, personas and the dictionary.",P1,agent,P3-034,Verified-Done
+EP-§3.4-21,ELEVATION,§3.4:L838-L839,constraint,It must never be colour-only (accessibility); use contour shape plus optional colour.,P1,agent,P3-034,Verified-Done
 EP-§3.4-22,ELEVATION,§3.4:L840-L841,constraint,kente stripes on every card are the same trap,P1,agent,P3-003;P3-025,Mapped
 EP-§3.4-23,ELEVATION,§3.4:L841-L842,requirement,"Commission a pattern library per culture (adire, uli/nsibidi motifs,",P1,external,P3-026,Mapped
-EP-§3.4-24,ELEVATION,§3.4:L842,constraint,used sparingly as unit and region identity,P1,agent,P3-003,Mapped
-EP-§3.4-25,ELEVATION,§3.4:L843,constraint,credited to the artists,P1,agent,P3-004,Mapped
+EP-§3.4-24,ELEVATION,§3.4:L842,constraint,used sparingly as unit and region identity,P1,agent,P3-003,Verified-Done
+EP-§3.4-25,ELEVATION,§3.4:L843,constraint,credited to the artists,P1,agent,P3-004,Verified-Done
 EP-§3.4-26,ELEVATION,§3.4:L843,external,with a cultural consultant's sign-off,P1,external,P3-026,Mapped
-EP-§3.4-27,ELEVATION,§3.4:L845,requirement,States kit: skeletons matching layout,P1,agent,P3-021,Mapped
-EP-§3.4-28,ELEVATION,§3.4:L845,requirement,empty states that point forward,P1,agent,P3-021,Mapped
-EP-§3.4-29,ELEVATION,§3.4:L845-L846,requirement,"error anatomy (what happened, why, what to do; Playbook §15.4)",P1,agent,P3-022,Mapped
-EP-§3.4-30,ELEVATION,§3.4:L846,requirement,offline state,P1,agent,P3-022,Mapped
-EP-§3.4-31,ELEVATION,§3.4:L846,requirement,"""AI unavailable"" state",P1,agent,P3-023,Mapped
-EP-§3.4-32,ELEVATION,§3.4:L846-L847,requirement,"""content under review"" state",P1,agent,P3-023,Mapped
-EP-§3.4-33,ELEVATION,§3.4:L848,constraint,"Motion: celebrations only in the rare tier (lesson complete, level up).",P1,agent,P3-018;P3-029,Mapped
-EP-§3.4-34,ELEVATION,§3.4:L848-L849,metric,Answer feedback ≤ 160 ms with haptic plus sound.,P1,agent,P3-028,Mapped
-EP-§3.4-35,ELEVATION,§3.4:L849,requirement,Honour reduced motion (gentler,P1,agent,P3-092,Mapped
-EP-§3.4-36,ELEVATION,§3.4:L850,constraint,Kill the slop tells (Playbook §9): emoji as icons,P1,agent,P3-024,Mapped
+EP-§3.4-27,ELEVATION,§3.4:L845,requirement,States kit: skeletons matching layout,P1,agent,P3-021,Verified-Done
+EP-§3.4-28,ELEVATION,§3.4:L845,requirement,empty states that point forward,P1,agent,P3-021,Verified-Done
+EP-§3.4-29,ELEVATION,§3.4:L845-L846,requirement,"error anatomy (what happened, why, what to do; Playbook §15.4)",P1,agent,P3-022,Verified-Done
+EP-§3.4-30,ELEVATION,§3.4:L846,requirement,offline state,P1,agent,P3-022,Verified-Done
+EP-§3.4-31,ELEVATION,§3.4:L846,requirement,"""AI unavailable"" state",P1,agent,P3-023,Verified-Done
+EP-§3.4-32,ELEVATION,§3.4:L846-L847,requirement,"""content under review"" state",P1,agent,P3-023,Verified-Done
+EP-§3.4-33,ELEVATION,§3.4:L848,constraint,"Motion: celebrations only in the rare tier (lesson complete, level up).",P1,agent,P3-018;P3-029,Verified-Done
+EP-§3.4-34,ELEVATION,§3.4:L848-L849,metric,Answer feedback ≤ 160 ms with haptic plus sound.,P1,agent,P3-028,Verified-Done
+EP-§3.4-35,ELEVATION,§3.4:L849,requirement,Honour reduced motion (gentler,P1,agent,P3-092,Verified-Done
+EP-§3.4-36,ELEVATION,§3.4:L850,constraint,Kill the slop tells (Playbook §9): emoji as icons,P1,agent,P3-024,Verified-Done
 EP-§3.4-37,ELEVATION,§3.4:L850-L851,constraint,"fake-precise numbers (the ""confidence 0.9"" chips)",P1,agent,P3-027,Mapped
 EP-§3.4-38,ELEVATION,§3.4:L851,constraint,"""World-class""/""Elite"" copy in UI strings.",P1,agent,P3-027;P3-030,Mapped
 EP-§4-01,ELEVATION,§4:L853,informational,the Rive avatars have not been made yet,P1,agent,P11-037,Mapped
@@ -382,38 +382,38 @@ EP-§4.6-27,ELEVATION,§4.6:L1022,requirement,Each passes steps 3–6,P1,agent,P
 EP-§4.6-28,ELEVATION,§4.6:L1023,requirement,"Keep a single .riv source in version control with a changelog,",P1,agent,P11-036,Mapped
 EP-§4.6-29,ELEVATION,§4.6:L1023,requirement,"export from one Rive file version,",P1,agent,P11-036,Mapped
 EP-§4.6-30,ELEVATION,§4.6:L1023-L1024,requirement,CI contract test (step 2) so art and code can't drift.,P1,agent,P11-035,Mapped
-EP-§5.1-01,ELEVATION,§5.1:L1027-L1028,informational,"splash (1.2 s forced delay) → 9-step ""village"" questionnaire → placement dialog",P1,agent,P3-073,Mapped
-EP-§5.1-02,ELEVATION,§5.1:L1027,metric,splash (1.2 s forced delay),P1,agent,P3-073,Mapped
-EP-§5.1-03,ELEVATION,§5.1:L1028-L1029,informational,creates an account before hearing one word of the language,P1,agent,P3-075,Mapped
-EP-§5.1-04,ELEVATION,§5.1:L1030-L1032,informational,"Welcome, Elder (native language), Weaver (target language), Elder's Question",P1,agent,P3-030;P3-080,Mapped
-EP-§5.1-05,ELEVATION,§5.1:L1033,informational,answers serialised with Map.toString() (P0-21),P1,agent,P3-074,Mapped
-EP-§5.1-06,ELEVATION,§5.1:L1033-L1035,informational,"""learning styles"" have no evidence base",P1,agent,P3-079,Mapped
-EP-§5.1-07,ELEVATION,§5.1:L1035-L1036,informational,age is collected with no consequence (P0-10),P1,agent,P3-081,Mapped
-EP-§5.1-08,ELEVATION,§5.1:L1036,informational,every release resets onboarding (P0-20),P1,agent,P3-074,Mapped
-EP-§5.1-09,ELEVATION,§5.1:L1036-L1037,informational,three alternative onboarding flows sit in the repo unused,P1,agent,P3-067,Mapped
-OB-step1,ELEVATION,§5.2:L1039-L1040,requirement,Show the languages with a native speaker greeting audio on each tile,P1,agent,P3-075,Mapped
-OB-step1-b,ELEVATION,§5.2:L1040-L1041,requirement,"Detect a heritage link with one optional chip: ""My family speaks this""",P1,agent,P3-075,Mapped
-OB-step2,ELEVATION,§5.2:L1042-L1045,requirement,Polie greets the learner in the language with the Tone Lens visible,P1,agent,P3-018;P3-076,Mapped
-OB-step2-b,ELEVATION,§5.2:L1042,metric,Instant first win ( ≤ 60 s).,P1,agent,P3-076,Mapped
-OB-step2-c,ELEVATION,§5.2:L1043-L1044,requirement,"The real scorer gives honest, encouraging feedback on the one syllable",P1,agent,P3-077,Mapped
-OB-step3,ELEVATION,§5.2:L1047-L1049,requirement,"Micro-placement, adaptive and disguised as a conversation",P1,agent,P3-078,Mapped
-OB-step3-b,ELEVATION,§5.2:L1047,metric,"(2–3 min, skippable)",P1,agent,P3-078,Mapped
-OB-step3-c,ELEVATION,§5.2:L1048,metric,Three or four items selected by item response theory (IRT),P1,agent,P3-078,Mapped
-OB-step3-d,ELEVATION,§5.2:L1049-L1050,requirement,so measure listening and speaking separately,P1,agent,P3-078,Mapped
-OB-step4,ELEVATION,§5.2:L1051-L1053,requirement,"Goal and time, one screen. ""Why?"" (heritage/family, travel, partner, work",P1,agent,P3-079,Mapped
-OB-step4-b,ELEVATION,§5.2:L1052,metric,"""How much time a day?"" (5/10/15/20)",P1,agent,P3-079,Mapped
-OB-step4-c,ELEVATION,§5.2:L1052-L1053,requirement,The why drives content themes (family vocabulary first for heritage learners),P1,agent,P3-079,Mapped
-OB-step5,ELEVATION,§5.2:L1054,requirement,Age assurance before anything social (neutral date-of-birth picker,P1,agent,P3-081,Mapped
-OB-step5-b,ELEVATION,§5.2:L1054-L1055,requirement,Under-13 goes to the guardian flow (§13.3),P1,agent,P3-082,Mapped
-OB-step6,ELEVATION,§5.2:L1056,requirement,"Save progress = create account (passkey, Google, Apple or email magic link)",P1,agent,P2-025;P3-083,Mapped
-OB-step6-b,ELEVATION,§5.2:L1056-L1057,requirement,Prompt only after the first lesson is finished,P1,agent,P3-083,Mapped
-OB-step7,ELEVATION,§5.2:L1058-L1059,requirement,Notifications ask in context after lesson 1,P1,agent,P3-084,Mapped
-OB-step8,ELEVATION,§5.2:L1060,requirement,Avatar creation is optional and later (unlocked after lesson 2),P1,agent,P3-085,Mapped
-EP-§5.3-01,ELEVATION,§5.3:L1062-L1063,requirement,"Persist every step locally (typed, jsonEncode)",P1,agent,P3-074,Mapped
-EP-§5.3-02,ELEVATION,§5.3:L1064-L1065,requirement,"Replace ""Who are you, and why do you seek knowledge?"" (:774) with",P1,agent,P3-030;P3-080,Mapped
-EP-§5.3-03,ELEVATION,§5.3:L1065,metric,Grade-7 reading level (Playbook §15.4),P1,agent,P3-030;P3-080,Mapped
+EP-§5.1-01,ELEVATION,§5.1:L1027-L1028,informational,"splash (1.2 s forced delay) → 9-step ""village"" questionnaire → placement dialog",P1,agent,P3-073,Verified-Done
+EP-§5.1-02,ELEVATION,§5.1:L1027,metric,splash (1.2 s forced delay),P1,agent,P3-073,Verified-Done
+EP-§5.1-03,ELEVATION,§5.1:L1028-L1029,informational,creates an account before hearing one word of the language,P1,agent,P3-075,Verified-Done
+EP-§5.1-04,ELEVATION,§5.1:L1030-L1032,informational,"Welcome, Elder (native language), Weaver (target language), Elder's Question",P1,agent,P3-030;P3-080,Verified-Done
+EP-§5.1-05,ELEVATION,§5.1:L1033,informational,answers serialised with Map.toString() (P0-21),P1,agent,P3-074,Verified-Done
+EP-§5.1-06,ELEVATION,§5.1:L1033-L1035,informational,"""learning styles"" have no evidence base",P1,agent,P3-079,Verified-Done
+EP-§5.1-07,ELEVATION,§5.1:L1035-L1036,informational,age is collected with no consequence (P0-10),P1,agent,P3-081,Verified-Done
+EP-§5.1-08,ELEVATION,§5.1:L1036,informational,every release resets onboarding (P0-20),P1,agent,P3-074,Verified-Done
+EP-§5.1-09,ELEVATION,§5.1:L1036-L1037,informational,three alternative onboarding flows sit in the repo unused,P1,agent,P3-067,Verified-Done
+OB-step1,ELEVATION,§5.2:L1039-L1040,requirement,Show the languages with a native speaker greeting audio on each tile,P1,agent,P3-075,Verified-Done
+OB-step1-b,ELEVATION,§5.2:L1040-L1041,requirement,"Detect a heritage link with one optional chip: ""My family speaks this""",P1,agent,P3-075,Verified-Done
+OB-step2,ELEVATION,§5.2:L1042-L1045,requirement,Polie greets the learner in the language with the Tone Lens visible,P1,agent,P3-018;P3-076,Verified-Done
+OB-step2-b,ELEVATION,§5.2:L1042,metric,Instant first win ( ≤ 60 s).,P1,agent,P3-076,Verified-Done
+OB-step2-c,ELEVATION,§5.2:L1043-L1044,requirement,"The real scorer gives honest, encouraging feedback on the one syllable",P1,agent,P3-077,Verified-Done
+OB-step3,ELEVATION,§5.2:L1047-L1049,requirement,"Micro-placement, adaptive and disguised as a conversation",P1,agent,P3-078,Verified-Done
+OB-step3-b,ELEVATION,§5.2:L1047,metric,"(2–3 min, skippable)",P1,agent,P3-078,Verified-Done
+OB-step3-c,ELEVATION,§5.2:L1048,metric,Three or four items selected by item response theory (IRT),P1,agent,P3-078,Verified-Done
+OB-step3-d,ELEVATION,§5.2:L1049-L1050,requirement,so measure listening and speaking separately,P1,agent,P3-078,Verified-Done
+OB-step4,ELEVATION,§5.2:L1051-L1053,requirement,"Goal and time, one screen. ""Why?"" (heritage/family, travel, partner, work",P1,agent,P3-079,Verified-Done
+OB-step4-b,ELEVATION,§5.2:L1052,metric,"""How much time a day?"" (5/10/15/20)",P1,agent,P3-079,Verified-Done
+OB-step4-c,ELEVATION,§5.2:L1052-L1053,requirement,The why drives content themes (family vocabulary first for heritage learners),P1,agent,P3-079,Verified-Done
+OB-step5,ELEVATION,§5.2:L1054,requirement,Age assurance before anything social (neutral date-of-birth picker,P1,agent,P3-081,Verified-Done
+OB-step5-b,ELEVATION,§5.2:L1054-L1055,requirement,Under-13 goes to the guardian flow (§13.3),P1,agent,P3-082,Verified-Done
+OB-step6,ELEVATION,§5.2:L1056,requirement,"Save progress = create account (passkey, Google, Apple or email magic link)",P1,agent,P2-025;P3-083,Verified-Done
+OB-step6-b,ELEVATION,§5.2:L1056-L1057,requirement,Prompt only after the first lesson is finished,P1,agent,P3-083,Verified-Done
+OB-step7,ELEVATION,§5.2:L1058-L1059,requirement,Notifications ask in context after lesson 1,P1,agent,P3-084,Verified-Done
+OB-step8,ELEVATION,§5.2:L1060,requirement,Avatar creation is optional and later (unlocked after lesson 2),P1,agent,P3-085,Verified-Done
+EP-§5.3-01,ELEVATION,§5.3:L1062-L1063,requirement,"Persist every step locally (typed, jsonEncode)",P1,agent,P3-074,Verified-Done
+EP-§5.3-02,ELEVATION,§5.3:L1064-L1065,requirement,"Replace ""Who are you, and why do you seek knowledge?"" (:774) with",P1,agent,P3-030;P3-080,Verified-Done
+EP-§5.3-03,ELEVATION,§5.3:L1065,metric,Grade-7 reading level (Playbook §15.4),P1,agent,P3-030;P3-080,Verified-Done
 EP-§5.3-04,ELEVATION,§5.3:L1066-L1067,requirement,"French, Portuguese, Arabic and Swahili UI for continental learners",P1,agent,P3-097,Mapped
-EP-§5.3-05,ELEVATION,§5.3:L1068-L1069,requirement,"funnel events per step, time-to-first-spoken-word, D1/D7 retention by entry path",P1,agent,P3-086,Mapped
+EP-§5.3-05,ELEVATION,§5.3:L1068-L1069,requirement,"funnel events per step, time-to-first-spoken-word, D1/D7 retention by entry path",P1,agent,P3-086,Verified-Done
 EP-§6.1-01,ELEVATION,§6.1:L1073-L1084,informational,"1 lesson per level, ""vocab"": [{""word"":""example"",""meaning"":""sample""}",P1,agent,P5-002,Mapped
 EP-§6.1-02,ELEVATION,§6.1:L1085-L1090,informational,"""word1a"", ""example meaning"", ""Sample MCQ"", answer ""a""",P1,agent,P5-002,Mapped
 EP-§6.1-03,ELEVATION,§6.1:L1091-L1099,informational,"""Yor_word1a"", ""Example sentence with Yor_word1a.""",P1,agent,P5-002,Mapped
@@ -456,8 +456,8 @@ EP-§6.2-07,ELEVATION,§6.2:L1157,informational,Each game is siloed,P1,agent,P5-
 EP-§6.2-08,ELEVATION,§6.2:L1158-L1159,requirement,Desirable difficulty with high success,P1,agent,P5-031,Mapped
 EP-§6.2-09,ELEVATION,§6.2:L1160,metric,Aim for about 80–85% success; adapt in real time,P1,agent,P5-031,Mapped
 EP-§6.2-10,ELEVATION,§6.2:L1160,informational,Fixed,P1,agent,P5-031,Mapped
-EP-§6.2-11,ELEVATION,§6.2:L1161-L1165,requirement,Speaking from session 1; negotiated meaning with Polie; recasts rather,P1,agent,P5-038,Mapped
-EP-§6.2-12,ELEVATION,§6.2:L1166,informational,Text-heavy,P1,agent,P5-038,Mapped
+EP-§6.2-11,ELEVATION,§6.2:L1161-L1165,requirement,Speaking from session 1; negotiated meaning with Polie; recasts rather,P1,agent,P5-038,Verified-Done
+EP-§6.2-12,ELEVATION,§6.2:L1166,informational,Text-heavy,P1,agent,P5-038,Verified-Done
 EP-§6.2-13,ELEVATION,§6.2:L1167-L1170,requirement,"Short grammar ""aha"" cards with contrastive examples, then practice.",P1,agent,P5-025,Mapped
 EP-§6.2-14,ELEVATION,§6.2:L1171,informational,Generic sentences,P1,agent,P5-025,Mapped
 EP-§6.2-15,ELEVATION,§6.2:L1172-L1178,requirement,Tone perception (minimal pairs: Yoruba ọkọ́ hoe / ọkọ̀ vehicle,P1,agent,P5-026,Mapped
@@ -470,18 +470,18 @@ EP-§6.2-21,ELEVATION,§6.2:L1197-L1198,requirement,"Immediate, specific, action
 EP-§6.2-22,ELEVATION,§6.2:L1199,informational,Random scores in places,P1,agent,P5-029,Mapped
 EP-§6.2-23,ELEVATION,§6.2:L1200-L1202,requirement,"Greetings by time and status, honorifics (Yoruba ẹ vs o), kinship terms",P1,agent,P5-036,Mapped
 EP-§6.2-24,ELEVATION,§6.2:L1203,informational,Mostly notes,P1,agent,P5-036,Mapped
-EP-§6.2-25,ELEVATION,§6.2:L1204-L1209,requirement,"Autonomy (choose themes), competence (visible skill growth), relatedness",P1,agent,P5-037,Mapped
-EP-§6.2-26,ELEVATION,§6.2:L1210,informational,Streak pressure,P1,agent,P5-037,Mapped
-EP-§6.3-01,ELEVATION,§6.3:L1211,decision,"Learner model (one, not four)",P1,agent,P2-041,Mapped
-EP-§6.3-02,ELEVATION,§6.3:L1212,requirement,A single Learner Knowledge Graph per user and language,P1,agent,P2-045,Mapped
-EP-§6.3-03,ELEVATION,§6.3:L1212-L1213,requirement,"Nodes: lexemes (with senses), grammar patterns, phonological skills",P1,agent,P2-045,Mapped
-EP-§6.3-04,ELEVATION,§6.3:L1214-L1215,requirement,"Per node: FSRS memory state (stability, difficulty, retrievability)",P1,agent,P2-043,Mapped
-EP-§6.3-05,ELEVATION,§6.3:L1215,requirement,"error taxonomy counts (tone error, segmental error, word order, register)",P1,agent,P2-045,Mapped
-EP-§6.3-06,ELEVATION,§6.3:L1216-L1217,requirement,"Evidence sources: lesson items, games, Polie conversations (graded turns)",P1,agent,P2-042,Mapped
-EP-§6.3-07,ELEVATION,§6.3:L1217-L1218,requirement,idempotent event log (learning_event with client_event_id),P1,agent,P2-042,Mapped
-EP-§6.3-08,ELEVATION,§6.3:L1218-L1219,requirement,"Uses: session builder, Polie's prompt context",P1,agent,P2-046,Mapped
-EP-§6.3-09,ELEVATION,§6.3:L1220,constraint,Privacy: on-device first,P1,agent,P2-041,Mapped
-EP-§6.3-10,ELEVATION,§6.3:L1220,constraint,raw audio is not stored unless the learner opts in,P1,agent,P2-041,Mapped
+EP-§6.2-25,ELEVATION,§6.2:L1204-L1209,requirement,"Autonomy (choose themes), competence (visible skill growth), relatedness",P1,agent,P5-037,Verified-Done
+EP-§6.2-26,ELEVATION,§6.2:L1210,informational,Streak pressure,P1,agent,P5-037,Verified-Done
+EP-§6.3-01,ELEVATION,§6.3:L1211,decision,"Learner model (one, not four)",P1,agent,P2-041,Verified-Done
+EP-§6.3-02,ELEVATION,§6.3:L1212,requirement,A single Learner Knowledge Graph per user and language,P1,agent,P2-045,Verified-Done
+EP-§6.3-03,ELEVATION,§6.3:L1212-L1213,requirement,"Nodes: lexemes (with senses), grammar patterns, phonological skills",P1,agent,P2-045,Verified-Done
+EP-§6.3-04,ELEVATION,§6.3:L1214-L1215,requirement,"Per node: FSRS memory state (stability, difficulty, retrievability)",P1,agent,P2-043,Verified-Done
+EP-§6.3-05,ELEVATION,§6.3:L1215,requirement,"error taxonomy counts (tone error, segmental error, word order, register)",P1,agent,P2-045,Verified-Done
+EP-§6.3-06,ELEVATION,§6.3:L1216-L1217,requirement,"Evidence sources: lesson items, games, Polie conversations (graded turns)",P1,agent,P2-042,Verified-Done
+EP-§6.3-07,ELEVATION,§6.3:L1217-L1218,requirement,idempotent event log (learning_event with client_event_id),P1,agent,P2-042,Verified-Done
+EP-§6.3-08,ELEVATION,§6.3:L1218-L1219,requirement,"Uses: session builder, Polie's prompt context",P1,agent,P2-046,Verified-Done
+EP-§6.3-09,ELEVATION,§6.3:L1220,constraint,Privacy: on-device first,P1,agent,P2-041,Verified-Done
+EP-§6.3-10,ELEVATION,§6.3:L1220,constraint,raw audio is not stored unless the learner opts in,P1,agent,P2-041,Verified-Done
 EP-§6.4-01,ELEVATION,§6.4:L1222,requirement,breadth is a first-class goal,P1,agent,P4-112,Mapped
 EP-§6.4-02,ELEVATION,§6.4:L1222-L1223,metric,teach dozens of African languages within two years,P1,agent,P4-112,Mapped
 EP-§6.4-03,ELEVATION,§6.4:L1223,constraint,without ever shipping unvalidated content,P1,agent,P4-110,Mapped
@@ -507,10 +507,10 @@ EP-§6.4-22,ELEVATION,§6.4:L1237,requirement,"Realtime native audio: Gemini Liv
 EP-§6.4-23,ELEVATION,§6.4:L1237-L1238,requirement,"ig, pcm and xh use the cascade",P1,agent,P4-113,Mapped
 EP-§6.4-24,ELEVATION,§6.4:L1238,requirement,"Tone scoring: in-house. It matters most for yo, ig and ha.",P1,agent,P4-113,Mapped
 EP-§6.4-25,ELEVATION,§6.4:L1239-L1242,requirement,"Wave 2 (next, about 14 languages; start L0 once Stage 1 reaches",P1,agent,P4-112,Mapped
-EP-§6.4-26,ELEVATION,§6.4:L1241-L1242,decision,"They were chosen for speaker numbers, diaspora demand, and existing vendor coverage",P1,agent,P4-111,Mapped
+EP-§6.4-26,ELEVATION,§6.4:L1241-L1242,decision,"They were chosen for speaker numbers, diaspora demand, and existing vendor coverage",P1,agent,P4-111,Verified-Done
 EP-§6.4-27,ELEVATION,§6.4:L1244-L1248,requirement,"Wave 3 (about 25 languages; L0 → L1): Tigrinya, Ewe, Fon, Fula/Fulfulde",P1,agent,P4-112,Mapped
 EP-§6.4-28,ELEVATION,§6.4:L1244-L1245,requirement,"Fula/Fulfulde (Latin + Adlam), Bambara (Latin + N'Ko)",P1,agent,P4-112,Mapped
-EP-§6.4-29,ELEVATION,§6.4:L1247-L1248,decision,Make a deliberate decision on Egyptian Arabic and Moroccan Darija,P1,Tope,P4-111,Mapped
+EP-§6.4-29,ELEVATION,§6.4:L1247-L1248,decision,Make a deliberate decision on Egyptian Arabic and Moroccan Darija,P1,Tope,P4-111,Verified-Done
 EP-§6.4-30,ELEVATION,§6.4:L1249-L1254,requirement,"Wave 4, the ""Living Archive"" (50+ languages, community-built L0 starter kits",P1,agent,P4-112,Mapped
 EP-§6.4-31,ELEVATION,§6.4:L1253-L1254,external,only with community consent and benefit-sharing,P1,external,P4-112,Mapped
 EP-§6.4-32,ELEVATION,§6.4:L1254,requirement,"plus Ajami, N'Ko, Adlam, Tifinagh and Ge'ez script tracks",P1,agent,P4-112,Mapped
@@ -519,12 +519,12 @@ EP-§6.4-34,ELEVATION,§6.4:L1255-L1257,external,"university linguistics departm
 EP-§6.4-35,ELEVATION,§6.4:L1257,external,community and diaspora associations,P1,external,P4-127,Blocked-External
 EP-§6.4-36,ELEVATION,§6.4:L1258,metric,Running total: 7 → about 21 → about 46 → 95+ languages,P1,agent,P4-112,Mapped
 EP-§6.4-37,ELEVATION,§6.4:L1258-L1259,constraint,"treat these as planning targets, not promises",P1,agent,P4-112,Mapped
-EP-§6.4-38,ELEVATION,§6.4:L1260,requirement,"How to pick the next language (score 1–5 each, revisit quarterly)",P1,Tope,P4-114,Mapped
-EP-§6.4-39,ELEVATION,§6.4:L1260-L1261,requirement,"speakers (L1+L2) and diaspora demand (waitlist, search data)",P1,Tope,P4-114,Mapped
-EP-§6.4-40,ELEVATION,§6.4:L1261,requirement,availability of paid native reviewers and voice talent,P1,Tope,EXT-13;P4-114,Mapped
-EP-§6.4-41,ELEVATION,§6.4:L1261-L1262,requirement,AI coverage (ASR/TTS/MT/LLM eval results from the AI stack doc),P1,Tope,P4-114,Mapped
-EP-§6.4-42,ELEVATION,§6.4:L1262,requirement,partner support,P1,Tope,P4-114,Mapped
-EP-§6.4-43,ELEVATION,§6.4:L1262,requirement,mission value (endangerment),P1,Tope,P4-114,Mapped
+EP-§6.4-38,ELEVATION,§6.4:L1260,requirement,"How to pick the next language (score 1–5 each, revisit quarterly)",P1,Tope,P4-114,Verified-Done
+EP-§6.4-39,ELEVATION,§6.4:L1260-L1261,requirement,"speakers (L1+L2) and diaspora demand (waitlist, search data)",P1,Tope,P4-114,Verified-Done
+EP-§6.4-40,ELEVATION,§6.4:L1261,requirement,availability of paid native reviewers and voice talent,P1,Tope,EXT-13;P4-114,Blocked-External
+EP-§6.4-41,ELEVATION,§6.4:L1261-L1262,requirement,AI coverage (ASR/TTS/MT/LLM eval results from the AI stack doc),P1,Tope,P4-114,Verified-Done
+EP-§6.4-42,ELEVATION,§6.4:L1262,requirement,partner support,P1,Tope,P4-114,Verified-Done
+EP-§6.4-43,ELEVATION,§6.4:L1262,requirement,mission value (endangerment),P1,Tope,P4-114,Verified-Done
 EP-§6.4-44,ELEVATION,§6.4.1:L1264-L1266,requirement,"Language kit (week 0–1): orthography spec (Unicode, NFC, diacritics, keyboard layout)",P1,agent,P4-120,Mapped
 EP-§6.4-51,ELEVATION,§6.4.1:L1265,requirement,"dialect standard, phone inventory and tone system",P1,external,P4-120,Mapped
 EP-§6.4-52,ELEVATION,§6.4.1:L1265,requirement,a phoneme-to-viseme table,P1,agent,P4-120,Mapped
@@ -555,7 +555,7 @@ EP-§6.4-70,ELEVATION,§6.4.1:L1286-L1287,requirement,"AI drafts word lists, glo
 EP-§6.4-71,ELEVATION,§6.4.1:L1287,constraint,"Natives must approve every learner-facing string, all tone and diacritic marks",P1,external,P4-122,Mapped
 EP-§6.4-72,ELEVATION,§6.4.1:L1287-L1288,constraint,cultural notes and persona facts,P1,external,P4-104;P4-122,Mapped
 EP-§6.4-73,ELEVATION,§6.4.1:L1288,constraint,Curriculum audio is always human-recorded,P1,external,P4-123,Mapped
-EP-§6.4-74,ELEVATION,§6.4.1:L1290-L1291,decision,"Dialect policy: declare the standard taught (Standard Yoruba, Central Igbo",P1,Tope,P4-115,Mapped
+EP-§6.4-74,ELEVATION,§6.4.1:L1290-L1291,decision,"Dialect policy: declare the standard taught (Standard Yoruba, Central Igbo",P1,Tope,P4-115,Verified-Done
 EP-§6.4-75,ELEVATION,§6.4.1:L1292,requirement,mark regional variants explicitly,P1,agent,P4-115;P4-116,Mapped
 EP-§6.4-76,ELEVATION,§6.4.1:L1292,informational,The existing dialectPreference model is a good hook,P1,agent,P4-115;P4-116,Mapped
 EP-§6.5-01,ELEVATION,§6.5:L1293,requirement,Content schema (replace all four bundles),P1,agent,P2-004;P4-101;P4-105;P4-107,Mapped
@@ -771,7 +771,7 @@ EP-§7.6-22,ELEVATION,§7.6:L1472,requirement,Block deploys on regression,P1,age
 EP-§7.6-23,ELEVATION,§7.6:L1473,requirement,"cache deterministic outputs (explanations, story drafts)",P1,agent,P6-013,Mapped
 EP-§7.6-24,ELEVATION,§7.6:L1474,requirement,use small models for classification and grading,P1,agent,P6-011,Mapped
 EP-§7.6-25,ELEVATION,§7.6:L1474,requirement,stream all chat,P1,agent,P6-017,Mapped
-EP-§7.6-26,ELEVATION,§7.6:L1474-L1475,metric,time-to-first-audio target of under 800 ms for voice turns,P1,agent,P6-080,Mapped
+EP-§7.6-26,ELEVATION,§7.6:L1474-L1475,metric,time-to-first-audio target of under 800 ms for voice turns,P1,agent,P6-080,Verified-Done
 EP-§7.6-27,ELEVATION,§7.6:L1475,metric,under 400 ms for first text token,P1,agent,P6-017;P6-080,Mapped
 EP-§7.6-28,ELEVATION,§7.6:L1475,requirement,set per-user daily budgets by tier,P1,agent,P6-005,Mapped
 EP-§7.7-01,ELEVATION,§7.7:L1477-L1478,requirement,LiveKit Agents (or similar) running a cascaded pipeline per turn,P1,agent,P6-075,Mapped
@@ -898,7 +898,7 @@ EP-§9.1-15,ELEVATION,§9.1:L1563-L1564,informational,PM2 runs a single fork (ec
 EP-§9.1-16,ELEVATION,§9.1:L1564-L1565,informational,"there is no Socket.IO Redis adapter, so it cannot scale",P1,agent,P9-901,Mapped
 EP-§9.1-17,ELEVATION,§9.1:L1565,informational,Every connect broadcasts the full online list to everyone,P1,agent,P9-902,Mapped
 EP-§9.1-18,ELEVATION,§9.1:L1565,metric,Every connect broadcasts the full online list to everyone (O(N2)),P1,agent,P9-902,Mapped
-EP-§9.1-19,ELEVATION,§9.1:L1566,informational,Safety: no age tiers,P1,agent,P9-912,Mapped
+EP-§9.1-19,ELEVATION,§9.1:L1566,informational,Safety: no age tiers,P1,agent,P9-912,Verified-Done
 EP-§9.1-20,ELEVATION,§9.1:L1566,informational,no block/mute UX audit,P1,agent,P9-930,Mapped
 EP-§9.1-21,ELEVATION,§9.1:L1566,informational,cosmetic toxicity filter,P1,agent,P9-921,Mapped
 EP-§9.1-22,ELEVATION,§9.1:L1566-L1567,informational,"soft-deleted ""disappearing"" snaps",P1,agent,P9-911;P9-957,Mapped
@@ -973,7 +973,7 @@ EP-§9.3-21,ELEVATION,§9.3:L1639,requirement,perceptual hashing,P1,agent,P9-926
 EP-§9.3-22,ELEVATION,§9.3:L1639-L1640,external,known-CSAM matching (PhotoDNA or equivalent via a vendor) on unencrypted surfaces,P1,external,P9-927,Mapped
 EP-§9.3-23,ELEVATION,§9.3:L1640,requirement,hard deletion on expiry,P1,agent,P9-911,Mapped
 EP-§9.4-01,ELEVATION,§9.4:L1642-L1643,requirement,"1. Prevention: age tiers, default-private profiles for minors",P1,agent,E-P9-MODERATION;P9-917,Mapped
-EP-§9.4-02,ELEVATION,§9.4:L1642,requirement,age tiers,P1,agent,P9-912,Mapped
+EP-§9.4-02,ELEVATION,§9.4:L1642,requirement,age tiers,P1,agent,P9-912,Verified-Done
 EP-§9.4-03,ELEVATION,§9.4:L1642,requirement,default-private profiles for minors,P1,agent,P9-917,Mapped
 EP-§9.4-04,ELEVATION,§9.4:L1642,requirement,no location sharing,P1,agent,P9-917,Mapped
 EP-§9.4-05,ELEVATION,§9.4:L1642-L1643,requirement,no contact discovery for minors,P1,agent,P9-917,Mapped
@@ -1085,18 +1085,18 @@ EP-§10.4-03,ELEVATION,§10.4:L1775-L1776,requirement,a Mastery Map showing whic
 EP-§10.4-04,ELEVATION,§10.4:L1776-L1777,requirement,co-op goals with circles,P1,agent,P8-933,Mapped
 EP-§10.4-05,ELEVATION,§10.4:L1776-L1777,metric,our circle learned 300 words this week,P1,agent,P8-933,Mapped
 EP-§10.4-06,ELEVATION,§10.4:L1777,constraint,rather than pure competition,P1,agent,P8-933,Mapped
-EP-§11.1-01,ELEVATION,§11.1:L1780-L1782,informational,"""Tutorials"" are mostly feature tours (features_guide, game_onboarding_overlay.dart,",P1,agent,P2-057,Mapped
-EP-§11.1-02,ELEVATION,§11.1:L1781,requirement,"four unreachable *_preloader.dart help screens, revived as contextual first-use tips in §18",P1,agent,P2-057,Mapped
-EP-§11.1-03,ELEVATION,§11.1:L1783,informational,"Quizzes exist in four disconnected systems (language quiz, history quiz, random quiz,",P1,agent,P2-048,Mapped
-EP-§11.1-04,ELEVATION,§11.1:L1784,informational,"separate backend models (languageQuiz, historyQuiz, randomQuiz, curriculum unit_quiz)",P1,agent,P2-048,Mapped
-EP-§11.1-05,ELEVATION,§11.1:L1785,informational,"Placeholder bundles contain ""Sample MCQ"" with answer ""a"".",P1,agent,P2-002;P2-048,Mapped
-EP-§11.1-06,ELEVATION,§11.1:L1785,informational,There is no item bank,P1,agent,P2-047,Mapped
-EP-§11.1-07,ELEVATION,§11.1:L1785-L1786,informational,no difficulty calibration,P1,agent,P2-049,Mapped
-EP-§11.1-08,ELEVATION,§11.1:L1786,informational,no distractor rationale,P1,agent,P2-047,Mapped
-EP-§11.1-09,ELEVATION,§11.1:L1786,informational,no link to the learner model,P1,agent,P2-047,Mapped
-EP-§11.2-01,ELEVATION,§11.2:L1787,requirement,"Tutorials that teach (micro-lessons with a ""learn it, see it, try it""",P1,agent,P7-930,Mapped
+EP-§11.1-01,ELEVATION,§11.1:L1780-L1782,informational,"""Tutorials"" are mostly feature tours (features_guide, game_onboarding_overlay.dart,",P1,agent,P2-057,Verified-Done
+EP-§11.1-02,ELEVATION,§11.1:L1781,requirement,"four unreachable *_preloader.dart help screens, revived as contextual first-use tips in §18",P1,agent,P2-057,Verified-Done
+EP-§11.1-03,ELEVATION,§11.1:L1783,informational,"Quizzes exist in four disconnected systems (language quiz, history quiz, random quiz,",P1,agent,P2-048,Verified-Done
+EP-§11.1-04,ELEVATION,§11.1:L1784,informational,"separate backend models (languageQuiz, historyQuiz, randomQuiz, curriculum unit_quiz)",P1,agent,P2-048,Verified-Done
+EP-§11.1-05,ELEVATION,§11.1:L1785,informational,"Placeholder bundles contain ""Sample MCQ"" with answer ""a"".",P1,agent,P2-002;P2-048,Verified-Done
+EP-§11.1-06,ELEVATION,§11.1:L1785,informational,There is no item bank,P1,agent,P2-047,Verified-Done
+EP-§11.1-07,ELEVATION,§11.1:L1785-L1786,informational,no difficulty calibration,P1,agent,P2-049,Verified-Done
+EP-§11.1-08,ELEVATION,§11.1:L1786,informational,no distractor rationale,P1,agent,P2-047,Verified-Done
+EP-§11.1-09,ELEVATION,§11.1:L1786,informational,no link to the learner model,P1,agent,P2-047,Verified-Done
+EP-§11.2-01,ELEVATION,§11.2:L1787,requirement,"Tutorials that teach (micro-lessons with a ""learn it, see it, try it""",P1,agent,P7-930,Verified-Done
 EP-§11.2-02,ELEVATION,§11.2:L1788,requirement,Sound tutorials per language,P1,agent,P7-933,Mapped
-EP-§11.2-03,ELEVATION,§11.2:L1788,metric,60–90 s each,P1,agent,P7-930,Mapped
+EP-§11.2-03,ELEVATION,§11.2:L1788,metric,60–90 s each,P1,agent,P7-930,Verified-Done
 EP-§11.2-04,ELEVATION,§11.2:L1788,requirement,with native video of the mouth,P1,agent,P7-933,Mapped
 EP-§11.2-05,ELEVATION,§11.2:L1788-L1789,requirement,Yoruba tones and the subdot vowels,P1,agent,P7-934,Mapped
 EP-§11.2-06,ELEVATION,§11.2:L1789,requirement,gb/kp,P1,agent,P7-934,Mapped
@@ -1107,7 +1107,7 @@ EP-§11.2-10,ELEVATION,§11.2:L1790,requirement,Amharic ejectives and gemination
 EP-§11.2-11,ELEVATION,§11.2:L1791,requirement,"Swahili noun classes (as a visual ""class wheel"")",P1,agent,P7-939,Mapped
 EP-§11.2-12,ELEVATION,§11.2:L1791,requirement,Each ends with a 30-second perception check,P1,agent,P7-931,Mapped
 EP-§11.2-13,ELEVATION,§11.2:L1791,metric,30-second perception check,P1,agent,P7-931,Mapped
-EP-§11.2-14,ELEVATION,§11.2:L1791-L1792,requirement,and a speaking try,P1,agent,P7-932,Mapped
+EP-§11.2-14,ELEVATION,§11.2:L1791-L1792,requirement,and a speaking try,P1,agent,P7-932,Verified-Done
 EP-§11.2-15,ELEVATION,§11.2:L1793,requirement,Orthography tutorials: typing diacritics with the LingAfriq keyboard bar,P1,agent,P7-940,Mapped
 EP-§11.2-16,ELEVATION,§11.2:L1793-L1794,requirement,why tone marks matter (the minimal-pair demo),P1,agent,P7-941,Mapped
 EP-§11.2-17,ELEVATION,§11.2:L1795,requirement,"Culture tutorials: greeting choreography (who greets first,",P1,agent,P7-942,Mapped
@@ -1115,31 +1115,31 @@ EP-§11.2-18,ELEVATION,§11.2:L1795-L1796,requirement,naming customs,P1,agent,P7
 EP-§11.2-19,ELEVATION,§11.2:L1796,requirement,taboo topics,P1,agent,P7-942,Mapped
 EP-§11.2-20,ELEVATION,§11.2:L1797,requirement,Just-in-time coaching: tips appear the first time a learner hits a pattern,P1,agent,P7-943,Mapped
 EP-§11.2-21,ELEVATION,§11.2:L1797,constraint,not in a tour at install,P1,agent,P7-943,Mapped
-EP-§11.3-01,ELEVATION,§11.3:L1799,requirement,One item bank (schema in §6.5),P1,agent,P2-047,Mapped
-EP-§11.3-02,ELEVATION,§11.3:L1799,requirement,IRT parameters calibrated from pilot data,P1,agent,P2-049,Mapped
-EP-§11.3-03,ELEVATION,§11.3:L1799-L1800,requirement,adaptive placement and checkpoint tests (CAT),P1,agent,P2-050,Mapped
-EP-§11.3-04,ELEVATION,§11.3:L1800,metric,end in 8–15 items,P1,agent,P2-050,Mapped
-EP-§11.3-05,ELEVATION,§11.3:L1800,requirement,with a reported confidence,P1,agent,P2-050,Mapped
-EP-§11.3-06,ELEVATION,§11.3:L1802,requirement,Item types: listen-and-choose,P1,agent,P2-051,Mapped
-EP-§11.3-07,ELEVATION,§11.3:L1802,requirement,tone identification,P1,agent,P2-051,Mapped
-EP-§11.3-08,ELEVATION,§11.3:L1802,requirement,picture matching,P1,agent,P2-051,Mapped
-EP-§11.3-09,ELEVATION,§11.3:L1802-L1803,requirement,dictation (diacritic-aware grading),P1,agent,P2-052,Mapped
-EP-§11.3-10,ELEVATION,§11.3:L1803,requirement,sentence building,P1,agent,P2-052,Mapped
-EP-§11.3-11,ELEVATION,§11.3:L1803,requirement,speaking prompts scored by the real scorer,P1,agent,P2-053,Mapped
-EP-§11.3-12,ELEVATION,§11.3:L1803-L1804,requirement,short conversation tasks scored against can-dos,P1,agent,P2-054,Mapped
-EP-§11.3-13,ELEVATION,§11.3:L1805,requirement,"after every item, show the correct form with audio",P1,agent,P2-055,Mapped
-EP-§11.3-14,ELEVATION,§11.3:L1805-L1806,requirement,for wrong answers one sentence on why,P1,agent,P2-055,Mapped
-EP-§11.3-15,ELEVATION,§11.3:L1806,requirement,distractor rationale written by the content team,P1,external,P2-055,Mapped
-EP-§11.3-16,ELEVATION,§11.3:L1807,requirement,Checkpoint per unit maps to can-do statements,P1,agent,P2-056,Mapped
-EP-§11.3-17,ELEVATION,§11.3:L1807,requirement,passing updates the credential evidence (§12.4),P1,agent,P2-056,Mapped
-EP-§11.3-18,ELEVATION,§11.3:L1808,constraint,proctoring only where stakes justify it (the Passport),P1,agent,P2-056,Mapped
-EP-§11.3-19,ELEVATION,§11.3:L1808-L1809,requirement,with clear privacy terms,P1,external,P2-056,Mapped
-EP-§11.3-20,ELEVATION,§11.3:L1809,constraint,never use random or opaque scores for credentials,P1,agent,P2-050;P2-056,Mapped
+EP-§11.3-01,ELEVATION,§11.3:L1799,requirement,One item bank (schema in §6.5),P1,agent,P2-047,Verified-Done
+EP-§11.3-02,ELEVATION,§11.3:L1799,requirement,IRT parameters calibrated from pilot data,P1,agent,P2-049,Verified-Done
+EP-§11.3-03,ELEVATION,§11.3:L1799-L1800,requirement,adaptive placement and checkpoint tests (CAT),P1,agent,P2-050,Verified-Done
+EP-§11.3-04,ELEVATION,§11.3:L1800,metric,end in 8–15 items,P1,agent,P2-050,Verified-Done
+EP-§11.3-05,ELEVATION,§11.3:L1800,requirement,with a reported confidence,P1,agent,P2-050,Verified-Done
+EP-§11.3-06,ELEVATION,§11.3:L1802,requirement,Item types: listen-and-choose,P1,agent,P2-051,Verified-Done
+EP-§11.3-07,ELEVATION,§11.3:L1802,requirement,tone identification,P1,agent,P2-051,Verified-Done
+EP-§11.3-08,ELEVATION,§11.3:L1802,requirement,picture matching,P1,agent,P2-051,Verified-Done
+EP-§11.3-09,ELEVATION,§11.3:L1802-L1803,requirement,dictation (diacritic-aware grading),P1,agent,P2-052,Verified-Done
+EP-§11.3-10,ELEVATION,§11.3:L1803,requirement,sentence building,P1,agent,P2-052,Verified-Done
+EP-§11.3-11,ELEVATION,§11.3:L1803,requirement,speaking prompts scored by the real scorer,P1,agent,P2-053,Verified-Done
+EP-§11.3-12,ELEVATION,§11.3:L1803-L1804,requirement,short conversation tasks scored against can-dos,P1,agent,P2-054,Verified-Done
+EP-§11.3-13,ELEVATION,§11.3:L1805,requirement,"after every item, show the correct form with audio",P1,agent,P2-055,Verified-Done
+EP-§11.3-14,ELEVATION,§11.3:L1805-L1806,requirement,for wrong answers one sentence on why,P1,agent,P2-055,Verified-Done
+EP-§11.3-15,ELEVATION,§11.3:L1806,requirement,distractor rationale written by the content team,P1,external,P2-055,Verified-Done
+EP-§11.3-16,ELEVATION,§11.3:L1807,requirement,Checkpoint per unit maps to can-do statements,P1,agent,P2-056,Verified-Done
+EP-§11.3-17,ELEVATION,§11.3:L1807,requirement,passing updates the credential evidence (§12.4),P1,agent,P2-056,Verified-Done
+EP-§11.3-18,ELEVATION,§11.3:L1808,constraint,proctoring only where stakes justify it (the Passport),P1,agent,P2-056,Verified-Done
+EP-§11.3-19,ELEVATION,§11.3:L1808-L1809,requirement,with clear privacy terms,P1,external,P2-056,Verified-Done
+EP-§11.3-20,ELEVATION,§11.3:L1809,constraint,never use random or opaque scores for credentials,P1,agent,P2-050;P2-056,Verified-Done
 EP-§12.1-01,ELEVATION,§12.1:L1812-L1813,informational,"XP, three currencies (ngwenya, cowries, ancestral_beads), leagues, hearts",P1,agent,P10-902,Mapped
 EP-§12.1-02,ELEVATION,§12.1:L1813,informational,"badges, streaks, magic items, ancestral tree, heritage milestones, competitions, gifting",P1,agent,P10-910,Mapped
 EP-§12.1-03,ELEVATION,§12.1:L1814,informational,The integrity layer is broken (P0-7/8),P1,agent,P10-900,Mapped
 EP-§12.1-04,ELEVATION,§12.1:L1814,informational,currency and points can be self-minted,P1,agent,P10-900,Mapped
-EP-§12.1-05,ELEVATION,§12.1:L1814-L1815,informational,Push reminders spam and guilt-trip (P0-23,P1,agent,P10-906,Mapped
+EP-§12.1-05,ELEVATION,§12.1:L1814-L1815,informational,Push reminders spam and guilt-trip (P0-23,P1,agent,P10-906,Verified-Done
 EP-§12.1-06,ELEVATION,§12.1:L1815,informational,Three currencies with unclear sinks inflate and confuse,P1,agent,P10-902,Mapped
 EP-§12.2-01,ELEVATION,§12.2:L1817,requirement,"Reward learning, not tapping.",P1,agent,P10-900,Mapped
 EP-§12.2-02,ELEVATION,§12.2:L1817-L1818,requirement,XP is computed server-side from evidence of learning,P1,agent,P10-900,Mapped
@@ -1155,11 +1155,11 @@ EP-§12.2-11,ELEVATION,§12.2:L1821-L1822,requirement,donating to a community la
 EP-§12.2-12,ELEVATION,§12.2:L1823,requirement,"Streaks that respect life: ""weekly streak"" option",P1,agent,P10-905,Mapped
 EP-§12.2-13,ELEVATION,§12.2:L1823,requirement,freeze tokens earned by practice,P1,agent,P10-905,Mapped
 EP-§12.2-14,ELEVATION,§12.2:L1823-L1824,requirement,a forgiving repair window,P1,agent,P10-905,Mapped
-EP-§12.2-15,ELEVATION,§12.2:L1824,constraint,no loss-aversion copy at night,P1,agent,P10-906,Mapped
-EP-§12.2-16,ELEVATION,§12.2:L1824,metric,Reminders at most once a day,P1,agent,P10-906,Mapped
-EP-§12.2-17,ELEVATION,§12.2:L1824-L1825,requirement,within the learner's chosen window and timezone,P1,agent,P10-906,Mapped
-EP-§12.2-18,ELEVATION,§12.2:L1825,requirement,quiet hours by default,P1,agent,P10-906,Mapped
-EP-§12.2-19,ELEVATION,§12.2:L1825-L1826,requirement,Celebrate milestones rather than threatening losses,P1,agent,P10-906,Mapped
+EP-§12.2-15,ELEVATION,§12.2:L1824,constraint,no loss-aversion copy at night,P1,agent,P10-906,Verified-Done
+EP-§12.2-16,ELEVATION,§12.2:L1824,metric,Reminders at most once a day,P1,agent,P10-906,Verified-Done
+EP-§12.2-17,ELEVATION,§12.2:L1824-L1825,requirement,within the learner's chosen window and timezone,P1,agent,P10-906,Verified-Done
+EP-§12.2-18,ELEVATION,§12.2:L1825,requirement,quiet hours by default,P1,agent,P10-906,Verified-Done
+EP-§12.2-19,ELEVATION,§12.2:L1825-L1826,requirement,Celebrate milestones rather than threatening losses,P1,agent,P10-906,Verified-Done
 EP-§12.2-20,ELEVATION,§12.2:L1827,requirement,"Hearts: keep the feature, but move it out of core lessons",P1,agent,P10-907,Mapped
 EP-§12.2-21,ELEVATION,§12.2:L1827-L1828,requirement,into an opt-in Challenge Mode,P1,agent,P10-907,Mapped
 EP-§12.2-22,ELEVATION,§12.2:L1828,requirement,"lessons and games played ""on hearts"" for bragging rights and a badge",P1,agent,P10-907,Mapped
@@ -1189,52 +1189,52 @@ EP-§12.4-04,ELEVATION,§12.4:L1843,requirement,aligned to CEFR descriptors with
 EP-§12.4-05,ELEVATION,§12.4:L1843-L1845,requirement,signed and verifiable (W3C Verifiable Credentials,P1,agent,P10-917,Mapped
 EP-§12.4-06,ELEVATION,§12.4:L1845,requirement,or Open Badges 3.0),P1,agent,P10-917,Mapped
 EP-§12.4-07,ELEVATION,§12.4:L1845,requirement,revocable.,P1,agent,P10-918,Mapped
-EP-§13.1-01,ELEVATION,§13.1:L1849,requirement,short-lived access tokens (10–15 min),P1,agent,P1-047;P2-023,Mapped
-EP-§13.1-02,ELEVATION,§13.1:L1849,metric,access tokens (10–15 min),P1,agent,P1-047;P2-023,Mapped
-EP-§13.1-03,ELEVATION,§13.1:L1849-L1850,requirement,"rotating refresh tokens stored server-side (revocable, reuse-detected)",P1,agent,P1-047;P2-024,Mapped
-EP-§13.1-04,ELEVATION,§13.1:L1850,requirement,move from HS256 shared secrets to asymmetric keys (EdDSA/RS256),P1,agent,P1-046;P2-023,Mapped
-EP-§13.1-05,ELEVATION,§13.1:L1850-L1851,requirement,with kid rotation,P1,agent,P1-046;P2-023,Mapped
-EP-§13.1-06,ELEVATION,§13.1:L1851,requirement,"passkeys first, then Google/Apple sign-in, then email magic link",P1,agent,P1-048;P1-049;P2-025;P2-026;P2-027,Mapped
-EP-§13.1-07,ELEVATION,§13.1:L1851-L1852,requirement,drop the legacy Django password hash on next login (rehash with Argon2id),P1,agent,P1-045;P2-028,Mapped
-EP-§13.1-08,ELEVATION,§13.1:L1852-L1853,requirement,enforce at least 8 characters with a breached-password check,P1,agent,P1-045;P2-028,Mapped
-EP-§13.1-09,ELEVATION,§13.1:L1852,metric,at least 8 characters,P1,agent,P1-045;P2-028,Mapped
-EP-§13.1-10,ELEVATION,§13.1:L1853,informational,"login accepts anything of 6+ characters, auth.controller.ts:107",P1,agent,P1-043;P2-028,Mapped
-EP-§13.1-11,ELEVATION,§13.1:L1853-L1854,informational,the sign-up rule is unverified,P1,agent,P1-045;P2-028,Mapped
-EP-§13.1-12,ELEVATION,§13.1:L1854,informational,The controller trims JWT_SECRET (auth.controller.ts:23),P1,agent,P1-046;P2-023,Mapped
-EP-§13.1-13,ELEVATION,§13.1:L1854-L1855,requirement,middleware and socket do not (middleware/auth.middleware.ts:20-27),P1,agent,P1-046;P2-023,Mapped
-EP-§13.1-14,ELEVATION,§13.1:L1855-L1856,risk,a trailing newline in the env var would make every token fail,P1,agent,P1-046;P2-023,Mapped
-EP-§13.1-15,ELEVATION,§13.1:L1857,requirement,zod/Joi validation on every route (some exist),P1,agent,P1-050,Mapped
-EP-§13.1-16,ELEVATION,§13.1:L1857-L1858,requirement,object-level authorisation tests for every /:id route (IDOR suite),P1,agent,P1-052;P2-009,Mapped
-EP-§13.1-17,ELEVATION,§13.1:L1858,requirement,remove client-supplied identity fields everywhere,P1,agent,P1-051,Mapped
-EP-§13.1-18,ELEVATION,§13.1:L1858,requirement,request size limits per route,P1,agent,P1-050,Mapped
-EP-§13.1-19,ELEVATION,§13.1:L1859,informational,"the global 10 MB JSON limit, app.ts:162, is too generous",P1,agent,P1-050,Mapped
-EP-§13.1-20,ELEVATION,§13.1:L1860-L1861,requirement,stop logging the first 40 characters of the Authorization header (middleware/requestLogger.middleware.ts:26),P1,agent,P1-043;P2-036,Mapped
-EP-§13.1-21,ELEVATION,§13.1:L1861-L1862,requirement,the password length at login (auth.controller.ts:108-113),P1,agent,P1-043;P2-036,Mapped
-EP-§13.1-22,ELEVATION,§13.1:L1863-L1865,informational,certificate pinning is passed as a dart-define but the Android network config,P1,agent,P1-054,Mapped
-EP-§13.1-23,ELEVATION,§13.1:L1864-L1865,informational,YOUR_CERTIFICATE_PIN_HERE placeholders (android/app/src/main/res/xml/network_security_config.xml:17-26),P1,agent,P1-054;P1-055,Mapped
-EP-§13.1-24,ELEVATION,§13.1:L1865-L1866,decision,decide and implement consistently,P1,Tope,P1-054;P1-055,Mapped
-EP-§13.1-25,ELEVATION,§13.1:L1866,requirement,Use authenticated encryption (AES-GCM) for cached data,P1,agent,P1-036,Mapped
-EP-§13.1-26,ELEVATION,§13.1:L1867-L1868,informational,"lib/services/offline/cache_encryption.dart:28 uses Encrypter(AES(key)), the encrypt package's default SIC/CTR mode, with no MAC",P1,agent,P1-036,Mapped
+EP-§13.1-01,ELEVATION,§13.1:L1849,requirement,short-lived access tokens (10–15 min),P1,agent,P1-047;P2-023,Verified-Done
+EP-§13.1-02,ELEVATION,§13.1:L1849,metric,access tokens (10–15 min),P1,agent,P1-047;P2-023,Verified-Done
+EP-§13.1-03,ELEVATION,§13.1:L1849-L1850,requirement,"rotating refresh tokens stored server-side (revocable, reuse-detected)",P1,agent,P1-047;P2-024,Verified-Done
+EP-§13.1-04,ELEVATION,§13.1:L1850,requirement,move from HS256 shared secrets to asymmetric keys (EdDSA/RS256),P1,agent,P1-046;P2-023,Verified-Done
+EP-§13.1-05,ELEVATION,§13.1:L1850-L1851,requirement,with kid rotation,P1,agent,P1-046;P2-023,Verified-Done
+EP-§13.1-06,ELEVATION,§13.1:L1851,requirement,"passkeys first, then Google/Apple sign-in, then email magic link",P1,agent,P1-048;P1-049;P2-025;P2-026;P2-027,Verified-Done
+EP-§13.1-07,ELEVATION,§13.1:L1851-L1852,requirement,drop the legacy Django password hash on next login (rehash with Argon2id),P1,agent,P1-045;P2-028,Verified-Done
+EP-§13.1-08,ELEVATION,§13.1:L1852-L1853,requirement,enforce at least 8 characters with a breached-password check,P1,agent,P1-045;P2-028,Verified-Done
+EP-§13.1-09,ELEVATION,§13.1:L1852,metric,at least 8 characters,P1,agent,P1-045;P2-028,Verified-Done
+EP-§13.1-10,ELEVATION,§13.1:L1853,informational,"login accepts anything of 6+ characters, auth.controller.ts:107",P1,agent,P1-043;P2-028,Verified-Done
+EP-§13.1-11,ELEVATION,§13.1:L1853-L1854,informational,the sign-up rule is unverified,P1,agent,P1-045;P2-028,Verified-Done
+EP-§13.1-12,ELEVATION,§13.1:L1854,informational,The controller trims JWT_SECRET (auth.controller.ts:23),P1,agent,P1-046;P2-023,Verified-Done
+EP-§13.1-13,ELEVATION,§13.1:L1854-L1855,requirement,middleware and socket do not (middleware/auth.middleware.ts:20-27),P1,agent,P1-046;P2-023,Verified-Done
+EP-§13.1-14,ELEVATION,§13.1:L1855-L1856,risk,a trailing newline in the env var would make every token fail,P1,agent,P1-046;P2-023,Verified-Done
+EP-§13.1-15,ELEVATION,§13.1:L1857,requirement,zod/Joi validation on every route (some exist),P1,agent,P1-050,Verified-Done
+EP-§13.1-16,ELEVATION,§13.1:L1857-L1858,requirement,object-level authorisation tests for every /:id route (IDOR suite),P1,agent,P1-052;P2-009,Verified-Done
+EP-§13.1-17,ELEVATION,§13.1:L1858,requirement,remove client-supplied identity fields everywhere,P1,agent,P1-051,Verified-Done
+EP-§13.1-18,ELEVATION,§13.1:L1858,requirement,request size limits per route,P1,agent,P1-050,Verified-Done
+EP-§13.1-19,ELEVATION,§13.1:L1859,informational,"the global 10 MB JSON limit, app.ts:162, is too generous",P1,agent,P1-050,Verified-Done
+EP-§13.1-20,ELEVATION,§13.1:L1860-L1861,requirement,stop logging the first 40 characters of the Authorization header (middleware/requestLogger.middleware.ts:26),P1,agent,P1-043;P2-036,Verified-Done
+EP-§13.1-21,ELEVATION,§13.1:L1861-L1862,requirement,the password length at login (auth.controller.ts:108-113),P1,agent,P1-043;P2-036,Verified-Done
+EP-§13.1-22,ELEVATION,§13.1:L1863-L1865,informational,certificate pinning is passed as a dart-define but the Android network config,P1,agent,P1-054,Verified-Done
+EP-§13.1-23,ELEVATION,§13.1:L1864-L1865,informational,YOUR_CERTIFICATE_PIN_HERE placeholders (android/app/src/main/res/xml/network_security_config.xml:17-26),P1,agent,P1-054;P1-055,Verified-Done
+EP-§13.1-24,ELEVATION,§13.1:L1865-L1866,decision,decide and implement consistently,P1,Tope,P1-054;P1-055,Verified-Done
+EP-§13.1-25,ELEVATION,§13.1:L1866,requirement,Use authenticated encryption (AES-GCM) for cached data,P1,agent,P1-036,Verified-Done
+EP-§13.1-26,ELEVATION,§13.1:L1867-L1868,informational,"lib/services/offline/cache_encryption.dart:28 uses Encrypter(AES(key)), the encrypt package's default SIC/CTR mode, with no MAC",P1,agent,P1-036,Verified-Done
 EP-§13.1-27,ELEVATION,§13.1:L1868-L1869,requirement,Play Integrity / App Attest on the AI gateway and reward endpoints,P1,agent,P1-010,Mapped
-EP-§13.1-28,ELEVATION,§13.1:L1869-L1870,requirement,Obfuscate release builds (--obfuscate --split-debug-info,P1,agent,P1-056,Mapped
-EP-§13.1-29,ELEVATION,§13.1:L1870,informational,"the release workflow has split-debug-info, add obfuscate",P1,agent,P1-056,Mapped
+EP-§13.1-28,ELEVATION,§13.1:L1869-L1870,requirement,Obfuscate release builds (--obfuscate --split-debug-info,P1,agent,P1-056,Verified-Done
+EP-§13.1-29,ELEVATION,§13.1:L1870,informational,"the release workflow has split-debug-info, add obfuscate",P1,agent,P1-056,Verified-Done
 EP-§13.1-30,ELEVATION,§13.1:L1871,requirement,gitleaks in pre-commit and CI,P1,agent,P1-003;P2-003,Mapped
 EP-§13.1-31,ELEVATION,§13.1:L1871-L1872,decision,"a secrets manager (Doppler, 1Password, GCP Secret Manager)",P1,Tope,P1-004,Mapped
 EP-§13.1-32,ELEVATION,§13.1:L1872,requirement,a quarterly rotation calendar,P1,agent,P1-005,Mapped
 EP-§13.1-33,ELEVATION,§13.1:L1872-L1873,requirement,scripts/secrets-hygiene-check.mjs exists; wire it into CI as a blocking step,P1,agent,P1-003;P2-003,Mapped
-EP-§13.1-34,ELEVATION,§13.1:L1874,requirement,Dependabot/Renovate,P1,agent,P1-057;P2-006,Mapped
-EP-§13.1-35,ELEVATION,§13.1:L1874,requirement,npm audit --omit=dev blocking on high,P1,agent,P1-057;P2-006,Mapped
-EP-§13.1-36,ELEVATION,§13.1:L1874-L1875,requirement,flutter pub outdated monthly,P1,agent,P1-057;P2-006,Mapped
-EP-§13.1-37,ELEVATION,§13.1:L1875,requirement,SBOM generation,P1,agent,P1-058;P2-007,Mapped
-EP-§13.1-38,ELEVATION,§13.1:L1875,requirement,pinned GitHub Actions by SHA,P1,agent,P1-058;P2-007,Mapped
-EP-§13.1-39,ELEVATION,§13.1:L1875-L1876,requirement,The admin panel runs React 18 + Vite 4 (2023-era); upgrade.,P1,agent,P1-059,Mapped
+EP-§13.1-34,ELEVATION,§13.1:L1874,requirement,Dependabot/Renovate,P1,agent,P1-057;P2-006,Verified-Done
+EP-§13.1-35,ELEVATION,§13.1:L1874,requirement,npm audit --omit=dev blocking on high,P1,agent,P1-057;P2-006,Verified-Done
+EP-§13.1-36,ELEVATION,§13.1:L1874-L1875,requirement,flutter pub outdated monthly,P1,agent,P1-057;P2-006,Verified-Done
+EP-§13.1-37,ELEVATION,§13.1:L1875,requirement,SBOM generation,P1,agent,P1-058;P2-007,Verified-Done
+EP-§13.1-38,ELEVATION,§13.1:L1875,requirement,pinned GitHub Actions by SHA,P1,agent,P1-058;P2-007,Verified-Done
+EP-§13.1-39,ELEVATION,§13.1:L1875-L1876,requirement,The admin panel runs React 18 + Vite 4 (2023-era); upgrade.,P1,agent,P1-059,Verified-Done
 EP-§13.1-40,ELEVATION,§13.1:L1877,external,Pen test by a third party before any school or child-focused launch,P1,external,EXT-17;P1-060;P9-935,Mapped
 EP-§13.2-01,ELEVATION,§13.2:L1879,constraint,NDPA 2023 (it superseded the NDPR as the primary law),P1,external,P10-919;P10-927,Mapped
 EP-§13.2-02,ELEVATION,§13.2:L1879-L1880,constraint,the NDPC's implementation directive,P1,external,P10-919;P10-927,Mapped
 EP-§13.2-03,ELEVATION,§13.2:L1880-L1881,external,register with the NDPC as a data controller of major importance if,P1,external,P10-926,Mapped
 EP-§13.2-04,ELEVATION,§13.2:L1881,requirement,DPIA for voice data and minors,P1,agent,P10-919,Mapped
 EP-§13.2-05,ELEVATION,§13.2:L1881,constraint,Kenya Data Protection Act 2019,P1,external,P10-928,Mapped
-UNV-E06,ELEVATION,§13.2:L1881,external,[verify thresholds with counsel] [verify thresholds with counsel]; DPIA for voice data,P1,external,EXT-18;P0-VER-06,Mapped
+UNV-E06,ELEVATION,§13.2:L1881,external,[verify thresholds with counsel] [verify thresholds with counsel]; DPIA for voice data,P1,external,EXT-18;P0-VER-06,Blocked-External
 EP-§13.2-06,ELEVATION,§13.2:L1882,constraint,South Africa POPIA,P1,external,P10-928,Mapped
 EP-§13.2-07,ELEVATION,§13.2:L1882,constraint,Ghana Data Protection Act 2012,P1,external,P10-928,Mapped
 EP-§13.2-08,ELEVATION,§13.2:L1882,constraint,EU/UK GDPR (diaspora users),P1,external,P10-927,Mapped
@@ -1266,46 +1266,46 @@ EP-§13.3-12,ELEVATION,§13.3:L1895,constraint,no persistent memory of personal 
 EP-§13.3-13,ELEVATION,§13.3:L1896,requirement,A named safety lead,P1,Tope,P9-934,Mapped
 EP-§13.3-14,ELEVATION,§13.3:L1896,requirement,documented incident response,P1,Tope,P9-934,Mapped
 EP-§13.3-15,ELEVATION,§13.3:L1896,requirement,moderator training on grooming patterns,P1,Tope,P9-934,Mapped
-EP-§13.4-01,ELEVATION,§13.4:L1898,requirement,"Fail loud, not silent.",P1,agent,P2-018,Mapped
-EP-§13.4-02,ELEVATION,§13.4:L1898,requirement,pronunciation zeros with HTTP 200,P1,agent,P2-018,Mapped
-EP-§13.4-03,ELEVATION,§13.4:L1899,requirement,"the persona ""I hear you""",P1,agent,P2-018,Mapped
-EP-§13.4-04,ELEVATION,§13.4:L1899,requirement,the offline queue stub,P1,agent,P2-018,Mapped
-EP-§13.4-05,ELEVATION,§13.4:L1899,requirement,Replace with typed errors and visible states.,P1,agent,P2-018,Mapped
-EP-§13.4-06,ELEVATION,§13.4:L1900,requirement,parallelise init,P1,agent,P2-029,Mapped
-EP-§13.4-07,ELEVATION,§13.4:L1900,requirement,defer non-critical services until after the first frame,P1,agent,P2-029,Mapped
-EP-§13.4-08,ELEVATION,§13.4:L1900,requirement,start Sentry first,P1,agent,P2-029,Mapped
+EP-§13.4-01,ELEVATION,§13.4:L1898,requirement,"Fail loud, not silent.",P1,agent,P2-018,Verified-Done
+EP-§13.4-02,ELEVATION,§13.4:L1898,requirement,pronunciation zeros with HTTP 200,P1,agent,P2-018,Verified-Done
+EP-§13.4-03,ELEVATION,§13.4:L1899,requirement,"the persona ""I hear you""",P1,agent,P2-018,Verified-Done
+EP-§13.4-04,ELEVATION,§13.4:L1899,requirement,the offline queue stub,P1,agent,P2-018,Verified-Done
+EP-§13.4-05,ELEVATION,§13.4:L1899,requirement,Replace with typed errors and visible states.,P1,agent,P2-018,Verified-Done
+EP-§13.4-06,ELEVATION,§13.4:L1900,requirement,parallelise init,P1,agent,P2-029,Verified-Done
+EP-§13.4-07,ELEVATION,§13.4:L1900,requirement,defer non-critical services until after the first frame,P1,agent,P2-029,Verified-Done
+EP-§13.4-08,ELEVATION,§13.4:L1900,requirement,start Sentry first,P1,agent,P2-029,Verified-Done
 EP-§13.4-09,ELEVATION,§13.4:L1900-L1901,metric,target <2 s cold start to first meaningful frame on a mid-range,P1,agent,P12-012;P2-029,Mapped
-EP-§13.4-10,ELEVATION,§13.4:L1901,requirement,Stop the 1.2 s artificial delay.,P1,agent,P2-029,Mapped
-EP-§13.4-11,ELEVATION,§13.4:L1902-L1903,requirement,one deployable API + separate worker service on a job queue (BullMQ,P1,agent,P2-030,Mapped
-EP-§13.4-12,ELEVATION,§13.4:L1903,requirement,using leader election for cron,P1,agent,P2-030,Mapped
+EP-§13.4-10,ELEVATION,§13.4:L1901,requirement,Stop the 1.2 s artificial delay.,P1,agent,P2-029,Verified-Done
+EP-§13.4-11,ELEVATION,§13.4:L1902-L1903,requirement,one deployable API + separate worker service on a job queue (BullMQ,P1,agent,P2-030,Verified-Done
+EP-§13.4-12,ELEVATION,§13.4:L1903,requirement,using leader election for cron,P1,agent,P2-030,Verified-Done
 EP-§13.4-13,ELEVATION,§13.4:L1903,requirement,health and readiness probes,P1,agent,P2-031,Mapped
 EP-§13.4-14,ELEVATION,§13.4:L1903-L1904,requirement,graceful shutdown,P1,agent,P2-031,Mapped
 EP-§13.4-15,ELEVATION,§13.4:L1904,metric,at least two API instances behind the load balancer,P1,agent,P2-031,Mapped
 EP-§13.4-16,ELEVATION,§13.4:L1904-L1905,requirement,MongoDB Atlas with backups and point-in-time restore tested quarterly,P1,agent,P12-018;P2-032,Mapped
-EP-§13.4-17,ELEVATION,§13.4:L1906,requirement,OpenTelemetry traces across app → API → AI gateway → speech services,P1,agent,P2-033,Mapped
-EP-§13.4-18,ELEVATION,§13.4:L1906-L1907,requirement,RED metrics per route,P1,agent,P2-034,Mapped
+EP-§13.4-17,ELEVATION,§13.4:L1906,requirement,OpenTelemetry traces across app → API → AI gateway → speech services,P1,agent,P2-033,Verified-Done
+EP-§13.4-18,ELEVATION,§13.4:L1906-L1907,requirement,RED metrics per route,P1,agent,P2-034,Verified-Done
 EP-§13.4-19,ELEVATION,§13.4:L1907,metric,API p95 <300 ms for reads,P1,agent,P12-014;P2-034,Mapped
 EP-§13.4-20,ELEVATION,§13.4:L1907,metric,chat delivery p95 <500 ms,P1,agent,P12-015;P2-034,Mapped
-EP-§13.4-21,ELEVATION,§13.4:L1907,metric,AI first token <400 ms,P1,agent,P2-034,Mapped
-EP-§13.4-22,ELEVATION,§13.4:L1907-L1908,requirement,cost dashboards per AI feature,P1,agent,P2-035,Mapped
-EP-§13.4-23,ELEVATION,§13.4:L1908,requirement,"an alert on the ""fallback path rate""",P1,agent,P2-035,Mapped
-EP-§13.4-24,ELEVATION,§13.4:L1909,requirement,"one versioned OpenAPI spec generated from code, with a generated Dart client",P1,agent,P2-011;P2-012,Mapped
-EP-§13.4-25,ELEVATION,§13.4:L1910-L1911,requirement,delete the client's multi-path guessing,P1,agent,P2-012,Mapped
-EP-§13.4-26,ELEVATION,§13.4:L1911-L1912,requirement,legacyBackendUrlPrefixes of raw http:// IPs (lib/services/env_config.dart:35-38),P1,agent,P2-012,Mapped
-EP-§13.5-01,ELEVATION,§13.5:L1914,decision,One local database (Drift/SQLite or Isar),P1,Tope,ADR-004,Mapped
-EP-§13.5-02,ELEVATION,§13.5:L1914,requirement,one durable outbox with idempotency keys,P1,agent,P2-015,Mapped
-EP-§13.5-03,ELEVATION,§13.5:L1915,requirement,exponential backoff,P1,agent,P2-015,Mapped
-EP-§13.5-04,ELEVATION,§13.5:L1915,requirement,a visible sync state,P1,agent,P2-017,Mapped
-EP-§13.5-05,ELEVATION,§13.5:L1915-L1917,requirement,Consolidate the five parallel sync implementations,P1,agent,P2-016,Mapped
-EP-§13.5-06,ELEVATION,§13.5:L1915-L1917,informational,"offline_handler.dart, background_sync_service.dart, sync_v2_service.dart, persisted_outbox_service.dart, backend_sync_provider.dart",P1,agent,P2-016,Mapped
+EP-§13.4-21,ELEVATION,§13.4:L1907,metric,AI first token <400 ms,P1,agent,P2-034,Verified-Done
+EP-§13.4-22,ELEVATION,§13.4:L1907-L1908,requirement,cost dashboards per AI feature,P1,agent,P2-035,Verified-Done
+EP-§13.4-23,ELEVATION,§13.4:L1908,requirement,"an alert on the ""fallback path rate""",P1,agent,P2-035,Verified-Done
+EP-§13.4-24,ELEVATION,§13.4:L1909,requirement,"one versioned OpenAPI spec generated from code, with a generated Dart client",P1,agent,P2-011;P2-012,Verified-Done
+EP-§13.4-25,ELEVATION,§13.4:L1910-L1911,requirement,delete the client's multi-path guessing,P1,agent,P2-012,Verified-Done
+EP-§13.4-26,ELEVATION,§13.4:L1911-L1912,requirement,legacyBackendUrlPrefixes of raw http:// IPs (lib/services/env_config.dart:35-38),P1,agent,P2-012,Verified-Done
+EP-§13.5-01,ELEVATION,§13.5:L1914,decision,One local database (Drift/SQLite or Isar),P1,Tope,ADR-004,Verified-Done
+EP-§13.5-02,ELEVATION,§13.5:L1914,requirement,one durable outbox with idempotency keys,P1,agent,P2-015,Verified-Done
+EP-§13.5-03,ELEVATION,§13.5:L1915,requirement,exponential backoff,P1,agent,P2-015,Verified-Done
+EP-§13.5-04,ELEVATION,§13.5:L1915,requirement,a visible sync state,P1,agent,P2-017,Verified-Done
+EP-§13.5-05,ELEVATION,§13.5:L1915-L1917,requirement,Consolidate the five parallel sync implementations,P1,agent,P2-016,Verified-Done
+EP-§13.5-06,ELEVATION,§13.5:L1915-L1917,informational,"offline_handler.dart, background_sync_service.dart, sync_v2_service.dart, persisted_outbox_service.dart, backend_sync_provider.dart",P1,agent,P2-016,Verified-Done
 EP-§13.5-07,ELEVATION,§13.5:L1918-L1919,constraint,"every offline feature (Downloads, Point & Say queue, offline review) keeps working",P1,agent,P12-019;P2-014,Mapped
-EP-§13.5-08,ELEVATION,§13.5:L1920,requirement,Downloadable units (content pack + audio,P1,agent,P2-019,Mapped
-EP-§13.5-09,ELEVATION,§13.5:L1920,metric,typically 10–30 MB per unit with Opus audio,P1,agent,P2-019,Mapped
-EP-§13.5-10,ELEVATION,§13.5:L1921,requirement,storage management,P1,agent,P2-019,Mapped
-EP-§13.5-11,ELEVATION,§13.5:L1921,requirement,Wi-Fi-only by default,P1,agent,P2-019,Mapped
-EP-§13.5-12,ELEVATION,§13.5:L1921-L1922,requirement,Offline speaking practice with on-device tone feedback (distilled model) as a later,P1,agent,P2-021,Mapped
-EP-§13.5-13,ELEVATION,§13.5:L1923,requirement,"Low-bandwidth mode: text-first AI, compressed audio, image-light UI",P1,agent,P2-020,Mapped
-EP-§13.5-14,ELEVATION,§13.5:L1923,requirement,respect Android Data Saver,P1,agent,P2-020,Mapped
+EP-§13.5-08,ELEVATION,§13.5:L1920,requirement,Downloadable units (content pack + audio,P1,agent,P2-019,Verified-Done
+EP-§13.5-09,ELEVATION,§13.5:L1920,metric,typically 10–30 MB per unit with Opus audio,P1,agent,P2-019,Verified-Done
+EP-§13.5-10,ELEVATION,§13.5:L1921,requirement,storage management,P1,agent,P2-019,Verified-Done
+EP-§13.5-11,ELEVATION,§13.5:L1921,requirement,Wi-Fi-only by default,P1,agent,P2-019,Verified-Done
+EP-§13.5-12,ELEVATION,§13.5:L1921-L1922,requirement,Offline speaking practice with on-device tone feedback (distilled model) as a later,P1,agent,P2-021,Verified-Done
+EP-§13.5-13,ELEVATION,§13.5:L1923,requirement,"Low-bandwidth mode: text-first AI, compressed audio, image-light UI",P1,agent,P2-020,Verified-Done
+EP-§13.5-14,ELEVATION,§13.5:L1923,requirement,respect Android Data Saver,P1,agent,P2-020,Verified-Done
 EP-§13.6-01,ELEVATION,§13.6:L1925,requirement,remove the duplicated curriculum JSONs,P1,agent,P12-001,Mapped
 EP-§13.6-02,ELEVATION,§13.6:L1925,metric,about 34 MB of identical files,P1,agent,P12-001,Mapped
 EP-§13.6-03,ELEVATION,§13.6:L1925-L1926,requirement,"duplicated bundles, Python and Dart files shipped as assets",P1,agent,P12-002,Mapped
@@ -1313,7 +1313,7 @@ EP-§13.6-04,ELEVATION,§13.6:L1926,requirement,the unused fonts,P1,agent,P12-00
 EP-§13.6-05,ELEVATION,§13.6:L1926-L1927,requirement,the 3 developer example files (move to dev/),P1,agent,P12-002,Mapped
 EP-§13.6-06,ELEVATION,§13.6:L1927-L1928,requirement,older duplicate screens shrink the build as they are consolidated into their,P1,agent,P12-008,Mapped
 EP-§13.6-07,ELEVATION,§13.6:L1928,requirement,Ship large content as downloadable language packs.,P1,agent,P12-003,Mapped
-EP-§13.6-08,ELEVATION,§13.6:L1928-L1929,metric,Target under 40 MB download.,P1,agent,P12-004,Mapped
+EP-§13.6-08,ELEVATION,§13.6:L1928-L1929,metric,Target under 40 MB download.,P1,agent,P12-004,Verified-Done
 EP-§13.6-09,ELEVATION,§13.6:L1930,requirement,"Split the god files (polie_workspace_screen.dart 6,485 lines",P1,agent,P12-005,Mapped
 EP-§13.6-10,ELEVATION,§13.6:L1930,requirement,"ai_chat_provider_groq.dart 2,516",P1,agent,P12-006,Mapped
 EP-§13.6-11,ELEVATION,§13.6:L1931,requirement,"api_provider.dart 2,468",P1,agent,P12-006,Mapped
@@ -1322,42 +1322,42 @@ EP-§13.6-13,ELEVATION,§13.6:L1932,requirement,Image and Rive budgets,P1,agent,
 EP-§13.6-14,ELEVATION,§13.6:L1932,requirement,const widgets,P1,agent,P12-010,Mapped
 EP-§13.6-15,ELEVATION,§13.6:L1932,requirement,list virtualisation,P1,agent,P12-010,Mapped
 EP-§13.6-16,ELEVATION,§13.6:L1932-L1933,requirement,avoid rebuild storms from large Riverpod providers,P1,agent,P12-011,Mapped
-EP-§13.7-01,ELEVATION,§13.7:L1936-L1937,requirement,Screen-reader labels on every interactive element,P1,agent,P3-087,Mapped
-EP-§13.7-02,ELEVATION,§13.7:L1936,informational,471 Semantics( already exist,P1,agent,P3-087,Mapped
-EP-§13.7-03,ELEVATION,§13.7:L1937,requirement,large-text support up to 200% without clipping,P1,agent,P3-088,Mapped
-EP-§13.7-04,ELEVATION,§13.7:L1937,metric,up to 200% without clipping,P1,agent,P3-088,Mapped
+EP-§13.7-01,ELEVATION,§13.7:L1936-L1937,requirement,Screen-reader labels on every interactive element,P1,agent,P3-087,Verified-Done
+EP-§13.7-02,ELEVATION,§13.7:L1936,informational,471 Semantics( already exist,P1,agent,P3-087,Verified-Done
+EP-§13.7-03,ELEVATION,§13.7:L1937,requirement,large-text support up to 200% without clipping,P1,agent,P3-088,Verified-Done
+EP-§13.7-04,ELEVATION,§13.7:L1937,metric,up to 200% without clipping,P1,agent,P3-088,Verified-Done
 EP-§13.7-05,ELEVATION,§13.7:L1937,constraint,WCAG 2.2 AA contrast,P1,agent,P3-089,Mapped
-EP-§13.7-06,ELEVATION,§13.7:L1937-L1938,requirement,captions and transcripts for all audio and video,P1,agent,P3-090,Mapped
-EP-§13.7-07,ELEVATION,§13.7:L1938,requirement,haptic and visual alternatives to sound-only cues,P1,agent,P3-029;P3-091,Mapped
-EP-§13.7-08,ELEVATION,§13.7:L1939,requirement,Tone Lens not colour-only,P1,agent,P3-034;P3-091,Mapped
-EP-§13.7-09,ELEVATION,§13.7:L1939,requirement,switch/keyboard navigation on tablets and web,P1,agent,P3-087,Mapped
-EP-§13.7-10,ELEVATION,§13.7:L1939,requirement,reduced motion,P1,agent,P3-092,Mapped
+EP-§13.7-06,ELEVATION,§13.7:L1937-L1938,requirement,captions and transcripts for all audio and video,P1,agent,P3-090,Verified-Done
+EP-§13.7-07,ELEVATION,§13.7:L1938,requirement,haptic and visual alternatives to sound-only cues,P1,agent,P3-029;P3-091,Verified-Done
+EP-§13.7-08,ELEVATION,§13.7:L1939,requirement,Tone Lens not colour-only,P1,agent,P3-034;P3-091,Verified-Done
+EP-§13.7-09,ELEVATION,§13.7:L1939,requirement,switch/keyboard navigation on tablets and web,P1,agent,P3-087,Verified-Done
+EP-§13.7-10,ELEVATION,§13.7:L1939,requirement,reduced motion,P1,agent,P3-092,Verified-Done
 EP-§13.7-11,ELEVATION,§13.7:L1939-L1940,requirement,friendly option (Andika is a good base),P1,agent,P3-093,Mapped
-EP-§13.7-12,ELEVATION,§13.7:L1940-L1941,requirement,hearing-impaired paths (visual pitch feedback is a gift here),P1,agent,P3-033;P3-091,Mapped
-EP-§13.8-01,ELEVATION,§13.8:L1943,requirement,"Move all 1,104 hard-coded UI strings to ARB",P1,agent,EXT-24;P3-094,Mapped
-EP-§13.8-02,ELEVATION,§13.8:L1943,metric,"1,104 hard-coded UI strings",P1,agent,P3-094,Mapped
+EP-§13.7-12,ELEVATION,§13.7:L1940-L1941,requirement,hearing-impaired paths (visual pitch feedback is a gift here),P1,agent,P3-033;P3-091,Verified-Done
+EP-§13.8-01,ELEVATION,§13.8:L1943,requirement,"Move all 1,104 hard-coded UI strings to ARB",P1,agent,EXT-24;P3-094,Blocked-External
+EP-§13.8-02,ELEVATION,§13.8:L1943,metric,"1,104 hard-coded UI strings",P1,agent,P3-094,Verified-Done
 EP-§13.8-03,ELEVATION,§13.8:L1943-L1944,requirement,"professional translation of the UI into French, Portuguese, Arabic, Swahili, Amharic, Hausa,",P1,external,P3-097,Mapped
 EP-§13.8-04,ELEVATION,§13.8:L1944-L1945,requirement,with full diacritics reviewed by natives,P1,external,P3-097,Mapped
-EP-§13.8-05,ELEVATION,§13.8:L1945,requirement,pseudo-localisation in CI to catch overflow,P1,agent,P3-095,Mapped
-EP-§13.8-06,ELEVATION,§13.8:L1945,requirement,RTL layouts for Arabic/Ajami,P1,agent,P3-096,Mapped
+EP-§13.8-05,ELEVATION,§13.8:L1945,requirement,pseudo-localisation in CI to catch overflow,P1,agent,P3-095,Verified-Done
+EP-§13.8-06,ELEVATION,§13.8:L1945,requirement,RTL layouts for Arabic/Ajami,P1,agent,P3-096,Verified-Done
 EP-§13.8-07,ELEVATION,§13.8:L1946-L1947,requirement,"Explanations are delivered in the learner's L1 (French speakers learning Wolof, for",P1,agent,P3-098,Mapped
-EP-§13.9-01,ELEVATION,§13.9:L1949,requirement,flutter analyze fatal on warnings for new code,P1,agent,P2-001,Mapped
-EP-§13.9-02,ELEVATION,§13.9:L1949-L1950,requirement,"unit tests for the learner model, FSRS, graders and validators",P1,agent,P2-044,Mapped
-EP-§13.9-03,ELEVATION,§13.9:L1950,requirement,golden tests for the design system and Rive chips,P1,agent,P2-010,Mapped
-EP-§13.9-04,ELEVATION,§13.9:L1950-L1951,requirement,integration tests for onboarding → first lesson → sync,P1,agent,P2-022,Mapped
-EP-§13.9-05,ELEVATION,§13.9:L1951,requirement,backend contract tests from the OpenAPI spec,P1,agent,P2-013,Mapped
-EP-§13.9-06,ELEVATION,§13.9:L1951-L1952,requirement,an authorisation test suite,P1,agent,P2-009,Mapped
-EP-§13.9-07,ELEVATION,§13.9:L1952,requirement,content validator (§6.5) as a blocking job,P1,agent,P2-004,Mapped
-EP-§13.9-08,ELEVATION,§13.9:L1952-L1953,requirement,"AI eval suite (§7.6, §8) blocking for prompt and model changes",P1,agent,P2-005,Mapped
-EP-§13.9-09,ELEVATION,§13.9:L1954,metric,Coverage target: 70% on domain logic,P1,agent,P2-008;P2-059,Mapped
-EP-§13.9-10,ELEVATION,§13.9:L1954-L1955,informational,Today there are 64 Flutter test files for 306k lines and 52,P1,agent,P2-008;P2-059,Mapped
-EP-§13.9-11,ELEVATION,§13.9:L1956,requirement,trunk-based with feature flags (a featureFlag.model.ts already exists),P1,agent,P2-038,Mapped
+EP-§13.9-01,ELEVATION,§13.9:L1949,requirement,flutter analyze fatal on warnings for new code,P1,agent,P2-001,Verified-Done
+EP-§13.9-02,ELEVATION,§13.9:L1949-L1950,requirement,"unit tests for the learner model, FSRS, graders and validators",P1,agent,P2-044,Verified-Done
+EP-§13.9-03,ELEVATION,§13.9:L1950,requirement,golden tests for the design system and Rive chips,P1,agent,P2-010,Verified-Done
+EP-§13.9-04,ELEVATION,§13.9:L1950-L1951,requirement,integration tests for onboarding → first lesson → sync,P1,agent,P2-022,Verified-Done
+EP-§13.9-05,ELEVATION,§13.9:L1951,requirement,backend contract tests from the OpenAPI spec,P1,agent,P2-013,Verified-Done
+EP-§13.9-06,ELEVATION,§13.9:L1951-L1952,requirement,an authorisation test suite,P1,agent,P2-009,Verified-Done
+EP-§13.9-07,ELEVATION,§13.9:L1952,requirement,content validator (§6.5) as a blocking job,P1,agent,P2-004,Verified-Done
+EP-§13.9-08,ELEVATION,§13.9:L1952-L1953,requirement,"AI eval suite (§7.6, §8) blocking for prompt and model changes",P1,agent,P2-005,Verified-Done
+EP-§13.9-09,ELEVATION,§13.9:L1954,metric,Coverage target: 70% on domain logic,P1,agent,P2-008;P2-059,Verified-Done
+EP-§13.9-10,ELEVATION,§13.9:L1954-L1955,informational,Today there are 64 Flutter test files for 306k lines and 52,P1,agent,P2-008;P2-059,Verified-Done
+EP-§13.9-11,ELEVATION,§13.9:L1956,requirement,trunk-based with feature flags (a featureFlag.model.ts already exists),P1,agent,P2-038,Verified-Done
 EP-§13.9-12,ELEVATION,§13.9:L1956-L1957,metric,staged rollouts (1% → 10% → 50% → 100%),P1,agent,P12-016;P2-038,Mapped
 EP-§13.9-13,ELEVATION,§13.9:L1957,requirement,crash-free and ANR gates,P1,agent,P12-016;P12-017;P2-037,Mapped
-EP-§13.9-14,ELEVATION,§13.9:L1957-L1958,decision,Shorebird or similar for Dart patching if policy allows,P1,Tope,P2-039,Mapped
-EP-§13.9-15,ELEVATION,§13.9:L1958-L1959,requirement,remove the auto-increment commit-and-push step in build-and-release.yml:59-66,P1,agent,P2-007,Mapped
-EP-§13.9-16,ELEVATION,§13.9:L1960-L1961,requirement,move the roughly 470 status Markdown files into /docs/archive,P1,agent,P2-040,Mapped
-EP-§13.9-17,ELEVATION,§13.9:L1961,requirement,"write one honest README, one ARCHITECTURE.md",P1,agent,P2-040,Mapped
+EP-§13.9-14,ELEVATION,§13.9:L1957-L1958,decision,Shorebird or similar for Dart patching if policy allows,P1,Tope,P2-039,Verified-Done
+EP-§13.9-15,ELEVATION,§13.9:L1958-L1959,requirement,remove the auto-increment commit-and-push step in build-and-release.yml:59-66,P1,agent,P2-007,Verified-Done
+EP-§13.9-16,ELEVATION,§13.9:L1960-L1961,requirement,move the roughly 470 status Markdown files into /docs/archive,P1,agent,P2-040,Verified-Done
+EP-§13.9-17,ELEVATION,§13.9:L1961,requirement,"write one honest README, one ARCHITECTURE.md",P1,agent,P2-040,Verified-Done
 EP-§13.9-18,ELEVATION,§13.9:L1961-L1962,requirement,one STATUS.md that is generated from tests and feature flags rather than,P1,agent,P12-022;P2-040,Mapped
 EP-§14.1-01,ELEVATION,§14.1:L1965-L1966,metric,lingafriq-admin has 33 pages,P1,agent,P4-167,Mapped
 EP-§14.1-02,ELEVATION,§14.1:L1966,informational,but no review workflow,P1,agent,P4-151,Mapped
@@ -1526,100 +1526,100 @@ RM-STOP-04,ELEVATION,§16.5:L2158,constraint,Stop shipping AI-generated language
 RM-STOP-05,ELEVATION,§16.5:L2159-L2161,constraint,"Stop treating the WhatsApp-, Snapchat- and X-style screens as copies",P1,Tope,E-P0-INTAKE;P0-INT-08,Mapped
 RM-STOP-06,ELEVATION,§16.5:L2159-L2160,constraint,"keep their familiar patterns and make each one learning-native (Language Status,",P1,agent,E-P0-INTAKE;P0-INT-08,Mapped
 EP-§17-01,ELEVATION,§17:L2163,constraint,Tope's rule: no feature is lost or cut.,P1,agent,E-P7-HUBS;P3-006,Mapped
-EP-§17-02,ELEVATION,§17:L2163-L2164,informational,"about 125 named routes (my_app.dart:278-627), a 35-item drawer",P1,agent,P3-036,Mapped
+EP-§17-02,ELEVATION,§17:L2163-L2164,informational,"about 125 named routes (my_app.dart:278-627), a 35-item drawer",P1,agent,P3-036,Verified-Done
 EP-§17-03,ELEVATION,§17:L2166-L2167,requirement,"gives every feature a home, a reason to appear, and a level",P1,agent,E-P7-HUBS;P3-036,Mapped
-EP-§17.1-01,ELEVATION,§17.1:L2169,decision,Five tabs + Me + three global tools.,P1,agent,P3-006,Mapped
+EP-§17.1-01,ELEVATION,§17.1:L2169,decision,Five tabs + Me + three global tools.,P1,agent,P3-006,Verified-Done
 EP-§17.1-02,ELEVATION,§17.1:L2171-L2174,requirement,"Today (tab 1) One 10-minute plan: due reviews, next lesson,",P1,agent,P3-015;P3-031;P3-038,Mapped
 EP-§17.1-03,ELEVATION,§17.1:L2171,metric,One 10-minute plan,P1,agent,P3-015;P3-038,Mapped
 EP-§17.1-04,ELEVATION,§17.1:L2175-L2182,requirement,"Learn (tab 2) The Path (units by CEFR level), lessons, Words &",P1,agent,P3-015;P3-031;P3-039,Mapped
 EP-§17.1-05,ELEVATION,§17.1:L2183-L2189,requirement,"Speak (tab 3) Polie (all tutor modes as chips), Scenarios,",P1,agent,P3-017;P3-031;P3-040,Mapped
 EP-§17.1-06,ELEVATION,§17.1:L2190-L2194,requirement,Play (tab 4) The Arcade: every game on skill shelves (Tone &,P1,agent,P3-017;P3-032;P3-041,Mapped
 EP-§17.1-07,ELEVATION,§17.1:L2195-L2201,requirement,"Village (tab 5) Map of places, Circles (tribes), Square (feed,",P1,agent,P3-017;P3-032;P3-042,Mapped
-EP-§17.1-08,ELEVATION,§17.1:L2202-L2206,requirement,"Me (avatar, top-left) Profile, avatar wardrobe, Progress, Achievements,",P1,agent,P3-018;P3-032;P3-043,Mapped
-EP-§17.1-09,ELEVATION,§17.1:L2207-L2212,requirement,"Search (top bar, global) Words ( → Word Card / Living Dictionary),",P1,agent,P3-045,Mapped
+EP-§17.1-08,ELEVATION,§17.1:L2202-L2206,requirement,"Me (avatar, top-left) Profile, avatar wardrobe, Progress, Achievements,",P1,agent,P3-018;P3-032;P3-043,Verified-Done
+EP-§17.1-09,ELEVATION,§17.1:L2207-L2212,requirement,"Search (top bar, global) Words ( → Word Card / Living Dictionary),",P1,agent,P3-045,Verified-Done
 EP-§17.1-10,ELEVATION,§17.1:L2213-L2219,requirement,"Lens (top bar camera button, global) Point & Say, Live Translate",P1,agent,P3-016;P3-046,Mapped
 EP-§17.1-11,ELEVATION,§17.1:L2222-L2228,requirement,"Word Card (long- press any target- language word, anywhere) Meaning, audio (dialects),",P1,agent,P3-016;P3-047,Mapped
-EP-§17.1-12,ELEVATION,§17.1:L2229,constraint,Nothing is lost when the drawer goes.,P1,agent,P3-048,Mapped
-EP-§17.1-13,ELEVATION,§17.1:L2229,requirement,The drawer is replaced by Me → All features:,P1,agent,P3-048,Mapped
-EP-§17.1-14,ELEVATION,§17.1:L2229-L2230,requirement,"an A–Z, searchable directory of every feature in §18, grouped by hub,",P1,agent,P3-048,Mapped
-EP-§17.1-15,ELEVATION,§17.1:L2230,requirement,"with locked ones showing ""unlocks at..."" and a preview.",P1,agent,P3-048,Mapped
-EP-§17.1-16,ELEVATION,§17.1:L2231,requirement,Global Search also finds features by name,P1,agent,P3-045,Mapped
-EP-§17.2-01,ELEVATION,§17.2:L2234,requirement,Today,P1,agent,P3-038,Mapped
-EP-§17.2-02,ELEVATION,§17.2:L2235,requirement,Daily plan,P1,agent,P3-038,Mapped
-EP-§17.2-03,ELEVATION,§17.2:L2236,requirement,Daily Challenges,P1,agent,P3-038,Mapped
-EP-§17.2-04,ELEVATION,§17.2:L2237,requirement,Quests,P1,agent,P3-038,Mapped
-EP-§17.2-05,ELEVATION,§17.2:L2238,requirement,Events & Festivals,P1,agent,P3-038,Mapped
-EP-§17.2-06,ELEVATION,§17.2:L2239,requirement,Streaks,P1,agent,P3-038,Mapped
-EP-§17.2-07,ELEVATION,§17.2:L2240,requirement,Learn,P1,agent,P3-039,Mapped
-EP-§17.2-08,ELEVATION,§17.2:L2241,requirement,Path & Lessons,P1,agent,P3-039,Mapped
-EP-§17.2-09,ELEVATION,§17.2:L2242,requirement,Lesson Recap,P1,agent,P3-039,Mapped
-EP-§17.2-10,ELEVATION,§17.2:L2243,requirement,Words & Review,P1,agent,P3-039,Mapped
-EP-§17.2-11,ELEVATION,§17.2:L2244,requirement,Review Rush,P1,agent,P3-039,Mapped
-EP-§17.2-12,ELEVATION,§17.2:L2245-L2246,requirement,Grammar · Phrase DNA,P1,agent,P3-039,Mapped
-EP-§17.2-13,ELEVATION,§17.2:L2247,requirement,Listening · Writing,P1,agent,P3-039,Mapped
-EP-§17.2-14,ELEVATION,§17.2:L2248,requirement,Tone Gym,P1,agent,P3-039,Mapped
-EP-§17.2-15,ELEVATION,§17.2:L2249,requirement,Culture shelf,P1,agent,P3-039,Mapped
-EP-§17.2-16,ELEVATION,§17.2:L2250,requirement,Passport · Downloads,P1,agent,P3-039,Mapped
-EP-§17.2-17,ELEVATION,§17.2:L2251,requirement,Speak,P1,agent,P3-040,Mapped
-EP-§17.2-18,ELEVATION,§17.2:L2252,requirement,Polie + 6 tutor modes,P1,agent,P3-040,Mapped
-EP-§17.2-19,ELEVATION,§17.2:L2253,requirement,Scenarios,P1,agent,P3-040,Mapped
-EP-§17.2-20,ELEVATION,§17.2:L2254,requirement,Personas & Missions,P1,agent,P3-040,Mapped
-EP-§17.2-21,ELEVATION,§17.2:L2255,requirement,Shadowing,P1,agent,P3-040,Mapped
-EP-§17.2-22,ELEVATION,§17.2:L2256-L2257,requirement,Code-Switch / Respect,P1,agent,P3-040,Mapped
-EP-§17.2-23,ELEVATION,§17.2:L2258,requirement,Speak Missions,P1,agent,P3-040,Mapped
-EP-§17.2-24,ELEVATION,§17.2:L2259,requirement,Coach insights,P1,agent,P3-040,Mapped
-EP-§17.2-25,ELEVATION,§17.2:L2260,requirement,Play,P1,agent,P3-041,Mapped
-EP-§17.2-26,ELEVATION,§17.2:L2261,requirement,Arcade shelves:,P1,agent,P3-041,Mapped
-EP-§17.2-27,ELEVATION,§17.2:L2262,requirement,Tone & Sound,P1,agent,P3-041,Mapped
-EP-§17.2-28,ELEVATION,§17.2:L2263,requirement,Words · Grammar,P1,agent,P3-041,Mapped
-EP-§17.2-29,ELEVATION,§17.2:L2264,requirement,Speaking · Culture,P1,agent,P3-041,Mapped
-EP-§17.2-30,ELEVATION,§17.2:L2265,requirement,Traditional,P1,agent,P3-041,Mapped
-EP-§17.2-31,ELEVATION,§17.2:L2266,requirement,Multiplayer,P1,agent,P3-041,Mapped
-EP-§17.2-32,ELEVATION,§17.2:L2267,requirement,Tone Forge,P1,agent,P3-041,Mapped
-EP-§17.2-33,ELEVATION,§17.2:L2268,requirement,Village,P1,agent,P3-042,Mapped
-EP-§17.2-34,ELEVATION,§17.2:L2269,requirement,Village map,P1,agent,P3-042,Mapped
-EP-§17.2-35,ELEVATION,§17.2:L2270,requirement,Circles · Square,P1,agent,P3-042,Mapped
-EP-§17.2-36,ELEVATION,§17.2:L2271,requirement,Chats · Status,P1,agent,P3-042,Mapped
-EP-§17.2-37,ELEVATION,§17.2:L2272,requirement,Clips · Radio,P1,agent,P3-042,Mapped
-EP-§17.2-38,ELEVATION,§17.2:L2273,requirement,School · Elder Hut,P1,agent,P3-042,Mapped
-EP-§17.2-39,ELEVATION,§17.2:L2274,requirement,Corrections,P1,agent,P3-042,Mapped
-EP-§17.2-40,ELEVATION,§17.2:L2275,requirement,Create · Verify,P1,agent,P3-042,Mapped
-EP-§17.2-41,ELEVATION,§17.2:L2276,requirement,Me,P1,agent,P3-043,Mapped
-EP-§17.2-42,ELEVATION,§17.2:L2277,requirement,Profile & avatar,P1,agent,P3-043,Mapped
-EP-§17.2-43,ELEVATION,§17.2:L2278,requirement,Progress,P1,agent,P3-043,Mapped
-EP-§17.2-44,ELEVATION,§17.2:L2279,requirement,Achievements,P1,agent,P3-043,Mapped
-EP-§17.2-45,ELEVATION,§17.2:L2280,requirement,Leagues · Family,P1,agent,P3-043,Mapped
-EP-§17.2-46,ELEVATION,§17.2:L2281,requirement,Plus · Settings,P1,agent,P3-043,Mapped
-EP-§17.2-47,ELEVATION,§17.2:L2282,requirement,All features,P1,agent,P3-048,Mapped
-EP-§17.2-48,ELEVATION,§17.2:L2283,requirement,About,P1,agent,P3-043,Mapped
-EP-§17.2-49,ELEVATION,§17.2:L2284,requirement,"Global tools, available on every tab:",P1,agent,P3-046,Mapped
-EP-§17.2-50,ELEVATION,§17.2:L2285,requirement,Lens camera,P1,agent,P3-046,Mapped
-EP-§17.2-51,ELEVATION,§17.2:L2286,requirement,Point & Say,P1,agent,P3-046,Mapped
-EP-§17.2-52,ELEVATION,§17.2:L2287,requirement,Conversation Bridge,P1,agent,P3-046,Mapped
-EP-§17.2-53,ELEVATION,§17.2:L2288,requirement,Import Media,P1,agent,P3-046,Mapped
-EP-§17.2-54,ELEVATION,§17.2:L2289,requirement,Living Dictionary,P1,agent,P3-046;P3-047,Mapped
-EP-§17.2-55,ELEVATION,§17.2:L2289,requirement,Search,P1,agent,P3-045,Mapped
-EP-§17.2-56,ELEVATION,§17.2:L2290,requirement,Word Card,P1,agent,P3-047,Mapped
-EP-§17.2-57,ELEVATION,§17.2:L2291,requirement,long-press any word,P1,agent,P3-047,Mapped
-EP-§17.2-58,ELEVATION,§17.2:L2292,requirement,My Words & Review,P1,agent,P3-047,Mapped
-EP-§17.3-01,ELEVATION,§17.3:L2295,requirement,"Learner finishes a lesson Lesson Recap → ""say it"" → a matching",P1,agent,P3-049,Mapped
-EP-§17.3-02,ELEVATION,§17.3:L2296-L2298,requirement,"Long-press → Word Card → Living Dictionary, save, practise",P1,agent,P3-049,Mapped
-EP-§17.3-03,ELEVATION,§17.3:L2299,requirement,Camera button or a lesson about objects Lens → Point & Say;,P1,agent,P3-049,Mapped
-EP-§17.3-04,ELEVATION,§17.3:L2300,requirement,Learner struggles with tones Tone Gym drill in Today; Tone Forge,P1,agent,P3-049,Mapped
-EP-§17.3-05,ELEVATION,§17.3:L2301,requirement,Learner reaches a scenario unit (market) Scenario Theatre → Market Haggle game,P1,agent,P3-050,Mapped
-EP-§17.3-06,ELEVATION,§17.3:L2302,requirement,"Weekend Circle Clash, Village Radio show, Festival event",P1,agent,P3-050,Mapped
-EP-§17.3-07,ELEVATION,§17.3:L2305,requirement,"Learner is A2+ and active ""Try Native Corrections"", ""Post a Status",P1,agent,P3-050,Mapped
-EP-§17.3-08,ELEVATION,§17.3:L2306-L2307,requirement,Inactivity One honest reminder with a 2-minute session (not 12 pushes,P1,agent,P3-050,Mapped
-EP-§17.3-09,ELEVATION,§17.3:L2306,metric,One honest reminder with a 2-minute session,P1,agent,P3-050,Mapped
-EP-§17.4-01,ELEVATION,§17.4:L2309,requirement,"Adults are never hard-blocked: a locked feature shows ""unlocks at...""",P1,agent,P3-051,Mapped
-EP-§17.4-02,ELEVATION,§17.4:L2309-L2310,requirement,"with a Preview and an ""Open anyway"" option.",P1,agent,P3-051,Mapped
+EP-§17.1-12,ELEVATION,§17.1:L2229,constraint,Nothing is lost when the drawer goes.,P1,agent,P3-048,Verified-Done
+EP-§17.1-13,ELEVATION,§17.1:L2229,requirement,The drawer is replaced by Me → All features:,P1,agent,P3-048,Verified-Done
+EP-§17.1-14,ELEVATION,§17.1:L2229-L2230,requirement,"an A–Z, searchable directory of every feature in §18, grouped by hub,",P1,agent,P3-048,Verified-Done
+EP-§17.1-15,ELEVATION,§17.1:L2230,requirement,"with locked ones showing ""unlocks at..."" and a preview.",P1,agent,P3-048,Verified-Done
+EP-§17.1-16,ELEVATION,§17.1:L2231,requirement,Global Search also finds features by name,P1,agent,P3-045,Verified-Done
+EP-§17.2-01,ELEVATION,§17.2:L2234,requirement,Today,P1,agent,P3-038,Verified-Done
+EP-§17.2-02,ELEVATION,§17.2:L2235,requirement,Daily plan,P1,agent,P3-038,Verified-Done
+EP-§17.2-03,ELEVATION,§17.2:L2236,requirement,Daily Challenges,P1,agent,P3-038,Verified-Done
+EP-§17.2-04,ELEVATION,§17.2:L2237,requirement,Quests,P1,agent,P3-038,Verified-Done
+EP-§17.2-05,ELEVATION,§17.2:L2238,requirement,Events & Festivals,P1,agent,P3-038,Verified-Done
+EP-§17.2-06,ELEVATION,§17.2:L2239,requirement,Streaks,P1,agent,P3-038,Verified-Done
+EP-§17.2-07,ELEVATION,§17.2:L2240,requirement,Learn,P1,agent,P3-039,Verified-Done
+EP-§17.2-08,ELEVATION,§17.2:L2241,requirement,Path & Lessons,P1,agent,P3-039,Verified-Done
+EP-§17.2-09,ELEVATION,§17.2:L2242,requirement,Lesson Recap,P1,agent,P3-039,Verified-Done
+EP-§17.2-10,ELEVATION,§17.2:L2243,requirement,Words & Review,P1,agent,P3-039,Verified-Done
+EP-§17.2-11,ELEVATION,§17.2:L2244,requirement,Review Rush,P1,agent,P3-039,Verified-Done
+EP-§17.2-12,ELEVATION,§17.2:L2245-L2246,requirement,Grammar · Phrase DNA,P1,agent,P3-039,Verified-Done
+EP-§17.2-13,ELEVATION,§17.2:L2247,requirement,Listening · Writing,P1,agent,P3-039,Verified-Done
+EP-§17.2-14,ELEVATION,§17.2:L2248,requirement,Tone Gym,P1,agent,P3-039,Verified-Done
+EP-§17.2-15,ELEVATION,§17.2:L2249,requirement,Culture shelf,P1,agent,P3-039,Verified-Done
+EP-§17.2-16,ELEVATION,§17.2:L2250,requirement,Passport · Downloads,P1,agent,P3-039,Verified-Done
+EP-§17.2-17,ELEVATION,§17.2:L2251,requirement,Speak,P1,agent,P3-040,Verified-Done
+EP-§17.2-18,ELEVATION,§17.2:L2252,requirement,Polie + 6 tutor modes,P1,agent,P3-040,Verified-Done
+EP-§17.2-19,ELEVATION,§17.2:L2253,requirement,Scenarios,P1,agent,P3-040,Verified-Done
+EP-§17.2-20,ELEVATION,§17.2:L2254,requirement,Personas & Missions,P1,agent,P3-040,Verified-Done
+EP-§17.2-21,ELEVATION,§17.2:L2255,requirement,Shadowing,P1,agent,P3-040,Verified-Done
+EP-§17.2-22,ELEVATION,§17.2:L2256-L2257,requirement,Code-Switch / Respect,P1,agent,P3-040,Verified-Done
+EP-§17.2-23,ELEVATION,§17.2:L2258,requirement,Speak Missions,P1,agent,P3-040,Verified-Done
+EP-§17.2-24,ELEVATION,§17.2:L2259,requirement,Coach insights,P1,agent,P3-040,Verified-Done
+EP-§17.2-25,ELEVATION,§17.2:L2260,requirement,Play,P1,agent,P3-041,Verified-Done
+EP-§17.2-26,ELEVATION,§17.2:L2261,requirement,Arcade shelves:,P1,agent,P3-041,Verified-Done
+EP-§17.2-27,ELEVATION,§17.2:L2262,requirement,Tone & Sound,P1,agent,P3-041,Verified-Done
+EP-§17.2-28,ELEVATION,§17.2:L2263,requirement,Words · Grammar,P1,agent,P3-041,Verified-Done
+EP-§17.2-29,ELEVATION,§17.2:L2264,requirement,Speaking · Culture,P1,agent,P3-041,Verified-Done
+EP-§17.2-30,ELEVATION,§17.2:L2265,requirement,Traditional,P1,agent,P3-041,Verified-Done
+EP-§17.2-31,ELEVATION,§17.2:L2266,requirement,Multiplayer,P1,agent,P3-041,Verified-Done
+EP-§17.2-32,ELEVATION,§17.2:L2267,requirement,Tone Forge,P1,agent,P3-041,Verified-Done
+EP-§17.2-33,ELEVATION,§17.2:L2268,requirement,Village,P1,agent,P3-042,Verified-Done
+EP-§17.2-34,ELEVATION,§17.2:L2269,requirement,Village map,P1,agent,P3-042,Verified-Done
+EP-§17.2-35,ELEVATION,§17.2:L2270,requirement,Circles · Square,P1,agent,P3-042,Verified-Done
+EP-§17.2-36,ELEVATION,§17.2:L2271,requirement,Chats · Status,P1,agent,P3-042,Verified-Done
+EP-§17.2-37,ELEVATION,§17.2:L2272,requirement,Clips · Radio,P1,agent,P3-042,Verified-Done
+EP-§17.2-38,ELEVATION,§17.2:L2273,requirement,School · Elder Hut,P1,agent,P3-042,Verified-Done
+EP-§17.2-39,ELEVATION,§17.2:L2274,requirement,Corrections,P1,agent,P3-042,Verified-Done
+EP-§17.2-40,ELEVATION,§17.2:L2275,requirement,Create · Verify,P1,agent,P3-042,Verified-Done
+EP-§17.2-41,ELEVATION,§17.2:L2276,requirement,Me,P1,agent,P3-043,Verified-Done
+EP-§17.2-42,ELEVATION,§17.2:L2277,requirement,Profile & avatar,P1,agent,P3-043,Verified-Done
+EP-§17.2-43,ELEVATION,§17.2:L2278,requirement,Progress,P1,agent,P3-043,Verified-Done
+EP-§17.2-44,ELEVATION,§17.2:L2279,requirement,Achievements,P1,agent,P3-043,Verified-Done
+EP-§17.2-45,ELEVATION,§17.2:L2280,requirement,Leagues · Family,P1,agent,P3-043,Verified-Done
+EP-§17.2-46,ELEVATION,§17.2:L2281,requirement,Plus · Settings,P1,agent,P3-043,Verified-Done
+EP-§17.2-47,ELEVATION,§17.2:L2282,requirement,All features,P1,agent,P3-048,Verified-Done
+EP-§17.2-48,ELEVATION,§17.2:L2283,requirement,About,P1,agent,P3-043,Verified-Done
+EP-§17.2-49,ELEVATION,§17.2:L2284,requirement,"Global tools, available on every tab:",P1,agent,P3-046,Verified-Done
+EP-§17.2-50,ELEVATION,§17.2:L2285,requirement,Lens camera,P1,agent,P3-046,Verified-Done
+EP-§17.2-51,ELEVATION,§17.2:L2286,requirement,Point & Say,P1,agent,P3-046,Verified-Done
+EP-§17.2-52,ELEVATION,§17.2:L2287,requirement,Conversation Bridge,P1,agent,P3-046,Verified-Done
+EP-§17.2-53,ELEVATION,§17.2:L2288,requirement,Import Media,P1,agent,P3-046,Verified-Done
+EP-§17.2-54,ELEVATION,§17.2:L2289,requirement,Living Dictionary,P1,agent,P3-046;P3-047,Verified-Done
+EP-§17.2-55,ELEVATION,§17.2:L2289,requirement,Search,P1,agent,P3-045,Verified-Done
+EP-§17.2-56,ELEVATION,§17.2:L2290,requirement,Word Card,P1,agent,P3-047,Verified-Done
+EP-§17.2-57,ELEVATION,§17.2:L2291,requirement,long-press any word,P1,agent,P3-047,Verified-Done
+EP-§17.2-58,ELEVATION,§17.2:L2292,requirement,My Words & Review,P1,agent,P3-047,Verified-Done
+EP-§17.3-01,ELEVATION,§17.3:L2295,requirement,"Learner finishes a lesson Lesson Recap → ""say it"" → a matching",P1,agent,P3-049,Verified-Done
+EP-§17.3-02,ELEVATION,§17.3:L2296-L2298,requirement,"Long-press → Word Card → Living Dictionary, save, practise",P1,agent,P3-049,Verified-Done
+EP-§17.3-03,ELEVATION,§17.3:L2299,requirement,Camera button or a lesson about objects Lens → Point & Say;,P1,agent,P3-049,Verified-Done
+EP-§17.3-04,ELEVATION,§17.3:L2300,requirement,Learner struggles with tones Tone Gym drill in Today; Tone Forge,P1,agent,P3-049,Verified-Done
+EP-§17.3-05,ELEVATION,§17.3:L2301,requirement,Learner reaches a scenario unit (market) Scenario Theatre → Market Haggle game,P1,agent,P3-050,Verified-Done
+EP-§17.3-06,ELEVATION,§17.3:L2302,requirement,"Weekend Circle Clash, Village Radio show, Festival event",P1,agent,P3-050,Verified-Done
+EP-§17.3-07,ELEVATION,§17.3:L2305,requirement,"Learner is A2+ and active ""Try Native Corrections"", ""Post a Status",P1,agent,P3-050,Verified-Done
+EP-§17.3-08,ELEVATION,§17.3:L2306-L2307,requirement,Inactivity One honest reminder with a 2-minute session (not 12 pushes,P1,agent,P3-050,Verified-Done
+EP-§17.3-09,ELEVATION,§17.3:L2306,metric,One honest reminder with a 2-minute session,P1,agent,P3-050,Verified-Done
+EP-§17.4-01,ELEVATION,§17.4:L2309,requirement,"Adults are never hard-blocked: a locked feature shows ""unlocks at...""",P1,agent,P3-051,Verified-Done
+EP-§17.4-02,ELEVATION,§17.4:L2309-L2310,requirement,"with a Preview and an ""Open anyway"" option.",P1,agent,P3-051,Verified-Done
 EP-§17.4-03,ELEVATION,§17.4:L2310,constraint,"The exception is safety gates for minors (§13), which are enforced",P1,agent,P3-052,Mapped
-EP-§17.4-04,ELEVATION,§17.4:L2312-L2314,requirement,"Day 1 (no account needed) Today, first unit, Polie basic, Lens",P1,agent,P3-051,Mapped
-EP-§17.4-05,ELEVATION,§17.4:L2314,metric,"3 games, Word Card, read-only Magazine and Events",P1,agent,P3-051,Mapped
-EP-§17.4-06,ELEVATION,§17.4:L2315,requirement,"Account created Streaks, all games, Circles (join), Square (read), Global handle",P1,agent,P3-051,Mapped
-EP-§17.4-07,ELEVATION,§17.4:L2316,requirement,"Week 1 / A1 unit 3 Personas, Scenarios, Chats (adults), Status, Practice",P1,agent,P3-051,Mapped
-EP-§17.4-08,ELEVATION,§17.4:L2317,requirement,"A2 Clips, Native Corrections (post), Passport, Code-Switch and Respect coaches, Radio (speak)",P1,agent,P3-051,Mapped
-EP-§17.4-09,ELEVATION,§17.4:L2318,requirement,"B1 Create (UGC), Contribute/Verify (native speakers at any level), host rooms, mentoring",P1,agent,P3-051,Mapped
+EP-§17.4-04,ELEVATION,§17.4:L2312-L2314,requirement,"Day 1 (no account needed) Today, first unit, Polie basic, Lens",P1,agent,P3-051,Verified-Done
+EP-§17.4-05,ELEVATION,§17.4:L2314,metric,"3 games, Word Card, read-only Magazine and Events",P1,agent,P3-051,Verified-Done
+EP-§17.4-06,ELEVATION,§17.4:L2315,requirement,"Account created Streaks, all games, Circles (join), Square (read), Global handle",P1,agent,P3-051,Verified-Done
+EP-§17.4-07,ELEVATION,§17.4:L2316,requirement,"Week 1 / A1 unit 3 Personas, Scenarios, Chats (adults), Status, Practice",P1,agent,P3-051,Verified-Done
+EP-§17.4-08,ELEVATION,§17.4:L2317,requirement,"A2 Clips, Native Corrections (post), Passport, Code-Switch and Respect coaches, Radio (speak)",P1,agent,P3-051,Verified-Done
+EP-§17.4-09,ELEVATION,§17.4:L2318,requirement,"B1 Create (UGC), Contribute/Verify (native speakers at any level), host rooms, mentoring",P1,agent,P3-051,Verified-Done
 EP-§17.4-10,ELEVATION,§17.4:L2319,constraint,Under 18 Circles only with guardian-approved contacts,P1,agent,P3-052,Mapped
 EP-§17.4-11,ELEVATION,§17.4:L2319,constraint,no public feed posting,P1,agent,P3-052,Mapped
 EP-§17.4-12,ELEVATION,§17.4:L2319,constraint,no DMs with adults,P1,agent,P3-052,Mapped
@@ -1630,47 +1630,47 @@ EP-§17.5-02,ELEVATION,§17.5:L2322,informational,"The earlier ""183 unused file
 EP-§17.5-03,ELEVATION,§17.5:L2322-L2323,informational,"A stricter reachability scan from lib/main.dart finds 330 files unreachable,",P1,agent,P3-064,Mapped
 EP-§17.5-04,ELEVATION,§17.5:L2323,metric,88 of them screens,P1,agent,P3-064,Mapped
 EP-§17.5-05,ELEVATION,§17.5:L2325,metric,"Revive (25 screen-level features, wired into the new IA)",P1,agent,P3-064,Mapped
-REV-01,ELEVATION,§17.5:L2325,requirement,Tone Forge,P1,agent,P3-057,Mapped
-REV-02,ELEVATION,§17.5:L2325,requirement,Conversation Analytics,P1,agent,P3-055,Mapped
-REV-03,ELEVATION,§17.5:L2326,requirement,Review Dashboard and vocabulary dashboard (Words & Review),P1,agent,P3-053,Mapped
-REV-04,ELEVATION,§17.5:L2326,requirement,Roleplay Completion Summary,P1,agent,P3-055,Mapped
-REV-05,ELEVATION,§17.5:L2327,requirement,Roleplay Progress Dashboard,P1,agent,P3-055,Mapped
-REV-06,ELEVATION,§17.5:L2327,requirement,Chat Search,P1,agent,P3-058,Mapped
-REV-07,ELEVATION,§17.5:L2327,requirement,Contact Info (block/report),P1,agent,P3-058,Mapped
-REV-08,ELEVATION,§17.5:L2327,requirement,Moderation Tools,P1,agent,P3-058,Mapped
-REV-09,ELEVATION,§17.5:L2327-L2328,requirement,Chat Welcome & Guidelines,P1,agent,P3-058,Mapped
-REV-10,ELEVATION,§17.5:L2328,requirement,Lesson Item Verification,P1,agent,P3-060,Mapped
-REV-11,ELEVATION,§17.5:L2328,requirement,Native Speaker Contribution,P1,agent,P3-060,Mapped
-REV-12,ELEVATION,§17.5:L2328-L2329,requirement,Game Mastery Results,P1,agent,P3-057,Mapped
-REV-13,ELEVATION,§17.5:L2329,requirement,Teacher Classroom Dashboard,P1,agent,P3-060,Mapped
-REV-14,ELEVATION,§17.5:L2329,requirement,Daily Challenges,P1,agent,P3-054,Mapped
-REV-15,ELEVATION,§17.5:L2329,requirement,help preloaders ×4 → first-use tips,P1,agent,P3-054,Mapped
-REV-16,ELEVATION,§17.5:L2329-L2330,requirement,Lesson Recap,P1,agent,P3-053,Mapped
-REV-17,ELEVATION,§17.5:L2330,requirement,Offline Downloads,P1,agent,P3-053,Mapped
-REV-18,ELEVATION,§17.5:L2330,requirement,Global Handle edit,P1,agent,P3-061,Mapped
-REV-19,ELEVATION,§17.5:L2330,requirement,Review Rush (gamified review),P1,agent,P3-053,Mapped
-REV-20,ELEVATION,§17.5:L2330-L2331,requirement,Social Audio Following,P1,agent,P3-059,Mapped
-REV-21,ELEVATION,§17.5:L2331,requirement,Scheduled Sessions,P1,agent,P3-059,Mapped
-REV-22,ELEVATION,§17.5:L2331,requirement,Family/Guardian Dashboard,P1,agent,P3-063,Mapped
-REV-23,ELEVATION,§17.5:L2331,requirement,Subscription (no live paywall exists today),P1,agent,P3-062,Mapped
-REV-24,ELEVATION,§17.5:L2331-L2332,requirement,About Us,P1,agent,P3-061,Mapped
-REV-25,ELEVATION,§17.5:L2332,requirement,Shadowing,P1,agent,P3-056,Mapped
-CON-01,ELEVATION,§17.5:L2333-L2334,requirement,5 AI chat variants → Polie workspace,P1,agent,P3-065,Mapped
+REV-01,ELEVATION,§17.5:L2325,requirement,Tone Forge,P1,agent,P3-057,Verified-Done
+REV-02,ELEVATION,§17.5:L2325,requirement,Conversation Analytics,P1,agent,P3-055,Verified-Done
+REV-03,ELEVATION,§17.5:L2326,requirement,Review Dashboard and vocabulary dashboard (Words & Review),P1,agent,P3-053,Verified-Done
+REV-04,ELEVATION,§17.5:L2326,requirement,Roleplay Completion Summary,P1,agent,P3-055,Verified-Done
+REV-05,ELEVATION,§17.5:L2327,requirement,Roleplay Progress Dashboard,P1,agent,P3-055,Verified-Done
+REV-06,ELEVATION,§17.5:L2327,requirement,Chat Search,P1,agent,P3-058,Verified-Done
+REV-07,ELEVATION,§17.5:L2327,requirement,Contact Info (block/report),P1,agent,P3-058,Verified-Done
+REV-08,ELEVATION,§17.5:L2327,requirement,Moderation Tools,P1,agent,P3-058,Verified-Done
+REV-09,ELEVATION,§17.5:L2327-L2328,requirement,Chat Welcome & Guidelines,P1,agent,P3-058,Verified-Done
+REV-10,ELEVATION,§17.5:L2328,requirement,Lesson Item Verification,P1,agent,P3-060,Verified-Done
+REV-11,ELEVATION,§17.5:L2328,requirement,Native Speaker Contribution,P1,agent,P3-060,Verified-Done
+REV-12,ELEVATION,§17.5:L2328-L2329,requirement,Game Mastery Results,P1,agent,P3-057,Verified-Done
+REV-13,ELEVATION,§17.5:L2329,requirement,Teacher Classroom Dashboard,P1,agent,P3-060,Verified-Done
+REV-14,ELEVATION,§17.5:L2329,requirement,Daily Challenges,P1,agent,P3-054,Verified-Done
+REV-15,ELEVATION,§17.5:L2329,requirement,help preloaders ×4 → first-use tips,P1,agent,P3-054,Verified-Done
+REV-16,ELEVATION,§17.5:L2329-L2330,requirement,Lesson Recap,P1,agent,P3-053,Verified-Done
+REV-17,ELEVATION,§17.5:L2330,requirement,Offline Downloads,P1,agent,P3-053,Verified-Done
+REV-18,ELEVATION,§17.5:L2330,requirement,Global Handle edit,P1,agent,P3-061,Verified-Done
+REV-19,ELEVATION,§17.5:L2330,requirement,Review Rush (gamified review),P1,agent,P3-053,Verified-Done
+REV-20,ELEVATION,§17.5:L2330-L2331,requirement,Social Audio Following,P1,agent,P3-059,Verified-Done
+REV-21,ELEVATION,§17.5:L2331,requirement,Scheduled Sessions,P1,agent,P3-059,Verified-Done
+REV-22,ELEVATION,§17.5:L2331,requirement,Family/Guardian Dashboard,P1,agent,P3-063,Verified-Done
+REV-23,ELEVATION,§17.5:L2331,requirement,Subscription (no live paywall exists today),P1,agent,P3-062,Verified-Done
+REV-24,ELEVATION,§17.5:L2331-L2332,requirement,About Us,P1,agent,P3-061,Verified-Done
+REV-25,ELEVATION,§17.5:L2332,requirement,Shadowing,P1,agent,P3-056,Verified-Done
+CON-01,ELEVATION,§17.5:L2333-L2334,requirement,5 AI chat variants → Polie workspace,P1,agent,P3-065,Verified-Done
 EP-§17.5-06,ELEVATION,§17.5:L2333,requirement,Consolidate (an older or parallel version of a feature that survives;,P1,agent,P3-072,Mapped
-CON-02,ELEVATION,§17.5:L2334,requirement,4 classroom variants → live classroom,P1,agent,P3-066,Mapped
-CON-03,ELEVATION,§17.5:L2334-L2335,requirement,placement quiz → unified onboarding (Kijiji's village story kept),P1,agent,P3-067,Mapped
+CON-02,ELEVATION,§17.5:L2334,requirement,4 classroom variants → live classroom,P1,agent,P3-066,Verified-Done
+CON-03,ELEVATION,§17.5:L2334-L2335,requirement,placement quiz → unified onboarding (Kijiji's village story kept),P1,agent,P3-067,Verified-Done
 CON-04,ELEVATION,§17.5:L2335-L2336,requirement,"game templates, universal loading/game screens, start guide and victory results → GameKit",P1,agent,P3-068,Mapped
-CON-05,ELEVATION,§17.5:L2336-L2337,requirement,games/proverb_unlocker GameKit rewrite replaces the live random-logic version,P1,agent,P3-069,Mapped
-CON-06,ELEVATION,§17.5:L2337-L2338,requirement,"translation, practice and UGC ""enhanced"" variants → their live counterparts",P1,agent,P3-070,Mapped
-EP-§17.5-07,ELEVATION,§17.5:L2340,informational,"Developer artefacts (not features, so nothing user-facing is lost):",P1,agent,P3-071,Mapped
-DEV-01,ELEVATION,§17.5:L2341,requirement,examples/errorhandler_integration_example.dart,P1,agent,P3-071,Mapped
-DEV-02,ELEVATION,§17.5:L2341,requirement,examples/performance_utilities_example.dart,P1,agent,P3-071,Mapped
-DEV-03,ELEVATION,§17.5:L2342,requirement,ai_chat/polie_tsx_flutter_mapping.dart,P1,agent,P3-071,Mapped
-EP-§17.5-08,ELEVATION,§17.5:L2342,requirement,Move them to a dev/ folder outside the app build.,P1,agent,P3-071,Mapped
+CON-05,ELEVATION,§17.5:L2336-L2337,requirement,games/proverb_unlocker GameKit rewrite replaces the live random-logic version,P1,agent,P3-069,Verified-Done
+CON-06,ELEVATION,§17.5:L2337-L2338,requirement,"translation, practice and UGC ""enhanced"" variants → their live counterparts",P1,agent,P3-070,Verified-Done
+EP-§17.5-07,ELEVATION,§17.5:L2340,informational,"Developer artefacts (not features, so nothing user-facing is lost):",P1,agent,P3-071,Verified-Done
+DEV-01,ELEVATION,§17.5:L2341,requirement,examples/errorhandler_integration_example.dart,P1,agent,P3-071,Verified-Done
+DEV-02,ELEVATION,§17.5:L2341,requirement,examples/performance_utilities_example.dart,P1,agent,P3-071,Verified-Done
+DEV-03,ELEVATION,§17.5:L2342,requirement,ai_chat/polie_tsx_flutter_mapping.dart,P1,agent,P3-071,Verified-Done
+EP-§17.5-08,ELEVATION,§17.5:L2342,requirement,Move them to a dev/ folder outside the app build.,P1,agent,P3-071,Verified-Done
 EP-§17.6-01,ELEVATION,§17.6:L2344-L2345,informational,"Point the camera at an object or a sign, learn the word",P1,agent,P7-902,Mapped
 EP-§17.6-02,ELEVATION,§17.6:L2346-L2347,informational,"screens/ar/point_and_say_screen.dart (982 lines), route point-and-say",P1,agent,P7-902,Mapped
 EP-§17.6-03,ELEVATION,§17.6:L2349-L2350,informational,"Object labels come from on-device google_mlkit_object_detection, best effort",P1,agent,P7-903,Mapped
-EP-§17.6-04,ELEVATION,§17.6:L2350-L2351,informational,Text comes from ML Kit's Latin TextRecognizer via media_import_service.dart:89-93.,P1,agent,P7-912,Mapped
+EP-§17.6-04,ELEVATION,§17.6:L2350-L2351,informational,Text comes from ML Kit's Latin TextRecognizer via media_import_service.dart:89-93.,P1,agent,P7-912,Verified-Done
 EP-§17.6-05,ELEVATION,§17.6:L2352,informational,English labels are translated through hybrid_polie/translation_service.dart.,P1,agent,P7-905,Mapped
 EP-§17.6-06,ELEVATION,§17.6:L2353,informational,"Hugging Face NLLB-200 (:32, CC-BY-NC, not licensed for commercial use, P0-24)",P1,agent,P7-905,Mapped
 EP-§17.6-07,ELEVATION,§17.6:L2353-L2354,informational,the free MyMemory API (:280-290),P1,agent,P7-905,Mapped
@@ -1691,8 +1691,8 @@ EP-§17.6-20,ELEVATION,§17.6:L2376,requirement,Collect. Words go to a personal 
 EP-§17.6-21,ELEVATION,§17.6:L2376-L2377,metric,"Weekly ""Home Safari"" quests: find 5 kitchen items.",P1,agent,P7-910,Mapped
 EP-§17.6-22,ELEVATION,§17.6:L2378,requirement,Share. Optionally turn the photo into a Clip with the phrase overlay,P1,agent,P7-911,Mapped
 EP-§17.6-23,ELEVATION,§17.6:L2378-L2379,constraint,Faces are blurred before sharing.,P1,agent,P7-911,Mapped
-EP-§17.6-24,ELEVATION,§17.6:L2380,requirement,"Signs and menus. OCR mode translates signs, menus and labels",P1,agent,P7-912,Mapped
-EP-§17.6-25,ELEVATION,§17.6:L2380-L2381,requirement,A diacritic-restoring pass handles stacked tone marks.,P1,agent,P7-912,Mapped
+EP-§17.6-24,ELEVATION,§17.6:L2380,requirement,"Signs and menus. OCR mode translates signs, menus and labels",P1,agent,P7-912,Verified-Done
+EP-§17.6-25,ELEVATION,§17.6:L2380-L2381,requirement,A diacritic-restoring pass handles stacked tone marks.,P1,agent,P7-912,Verified-Done
 EP-§17.6-26,ELEVATION,§17.6:L2382,requirement,Offline. An offline pack of the top 300 objects per language,P1,agent,P7-913,Mapped
 EP-§17.6-27,ELEVATION,§17.6:L2382,metric,the top 300 objects per language,P1,agent,P7-913,Mapped
 EP-§17.6-28,ELEVATION,§17.6:L2382-L2383,requirement,The existing queue service syncs scores when back online (after,P1,agent,P7-913,Mapped
@@ -1807,11 +1807,11 @@ F-011.D,ELEVATION,§18.3:L3660,requirement,[3] Duplicates the course map concept
 F-011.E,ELEVATION,§18.3:L3661,requirement,"[3] Make it the ""My plan"" view of Path: the learner's goal",P1,agent,F-011,Mapped
 F-011.U,ELEVATION,§18.3:L3663,requirement,[3] Timeline with milestones; editable goal. Rendered on the single unified design,P1,agent,F-011,Mapped
 F-011.L,ELEVATION,§18.3:L3665,requirement,"[3] Learn → Path → ""My plan"".",P1,agent,F-011,Mapped
-F-012,ELEVATION,§18.3:L3666-L3678,requirement,Placement test,P1,agent,F-012,Mapped
-F-012.D,ELEVATION,§18.3:L3673,requirement,[3] Not adaptive; no speaking.,P1,agent,F-012,Mapped
-F-012.E,ELEVATION,§18.3:L3674,requirement,"[3] An adaptive 3-minute CAT placement with listening, reading and one speaking",P1,agent,F-012,Mapped
-F-012.U,ELEVATION,§18.3:L3676,requirement,"[3] Calm, one item per screen, with a clear ""skip, I'm a",P1,agent,F-012,Mapped
-F-012.L,ELEVATION,§18.3:L3678,requirement,"[3] Onboarding; Learn → Path → ""Retake placement"".",P1,agent,F-012,Mapped
+F-012,ELEVATION,§18.3:L3666-L3678,requirement,Placement test,P1,agent,F-012,Verified-Done
+F-012.D,ELEVATION,§18.3:L3673,requirement,[3] Not adaptive; no speaking.,P1,agent,F-012,Verified-Done
+F-012.E,ELEVATION,§18.3:L3674,requirement,"[3] An adaptive 3-minute CAT placement with listening, reading and one speaking",P1,agent,F-012,Verified-Done
+F-012.U,ELEVATION,§18.3:L3676,requirement,"[3] Calm, one item per screen, with a clear ""skip, I'm a",P1,agent,F-012,Verified-Done
+F-012.L,ELEVATION,§18.3:L3678,requirement,"[3] Onboarding; Learn → Path → ""Retake placement"".",P1,agent,F-012,Verified-Done
 F-013,ELEVATION,§18.3:L3679-L3694,requirement,Grammar Hub,P1,agent,F-013,Mapped
 F-013.D,ELEVATION,§18.3:L3685,requirement,[3] Grammar content is the repeated template lines (§6).,P1,agent,F-013,Mapped
 F-013.E,ELEVATION,§18.3:L3686,requirement,[3] A Pattern Library: each pattern card has a plain-language explanation in,P1,agent,F-013,Mapped
@@ -2422,7 +2422,7 @@ F-133.U,ELEVATION,§18.6:L5394,requirement,[6] Editor with live preview; review 
 F-133.L,ELEVATION,§18.6:L5396,requirement,[6] Village → Create (unlocks at B1).,P1,agent,F-133,Mapped
 F-134,ELEVATION,§18.6:L5397-L5408,requirement,Voice Contribution,P1,agent,F-134,Mapped
 F-134.D,ELEVATION,§18.6:L5402,requirement,[6] Consent and licensing of recordings unclear [verify].,P1,agent,F-134,Mapped
-UNV-E11,ELEVATION,§18.6:L5402,external,[verify] Defects. Consent and licensing of recordings unclear [verify].,P1,external,P0-VER-11,Mapped
+UNV-E11,ELEVATION,§18.6:L5402,external,[verify] Defects. Consent and licensing of recordings unclear [verify].,P1,external,P0-VER-11,Blocked-External
 F-134.E,ELEVATION,§18.6:L5403,requirement,[6] Lend your voice: natives record prompted sentences with explicit consent and,P1,agent,F-134,Mapped
 F-134.U,ELEVATION,§18.6:L5406,requirement,"[6] Prompt card, quality meter, consent sheet. Rendered on the single unified",P1,agent,F-134,Mapped
 F-134.L,ELEVATION,§18.6:L5408,requirement,[6] Village → Contribute.,P1,agent,F-134,Mapped
@@ -2491,29 +2491,29 @@ F-147.D,ELEVATION,§18.7:L5578,requirement,"[7] P0-20, P0-25.",P1,agent,F-147,Ma
 F-147.E,ELEVATION,§18.7:L5579,requirement,"[7] Try-before-signup (first lesson without an account), then passkey, Google/Apple, phone",P1,agent,F-147,Mapped
 F-147.U,ELEVATION,§18.7:L5581,requirement,"[7] Short, branded flows. Rendered on the single unified design system (§3.4),",P1,agent,F-147,Mapped
 F-147.L,ELEVATION,§18.7:L5583,requirement,[7] Before the app; Me → Account.,P1,agent,F-147,Mapped
-F-148,ELEVATION,§18.7:L5584-L5603,requirement,Onboarding & Placement,P1,agent,F-148,Mapped
-F-148.D,ELEVATION,§18.7:L5597,requirement,[7] P0-21; long forms before value.,P1,agent,F-148,Mapped
-F-148.E,ELEVATION,§18.7:L5598,requirement,[7] See §5: 90 seconds to the first spoken word. Choose language,P1,agent,F-148,Mapped
-F-148.U,ELEVATION,§18.7:L5601,requirement,[7] Full-screen illustrated steps; skip always available. Rendered on the single unified,P1,agent,F-148,Mapped
-F-148.L,ELEVATION,§18.7:L5603,requirement,[7] First run.,P1,agent,F-148,Mapped
+F-148,ELEVATION,§18.7:L5584-L5603,requirement,Onboarding & Placement,P1,agent,F-148,Verified-Done
+F-148.D,ELEVATION,§18.7:L5597,requirement,[7] P0-21; long forms before value.,P1,agent,F-148,Verified-Done
+F-148.E,ELEVATION,§18.7:L5598,requirement,[7] See §5: 90 seconds to the first spoken word. Choose language,P1,agent,F-148,Verified-Done
+F-148.U,ELEVATION,§18.7:L5601,requirement,[7] Full-screen illustrated steps; skip always available. Rendered on the single unified,P1,agent,F-148,Verified-Done
+F-148.L,ELEVATION,§18.7:L5603,requirement,[7] First run.,P1,agent,F-148,Verified-Done
 F-149,ELEVATION,§18.7:L5604-L5613,requirement,Splash,P1,agent,F-149,Mapped
 F-149.D,ELEVATION,§18.7:L5608,requirement,[7] Plain wait screen [verify content].,P1,agent,F-149,Mapped
 UNV-E12,ELEVATION,§18.7:L5608,external,[verify content] Defects. Plain wait screen [verify content].,P1,external,P0-VER-12,Mapped
 F-149.E,ELEVATION,§18.7:L5609,requirement,"[7] A 1-second greeting in the learner's target language, with the avatar",P1,agent,F-149,Mapped
 F-149.U,ELEVATION,§18.7:L5611,requirement,[7] Brand mark + greeting. Rendered on the single unified design system,P1,agent,F-149,Mapped
 F-149.L,ELEVATION,§18.7:L5613,requirement,[7] Launch.,P1,agent,F-149,Mapped
-F-150,ELEVATION,§18.7:L5614-L5630,requirement,"Features Guide, Navigation Hub & First-use Tips (revived)",P1,agent,F-150,Mapped
-F-150.D,ELEVATION,§18.7:L5624,requirement,[7] Features are explained in one long list instead of in context.,P1,agent,F-150,Mapped
-F-150.E,ELEVATION,§18.7:L5625,requirement,"[7] Becomes the All features directory (A–Z, searchable, with locked items showing",P1,agent,F-150,Mapped
-F-150.U,ELEVATION,§18.7:L5628,requirement,[7] Directory grouped by hub with icons; tips as bottom sheets. Rendered,P1,agent,F-150,Mapped
-F-150.L,ELEVATION,§18.7:L5630,requirement,[7] Me → All features; contextual first use.,P1,agent,F-150,Mapped
+F-150,ELEVATION,§18.7:L5614-L5630,requirement,"Features Guide, Navigation Hub & First-use Tips (revived)",P1,agent,F-150,Verified-Done
+F-150.D,ELEVATION,§18.7:L5624,requirement,[7] Features are explained in one long list instead of in context.,P1,agent,F-150,Verified-Done
+F-150.E,ELEVATION,§18.7:L5625,requirement,"[7] Becomes the All features directory (A–Z, searchable, with locked items showing",P1,agent,F-150,Verified-Done
+F-150.U,ELEVATION,§18.7:L5628,requirement,[7] Directory grouped by hub with icons; tips as bottom sheets. Rendered,P1,agent,F-150,Verified-Done
+F-150.L,ELEVATION,§18.7:L5630,requirement,[7] Me → All features; contextual first use.,P1,agent,F-150,Verified-Done
 F-151,ELEVATION,§18.7:L5631-L5647,requirement,Staff & Micro-mentor Reports,P1,agent,F-151,Mapped
 F-151.D,ELEVATION,§18.7:L5637,requirement,[7] Staff tooling in the consumer app; role checks need verification [verify].,P1,agent,F-151,Mapped
 UNV-E13,ELEVATION,§18.7:L5637,external,[verify] Defects. Staff tooling in the consumer app; role checks need verification,P1,external,P0-VER-13,Mapped
 F-151.E,ELEVATION,§18.7:L5638,requirement,"[7] Keep in-app for staff on the go, behind server-checked roles, with",P1,agent,F-151,Mapped
 F-151.U,ELEVATION,§18.7:L5640,requirement,"[7] Role-gated; compact queue. Rendered on the single unified design system (§3.4),",P1,agent,F-151,Mapped
 F-151.L,ELEVATION,§18.7:L5642,requirement,[7] Me → Staff (role-gated).,P1,agent,F-151,Mapped
-CP-§pre-11,CURRICULUM,§pre:L4,external,companion: LINGAFRIQ_ELEVATION_PLAN.md,P1,agent,P0-INT-05,Mapped
+CP-§pre-11,CURRICULUM,§pre:L4,external,companion: LINGAFRIQ_ELEVATION_PLAN.md,P1,agent,P0-INT-05,Verified-Done
 CP-§pre-12,CURRICULUM,§pre:L5,external,"companion: LINGAFRIQ_AI_MODEL_STACK.md (models, costs)",P1,agent,P0-INT-10,Mapped
 CP-§pre-01,CURRICULUM,§pre:L6-L7,requirement,"Build highly accurate, premium curricula for the Stage-1 seven",P1,agent,ADR-001,Mapped
 CP-§pre-02,CURRICULUM,§pre:L7,requirement,and then as many African languages as possible,P1,agent,ADR-001,Mapped
@@ -2567,118 +2567,118 @@ CP-§1-09,CURRICULUM,§1:L90-L92,requirement,IPA is generated by a deterministic
 CP-§1-06,CURRICULUM,§1:L93-L98,requirement,The same orthography linters run on UI strings and phrase packs,P0,agent,P0-INT-10,Mapped
 CP-§1-07,CURRICULUM,§1:L99-L102,requirement,Content-hash filenames,P0,agent,P0-INT-10,Mapped
 CP-§1-10,CURRICULUM,§1:L101-L102,requirement,every item carries an audio record (TTS-interim or human),P0,agent,P0-INT-10,Mapped
-CP-§2.1-01,CURRICULUM,§2.1:L107,requirement,Learner-facing text is written fresh by the pipeline and cites sources,P1,agent,P4-009,Mapped
-CP-§2.1-02,CURRICULUM,§2.1:L107-L108,constraint,"Copy verbatim only from public-domain or compatible-licence sources, with attribution",P1,agent,P4-009,Mapped
-CP-§2.1-03,CURRICULUM,§2.1:L108-L109,external,counsel should confirm per source,P1,external,EXT-03;P4-008,Mapped
-CP-§2.1-04,CURRICULUM,§2.1:L110-L112,constraint,"is used as verification evidence, or kept in a clearly separated, attributed",P1,agent,P4-009,Mapped
-CP-§2.1-05,CURRICULUM,§2.1:L112-L113,constraint,It is not mixed into LingAfriq's proprietary lexicon text,P1,agent,P4-009,Mapped
-CP-§2.1-06,CURRICULUM,§2.1:L114-L115,constraint,Non-commercial means not usable in a paid app without a written licence,P1,agent,P4-010,Mapped
-CP-§2.1-07,CURRICULUM,§2.1:L115-L116,constraint,treat it as excluded unless licensed,P1,agent,P4-010,Mapped
+CP-§2.1-01,CURRICULUM,§2.1:L107,requirement,Learner-facing text is written fresh by the pipeline and cites sources,P1,agent,P4-009,Verified-Done
+CP-§2.1-02,CURRICULUM,§2.1:L107-L108,constraint,"Copy verbatim only from public-domain or compatible-licence sources, with attribution",P1,agent,P4-009,Verified-Done
+CP-§2.1-03,CURRICULUM,§2.1:L108-L109,external,counsel should confirm per source,P1,external,EXT-03;P4-008,Blocked-External
+CP-§2.1-04,CURRICULUM,§2.1:L110-L112,constraint,"is used as verification evidence, or kept in a clearly separated, attributed",P1,agent,P4-009,Verified-Done
+CP-§2.1-05,CURRICULUM,§2.1:L112-L113,constraint,It is not mixed into LingAfriq's proprietary lexicon text,P1,agent,P4-009,Verified-Done
+CP-§2.1-06,CURRICULUM,§2.1:L114-L115,constraint,Non-commercial means not usable in a paid app without a written licence,P1,agent,P4-010,Verified-Done
+CP-§2.1-07,CURRICULUM,§2.1:L115-L116,constraint,treat it as excluded unless licensed,P1,agent,P4-010,Verified-Done
 CP-§2.1-08,CURRICULUM,§2.1:L117-L118,requirement,Every source gets a licence register entry,P1,agent,E-P4-LICENCES;EXT-03;P4-001,Mapped
-CP-§2.1-09,CURRICULUM,§2.1:L117-L118,requirement,"URL, licence, version/date, allowed uses (display, evidence, training)",P1,agent,P4-001,Mapped
-CP-§2.1-10,CURRICULUM,§2.1:L118,requirement,"attribution text, and owner sign-off",P1,Tope,P4-001,Mapped
-CP-§2.2-01,CURRICULUM,§2.2:L124-L134,requirement,"US government work, public domain",P1,agent,P4-002,Mapped
-CP-§2.2-13,CURRICULUM,§2.2:L133-L134,requirement,"Language is 1960s, so modernise vocabulary.",P1,agent,P4-002,Mapped
-CP-§2.2-14,CURRICULUM,§2.2:L135,informational,No FSI Zulu or Xhosa course found,P1,agent,P4-002,Mapped
-CP-§2.2-02,CURRICULUM,§2.2:L136-L146,constraint,"Often US-gov public domain, but not established for every item",P1,external,P4-002,Mapped
-CP-§2.2-03,CURRICULUM,§2.2:L147-L157,constraint,CC BY-SA 4.0 + GFDL; wiktextract code is MIT,P1,agent,P4-003,Mapped
-CP-§2.2-15,CURRICULUM,§2.2:L155-L157,constraint,do not copy into the proprietary lexicon,P1,agent,P4-003;P4-009,Mapped
-CP-§2.2-04,CURRICULUM,§2.2:L158-L169,requirement,Downloadable corpora CC BY; web services and applications CC BY-NC,P1,agent,P4-004,Mapped
-CP-§2.2-05,CURRICULUM,§2.2:L170-L177,requirement,CC0 Yes Read-speech audio for listening examples and TTS/ASR evaluation,P1,agent,P4-005,Mapped
-CP-§2.2-16,CURRICULUM,§2.2:L174,metric,Recorded hours: Yoruba 8.3,P1,agent,P4-005,Mapped
-CP-§2.2-17,CURRICULUM,§2.2:L175,metric,Hausa 12.6,P1,agent,P4-005,Mapped
-CP-§2.2-18,CURRICULUM,§2.2:L175,metric,Igbo 18.9,P1,agent,P4-005,Mapped
-CP-§2.2-19,CURRICULUM,§2.2:L175-L176,metric,"Swahili 1,065",P1,agent,P4-005,Mapped
-CP-§2.2-06,CURRICULUM,§2.2:L178-L180,requirement,Google FLEURS (card) CC BY 4.0 Yes Parallel sentences plus audio,P1,agent,P4-004,Mapped
-CP-§2.2-07,CURRICULUM,§2.2:L181-L187,constraint,"Mixed: University of Ghana subsets CC BY 4.0, most others CC BY-SA",P1,agent,P4-004,Mapped
-CP-§2.2-08,CURRICULUM,§2.2:L188-L194,constraint,Per story: CC BY or CC BY-NC,P1,agent,P4-004,Mapped
-CP-§2.2-20,CURRICULUM,§2.2:L193-L194,constraint,Filter to CC BY; attribute authors,P1,agent,P4-004,Mapped
-CP-§2.2-21,CURRICULUM,§2.2:L194,requirement,check for Igbo,P1,agent,P4-006,Mapped
-CP-§2.2-09,CURRICULUM,§2.2:L195-L198,constraint,"CC BY-SA 4.0 Yes, share-alike Parsed sentences as grammar evidence",P1,agent,P4-003,Mapped
-CP-§2.2-10,CURRICULUM,§2.2:L199-L206,constraint,CC BY-SA 4.0 (Biblica trademark removed from derivatives),P1,agent,P4-003,Mapped
-CP-§2.2-22,CURRICULUM,§2.2:L203-L204,constraint,Corpus and frequency evidence only; religious register,P1,agent,P4-003,Mapped
-CP-§2.2-11,CURRICULUM,§2.2:L207-L210,requirement,Discovery only; always verify the licence at the source,P1,agent,P4-007,Mapped
-CP-§2.2-12,CURRICULUM,§2.2:L211-L214,requirement,Use its compatibility matrix as a checklist for the register,P1,agent,P4-007,Mapped
-CP-§2.3-01,CURRICULUM,§2.3:L217-L221,external,"JW300 Built in breach of jw.org terms, which prohibit text and data",P1,agent,P4-011,Mapped
-CP-§2.3-16,CURRICULUM,§2.3:L220-L221,requirement,"Declare ""no JW300-derived data"" in the register",P1,agent,P4-011,Mapped
-CP-§2.3-02,CURRICULUM,§2.3:L224-L227,external,"MAFAND-MT (README), MasakhaNER 2.0 (repo) CC BY-NC 4.0",P1,external,P4-011,Mapped
-CP-§2.3-23,CURRICULUM,§2.3:L226-L227,decision,"Exclude, or request a commercial licence from Masakhane",P1,Tope,P4-020,Mapped
-CP-§2.3-03,CURRICULUM,§2.3:L228-L233,external,"AfriSenti (HF, paper) HF card says CC BY 4.0, but the paper",P1,external,P4-012,Mapped
-CP-§2.3-24,CURRICULUM,§2.3:L231-L232,external,Treat as non-commercial; ask the creators.,P1,external,P4-012,Mapped
-CP-§2.3-04,CURRICULUM,§2.3:L234-L238,external,PanLex (licence) CC BY-NC-SA 4.0; commercial use needs written permission,P1,external,EXT-07;P4-013,Mapped
-CP-§2.3-17,CURRICULUM,§2.3:L237-L238,external,Request permission (info@panlex.org) before any use,P1,external,EXT-07;P4-013,Mapped
-CP-§2.3-05,CURRICULUM,§2.3:L239-L243,external,"NaijaVoices (HF, licence, membership) CC BY-NC-SA 4.0; commercial waiver via",P1,external,EXT-08;P4-014,Mapped
-CP-§2.3-12,CURRICULUM,§2.3:L240,metric,"membership ($5,000+ tier",P1,agent,P4-014,Mapped
-CP-§2.3-13,CURRICULUM,§2.3:L240-L241,metric,12 months,P1,agent,P4-014,Mapped
-CP-§2.3-21,CURRICULUM,§2.3:L242-L243,decision,Buy the waiver if you need Igbo/Hausa/Yoruba speech at scale,P1,Tope,P4-020,Mapped
-CP-§2.3-06,CURRICULUM,§2.3:L244-L245,external,IgboAPI dataset (paper) Data CC BY-NC-SA 4.0 (code Apache-2.0),P1,external,EXT-05;P4-015,Mapped
-CP-§2.3-19,CURRICULUM,§2.3:L245,external,license it from Nkọwa okwu,P1,external,P4-015,Mapped
-CP-§2.3-07,CURRICULUM,§2.3:L246-L249,external,Kamusi (policy) CC BY-NC-SA; commercial licence on request,P1,external,EXT-10;P4-016,Mapped
-CP-§2.3-20,CURRICULUM,§2.3:L248-L249,decision,License it if a Swahili gap remains after Oxford,P1,Tope,P4-020,Mapped
-CP-§2.3-08,CURRICULUM,§2.3:L250-L256,external,"Helsinki Corpus of Swahili 2.0 (Kielipankki, ELRA) CLARIN ACA (academic only)",P1,external,EXT-09;P4-017,Mapped
-CP-§2.3-14,CURRICULUM,§2.3:L253,metric,"€7,500 (member)",P1,agent,P4-017,Mapped
-CP-§2.3-15,CURRICULUM,§2.3:L253-L254,metric,"€15,000",P1,agent,P4-017,Mapped
-CP-§2.3-22,CURRICULUM,§2.3:L255-L256,decision,Optional; Leipzig CC BY plus Common Voice may suffice for frequency,P1,Tope,P4-020,Mapped
-CP-§2.3-09,CURRICULUM,§2.3:L257-L264,external,"Oxford Languages datasets (datasets, API languages) Commercial licence",P1,external,P4-018,Mapped
-CP-§2.3-11,CURRICULUM,§2.3:L262-L264,external,"Get a quote covering tone-marked headwords, examples and the right to display",P1,external,P4-018,Mapped
-CP-§2.3-18,CURRICULUM,§2.3:L262,decision,Buy (top pick for accuracy),P1,Tope,P4-020,Mapped
-CP-§2.3-10,CURRICULUM,§2.3:L265-L272,external,"Bargery, Hausa–English, 1934, online) Copyright status unconfirmed",P1,external,P4-019,Mapped
-CP-§2.4-yo-01,CURRICULUM,§2.4:L281-L286,constraint,Standard Yoruba orthography (Nigerian standard; full tone marking for pedagogy),P1,agent,P4-022,Mapped
-CP-§2.4-yo-02,CURRICULUM,§2.4:L287-L289,external,"Oxford Yoruba dataset (licensed) → Wiktionary, Abraham (reference)",P1,external,P4-022,Mapped
-CP-§2.4-yo-03,CURRICULUM,§2.4:L290-L297,external,"FSI Basic + Intermediate (PD); a modern reference grammar, e.g. Bámgbóṣé",P1,external,P4-022;P4-023,Mapped
-CP-§2.4-yo-04,CURRICULUM,§2.4:L298-L303,requirement,"Leipzig, Biblica open Bible, Common Voice, FLEURS",P1,agent,P4-022,Mapped
-CP-§2.4-yo-05,CURRICULUM,§2.4:L304-L310,requirement,"NaijaML diacritizer, Apache-2.0: 80.3% full-tone word accuracy, 93.3% dot-below",P1,agent,P4-022,Mapped
-CP-§2.4-yo-06,CURRICULUM,§2.4:L305-L307,metric,80.3% full-tone word accuracy,P1,agent,P4-022,Mapped
-CP-§2.4-yo-07,CURRICULUM,§2.4:L307-L308,metric,93.3% dot-below,P1,agent,P4-022,Mapped
-CP-§2.4-yo-08,CURRICULUM,§2.4:L308-L310,requirement,Spitch tone marking (AI stack),P1,agent,P4-022,Mapped
-CP-§2.4-yo-09,CURRICULUM,§2.4:L308-L310,external,companion: Spitch tone marking (AI stack),P1,agent,P4-022,Mapped
-CP-§2.4-ig-01,CURRICULUM,§2.4:L311-L312,constraint,Standard Igbo (Ọnwụ orthography) [verify],P1,agent,P4-024;P4-025,Mapped
-CP-§2.4-ig-06,CURRICULUM,§2.4:L312-L315,constraint,dialect policy: Central Igbo plus Onitsha/Owerri notes,P1,agent,P4-024,Mapped
-UNV-C01,CURRICULUM,§2.4:L312,external,[verify] orthography) [verify];,P1,external,P0-VER-14,Mapped
-CP-§2.4-ig-02,CURRICULUM,§2.4:L316-L318,external,IgboAPI (license) + Oxford Igbo → Wiktionary,P1,external,EXT-05;P4-024,Mapped
-CP-§2.4-ig-03,CURRICULUM,§2.4:L319-L323,external,"FSI Igbo Basic (PD, tone drills; tape 1 missing); Emenanjo's Igbo grammar",P1,external,P4-024;P4-025,Mapped
-CP-§2.4-ig-04,CURRICULUM,§2.4:L324-L327,requirement,"Leipzig, Common Voice, FLEURS",P1,agent,P4-024,Mapped
-CP-§2.4-ig-05,CURRICULUM,§2.4:L328-L333,risk,Igbo tone restorer only 61.6% tone-mark accuracy (model),P1,agent,P4-024,Mapped
-CP-§2.4-ig-08,CURRICULUM,§2.4:L329-L330,metric,61.6% tone-mark accuracy,P1,agent,P4-024,Mapped
-CP-§2.4-ig-07,CURRICULUM,§2.4:L331-L333,constraint,"so Igbo tone is lexicon-first, human-checked",P1,agent,P4-024,Mapped
-CP-§2.4-ha-01,CURRICULUM,§2.4:L334-L335,constraint,Standard Boko orthography (ɓ ɗ ƙ ƴ ʼ).,P1,agent,P4-026,Mapped
-CP-§2.4-ha-06,CURRICULUM,§2.4:L338-L341,requirement,so pedagogical marking comes from dictionaries,P1,agent,P4-026,Mapped
-CP-§2.4-ha-02,CURRICULUM,§2.4:L342-L344,external,"Oxford Hausa → Wiktionary, Bargery (reference)",P1,external,P4-026;P4-027,Mapped
-CP-§2.4-ha-03,CURRICULUM,§2.4:L345-L349,external,FSI Hausa Basic (PD); Peace Corps Hausa; Newman The Hausa Language,P1,external,P4-026;P4-027,Mapped
-UNV-C02,CURRICULUM,§2.4:L349,external,[purchase] [purchase],P1,external,EXT-22;P0-VER-15,Mapped
-CP-§2.4-ha-04,CURRICULUM,§2.4:L350-L355,requirement,"Leipzig, Biblica open Bible, Common Voice, FLEURS",P1,agent,P4-026,Mapped
-CP-§2.4-ha-05,CURRICULUM,§2.4:L356-L358,requirement,Lexicon lookup for tone and length marks,P1,agent,P4-026,Mapped
-CP-§2.4-pcm-01,CURRICULUM,§2.4:L370-L375,constraint,"Naija Langwej Akademi standard orthography (IFRA guide): phonetic Latin, high tone marked",P1,agent,P4-028,Mapped
-CP-§2.4-pcm-02,CURRICULUM,§2.4:L376-L380,external,"No commercial dictionary found; build from UD-Naija, Faraclas Nigerian Pidgin (1996) [purchase]",P1,external,P4-028;P4-029,Mapped
-UNV-C03,CURRICULUM,§2.4:L380,external,[purchase] [purchase] and corpora,P1,external,P0-VER-16,Mapped
-CP-§2.4-pcm-03,CURRICULUM,§2.4:L381-L382,requirement,UD-Naija-NSC (CC BY-SA),P1,agent,P4-028,Mapped
-CP-§2.4-pcm-04,CURRICULUM,§2.4:L383-L385,requirement,NSC speech corpus [verify licence],P1,agent,P4-028;P4-029,Mapped
-CP-§2.4-pcm-06,CURRICULUM,§2.4:L386-L387,external,Intron for ASR,P1,external,P4-028,Mapped
+CP-§2.1-09,CURRICULUM,§2.1:L117-L118,requirement,"URL, licence, version/date, allowed uses (display, evidence, training)",P1,agent,P4-001,Verified-Done
+CP-§2.1-10,CURRICULUM,§2.1:L118,requirement,"attribution text, and owner sign-off",P1,Tope,P4-001,Verified-Done
+CP-§2.2-01,CURRICULUM,§2.2:L124-L134,requirement,"US government work, public domain",P1,agent,P4-002,Verified-Done
+CP-§2.2-13,CURRICULUM,§2.2:L133-L134,requirement,"Language is 1960s, so modernise vocabulary.",P1,agent,P4-002,Verified-Done
+CP-§2.2-14,CURRICULUM,§2.2:L135,informational,No FSI Zulu or Xhosa course found,P1,agent,P4-002,Verified-Done
+CP-§2.2-02,CURRICULUM,§2.2:L136-L146,constraint,"Often US-gov public domain, but not established for every item",P1,external,P4-002,Verified-Done
+CP-§2.2-03,CURRICULUM,§2.2:L147-L157,constraint,CC BY-SA 4.0 + GFDL; wiktextract code is MIT,P1,agent,P4-003,Verified-Done
+CP-§2.2-15,CURRICULUM,§2.2:L155-L157,constraint,do not copy into the proprietary lexicon,P1,agent,P4-003;P4-009,Verified-Done
+CP-§2.2-04,CURRICULUM,§2.2:L158-L169,requirement,Downloadable corpora CC BY; web services and applications CC BY-NC,P1,agent,P4-004,Verified-Done
+CP-§2.2-05,CURRICULUM,§2.2:L170-L177,requirement,CC0 Yes Read-speech audio for listening examples and TTS/ASR evaluation,P1,agent,P4-005,Verified-Done
+CP-§2.2-16,CURRICULUM,§2.2:L174,metric,Recorded hours: Yoruba 8.3,P1,agent,P4-005,Verified-Done
+CP-§2.2-17,CURRICULUM,§2.2:L175,metric,Hausa 12.6,P1,agent,P4-005,Verified-Done
+CP-§2.2-18,CURRICULUM,§2.2:L175,metric,Igbo 18.9,P1,agent,P4-005,Verified-Done
+CP-§2.2-19,CURRICULUM,§2.2:L175-L176,metric,"Swahili 1,065",P1,agent,P4-005,Verified-Done
+CP-§2.2-06,CURRICULUM,§2.2:L178-L180,requirement,Google FLEURS (card) CC BY 4.0 Yes Parallel sentences plus audio,P1,agent,P4-004,Verified-Done
+CP-§2.2-07,CURRICULUM,§2.2:L181-L187,constraint,"Mixed: University of Ghana subsets CC BY 4.0, most others CC BY-SA",P1,agent,P4-004,Verified-Done
+CP-§2.2-08,CURRICULUM,§2.2:L188-L194,constraint,Per story: CC BY or CC BY-NC,P1,agent,P4-004,Verified-Done
+CP-§2.2-20,CURRICULUM,§2.2:L193-L194,constraint,Filter to CC BY; attribute authors,P1,agent,P4-004,Verified-Done
+CP-§2.2-21,CURRICULUM,§2.2:L194,requirement,check for Igbo,P1,agent,P4-006,Verified-Done
+CP-§2.2-09,CURRICULUM,§2.2:L195-L198,constraint,"CC BY-SA 4.0 Yes, share-alike Parsed sentences as grammar evidence",P1,agent,P4-003,Verified-Done
+CP-§2.2-10,CURRICULUM,§2.2:L199-L206,constraint,CC BY-SA 4.0 (Biblica trademark removed from derivatives),P1,agent,P4-003,Verified-Done
+CP-§2.2-22,CURRICULUM,§2.2:L203-L204,constraint,Corpus and frequency evidence only; religious register,P1,agent,P4-003,Verified-Done
+CP-§2.2-11,CURRICULUM,§2.2:L207-L210,requirement,Discovery only; always verify the licence at the source,P1,agent,P4-007,Verified-Done
+CP-§2.2-12,CURRICULUM,§2.2:L211-L214,requirement,Use its compatibility matrix as a checklist for the register,P1,agent,P4-007,Verified-Done
+CP-§2.3-01,CURRICULUM,§2.3:L217-L221,external,"JW300 Built in breach of jw.org terms, which prohibit text and data",P1,agent,P4-011,Verified-Done
+CP-§2.3-16,CURRICULUM,§2.3:L220-L221,requirement,"Declare ""no JW300-derived data"" in the register",P1,agent,P4-011,Verified-Done
+CP-§2.3-02,CURRICULUM,§2.3:L224-L227,external,"MAFAND-MT (README), MasakhaNER 2.0 (repo) CC BY-NC 4.0",P1,external,P4-011,Verified-Done
+CP-§2.3-23,CURRICULUM,§2.3:L226-L227,decision,"Exclude, or request a commercial licence from Masakhane",P1,Tope,P4-020,Verified-Done
+CP-§2.3-03,CURRICULUM,§2.3:L228-L233,external,"AfriSenti (HF, paper) HF card says CC BY 4.0, but the paper",P1,external,P4-012,Verified-Done
+CP-§2.3-24,CURRICULUM,§2.3:L231-L232,external,Treat as non-commercial; ask the creators.,P1,external,P4-012,Verified-Done
+CP-§2.3-04,CURRICULUM,§2.3:L234-L238,external,PanLex (licence) CC BY-NC-SA 4.0; commercial use needs written permission,P1,external,EXT-07;P4-013,Blocked-External
+CP-§2.3-17,CURRICULUM,§2.3:L237-L238,external,Request permission (info@panlex.org) before any use,P1,external,EXT-07;P4-013,Blocked-External
+CP-§2.3-05,CURRICULUM,§2.3:L239-L243,external,"NaijaVoices (HF, licence, membership) CC BY-NC-SA 4.0; commercial waiver via",P1,external,EXT-08;P4-014,Blocked-External
+CP-§2.3-12,CURRICULUM,§2.3:L240,metric,"membership ($5,000+ tier",P1,agent,P4-014,Verified-Done
+CP-§2.3-13,CURRICULUM,§2.3:L240-L241,metric,12 months,P1,agent,P4-014,Verified-Done
+CP-§2.3-21,CURRICULUM,§2.3:L242-L243,decision,Buy the waiver if you need Igbo/Hausa/Yoruba speech at scale,P1,Tope,P4-020,Verified-Done
+CP-§2.3-06,CURRICULUM,§2.3:L244-L245,external,IgboAPI dataset (paper) Data CC BY-NC-SA 4.0 (code Apache-2.0),P1,external,EXT-05;P4-015,Blocked-External
+CP-§2.3-19,CURRICULUM,§2.3:L245,external,license it from Nkọwa okwu,P1,external,P4-015,Verified-Done
+CP-§2.3-07,CURRICULUM,§2.3:L246-L249,external,Kamusi (policy) CC BY-NC-SA; commercial licence on request,P1,external,EXT-10;P4-016,Blocked-External
+CP-§2.3-20,CURRICULUM,§2.3:L248-L249,decision,License it if a Swahili gap remains after Oxford,P1,Tope,P4-020,Verified-Done
+CP-§2.3-08,CURRICULUM,§2.3:L250-L256,external,"Helsinki Corpus of Swahili 2.0 (Kielipankki, ELRA) CLARIN ACA (academic only)",P1,external,EXT-09;P4-017,Blocked-External
+CP-§2.3-14,CURRICULUM,§2.3:L253,metric,"€7,500 (member)",P1,agent,P4-017,Verified-Done
+CP-§2.3-15,CURRICULUM,§2.3:L253-L254,metric,"€15,000",P1,agent,P4-017,Verified-Done
+CP-§2.3-22,CURRICULUM,§2.3:L255-L256,decision,Optional; Leipzig CC BY plus Common Voice may suffice for frequency,P1,Tope,P4-020,Verified-Done
+CP-§2.3-09,CURRICULUM,§2.3:L257-L264,external,"Oxford Languages datasets (datasets, API languages) Commercial licence",P1,external,P4-018,Verified-Done
+CP-§2.3-11,CURRICULUM,§2.3:L262-L264,external,"Get a quote covering tone-marked headwords, examples and the right to display",P1,external,P4-018,Verified-Done
+CP-§2.3-18,CURRICULUM,§2.3:L262,decision,Buy (top pick for accuracy),P1,Tope,P4-020,Verified-Done
+CP-§2.3-10,CURRICULUM,§2.3:L265-L272,external,"Bargery, Hausa–English, 1934, online) Copyright status unconfirmed",P1,external,P4-019,Verified-Done
+CP-§2.4-yo-01,CURRICULUM,§2.4:L281-L286,constraint,Standard Yoruba orthography (Nigerian standard; full tone marking for pedagogy),P1,agent,P4-022,Verified-Done
+CP-§2.4-yo-02,CURRICULUM,§2.4:L287-L289,external,"Oxford Yoruba dataset (licensed) → Wiktionary, Abraham (reference)",P1,external,P4-022,Verified-Done
+CP-§2.4-yo-03,CURRICULUM,§2.4:L290-L297,external,"FSI Basic + Intermediate (PD); a modern reference grammar, e.g. Bámgbóṣé",P1,external,P4-022;P4-023,Blocked-External
+CP-§2.4-yo-04,CURRICULUM,§2.4:L298-L303,requirement,"Leipzig, Biblica open Bible, Common Voice, FLEURS",P1,agent,P4-022,Verified-Done
+CP-§2.4-yo-05,CURRICULUM,§2.4:L304-L310,requirement,"NaijaML diacritizer, Apache-2.0: 80.3% full-tone word accuracy, 93.3% dot-below",P1,agent,P4-022,Verified-Done
+CP-§2.4-yo-06,CURRICULUM,§2.4:L305-L307,metric,80.3% full-tone word accuracy,P1,agent,P4-022,Verified-Done
+CP-§2.4-yo-07,CURRICULUM,§2.4:L307-L308,metric,93.3% dot-below,P1,agent,P4-022,Verified-Done
+CP-§2.4-yo-08,CURRICULUM,§2.4:L308-L310,requirement,Spitch tone marking (AI stack),P1,agent,P4-022,Verified-Done
+CP-§2.4-yo-09,CURRICULUM,§2.4:L308-L310,external,companion: Spitch tone marking (AI stack),P1,agent,P4-022,Verified-Done
+CP-§2.4-ig-01,CURRICULUM,§2.4:L311-L312,constraint,Standard Igbo (Ọnwụ orthography) [verify],P1,agent,P4-024;P4-025,Blocked-External
+CP-§2.4-ig-06,CURRICULUM,§2.4:L312-L315,constraint,dialect policy: Central Igbo plus Onitsha/Owerri notes,P1,agent,P4-024,Verified-Done
+UNV-C01,CURRICULUM,§2.4:L312,external,[verify] orthography) [verify];,P1,external,P0-VER-14,Blocked-External
+CP-§2.4-ig-02,CURRICULUM,§2.4:L316-L318,external,IgboAPI (license) + Oxford Igbo → Wiktionary,P1,external,EXT-05;P4-024,Blocked-External
+CP-§2.4-ig-03,CURRICULUM,§2.4:L319-L323,external,"FSI Igbo Basic (PD, tone drills; tape 1 missing); Emenanjo's Igbo grammar",P1,external,P4-024;P4-025,Blocked-External
+CP-§2.4-ig-04,CURRICULUM,§2.4:L324-L327,requirement,"Leipzig, Common Voice, FLEURS",P1,agent,P4-024,Verified-Done
+CP-§2.4-ig-05,CURRICULUM,§2.4:L328-L333,risk,Igbo tone restorer only 61.6% tone-mark accuracy (model),P1,agent,P4-024,Verified-Done
+CP-§2.4-ig-08,CURRICULUM,§2.4:L329-L330,metric,61.6% tone-mark accuracy,P1,agent,P4-024,Verified-Done
+CP-§2.4-ig-07,CURRICULUM,§2.4:L331-L333,constraint,"so Igbo tone is lexicon-first, human-checked",P1,agent,P4-024,Verified-Done
+CP-§2.4-ha-01,CURRICULUM,§2.4:L334-L335,constraint,Standard Boko orthography (ɓ ɗ ƙ ƴ ʼ).,P1,agent,P4-026,Verified-Done
+CP-§2.4-ha-06,CURRICULUM,§2.4:L338-L341,requirement,so pedagogical marking comes from dictionaries,P1,agent,P4-026,Verified-Done
+CP-§2.4-ha-02,CURRICULUM,§2.4:L342-L344,external,"Oxford Hausa → Wiktionary, Bargery (reference)",P1,external,P4-026;P4-027,Blocked-External
+CP-§2.4-ha-03,CURRICULUM,§2.4:L345-L349,external,FSI Hausa Basic (PD); Peace Corps Hausa; Newman The Hausa Language,P1,external,P4-026;P4-027,Blocked-External
+UNV-C02,CURRICULUM,§2.4:L349,external,[purchase] [purchase],P1,external,EXT-22;P0-VER-15,Blocked-External
+CP-§2.4-ha-04,CURRICULUM,§2.4:L350-L355,requirement,"Leipzig, Biblica open Bible, Common Voice, FLEURS",P1,agent,P4-026,Verified-Done
+CP-§2.4-ha-05,CURRICULUM,§2.4:L356-L358,requirement,Lexicon lookup for tone and length marks,P1,agent,P4-026,Verified-Done
+CP-§2.4-pcm-01,CURRICULUM,§2.4:L370-L375,constraint,"Naija Langwej Akademi standard orthography (IFRA guide): phonetic Latin, high tone marked",P1,agent,P4-028,Verified-Done
+CP-§2.4-pcm-02,CURRICULUM,§2.4:L376-L380,external,"No commercial dictionary found; build from UD-Naija, Faraclas Nigerian Pidgin (1996) [purchase]",P1,external,P4-028;P4-029,Blocked-External
+UNV-C03,CURRICULUM,§2.4:L380,external,[purchase] [purchase] and corpora,P1,external,P0-VER-16,Blocked-External
+CP-§2.4-pcm-03,CURRICULUM,§2.4:L381-L382,requirement,UD-Naija-NSC (CC BY-SA),P1,agent,P4-028,Verified-Done
+CP-§2.4-pcm-04,CURRICULUM,§2.4:L383-L385,requirement,NSC speech corpus [verify licence],P1,agent,P4-028;P4-029,Blocked-External
+CP-§2.4-pcm-06,CURRICULUM,§2.4:L386-L387,external,Intron for ASR,P1,external,P4-028,Verified-Done
 CP-§2.4-pcm-05,CURRICULUM,§2.4:L388-L389,requirement,"LLM ""anglicisation"" detector (§3.4)",P1,agent,P4-028;P4-048,Mapped
-CP-§2.4-sw-01,CURRICULUM,§2.4:L390-L393,constraint,"Kiswahili Sanifu (BAKITA, Tanzania) [verify citation] + Kenyan notes",P1,agent,P4-030;P4-031,Mapped
-UNV-C04,CURRICULUM,§2.4:L392,external,[verify citation] [verify citation] +,P1,external,P0-VER-17,Mapped
-CP-§2.4-sw-02,CURRICULUM,§2.4:L394-L396,external,"Oxford API Swahili → Wiktionary; Kamusi (license, optional)",P1,external,EXT-10;P4-030,Mapped
-CP-§2.4-sw-03,CURRICULUM,§2.4:L397-L401,external,"FSI Swahili Basic (PD, 150 units); Peace Corps Kiswahili; Ashton Swahili Grammar",P1,external,P4-030;P4-031,Mapped
-UNV-C05,CURRICULUM,§2.4:L401,external,[purchase] [purchase],P1,external,P0-VER-18,Mapped
-CP-§2.4-sw-04,CURRICULUM,§2.4:L402-L407,requirement,"Leipzig, Common Voice (1,065 h), FLEURS, African Storybook",P1,agent,P4-030,Mapped
-CP-§2.4-sw-05,CURRICULUM,§2.4:L408-L409,requirement,Noun-class concord checker (§3.3),P1,agent,P4-030;P4-044,Mapped
-CP-§2.4-zu-01,CURRICULUM,§2.4:L410-L413,constraint,"PanSALB revised spelling and orthography rules (Gazette, 6 Jul 2023)",P1,agent,P4-032,Mapped
-CP-§2.4-zu-02,CURRICULUM,§2.4:L414-L422,external,Commercial Zulu dictionary licence [Oxford API doesn't list Zulu;,P1,external,P4-032;P4-033,Mapped
-CP-§2.4-zu-06,CURRICULUM,§2.4:L417-L419,external,approach the publisher of the Doke–Vilakazi dictionary,P1,external,P4-032;P4-033,Mapped
-CP-§2.4-zu-03,CURRICULUM,§2.4:L423-L425,external,Peace Corps Zulu; Poulos & Msimang [purchase],P1,external,P4-032;P4-033,Mapped
-CP-§2.4-zu-07,CURRICULUM,§2.4:L425-L429,requirement,"SADiLaR morphologically annotated corpus, 45,933 tokens, CC BY 4.0 (repo)",P1,agent,P4-032,Mapped
-UNV-C06,CURRICULUM,§2.4:L425,external,[purchase] [purchase]; SADiLaR,P1,external,EXT-06;P0-VER-19,Mapped
-CP-§2.4-zu-08,CURRICULUM,§2.4:L428,metric,"45,933 tokens",P1,agent,P4-032,Mapped
-CP-§2.4-zu-04,CURRICULUM,§2.4:L430-L436,requirement,"NCHLT corpora (CC BY 2.5 ZA), FLEURS, WAXAL, African Storybook",P1,agent,P4-032,Mapped
-CP-§2.4-zu-05,CURRICULUM,§2.4:L437-L442,requirement,ZulMorph finite-state analyser; the SADiLaR record lists Apache-2.0,P1,agent,P4-032;P4-046,Mapped
-CP-§2.4-xh-01,CURRICULUM,§2.4:L443-L444,constraint,PanSALB revised rules (same Gazette),P1,agent,P4-034,Mapped
-CP-§2.4-xh-02,CURRICULUM,§2.4:L445-L446,external,Oxford isiXhosa dataset (license) → Wiktionary,P1,external,P4-034,Mapped
-CP-§2.4-xh-06,CURRICULUM,§2.4:L447-L449,requirement,"SADiLaR annotated corpus, 46,465 tokens, CC BY 4.0 (repo)",P1,agent,P4-034,Mapped
-CP-§2.4-xh-07,CURRICULUM,§2.4:L448,metric,"46,465 tokens",P1,agent,P4-034,Mapped
-CP-§2.4-xh-03,CURRICULUM,§2.4:L449-L452,external,a standard Xhosa reference grammar [linguist to choose],P1,external,P4-034;P4-035,Mapped
-CP-§2.4-xh-04,CURRICULUM,§2.4:L453-L457,requirement,"NCHLT, FLEURS, WAXAL, African Storybook",P1,agent,P4-034,Mapped
-CP-§2.4-xh-05,CURRICULUM,§2.4:L458-L461,requirement,Concord checker; no mature open Xhosa,P1,agent,P4-034;P4-045,Mapped
-CP-§2.4-xh-08,CURRICULUM,§2.4:L458-L460,risk,no mature open Xhosa analyser confirmed,P1,agent,P4-034,Mapped
+CP-§2.4-sw-01,CURRICULUM,§2.4:L390-L393,constraint,"Kiswahili Sanifu (BAKITA, Tanzania) [verify citation] + Kenyan notes",P1,agent,P4-030;P4-031,Blocked-External
+UNV-C04,CURRICULUM,§2.4:L392,external,[verify citation] [verify citation] +,P1,external,P0-VER-17,Blocked-External
+CP-§2.4-sw-02,CURRICULUM,§2.4:L394-L396,external,"Oxford API Swahili → Wiktionary; Kamusi (license, optional)",P1,external,EXT-10;P4-030,Blocked-External
+CP-§2.4-sw-03,CURRICULUM,§2.4:L397-L401,external,"FSI Swahili Basic (PD, 150 units); Peace Corps Kiswahili; Ashton Swahili Grammar",P1,external,P4-030;P4-031,Blocked-External
+UNV-C05,CURRICULUM,§2.4:L401,external,[purchase] [purchase],P1,external,P0-VER-18,Blocked-External
+CP-§2.4-sw-04,CURRICULUM,§2.4:L402-L407,requirement,"Leipzig, Common Voice (1,065 h), FLEURS, African Storybook",P1,agent,P4-030,Verified-Done
+CP-§2.4-sw-05,CURRICULUM,§2.4:L408-L409,requirement,Noun-class concord checker (§3.3),P1,agent,P4-030;P4-044,Verified-Done
+CP-§2.4-zu-01,CURRICULUM,§2.4:L410-L413,constraint,"PanSALB revised spelling and orthography rules (Gazette, 6 Jul 2023)",P1,agent,P4-032,Verified-Done
+CP-§2.4-zu-02,CURRICULUM,§2.4:L414-L422,external,Commercial Zulu dictionary licence [Oxford API doesn't list Zulu;,P1,external,P4-032;P4-033,Blocked-External
+CP-§2.4-zu-06,CURRICULUM,§2.4:L417-L419,external,approach the publisher of the Doke–Vilakazi dictionary,P1,external,P4-032;P4-033,Blocked-External
+CP-§2.4-zu-03,CURRICULUM,§2.4:L423-L425,external,Peace Corps Zulu; Poulos & Msimang [purchase],P1,external,P4-032;P4-033,Blocked-External
+CP-§2.4-zu-07,CURRICULUM,§2.4:L425-L429,requirement,"SADiLaR morphologically annotated corpus, 45,933 tokens, CC BY 4.0 (repo)",P1,agent,P4-032,Verified-Done
+UNV-C06,CURRICULUM,§2.4:L425,external,[purchase] [purchase]; SADiLaR,P1,external,EXT-06;P0-VER-19,Blocked-External
+CP-§2.4-zu-08,CURRICULUM,§2.4:L428,metric,"45,933 tokens",P1,agent,P4-032,Verified-Done
+CP-§2.4-zu-04,CURRICULUM,§2.4:L430-L436,requirement,"NCHLT corpora (CC BY 2.5 ZA), FLEURS, WAXAL, African Storybook",P1,agent,P4-032,Verified-Done
+CP-§2.4-zu-05,CURRICULUM,§2.4:L437-L442,requirement,ZulMorph finite-state analyser; the SADiLaR record lists Apache-2.0,P1,agent,P4-032;P4-046,Verified-Done
+CP-§2.4-xh-01,CURRICULUM,§2.4:L443-L444,constraint,PanSALB revised rules (same Gazette),P1,agent,P4-034,Verified-Done
+CP-§2.4-xh-02,CURRICULUM,§2.4:L445-L446,external,Oxford isiXhosa dataset (license) → Wiktionary,P1,external,P4-034,Verified-Done
+CP-§2.4-xh-06,CURRICULUM,§2.4:L447-L449,requirement,"SADiLaR annotated corpus, 46,465 tokens, CC BY 4.0 (repo)",P1,agent,P4-034,Verified-Done
+CP-§2.4-xh-07,CURRICULUM,§2.4:L448,metric,"46,465 tokens",P1,agent,P4-034,Verified-Done
+CP-§2.4-xh-03,CURRICULUM,§2.4:L449-L452,external,a standard Xhosa reference grammar [linguist to choose],P1,external,P4-034;P4-035,Blocked-External
+CP-§2.4-xh-04,CURRICULUM,§2.4:L453-L457,requirement,"NCHLT, FLEURS, WAXAL, African Storybook",P1,agent,P4-034,Verified-Done
+CP-§2.4-xh-05,CURRICULUM,§2.4:L458-L461,requirement,Concord checker; no mature open Xhosa,P1,agent,P4-034;P4-045,Verified-Done
+CP-§2.4-xh-08,CURRICULUM,§2.4:L458-L460,risk,no mature open Xhosa analyser confirmed,P1,agent,P4-034,Verified-Done
 UNV-C07,CURRICULUM,§2.4:L461,external,[verify] [verify],P1,external,P0-VER-20,Mapped
 CP-§2.4-later-01,CURRICULUM,§2.4:L462,requirement,Later waves. Reuse the same template.,P1,agent,P13-001,Mapped
 CP-§2.4-later-02,CURRICULUM,§2.4:L462,requirement,1. an orthography authority;,P1,agent,P13-001,Mapped
@@ -2691,14 +2691,14 @@ CP-§2.4-later-08,CURRICULUM,§2.4:L464-L465,constraint,A language without a lex
 CP-§3.1-01,CURRICULUM,§3.1:L469-L471,requirement,Language kit (once per language). Allowed character set and Unicode rules (NFC),P1,agent,E-P4-LANGUAGE-KITS;P4-021;P4-036;P4-037,Mapped
 CP-§3.1-10,CURRICULUM,§3.1:L469-L471,requirement,tone-marking policy for pedagogy; phone inventory; G2P rules; noun-class and concord tables,P1,agent,P4-021;P4-036;P4-037,Mapped
 CP-§3.1-11,CURRICULUM,§3.1:L470-L471,requirement,dialect standard; a register of honorifics.,P1,agent,P4-021;P4-036;P4-037,Mapped
-CP-§3.1-02,CURRICULUM,§3.1:L472-L476,requirement,Lexicon first. Build the frequency list from Leipzig and other CC-BY corpora,P1,agent,P4-053,Mapped
-CP-§3.1-12,CURRICULUM,§3.1:L473-L475,requirement,"Each lexeme stores tone pattern, IPA from G2P, POS, noun class, plural",P1,agent,P4-053,Mapped
-CP-§3.1-13,CURRICULUM,§3.1:L474-L475,constraint,"A lexeme with two agreeing sources is ""anchored""",P1,agent,P4-054,Mapped
-CP-§3.1-14,CURRICULUM,§3.1:L475-L476,constraint,single-source (held for linguist review if high-frequency),P1,agent,P4-054,Mapped
-CP-§3.1-03,CURRICULUM,§3.1:L477-L481,requirement,Grounded generation. Gemini 3.1 Pro (AI stack §3.1/§3.9) receives the can-do target,P1,agent,P4-055,Mapped
-CP-§3.1-25,CURRICULUM,§3.1:L477-L478,external,companion: LINGAFRIQ_AI_MODEL_STACK.md §3.1/§3.9 (Gemini 3.1 Pro),P1,Tope,EXT-01;P4-055,Mapped
-CP-§3.1-15,CURRICULUM,§3.1:L478,constraint,allowed lexicon (anchored lexemes only),P1,agent,P4-055,Mapped
-CP-§3.1-16,CURRICULUM,§3.1:L479-L480,requirement,structured JSON with a citation per claim (source id plus locator),P1,agent,P4-055,Mapped
+CP-§3.1-02,CURRICULUM,§3.1:L472-L476,requirement,Lexicon first. Build the frequency list from Leipzig and other CC-BY corpora,P1,agent,P4-053,Verified-Done
+CP-§3.1-12,CURRICULUM,§3.1:L473-L475,requirement,"Each lexeme stores tone pattern, IPA from G2P, POS, noun class, plural",P1,agent,P4-053,Verified-Done
+CP-§3.1-13,CURRICULUM,§3.1:L474-L475,constraint,"A lexeme with two agreeing sources is ""anchored""",P1,agent,P4-054,Verified-Done
+CP-§3.1-14,CURRICULUM,§3.1:L475-L476,constraint,single-source (held for linguist review if high-frequency),P1,agent,P4-054,Verified-Done
+CP-§3.1-03,CURRICULUM,§3.1:L477-L481,requirement,Grounded generation. Gemini 3.1 Pro (AI stack §3.1/§3.9) receives the can-do target,P1,agent,P4-055,Verified-Done
+CP-§3.1-25,CURRICULUM,§3.1:L477-L478,external,companion: LINGAFRIQ_AI_MODEL_STACK.md §3.1/§3.9 (Gemini 3.1 Pro),P1,Tope,EXT-01;P4-055,Blocked-External
+CP-§3.1-15,CURRICULUM,§3.1:L478,constraint,allowed lexicon (anchored lexemes only),P1,agent,P4-055,Verified-Done
+CP-§3.1-16,CURRICULUM,§3.1:L479-L480,requirement,structured JSON with a citation per claim (source id plus locator),P1,agent,P4-055,Verified-Done
 CP-§3.1-17,CURRICULUM,§3.1:L480-L481,constraint,Forbidden: any word outside the allowed lexicon,P1,agent,P4-056,Mapped
 CP-§3.1-18,CURRICULUM,§3.1:L481,constraint,any culture or grammar claim without a citation.,P1,agent,P4-056,Mapped
 CP-§3.1-04,CURRICULUM,§3.1:L483-L486,requirement,Independent cross-check. A different model family (GPT-5 class; a third model as,P1,agent,P4-057,Mapped
@@ -2710,10 +2710,10 @@ CP-§3.1-21,CURRICULUM,§3.1:L488-L490,constraint,Disagreement flags the item; i
 CP-§3.1-06,CURRICULUM,§3.1:L491-L492,requirement,Deterministic linters (§3.3) and analysers (ZulMorph for Zulu; rule-based concord checkers,P1,agent,P4-060,Mapped
 CP-§3.1-07,CURRICULUM,§3.1:L493-L496,requirement,Tone and diacritic consistency. Every token is matched to a lexicon entry,P1,agent,P4-061,Mapped
 CP-§3.1-22,CURRICULUM,§3.1:L493-L496,constraint,"the item passes only if the lexicon form, the generator's form and",P1,agent,P4-061,Mapped
-CP-§3.1-23,CURRICULUM,§3.1:L494-L496,requirement,"Where a restoration model exists (NaijaML for Yoruba), it is run as",P1,agent,P4-062,Mapped
+CP-§3.1-23,CURRICULUM,§3.1:L494-L496,requirement,"Where a restoration model exists (NaijaML for Yoruba), it is run as",P1,agent,P4-062,Verified-Done
 CP-§3.1-24,CURRICULUM,§3.1:L496,constraint,Any disagreement goes to a linguist.,P1,agent,P4-061,Mapped
 CP-§3.1-08,CURRICULUM,§3.1:L497,requirement,Confidence scoring and routing (§3.4).,P1,agent,E-P4-PIPELINE;P4-063,Mapped
-CP-§3.1-09,CURRICULUM,§3.1:L498,requirement,"Human review where routed (§5), then publishing with a label.",P1,agent,P4-067,Mapped
+CP-§3.1-09,CURRICULUM,§3.1:L498,requirement,"Human review where routed (§5), then publishing with a label.",P1,agent,P4-067,Verified-Done
 CP-§3.2-01,CURRICULUM,§3.2:L501-L502,requirement,Wrong word or meaning Lexicon anchoring + back-translation Cross-check model; linguist sample,P1,agent,P4-068,Mapped
 CP-§3.2-02,CURRICULUM,§3.2:L503,requirement,"Missing or wrong tone marks (yo, ig) Lexicon tone match + restorer",P1,agent,P4-061,Mapped
 CP-§3.2-09,CURRICULUM,§3.2:L503,metric,Linguist (100% where unmatched),P1,external,P4-061,Mapped
@@ -2725,27 +2725,27 @@ CP-§3.2-06,CURRICULUM,§3.2:L512-L513,requirement,False grammar or culture clai
 CP-§3.2-10,CURRICULUM,§3.2:L512-L513,metric,Linguist or cultural reviewer (100%),P1,external,P4-058,Mapped
 CP-§3.2-07,CURRICULUM,§3.2:L514-L516,requirement,"Wrong register or honorifics (Yoruba ẹ/ọ, Zulu hlonipha) Honorific register list +",P1,agent,P4-052,Mapped
 CP-§3.2-11,CURRICULUM,§3.2:L515-L516,metric,Linguist (100% for respect-sensitive units),P1,external,P4-052,Mapped
-CP-§3.2-08,CURRICULUM,§3.2:L517,requirement,"Placeholders, empty fields, broken JSON Schema validator + placeholder regex CI blocks",P1,agent,P2-002;P4-050,Mapped
+CP-§3.2-08,CURRICULUM,§3.2:L517,requirement,"Placeholders, empty fields, broken JSON Schema validator + placeholder regex CI blocks",P1,agent,P2-002;P4-050,Verified-Done
 CP-§3.3-20,CURRICULUM,§3.3:L518,requirement,"Linters (deterministic, in CI and in the studio)",P1,agent,E-P4-LINTERS;P4-039,Mapped
-CP-§3.3-01,CURRICULUM,§3.3:L520,requirement,Unicode: NFC only; allowed code points per language; no look-alike characters,P1,agent,P4-040,Mapped
-CP-§3.3-02,CURRICULUM,§3.3:L521-L522,requirement,Yoruba: dot-below vowels and ṣ; tone policy (high ́ and low `,P1,agent,P4-041,Mapped
-CP-§3.3-03,CURRICULUM,§3.3:L522,requirement,syllabic nasals carry tone,P1,agent,P4-041,Mapped
-CP-§3.3-04,CURRICULUM,§3.3:L522-L523,requirement,every token's diacritics equal its lexicon form,P1,agent,P4-041,Mapped
-CP-§3.3-05,CURRICULUM,§3.3:L523,requirement,flags unmarked tokens in learner-facing text.,P1,agent,P4-041,Mapped
+CP-§3.3-01,CURRICULUM,§3.3:L520,requirement,Unicode: NFC only; allowed code points per language; no look-alike characters,P1,agent,P4-040,Verified-Done
+CP-§3.3-02,CURRICULUM,§3.3:L521-L522,requirement,Yoruba: dot-below vowels and ṣ; tone policy (high ́ and low `,P1,agent,P4-041,Verified-Done
+CP-§3.3-03,CURRICULUM,§3.3:L522,requirement,syllabic nasals carry tone,P1,agent,P4-041,Verified-Done
+CP-§3.3-04,CURRICULUM,§3.3:L522-L523,requirement,every token's diacritics equal its lexicon form,P1,agent,P4-041,Verified-Done
+CP-§3.3-05,CURRICULUM,§3.3:L523,requirement,flags unmarked tokens in learner-facing text.,P1,agent,P4-041,Verified-Done
 CP-§3.3-06,CURRICULUM,§3.3:L524-L526,requirement,Igbo: dotted vowels i ̣ ọ ụ and ṅ ; pedagogical tone,P1,agent,P4-042,Mapped
-CP-§3.3-07,CURRICULUM,§3.3:L525-L526,decision,Igbo marking conventions vary; decide once,P1,Tope,P4-038,Mapped
+CP-§3.3-07,CURRICULUM,§3.3:L525-L526,decision,Igbo marking conventions vary; decide once,P1,Tope,P4-038,Blocked-External
 CP-§3.3-08,CURRICULUM,§3.3:L526,requirement,Igbo: ... lexicon match.,P1,agent,P4-042,Mapped
-CP-§3.3-09,CURRICULUM,§3.3:L527-L528,requirement,Hausa: hooked letters ɓ ɗ ƙ ƴ and ʼ; pedagogical marks only,P1,agent,P4-043,Mapped
-CP-§3.3-10,CURRICULUM,§3.3:L528,requirement,"distinguishes display text (standard, unmarked) from teaching text (marked).",P1,agent,P4-043,Mapped
-CP-§3.3-11,CURRICULUM,§3.3:L529-L531,requirement,"Swahili, Zulu, Xhosa concords: a noun's class prefix determines the subject, object,",P1,agent,P4-044;P4-045,Mapped
-CP-§3.3-12,CURRICULUM,§3.3:L530-L531,requirement,"checked against class tables (Swahili m/wa, ki/vi ... Zulu and Xhosa classes",P1,agent,P4-044;P4-045,Mapped
-CP-§3.3-13,CURRICULUM,§3.3:L531-L532,constraint,Zulu forms are additionally parsed by ZulMorph; parse failure means human review.,P1,agent,P4-046,Mapped
-CP-§3.3-14,CURRICULUM,§3.3:L532-L533,requirement,Conjunctive orthography follows the PanSALB rules (Zulu and Xhosa write verbal,P1,agent,P4-045,Mapped
-CP-§3.3-15,CURRICULUM,§3.3:L534,requirement,Pidgin: NLA spelling normalisation table; flags English spellings where an NLA form,P1,agent,P4-047,Mapped
-CP-§3.3-16,CURRICULUM,§3.3:L536-L538,requirement,Claims: any sentence in an explanation or culture note that states a,P1,agent,P4-049,Mapped
-CP-§3.3-17,CURRICULUM,§3.3:L537-L538,constraint,"Generic templates (""affixes carry tense and person"", ""Pattern: subject → verb →",P1,agent,P4-049,Mapped
-CP-§3.3-18,CURRICULUM,§3.3:L539,requirement,/word\d|example meaning|sample|lorem|TODO/i,P1,agent,P4-050,Mapped
-CP-§3.3-19,CURRICULUM,§3.3:L539-L540,requirement,duplicate-content detection (near-identical dialogues and repeated lines).,P1,agent,P4-051,Mapped
+CP-§3.3-09,CURRICULUM,§3.3:L527-L528,requirement,Hausa: hooked letters ɓ ɗ ƙ ƴ and ʼ; pedagogical marks only,P1,agent,P4-043,Verified-Done
+CP-§3.3-10,CURRICULUM,§3.3:L528,requirement,"distinguishes display text (standard, unmarked) from teaching text (marked).",P1,agent,P4-043,Verified-Done
+CP-§3.3-11,CURRICULUM,§3.3:L529-L531,requirement,"Swahili, Zulu, Xhosa concords: a noun's class prefix determines the subject, object,",P1,agent,P4-044;P4-045,Verified-Done
+CP-§3.3-12,CURRICULUM,§3.3:L530-L531,requirement,"checked against class tables (Swahili m/wa, ki/vi ... Zulu and Xhosa classes",P1,agent,P4-044;P4-045,Verified-Done
+CP-§3.3-13,CURRICULUM,§3.3:L531-L532,constraint,Zulu forms are additionally parsed by ZulMorph; parse failure means human review.,P1,agent,P4-046,Verified-Done
+CP-§3.3-14,CURRICULUM,§3.3:L532-L533,requirement,Conjunctive orthography follows the PanSALB rules (Zulu and Xhosa write verbal,P1,agent,P4-045,Verified-Done
+CP-§3.3-15,CURRICULUM,§3.3:L534,requirement,Pidgin: NLA spelling normalisation table; flags English spellings where an NLA form,P1,agent,P4-047,Verified-Done
+CP-§3.3-16,CURRICULUM,§3.3:L536-L538,requirement,Claims: any sentence in an explanation or culture note that states a,P1,agent,P4-049,Verified-Done
+CP-§3.3-17,CURRICULUM,§3.3:L537-L538,constraint,"Generic templates (""affixes carry tense and person"", ""Pattern: subject → verb →",P1,agent,P4-049,Verified-Done
+CP-§3.3-18,CURRICULUM,§3.3:L539,requirement,/word\d|example meaning|sample|lorem|TODO/i,P1,agent,P4-050,Verified-Done
+CP-§3.3-19,CURRICULUM,§3.3:L539-L540,requirement,duplicate-content detection (near-identical dialogues and repeated lines).,P1,agent,P4-051,Verified-Done
 CP-§3.4-01,CURRICULUM,§3.4:L541-L542,requirement,"Score = a weighted blend, calibrated on the linguist-reviewed pilot set.",P1,agent,P4-063,Mapped
 CP-§3.4-02,CURRICULUM,§3.4:L542-L543,requirement,lexicon coverage (% of tokens anchored),P1,agent,P4-063,Mapped
 CP-§3.4-03,CURRICULUM,§3.4:L543,requirement,"tone agreement (lexicon, generator and restorer)",P1,agent,P4-063,Mapped
@@ -2829,17 +2829,17 @@ CP-§5-25,CURRICULUM,§5:L630-L631,constraint,Grammar and culture explanations a
 CP-§5-26,CURRICULUM,§5:L631,constraint,Children's mode shows Expert-reviewed or better only.,P1,agent,P5-011,Mapped
 CP-§6-01,CURRICULUM,§6:L633-L636,constraint,"Measure, don't assert: ""error"" means a learner-visible mistake",P1,agent,P5-046,Mapped
 CP-§6-02,CURRICULUM,§6:L634-L636,constraint,The figures below are targets to verify in the pilot,P1,agent,P5-046,Mapped
-CP-§6-03,CURRICULUM,§6:L640-L644,constraint,"A (lower risk) Swahili Large corpora, strong MT and LLM quality",P1,agent,P5-049,Mapped
-CP-§6-08,CURRICULUM,§6:L641,metric,Tier A Beta error target ≤ 3% of items,P1,agent,P5-049,Mapped
-CP-§6-09,CURRICULUM,§6:L642,metric,Tier A Expert-reviewed target ≤ 1%,P1,agent,P5-052,Mapped
-CP-§6-04,CURRICULUM,§6:L645-L654,constraint,"B (medium) isiZulu, isiXhosa, Hausa, Nigerian Pidgin",P1,agent,P5-050,Mapped
-CP-§6-10,CURRICULUM,§6:L654,metric,Tier B Beta error target ≤ 5%,P1,agent,P5-050,Mapped
-CP-§6-11,CURRICULUM,§6:L654,metric,Tier B Expert-reviewed target ≤ 1.5%,P1,agent,P5-053,Mapped
+CP-§6-03,CURRICULUM,§6:L640-L644,constraint,"A (lower risk) Swahili Large corpora, strong MT and LLM quality",P1,agent,P5-049,Verified-Done
+CP-§6-08,CURRICULUM,§6:L641,metric,Tier A Beta error target ≤ 3% of items,P1,agent,P5-049,Verified-Done
+CP-§6-09,CURRICULUM,§6:L642,metric,Tier A Expert-reviewed target ≤ 1%,P1,agent,P5-052,Verified-Done
+CP-§6-04,CURRICULUM,§6:L645-L654,constraint,"B (medium) isiZulu, isiXhosa, Hausa, Nigerian Pidgin",P1,agent,P5-050,Verified-Done
+CP-§6-10,CURRICULUM,§6:L654,metric,Tier B Beta error target ≤ 5%,P1,agent,P5-050,Verified-Done
+CP-§6-11,CURRICULUM,§6:L654,metric,Tier B Expert-reviewed target ≤ 1.5%,P1,agent,P5-053,Verified-Done
 CP-§6-05,CURRICULUM,§6:L655-L664,constraint,"C (high tone risk) Yoruba, Igbo Meaning-bearing written tone marks",P1,agent,P5-051,Mapped
 CP-§6-16,CURRICULUM,§6:L658-L660,informational,restorers reach about 80% (Yoruba) and about 62% (Igbo),P1,agent,P5-051,Mapped
 CP-§6-12,CURRICULUM,§6:L661-L663,metric,"Tier C Beta error target ≤ 5%, achieved only by restricting Beta",P1,agent,P5-051,Mapped
 CP-§6-13,CURRICULUM,§6:L661-L663,constraint,restricting Beta to lexicon-anchored tokens; anything else goes to review,P1,agent,P5-017,Mapped
-CP-§6-14,CURRICULUM,§6:L664,metric,Tier C Expert-reviewed target ≤ 1.5%,P1,agent,P5-054,Mapped
+CP-§6-14,CURRICULUM,§6:L664,metric,Tier C Expert-reviewed target ≤ 1.5%,P1,agent,P5-054,Verified-Done
 CP-§6-06,CURRICULUM,§6:L665-L670,constraint,Waves 2–4 Varies Fewer sources No Beta below L0 unless a lexicon,P2,agent,P5-055,Mapped
 CP-§6-07,CURRICULUM,§6:L669-L670,constraint,"L0 ""Taste"" must be Expert-reviewed",P2,agent,P5-055,Mapped
 CP-§6-15,CURRICULUM,§6:L670,metric,Waves 2–4 Expert-reviewed target ≤ 2%,P2,agent,P5-055,Mapped
@@ -2874,18 +2874,18 @@ CP-§7-ig-01,CURRICULUM,§7:L720,requirement,Igbo Intron → Spitch,P1,agent,P5-
 CP-§7-ig-02,CURRICULUM,§7:L720-L721,requirement,"FSI Igbo tapes (PD); Common Voice, FLEURS",P1,agent,P5-063,Mapped
 CP-§7-ig-03,CURRICULUM,§7:L721-L722,requirement,Same; Igbo tone proxy is weaker,P1,agent,P5-061,Mapped
 CP-§7-ig-04,CURRICULUM,§7:L722,metric,so the linguist sample rises to 200,P1,external,P5-061,Mapped
-CP-§7-ha-01,CURRICULUM,§7:L727-L729,requirement,Hausa Intron → Spitch / ElevenLabs v3,P1,agent,P5-062,Mapped
+CP-§7-ha-01,CURRICULUM,§7:L727-L729,requirement,Hausa Intron → Spitch / ElevenLabs v3,P1,agent,P5-062,Verified-Done
 CP-§7-ha-02,CURRICULUM,§7:L728-L729,requirement,"FSI Hausa (PD); Common Voice, FLEURS",P1,agent,P5-063,Mapped
-CP-§7-ha-03,CURRICULUM,§7:L730,requirement,Same,P1,agent,P5-062,Mapped
+CP-§7-ha-03,CURRICULUM,§7:L730,requirement,Same,P1,agent,P5-062,Verified-Done
 CP-§7-pcm-01,CURRICULUM,§7:L731-L732,requirement,Nigerian Pidgin Intron → Spitch,P1,agent,P5-064,Mapped
 CP-§7-pcm-02,CURRICULUM,§7:L732,informational,Licensed human audio usable now: n/a,P1,agent,P5-064,Mapped
 CP-§7-pcm-03,CURRICULUM,§7:L732-L733,requirement,ASR round-trip + linguist listen,P1,agent,P5-064,Mapped
 CP-§7-sw-01,CURRICULUM,§7:L734-L736,decision,Blind-test Intron vs Google Chirp 3 HD sw-KE vs Azure sw-KE,P1,Tope,P5-065,Mapped
 CP-§7-sw-02,CURRICULUM,§7:L736-L737,requirement,"Common Voice (1,065 h), FLEURS",P1,agent,P5-066,Mapped
 CP-§7-sw-03,CURRICULUM,§7:L737,requirement,ASR round-trip + listen,P1,agent,P5-066,Mapped
-CP-§7-zu-01,CURRICULUM,§7:L738-L739,requirement,isiZulu Azure zu-ZA (Thando/Themba),P1,agent,P5-067,Mapped
-CP-§7-zu-02,CURRICULUM,§7:L739-L740,requirement,"FLEURS, WAXAL (check subset licence)",P1,external,P5-067,Mapped
-CP-§7-zu-03,CURRICULUM,§7:L740-L741,requirement,ASR round-trip (Intron/Lelapa) + listen; check clicks,P1,agent,P5-067,Mapped
+CP-§7-zu-01,CURRICULUM,§7:L738-L739,requirement,isiZulu Azure zu-ZA (Thando/Themba),P1,agent,P5-067,Verified-Done
+CP-§7-zu-02,CURRICULUM,§7:L739-L740,requirement,"FLEURS, WAXAL (check subset licence)",P1,external,P5-067,Verified-Done
+CP-§7-zu-03,CURRICULUM,§7:L740-L741,requirement,ASR round-trip (Intron/Lelapa) + listen; check clicks,P1,agent,P5-067,Verified-Done
 CP-§7-xh-01,CURRICULUM,§7:L742-L746,informational,isiXhosa No commercial voice found.,P1,agent,P5-069,Mapped
 CP-§7-xh-02,CURRICULUM,§7:L743-L744,requirement,Option A: text plus FLEURS/WAXAL audio where sentences match.,P1,agent,P5-069,Mapped
 CP-§7-xh-03,CURRICULUM,§7:L744-L746,decision,Option B (recommended): commission a custom voice now,P1,Tope,P5-068,Mapped
@@ -2897,15 +2897,15 @@ CP-§7-06,CURRICULUM,§7:L752,requirement,Then record by exposure rank.,P2,exter
 CP-§7-07,CURRICULUM,§7:L752-L753,requirement,"Each replacement bumps the item version and removes the ""Synthetic voice"" tag.",P1,agent,P5-074,Mapped
 CP-§7-08,CURRICULUM,§7:L753,requirement,"Keep TTS for dynamic content (Polie, personas) permanently, labelled.",P1,agent,P5-075,Mapped
 CP-§8-01,CURRICULUM,§8:L755-L757,requirement,Quarantine. Move the three placeholder bundles and the duplicated expanded bundle,P1,agent,E-P4-LEGACY-REBUILD;P4-081,Mapped
-CP-§8-02,CURRICULUM,§8:L758-L760,requirement,Salvage. Extract every real phrase from lingafriq_authentic_curriculum_a1_c2.json,P1,agent,P4-082,Mapped
-CP-§8-03,CURRICULUM,§8:L761-L762,requirement,"Grammar. Delete the two generic sentences from all 1,546 lessons",P1,agent,P4-083,Mapped
+CP-§8-02,CURRICULUM,§8:L758-L760,requirement,Salvage. Extract every real phrase from lingafriq_authentic_curriculum_a1_c2.json,P1,agent,P4-082,Verified-Done
+CP-§8-03,CURRICULUM,§8:L761-L762,requirement,"Grammar. Delete the two generic sentences from all 1,546 lessons",P1,agent,P4-083,Verified-Done
 CP-§8-04,CURRICULUM,§8:L763-L767,requirement,Tone claims. Every legacy tonal_note is re-derived from the lexicon's tone pattern.,P1,agent,P4-084,Mapped
 CP-§8-05,CURRICULUM,§8:L768-L769,requirement,Dialogues. Regenerate from can-do targets with the anti-repetition linter,P1,agent,P4-085,Mapped
 CP-§8-06,CURRICULUM,§8:L770-L771,requirement,Structure. Rebuild units against the CEFR map. One signed content pack per,P1,agent,P4-086,Mapped
 CP-§8-07,CURRICULUM,§8:L772-L773,requirement,UI strings and phrase packs. Run app_*.arb and offline phrase packs through,P1,agent,P4-087,Mapped
-CP-§8-08,CURRICULUM,§8:L774-L775,requirement,Report. Produce a before/after dashboard: items salvaged versus rebuilt,P1,agent,P4-088,Mapped
+CP-§8-08,CURRICULUM,§8:L774-L775,requirement,Report. Produce a before/after dashboard: items salvaged versus rebuilt,P1,agent,P4-088,Verified-Done
 CP-§9.1-01,CURRICULUM,§9.1:L778-L779,constraint,"Build it on the existing admin (33 pages, React/Vite), with a new",P1,agent,E-P4-STUDIO;P4-069,Mapped
-CP-§9.1-02,CURRICULUM,§9.1:L779-L780,requirement,"Source library and licence register: upload, licence fields, allowed-use flags, attribution text.",P1,agent,P4-071,Mapped
+CP-§9.1-02,CURRICULUM,§9.1:L779-L780,requirement,"Source library and licence register: upload, licence fields, allowed-use flags, attribution text.",P1,agent,P4-071,Verified-Done
 CP-§9.1-03,CURRICULUM,§9.1:L780-L781,requirement,"Lexicon editor: sources side by side, tone pattern, G2P preview, minimal pairs",P1,agent,P4-072,Mapped
 CP-§9.1-04,CURRICULUM,§9.1:L782,requirement,"Generation jobs: per can-do or unit, with prompt templates versioned in git.",P1,agent,P4-073,Mapped
 CP-§9.1-05,CURRICULUM,§9.1:L782-L784,requirement,"Verification report per item: every model's opinion, back-translation, linter results, citations",P1,agent,P4-074,Mapped
@@ -2913,7 +2913,7 @@ CP-§9.1-06,CURRICULUM,§9.1:L784-L785,requirement,"Review queues: high-risk, sa
 CP-§9.1-07,CURRICULUM,§9.1:L785-L786,requirement,"Label and publish: semver content packs, signing, staged rollout, rollback.",P1,agent,P12-017;P4-076;P4-077,Mapped
 CP-§9.1-08,CURRICULUM,§9.1:L786-L787,requirement,"Quality dashboard: sample error rate per language and label, flags, item statistics",P1,agent,P4-078,Mapped
 CP-§9.1-09,CURRICULUM,§9.1:L788,requirement,Payments export for reviewers (items reviewed per person).,P1,agent,P4-079,Mapped
-CP-§9.1-10,CURRICULUM,§9.1:L788-L789,metric,10–14 engineer-weeks for the MVP (2 engineers × 6 weeks),P1,agent,P4-080,Mapped
+CP-§9.1-10,CURRICULUM,§9.1:L788-L789,metric,10–14 engineer-weeks for the MVP (2 engineers × 6 weeks),P1,agent,P4-080,Verified-Done
 CP-§9.1-11,CURRICULUM,§9.1:L789,metric,plus a pipeline service of about 4–6 weeks [estimate].,P1,agent,P4-070,Mapped
 UNV-C08,CURRICULUM,§9.1:L789,external,[estimate] weeks [estimate].,P1,external,P0-VER-21,Mapped
 CP-§9.2-01,CURRICULUM,§9.2:L792-L797,requirement,0. Foundations Weeks 0–4 Licence register signed by counsel,P1,agent,P5-076,Mapped
@@ -2925,7 +2925,7 @@ CP-§9.2-09,CURRICULUM,§9.2:L800-L802,requirement,Beta labels live; weekly blin
 CP-§9.2-03,CURRICULUM,§9.2:L804-L808,requirement,2. Stage-1 A2 + promotion Weeks 12–24 A2 units,P1,agent,E-P5-A2;P5-078,Mapped
 CP-§9.2-10,CURRICULUM,§9.2:L806-L808,requirement,A1 high-exposure items promoted to Expert-reviewed; native validators onboard,P1,external,P5-056,Mapped
 CP-§9.2-04,CURRICULUM,§9.2:L809-L812,requirement,3. Stage-1 B1 + Wave 2 L0 Months 6–9 B1 units,P2,agent,E-P5-B1;P5-079,Mapped
-CP-§9.2-05,CURRICULUM,§9.2:L813-L815,requirement,4. Scale Months 9–24 Wave 2 to A1 Beta; Wave 3 L0;,P2,agent,P5-080,Mapped
+CP-§9.2-05,CURRICULUM,§9.2:L813-L815,requirement,4. Scale Months 9–24 Wave 2 to A1 Beta; Wave 3 L0;,P2,agent,P5-080,Verified-Done
 CP-§9.3-01,CURRICULUM,§9.3:L818-L819,requirement,"planning estimates, to measure in Phase 1",P1,agent,P5-085,Mapped
 CP-§9.3-02,CURRICULUM,§9.3:L820,metric,"Machine pipeline: 2,000–4,000 items generated and verified per week",P1,agent,P5-085,Mapped
 CP-§9.3-03,CURRICULUM,§9.3:L821,metric,one part-time linguist (20 h/week),P1,external,P5-086,Mapped
@@ -2945,31 +2945,31 @@ CP-§9.4-06,CURRICULUM,§9.4:L834,metric,$100–200/month ≈ $1k/month,P1,exter
 CP-§9.4-07,CURRICULUM,§9.4:L835,external,Interim TTS ( ≈ 1–2 M characters; Azure $16/M chars; Intron by,P1,external,P5-091,Mapped
 CP-§9.4-08,CURRICULUM,§9.4:L840,external,"isiXhosa custom voice (2 actors, buy-out, training)",P1,external,P5-070,Mapped
 CP-§9.4-09,CURRICULUM,§9.4:L840,metric,$10k–25k [quote],P1,external,P5-070,Mapped
-UNV-C09,CURRICULUM,§9.4:L840,external,"[quote] isiXhosa custom voice (2 actors, buy-out, training) n/a $10k–25k [quote]",P1,external,EXT-12;P0-VER-22,Mapped
+UNV-C09,CURRICULUM,§9.4:L840,external,"[quote] isiXhosa custom voice (2 actors, buy-out, training) n/a $10k–25k [quote]",P1,external,EXT-12;P0-VER-22,Blocked-External
 CP-§9.4-10,CURRICULUM,§9.4:L841-L842,external,"Data licences: Oxford datasets, IgboAPI, Zulu dictionary, NaijaVoices waiver",P1,external,EXT-08;P5-092,Mapped
 CP-§9.4-11,CURRICULUM,§9.4:L842,metric,$15k–60k one-off/annual [quotes],P1,external,P5-092,Mapped
 CP-§9.4-12,CURRICULUM,§9.4:L842,external,optional HCS (€15k),P2,external,P5-092,Mapped
 CP-§9.4-13,CURRICULUM,§9.4:L843,external,Reference grammars and dictionaries (print/ebook purchases) $200–600 $2k–4k,P1,external,P5-093,Mapped
 CP-§9.4-14,CURRICULUM,§9.4:L844,external,Curriculum Studio + pipeline engineering n/a 14–20 engineer-weeks,P1,external,P5-093,Mapped
-UNV-C10,CURRICULUM,§9.4:L844,external,[quotes] off/annual [quotes],P1,external,P0-VER-23,Mapped
+UNV-C10,CURRICULUM,§9.4:L844,external,[quotes] off/annual [quotes],P1,external,P0-VER-23,Blocked-External
 CP-§9.4-15,CURRICULUM,§9.4:L846-L848,metric,Stage 1 to A1–B1 Expert-reviewed for about $65k–195k all-in content cost,P1,Tope,P5-094,Mapped
 CP-§9.4-16,CURRICULUM,§9.4:L849-L850,metric,Each later language costs about $4k–15k to A1–B1,P2,Tope,P5-094,Mapped
 D1,CURRICULUM,§10:L852,decision,Approve the three-label policy (Beta / Expert-reviewed / Native-verified) and the rule,G0,Tope,ADR-001,Mapped
 D2,CURRICULUM,§10:L857,decision,"Approve licence purchases: Oxford datasets (top priority), IgboAPI, a Zulu dictionary licence,",G0,Tope,ADR-002;EXT-04,Mapped
-D3,CURRICULUM,§10:L859,decision,"Commission the isiXhosa custom voice now, or ship Xhosa with matched corpus",G0,Tope,ADR-003;EXT-12,Mapped
+D3,CURRICULUM,§10:L859,decision,"Commission the isiXhosa custom voice now, or ship Xhosa with matched corpus",G0,Tope,ADR-003;EXT-12,Blocked-External
 D4,CURRICULUM,§10:L861,decision,"Contract 2 part-time linguists per Stage-1 language (universities in elevation plan §6.4),",G0,Tope,ADR-002;EXT-11,Mapped
 D5,CURRICULUM,§10:L863,decision,Approve the Curriculum Studio build in lingafriq-admin.,G0,Tope,ADR-002,Mapped
 TR-R1-01,TOPE_REQUESTS,R1:L3-L11,requirement,On-device MobileNet classifier for Point and Say,P1,agent,P7-945,Mapped
-TR-R1-02,TOPE_REQUESTS,R1:L5,requirement,Apache-2.0 model logged in the licence register,P1,agent,P4-168,Mapped
+TR-R1-02,TOPE_REQUESTS,R1:L5,requirement,Apache-2.0 model logged in the licence register,P1,agent,P4-168,Verified-Done
 TR-R1-03,TOPE_REQUESTS,R1:L6,requirement,Human audio first and TTS only as fallback,P1,agent,P6-085,Mapped
 TR-R1-04,TOPE_REQUESTS,R1:L6-L7,requirement,Map labels to dictionary entries or an honest gap,P1,agent,P7-946,Mapped
 TR-R1-05,TOPE_REQUESTS,R1:L8,requirement,Fine-tune on licensed African everyday objects,P1,agent,P7-947,Mapped
 TR-R1-06,TOPE_REQUESTS,R1:L11,requirement,Camera word hunt and Lens collection,P1,agent,P7-946;P8-934,Mapped
-TR-R2-01,TOPE_REQUESTS,R2:L14-L16,requirement,On-device per-skill mastery from practice signals,P1,agent,P2-058,Mapped
+TR-R2-01,TOPE_REQUESTS,R2:L14-L16,requirement,On-device per-skill mastery from practice signals,P1,agent,P2-058,Verified-Done
 TR-R2-02,TOPE_REQUESTS,R2:L17-L19,requirement,Adaptive lesson pacing with an override,P1,agent,P7-949,Mapped
 TR-R1-07,TOPE_REQUESTS,R1-update:L22-L26,requirement,MobileNetV4 on device and SigLIP fallback from the named weight files,P1,agent,P6-086;P7-945;P7-950,Mapped
 TR-R1-08,TOPE_REQUESTS,R1-update:L25,requirement,Confirmed opt-in SigLIP matches may enter the fine-tune set,P1,agent,P7-947,Mapped
-TR-R1-09,TOPE_REQUESTS,R1-update:L26,requirement,Do not use Ultralytics YOLO,P1,agent,P4-168,Mapped
+TR-R1-09,TOPE_REQUESTS,R1-update:L26,requirement,Do not use Ultralytics YOLO,P1,agent,P4-168,Verified-Done
 TR-R3-01,TOPE_REQUESTS,R3:L32,requirement,Vertical zig-zag lesson nodes on dotted trails,P1,agent,F-007;P7-951,Mapped
 TR-R3-02,TOPE_REQUESTS,R3:L32,requirement,Done current locked and review-due node states,P1,agent,F-007;P7-951,Mapped
 TR-R3-03,TOPE_REQUESTS,R3:L33,requirement,Unit banners current-node scroll and lesson preview,P1,agent,F-007;P7-952,Mapped

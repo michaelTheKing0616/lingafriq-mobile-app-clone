@@ -153,6 +153,8 @@ gate: G3
 external_blockers:
 - EXT-14
 status: Draft
+evidence:
+- "Phase gate G3, left open on purpose: other P3 cards are open, the 12 signature screens and EXT-14 are outside onboarding. Onboarding evidence: docs/build/onboarding-v2-pack/REPORT.md."
 skills:
   worker:
   - prime/design-critique

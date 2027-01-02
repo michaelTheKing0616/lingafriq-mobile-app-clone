@@ -83,7 +83,12 @@ risks: []
 gate: G3
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "lib/screens/onboarding/steps/language_step.dart"
+- "lib/services/journey_voice_service.dart"
+- "test/onboarding_v2/phase2_test.dart"
+- "Residual OW-184: no native recordings ship (EXT-13), so every tile shows AC2."
 skills:
   worker:
   - prime/onboarding-ux

@@ -80,7 +80,12 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "lib/screens/onboarding/steps/goal_step.dart"
+- "lib/screens/onboarding/v2/learning_plan.dart"
+- "test/onboarding_v2/domain_test.dart"
+- "test/onboarding_v2/phase3_test.dart"
 skills:
   worker:
   - prime/onboarding-ux

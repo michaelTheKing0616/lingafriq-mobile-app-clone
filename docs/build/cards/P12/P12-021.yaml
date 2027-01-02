@@ -58,7 +58,9 @@ risks:
 gate: G12
 external_blockers:
 - EXT-27
-status: Draft
+status: Blocked-External
+evidence:
+- "Needs EXT-27. Checklist: 1 recruit disabled participants; 2 run sessions on onboarding, Learn, Speak, Play; 3 log findings with severity and WCAG 2.2 criterion; 4 fix or waive high findings; 5 re-test with the same participants."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

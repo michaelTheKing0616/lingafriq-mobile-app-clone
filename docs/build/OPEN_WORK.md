@@ -193,3 +193,14 @@ A row is required for: skipped acceptance criteria, allowlist leftovers, unmeasu
 | OW-181 | open | P6-081/P6-083 review, 2026-10-27 | `LipSyncDriver` and `RealtimeVoiceClient` card logic compiles with unit tests but has no call site in app flows; lip-sync/PTT behaviour is not yet reachable from a mounted voice screen. |
 | OW-182 | open | P7-951 review, 2026-10-27 | `LearningPathScreen` passes `const PathPacingOverlay()` so FSRS review-due and pacing reachability/skipped overlays are not supplied by scheduler data at runtime. |
 | OW-183 | open | P7-952 review, 2026-10-27 | Frame budget sampling exists (`PathFrameBudgetSampler`) but no runtime gate/exported evidence path enforces or records the 16.7 ms low-end Android bar. |
+| OW-184 | open | P3-075 | No native greeting recordings ship (EXT-13), so all 14 languages show "Audio coming". Add clip paths to `assets/data/onboarding/starter_pack.json` when recorded. |
+| OW-185 | open | P3-076 | AC2 was checked by tap budget and a scripted web walk (about 20 s). Measure the median of 10 runs on a Tecno or Infinix class device. |
+| OW-186 | open | P3-077 | `/api/ai/score/utterance` was not exercised live, and it is unknown whether it accepts guests. If it refuses them, learners see the unavailable state. E-P6-SCORER is still open, so no number is shown. |
+| OW-187 | open | P3-078, F-012 | No calibrated placement items ship. The unscored warm-up ladder runs and keeps A1 (C15). |
+| OW-188 | open | P3-082 | No pre-account guardian consent endpoint. Children stop at the unavailable state (C14). |
+| OW-189 | open | P3-084 | Scheduled reminders and the new Android receivers are untested on a physical device. |
+| OW-190 | open | P3-086 | Guest funnel events (up to 100) wait on the device until sign-in, so drop-off by learners who never sign up is invisible. Needs an anonymous, consented ingest endpoint. |
+| OW-191 | open | P3-001 | B04 to B13 are Duolingo capture counts outside the five metrics named in AC2. Speak, Babbel and Memrise need captures from Tope. |
+| OW-192 | open | E-P3-ONBOARDING | Starter words are Beta. Native review is needed for all 14 languages. Locales other than en, fr and ar fall back to English (EXT-24). |
+| OW-193 | open | E-P3-ONBOARDING | No sound palette, usability test (SUS) or blind design panel. The scorecard in REPORT.md is a self-assessment. |
+| OW-194 | open | E-P3-ONBOARDING | `lib/my_app.dart` still pins text scale to 1.0 outside onboarding v2. v1 stays behind `ONBOARDING_V1` until v2 has shipped. |

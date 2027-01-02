@@ -81,7 +81,15 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "lib/screens/onboarding/steps/age_step.dart"
+- "lib/services/age_band_service.dart"
+- "lib/services/journey_age_sync.dart"
+- "test/onboarding_v2/services_test.dart"
+- "test/onboarding_v2/phase2_test.dart"
+- "test/onboarding_v2/recovery_test.dart"
+- "C12 and C13 apply."
 skills:
   worker:
   - prime/onboarding-ux

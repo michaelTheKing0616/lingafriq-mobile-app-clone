@@ -6,7 +6,7 @@ G3 pass is not claimed.
 
 Products: Duolingo, Speak, Babbel, Memrise. One row per product per metric. A numeric row has a value, a unit, a source URL or a local screenshot path, and a date. A row with no primary source is tagged [Unverified] and the value is blank. Speak, Babbel, and Memrise have no files under `docs/build/benchmark/`; those rows say no-screenshot.
 
-Census: 12 searches, 3 numeric rows (B01, B02, B03), 17 [Unverified] rows. The numeric count is under 12.
+Census: 12 searches, 13 numeric rows (B01 to B13), 17 [Unverified] rows.
 
 ## Queries
 
@@ -110,6 +110,23 @@ Excluded as ambiguous:
 
 Scorecard reading: 3 is the number of opened screens with exactly one primary forward control. It is the sum of those screens. Screens already on duolingo.com/lesson are inside a lesson.
 
+## Measured from captures (added 2027-01-02)
+
+No new web search was run. Each value was counted on a `duolingo.com` capture dated 2026-10-21. These rows add metrics beyond the five in AC2, because the capped searches gave no more sourced figures for those five. Speak, Babbel and Memrise have no captures, so their rows stay [Unverified].
+
+| id | product | metric | value | unit | source | date | reading |
+|---|---|---|---|---|---|---|---|
+| B04 | Duolingo | learning reasons offered | 7 | count | `docs/build/benchmark/duolingo/all/06-onboarding-why-learning-web.png` | 2026-10-21 | Seven reason cards, including Other. |
+| B05 | Duolingo | acquisition-source options asked before the first lesson | 8 | count | `docs/build/benchmark/duolingo/all/05-onboarding-how-did-you-hear-web.png` | 2026-10-21 | Eight cards on 'How did you hear about Duolingo?'. Lower is less friction. |
+| B06 | Duolingo | benefits listed on the promise screen | 3 | count | `docs/build/benchmark/duolingo/all/07-onboarding-course-overview-web.png` | 2026-10-21 | Three benefit rows. |
+| B07 | Duolingo | ways to start offered | 2 | count | `docs/build/benchmark/duolingo/all/14-onboarding-find-best-place-to-start-web.png` | 2026-10-21 | Start from scratch and Find my level. |
+| B08 | Duolingo | commitment options after the first lesson | 4 | count | `docs/build/benchmark/duolingo/all/20-lesson-streak-goal-picker-web.png` | 2026-10-21 | 7, 14, 30 and 50 day streak goals. |
+| B09 | Duolingo | social sign-in providers on the sign-up wall | 2 | count | `docs/build/benchmark/duolingo/all/27-profile-guest-signup-wall-age-web.png` | 2026-10-21 | Google and Apple. |
+| B10 | Duolingo | answer choices in the first multiple-choice exercise | 3 | count | `docs/build/benchmark/duolingo/all/08-lesson-exercise-multiple-choice-web.png` | 2026-10-21 | Three picture cards. |
+| B11 | Duolingo | hearts shown in the first lesson | 4 | count | `docs/build/benchmark/duolingo/all/08-lesson-exercise-multiple-choice-web.png` | 2026-10-21 | Heart counter reads 4. An ethical-engagement target of zero hearts in core lessons beats it. |
+| B12 | Duolingo | audio playback speeds on a listening exercise | 2 | count | `docs/build/benchmark/duolingo/all/13-lesson-listening-exercise-cant-listen-now-web.png` | 2026-10-21 | Normal and slow buttons. |
+| B13 | Duolingo | theme options in settings | 3 | count | `docs/build/benchmark/duolingo/all/29-settings-dark-mode-options-open-web.png` | 2026-10-21 | System default, On and Off. |
+
 ## Unverified
 
 Value blank. No measured figure from an opened capture or from a page already opened.
@@ -141,6 +158,7 @@ Later UX or UI scorecard targets must cite one of these row ids:
 - B01
 - B02
 - B03
+- B04 to B13
 
 A target cites the id and the scorecard reading on that row.
 

@@ -2,7 +2,7 @@ charter: v2
 
 # Onboarding v2 plan
 
-Branch `grokbot/takeover-8823`, written 2027-01-02 before any code. Conflicts are C6 to C18 in `docs/build/CONFLICTS.md`.
+Branch `grokbot/takeover-8823`, written 2027-01-02 before any code. Conflicts are C6 to C19 in `docs/build/CONFLICTS.md`.
 
 ## 1. What discovery found
 
@@ -68,13 +68,13 @@ Tests live in `test/onboarding_v2/`.
 | P3-080 | AC1 deck keys, AC2 grade 7, AC3 no old phrases | ARB files | `copy_test.dart` |
 | P3-081 | AC1 neutral, AC2 band, AC3 validation, AC4 band and hash | `steps/age_step.dart`, `age_band_service.dart` | `services_test.dart`, `phase2_test.dart` |
 | P3-082 | AC1 route, AC2 stop, AC3 unavailable, AC4 server reject | `steps/guardian_route.dart`, `guardian_flow_service.dart` | `services_test.dart`, `phase2_test.dart` |
-| P3-083 | AC1 no early prompt, AC2 four methods, AC3 daily cap, AC4 merge and retry | `steps/save_progress_step.dart`, `account_link_service.dart` | `services_test.dart`, `phase6_test.dart` |
-| P3-084 | AC1 explain first, AC2 no re-prompt, AC3 in-app only | `steps/notification_step.dart`, `notification_permission_service.dart` | `services_test.dart`, `phase6_test.dart` |
+| P3-083 | AC1 no early prompt, AC2 four methods, AC3 daily cap, AC4 merge and retry | `steps/save_progress_step.dart`, `account_link_service.dart` | `adapters_test.dart`, `phase6_test.dart` |
+| P3-084 | AC1 explain first, AC2 no re-prompt, AC3 in-app only | `steps/notification_step.dart`, `notification_permission_service.dart` | `adapters_test.dart`, `phase6_test.dart` |
 | P3-085 | AC1 locked, AC2 optional, AC3 failure keeps default | `steps/avatar_step.dart` | `phase6_test.dart` |
 | P3-086 | AC1 funnel, AC2 seconds, AC3 D1/D7 by path, AC4 consent | `onboarding_metrics.dart` | `services_test.dart` |
 | F-148 | AC1 90 s, AC2 JSON, AC3 skip | Whole flow | `flow_test.dart` |
-| F-012 | AC1 adaptive mix, AC2 skip, AC3 retake | `steps/placement_step.dart`, `placement_quiz_screen.dart` | `phase3_test.dart` |
-| F-150 | AC1 to AC3 | Profile tab entry to `AllFeaturesScreen` | `test/navigation/feature_directory_test.dart`, `phase6_test.dart` |
+| F-012 | AC1 adaptive mix, AC2 skip, AC3 retake | `steps/placement_step.dart`, `placement_quiz_screen.dart` | `phase3_test.dart`, `wiring_test.dart` |
+| F-150 | AC1 to AC3 | Profile tab entry to `AllFeaturesScreen` | `test/navigation/feature_directory_test.dart`, `wiring_test.dart` |
 
 ## 4. State and persistence
 
@@ -132,7 +132,7 @@ Sent through `TelemetryService` with feature `onboarding_v2`. Events are held in
 | No native audio at launch | Honest "audio coming". Recordings drop into the pack JSON with no code change. |
 | Backend contracts unverified here | Existing endpoints only. Failures show retry and keep local data. |
 | Regression for returning users | v1 stays in the tree. `--dart-define=ONBOARDING_V1=true` or the pref `onboarding_force_v1` restores it. v2 writes the v1 keys, so a rollback keeps answers. |
-| Guests stranded | Guest home always offers save and sign in once lesson 1 is done. |
+| Guests stranded | Guest home has a sign-in link and a language switch. The save prompt waits for lesson 1. |
 
 Rollback is a build flag or `git revert` of the slice commits. No history rewrite.
 
@@ -150,3 +150,14 @@ Full record: `docs/build/adr/ADR-040-onboarding-v2-design.md`.
 2. Domain, content pack, services.
 3. One slice per phase, each with widget and golden tests at 1.0, 1.5 and 2.0.
 4. Entry wiring, integration test, full suite, web build.
+
+## 10. As built (2026-01-02)
+
+Changes made after independent review. Tests are in `test/onboarding_v2/recovery_test.dart`.
+
+- The guardian route is one-way. A locked child cannot go back to Welcome or sign in.
+- `journey_account_scope.dart` keeps v2 data per account and tags outbox entries with their owner. Providers rebuild on an account switch.
+- `journey_age_sync.dart` delivers the birth year to the server with retries and applies the returned tier. `AGE_RETRY_BLOCKED` holds narrow access and resends after 24 h. A second account adopts its server tier or is asked for a year.
+- `catchUp()` retries merge, age sync, avatar upload and reminder permission on launch and resume.
+- Guest analytics wait on the device (up to 100 events) until sign-in.
+- Android manifest declares the scheduled and boot notification receivers.

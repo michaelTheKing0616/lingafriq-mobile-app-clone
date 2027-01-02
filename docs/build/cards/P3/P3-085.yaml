@@ -75,7 +75,14 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "lib/screens/onboarding/steps/avatar_step.dart"
+- "lib/services/journey_avatar_service.dart"
+- "lib/screens/onboarding/v2/journey_in_app.dart"
+- "lib/navigation/unlock_stages.dart"
+- "test/onboarding_v2/phase6_test.dart"
+- "test/onboarding_v2/wiring_test.dart"
 skills:
   worker:
   - prime/motion-system

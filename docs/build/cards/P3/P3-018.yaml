@@ -63,7 +63,11 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "docs/build/design/screens/profile_celebrate_firstword.md"
+- "test/design/profile_celebrate_firstword_frames_test.dart"
+- "AC7: visual approval dated 21 November 2026 at the top of the spec supersedes the older Unmet row."
 skills:
   worker:
   - prime/mobile-app-ui-design
