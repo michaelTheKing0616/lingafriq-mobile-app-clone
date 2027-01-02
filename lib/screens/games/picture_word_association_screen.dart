@@ -190,6 +190,7 @@ class PictureWordGame extends BaseGameScreen {
     super.level,
     super.onBack,
     this.cardsResolver,
+    this.sayItScorerGate,
     this.sayItScorer,
     this.sayItRecordStart,
     this.sayItRecordStop,
@@ -198,8 +199,11 @@ class PictureWordGame extends BaseGameScreen {
   /// Optional card source for tests. Production reads [gameProvider] cards.
   final List<PhraseCard> Function()? cardsResolver;
 
+  /// Release gate for the say-it bonus. Defaults to the closed GameKit gate.
+  final PictureWordScorerGate? sayItScorerGate;
+
   /// Test hooks for the say-it bonus. Production records with the mic and
-  /// posts to the server utterance scorer.
+  /// posts to the server utterance scorer while the gate is live.
   final PictureWordSayItScorer? sayItScorer;
   final PictureWordSayItRecorder? sayItRecordStart;
   final PictureWordSayItRecorder? sayItRecordStop;
@@ -207,6 +211,8 @@ class PictureWordGame extends BaseGameScreen {
   static const Key emptyKey = ValueKey<String>('picture-word-empty');
   static const Key unavailableKey = ValueKey<String>('picture-word-unavailable');
   static const Key checkKey = ValueKey<String>('picture-word-check');
+  static const Key practiceModeKey =
+      ValueKey<String>('picture-word-practice-mode');
   static const Key sayItBannerKey =
       ValueKey<String>('picture-word-say-it-banner');
   static const Key sayItTotalKey =
@@ -242,6 +248,8 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
   PictureWordSayItOutcome _sayItOutcome =
       const PictureWordSayItOutcome.unavailable();
   final Map<String, int> _sayItPoints = {};
+  late final PictureWordScorerGate _sayItGate =
+      widget.sayItScorerGate ?? PictureWordScorerGate();
 
   int get _sayItTotal => _sayItPoints.values.fold(0, (sum, p) => sum + p);
 
@@ -256,7 +264,7 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
 
   @override
   Widget? buildResultsExtraAction() {
-    if (_sayItPoints.isEmpty) return null;
+    if (!_sayItGate.isLive || _sayItPoints.isEmpty) return null;
     final total = _sayItTotal;
     return Builder(
       builder: (context) => Text(
@@ -449,7 +457,10 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
     setState(() => _sayItRecording = false);
     if (!score) return;
     final card = _cards[_currentIndex];
-    if (path == null || path.isEmpty || card.text.trim().isEmpty) {
+    if (!_sayItGate.isLive ||
+        path == null ||
+        path.isEmpty ||
+        card.text.trim().isEmpty) {
       setState(() {
         _sayItAttempted = true;
         _sayItOutcome = const PictureWordSayItOutcome.unavailable();
@@ -472,6 +483,9 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
       outcome = const PictureWordSayItOutcome.unavailable();
     }
     if (!mounted) return;
+    if (!_sayItGate.isLive) {
+      outcome = const PictureWordSayItOutcome.unavailable();
+    }
     final points = outcome.bonusPoints;
     setState(() {
       _sayItScoring = false;
@@ -488,6 +502,7 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
   ) {
     final dio = ref.read(client);
     return scorePictureWordSayIt(
+      gate: _sayItGate,
       post: (path, data) => dio.post<dynamic>(
         path,
         data: data,
@@ -604,10 +619,14 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
           child: GriotGlassPanel(
             padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
             child: Text(
-              _sayItPoints.isEmpty
-                  ? l10n.f060SayItHint
-                  : l10n.f060SayItTotal(_sayItTotal),
-              key: PictureWordGame.sayItBannerKey,
+              !_sayItGate.isLive
+                  ? l10n.pictureWord060PracticeMode
+                  : _sayItPoints.isEmpty
+                      ? l10n.f060SayItHint
+                      : l10n.f060SayItTotal(_sayItTotal),
+              key: _sayItGate.isLive
+                  ? PictureWordGame.sayItBannerKey
+                  : PictureWordGame.practiceModeKey,
               style: ModernGriotTypography.labelMedium(
                 context: context,
                 color: cs.primary,
@@ -710,7 +729,7 @@ class _PictureWordGameState extends BaseGameScreenState<PictureWordGame> {
   }
 
   Widget _buildSayIt(AppLocalizations l10n) {
-    final points = _sayItOutcome.bonusPoints;
+    final points = _sayItGate.isLive ? _sayItOutcome.bonusPoints : null;
     final palette = LingPalette.of(Theme.of(context).brightness);
     final String message;
     if (points == null) {

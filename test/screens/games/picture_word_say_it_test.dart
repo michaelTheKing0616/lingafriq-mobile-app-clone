@@ -13,6 +13,7 @@ import 'package:lingafriq/models/game/phrase_card_model.dart';
 import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/providers/game_provider.dart';
 import 'package:lingafriq/screens/games/picture_word_association_screen.dart';
+import 'package:lingafriq/services/feature_flag_service.dart';
 import 'package:lingafriq/services/lazy_game_loader.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,6 +34,20 @@ Map<String, dynamic> _reply(
 int? _points(Object? body, {int status = 200}) =>
     pictureWordSayItOutcomeFromResponse(status, body).bonusPoints;
 
+const String _practiceCopy =
+    'Practice mode. Pronunciation scoring is unavailable, so no score is shown.';
+
+FeatureFlagService _flags({required bool isOn}) =>
+    FeatureFlagService(ttl: const Duration(hours: 1))
+      ..apply({gameKitRealSpeakingScorerFlagKey: isOn}, DateTime.now());
+
+/// Uses an adapter on the pass list, so only the flag decides.
+PictureWordScorerGate _gate({required bool isOn}) =>
+    PictureWordScorerGate.forTesting(
+      flags: _flags(isOn: isOn),
+      adapterGameId: 'tone_trainer',
+    );
+
 final List<PhraseCard> _cards = [
   for (final word in ['omi', 'ile', 'igi', 'ounje'])
     PhraseCard(
@@ -49,6 +64,7 @@ final List<PhraseCard> _cards = [
 
 class _FakeGameProvider extends GameProvider {
   int turns = 0;
+  int uploads = 0;
 
   @override
   List<PhraseCard> get availableCards => _cards;
@@ -158,6 +174,7 @@ void main() {
       Map<String, dynamic> body, {
       String language = 'Yoruba',
     }) => scorePictureWordSayIt(
+      gate: _gate(isOn: true),
       post: (path, data) async {
         postedPath = path;
         fields = Map.fromEntries(data.fields);
@@ -182,6 +199,42 @@ void main() {
     expect((await score(_reply([true]), language: ' ')).bonusPoints, isNull);
   });
 
+  test('the scorer gate is closed by default and with the flag off', () {
+    expect(PictureWordScorerGate().isLive, isFalse);
+    expect(_gate(isOn: false).isLive, isFalse);
+    expect(_gate(isOn: true).isLive, isTrue);
+    expect(
+      PictureWordScorerGate(flags: _flags(isOn: true)).isLive,
+      gameKitRealScorerLiveForGame(
+        featureFlagOn: true,
+        gameId: kPictureWordGameId,
+        isSpeakingGame: true,
+      ),
+    );
+  });
+
+  test('a closed gate uploads nothing and gives no points', () async {
+    var uploads = 0;
+    for (final gate in [null, PictureWordScorerGate(), _gate(isOn: false)]) {
+      final outcome = await scorePictureWordSayIt(
+        gate: gate,
+        post: (path, data) async {
+          uploads++;
+          return Response<dynamic>(
+            requestOptions: RequestOptions(path: path),
+            statusCode: 200,
+            data: _reply([true, true]),
+          );
+        },
+        audioPath: audio.path,
+        expectedText: 'omi',
+        language: 'Yoruba',
+      );
+      expect(outcome.bonusPoints, isNull);
+    }
+    expect(uploads, 0);
+  });
+
   Future<void> pumpUntil(WidgetTester tester, Finder finder) async {
     for (var i = 0; i < 60 && finder.evaluate().isEmpty; i++) {
       await tester.runAsync(
@@ -196,6 +249,9 @@ void main() {
     WidgetTester tester, {
     required int status,
     required Map<String, dynamic> body,
+    PictureWordScorerGate? gate,
+    bool useDefaultGate = false,
+    PictureWordSayItScorer? scorer,
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -205,13 +261,16 @@ void main() {
     final dio = Dio()
       ..interceptors.add(
         InterceptorsWrapper(
-          onRequest: (options, handler) => handler.resolve(
-            Response<dynamic>(
-              requestOptions: options,
-              statusCode: status,
-              data: body,
-            ),
-          ),
+          onRequest: (options, handler) {
+            if (options.path == '/api/ai/score/utterance') games.uploads++;
+            handler.resolve(
+              Response<dynamic>(
+                requestOptions: options,
+                statusCode: status,
+                data: body,
+              ),
+            );
+          },
         ),
       );
     await tester.pumpWidget(
@@ -234,6 +293,10 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             home: PictureWordGame(
               language: 'yoruba',
+              sayItScorerGate: useDefaultGate
+                  ? null
+                  : gate ?? _gate(isOn: true),
+              sayItScorer: scorer,
               sayItRecordStart: () async => audio.path,
               sayItRecordStop: () async => audio.path,
             ),
@@ -278,11 +341,61 @@ void main() {
     expect(find.text('Bonus points so far: 2'), findsOneWidget);
     expect(find.byKey(PictureWordGame.sayItRecordKey), findsNothing);
     expect(games.turns, 1);
+    expect(games.uploads, 1);
 
     await tester.tap(find.byKey(PictureWordGame.sayItNextKey));
     await tester.pump();
     expect(find.byKey(PictureWordGame.sayItBonusKey), findsNothing);
     expect(find.text('Bonus points so far: 2'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  void expectPracticeOnly(WidgetTester tester) {
+    expect(
+      tester.widget<Text>(find.byKey(PictureWordGame.practiceModeKey)).data,
+      _practiceCopy,
+    );
+    expect(
+      tester.widget<Text>(find.byKey(PictureWordGame.sayItPracticeKey)).data,
+      _practiceCopy,
+    );
+    expect(find.byKey(PictureWordGame.sayItBannerKey), findsNothing);
+    expect(find.byKey(PictureWordGame.sayItBonusKey), findsNothing);
+    expect(find.textContaining('onus points'), findsNothing);
+  }
+
+  testWidgets('with the scorer flag off a valid reply shows no points', (
+    tester,
+  ) async {
+    final games = await playToSayIt(
+      tester,
+      status: 200,
+      body: _reply([true, true]),
+      gate: _gate(isOn: false),
+    );
+    await pumpUntil(tester, find.byKey(PictureWordGame.sayItPracticeKey));
+    expectPracticeOnly(tester);
+    expect(games.uploads, 0);
+    await unmount(tester);
+  });
+
+  testWidgets('the default gate keeps the game in practice mode', (
+    tester,
+  ) async {
+    var scored = 0;
+    await playToSayIt(
+      tester,
+      status: 200,
+      body: _reply([true, true]),
+      useDefaultGate: true,
+      scorer: (_, _, _) async {
+        scored++;
+        return const PictureWordSayItOutcome.verified(2);
+      },
+    );
+    await pumpUntil(tester, find.byKey(PictureWordGame.sayItPracticeKey));
+    expectPracticeOnly(tester);
+    expect(scored, 0);
     await unmount(tester);
   });
 

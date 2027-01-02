@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:lingafriq/games/gamekit/game_scoring.dart';
 import 'package:lingafriq/games/gamekit/game_session.dart' as gamekit;
 import 'package:lingafriq/games/gamekit/game_turn_context.dart';
+import 'package:lingafriq/services/feature_flag_service.dart';
 import 'package:lingafriq/services/lens/lens_scoring_client.dart';
 
 /// F-060 AC2/AC3: outcome of one say-it attempt.
@@ -31,6 +33,41 @@ typedef PictureWordSayItScorer =
     );
 
 typedef PictureWordSayItRecorder = Future<String?> Function();
+
+const String kPictureWordGameId = 'picture_word_association';
+
+/// Release gate for the say-it bonus. Hard stop H1 keeps every score hidden
+/// until the real scorer ships, so the gate is closed by default.
+class PictureWordScorerGate {
+  PictureWordScorerGate({FeatureFlagService? flags})
+    : this._(
+        flags ?? FeatureFlagService(safeDefault: false),
+        kPictureWordGameId,
+      );
+
+  PictureWordScorerGate._(this._flags, this._adapterGameId);
+
+  /// Checks the flag against another game's adapter, so tests can reach the
+  /// scored path before this game joins the adapter pass list.
+  @visibleForTesting
+  factory PictureWordScorerGate.forTesting({
+    required FeatureFlagService flags,
+    required String adapterGameId,
+  }) => PictureWordScorerGate._(flags, adapterGameId);
+
+  final FeatureFlagService _flags;
+  final String _adapterGameId;
+
+  /// Read on every use, because a stale flag falls back to off.
+  bool get isLive => gameKitRealScorerLiveForGame(
+    featureFlagOn: _flags.isOn(
+      gameKitRealSpeakingScorerFlagKey,
+      DateTime.now(),
+    ),
+    gameId: _adapterGameId,
+    isSpeakingGame: true,
+  );
+}
 
 /// One bonus point for each syllable the server scorer marked correct.
 ///
@@ -78,9 +115,11 @@ PictureWordSayItOutcome pictureWordSayItOutcomeFromResponse(
 
 /// Sends one recording to the server scorer through [RealScorerSpeakingEngine].
 ///
-/// Side effect: uploads the audio at [audioPath]. Transport and parsing
-/// errors reach the caller.
+/// Side effect: uploads the audio at [audioPath] only while [gate] is live.
+/// A missing gate counts as closed. Transport and parsing errors reach the
+/// caller.
 Future<PictureWordSayItOutcome> scorePictureWordSayIt({
+  PictureWordScorerGate? gate,
   required LensScorePost post,
   required String audioPath,
   required String expectedText,
@@ -88,6 +127,9 @@ Future<PictureWordSayItOutcome> scorePictureWordSayIt({
   String sessionId = '',
   String userId = '',
 }) async {
+  if (gate == null || !gate.isLive) {
+    return const PictureWordSayItOutcome.unavailable();
+  }
   final expected = expectedText.trim();
   final lang = language.trim();
   if (expected.isEmpty || lang.isEmpty) {
@@ -112,7 +154,7 @@ Future<PictureWordSayItOutcome> scorePictureWordSayIt({
       session: gamekit.GameSession(
         sessionId: sessionId,
         userId: userId,
-        gameId: 'picture_word_association',
+        gameId: kPictureWordGameId,
         language: lang,
         startTime: DateTime.now(),
         metadata: const <String, dynamic>{'core_verb': 'speak'},
@@ -123,6 +165,8 @@ Future<PictureWordSayItOutcome> scorePictureWordSayIt({
       },
     ),
   );
-  if (isFallback) return const PictureWordSayItOutcome.unavailable();
+  if (isFallback || !gate.isLive) {
+    return const PictureWordSayItOutcome.unavailable();
+  }
   return pictureWordSayItOutcomeFromScore(score);
 }
