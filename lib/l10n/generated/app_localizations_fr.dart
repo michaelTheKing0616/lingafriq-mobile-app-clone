@@ -12868,4 +12868,139 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get learnF014OpenReview => 'Ouvrir Mots et révision';
+
+  @override
+  String get f011Open => 'Ouvrir mon programme';
+
+  @override
+  String f011OpenDone(int done, int total) {
+    return 'Leçons terminées : $done sur $total';
+  }
+
+  @override
+  String get f011Title => 'Mon programme';
+
+  @override
+  String get f011Loading => 'Chargement de votre programme';
+
+  @override
+  String get f011ErrorTitle => 'Votre programme ne s’est pas chargé';
+
+  @override
+  String get f011ErrorBody => 'Vérifiez votre connexion, puis réessayez.';
+
+  @override
+  String get f011Retry => 'Réessayer';
+
+  @override
+  String get f011NoLessonsTitle => 'Pas encore de leçons ici';
+
+  @override
+  String get f011NoLessonsBody =>
+      'Votre programme se remplira quand les leçons arriveront.';
+
+  @override
+  String get f011Offline =>
+      'Ces leçons viennent de votre téléphone. Vos progrès ne sont peut-être pas à jour.';
+
+  @override
+  String get f011EmptyTitle => 'Créez votre programme';
+
+  @override
+  String get f011EmptyBody =>
+      'Choisissez un objectif et un rythme. Nous vous montrerons quand vous pourrez atteindre chaque étape.';
+
+  @override
+  String get f011Start => 'Choisir mon objectif';
+
+  @override
+  String get f011GoalTitle => 'Votre objectif';
+
+  @override
+  String get f011Edit => 'Modifier le programme';
+
+  @override
+  String get f011WeekTitle => 'Chaque semaine';
+
+  @override
+  String f011WeekLessons(int count) {
+    return 'Leçons par semaine : $count';
+  }
+
+  @override
+  String get f011WeekPart => 'Une partie d’une leçon par semaine';
+
+  @override
+  String get f011EtaTitle => 'Ce que vous visez';
+
+  @override
+  String get f011OneWeek => 'Environ 1 semaine';
+
+  @override
+  String f011Weeks(int count) {
+    return 'Environ $count semaines';
+  }
+
+  @override
+  String f011ByDate(String time, String date) {
+    return '$time, vers le $date';
+  }
+
+  @override
+  String get f011EtaNote =>
+      'Cette estimation se base sur votre rythme et la durée de chaque leçon.';
+
+  @override
+  String get f011AllDone =>
+      'Vous avez terminé toutes les leçons de ce parcours.';
+
+  @override
+  String get f011Current => 'Aller à ma prochaine leçon';
+
+  @override
+  String get f011Timeline => 'Vos étapes';
+
+  @override
+  String f011Unit(int count) {
+    return 'Unité $count';
+  }
+
+  @override
+  String get f011WholePath => 'Terminer ce parcours';
+
+  @override
+  String get f011Done => 'Terminé';
+
+  @override
+  String get f011Here => 'Vous êtes ici';
+
+  @override
+  String get f011Fits => 'Lié à votre objectif';
+
+  @override
+  String get f011More => 'Voir toutes les étapes';
+
+  @override
+  String get f011Settings => 'Ouvrir plus de réglages';
+
+  @override
+  String get f011SettingsHint =>
+      'Point de départ, heure du rappel et test de niveau';
+
+  @override
+  String get f011EditTitle => 'Modifiez votre programme';
+
+  @override
+  String get f011TargetTitle => 'Quelle étape visez-vous ?';
+
+  @override
+  String get f011Save => 'Enregistrer le programme';
+
+  @override
+  String get f011NeedAll =>
+      'Choisissez un objectif, une durée par jour et des jours par semaine.';
+
+  @override
+  String get f011SaveFailed =>
+      'Votre programme n’a pas été enregistré. Réessayez.';
 }

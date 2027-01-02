@@ -12797,4 +12797,134 @@ class AppLocalizationsIg extends AppLocalizations {
 
   @override
   String get learnF014OpenReview => 'Open Words and Review';
+
+  @override
+  String get f011Open => 'Open my plan';
+
+  @override
+  String f011OpenDone(int done, int total) {
+    return 'Lessons done: $done of $total';
+  }
+
+  @override
+  String get f011Title => 'My plan';
+
+  @override
+  String get f011Loading => 'Loading your plan';
+
+  @override
+  String get f011ErrorTitle => 'Your plan did not load';
+
+  @override
+  String get f011ErrorBody => 'Check your connection, then try again.';
+
+  @override
+  String get f011Retry => 'Try again';
+
+  @override
+  String get f011NoLessonsTitle => 'No lessons here yet';
+
+  @override
+  String get f011NoLessonsBody => 'Your plan will fill in when lessons arrive.';
+
+  @override
+  String get f011Offline =>
+      'These lessons come from your phone. Progress may be out of date.';
+
+  @override
+  String get f011EmptyTitle => 'Set up your plan';
+
+  @override
+  String get f011EmptyBody =>
+      'Pick a goal and a pace. We will show when you can reach each step.';
+
+  @override
+  String get f011Start => 'Set my goal';
+
+  @override
+  String get f011GoalTitle => 'Your goal';
+
+  @override
+  String get f011Edit => 'Edit plan';
+
+  @override
+  String get f011WeekTitle => 'Each week';
+
+  @override
+  String f011WeekLessons(int count) {
+    return 'Lessons a week: $count';
+  }
+
+  @override
+  String get f011WeekPart => 'Part of a lesson each week';
+
+  @override
+  String get f011EtaTitle => 'What you are aiming for';
+
+  @override
+  String get f011OneWeek => 'About 1 week';
+
+  @override
+  String f011Weeks(int count) {
+    return 'About $count weeks';
+  }
+
+  @override
+  String f011ByDate(String time, String date) {
+    return '$time, near $date';
+  }
+
+  @override
+  String get f011EtaNote =>
+      'This guess uses your pace and the length of each lesson.';
+
+  @override
+  String get f011AllDone => 'You finished every lesson on this path.';
+
+  @override
+  String get f011Current => 'Go to my next lesson';
+
+  @override
+  String get f011Timeline => 'Your steps';
+
+  @override
+  String f011Unit(int count) {
+    return 'Unit $count';
+  }
+
+  @override
+  String get f011WholePath => 'Finish this path';
+
+  @override
+  String get f011Done => 'Done';
+
+  @override
+  String get f011Here => 'You are here';
+
+  @override
+  String get f011Fits => 'Fits your goal';
+
+  @override
+  String get f011More => 'Show all steps';
+
+  @override
+  String get f011Settings => 'Open more plan settings';
+
+  @override
+  String get f011SettingsHint => 'Start point, reminder time and level check';
+
+  @override
+  String get f011EditTitle => 'Edit your plan';
+
+  @override
+  String get f011TargetTitle => 'Which step are you aiming for?';
+
+  @override
+  String get f011Save => 'Save plan';
+
+  @override
+  String get f011NeedAll => 'Pick a goal, a time each day and days each week.';
+
+  @override
+  String get f011SaveFailed => 'Your plan was not saved. Try again.';
 }

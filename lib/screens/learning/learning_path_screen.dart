@@ -10,6 +10,7 @@ import 'package:lingafriq/navigation/learning_experience_navigation.dart';
 import 'package:lingafriq/providers/gamification_provider.dart';
 import 'package:lingafriq/providers/learning_path_provider.dart';
 import 'package:lingafriq/screens/learning/dialect_variant_picker.dart';
+import 'package:lingafriq/screens/learning/my_plan_screen.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
 import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
 import 'package:lingafriq/widgets/griot/griot_widgets.dart';
@@ -113,6 +114,13 @@ class _LearningPathScreenState extends ConsumerState<LearningPathScreen> {
       _pendingScrollLessonIndex = null;
       _didInitialScroll = true;
     });
+  }
+
+  Future<void> _openPlan(List<PathScrollItem> items) async {
+    final index = await openMyPlan(context, widget.language);
+    if (!mounted || index == null) return;
+    setState(() => _listView = false);
+    _scheduleScrollToLesson(index, items);
   }
 
   void _openPreview(
@@ -291,24 +299,10 @@ class _LearningPathScreenState extends ConsumerState<LearningPathScreen> {
           body: SafeArea(
             child: Column(
               children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      () {
-                        final Lesson? current = active == null
-                            ? null
-                            : lessons[active];
-                        final String currentName =
-                            current?.name.trim().isNotEmpty == true
-                                ? current!.name
-                                : 'none';
-                        return 'My plan · $completedCount of ${lessons.length} lessons done · Current: $currentName';
-                      }(),
-                      style: ModernGriotTypography.bodySmall(context: context),
-                    ),
-                  ),
+                MyPlanEntry(
+                  done: completedCount,
+                  total: lessons.length,
+                  onTap: () => _openPlan(items),
                 ),
                 PathStickyHeader(
                   languageName: widget.language.name,

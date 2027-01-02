@@ -22063,6 +22063,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Words and Review'**
   String get learnF014OpenReview;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my plan'**
+  String get f011Open;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons done: {done} of {total}'**
+  String f011OpenDone(int done, int total);
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'My plan'**
+  String get f011Title;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your plan'**
+  String get f011Loading;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan did not load'**
+  String get f011ErrorTitle;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection, then try again.'**
+  String get f011ErrorBody;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get f011Retry;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons here yet'**
+  String get f011NoLessonsTitle;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan will fill in when lessons arrive.'**
+  String get f011NoLessonsBody;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'These lessons come from your phone. Progress may be out of date.'**
+  String get f011Offline;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your plan'**
+  String get f011EmptyTitle;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a goal and a pace. We will show when you can reach each step.'**
+  String get f011EmptyBody;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Set my goal'**
+  String get f011Start;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goal'**
+  String get f011GoalTitle;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit plan'**
+  String get f011Edit;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Each week'**
+  String get f011WeekTitle;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons a week: {count}'**
+  String f011WeekLessons(int count);
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of a lesson each week'**
+  String get f011WeekPart;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'What you are aiming for'**
+  String get f011EtaTitle;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'About 1 week'**
+  String get f011OneWeek;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'About {count} weeks'**
+  String f011Weeks(int count);
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, near {date}'**
+  String f011ByDate(String time, String date);
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'This guess uses your pace and the length of each lesson.'**
+  String get f011EtaNote;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished every lesson on this path.'**
+  String get f011AllDone;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to my next lesson'**
+  String get f011Current;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your steps'**
+  String get f011Timeline;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit {count}'**
+  String f011Unit(int count);
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish this path'**
+  String get f011WholePath;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get f011Done;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'You are here'**
+  String get f011Here;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits your goal'**
+  String get f011Fits;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all steps'**
+  String get f011More;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Open more plan settings'**
+  String get f011Settings;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Start point, reminder time and level check'**
+  String get f011SettingsHint;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your plan'**
+  String get f011EditTitle;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Which step are you aiming for?'**
+  String get f011TargetTitle;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save plan'**
+  String get f011Save;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a goal, a time each day and days each week.'**
+  String get f011NeedAll;
+
+  /// F-011 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan was not saved. Try again.'**
+  String get f011SaveFailed;
 }
 
 class _AppLocalizationsDelegate

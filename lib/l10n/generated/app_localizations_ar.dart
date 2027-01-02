@@ -12855,4 +12855,133 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get learnF014OpenReview => 'افتح الكلمات والمراجعة';
+
+  @override
+  String get f011Open => 'افتح خطتي';
+
+  @override
+  String f011OpenDone(int done, int total) {
+    return 'الدروس المنجزة: $done من $total';
+  }
+
+  @override
+  String get f011Title => 'خطتي';
+
+  @override
+  String get f011Loading => 'جارٍ تحميل خطتك';
+
+  @override
+  String get f011ErrorTitle => 'تعذّر تحميل خطتك';
+
+  @override
+  String get f011ErrorBody => 'تحقق من اتصالك ثم حاول مرة أخرى.';
+
+  @override
+  String get f011Retry => 'حاول مرة أخرى';
+
+  @override
+  String get f011NoLessonsTitle => 'لا توجد دروس هنا بعد';
+
+  @override
+  String get f011NoLessonsBody => 'ستمتلئ خطتك عندما تصل الدروس.';
+
+  @override
+  String get f011Offline =>
+      'هذه الدروس محفوظة على هاتفك. قد لا يكون تقدمك محدّثًا.';
+
+  @override
+  String get f011EmptyTitle => 'أعدّ خطتك';
+
+  @override
+  String get f011EmptyBody =>
+      'اختر هدفًا ووتيرة، وسنعرض لك متى يمكنك بلوغ كل مرحلة.';
+
+  @override
+  String get f011Start => 'حدّد هدفي';
+
+  @override
+  String get f011GoalTitle => 'هدفك';
+
+  @override
+  String get f011Edit => 'عدّل الخطة';
+
+  @override
+  String get f011WeekTitle => 'كل أسبوع';
+
+  @override
+  String f011WeekLessons(int count) {
+    return 'الدروس في الأسبوع: $count';
+  }
+
+  @override
+  String get f011WeekPart => 'جزء من درس كل أسبوع';
+
+  @override
+  String get f011EtaTitle => 'ما تسعى إليه';
+
+  @override
+  String get f011OneWeek => 'نحو أسبوع واحد';
+
+  @override
+  String f011Weeks(int count) {
+    return 'عدد الأسابيع تقريبًا: $count';
+  }
+
+  @override
+  String f011ByDate(String time, String date) {
+    return '$time، قرابة $date';
+  }
+
+  @override
+  String get f011EtaNote => 'يعتمد هذا التقدير على وتيرتك وطول كل درس.';
+
+  @override
+  String get f011AllDone => 'أنهيت كل دروس هذا المسار.';
+
+  @override
+  String get f011Current => 'انتقل إلى درسي التالي';
+
+  @override
+  String get f011Timeline => 'مراحلك';
+
+  @override
+  String f011Unit(int count) {
+    return 'الوحدة $count';
+  }
+
+  @override
+  String get f011WholePath => 'إنهاء هذا المسار';
+
+  @override
+  String get f011Done => 'منجزة';
+
+  @override
+  String get f011Here => 'أنت هنا';
+
+  @override
+  String get f011Fits => 'تناسب هدفك';
+
+  @override
+  String get f011More => 'اعرض كل المراحل';
+
+  @override
+  String get f011Settings => 'افتح المزيد من إعدادات الخطة';
+
+  @override
+  String get f011SettingsHint => 'نقطة البداية ووقت التذكير واختبار المستوى';
+
+  @override
+  String get f011EditTitle => 'عدّل خطتك';
+
+  @override
+  String get f011TargetTitle => 'أي مرحلة تسعى إليها؟';
+
+  @override
+  String get f011Save => 'احفظ الخطة';
+
+  @override
+  String get f011NeedAll => 'اختر هدفًا ووقتًا يوميًا وأيامًا في الأسبوع.';
+
+  @override
+  String get f011SaveFailed => 'لم تُحفظ خطتك. حاول مرة أخرى.';
 }
