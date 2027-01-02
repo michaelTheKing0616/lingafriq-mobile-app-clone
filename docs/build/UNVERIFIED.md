@@ -17,7 +17,7 @@ Every `[verify] [purchase] [quote] [Unverified] [estimate]` tag in the sources i
 | UNV-E09 | ELEVATION §18.5:L4573 | whether Pronunciation Game records audio | code trace + device test | agent |
 | UNV-E10 | ELEVATION §18.6:L5260 | micro-mentor verification/safeguarding/payment flow | **Verified (P0-VER-10)**: verification and payment ABSENT; safeguarding partial (drawer age gate, report, consent). Gaps are G9 blockers for minors. `docs/build/verification/P0-VER-10.md` | agent |
 | UNV-E11 | ELEVATION §18.6:L5402 | consent/licensing of UGC recordings | ToS + model inspection; counsel if unclear | Tope |
-| UNV-E12 | ELEVATION §18.7:L5608 | content of the wait/loading screen | code read | agent (T1) |
+| UNV-E12 | ELEVATION §18.7:L5608 | content of the wait/loading screen | **Verified (P0-VER-12)**: splash shows logo, tagline and at most one untranslated greeting; in-app loader shows a random greeting and fact. `docs/build/verification/P0-VER-12.md` | agent (T1) |
 | UNV-E13 | ELEVATION §18.7:L5637 | role checks on staff tooling | authz test | agent |
 | UNV-C01 | CURRICULUM §2.4:L312 | Igbo Ọnwụ orthography citation | linguist (EXT-11) | external |
 | UNV-C02…C06 | CURRICULUM §2.4 | grammar purchases (Newman, Faraclas, Ashton, Poulos & Msimang, Emenanjo) | purchase list (EXT-22) | Tope |
