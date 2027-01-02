@@ -73,6 +73,9 @@ gate: G1
 external_blockers:
 - EXT-21
 status: Blocked-External
+evidence:
+- "AC1-AC4 tooling met: scripts/security/purge_history.sh, docs/security/REVOCATION_CHECKLIST.md, test/security/purge_history.test.mjs (6 pass)"
+- "Checklist for Tope (EXT-21): 1 revoke the seven keys in docs/security/REVOCATION_CHECKLIST.md and date each row; 2 run the purge steps in that file; 3 mark EXT-21 Done"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes
