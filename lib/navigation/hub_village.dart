@@ -23,6 +23,7 @@ import 'package:lingafriq/screens/ugc/ugc_hub_screen.dart';
 import 'package:lingafriq/screens/village/circles_screen.dart';
 import 'package:lingafriq/screens/village/elder_hut_screen.dart';
 import 'package:lingafriq/screens/wa/wa_status_list_screen.dart';
+import 'package:lingafriq/navigation/minor_gates.dart';
 import 'package:lingafriq/navigation/village_corrections_page.dart';
 
 /// How far a Village place is built.
@@ -31,8 +32,24 @@ import 'package:lingafriq/navigation/village_corrections_page.dart';
 /// people, or counts.
 enum VillagePlaceKind { ready, notAvailable }
 
-/// Who is opening Village. A minor is under 13.
-enum VillageAudience { adult, minor }
+/// Who is opening Village. [minor] is under 13.
+enum VillageAudience {
+  adult(MinorGateAudience.adult),
+  minor(MinorGateAudience.child),
+  teen(MinorGateAudience.teen),
+  unknown(MinorGateAudience.unknown);
+
+  const VillageAudience(this.gateAudience);
+
+  final MinorGateAudience gateAudience;
+
+  static VillageAudience fromGate(MinorGateAudience audience) =>
+      values.firstWhere((VillageAudience v) => v.gateAudience == audience);
+
+  /// What [MinorGates] decides for [surface] and this audience.
+  MinorGateDecision decisionFor(MinorGateSurface surface) =>
+      MinorGates.decide(surface, gateAudience);
+}
 
 /// Why a row stays on the list but does not open.
 enum VillageGateKind { none, level, guardian }
@@ -54,7 +71,6 @@ class VillagePlace {
     required this.taps,
     required this.kind,
     this.onRoot = true,
-    this.guardianGated = false,
     this.levelLock,
     this.childId,
   });
@@ -67,8 +83,9 @@ class VillagePlace {
   /// Shown on the Village root. The hub, the map, and Verify are not rows.
   final bool onRoot;
 
-  /// A minor sees this row locked. It stays visible.
-  final bool guardianGated;
+  /// Anyone who is not an adult sees this row locked. It stays visible.
+  bool get guardianGated =>
+      MinorGates.surfaceForRoute(path)?.isSocial ?? false;
 
   /// An adult sees Locked and this unlock line. Open anyway does not
   /// mark an earlier lesson done.
@@ -122,7 +139,10 @@ class VillageOpen {
 
 /// Gate for [place] and [audience]. A guardian gate wins over a level lock.
 VillageGateKind villageGate(VillagePlace place, VillageAudience audience) {
-  if (place.guardianGated && audience == VillageAudience.minor) {
+  final MinorGateSurface? surface = MinorGates.surfaceForRoute(place.path);
+  if (surface != null &&
+      surface.isSocial &&
+      audience.decisionFor(surface) != MinorGateDecision.open) {
     return VillageGateKind.guardian;
   }
   if (place.levelLock != null) {
@@ -200,14 +220,12 @@ abstract final class VillageRoutes {
       path: square,
       taps: 1,
       kind: VillagePlaceKind.ready,
-      guardianGated: true,
     ),
     VillagePlace(
       id: 'chats',
       path: chats,
       taps: 1,
       kind: VillagePlaceKind.ready,
-      guardianGated: true,
     ),
     VillagePlace(
       id: 'status',
@@ -220,7 +238,6 @@ abstract final class VillageRoutes {
       path: clips,
       taps: 1,
       kind: VillagePlaceKind.ready,
-      guardianGated: true,
       levelLock: VillageLevelLock.a2,
     ),
     VillagePlace(
@@ -228,7 +245,6 @@ abstract final class VillageRoutes {
       path: radio,
       taps: 1,
       kind: VillagePlaceKind.ready,
-      guardianGated: true,
     ),
     VillagePlace(
       id: 'school',
@@ -253,7 +269,6 @@ abstract final class VillageRoutes {
       path: create,
       taps: 1,
       kind: VillagePlaceKind.ready,
-      guardianGated: true,
       levelLock: VillageLevelLock.b1,
       childId: 'verify',
     ),
@@ -380,6 +395,14 @@ void _villageBack(BuildContext context) {
   }
 }
 
+bool _audienceLocked(VillageAudience audience, MinorGateSurface surface) =>
+    audience.decisionFor(surface) != MinorGateDecision.open;
+
+Widget _guardianLocked(String placePath) => VillageLockedPage(
+  place: VillageRoutes.find(placePath)!,
+  gate: VillageGateKind.guardian,
+);
+
 Widget _pageFor(BuildContext context, String path, {required bool anyway}) {
   if (path == VillageRoutes.root || path == VillageRoutes.map) {
     return const VillageHubPage();
@@ -387,6 +410,9 @@ Widget _pageFor(BuildContext context, String path, {required bool anyway}) {
   final _VillageHubData data = _VillageHubData.of(context);
   if (path == VillageRoutes.radioFollowing ||
       path == VillageRoutes.radioScheduled) {
+    if (radioSpeakHostLocked(data.audience)) {
+      return _guardianLocked(VillageRoutes.radio);
+    }
     if (path == VillageRoutes.radioFollowing) {
       return buildRadioFollowing(data.audience);
     }
@@ -398,11 +424,9 @@ Widget _pageFor(BuildContext context, String path, {required bool anyway}) {
       path == VillageRoutes.moderation ||
       path == VillageRoutes.chatWelcome) {
     final VillageAudience audience = _VillageHubData.of(context).audience;
-    if (audience == VillageAudience.minor) {
-      return VillageLockedPage(
-        place: VillageRoutes.find(VillageRoutes.chats)!,
-        gate: VillageGateKind.guardian,
-      );
+    if (audience.decisionFor(MinorGateSurface.chat) !=
+        MinorGateDecision.open) {
+      return _guardianLocked(VillageRoutes.chats);
     }
     final RevivedSocialClient client = liveRevivedSocialClient();
     return switch (path) {
@@ -424,14 +448,23 @@ Widget _pageFor(BuildContext context, String path, {required bool anyway}) {
     };
   }
   if (path == VillageRoutes.verify) {
+    if (_audienceLocked(data.audience, MinorGateSurface.userContent)) {
+      return _guardianLocked(VillageRoutes.verify);
+    }
     return LessonItemVerificationScreen.live(
       verifiedNativeSpeaker: data.verifiedNativeSpeaker,
     );
   }
   if (path == VillageRoutes.contribute) {
+    if (_audienceLocked(data.audience, MinorGateSurface.userContent)) {
+      return _guardianLocked(VillageRoutes.create);
+    }
     return const NativeSpeakerContributionScreen.live();
   }
   if (path == VillageRoutes.teacher) {
+    if (_audienceLocked(data.audience, MinorGateSurface.teacherTools)) {
+      return _guardianLocked(VillageRoutes.school);
+    }
     return ClassroomDashboardScreen(isTeacher: data.teacher);
   }
   if (path == VillageRoutes.school) {
@@ -960,16 +993,28 @@ class VillageSchoolPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (audience == VillageAudience.minor) {
-      return const ClassroomGuardianConsentPage();
+    switch (audience.decisionFor(MinorGateSurface.school)) {
+      case MinorGateDecision.guardianConsent:
+        return const ClassroomGuardianConsentPage();
+      case MinorGateDecision.locked:
+        return MinorGateLockedPage(
+          audience: audience.gateAudience,
+          onBack: () => _villageBack(context),
+        );
+      case MinorGateDecision.open:
+        break;
     }
+    final bool showTeacher = !_audienceLocked(
+      audience,
+      MinorGateSurface.teacherTools,
+    );
     final AppLocalizations l10n = l10nOf(context);
     return Scaffold(
       key: pageKey,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SafeArea(
+          if (showTeacher) SafeArea(
             bottom: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(

@@ -12928,4 +12928,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get f011SaveFailed => 'Your plan was not saved. Try again.';
+
+  @override
+  String get p3052GateTitle => 'This place is locked';
+
+  @override
+  String get p3052GateMinorBody =>
+      'Places where you meet or share with other people are off for learners under 18. You can keep learning and play games on your own.';
+
+  @override
+  String get p3052GateUnknownBody =>
+      'We could not confirm that this account can use this place. You can keep learning and play games on your own.';
+
+  @override
+  String get p3052GateBack => 'Go back';
+
+  @override
+  String get p3052GateFamily => 'Open Family hub';
+
+  @override
+  String get p3052GateChecking => 'Checking your account';
 }

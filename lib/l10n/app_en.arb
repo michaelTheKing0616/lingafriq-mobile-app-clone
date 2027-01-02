@@ -15993,5 +15993,17 @@
   "f011NeedAll": "Pick a goal, a time each day and days each week.",
   "@f011NeedAll": {"description": "F-011 UI copy."},
   "f011SaveFailed": "Your plan was not saved. Try again.",
-  "@f011SaveFailed": {"description": "F-011 UI copy."}
+  "@f011SaveFailed": {"description": "F-011 UI copy."},
+  "p3052GateTitle": "This place is locked",
+  "@p3052GateTitle": {"description": "minor.gate.title: heading of the locked state for a social surface."},
+  "p3052GateMinorBody": "Places where you meet or share with other people are off for learners under 18. You can keep learning and play games on your own.",
+  "@p3052GateMinorBody": {"description": "minor.gate.minor_body: why a social surface is locked for an under-18 learner."},
+  "p3052GateUnknownBody": "We could not confirm that this account can use this place. You can keep learning and play games on your own.",
+  "@p3052GateUnknownBody": {"description": "minor.gate.unknown_body: why a surface is locked when age is unknown or restricted."},
+  "p3052GateBack": "Go back",
+  "@p3052GateBack": {"description": "minor.gate.back: leaves the locked state."},
+  "p3052GateFamily": "Open Family hub",
+  "@p3052GateFamily": {"description": "minor.gate.family: opens the guardian and family tools."},
+  "p3052GateChecking": "Checking your account",
+  "@p3052GateChecking": {"description": "minor.gate.checking: shown while the age policy loads."}
 }

@@ -5,6 +5,7 @@ import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/game/game_session_model.dart';
+import 'package:lingafriq/navigation/minor_gates.dart';
 import 'package:lingafriq/screens/games/game_catalog.dart';
 import 'package:lingafriq/screens/games/game_router.dart';
 import 'package:lingafriq/screens/social/challenge_friend_screen.dart';
@@ -111,7 +112,11 @@ class _PlayGameLaunchPageState extends ConsumerState<PlayGameLaunchPage> {
       case 'matching-pairs':
         return const MatchingPairsScreen();
       case 'challenge-friend':
-        return const ChallengeFriendScreen();
+        return MinorGate(
+          surface: MinorGateSurface.friendChallenge,
+          onBack: widget.onBack,
+          child: const ChallengeFriendScreen(),
+        );
     }
     final GameType? type = GameCatalog.gameTypeFromPolieId(key);
     if (type == null || !kRoutedGameTypes.contains(type)) {

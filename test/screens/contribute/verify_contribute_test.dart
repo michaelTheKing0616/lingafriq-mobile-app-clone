@@ -10,6 +10,7 @@ import 'package:lingafriq/design/states/error_state.dart';
 import 'package:lingafriq/design/typography.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/my_app.dart';
+import 'package:lingafriq/navigation/minor_gates.dart';
 import 'package:lingafriq/navigation/hub_village.dart';
 import 'package:lingafriq/providers/dio_provider.dart';
 import 'package:lingafriq/screens/contribute/lesson_item_verification_screen.dart';
@@ -18,6 +19,8 @@ import 'package:lingafriq/screens/gamification/classroom_dashboard_screen.dart';
 import 'package:lingafriq/screens/village/villages_hub_screen.dart';
 import 'package:lingafriq/services/lesson_item_verification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/adult_age_policy.dart';
 
 class _PendingAdapter implements HttpClientAdapter {
   @override
@@ -158,7 +161,9 @@ void main() {
                 RouteSettings(name: entry.key),
               );
               expect(route, isA<MaterialPageRoute<dynamic>>());
-              built = (route! as MaterialPageRoute<dynamic>).builder(context);
+              built = ((route! as MaterialPageRoute<dynamic>).builder(context)
+                  as MinorGate)
+                  .child;
               return const SizedBox.shrink();
             },
           ),
@@ -184,36 +189,36 @@ void main() {
       MaterialApp(
         home: Builder(
           builder: (BuildContext context) {
-            verified = (generateAppRoute(
+            verified = ((generateAppRoute(
               const RouteSettings(
                 name: '/village/verify',
                 arguments: <String, dynamic>{'verifiedNativeSpeaker': true},
               ),
-            )! as MaterialPageRoute<dynamic>).builder(context);
-            recorded = (generateAppRoute(
+            )! as MaterialPageRoute<dynamic>).builder(context) as MinorGate).child;
+            recorded = ((generateAppRoute(
               const RouteSettings(
                 name: '/village/verify',
                 arguments: <String, dynamic>{
                   'account': <String, dynamic>{'verifiedNativeSpeaker': true},
                 },
               ),
-            )! as MaterialPageRoute<dynamic>).builder(context);
-            teacher = (generateAppRoute(
+            )! as MaterialPageRoute<dynamic>).builder(context) as MinorGate).child;
+            teacher = ((generateAppRoute(
               const RouteSettings(
                 name: '/village/school/teacher',
                 arguments: <String, dynamic>{
                   'account': <String, dynamic>{'teacher': true},
                 },
               ),
-            )! as MaterialPageRoute<dynamic>).builder(context);
-            deniedAccount = (generateAppRoute(
+            )! as MaterialPageRoute<dynamic>).builder(context) as MinorGate).child;
+            deniedAccount = ((generateAppRoute(
               const RouteSettings(
                 name: '/village/school/teacher',
                 arguments: <String, dynamic>{
                   'account': <String, dynamic>{'name': 'Ada'},
                 },
               ),
-            )! as MaterialPageRoute<dynamic>).builder(context);
+            )! as MaterialPageRoute<dynamic>).builder(context) as MinorGate).child;
             return const SizedBox.shrink();
           },
         ),
@@ -650,6 +655,7 @@ void _expectUnclipped(WidgetTester tester, String title) {
 
 Widget _host(Widget child, {double scale = 1}) {
   return ProviderScope(
+    overrides: [adultAgePolicy()],
     child: MaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,

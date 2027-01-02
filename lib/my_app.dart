@@ -83,6 +83,7 @@ import 'screens/help/stitch_navigation_hub_screen.dart';
 import 'screens/chat/chat_list_screen.dart';
 
 import 'package:lingafriq/screens/home_screen.dart';
+import 'package:lingafriq/navigation/minor_gates.dart';
 
 import 'screens/chat/call_history_screen.dart';
 import 'screens/chat/live_classroom_screen_material3.dart';
@@ -916,7 +917,11 @@ Route<dynamic>? generateAppRoute(RouteSettings settings) {
 
   final builder = routes[normalizedRoute];
   if (builder != null) {
-    return MaterialPageRoute(builder: builder, settings: settings);
+    return MaterialPageRoute(
+      builder: (context) =>
+          MinorGates.guardRoute(normalizedRoute, builder(context)),
+      settings: settings,
+    );
   }
 
   final TabLink link = TabRoutes.resolve(settings.name ?? '');

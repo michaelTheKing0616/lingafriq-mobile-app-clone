@@ -15,6 +15,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/global_chat/fakes.dart';
 
+import '../../helpers/adult_age_policy.dart';
+
 const int _learnerId = 42;
 
 ProfileModel _learner({int id = _learnerId}) => ProfileModel(
@@ -238,7 +240,10 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [userProvider.overrideWith(() => _User(_learner()))],
+        overrides: [
+          userProvider.overrideWith(() => _User(_learner())),
+          adultAgePolicy(),
+        ],
         child: MaterialApp(
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,

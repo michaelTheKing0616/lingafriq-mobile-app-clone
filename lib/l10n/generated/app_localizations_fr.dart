@@ -13003,4 +13003,24 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get f011SaveFailed =>
       'Votre programme n’a pas été enregistré. Réessayez.';
+
+  @override
+  String get p3052GateTitle => 'Cet espace est verrouillé';
+
+  @override
+  String get p3052GateMinorBody =>
+      'Les espaces où l’on rencontre d’autres personnes ou partage avec elles sont désactivés avant 18 ans. Tu peux continuer à apprendre et jouer en solo.';
+
+  @override
+  String get p3052GateUnknownBody =>
+      'Nous n’avons pas pu confirmer que ce compte peut accéder à cet espace. Tu peux continuer à apprendre et jouer en solo.';
+
+  @override
+  String get p3052GateBack => 'Revenir en arrière';
+
+  @override
+  String get p3052GateFamily => 'Ouvrir l’espace Famille';
+
+  @override
+  String get p3052GateChecking => 'Vérification de ton compte';
 }

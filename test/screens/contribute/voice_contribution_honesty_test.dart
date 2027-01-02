@@ -17,6 +17,8 @@ import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/widgets/pan_african_components.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/adult_age_policy.dart';
+
 class _RouteResponse {
   const _RouteResponse({required this.statusCode, required this.body});
 
@@ -130,6 +132,7 @@ late SharedPreferences _prefs;
 Widget _host(Widget home, {String? language, bool signedIn = true}) {
   return ProviderScope(
     overrides: [
+      adultAgePolicy(),
       if (signedIn)
         userProvider.overrideWith(() => _SignedInSpeaker(language: language)),
     ],

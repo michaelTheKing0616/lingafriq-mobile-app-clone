@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:lingafriq/navigation/minor_gates.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
@@ -165,7 +166,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
         actionKey: const Key('lb-pick-tribe'),
         onAction: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const TribeSelectionScreen()),
+          MaterialPageRoute(builder: (_) => const MinorGate(surface: MinorGateSurface.circles, child: TribeSelectionScreen())),
         ),
       );
     } else if (_type == LeaderboardType.country && _country == null) {

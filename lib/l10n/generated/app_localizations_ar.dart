@@ -12984,4 +12984,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get f011SaveFailed => 'لم تُحفظ خطتك. حاول مرة أخرى.';
+
+  @override
+  String get p3052GateTitle => 'هذا المكان مقفل';
+
+  @override
+  String get p3052GateMinorBody =>
+      'الأماكن التي تلتقي فيها بأشخاص آخرين أو تشارك معهم متوقفة للمتعلمين دون 18 عامًا. يمكنك مواصلة التعلّم واللعب بمفردك.';
+
+  @override
+  String get p3052GateUnknownBody =>
+      'لم نتمكن من التأكد من أن هذا الحساب يمكنه استخدام هذا المكان. يمكنك مواصلة التعلّم واللعب بمفردك.';
+
+  @override
+  String get p3052GateBack => 'ارجع للخلف';
+
+  @override
+  String get p3052GateFamily => 'افتح مركز العائلة';
+
+  @override
+  String get p3052GateChecking => 'جارٍ التحقق من حسابك';
 }

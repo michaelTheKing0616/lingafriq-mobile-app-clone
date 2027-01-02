@@ -22297,6 +22297,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your plan was not saved. Try again.'**
   String get f011SaveFailed;
+
+  /// minor.gate.title: heading of the locked state for a social surface.
+  ///
+  /// In en, this message translates to:
+  /// **'This place is locked'**
+  String get p3052GateTitle;
+
+  /// minor.gate.minor_body: why a social surface is locked for an under-18 learner.
+  ///
+  /// In en, this message translates to:
+  /// **'Places where you meet or share with other people are off for learners under 18. You can keep learning and play games on your own.'**
+  String get p3052GateMinorBody;
+
+  /// minor.gate.unknown_body: why a surface is locked when age is unknown or restricted.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not confirm that this account can use this place. You can keep learning and play games on your own.'**
+  String get p3052GateUnknownBody;
+
+  /// minor.gate.back: leaves the locked state.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get p3052GateBack;
+
+  /// minor.gate.family: opens the guardian and family tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Family hub'**
+  String get p3052GateFamily;
+
+  /// minor.gate.checking: shown while the age policy loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your account'**
+  String get p3052GateChecking;
 }
 
 class _AppLocalizationsDelegate

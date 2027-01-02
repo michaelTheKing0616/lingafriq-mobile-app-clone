@@ -33,6 +33,7 @@ import 'package:lingafriq/screens/live_translate/live_translate_screen.dart';
 import 'package:lingafriq/screens/chat/global_chat_screen_material3.dart';
 import 'package:lingafriq/screens/chat/private_chat_list_screen.dart';
 import 'package:lingafriq/screens/feed/x_feed_home_screen.dart';
+import 'package:lingafriq/navigation/minor_gates.dart';
 import 'package:lingafriq/screens/community/micro_mentor_hub_screen.dart';
 import 'package:lingafriq/screens/staff/micro_mentor_reports_screen.dart';
 import 'package:lingafriq/screens/village/villages_hub_screen.dart';
@@ -74,6 +75,7 @@ class AppDrawer extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final chatVisible = ref.watch(globalChatEntryVisibleProvider);
+    final socialBlocked = !ref.watch(minorGateSocialOpenProvider);
     final l10n = AppLocalizations.of(context)!;
     final isDark = useState(Theme.of(context).brightness == Brightness.dark);
     final currentUser = ref.watch(userProvider);
@@ -529,7 +531,7 @@ class AppDrawer extends HookConsumerWidget {
                         },
                         isDark: isDark.value,
                       ),
-                      _DrawerItem(
+                      if (!socialBlocked) _DrawerItem(
                         icon: Icons.create,
                         label: l10nOf(context).shellCreateContent,
                         onTap: () {
@@ -537,7 +539,7 @@ class AppDrawer extends HookConsumerWidget {
                           Navigator.push(
                             context,
                             SmoothPageRoute.platform(
-                              child: const CreateLessonScreenEnhanced(),
+                              child: const MinorGate(surface: MinorGateSurface.userContent, child: CreateLessonScreenEnhanced()),
                             ),
                           );
                         },
@@ -564,7 +566,7 @@ class AppDrawer extends HookConsumerWidget {
                         },
                         isDark: isDark.value,
                       ),
-                      _DrawerItem(
+                      if (!socialBlocked) _DrawerItem(
                         icon: Icons.dynamic_feed_rounded,
                         label: l10nOf(context).shellCommunityFeed,
                         onTap: () {
@@ -572,13 +574,13 @@ class AppDrawer extends HookConsumerWidget {
                           Navigator.push(
                             context,
                             SmoothPageRoute.platform(
-                              child: const XFeedHomeScreen(),
+                              child: const MinorGate(surface: MinorGateSurface.publicFeed, child: XFeedHomeScreen()),
                             ),
                           );
                         },
                         isDark: isDark.value,
                       ),
-                      _DrawerItem(
+                      if (!socialBlocked) _DrawerItem(
                         icon: Icons.volunteer_activism_rounded,
                         label: 'Micro‑Mentors',
                         onTap: () {
@@ -586,13 +588,13 @@ class AppDrawer extends HookConsumerWidget {
                           Navigator.push(
                             context,
                             SmoothPageRoute.platform(
-                              child: const MicroMentorHubScreen(),
+                              child: const MinorGate(surface: MinorGateSurface.mentors, child: MicroMentorHubScreen()),
                             ),
                           );
                         },
                         isDark: isDark.value,
                       ),
-                      _DrawerItem(
+                      if (!socialBlocked) _DrawerItem(
                         icon: Icons.chat_bubble_outline,
                         label: l10nOf(context).shellPrivateChat,
                         onTap: () {
@@ -600,7 +602,7 @@ class AppDrawer extends HookConsumerWidget {
                           Navigator.push(
                             context,
                             SmoothPageRoute.platform(
-                              child: const PrivateChatListScreen(),
+                              child: const MinorGate(surface: MinorGateSurface.chat, child: PrivateChatListScreen()),
                             ),
                           );
                         },
@@ -620,7 +622,7 @@ class AppDrawer extends HookConsumerWidget {
                         },
                         isDark: isDark.value,
                       ),
-                      _DrawerItem(
+                      if (!socialBlocked) _DrawerItem(
                         icon: PanAfricanIcons.tribe,
                         label: l10nOf(context).shellMyTribes,
                         onTap: () {
@@ -628,7 +630,7 @@ class AppDrawer extends HookConsumerWidget {
                           Navigator.push(
                             context,
                             SmoothPageRoute.platform(
-                              child: const TribeSelectionScreen(),
+                              child: const MinorGate(surface: MinorGateSurface.circles, child: TribeSelectionScreen()),
                             ),
                           );
                         },
@@ -687,7 +689,7 @@ class AppDrawer extends HookConsumerWidget {
                     ),
 
                   // Social Section
-                  _DrawerSection(
+                  if (!socialBlocked) _DrawerSection(
                     title: 'Social',
                     children: [
                       _DrawerItem(
@@ -698,7 +700,7 @@ class AppDrawer extends HookConsumerWidget {
                           Navigator.push(
                             context,
                             SmoothPageRoute.platform(
-                              child: const SocialHubScreen(),
+                              child: const MinorGate(surface: MinorGateSurface.contacts, child: SocialHubScreen()),
                             ),
                           );
                         },
@@ -712,7 +714,7 @@ class AppDrawer extends HookConsumerWidget {
                           Navigator.push(
                             context,
                             SmoothPageRoute.platform(
-                              child: const FriendQuestsScreen(),
+                              child: const MinorGate(surface: MinorGateSurface.friendChallenge, child: FriendQuestsScreen()),
                             ),
                           );
                         },

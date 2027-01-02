@@ -33,7 +33,7 @@ import 'package:lingafriq/screens/ar/point_and_say_screen.dart';
 import 'package:lingafriq/screens/live_translate/live_translate_screen.dart';
 import 'package:lingafriq/screens/chat/global_chat_screen_material3.dart';
 import 'package:lingafriq/screens/feed/x_feed_home_screen.dart';
-import 'package:lingafriq/providers/age_policy_provider.dart';
+import 'package:lingafriq/navigation/minor_gates.dart';
 import 'package:lingafriq/screens/chat/chat_list_screen.dart';
 import 'package:lingafriq/screens/home_screen.dart';
 import 'package:lingafriq/screens/community/micro_mentor_hub_screen.dart';
@@ -73,10 +73,7 @@ class AppDrawerMaterial3 extends HookConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final currentUser = ref.watch(userProvider);
     final storedUsername = _storedDrawerUsername(currentUser?.username);
-    final socialBlocked = ref.watch(agePolicyProvider).maybeWhen(
-          data: (p) => p.socialSurfacesBlocked,
-          orElse: () => true,
-        );
+    final socialBlocked = !ref.watch(minorGateSocialOpenProvider);
 
     Future<void> toggleDarkMode() async {
       await ref.read(themeModeProvider.notifier).toggleDarkMode();
@@ -427,7 +424,7 @@ class AppDrawerMaterial3 extends HookConsumerWidget {
                         },
                         isDark: isDark,
                       ),
-                      _DrawerItem(
+                      if (!socialBlocked) _DrawerItem(
                         icon: Icons.create,
                         label: l10nOf(context).shellCreateContent,
                         onTap: () {
@@ -435,7 +432,7 @@ class AppDrawerMaterial3 extends HookConsumerWidget {
                           Navigator.push(
                             context,
                             SmoothPageRoute.platform(
-                              child: const CreateLessonScreenEnhanced(),
+                              child: const MinorGate(surface: MinorGateSurface.userContent, child: CreateLessonScreenEnhanced()),
                             ),
                           );
                         },
@@ -480,7 +477,7 @@ class AppDrawerMaterial3 extends HookConsumerWidget {
                           isDark: isDark,
                         ),
                       ],
-                      _DrawerItem(
+                      if (!socialBlocked) _DrawerItem(
                         icon: Icons.volunteer_activism_rounded,
                         label: 'Micro‑Mentors',
                         onTap: () {
@@ -488,7 +485,7 @@ class AppDrawerMaterial3 extends HookConsumerWidget {
                           Navigator.push(
                             context,
                             SmoothPageRoute.platform(
-                              child: const MicroMentorHubScreen(),
+                              child: const MinorGate(surface: MinorGateSurface.mentors, child: MicroMentorHubScreen()),
                             ),
                           );
                         },
@@ -546,13 +543,13 @@ class AppDrawerMaterial3 extends HookConsumerWidget {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const RoomDiscoveryScreen(),
+                                builder: (context) => const MinorGate(surface: MinorGateSurface.liveAudio, child: RoomDiscoveryScreen()),
                               ),
                             );
                           },
                           isDark: isDark,
                         ),
-                      _DrawerItem(
+                      if (!socialBlocked) _DrawerItem(
                         icon: PanAfricanIcons.tribe,
                         label: l10nOf(context).shellMyTribes,
                         onTap: () {
@@ -560,7 +557,7 @@ class AppDrawerMaterial3 extends HookConsumerWidget {
                           Navigator.push(
                             context,
                             SmoothPageRoute.platform(
-                              child: const TribeSelectionScreen(),
+                              child: const MinorGate(surface: MinorGateSurface.circles, child: TribeSelectionScreen()),
                             ),
                           );
                         },

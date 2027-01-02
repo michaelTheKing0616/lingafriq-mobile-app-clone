@@ -5,11 +5,14 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/design/tokens.g.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/navigation/hub_village.dart';
+import 'package:lingafriq/providers/age_policy_provider.dart';
 import 'package:lingafriq/screens/classroom/live_classroom_screen.dart';
 import 'package:lingafriq/screens/contribute/lesson_item_verification_screen.dart';
 import 'package:lingafriq/screens/village/circles_screen.dart';
 import 'package:lingafriq/screens/village/villages_hub_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/adult_age_policy.dart';
 
 const List<String> _fake = <String>[
   'Swahili',
@@ -33,6 +36,9 @@ Widget _host(
     'registration_age_band': ageBand,
   });
   return ProviderScope(
+    overrides: [
+      agePolicyProvider.overrideWith(() => FixedAgePolicy(ageBand)),
+    ],
     child: ScreenUtilInit(
       designSize: const Size(390, 844),
       builder: (BuildContext context, Widget? _) {
@@ -107,7 +113,17 @@ void main() {
     expect(VillageRoutes.tapsFor('/village/nope'), -1);
     expect(
       VillageRoutes.guardianGated.map((VillagePlace place) => place.id),
-      <String>['square', 'chats', 'clips', 'radio', 'create'],
+      <String>[
+        'circles',
+        'square',
+        'chats',
+        'status',
+        'clips',
+        'radio',
+        'corrections',
+        'create',
+        'verify',
+      ],
     );
     expect(
       VillageRoutes.rootPlaces.map((VillagePlace place) => place.id),
@@ -328,10 +344,13 @@ void main() {
     await tester.pumpAndSettle();
 
     const List<String> locked = <String>[
+      'circles',
       'square',
       'chats',
+      'status',
       'clips',
       'radio',
+      'corrections',
       'create',
     ];
     const List<String> labels = <String>[
@@ -349,9 +368,9 @@ void main() {
     for (final String label in labels) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(find.text('Locked'), findsNWidgets(5));
-    expect(find.text('A guardian must open this.'), findsNWidgets(5));
-    expect(find.text('Preview'), findsNWidgets(5));
+    expect(find.text('Locked'), findsNWidgets(8));
+    expect(find.text('A guardian must open this.'), findsNWidgets(8));
+    expect(find.text('Preview'), findsNWidgets(8));
     expect(find.text('Open anyway'), findsNothing);
     expect(find.text('Unlocks at A2.'), findsNothing);
     expect(find.text('Unlocks at B1.'), findsNothing);
@@ -375,10 +394,11 @@ void main() {
     await _tap(tester, find.text('Back to Village'));
     expect(find.text('Chats'), findsOneWidget);
 
-    await _tap(tester, find.byKey(VillageHub.placeKey('circles')));
+    await _tap(tester, find.byKey(VillageHub.previewKey('circles')));
     expect(find.byType(VillageNotAvailablePage), findsNothing);
-    expect(find.byType(CirclesScreen), findsOneWidget);
-    expect(locked, hasLength(5));
+    expect(find.byType(VillageLockedPage), findsOneWidget);
+    expect(find.byType(CirclesScreen), findsNothing);
+    expect(locked, hasLength(8));
     handle.dispose();
   });
 

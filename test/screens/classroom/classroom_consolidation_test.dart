@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod/misc.dart' show Override;
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/my_app.dart';
+import 'package:lingafriq/navigation/minor_gates.dart';
 import 'package:lingafriq/providers/gamification_services_provider.dart';
 import 'package:lingafriq/screens/chat/live_classroom_screen_material3.dart';
 import 'package:lingafriq/screens/classroom/live_classroom_screen.dart';
@@ -207,10 +208,11 @@ void main() {
             expect(withTribe.tribeId, 'abc');
             expect(withTribe.tribeName, 'Room');
             expect(withTribe.entry, LiveClassroomEntry.session);
-            teacher = (generateAppRoute(
+            teacher = ((generateAppRoute(
               const RouteSettings(name: '/village/school/teacher'),
             )! as MaterialPageRoute<dynamic>)
-                .builder(context);
+                .builder(context) as MinorGate)
+                .child;
             material3 = (generateAppRoute(
               const RouteSettings(name: '/live-classroom'),
             )! as MaterialPageRoute<dynamic>)

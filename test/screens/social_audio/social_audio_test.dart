@@ -2,16 +2,32 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/design/states/empty_state.dart';
 import 'package:lingafriq/design/states/error_state.dart';
 import 'package:lingafriq/design/typography.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/models/social_audio/social_audio_room_model.dart';
 import 'package:lingafriq/my_app.dart';
+import 'package:lingafriq/navigation/minor_gates.dart';
 import 'package:lingafriq/navigation/hub_village.dart';
 import 'package:lingafriq/screens/social_audio/following_screen.dart';
 import 'package:lingafriq/screens/social_audio/scheduled_sessions_screen.dart';
 import 'package:lingafriq/screens/village/villages_hub_screen.dart';
+import 'package:lingafriq/providers/social_audio_provider.dart';
+import 'package:lingafriq/services/social_audio/social_audio_service.dart';
+
+import '../../helpers/adult_age_policy.dart';
+
+class _NoScheduledRooms extends Fake implements SocialAudioService {
+  @override
+  Future<List<SocialAudioRoom>> getScheduledRooms({
+    String? language,
+    DateTime? after,
+    int limit = 20,
+    bool useCache = true,
+  }) async => <SocialAudioRoom>[];
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -104,7 +120,9 @@ void main() {
                 RouteSettings(name: entry.key),
               );
               expect(route, isA<MaterialPageRoute<dynamic>>());
-              built = (route! as MaterialPageRoute<dynamic>).builder(context);
+              built = ((route! as MaterialPageRoute<dynamic>).builder(context)
+                  as MinorGate)
+                  .child;
               return const SizedBox.shrink();
             },
           ),
@@ -116,7 +134,15 @@ void main() {
 
   testWidgets('Village radio opens following and scheduled', (tester) async {
     _wide(tester);
-    await tester.pumpWidget(_host(const VillagesHubScreen()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          adultAgePolicy(),
+          socialAudioServiceProvider.overrideWithValue(_NoScheduledRooms()),
+        ],
+        child: _host(const VillagesHubScreen()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.byKey(VillageHub.placeKey('radio')));
