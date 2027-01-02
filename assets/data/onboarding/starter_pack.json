@@ -1,0 +1,3840 @@
+{
+  "version": 1,
+  "review": "beta",
+  "languages": [
+    {
+      "code": "yo",
+      "key": "yoruba",
+      "endonym": "Yorùbá",
+      "name": {
+        "en": "Yoruba",
+        "fr": "Yoruba",
+        "ar": "اليوروبا"
+      },
+      "region": "west",
+      "variety": {
+        "en": "Standard Yoruba",
+        "fr": "Yoruba standard",
+        "ar": "اليوروبا الفصحى"
+      },
+      "art": "assets/images/lang_yoruba.png",
+      "available": true,
+      "tonal": true,
+      "words": [
+        {
+          "id": "yo-good-morning",
+          "theme": "greeting",
+          "text": "Ẹ kú àárọ̀",
+          "say": "eh koo ah-AH-raw",
+          "gloss": {
+            "en": "Good morning",
+            "fr": "Bonjour",
+            "ar": "صباح الخير"
+          },
+          "note": {
+            "en": "The Ẹ at the start shows respect.",
+            "fr": "Le Ẹ du début marque le respect.",
+            "ar": "المقطع Ẹ في البداية يدل على الاحترام."
+          },
+          "tones": ["mid", "high", "rising", "low"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "yo-how-are-you",
+          "theme": "greeting",
+          "text": "Báwo ni?",
+          "say": "BAH-woh nee",
+          "gloss": {
+            "en": "How are you?",
+            "fr": "Comment ça va ?",
+            "ar": "كيف حالك؟"
+          },
+          "note": {
+            "en": "A casual greeting to use with friends.",
+            "fr": "Une salutation familière, entre amis.",
+            "ar": "تحية عفوية تُستخدم مع الأصدقاء."
+          },
+          "tones": ["high", "mid", "mid"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "yo-thank-you",
+          "theme": "greeting",
+          "text": "Ẹ ṣé",
+          "say": "eh SHEH",
+          "gloss": {
+            "en": "Thank you",
+            "fr": "Merci",
+            "ar": "شكرًا"
+          },
+          "note": null,
+          "tones": ["mid", "high"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "yo-please",
+          "theme": "greeting",
+          "text": "Ẹ jọ̀wọ́",
+          "say": "eh jaw-WAW",
+          "gloss": {
+            "en": "Please",
+            "fr": "S'il vous plaît",
+            "ar": "من فضلك"
+          },
+          "note": null,
+          "tones": ["mid", "low", "high"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "yo-mother",
+          "theme": "family",
+          "text": "Ìyá",
+          "say": "ee-YAH",
+          "gloss": {
+            "en": "Mother",
+            "fr": "Mère",
+            "ar": "أم"
+          },
+          "note": null,
+          "tones": ["low", "high"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "yo-father",
+          "theme": "family",
+          "text": "Bàbá",
+          "say": "bah-BAH",
+          "gloss": {
+            "en": "Father",
+            "fr": "Père",
+            "ar": "أب"
+          },
+          "note": null,
+          "tones": ["low", "high"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "yo-family",
+          "theme": "family",
+          "text": "Ìdílé",
+          "say": "ee-DEE-LEH",
+          "gloss": {
+            "en": "Family",
+            "fr": "Famille",
+            "ar": "عائلة"
+          },
+          "note": null,
+          "tones": ["low", "high", "high"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "yo-child",
+          "theme": "family",
+          "text": "Ọmọ",
+          "say": "aw-maw",
+          "gloss": {
+            "en": "Child",
+            "fr": "Enfant",
+            "ar": "طفل"
+          },
+          "note": null,
+          "tones": ["mid", "mid"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "yo-market",
+          "theme": "market",
+          "text": "Ọjà",
+          "say": "aw-jah",
+          "gloss": {
+            "en": "Market",
+            "fr": "Marché",
+            "ar": "سوق"
+          },
+          "note": null,
+          "tones": ["mid", "low"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "yo-money",
+          "theme": "market",
+          "text": "Owó",
+          "say": "oh-WOH",
+          "gloss": {
+            "en": "Money",
+            "fr": "Argent",
+            "ar": "مال"
+          },
+          "note": {
+            "en": "Change the pitch and it can mean trade.",
+            "fr": "Avec une autre hauteur de voix, cela veut dire commerce.",
+            "ar": "إذا تغيّرت نبرة الصوت فقد تعني الكلمة التجارة."
+          },
+          "tones": ["mid", "high"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "yo-water",
+          "theme": "market",
+          "text": "Omi",
+          "say": "oh-mee",
+          "gloss": {
+            "en": "Water",
+            "fr": "Eau",
+            "ar": "ماء"
+          },
+          "note": null,
+          "tones": ["mid", "mid"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "yo-food",
+          "theme": "market",
+          "text": "Oúnjẹ",
+          "say": "oh-OON-jeh",
+          "gloss": {
+            "en": "Food",
+            "fr": "Nourriture",
+            "ar": "طعام"
+          },
+          "note": null,
+          "tones": ["mid", "high", "mid"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "yo-vehicle",
+          "theme": "travel",
+          "text": "Ọkọ̀",
+          "say": "aw-kaw",
+          "gloss": {
+            "en": "Vehicle",
+            "fr": "Véhicule",
+            "ar": "مركبة"
+          },
+          "note": {
+            "en": "With a different pitch, this word means husband.",
+            "fr": "Avec une autre hauteur de voix, ce mot veut dire mari.",
+            "ar": "بنبرة صوت مختلفة تعني هذه الكلمة الزوج."
+          },
+          "tones": ["mid", "low"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "yo-road",
+          "theme": "travel",
+          "text": "Ọ̀nà",
+          "say": "aw-nah",
+          "gloss": {
+            "en": "Road",
+            "fr": "Route",
+            "ar": "طريق"
+          },
+          "note": null,
+          "tones": ["low", "low"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "yo-where",
+          "theme": "travel",
+          "text": "Níbo?",
+          "say": "NEE-boh",
+          "gloss": {
+            "en": "Where?",
+            "fr": "Où ?",
+            "ar": "أين؟"
+          },
+          "note": null,
+          "tones": ["high", "mid"],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        }
+      ]
+    },
+    {
+      "code": "ig",
+      "key": "igbo",
+      "endonym": "Asụsụ Igbo",
+      "name": {
+        "en": "Igbo",
+        "fr": "Igbo",
+        "ar": "الإيغبو"
+      },
+      "region": "west",
+      "variety": {
+        "en": "Standard Igbo",
+        "fr": "Igbo standard",
+        "ar": "الإيغبو الفصحى"
+      },
+      "art": "assets/images/lang_igbo.png",
+      "available": true,
+      "tonal": true,
+      "words": [
+        {
+          "id": "ig-welcome",
+          "theme": "greeting",
+          "text": "Nnọọ",
+          "say": "n-naw",
+          "gloss": {
+            "en": "Welcome",
+            "fr": "Bienvenue",
+            "ar": "أهلًا وسهلًا"
+          },
+          "note": {
+            "en": "Say this to greet someone who has just arrived.",
+            "fr": "Se dit pour accueillir quelqu'un qui vient d'arriver.",
+            "ar": "تُقال للترحيب بمن وصل للتو."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ig-how-are-you",
+          "theme": "greeting",
+          "text": "Kedụ?",
+          "say": "keh-doo",
+          "gloss": {
+            "en": "How are you?",
+            "fr": "Comment ça va ?",
+            "ar": "كيف حالك؟"
+          },
+          "note": {
+            "en": "On its own, this word means how.",
+            "fr": "Seul, ce mot veut dire comment.",
+            "ar": "هذه الكلمة وحدها تعني كيف."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "ig-thank-you",
+          "theme": "greeting",
+          "text": "Daalụ",
+          "say": "dah-loo",
+          "gloss": {
+            "en": "Thank you",
+            "fr": "Merci",
+            "ar": "شكرًا"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ig-please",
+          "theme": "greeting",
+          "text": "Biko",
+          "say": "bee-koh",
+          "gloss": {
+            "en": "Please",
+            "fr": "S'il vous plaît",
+            "ar": "من فضلك"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ig-mother",
+          "theme": "family",
+          "text": "Nne",
+          "say": "n-neh",
+          "gloss": {
+            "en": "Mother",
+            "fr": "Mère",
+            "ar": "أم"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ig-father",
+          "theme": "family",
+          "text": "Nna",
+          "say": "n-nah",
+          "gloss": {
+            "en": "Father",
+            "fr": "Père",
+            "ar": "أب"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ig-sibling",
+          "theme": "family",
+          "text": "Nwanne",
+          "say": "nwah-neh",
+          "gloss": {
+            "en": "Brother or sister",
+            "fr": "Frère ou sœur",
+            "ar": "أخ أو أخت"
+          },
+          "note": {
+            "en": "Word for word, it means mother's child.",
+            "fr": "Mot à mot, cela veut dire enfant de la mère.",
+            "ar": "معناها الحرفي ابن الأم."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ig-family",
+          "theme": "family",
+          "text": "Ezinụlọ",
+          "say": "eh-zee-noo-law",
+          "gloss": {
+            "en": "Family",
+            "fr": "Famille",
+            "ar": "عائلة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ig-market",
+          "theme": "market",
+          "text": "Ahịa",
+          "say": "ah-hee-ah",
+          "gloss": {
+            "en": "Market",
+            "fr": "Marché",
+            "ar": "سوق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ig-money",
+          "theme": "market",
+          "text": "Ego",
+          "say": "eh-goh",
+          "gloss": {
+            "en": "Money",
+            "fr": "Argent",
+            "ar": "مال"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "ig-how-much",
+          "theme": "market",
+          "text": "Ego ole?",
+          "say": "eh-goh oh-leh",
+          "gloss": {
+            "en": "How much?",
+            "fr": "Combien ?",
+            "ar": "بكم؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ig-water",
+          "theme": "market",
+          "text": "Mmiri",
+          "say": "m-mee-ree",
+          "gloss": {
+            "en": "Water",
+            "fr": "Eau",
+            "ar": "ماء"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ig-car",
+          "theme": "travel",
+          "text": "Ụgbọala",
+          "say": "oo-gbaw-ah-lah",
+          "gloss": {
+            "en": "Car",
+            "fr": "Voiture",
+            "ar": "سيارة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ig-way",
+          "theme": "travel",
+          "text": "Ụzọ",
+          "say": "oo-zaw",
+          "gloss": {
+            "en": "Way",
+            "fr": "Chemin",
+            "ar": "طريق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "ig-where",
+          "theme": "travel",
+          "text": "Ebee?",
+          "say": "eh-beh-eh",
+          "gloss": {
+            "en": "Where?",
+            "fr": "Où ?",
+            "ar": "أين؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        }
+      ]
+    },
+    {
+      "code": "ha",
+      "key": "hausa",
+      "endonym": "Hausa",
+      "name": {
+        "en": "Hausa",
+        "fr": "Haoussa",
+        "ar": "الهوسا"
+      },
+      "region": "west",
+      "variety": {
+        "en": "Kano Hausa",
+        "fr": "Haoussa de Kano",
+        "ar": "هوسا كانو"
+      },
+      "art": "assets/images/lang_hausa.png",
+      "available": true,
+      "tonal": true,
+      "words": [
+        {
+          "id": "ha-hello",
+          "theme": "greeting",
+          "text": "Sannu",
+          "say": "sahn-noo",
+          "gloss": {
+            "en": "Hello",
+            "fr": "Bonjour",
+            "ar": "مرحبًا"
+          },
+          "note": {
+            "en": "An everyday greeting you can use at any time.",
+            "fr": "Une salutation courante, à toute heure de la journée.",
+            "ar": "تحية يومية تصلح في أي وقت."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ha-how-are-you",
+          "theme": "greeting",
+          "text": "Ina lafiya?",
+          "say": "ee-nah lah-fee-yah",
+          "gloss": {
+            "en": "How are you?",
+            "fr": "Comment ça va ?",
+            "ar": "كيف حالك؟"
+          },
+          "note": {
+            "en": "Lafiya means good health.",
+            "fr": "Lafiya veut dire bonne santé.",
+            "ar": "كلمة Lafiya تعني العافية."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ha-welcome",
+          "theme": "greeting",
+          "text": "Barka da zuwa",
+          "say": "bar-kah dah zoo-wah",
+          "gloss": {
+            "en": "Welcome",
+            "fr": "Bienvenue",
+            "ar": "أهلًا وسهلًا"
+          },
+          "note": {
+            "en": "Zuwa means coming, so this greets an arrival.",
+            "fr": "Zuwa veut dire venue : on salue ainsi une arrivée.",
+            "ar": "كلمة Zuwa تعني القدوم، فهي تحية للقادم."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ha-thank-you",
+          "theme": "greeting",
+          "text": "Na gode",
+          "say": "nah goh-deh",
+          "gloss": {
+            "en": "Thank you",
+            "fr": "Merci",
+            "ar": "شكرًا"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ha-mother",
+          "theme": "family",
+          "text": "Uwa",
+          "say": "oo-wah",
+          "gloss": {
+            "en": "Mother",
+            "fr": "Mère",
+            "ar": "أم"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ha-father",
+          "theme": "family",
+          "text": "Uba",
+          "say": "oo-bah",
+          "gloss": {
+            "en": "Father",
+            "fr": "Père",
+            "ar": "أب"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ha-family",
+          "theme": "family",
+          "text": "Iyali",
+          "say": "ee-yah-lee",
+          "gloss": {
+            "en": "Family",
+            "fr": "Famille",
+            "ar": "عائلة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ha-house",
+          "theme": "family",
+          "text": "Gida",
+          "say": "gee-dah",
+          "gloss": {
+            "en": "House",
+            "fr": "Maison",
+            "ar": "منزل"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ha-market",
+          "theme": "market",
+          "text": "Kasuwa",
+          "say": "kah-soo-wah",
+          "gloss": {
+            "en": "Market",
+            "fr": "Marché",
+            "ar": "سوق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ha-money",
+          "theme": "market",
+          "text": "Kuɗi",
+          "say": "koo-dee",
+          "gloss": {
+            "en": "Money",
+            "fr": "Argent",
+            "ar": "مال"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "ha-how-much",
+          "theme": "market",
+          "text": "Nawa ne?",
+          "say": "nah-wah neh",
+          "gloss": {
+            "en": "How much?",
+            "fr": "Combien ?",
+            "ar": "بكم؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ha-water",
+          "theme": "market",
+          "text": "Ruwa",
+          "say": "roo-wah",
+          "gloss": {
+            "en": "Water",
+            "fr": "Eau",
+            "ar": "ماء"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ha-car",
+          "theme": "travel",
+          "text": "Mota",
+          "say": "moh-tah",
+          "gloss": {
+            "en": "Car",
+            "fr": "Voiture",
+            "ar": "سيارة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ha-road",
+          "theme": "travel",
+          "text": "Hanya",
+          "say": "hahn-yah",
+          "gloss": {
+            "en": "Road",
+            "fr": "Route",
+            "ar": "طريق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "ha-journey",
+          "theme": "travel",
+          "text": "Tafiya",
+          "say": "tah-fee-yah",
+          "gloss": {
+            "en": "Journey",
+            "fr": "Voyage",
+            "ar": "رحلة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        }
+      ]
+    },
+    {
+      "code": "sw",
+      "key": "swahili",
+      "endonym": "Kiswahili",
+      "name": {
+        "en": "Swahili",
+        "fr": "Swahili",
+        "ar": "السواحلية"
+      },
+      "region": "east",
+      "variety": {
+        "en": "Standard Swahili",
+        "fr": "Swahili standard",
+        "ar": "السواحلية الفصحى"
+      },
+      "art": "assets/images/lang_swahili.png",
+      "available": true,
+      "tonal": false,
+      "words": [
+        {
+          "id": "sw-hello",
+          "theme": "greeting",
+          "text": "Habari",
+          "say": "hah-BAH-ree",
+          "gloss": {
+            "en": "Hello",
+            "fr": "Bonjour",
+            "ar": "مرحبًا"
+          },
+          "note": {
+            "en": "It means news, so you are asking how things are.",
+            "fr": "Cela veut dire nouvelles : vous demandez comment ça va.",
+            "ar": "معناها أخبار، فأنت تسأل عن الأحوال."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sw-welcome",
+          "theme": "greeting",
+          "text": "Karibu",
+          "say": "kah-REE-boo",
+          "gloss": {
+            "en": "Welcome",
+            "fr": "Bienvenue",
+            "ar": "أهلًا وسهلًا"
+          },
+          "note": {
+            "en": "This word also means near.",
+            "fr": "Ce mot veut aussi dire près.",
+            "ar": "تعني هذه الكلمة أيضًا قريب."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sw-thank-you",
+          "theme": "greeting",
+          "text": "Asante",
+          "say": "ah-SAHN-teh",
+          "gloss": {
+            "en": "Thank you",
+            "fr": "Merci",
+            "ar": "شكرًا"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sw-goodbye",
+          "theme": "greeting",
+          "text": "Kwaheri",
+          "say": "kwah-HEH-ree",
+          "gloss": {
+            "en": "Goodbye",
+            "fr": "Au revoir",
+            "ar": "مع السلامة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sw-mother",
+          "theme": "family",
+          "text": "Mama",
+          "say": "MAH-mah",
+          "gloss": {
+            "en": "Mother",
+            "fr": "Mère",
+            "ar": "أم"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sw-father",
+          "theme": "family",
+          "text": "Baba",
+          "say": "BAH-bah",
+          "gloss": {
+            "en": "Father",
+            "fr": "Père",
+            "ar": "أب"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sw-family",
+          "theme": "family",
+          "text": "Familia",
+          "say": "fah-mee-LEE-ah",
+          "gloss": {
+            "en": "Family",
+            "fr": "Famille",
+            "ar": "عائلة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sw-child",
+          "theme": "family",
+          "text": "Mtoto",
+          "say": "m-TOH-toh",
+          "gloss": {
+            "en": "Child",
+            "fr": "Enfant",
+            "ar": "طفل"
+          },
+          "note": {
+            "en": "More than one child is watoto.",
+            "fr": "Au pluriel, on dit watoto.",
+            "ar": "جمعها watoto."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "sw-market",
+          "theme": "market",
+          "text": "Soko",
+          "say": "SOH-koh",
+          "gloss": {
+            "en": "Market",
+            "fr": "Marché",
+            "ar": "سوق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sw-money",
+          "theme": "market",
+          "text": "Pesa",
+          "say": "PEH-sah",
+          "gloss": {
+            "en": "Money",
+            "fr": "Argent",
+            "ar": "مال"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sw-whats-the-price",
+          "theme": "market",
+          "text": "Bei gani?",
+          "say": "BAY-ee GAH-nee",
+          "gloss": {
+            "en": "What's the price?",
+            "fr": "Quel est le prix ?",
+            "ar": "كم السعر؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sw-water",
+          "theme": "market",
+          "text": "Maji",
+          "say": "MAH-jee",
+          "gloss": {
+            "en": "Water",
+            "fr": "Eau",
+            "ar": "ماء"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sw-car",
+          "theme": "travel",
+          "text": "Gari",
+          "say": "GAH-ree",
+          "gloss": {
+            "en": "Car",
+            "fr": "Voiture",
+            "ar": "سيارة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sw-journey",
+          "theme": "travel",
+          "text": "Safari",
+          "say": "sah-FAH-ree",
+          "gloss": {
+            "en": "Journey",
+            "fr": "Voyage",
+            "ar": "رحلة"
+          },
+          "note": {
+            "en": "It means any trip, even a short one.",
+            "fr": "Cela désigne n'importe quel trajet, même court.",
+            "ar": "تعني أي رحلة، حتى لو كانت قصيرة."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sw-where",
+          "theme": "travel",
+          "text": "Wapi?",
+          "say": "WAH-pee",
+          "gloss": {
+            "en": "Where?",
+            "fr": "Où ?",
+            "ar": "أين؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        }
+      ]
+    },
+    {
+      "code": "zu",
+      "key": "zulu",
+      "endonym": "isiZulu",
+      "name": {
+        "en": "Zulu",
+        "fr": "Zoulou",
+        "ar": "الزولو"
+      },
+      "region": "south",
+      "variety": {
+        "en": "Standard Zulu",
+        "fr": "Zoulou standard",
+        "ar": "الزولو الفصحى"
+      },
+      "art": "assets/images/lang_zulu.png",
+      "available": true,
+      "tonal": true,
+      "words": [
+        {
+          "id": "zu-hello",
+          "theme": "greeting",
+          "text": "Sawubona",
+          "say": "sah-woo-BOH-nah",
+          "gloss": {
+            "en": "Hello",
+            "fr": "Bonjour",
+            "ar": "مرحبًا"
+          },
+          "note": {
+            "en": "Use it for one person. For a group, say Sanibonani.",
+            "fr": "Pour une seule personne. Pour un groupe, dites Sanibonani.",
+            "ar": "لشخص واحد. وللمجموعة قل Sanibonani."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "zu-how-are-you",
+          "theme": "greeting",
+          "text": "Unjani?",
+          "say": "oon-JAH-nee",
+          "gloss": {
+            "en": "How are you?",
+            "fr": "Comment ça va ?",
+            "ar": "كيف حالك؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "zu-im-well",
+          "theme": "greeting",
+          "text": "Ngiyaphila",
+          "say": "ngee-yah-PEE-lah",
+          "gloss": {
+            "en": "I'm well",
+            "fr": "Je vais bien",
+            "ar": "أنا بخير"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "zu-thank-you",
+          "theme": "greeting",
+          "text": "Ngiyabonga",
+          "say": "ngee-yah-BOHN-gah",
+          "gloss": {
+            "en": "Thank you",
+            "fr": "Merci",
+            "ar": "شكرًا"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "zu-mother",
+          "theme": "family",
+          "text": "Umama",
+          "say": "oo-MAH-mah",
+          "gloss": {
+            "en": "Mother",
+            "fr": "Mère",
+            "ar": "أم"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "zu-father",
+          "theme": "family",
+          "text": "Ubaba",
+          "say": "oo-BAH-bah",
+          "gloss": {
+            "en": "Father",
+            "fr": "Père",
+            "ar": "أب"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "zu-family",
+          "theme": "family",
+          "text": "Umndeni",
+          "say": "oom-n-DEH-nee",
+          "gloss": {
+            "en": "Family",
+            "fr": "Famille",
+            "ar": "عائلة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "zu-grandmother",
+          "theme": "family",
+          "text": "Ugogo",
+          "say": "oo-GOH-goh",
+          "gloss": {
+            "en": "Grandmother",
+            "fr": "Grand-mère",
+            "ar": "جدة"
+          },
+          "note": {
+            "en": "When you speak to her, just say Gogo.",
+            "fr": "Pour vous adresser à elle, dites simplement Gogo.",
+            "ar": "عند مخاطبتها قل Gogo فقط."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "zu-money",
+          "theme": "market",
+          "text": "Imali",
+          "say": "ee-MAH-lee",
+          "gloss": {
+            "en": "Money",
+            "fr": "Argent",
+            "ar": "مال"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "zu-how-much",
+          "theme": "market",
+          "text": "Malini?",
+          "say": "mah-LEE-nee",
+          "gloss": {
+            "en": "How much?",
+            "fr": "Combien ?",
+            "ar": "بكم؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "zu-water",
+          "theme": "market",
+          "text": "Amanzi",
+          "say": "ah-MAHN-zee",
+          "gloss": {
+            "en": "Water",
+            "fr": "Eau",
+            "ar": "ماء"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "zu-food",
+          "theme": "market",
+          "text": "Ukudla",
+          "say": "oo-KOO-dlah",
+          "gloss": {
+            "en": "Food",
+            "fr": "Nourriture",
+            "ar": "طعام"
+          },
+          "note": {
+            "en": "As a verb, it also means to eat.",
+            "fr": "Comme verbe, cela veut aussi dire manger.",
+            "ar": "وكفعل تعني أيضًا أن يأكل."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "zu-car",
+          "theme": "travel",
+          "text": "Imoto",
+          "say": "ee-MOH-toh",
+          "gloss": {
+            "en": "Car",
+            "fr": "Voiture",
+            "ar": "سيارة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "zu-road",
+          "theme": "travel",
+          "text": "Indlela",
+          "say": "een-DLEH-lah",
+          "gloss": {
+            "en": "Road",
+            "fr": "Route",
+            "ar": "طريق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "zu-go-well",
+          "theme": "travel",
+          "text": "Hamba kahle",
+          "say": "HAHM-bah KAH-hleh",
+          "gloss": {
+            "en": "Go well",
+            "fr": "Bon voyage",
+            "ar": "رافقتك السلامة"
+          },
+          "note": {
+            "en": "Say this to the person who is leaving.",
+            "fr": "Se dit à la personne qui s'en va.",
+            "ar": "تُقال للشخص الذي يغادر."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        }
+      ]
+    },
+    {
+      "code": "xh",
+      "key": "xhosa",
+      "endonym": "isiXhosa",
+      "name": {
+        "en": "Xhosa",
+        "fr": "Xhosa",
+        "ar": "الخوسا"
+      },
+      "region": "south",
+      "variety": {
+        "en": "Standard Xhosa",
+        "fr": "Xhosa standard",
+        "ar": "الخوسا الفصحى"
+      },
+      "art": "assets/images/lang_xhosa.png",
+      "available": true,
+      "tonal": true,
+      "words": [
+        {
+          "id": "xh-hello",
+          "theme": "greeting",
+          "text": "Molo",
+          "say": "MOH-loh",
+          "gloss": {
+            "en": "Hello",
+            "fr": "Bonjour",
+            "ar": "مرحبًا"
+          },
+          "note": {
+            "en": "Use this when you greet one person.",
+            "fr": "S'utilise pour saluer une seule personne.",
+            "ar": "تُستخدم لتحية شخص واحد."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "xh-hello-all",
+          "theme": "greeting",
+          "text": "Molweni",
+          "say": "mol-WEH-nee",
+          "gloss": {
+            "en": "Hello, everyone",
+            "fr": "Bonjour à tous",
+            "ar": "مرحبًا بالجميع"
+          },
+          "note": {
+            "en": "Use this for a group, or to show respect.",
+            "fr": "S'utilise pour un groupe ou par respect.",
+            "ar": "تُستخدم لمجموعة أو لإظهار الاحترام."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "xh-how-are-you",
+          "theme": "greeting",
+          "text": "Unjani?",
+          "say": "oon-JAH-nee",
+          "gloss": {
+            "en": "How are you?",
+            "fr": "Comment ça va ?",
+            "ar": "كيف حالك؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "xh-thank-you",
+          "theme": "greeting",
+          "text": "Enkosi",
+          "say": "en-KOH-see",
+          "gloss": {
+            "en": "Thank you",
+            "fr": "Merci",
+            "ar": "شكرًا"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "xh-mother",
+          "theme": "family",
+          "text": "Umama",
+          "say": "oo-MAH-mah",
+          "gloss": {
+            "en": "Mother",
+            "fr": "Mère",
+            "ar": "أم"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "xh-father",
+          "theme": "family",
+          "text": "Utata",
+          "say": "oo-TAH-tah",
+          "gloss": {
+            "en": "Father",
+            "fr": "Père",
+            "ar": "أب"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "xh-family",
+          "theme": "family",
+          "text": "Usapho",
+          "say": "oo-SAH-poh",
+          "gloss": {
+            "en": "Family",
+            "fr": "Famille",
+            "ar": "عائلة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "xh-child",
+          "theme": "family",
+          "text": "Umntwana",
+          "say": "oom-n-TWAH-nah",
+          "gloss": {
+            "en": "Child",
+            "fr": "Enfant",
+            "ar": "طفل"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "xh-money",
+          "theme": "market",
+          "text": "Imali",
+          "say": "ee-MAH-lee",
+          "gloss": {
+            "en": "Money",
+            "fr": "Argent",
+            "ar": "مال"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "xh-water",
+          "theme": "market",
+          "text": "Amanzi",
+          "say": "ah-MAHN-zee",
+          "gloss": {
+            "en": "Water",
+            "fr": "Eau",
+            "ar": "ماء"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "xh-food",
+          "theme": "market",
+          "text": "Ukutya",
+          "say": "oo-KOO-tyah",
+          "gloss": {
+            "en": "Food",
+            "fr": "Nourriture",
+            "ar": "طعام"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "xh-car",
+          "theme": "travel",
+          "text": "Imoto",
+          "say": "ee-MOH-toh",
+          "gloss": {
+            "en": "Car",
+            "fr": "Voiture",
+            "ar": "سيارة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "xh-road",
+          "theme": "travel",
+          "text": "Indlela",
+          "say": "een-DLEH-lah",
+          "gloss": {
+            "en": "Road",
+            "fr": "Route",
+            "ar": "طريق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "xh-go-well",
+          "theme": "travel",
+          "text": "Hamba kakuhle",
+          "say": "HAHM-bah kah-KOO-hleh",
+          "gloss": {
+            "en": "Go well",
+            "fr": "Bon voyage",
+            "ar": "رافقتك السلامة"
+          },
+          "note": {
+            "en": "Say this to the person who is leaving.",
+            "fr": "Se dit à la personne qui s'en va.",
+            "ar": "تُقال للشخص الذي يغادر."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        }
+      ]
+    },
+    {
+      "code": "am",
+      "key": "amharic",
+      "endonym": "አማርኛ",
+      "name": {
+        "en": "Amharic",
+        "fr": "Amharique",
+        "ar": "الأمهرية"
+      },
+      "region": "east",
+      "variety": null,
+      "art": "assets/images/lang_amharic.png",
+      "available": true,
+      "tonal": false,
+      "words": [
+        {
+          "id": "am-hello",
+          "theme": "greeting",
+          "text": "ሰላም",
+          "say": "selam",
+          "gloss": {
+            "en": "Hello",
+            "fr": "Bonjour",
+            "ar": "مرحبًا"
+          },
+          "note": {
+            "en": "This word also means peace.",
+            "fr": "Ce mot veut aussi dire paix.",
+            "ar": "تعني هذه الكلمة السلام أيضًا."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "am-how-are-you",
+          "theme": "greeting",
+          "text": "እንደምን አለህ?",
+          "say": "indemin aleh",
+          "gloss": {
+            "en": "How are you?",
+            "fr": "Comment ça va ?",
+            "ar": "كيف حالك؟"
+          },
+          "note": {
+            "en": "Say this to a man. To a woman, say እንደምን አለሽ.",
+            "fr": "À un homme. À une femme, dites እንደምን አለሽ.",
+            "ar": "تُقال لرجل. وللمرأة قل እንደምን አለሽ."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "am-im-fine",
+          "theme": "greeting",
+          "text": "ደህና ነኝ",
+          "say": "dehna negn",
+          "gloss": {
+            "en": "I'm fine",
+            "fr": "Je vais bien",
+            "ar": "أنا بخير"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "am-thank-you",
+          "theme": "greeting",
+          "text": "አመሰግናለሁ",
+          "say": "ameseginalehu",
+          "gloss": {
+            "en": "Thank you",
+            "fr": "Merci",
+            "ar": "شكرًا"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "am-mother",
+          "theme": "family",
+          "text": "እናት",
+          "say": "inat",
+          "gloss": {
+            "en": "Mother",
+            "fr": "Mère",
+            "ar": "أم"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "am-father",
+          "theme": "family",
+          "text": "አባት",
+          "say": "abat",
+          "gloss": {
+            "en": "Father",
+            "fr": "Père",
+            "ar": "أب"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "am-child",
+          "theme": "family",
+          "text": "ልጅ",
+          "say": "lij",
+          "gloss": {
+            "en": "Child",
+            "fr": "Enfant",
+            "ar": "طفل"
+          },
+          "note": {
+            "en": "It can mean a son or a daughter.",
+            "fr": "Cela peut désigner un fils ou une fille.",
+            "ar": "قد تعني الابن أو الابنة."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "am-family",
+          "theme": "family",
+          "text": "ቤተሰብ",
+          "say": "beteseb",
+          "gloss": {
+            "en": "Family",
+            "fr": "Famille",
+            "ar": "عائلة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "am-market",
+          "theme": "market",
+          "text": "ገበያ",
+          "say": "gebeya",
+          "gloss": {
+            "en": "Market",
+            "fr": "Marché",
+            "ar": "سوق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "am-money",
+          "theme": "market",
+          "text": "ገንዘብ",
+          "say": "genzeb",
+          "gloss": {
+            "en": "Money",
+            "fr": "Argent",
+            "ar": "مال"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "am-how-much",
+          "theme": "market",
+          "text": "ስንት ነው?",
+          "say": "sint new",
+          "gloss": {
+            "en": "How much?",
+            "fr": "Combien ?",
+            "ar": "بكم؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "am-water",
+          "theme": "market",
+          "text": "ውሃ",
+          "say": "wiha",
+          "gloss": {
+            "en": "Water",
+            "fr": "Eau",
+            "ar": "ماء"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "am-car",
+          "theme": "travel",
+          "text": "መኪና",
+          "say": "mekina",
+          "gloss": {
+            "en": "Car",
+            "fr": "Voiture",
+            "ar": "سيارة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "am-road",
+          "theme": "travel",
+          "text": "መንገድ",
+          "say": "menged",
+          "gloss": {
+            "en": "Road",
+            "fr": "Route",
+            "ar": "طريق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "am-where-is-it",
+          "theme": "travel",
+          "text": "የት ነው?",
+          "say": "yet new",
+          "gloss": {
+            "en": "Where is it?",
+            "fr": "C'est où ?",
+            "ar": "أين هو؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        }
+      ]
+    },
+    {
+      "code": "tw",
+      "key": "twi",
+      "endonym": "Twi",
+      "name": {
+        "en": "Twi",
+        "fr": "Twi",
+        "ar": "التوي"
+      },
+      "region": "west",
+      "variety": {
+        "en": "Asante Twi",
+        "fr": "Twi ashanti",
+        "ar": "توي أسانتي"
+      },
+      "art": "assets/images/lang_twi.png",
+      "available": true,
+      "tonal": true,
+      "words": [
+        {
+          "id": "tw-welcome",
+          "theme": "greeting",
+          "text": "Akwaaba",
+          "say": "ah-kwah-bah",
+          "gloss": {
+            "en": "Welcome",
+            "fr": "Bienvenue",
+            "ar": "أهلًا وسهلًا"
+          },
+          "note": {
+            "en": "Say this to greet someone who has arrived.",
+            "fr": "Se dit pour accueillir quelqu'un qui arrive.",
+            "ar": "تُقال للترحيب بمن وصل."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "tw-good-morning",
+          "theme": "greeting",
+          "text": "Maakye",
+          "say": "mah-cheh",
+          "gloss": {
+            "en": "Good morning",
+            "fr": "Bonjour",
+            "ar": "صباح الخير"
+          },
+          "note": {
+            "en": "In Twi, ky sounds like ch.",
+            "fr": "En twi, ky se prononce comme tch.",
+            "ar": "في التوي يُنطق ky مثل تش."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "tw-how-are-you",
+          "theme": "greeting",
+          "text": "Ɛte sɛn?",
+          "say": "eh-teh sen",
+          "gloss": {
+            "en": "How are you?",
+            "fr": "Comment ça va ?",
+            "ar": "كيف حالك؟"
+          },
+          "note": {
+            "en": "A casual way to ask how things are going.",
+            "fr": "Une façon familière de demander comment ça va.",
+            "ar": "طريقة عفوية للسؤال عن الأحوال."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "tw-thank-you",
+          "theme": "greeting",
+          "text": "Meda wo ase",
+          "say": "meh-dah woh ah-seh",
+          "gloss": {
+            "en": "Thank you",
+            "fr": "Merci",
+            "ar": "شكرًا"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "tw-mother",
+          "theme": "family",
+          "text": "Maame",
+          "say": "mah-meh",
+          "gloss": {
+            "en": "Mother",
+            "fr": "Mère",
+            "ar": "أم"
+          },
+          "note": {
+            "en": "Also a polite way to address an older woman.",
+            "fr": "Sert aussi à s'adresser poliment à une femme plus âgée.",
+            "ar": "تُستخدم أيضًا لمخاطبة امرأة أكبر سنًا بأدب."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "tw-father",
+          "theme": "family",
+          "text": "Agya",
+          "say": "ah-jah",
+          "gloss": {
+            "en": "Father",
+            "fr": "Père",
+            "ar": "أب"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "tw-family",
+          "theme": "family",
+          "text": "Abusua",
+          "say": "ah-boo-soo-ah",
+          "gloss": {
+            "en": "Family",
+            "fr": "Famille",
+            "ar": "عائلة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "tw-child",
+          "theme": "family",
+          "text": "Abɔfra",
+          "say": "ah-baw-frah",
+          "gloss": {
+            "en": "Child",
+            "fr": "Enfant",
+            "ar": "طفل"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "tw-money",
+          "theme": "market",
+          "text": "Sika",
+          "say": "see-kah",
+          "gloss": {
+            "en": "Money",
+            "fr": "Argent",
+            "ar": "مال"
+          },
+          "note": {
+            "en": "This word also means gold.",
+            "fr": "Ce mot veut aussi dire or.",
+            "ar": "تعني هذه الكلمة الذهب أيضًا."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "tw-how-much",
+          "theme": "market",
+          "text": "Ɛyɛ sɛn?",
+          "say": "eh-yeh sen",
+          "gloss": {
+            "en": "How much?",
+            "fr": "Combien ?",
+            "ar": "بكم؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "tw-water",
+          "theme": "market",
+          "text": "Nsuo",
+          "say": "n-soo-oh",
+          "gloss": {
+            "en": "Water",
+            "fr": "Eau",
+            "ar": "ماء"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "tw-food",
+          "theme": "market",
+          "text": "Aduane",
+          "say": "ah-jwah-neh",
+          "gloss": {
+            "en": "Food",
+            "fr": "Nourriture",
+            "ar": "طعام"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "tw-car",
+          "theme": "travel",
+          "text": "Kaa",
+          "say": "kah",
+          "gloss": {
+            "en": "Car",
+            "fr": "Voiture",
+            "ar": "سيارة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "tw-road",
+          "theme": "travel",
+          "text": "Kwan",
+          "say": "kwan",
+          "gloss": {
+            "en": "Road",
+            "fr": "Route",
+            "ar": "طريق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "tw-where",
+          "theme": "travel",
+          "text": "Ɛhe?",
+          "say": "eh-heh",
+          "gloss": {
+            "en": "Where?",
+            "fr": "Où ?",
+            "ar": "أين؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        }
+      ]
+    },
+    {
+      "code": "wo",
+      "key": "wolof",
+      "endonym": "Wolof",
+      "name": {
+        "en": "Wolof",
+        "fr": "Wolof",
+        "ar": "الولوف"
+      },
+      "region": "west",
+      "variety": null,
+      "art": "assets/images/lang_wolof.png",
+      "available": true,
+      "tonal": false,
+      "words": [
+        {
+          "id": "wo-how-are-you",
+          "theme": "greeting",
+          "text": "Na nga def?",
+          "say": "nah ngah def",
+          "gloss": {
+            "en": "How are you?",
+            "fr": "Comment ça va ?",
+            "ar": "كيف حالك؟"
+          },
+          "note": {
+            "en": "An everyday way to greet one person.",
+            "fr": "Une façon courante de saluer une personne.",
+            "ar": "طريقة يومية لتحية شخص واحد."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "wo-im-fine",
+          "theme": "greeting",
+          "text": "Maa ngi fi rekk",
+          "say": "mah ngee fee rek",
+          "gloss": {
+            "en": "I'm fine",
+            "fr": "Je vais bien",
+            "ar": "أنا بخير"
+          },
+          "note": {
+            "en": "Word for word, it means I am just here.",
+            "fr": "Mot à mot : je suis juste là.",
+            "ar": "معناها الحرفي أنا هنا فقط."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "wo-thank-you",
+          "theme": "greeting",
+          "text": "Jërëjëf",
+          "say": "juh-ruh-juf",
+          "gloss": {
+            "en": "Thank you",
+            "fr": "Merci",
+            "ar": "شكرًا"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "wo-welcome",
+          "theme": "greeting",
+          "text": "Dalal ak jàmm",
+          "say": "dah-lahl ahk jahm",
+          "gloss": {
+            "en": "Welcome",
+            "fr": "Bienvenue",
+            "ar": "أهلًا وسهلًا"
+          },
+          "note": {
+            "en": "The last word, jàmm, means peace.",
+            "fr": "Le dernier mot, jàmm, veut dire paix.",
+            "ar": "الكلمة الأخيرة jàmm تعني السلام."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "wo-mother",
+          "theme": "family",
+          "text": "Yaay",
+          "say": "yahy",
+          "gloss": {
+            "en": "Mother",
+            "fr": "Mère",
+            "ar": "أم"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "wo-father",
+          "theme": "family",
+          "text": "Baay",
+          "say": "bahy",
+          "gloss": {
+            "en": "Father",
+            "fr": "Père",
+            "ar": "أب"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "wo-child",
+          "theme": "family",
+          "text": "Xale",
+          "say": "khah-leh",
+          "gloss": {
+            "en": "Child",
+            "fr": "Enfant",
+            "ar": "طفل"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "wo-household",
+          "theme": "family",
+          "text": "Waa kër",
+          "say": "wah kur",
+          "gloss": {
+            "en": "Household",
+            "fr": "Famille",
+            "ar": "أهل البيت"
+          },
+          "note": {
+            "en": "It means the people of the house.",
+            "fr": "Cela veut dire les gens de la maison.",
+            "ar": "معناها أهل البيت."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "wo-money",
+          "theme": "market",
+          "text": "Xaalis",
+          "say": "khah-lees",
+          "gloss": {
+            "en": "Money",
+            "fr": "Argent",
+            "ar": "مال"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "wo-how-much",
+          "theme": "market",
+          "text": "Ñaata la?",
+          "say": "nyah-tah lah",
+          "gloss": {
+            "en": "How much?",
+            "fr": "Combien ?",
+            "ar": "بكم؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "wo-water",
+          "theme": "market",
+          "text": "Ndox",
+          "say": "ndokh",
+          "gloss": {
+            "en": "Water",
+            "fr": "Eau",
+            "ar": "ماء"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "wo-rice",
+          "theme": "market",
+          "text": "Ceeb",
+          "say": "chehb",
+          "gloss": {
+            "en": "Rice",
+            "fr": "Riz",
+            "ar": "أرز"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "wo-car",
+          "theme": "travel",
+          "text": "Oto",
+          "say": "oh-toh",
+          "gloss": {
+            "en": "Car",
+            "fr": "Voiture",
+            "ar": "سيارة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "wo-road",
+          "theme": "travel",
+          "text": "Yoon",
+          "say": "yohn",
+          "gloss": {
+            "en": "Road",
+            "fr": "Route",
+            "ar": "طريق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        }
+      ]
+    },
+    {
+      "code": "pcm",
+      "key": "pidgin",
+      "endonym": "Naijá",
+      "name": {
+        "en": "Nigerian Pidgin",
+        "fr": "Pidgin nigérian",
+        "ar": "البيدجن النيجيري"
+      },
+      "region": "west",
+      "variety": null,
+      "art": null,
+      "available": true,
+      "tonal": false,
+      "words": [
+        {
+          "id": "pcm-whats-up",
+          "theme": "greeting",
+          "text": "How far?",
+          "say": "how far",
+          "gloss": {
+            "en": "What's up?",
+            "fr": "Quoi de neuf ?",
+            "ar": "ما الأخبار؟"
+          },
+          "note": {
+            "en": "A casual greeting, mostly used with friends.",
+            "fr": "Une salutation familière, surtout entre amis.",
+            "ar": "تحية عفوية تُستخدم غالبًا مع الأصدقاء."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "pcm-im-fine",
+          "theme": "greeting",
+          "text": "I dey fine",
+          "say": "eye day fine",
+          "gloss": {
+            "en": "I'm fine",
+            "fr": "Je vais bien",
+            "ar": "أنا بخير"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "pcm-please",
+          "theme": "greeting",
+          "text": "Abeg",
+          "say": "ah-beg",
+          "gloss": {
+            "en": "Please",
+            "fr": "S'il vous plaît",
+            "ar": "من فضلك"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "pcm-no-problem",
+          "theme": "greeting",
+          "text": "No wahala",
+          "say": "noh wah-HAH-lah",
+          "gloss": {
+            "en": "No problem",
+            "fr": "Pas de problème",
+            "ar": "لا مشكلة"
+          },
+          "note": {
+            "en": "Wahala on its own means trouble.",
+            "fr": "Wahala seul veut dire problème.",
+            "ar": "كلمة Wahala وحدها تعني مشكلة."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "pcm-mother",
+          "theme": "family",
+          "text": "Mama",
+          "say": "MAH-mah",
+          "gloss": {
+            "en": "Mother",
+            "fr": "Mère",
+            "ar": "أم"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "pcm-father",
+          "theme": "family",
+          "text": "Papa",
+          "say": "PAH-pah",
+          "gloss": {
+            "en": "Father",
+            "fr": "Père",
+            "ar": "أب"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "pcm-child",
+          "theme": "family",
+          "text": "Pikin",
+          "say": "pee-KEEN",
+          "gloss": {
+            "en": "Child",
+            "fr": "Enfant",
+            "ar": "طفل"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "pcm-children",
+          "theme": "family",
+          "text": "Pikin dem",
+          "say": "pee-KEEN dem",
+          "gloss": {
+            "en": "Children",
+            "fr": "Enfants",
+            "ar": "أطفال"
+          },
+          "note": {
+            "en": "Adding dem after a word makes it plural.",
+            "fr": "Ajouter dem après un mot le met au pluriel.",
+            "ar": "إضافة dem بعد الكلمة تجعلها جمعًا."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "pcm-food",
+          "theme": "market",
+          "text": "Chop",
+          "say": "chop",
+          "gloss": {
+            "en": "Food",
+            "fr": "Nourriture",
+            "ar": "طعام"
+          },
+          "note": {
+            "en": "It can also mean to eat.",
+            "fr": "Cela peut aussi vouloir dire manger.",
+            "ar": "قد تعني أيضًا أن يأكل."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "pcm-how-much-is-this",
+          "theme": "market",
+          "text": "How much be dis?",
+          "say": "how much bee dis",
+          "gloss": {
+            "en": "How much is this?",
+            "fr": "C'est combien ?",
+            "ar": "بكم هذا؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "pcm-too-expensive",
+          "theme": "market",
+          "text": "E too cost",
+          "say": "eh too cost",
+          "gloss": {
+            "en": "It's too expensive",
+            "fr": "C'est trop cher",
+            "ar": "هذا غالٍ جدًا"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "pcm-i-want-to-buy-it",
+          "theme": "market",
+          "text": "I wan buy am",
+          "say": "eye wahn buy ahm",
+          "gloss": {
+            "en": "I want to buy it",
+            "fr": "Je veux l'acheter",
+            "ar": "أريد شراءه"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "pcm-lets-go",
+          "theme": "travel",
+          "text": "Make we go",
+          "say": "make wee goh",
+          "gloss": {
+            "en": "Let's go",
+            "fr": "Allons-y",
+            "ar": "هيا بنا"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "pcm-where-are-you-going",
+          "theme": "travel",
+          "text": "Where you dey go?",
+          "say": "wair yoo day goh",
+          "gloss": {
+            "en": "Where are you going?",
+            "fr": "Où vas-tu ?",
+            "ar": "إلى أين تذهب؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "pcm-ive-arrived",
+          "theme": "travel",
+          "text": "I don reach",
+          "say": "eye don reech",
+          "gloss": {
+            "en": "I've arrived",
+            "fr": "Je suis arrivé",
+            "ar": "لقد وصلت"
+          },
+          "note": {
+            "en": "Don shows that something has already happened.",
+            "fr": "Don indique que quelque chose a déjà eu lieu.",
+            "ar": "كلمة Don تدل على أن الشيء قد حدث."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        }
+      ]
+    },
+    {
+      "code": "so",
+      "key": "somali",
+      "endonym": "Soomaali",
+      "name": {
+        "en": "Somali",
+        "fr": "Somali",
+        "ar": "الصومالية"
+      },
+      "region": "east",
+      "variety": {
+        "en": "Standard Somali",
+        "fr": "Somali standard",
+        "ar": "الصومالية الفصحى"
+      },
+      "art": "assets/images/lang_somali.png",
+      "available": true,
+      "tonal": false,
+      "words": [
+        {
+          "id": "so-all-well",
+          "theme": "greeting",
+          "text": "Ma nabad baa?",
+          "say": "mah nah-bahd bah",
+          "gloss": {
+            "en": "Is all well?",
+            "fr": "Tout va bien ?",
+            "ar": "هل كل شيء بخير؟"
+          },
+          "note": {
+            "en": "Nabad means peace. The reply is Waa nabad.",
+            "fr": "Nabad veut dire paix. On répond Waa nabad.",
+            "ar": "كلمة Nabad تعني السلام، والرد هو Waa nabad."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "so-how-are-you",
+          "theme": "greeting",
+          "text": "Sidee tahay?",
+          "say": "see-deh tah-hay",
+          "gloss": {
+            "en": "How are you?",
+            "fr": "Comment ça va ?",
+            "ar": "كيف حالك؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "so-everything-well",
+          "theme": "greeting",
+          "text": "Waa nabad",
+          "say": "wah nah-bahd",
+          "gloss": {
+            "en": "All is well",
+            "fr": "Tout va bien",
+            "ar": "كل شيء بخير"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "so-thank-you",
+          "theme": "greeting",
+          "text": "Mahadsanid",
+          "say": "mah-hahd-sah-need",
+          "gloss": {
+            "en": "Thank you",
+            "fr": "Merci",
+            "ar": "شكرًا"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "so-mother",
+          "theme": "family",
+          "text": "Hooyo",
+          "say": "hoh-yoh",
+          "gloss": {
+            "en": "Mother",
+            "fr": "Mère",
+            "ar": "أم"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "so-father",
+          "theme": "family",
+          "text": "Aabbe",
+          "say": "ahb-beh",
+          "gloss": {
+            "en": "Father",
+            "fr": "Père",
+            "ar": "أب"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "so-family",
+          "theme": "family",
+          "text": "Qoys",
+          "say": "koys",
+          "gloss": {
+            "en": "Family",
+            "fr": "Famille",
+            "ar": "عائلة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "so-sibling",
+          "theme": "family",
+          "text": "Walaal",
+          "say": "wah-lahl",
+          "gloss": {
+            "en": "Brother or sister",
+            "fr": "Frère ou sœur",
+            "ar": "أخ أو أخت"
+          },
+          "note": {
+            "en": "The same word works for a brother or a sister.",
+            "fr": "Le même mot sert pour un frère ou une sœur.",
+            "ar": "الكلمة نفسها تُستخدم للأخ أو الأخت."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "so-market",
+          "theme": "market",
+          "text": "Suuq",
+          "say": "sook",
+          "gloss": {
+            "en": "Market",
+            "fr": "Marché",
+            "ar": "سوق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "so-meat",
+          "theme": "market",
+          "text": "Hilib",
+          "say": "hee-lib",
+          "gloss": {
+            "en": "Meat",
+            "fr": "Viande",
+            "ar": "لحم"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "so-how-much",
+          "theme": "market",
+          "text": "Immisa?",
+          "say": "im-mee-sah",
+          "gloss": {
+            "en": "How much?",
+            "fr": "Combien ?",
+            "ar": "بكم؟"
+          },
+          "note": {
+            "en": "It asks both how much and how many.",
+            "fr": "Il sert à demander le prix ou la quantité.",
+            "ar": "تُستخدم للسؤال عن السعر أو العدد."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "so-water",
+          "theme": "market",
+          "text": "Biyo",
+          "say": "bee-yoh",
+          "gloss": {
+            "en": "Water",
+            "fr": "Eau",
+            "ar": "ماء"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "so-car",
+          "theme": "travel",
+          "text": "Baabuur",
+          "say": "bah-boor",
+          "gloss": {
+            "en": "Car",
+            "fr": "Voiture",
+            "ar": "سيارة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "so-road",
+          "theme": "travel",
+          "text": "Jid",
+          "say": "jid",
+          "gloss": {
+            "en": "Road",
+            "fr": "Route",
+            "ar": "طريق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "so-where",
+          "theme": "travel",
+          "text": "Xaggee?",
+          "say": "hahg-geh",
+          "gloss": {
+            "en": "Where?",
+            "fr": "Où ?",
+            "ar": "أين؟"
+          },
+          "note": {
+            "en": "The letter x is a strong h from the throat.",
+            "fr": "La lettre x est un h fort venu de la gorge.",
+            "ar": "حرف x يُنطق مثل الحاء."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        }
+      ]
+    },
+    {
+      "code": "ln",
+      "key": "lingala",
+      "endonym": "Lingala",
+      "name": {
+        "en": "Lingala",
+        "fr": "Lingala",
+        "ar": "اللينغالا"
+      },
+      "region": "central",
+      "variety": null,
+      "art": "assets/images/lang_lingala.png",
+      "available": true,
+      "tonal": true,
+      "words": [
+        {
+          "id": "ln-hello",
+          "theme": "greeting",
+          "text": "Mbote",
+          "say": "mboh-teh",
+          "gloss": {
+            "en": "Hello",
+            "fr": "Bonjour",
+            "ar": "مرحبًا"
+          },
+          "note": {
+            "en": "You can use this greeting at any time of day.",
+            "fr": "Cette salutation s'utilise à toute heure de la journée.",
+            "ar": "يمكنك استخدام هذه التحية في أي وقت من اليوم."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ln-are-you-well",
+          "theme": "greeting",
+          "text": "Ozali malamu?",
+          "say": "oh-zah-lee mah-lah-moo",
+          "gloss": {
+            "en": "Are you well?",
+            "fr": "Tu vas bien ?",
+            "ar": "هل أنت بخير؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "ln-im-well",
+          "theme": "greeting",
+          "text": "Nazali malamu",
+          "say": "nah-zah-lee mah-lah-moo",
+          "gloss": {
+            "en": "I'm well",
+            "fr": "Je vais bien",
+            "ar": "أنا بخير"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "ln-thank-you",
+          "theme": "greeting",
+          "text": "Matondi",
+          "say": "mah-ton-dee",
+          "gloss": {
+            "en": "Thank you",
+            "fr": "Merci",
+            "ar": "شكرًا"
+          },
+          "note": {
+            "en": "In Kinshasa you will also hear matondo.",
+            "fr": "À Kinshasa, on entend aussi matondo.",
+            "ar": "في كينشاسا ستسمع أيضًا matondo."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ln-mother",
+          "theme": "family",
+          "text": "Mama",
+          "say": "mah-mah",
+          "gloss": {
+            "en": "Mother",
+            "fr": "Mère",
+            "ar": "أم"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "ln-father",
+          "theme": "family",
+          "text": "Tata",
+          "say": "tah-tah",
+          "gloss": {
+            "en": "Father",
+            "fr": "Père",
+            "ar": "أب"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "ln-child",
+          "theme": "family",
+          "text": "Mwana",
+          "say": "mwah-nah",
+          "gloss": {
+            "en": "Child",
+            "fr": "Enfant",
+            "ar": "طفل"
+          },
+          "note": {
+            "en": "More than one child is bana.",
+            "fr": "Au pluriel, on dit bana.",
+            "ar": "جمعها bana."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "ln-family",
+          "theme": "family",
+          "text": "Libota",
+          "say": "lee-boh-tah",
+          "gloss": {
+            "en": "Family",
+            "fr": "Famille",
+            "ar": "عائلة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "ln-market",
+          "theme": "market",
+          "text": "Zando",
+          "say": "zahn-doh",
+          "gloss": {
+            "en": "Market",
+            "fr": "Marché",
+            "ar": "سوق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ln-money",
+          "theme": "market",
+          "text": "Mbongo",
+          "say": "mbon-goh",
+          "gloss": {
+            "en": "Money",
+            "fr": "Argent",
+            "ar": "مال"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ln-how-much",
+          "theme": "market",
+          "text": "Ezali talo boni?",
+          "say": "eh-zah-lee tah-loh boh-nee",
+          "gloss": {
+            "en": "How much?",
+            "fr": "Combien ?",
+            "ar": "بكم؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "ln-water",
+          "theme": "market",
+          "text": "Mai",
+          "say": "mah-ee",
+          "gloss": {
+            "en": "Water",
+            "fr": "Eau",
+            "ar": "ماء"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "ln-car",
+          "theme": "travel",
+          "text": "Motuka",
+          "say": "moh-too-kah",
+          "gloss": {
+            "en": "Car",
+            "fr": "Voiture",
+            "ar": "سيارة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "ln-road",
+          "theme": "travel",
+          "text": "Nzela",
+          "say": "nzeh-lah",
+          "gloss": {
+            "en": "Road",
+            "fr": "Route",
+            "ar": "طريق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "ln-where",
+          "theme": "travel",
+          "text": "Wapi?",
+          "say": "wah-pee",
+          "gloss": {
+            "en": "Where?",
+            "fr": "Où ?",
+            "ar": "أين؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        }
+      ]
+    },
+    {
+      "code": "sn",
+      "key": "shona",
+      "endonym": "chiShona",
+      "name": {
+        "en": "Shona",
+        "fr": "Shona",
+        "ar": "الشونا"
+      },
+      "region": "south",
+      "variety": null,
+      "art": "assets/images/lang_shona.png",
+      "available": true,
+      "tonal": true,
+      "words": [
+        {
+          "id": "sn-hello",
+          "theme": "greeting",
+          "text": "Mhoro",
+          "say": "MHOH-roh",
+          "gloss": {
+            "en": "Hello",
+            "fr": "Salut",
+            "ar": "مرحبًا"
+          },
+          "note": {
+            "en": "For a group or to be polite, say Mhoroi.",
+            "fr": "Pour un groupe ou par politesse, dites Mhoroi.",
+            "ar": "للمجموعة أو للتأدب قل Mhoroi."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sn-good-morning",
+          "theme": "greeting",
+          "text": "Mangwanani",
+          "say": "mahn-gwah-NAH-nee",
+          "gloss": {
+            "en": "Good morning",
+            "fr": "Bonjour",
+            "ar": "صباح الخير"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sn-how-are-you",
+          "theme": "greeting",
+          "text": "Makadii?",
+          "say": "mah-kah-DEE-ee",
+          "gloss": {
+            "en": "How are you?",
+            "fr": "Comment ça va ?",
+            "ar": "كيف حالك؟"
+          },
+          "note": {
+            "en": "A polite form, good for elders and strangers.",
+            "fr": "Une forme polie, pour les aînés et les inconnus.",
+            "ar": "صيغة مهذبة تناسب كبار السن والغرباء."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sn-thank-you",
+          "theme": "greeting",
+          "text": "Ndatenda",
+          "say": "ndah-TEN-dah",
+          "gloss": {
+            "en": "Thank you",
+            "fr": "Merci",
+            "ar": "شكرًا"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sn-mother",
+          "theme": "family",
+          "text": "Amai",
+          "say": "ah-MAH-ee",
+          "gloss": {
+            "en": "Mother",
+            "fr": "Mère",
+            "ar": "أم"
+          },
+          "note": {
+            "en": "Also a polite way to address a woman.",
+            "fr": "Sert aussi à s'adresser poliment à une femme.",
+            "ar": "تُستخدم أيضًا لمخاطبة امرأة بأدب."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "sn-father",
+          "theme": "family",
+          "text": "Baba",
+          "say": "BAH-bah",
+          "gloss": {
+            "en": "Father",
+            "fr": "Père",
+            "ar": "أب"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "sn-child",
+          "theme": "family",
+          "text": "Mwana",
+          "say": "MWAH-nah",
+          "gloss": {
+            "en": "Child",
+            "fr": "Enfant",
+            "ar": "طفل"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "word-repo"
+        },
+        {
+          "id": "sn-family",
+          "theme": "family",
+          "text": "Mhuri",
+          "say": "MHOO-ree",
+          "gloss": {
+            "en": "Family",
+            "fr": "Famille",
+            "ar": "عائلة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "sn-market",
+          "theme": "market",
+          "text": "Musika",
+          "say": "moo-SEE-kah",
+          "gloss": {
+            "en": "Market",
+            "fr": "Marché",
+            "ar": "سوق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sn-money",
+          "theme": "market",
+          "text": "Mari",
+          "say": "MAH-ree",
+          "gloss": {
+            "en": "Money",
+            "fr": "Argent",
+            "ar": "مال"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sn-how-much",
+          "theme": "market",
+          "text": "Imarii?",
+          "say": "ee-mah-REE-ee",
+          "gloss": {
+            "en": "How much?",
+            "fr": "Combien ?",
+            "ar": "بكم؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "sn-water",
+          "theme": "market",
+          "text": "Mvura",
+          "say": "MVOO-rah",
+          "gloss": {
+            "en": "Water",
+            "fr": "Eau",
+            "ar": "ماء"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sn-car",
+          "theme": "travel",
+          "text": "Mota",
+          "say": "MOH-tah",
+          "gloss": {
+            "en": "Car",
+            "fr": "Voiture",
+            "ar": "سيارة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "sn-road",
+          "theme": "travel",
+          "text": "Mugwagwa",
+          "say": "moo-GWAH-gwah",
+          "gloss": {
+            "en": "Road",
+            "fr": "Route",
+            "ar": "طريق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "sn-where",
+          "theme": "travel",
+          "text": "Kupi?",
+          "say": "KOO-pee",
+          "gloss": {
+            "en": "Where?",
+            "fr": "Où ?",
+            "ar": "أين؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        }
+      ]
+    },
+    {
+      "code": "af",
+      "key": "afrikaans",
+      "endonym": "Afrikaans",
+      "name": {
+        "en": "Afrikaans",
+        "fr": "Afrikaans",
+        "ar": "الأفريكانية"
+      },
+      "region": "south",
+      "variety": null,
+      "art": "assets/images/lang_afrikaans.png",
+      "available": true,
+      "tonal": false,
+      "words": [
+        {
+          "id": "af-good-morning",
+          "theme": "greeting",
+          "text": "Goeie môre",
+          "say": "KHOO-yuh MAW-ruh",
+          "gloss": {
+            "en": "Good morning",
+            "fr": "Bonjour",
+            "ar": "صباح الخير"
+          },
+          "note": {
+            "en": "The g is a rough sound from the back of the throat.",
+            "fr": "Le g est un son rauque, au fond de la gorge.",
+            "ar": "حرف g يُنطق مثل الخاء."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "af-how-are-you",
+          "theme": "greeting",
+          "text": "Hoe gaan dit?",
+          "say": "hoo KHAHN dit",
+          "gloss": {
+            "en": "How are you?",
+            "fr": "Comment ça va ?",
+            "ar": "كيف حالك؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "af-thank-you",
+          "theme": "greeting",
+          "text": "Dankie",
+          "say": "DAHN-kee",
+          "gloss": {
+            "en": "Thank you",
+            "fr": "Merci",
+            "ar": "شكرًا"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "af-goodbye",
+          "theme": "greeting",
+          "text": "Totsiens",
+          "say": "tot-SEENS",
+          "gloss": {
+            "en": "Goodbye",
+            "fr": "Au revoir",
+            "ar": "مع السلامة"
+          },
+          "note": {
+            "en": "It means until we see each other.",
+            "fr": "Cela veut dire jusqu'à ce qu'on se revoie.",
+            "ar": "معناها إلى أن نلتقي."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "af-mother",
+          "theme": "family",
+          "text": "Ma",
+          "say": "mah",
+          "gloss": {
+            "en": "Mother",
+            "fr": "Mère",
+            "ar": "أم"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "af-father",
+          "theme": "family",
+          "text": "Pa",
+          "say": "pah",
+          "gloss": {
+            "en": "Father",
+            "fr": "Père",
+            "ar": "أب"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "af-family",
+          "theme": "family",
+          "text": "Gesin",
+          "say": "khuh-SIN",
+          "gloss": {
+            "en": "Family",
+            "fr": "Famille",
+            "ar": "عائلة"
+          },
+          "note": {
+            "en": "This means the family that lives together.",
+            "fr": "Cela désigne la famille qui vit ensemble.",
+            "ar": "تعني الأسرة التي تعيش معًا."
+          },
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "af-child",
+          "theme": "family",
+          "text": "Kind",
+          "say": "kint",
+          "gloss": {
+            "en": "Child",
+            "fr": "Enfant",
+            "ar": "طفل"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "af-money",
+          "theme": "market",
+          "text": "Geld",
+          "say": "khelt",
+          "gloss": {
+            "en": "Money",
+            "fr": "Argent",
+            "ar": "مال"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "af-how-much",
+          "theme": "market",
+          "text": "Hoeveel kos dit?",
+          "say": "HOO-feel kos dit",
+          "gloss": {
+            "en": "How much?",
+            "fr": "Combien ?",
+            "ar": "بكم؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "af-cheap",
+          "theme": "market",
+          "text": "Goedkoop",
+          "say": "khoot-KOHP",
+          "gloss": {
+            "en": "Cheap",
+            "fr": "Bon marché",
+            "ar": "رخيص"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "af-food",
+          "theme": "market",
+          "text": "Kos",
+          "say": "kos",
+          "gloss": {
+            "en": "Food",
+            "fr": "Nourriture",
+            "ar": "طعام"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "af-car",
+          "theme": "travel",
+          "text": "Motor",
+          "say": "MOH-tor",
+          "gloss": {
+            "en": "Car",
+            "fr": "Voiture",
+            "ar": "سيارة"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "legacy-a1"
+        },
+        {
+          "id": "af-road",
+          "theme": "travel",
+          "text": "Pad",
+          "say": "paht",
+          "gloss": {
+            "en": "Road",
+            "fr": "Route",
+            "ar": "طريق"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        },
+        {
+          "id": "af-where",
+          "theme": "travel",
+          "text": "Waar?",
+          "say": "vahr",
+          "gloss": {
+            "en": "Where?",
+            "fr": "Où ?",
+            "ar": "أين؟"
+          },
+          "note": null,
+          "tones": [],
+          "audio": null,
+          "audio_slow": null,
+          "source": "editorial"
+        }
+      ]
+    },
+    {
+      "code": "ar-maghreb",
+      "key": "darija",
+      "endonym": "الدارجة",
+      "name": {
+        "en": "Darija",
+        "fr": "Darija",
+        "ar": "الدارجة"
+      },
+      "region": "north",
+      "variety": null,
+      "art": null,
+      "available": false,
+      "tonal": false,
+      "words": []
+    },
+    {
+      "code": "ber",
+      "key": "tamazight",
+      "endonym": "ⵜⴰⵎⴰⵣⵉⵖⵜ",
+      "name": {
+        "en": "Tamazight",
+        "fr": "Tamazight",
+        "ar": "الأمازيغية"
+      },
+      "region": "north",
+      "variety": null,
+      "art": null,
+      "available": false,
+      "tonal": false,
+      "words": []
+    }
+  ]
+}
