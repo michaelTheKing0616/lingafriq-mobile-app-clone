@@ -6,6 +6,7 @@ Branch `grokbot/takeover-8823`. Counts are in `docs/build/STATE.md`.
 
 ## Current card
 None in flight. Every card started in this session is closed or recorded as partial.
+Stopped at `b66cd2c3` ("Rewrite STATE.md after the first backlog batch") when Tope cancelled the run to save usage. The last card handled was F-033. All six CI workflows passed on `b66cd2c3`. Resume with F-015.
 
 ## Done
 - Onboarding v2. See `docs/build/onboarding-v2-pack/REPORT.md`.
