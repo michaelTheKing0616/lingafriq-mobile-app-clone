@@ -987,3 +987,4 @@ E-P9-VILLAGE,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (17 Done); epi
 P1-006,build,T4,grok-5,n/a,n/a,1,blocked,AC1 and AC3 met; needs EXT-21 revocation and a release binary scan
 P1-001,build,T4,grok-5,n/a,n/a,1,blocked,Tooling built; revocation and purge are human-run
 P1-004,build,T4,grok-5,n/a,n/a,1,pass,docs/build/adr/ADR-041-secrets-manager.md (sign-off D27); test/security/test_adr_041.py
+P1-005,build,T4,grok-5,n/a,n/a,1,pass,Schedule starts once merged to the default branch
