@@ -1,0 +1,13 @@
+# Paths removed from every commit by purge_history.sh (git filter-repo syntax).
+glob:sample.json
+glob:**/sample.json
+glob:*firebase-adminsdk*.json
+glob:**/*firebase-adminsdk*.json
+glob:AuthKey_*.p8
+glob:**/AuthKey_*.p8
+glob:.env
+glob:**/.env
+glob:.env.production
+glob:**/.env.production
+glob:.env.local
+glob:**/.env.local
