@@ -1,0 +1,35 @@
+name: Secret rotation reminder
+
+on:
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Print due secrets without opening issues
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Test the reminder
+        run: node --test test/security/rotation_due.test.mjs
+
+      - name: Open issues for due secrets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            node scripts/security/rotation_due.mjs --dry-run
+          else
+            node scripts/security/rotation_due.mjs
+          fi

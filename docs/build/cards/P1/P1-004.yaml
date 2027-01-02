@@ -50,11 +50,10 @@ dod_evidence:
 risks: []
 gate: G1
 external_blockers: []
-status: Draft
+status: Done
 evidence:
-- "Audited 2027-01-02: partial. Met: none"
-- "AC1 open: D27 picks Doppler, but no ADR covers cost, rotation, CI and Workload Identity"
-- "Next: Write an ADR for the D27 Doppler choice comparing three options on cost, rotation, CI and Workload Identity, with a content test."
+- "docs/build/adr/ADR-041-secrets-manager.md (sign-off D27)"
+- "test/security/test_adr_041.py"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

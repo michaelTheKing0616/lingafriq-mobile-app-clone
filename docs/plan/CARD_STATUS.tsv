@@ -278,7 +278,7 @@ P0-VER-23	Blocked-External	Obtain data licence cost quotes	P0/P0-VER-23.yaml
 P1-001	Blocked-External	Write history-purge script and key revocation checklist	P1/P1-001.yaml
 P1-002	Blocked-External	Remove committed credentials and load Firebase key from secret store	P1/P1-002.yaml
 P1-003	Partial	Add gitleaks config, pre-commit hook and blocking CI gate	P1/P1-003.yaml
-P1-004	Partial	Decide secrets manager (Doppler, 1Password or GCP)	P1/P1-004.yaml
+P1-004	Done	Decide secrets manager (Doppler, 1Password or GCP)	P1/P1-004.yaml
 P1-005	Draft	Add quarterly secret-rotation calendar and reminder workflow	P1/P1-005.yaml
 P1-006	Blocked-External	Strip AI provider keys from client builds and add guard	P1/P1-006.yaml
 P1-007	Done	Build authenticated AI gateway with server-owned prompt templates	P1/P1-007.yaml

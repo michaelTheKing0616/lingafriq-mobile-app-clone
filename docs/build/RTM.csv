@@ -1219,7 +1219,7 @@ EP-§13.1-27,ELEVATION,§13.1:L1868-L1869,requirement,Play Integrity / App Attes
 EP-§13.1-28,ELEVATION,§13.1:L1869-L1870,requirement,Obfuscate release builds (--obfuscate --split-debug-info,P1,agent,P1-056,Verified-Done
 EP-§13.1-29,ELEVATION,§13.1:L1870,informational,"the release workflow has split-debug-info, add obfuscate",P1,agent,P1-056,Verified-Done
 EP-§13.1-30,ELEVATION,§13.1:L1871,requirement,gitleaks in pre-commit and CI,P1,agent,P1-003;P2-003,Mapped
-EP-§13.1-31,ELEVATION,§13.1:L1871-L1872,decision,"a secrets manager (Doppler, 1Password, GCP Secret Manager)",P1,Tope,P1-004,Mapped
+EP-§13.1-31,ELEVATION,§13.1:L1871-L1872,decision,"a secrets manager (Doppler, 1Password, GCP Secret Manager)",P1,Tope,P1-004,Verified-Done
 EP-§13.1-32,ELEVATION,§13.1:L1872,requirement,a quarterly rotation calendar,P1,agent,P1-005,Mapped
 EP-§13.1-33,ELEVATION,§13.1:L1872-L1873,requirement,scripts/secrets-hygiene-check.mjs exists; wire it into CI as a blocking step,P1,agent,P1-003;P2-003,Mapped
 EP-§13.1-34,ELEVATION,§13.1:L1874,requirement,Dependabot/Renovate,P1,agent,P1-057;P2-006,Verified-Done
