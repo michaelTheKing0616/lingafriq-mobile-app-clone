@@ -747,7 +747,7 @@ Route<dynamic>? generateAppRoute(RouteSettings settings) {
     'passport-proctored': (_) {
       final p = PassportRouteArgs.parseProctored(settings.arguments);
       return PassportProctoredSessionScreen(
-        language: p.language,
+        language: namedRouteLanguageArg(settings.arguments) ?? '',
         proctorMode: p.proctorMode,
       );
     },

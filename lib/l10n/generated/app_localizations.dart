@@ -22669,6 +22669,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We hid this item because we do not have permission to share it.'**
   String get learnF028Hidden;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get f033Name;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'A speaking test that can earn you a credential'**
+  String get f033MeHint;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport opens at {level}'**
+  String f033LockedTitle(String level);
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport is a speaking test. If you pass, you get a credential that others can check.'**
+  String get f033LockedBody;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'What you need'**
+  String get f033NeedTitle;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach level {level} or higher in this language.'**
+  String f033NeedLevel(String level);
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your level must come from a level check that our server confirms.'**
+  String get f033NeedCheck;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your level now: {level}'**
+  String f033YourLevel(String level);
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep practicing. When you feel ready, take the level check again.'**
+  String get f033BelowBody;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'We do not know your level yet'**
+  String get f033Unknown;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the level check to find out where you are.'**
+  String get f033UnknownBody;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the level check'**
+  String get f033Check;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake the level check'**
+  String get f033Recheck;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get f033Back;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your level'**
+  String get f033Loading;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not read your level'**
+  String get f033ErrorTitle;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport stays closed until we can check it.'**
+  String get f033ErrorBody;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get f033Retry;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'The level check did not open. Try again.'**
+  String get f033CheckFailed;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a language first'**
+  String get f033NoLanguageTitle;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'We need to know which language you are learning before you can use Passport.'**
+  String get f033NoLanguageBody;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start'**
+  String get f033ReadyTitle;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your level is {level}, so you can take the Passport speaking test.'**
+  String f033ReadyBody(String level);
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'We record your voice and send it to our server to score it.'**
+  String get f033RuleVoice;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay in the app during the test. If you leave, a reviewer checks your test.'**
+  String get f033RuleStay;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a quiet room and speak on your own.'**
+  String get f033RuleQuiet;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'You get a credential only when our server can score your test.'**
+  String get f033RuleResult;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and start'**
+  String get f033Agree;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave for now'**
+  String get f033Decline;
 }
 
 class _AppLocalizationsDelegate

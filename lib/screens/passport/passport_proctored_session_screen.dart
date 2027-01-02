@@ -8,10 +8,13 @@ import 'package:lingafriq/services/passport/passport_service.dart';
 import 'package:lingafriq/services/voice/audio_recording_service.dart';
 import 'package:lingafriq/utils/polie_design_tokens.dart';
 import 'package:lingafriq/screens/passport/passport_credential_screen.dart';
+import 'package:lingafriq/screens/passport/passport_gate.dart';
 
-enum _CatPhase { rules, active, flagged, resultUnsure, error }
+enum _CatPhase { active, flagged, resultUnsure, error }
 
-class PassportProctoredSessionScreen extends ConsumerStatefulWidget {
+/// Opens the speaking test only for learners at A2 or above who agreed
+/// to its rules. An empty [language] means the learner's stored one.
+class PassportProctoredSessionScreen extends StatelessWidget {
   final String language;
   final String proctorMode;
   final String? resumeSessionId;
@@ -24,17 +27,40 @@ class PassportProctoredSessionScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<PassportProctoredSessionScreen> createState() => _PassportProctoredSessionScreenState();
+  Widget build(BuildContext context) => PassportGate(
+        language: language,
+        child: (resolved) => _Session(
+          language: passportLanguage(resolved),
+          proctorMode: proctorMode,
+          resumeSessionId: resumeSessionId,
+        ),
+      );
 }
 
-class _PassportProctoredSessionScreenState extends ConsumerState<PassportProctoredSessionScreen>
+/// Built only after the learner agreed, so consent may be sent.
+class _Session extends ConsumerStatefulWidget {
+  final String language;
+  final String proctorMode;
+  final String? resumeSessionId;
+
+  const _Session({
+    required this.language,
+    required this.proctorMode,
+    this.resumeSessionId,
+  });
+
+  @override
+  ConsumerState<_Session> createState() => _PassportProctoredSessionScreenState();
+}
+
+class _PassportProctoredSessionScreenState extends ConsumerState<_Session>
     with WidgetsBindingObserver {
-  final _svc = PassportService();
+  late final PassportService _svc = ref.read(passportServiceProvider);
   final _rec = AudioRecordingService();
 
   bool _busy = true;
   String? _error;
-  _CatPhase _phase = _CatPhase.rules;
+  _CatPhase _phase = _CatPhase.error;
   PassportSessionStart? _session;
   String? _sessionToken;
   int _idx = 0;
@@ -47,7 +73,10 @@ class _PassportProctoredSessionScreenState extends ConsumerState<PassportProctor
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    unawaited(_bootstrap());
+    // _bootstrap reads the theme, which is not ready inside initState.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_bootstrap());
+    });
   }
 
   @override
@@ -92,7 +121,7 @@ class _PassportProctoredSessionScreenState extends ConsumerState<PassportProctor
         setState(() {
           _session = s;
           _sessionToken = s.sessionToken;
-          _phase = _CatPhase.rules;
+          _phase = _CatPhase.active;
           _busy = false;
         });
       }
@@ -109,11 +138,6 @@ class _PassportProctoredSessionScreenState extends ConsumerState<PassportProctor
         _busy = false;
       });
     }
-  }
-
-  void _acceptRules() {
-    if (_session == null) return;
-    setState(() => _phase = _CatPhase.active);
   }
 
   Future<void> _reportFlag(String reason) async {
@@ -282,7 +306,6 @@ class _PassportProctoredSessionScreenState extends ConsumerState<PassportProctor
 
   @override
   Widget build(BuildContext context) {
-    final rules = _session?.rules ?? const {};
     return PopScope(
       canPop: _phase != _CatPhase.active || !_rec.isRecording,
       onPopInvokedWithResult: (didPop, result) async {
@@ -301,50 +324,14 @@ class _PassportProctoredSessionScreenState extends ConsumerState<PassportProctor
             padding: EdgeInsets.all(PolieSpacing.lg),
             child: _busy && _session == null
                 ? const Center(child: CircularProgressIndicator())
-                : _buildBody(context, rules),
+                : _buildBody(context),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context, Map<String, dynamic> rules) {
-    if (_phase == _CatPhase.rules) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Before you begin',
-            style: PolieTypography.h2(context).copyWith(color: PolieColors.textPrimary),
-          ),
-          SizedBox(height: PolieSpacing.md),
-          Text(
-            'Stay in the app while you record. Use a quiet room and speak alone — we only keep audio long enough to score, then delete it.',
-            style: PolieTypography.body(context).copyWith(color: PolieColors.textSecondary),
-          ),
-          SizedBox(height: PolieSpacing.sm),
-          Text(
-            'Max break: ${rules['maxBreakSec'] ?? 10}s. Voice consent is required for this proctored check.',
-            style: PolieTypography.bodySmall(context).copyWith(color: PolieColors.textSecondary),
-          ),
-          const Spacer(),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _session == null ? null : _acceptRules,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: PolieColors.electricTeal,
-                foregroundColor: PolieColors.obsidian,
-                minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(PolieRadius.md)),
-              ),
-              child: const Text('I understand — start'),
-            ),
-          ),
-        ],
-      );
-    }
-
+  Widget _buildBody(BuildContext context) {
     if (_phase == _CatPhase.flagged) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

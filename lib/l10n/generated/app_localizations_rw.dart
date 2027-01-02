@@ -13143,4 +13143,107 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get learnF028Hidden =>
       'We hid this item because we do not have permission to share it.';
+
+  @override
+  String get f033Name => 'Passport';
+
+  @override
+  String get f033MeHint => 'A speaking test that can earn you a credential';
+
+  @override
+  String f033LockedTitle(String level) {
+    return 'Passport opens at $level';
+  }
+
+  @override
+  String get f033LockedBody =>
+      'Passport is a speaking test. If you pass, you get a credential that others can check.';
+
+  @override
+  String get f033NeedTitle => 'What you need';
+
+  @override
+  String f033NeedLevel(String level) {
+    return 'Reach level $level or higher in this language.';
+  }
+
+  @override
+  String get f033NeedCheck =>
+      'Your level must come from a level check that our server confirms.';
+
+  @override
+  String f033YourLevel(String level) {
+    return 'Your level now: $level';
+  }
+
+  @override
+  String get f033BelowBody =>
+      'Keep practicing. When you feel ready, take the level check again.';
+
+  @override
+  String get f033Unknown => 'We do not know your level yet';
+
+  @override
+  String get f033UnknownBody =>
+      'Take the level check to find out where you are.';
+
+  @override
+  String get f033Check => 'Take the level check';
+
+  @override
+  String get f033Recheck => 'Retake the level check';
+
+  @override
+  String get f033Back => 'Go back';
+
+  @override
+  String get f033Loading => 'Checking your level';
+
+  @override
+  String get f033ErrorTitle => 'We could not read your level';
+
+  @override
+  String get f033ErrorBody => 'Passport stays closed until we can check it.';
+
+  @override
+  String get f033Retry => 'Try again';
+
+  @override
+  String get f033CheckFailed => 'The level check did not open. Try again.';
+
+  @override
+  String get f033NoLanguageTitle => 'Choose a language first';
+
+  @override
+  String get f033NoLanguageBody =>
+      'We need to know which language you are learning before you can use Passport.';
+
+  @override
+  String get f033ReadyTitle => 'Before you start';
+
+  @override
+  String f033ReadyBody(String level) {
+    return 'Your level is $level, so you can take the Passport speaking test.';
+  }
+
+  @override
+  String get f033RuleVoice =>
+      'We record your voice and send it to our server to score it.';
+
+  @override
+  String get f033RuleStay =>
+      'Stay in the app during the test. If you leave, a reviewer checks your test.';
+
+  @override
+  String get f033RuleQuiet => 'Find a quiet room and speak on your own.';
+
+  @override
+  String get f033RuleResult =>
+      'You get a credential only when our server can score your test.';
+
+  @override
+  String get f033Agree => 'Agree and start';
+
+  @override
+  String get f033Decline => 'Leave for now';
 }

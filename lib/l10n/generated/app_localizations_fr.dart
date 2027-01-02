@@ -13227,4 +13227,109 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get learnF028Hidden =>
       'Nous avons masqué cet élément, car nous n’avons pas l’autorisation de le partager.';
+
+  @override
+  String get f033Name => 'Passeport';
+
+  @override
+  String get f033MeHint => 'Un test oral qui peut vous donner une attestation';
+
+  @override
+  String f033LockedTitle(String level) {
+    return 'Le Passeport s’ouvre au niveau $level';
+  }
+
+  @override
+  String get f033LockedBody =>
+      'Le Passeport est un test oral. Si vous réussissez, vous recevez une attestation que d’autres peuvent vérifier.';
+
+  @override
+  String get f033NeedTitle => 'Ce qu’il vous faut';
+
+  @override
+  String f033NeedLevel(String level) {
+    return 'Atteignez le niveau $level ou plus dans cette langue.';
+  }
+
+  @override
+  String get f033NeedCheck =>
+      'Votre niveau doit venir d’un test de niveau confirmé par notre serveur.';
+
+  @override
+  String f033YourLevel(String level) {
+    return 'Votre niveau actuel : $level';
+  }
+
+  @override
+  String get f033BelowBody =>
+      'Continuez à vous entraîner. Quand vous vous sentez prêt, refaites le test de niveau.';
+
+  @override
+  String get f033Unknown => 'Nous ne connaissons pas encore votre niveau';
+
+  @override
+  String get f033UnknownBody =>
+      'Faites le test de niveau pour savoir où vous en êtes.';
+
+  @override
+  String get f033Check => 'Faire le test de niveau';
+
+  @override
+  String get f033Recheck => 'Refaire le test de niveau';
+
+  @override
+  String get f033Back => 'Revenir';
+
+  @override
+  String get f033Loading => 'Vérification de votre niveau';
+
+  @override
+  String get f033ErrorTitle => 'Impossible de lire votre niveau';
+
+  @override
+  String get f033ErrorBody =>
+      'Le Passeport reste fermé tant que nous ne pouvons pas le vérifier.';
+
+  @override
+  String get f033Retry => 'Réessayer';
+
+  @override
+  String get f033CheckFailed =>
+      'Le test de niveau ne s’est pas ouvert. Réessayez.';
+
+  @override
+  String get f033NoLanguageTitle => 'Choisissez d’abord une langue';
+
+  @override
+  String get f033NoLanguageBody =>
+      'Nous devons savoir quelle langue vous apprenez avant que vous puissiez utiliser le Passeport.';
+
+  @override
+  String get f033ReadyTitle => 'Avant de commencer';
+
+  @override
+  String f033ReadyBody(String level) {
+    return 'Votre niveau est $level, vous pouvez donc passer le test oral du Passeport.';
+  }
+
+  @override
+  String get f033RuleVoice =>
+      'Nous enregistrons votre voix et l’envoyons à notre serveur pour l’évaluer.';
+
+  @override
+  String get f033RuleStay =>
+      'Restez dans l’application pendant le test. Si vous partez, un examinateur vérifie votre test.';
+
+  @override
+  String get f033RuleQuiet => 'Trouvez une pièce calme et parlez seul.';
+
+  @override
+  String get f033RuleResult =>
+      'Vous recevez une attestation seulement si notre serveur peut évaluer votre test.';
+
+  @override
+  String get f033Agree => 'Accepter et commencer';
+
+  @override
+  String get f033Decline => 'Quitter pour l’instant';
 }

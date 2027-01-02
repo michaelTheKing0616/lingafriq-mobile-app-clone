@@ -13198,4 +13198,105 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get learnF028Hidden =>
       'أخفينا هذا العنصر لأنه ليس لدينا إذن بمشاركته.';
+
+  @override
+  String get f033Name => 'جواز السفر';
+
+  @override
+  String get f033MeHint => 'اختبار تحدث يمكنك أن تنال به شهادة';
+
+  @override
+  String f033LockedTitle(String level) {
+    return 'يُفتح جواز السفر عند المستوى $level';
+  }
+
+  @override
+  String get f033LockedBody =>
+      'جواز السفر اختبار تحدث. إذا نجحت، تحصل على شهادة يمكن للآخرين التحقق منها.';
+
+  @override
+  String get f033NeedTitle => 'ما تحتاجه';
+
+  @override
+  String f033NeedLevel(String level) {
+    return 'بلوغ المستوى $level أو أعلى في هذه اللغة.';
+  }
+
+  @override
+  String get f033NeedCheck =>
+      'يجب أن يأتي مستواك من اختبار تحديد مستوى يؤكده خادمنا.';
+
+  @override
+  String f033YourLevel(String level) {
+    return 'مستواك الآن: $level';
+  }
+
+  @override
+  String get f033BelowBody =>
+      'واصل التدرّب. عندما تشعر أنك مستعد، أعد اختبار تحديد المستوى.';
+
+  @override
+  String get f033Unknown => 'لا نعرف مستواك بعد';
+
+  @override
+  String get f033UnknownBody => 'أجرِ اختبار تحديد المستوى لتعرف أين وصلت.';
+
+  @override
+  String get f033Check => 'أجرِ اختبار تحديد المستوى';
+
+  @override
+  String get f033Recheck => 'أعد اختبار تحديد المستوى';
+
+  @override
+  String get f033Back => 'ارجع';
+
+  @override
+  String get f033Loading => 'جارٍ التحقق من مستواك';
+
+  @override
+  String get f033ErrorTitle => 'تعذّرت قراءة مستواك';
+
+  @override
+  String get f033ErrorBody => 'يبقى جواز السفر مغلقًا حتى نتمكن من التحقق منه.';
+
+  @override
+  String get f033Retry => 'حاول مرة أخرى';
+
+  @override
+  String get f033CheckFailed => 'لم يُفتح اختبار تحديد المستوى. حاول مرة أخرى.';
+
+  @override
+  String get f033NoLanguageTitle => 'اختر لغة أولًا';
+
+  @override
+  String get f033NoLanguageBody =>
+      'نحتاج إلى معرفة اللغة التي تتعلمها قبل أن تستخدم جواز السفر.';
+
+  @override
+  String get f033ReadyTitle => 'قبل أن تبدأ';
+
+  @override
+  String f033ReadyBody(String level) {
+    return 'مستواك $level، لذا يمكنك إجراء اختبار التحدث لجواز السفر.';
+  }
+
+  @override
+  String get f033RuleVoice => 'نسجّل صوتك ونرسله إلى خادمنا لتقييمه.';
+
+  @override
+  String get f033RuleStay =>
+      'ابقَ في التطبيق أثناء الاختبار. إذا غادرت، يراجع أحد المراجعين اختبارك.';
+
+  @override
+  String get f033RuleQuiet => 'ابحث عن غرفة هادئة وتحدّث بمفردك.';
+
+  @override
+  String get f033RuleResult =>
+      'تحصل على شهادة فقط عندما يتمكن خادمنا من تقييم اختبارك.';
+
+  @override
+  String get f033Agree => 'وافق وابدأ';
+
+  @override
+  String get f033Decline => 'غادر الآن';
 }
