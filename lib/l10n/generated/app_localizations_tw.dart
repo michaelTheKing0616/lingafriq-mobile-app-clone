@@ -12947,4 +12947,91 @@ class AppLocalizationsTw extends AppLocalizations {
 
   @override
   String get p3052GateChecking => 'Checking your account';
+
+  @override
+  String get f045TipTitle => 'Your goal this week';
+
+  @override
+  String get f045TipNext => 'You get a new goal every Monday.';
+
+  @override
+  String get f045TipFix => 'Use this sentence in your next chat.';
+
+  @override
+  String get f045TipFixWhy => 'Your coach corrected it in a recent chat.';
+
+  @override
+  String get f045TipLonger =>
+      'Make your replies longer. Add a reason or one more detail.';
+
+  @override
+  String f045TipLongerWhy(int count) {
+    return 'Average words per message in recent chats: $count.';
+  }
+
+  @override
+  String f045TipStay(int count) {
+    return 'Stay in each chat for at least $count messages.';
+  }
+
+  @override
+  String get f045TipStayWhy => 'Your recent chats ended quickly.';
+
+  @override
+  String f045TipTopic(String topic) {
+    return 'Try a new topic: $topic.';
+  }
+
+  @override
+  String get f045TipTopicWhy =>
+      'This topic did not come up in your recent chats.';
+
+  @override
+  String get f045TipAsk => 'End each reply with a question for your coach.';
+
+  @override
+  String get f045TipAskWhy =>
+      'Your recent chats went well. Questions keep a talk going.';
+
+  @override
+  String get f045NoTipTitle => 'No goal for this week yet';
+
+  @override
+  String get f045NoTipBody =>
+      'We need more recent messages to suggest one. Have a chat with your coach.';
+
+  @override
+  String f045Average(String count) {
+    return 'Words per message: $count';
+  }
+
+  @override
+  String f045Fixes(int count) {
+    return 'Corrections: $count';
+  }
+
+  @override
+  String get f045Section => 'Coach chats';
+
+  @override
+  String get f045Empty =>
+      'No chats saved yet. Talk with your coach to see your progress here.';
+
+  @override
+  String get f045Error => 'We could not load your chats.';
+
+  @override
+  String get f045Retry => 'Try again';
+
+  @override
+  String get f045Open => 'See all chat insights';
+
+  @override
+  String get f045Start => 'Start a chat';
+
+  @override
+  String get f045MeTitle => 'See my progress';
+
+  @override
+  String get f045MeHint => 'Your week and your coach chats';
 }

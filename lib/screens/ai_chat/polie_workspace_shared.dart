@@ -457,10 +457,14 @@ class PolieHarvestController {
       ValueNotifier<List<String>>(const <String>[]);
   final ValueNotifier<String?> currentTopic = ValueNotifier<String?>(null);
   final PolieChatTrackingSession session = PolieChatTrackingSession();
+
+  /// Saves the open chat when the screen goes away without a pop, as tabs do.
+  void Function()? onLeave;
   final List<PolieRoleplayTurnNote> roleplayNotes = <PolieRoleplayTurnNote>[];
   final List<PolieTutorTurnDraft> tutorTurns = <PolieTutorTurnDraft>[];
 
   void dispose() {
+    onLeave?.call();
     autoCorrectionEnabled.dispose();
     topicSuggestions.dispose();
     currentTopic.dispose();

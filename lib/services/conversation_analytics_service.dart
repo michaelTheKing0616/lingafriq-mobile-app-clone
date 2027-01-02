@@ -182,7 +182,10 @@ class ConversationAnalyticsService {
   }
 
   /// Save conversation analytics to local storage
-  Future<void> saveAnalytics(ConversationAnalytics analytics) async {
+  Future<void> saveAnalytics(
+    ConversationAnalytics analytics, {
+    bool sync = true,
+  }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
@@ -192,20 +195,33 @@ class ConversationAnalyticsService {
       _cachedAnalytics = analytics;
 
       // Sync to backend
-      await _syncToBackend(analytics);
+      if (sync) await _syncToBackend(analytics);
     } catch (e) {
       debugPrint('Error saving conversation analytics: $e');
     }
   }
 
-  /// Record a conversation session
-  Future<void> recordSession(ConversationSession session) async {
+  Future<void> _writes = Future<void>.value();
+
+  /// Record a conversation session. A session with a known id replaces the
+  /// stored one. Writes run one at a time so none is lost.
+  Future<void> recordSession(ConversationSession session, {bool sync = true}) {
+    final write = _writes.then((_) => _record(session, sync));
+    _writes = write.catchError((Object e) {
+      debugPrint('Error recording conversation session: $e');
+    });
+    return write;
+  }
+
+  Future<void> _record(ConversationSession session, bool sync) async {
     final analytics = await loadAnalytics(session.language);
 
     // Add session
     final updatedSessions = [
       session,
-      ...analytics.sessions,
+      ...analytics.sessions.where(
+        (s) => session.sessionId.isEmpty || s.sessionId != session.sessionId,
+      ),
     ].take(50).toList(); // Keep last 50
 
     // Recalculate analytics
@@ -215,7 +231,7 @@ class ConversationAnalyticsService {
       'last_activity': DateTime.now().toIso8601String(),
     });
 
-    await saveAnalytics(updatedAnalytics);
+    await saveAnalytics(updatedAnalytics, sync: sync);
   }
 
   /// Get topic suggestions based on conversation history

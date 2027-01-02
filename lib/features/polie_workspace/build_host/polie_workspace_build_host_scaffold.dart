@@ -143,6 +143,8 @@ Widget polieWorkspaceBuildHostScaffold(
               onSelected: (String value) async {
                 if (value == 'progress') {
                   host.openHarvestedProgress();
+                } else if (value == 'insights') {
+                  host.openCoachInsights();
                 } else if (value == 'surprise') {
                   await _openPolieMode(
                     host,
@@ -160,6 +162,11 @@ Widget polieWorkspaceBuildHostScaffold(
                   PopupMenuItem(
                     value: 'progress',
                     child: Text(l10n.shellProgress),
+                  ),
+                if (host.activeMode.value != PolieMode.conversation)
+                  PopupMenuItem(
+                    value: 'insights',
+                    child: Text(l10n.hubHSpeakCoach),
                   ),
                 PopupMenuItem(
                   value: 'surprise',

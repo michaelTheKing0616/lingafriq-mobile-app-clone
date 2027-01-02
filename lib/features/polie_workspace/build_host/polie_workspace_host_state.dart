@@ -216,13 +216,28 @@ class PolieWorkspaceHostState {
         polieAutoCorrectionDiffers(userText, correction)) {
       harvest.session.corrections.add(correction.trim());
     }
+    if (!context.mounted) return;
+    final integration = ref.read(aiChatIntegrationServiceProvider);
+    final language = targetLanguage;
+    // Saved after every turn so insights opened mid-chat include it.
+    unawaited(_saveConversation(integration, language, sync: false));
+    harvest.onLeave = () =>
+        unawaited(_flushConversation(integration, language));
   }
 
   void noteConversationTurnFailed() {
     harvest.session.recordError();
   }
 
-  Future<void> flushConversationTracking() async {
+  Future<void> flushConversationTracking() => _flushConversation(
+        ref.read(aiChatIntegrationServiceProvider),
+        targetLanguage,
+      );
+
+  Future<void> _flushConversation(
+    AiChatIntegrationService integration,
+    String language,
+  ) async {
     final PolieChatTrackingSession session = harvest.session;
     if (session.startedAt == null || session.flushed) return;
     final bool inConversation = screen.conversationOnly ||
@@ -230,7 +245,15 @@ class PolieWorkspaceHostState {
         session.messageCount > 0;
     if (!inConversation) return;
     session.flushed = true;
-    final integration = ref.read(aiChatIntegrationServiceProvider);
+    await _saveConversation(integration, language, sync: true);
+  }
+
+  Future<void> _saveConversation(
+    AiChatIntegrationService integration,
+    String language, {
+    required bool sync,
+  }) async {
+    final PolieChatTrackingSession session = harvest.session;
     final double fluency = integration.calculateConversationFluency(
       messageCount: session.messageCount,
       wordCount: session.wordCount,
@@ -239,7 +262,7 @@ class PolieWorkspaceHostState {
     );
     await integration.recordConversationSession(
       sessionId: session.startedAt!.millisecondsSinceEpoch.toString(),
-      language: targetLanguage,
+      language: language,
       startTime: session.startedAt!,
       messageCount: session.messageCount,
       wordCount: session.wordCount,
@@ -249,6 +272,15 @@ class PolieWorkspaceHostState {
       corrections: List<String>.from(session.corrections),
       vocabularyUsed: Map<String, int>.from(session.vocabularyUsed),
       metadata: const <String, dynamic>{},
+      sync: sync,
+    );
+  }
+
+  void openCoachInsights() {
+    navigateToConversationAnalytics(
+      context,
+      language: targetLanguage,
+      languageName: targetLanguage,
     );
   }
 
@@ -271,11 +303,7 @@ class PolieWorkspaceHostState {
           languageName: languageName,
         );
       case PolieProgressDashboard.conversation:
-        navigateToConversationAnalytics(
-          context,
-          language: languageName,
-          languageName: languageName,
-        );
+        openCoachInsights();
       case PolieProgressDashboard.vocabulary:
         navigateToVocabularyDashboard(
           context,

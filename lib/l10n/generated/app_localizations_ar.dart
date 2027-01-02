@@ -13004,4 +13004,89 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get p3052GateChecking => 'جارٍ التحقق من حسابك';
+
+  @override
+  String get f045TipTitle => 'هدفك هذا الأسبوع';
+
+  @override
+  String get f045TipNext => 'تحصل على هدف جديد كل يوم اثنين.';
+
+  @override
+  String get f045TipFix => 'استخدم هذه الجملة في محادثتك القادمة.';
+
+  @override
+  String get f045TipFixWhy => 'صحّحها مدرّبك في محادثة حديثة.';
+
+  @override
+  String get f045TipLonger => 'اجعل ردودك أطول. أضف سببًا أو تفصيلًا آخر.';
+
+  @override
+  String f045TipLongerWhy(int count) {
+    return 'متوسط الكلمات في كل رسالة في محادثاتك الأخيرة: $count.';
+  }
+
+  @override
+  String f045TipStay(int count) {
+    return 'ابقَ في كل محادثة $count رسائل على الأقل.';
+  }
+
+  @override
+  String get f045TipStayWhy => 'انتهت محادثاتك الأخيرة بسرعة.';
+
+  @override
+  String f045TipTopic(String topic) {
+    return 'جرّب موضوعًا جديدًا: $topic.';
+  }
+
+  @override
+  String get f045TipTopicWhy => 'لم يظهر هذا الموضوع في محادثاتك الأخيرة.';
+
+  @override
+  String get f045TipAsk => 'اختم كل رد بسؤال لمدرّبك.';
+
+  @override
+  String get f045TipAskWhy =>
+      'سارت محادثاتك الأخيرة جيدًا. الأسئلة تُبقي الحديث مستمرًا.';
+
+  @override
+  String get f045NoTipTitle => 'لا يوجد هدف لهذا الأسبوع بعد';
+
+  @override
+  String get f045NoTipBody =>
+      'نحتاج إلى مزيد من الرسائل الحديثة لنقترح هدفًا. تحدّث مع مدرّبك.';
+
+  @override
+  String f045Average(String count) {
+    return 'الكلمات في كل رسالة: $count';
+  }
+
+  @override
+  String f045Fixes(int count) {
+    return 'التصحيحات: $count';
+  }
+
+  @override
+  String get f045Section => 'محادثات المدرّب';
+
+  @override
+  String get f045Empty =>
+      'لا توجد محادثات محفوظة بعد. تحدّث مع مدرّبك لترى تقدّمك هنا.';
+
+  @override
+  String get f045Error => 'تعذّر تحميل محادثاتك.';
+
+  @override
+  String get f045Retry => 'حاول مرة أخرى';
+
+  @override
+  String get f045Open => 'اعرض كل ملاحظات المحادثة';
+
+  @override
+  String get f045Start => 'ابدأ محادثة';
+
+  @override
+  String get f045MeTitle => 'اعرض تقدّمي';
+
+  @override
+  String get f045MeHint => 'أسبوعك ومحادثاتك مع المدرّب';
 }

@@ -22333,6 +22333,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checking your account'**
   String get p3052GateChecking;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goal this week'**
+  String get f045TipTitle;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'You get a new goal every Monday.'**
+  String get f045TipNext;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this sentence in your next chat.'**
+  String get f045TipFix;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach corrected it in a recent chat.'**
+  String get f045TipFixWhy;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Make your replies longer. Add a reason or one more detail.'**
+  String get f045TipLonger;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Average words per message in recent chats: {count}.'**
+  String f045TipLongerWhy(int count);
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay in each chat for at least {count} messages.'**
+  String f045TipStay(int count);
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recent chats ended quickly.'**
+  String get f045TipStayWhy;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a new topic: {topic}.'**
+  String f045TipTopic(String topic);
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'This topic did not come up in your recent chats.'**
+  String get f045TipTopicWhy;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'End each reply with a question for your coach.'**
+  String get f045TipAsk;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recent chats went well. Questions keep a talk going.'**
+  String get f045TipAskWhy;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'No goal for this week yet'**
+  String get f045NoTipTitle;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'We need more recent messages to suggest one. Have a chat with your coach.'**
+  String get f045NoTipBody;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Words per message: {count}'**
+  String f045Average(String count);
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrections: {count}'**
+  String f045Fixes(int count);
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach chats'**
+  String get f045Section;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats saved yet. Talk with your coach to see your progress here.'**
+  String get f045Empty;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your chats.'**
+  String get f045Error;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get f045Retry;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'See all chat insights'**
+  String get f045Open;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a chat'**
+  String get f045Start;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'See my progress'**
+  String get f045MeTitle;
+
+  /// F-045 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week and your coach chats'**
+  String get f045MeHint;
 }
 
 class _AppLocalizationsDelegate

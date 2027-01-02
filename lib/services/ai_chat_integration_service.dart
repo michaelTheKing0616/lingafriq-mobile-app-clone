@@ -114,6 +114,7 @@ class AiChatIntegrationService {
     required List<String> corrections,
     required Map<String, int> vocabularyUsed,
     required Map<String, dynamic> metadata,
+    bool sync = true,
   }) async {
     try {
       final analyticsService = _ref.read(conversationAnalyticsServiceProvider);
@@ -133,7 +134,7 @@ class AiChatIntegrationService {
         metadata: metadata,
       );
 
-      await analyticsService.recordSession(session);
+      await analyticsService.recordSession(session, sync: sync);
     } catch (e) {
       debugPrint('Error recording conversation session: $e');
     }

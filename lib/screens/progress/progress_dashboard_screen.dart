@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/screens/progress/progress_coach_section.dart';
 import 'package:lingafriq/screens/progress/progress_dashboard_data.dart';
 import 'package:lingafriq/screens/tabs_view/home/home_tab_material3.dart'
     show ageTierStatusProvider;
@@ -171,6 +172,7 @@ class _Body extends ConsumerWidget {
         section(l.pgActivities),
         _Activities(items: snap.activities, hours: h),
       ],
+      const ProgressCoachSection(),
     ];
 
     return ListView(

@@ -13023,4 +13023,95 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get p3052GateChecking => 'Vérification de ton compte';
+
+  @override
+  String get f045TipTitle => 'Votre objectif de la semaine';
+
+  @override
+  String get f045TipNext => 'Vous recevez un nouvel objectif chaque lundi.';
+
+  @override
+  String get f045TipFix =>
+      'Utilisez cette phrase dans votre prochaine conversation.';
+
+  @override
+  String get f045TipFixWhy =>
+      'Votre coach l’a corrigée dans une conversation récente.';
+
+  @override
+  String get f045TipLonger =>
+      'Faites des réponses plus longues. Ajoutez une raison ou un détail.';
+
+  @override
+  String f045TipLongerWhy(int count) {
+    return 'Moyenne de mots par message dans vos conversations récentes : $count.';
+  }
+
+  @override
+  String f045TipStay(int count) {
+    return 'Restez dans chaque conversation pendant au moins $count messages.';
+  }
+
+  @override
+  String get f045TipStayWhy =>
+      'Vos conversations récentes se sont vite terminées.';
+
+  @override
+  String f045TipTopic(String topic) {
+    return 'Essayez un nouveau sujet : $topic.';
+  }
+
+  @override
+  String get f045TipTopicWhy =>
+      'Ce sujet n’est pas apparu dans vos conversations récentes.';
+
+  @override
+  String get f045TipAsk =>
+      'Terminez chaque réponse par une question pour votre coach.';
+
+  @override
+  String get f045TipAskWhy =>
+      'Vos conversations récentes se sont bien passées. Les questions font durer l’échange.';
+
+  @override
+  String get f045NoTipTitle => 'Pas encore d’objectif cette semaine';
+
+  @override
+  String get f045NoTipBody =>
+      'Il nous faut plus de messages récents pour en proposer un. Discutez avec votre coach.';
+
+  @override
+  String f045Average(String count) {
+    return 'Mots par message : $count';
+  }
+
+  @override
+  String f045Fixes(int count) {
+    return 'Corrections : $count';
+  }
+
+  @override
+  String get f045Section => 'Conversations avec le coach';
+
+  @override
+  String get f045Empty =>
+      'Aucune conversation enregistrée. Parlez avec votre coach pour voir vos progrès ici.';
+
+  @override
+  String get f045Error => 'Impossible de charger vos conversations.';
+
+  @override
+  String get f045Retry => 'Réessayer';
+
+  @override
+  String get f045Open => 'Voir tous les conseils';
+
+  @override
+  String get f045Start => 'Commencer une conversation';
+
+  @override
+  String get f045MeTitle => 'Voir mes progrès';
+
+  @override
+  String get f045MeHint => 'Votre semaine et vos conversations avec le coach';
 }

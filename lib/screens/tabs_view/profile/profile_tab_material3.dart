@@ -4,6 +4,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/providers/api_provider.dart';
 import 'package:lingafriq/screens/profile/handle_setup_offer.dart';
+import 'package:lingafriq/screens/progress/progress_coach_section.dart'
+    show ProgressEntry;
 import 'package:lingafriq/services/env_config.dart';
 import 'package:lingafriq/providers/gamification_provider.dart';
 import 'package:lingafriq/providers/navigation_provider.dart';
@@ -395,6 +397,7 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                           SizedBox(height: PanAfricanSpacing.md),
 
                           // Menu Items
+                          const ProgressEntry(),
                           JourneyProfileMenu(
                             openFeatures: () => AllFeaturesScreen.open(
                               context,

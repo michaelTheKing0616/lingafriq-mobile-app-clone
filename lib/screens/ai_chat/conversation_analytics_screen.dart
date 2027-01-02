@@ -10,6 +10,8 @@ import 'package:lingafriq/games/gamekit/game_scoring.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/conversation_analytics_model.dart';
+import 'package:lingafriq/screens/ai_chat/coach_insights_parts.dart';
+import 'package:lingafriq/screens/ai_chat/weekly_suggestion.dart';
 import 'package:lingafriq/services/conversation_analytics_service.dart';
 
 /// copy_keys: rev.rv_speak.*
@@ -29,6 +31,7 @@ class CoachInsightStory {
     this.averageUtteranceWords,
     this.pronunciation,
     this.tone,
+    this.suggestion,
   });
 
   final String languageName;
@@ -42,6 +45,9 @@ class CoachInsightStory {
   final double? averageUtteranceWords;
   final GameScore? pronunciation;
   final GameScore? tone;
+
+  /// Null when recent chats are too few to suggest anything.
+  final WeeklySuggestion? suggestion;
 }
 
 /// What [ConversationAnalyticsScreen] should paint.
@@ -63,7 +69,10 @@ class CoachInsightLoad {
 
 /// Story from saved sessions. An empty session list is null.
 /// Fluency stored without a real scorer is not copied onto the story.
-CoachInsightStory? storyFromAnalytics(ConversationAnalytics analytics) {
+CoachInsightStory? storyFromAnalytics(
+  ConversationAnalytics analytics, {
+  DateTime? now,
+}) {
   if (analytics.sessions.isEmpty) return null;
   var sessions = 0;
   var messages = 0;
@@ -135,6 +144,7 @@ CoachInsightStory? storyFromAnalytics(ConversationAnalytics analytics) {
     averageUtteranceWords: averageUtteranceWords,
     pronunciation: pronunciation,
     tone: tone,
+    suggestion: weeklySuggestion(analytics.sessions, now ?? DateTime.now()),
   );
 }
 
@@ -404,7 +414,7 @@ class _ConversationAnalyticsScreenState
     CoachInsightStory story,
   ) {
     final List<Widget> lines = <Widget>[
-      for (final Widget line in _countLines(l10n, palette, story)) line,
+      for (final Widget line in _countLines(story)) line,
       if (story.topics.isNotEmpty) ...<Widget>[
         Text(
           l10n.revRvSpeakTopics,
@@ -483,26 +493,12 @@ class _ConversationAnalyticsScreenState
     );
   }
 
-  List<Widget> _countLines(
-    AppLocalizations l10n,
-    LingPalette palette,
-    CoachInsightStory story,
-  ) {
-    final List<String> lines = <String>[
-      if (story.sessions > 0) l10n.revRvSpeakSessionCount(story.sessions),
-      if (story.messages > 0) l10n.revRvSpeakMessageCount(story.messages),
-      if (story.words > 0) l10n.revRvSpeakWordCount(story.words),
-    ];
+  List<Widget> _countLines(CoachInsightStory story) {
     return <Widget>[
-      for (final String line in lines) ...<Widget>[
-        Text(
-          line,
-          style: lingBody(palette.onSurface),
-          softWrap: true,
-          overflow: TextOverflow.visible,
-        ),
-        const SizedBox(height: LingAfriqTokens.spacing16),
-      ],
+      CoachWeeklyTip(tip: story.suggestion),
+      const SizedBox(height: LingAfriqTokens.spacing16),
+      CoachMetrics(story: story),
+      const SizedBox(height: LingAfriqTokens.spacing16),
     ];
   }
 }
