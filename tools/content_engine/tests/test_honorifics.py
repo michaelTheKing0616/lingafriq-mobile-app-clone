@@ -100,6 +100,17 @@ def test_missing_kit_forms_fail_closed(kit: dict[str, Any]) -> None:
     assert (result.status, result.rule_id) == ("fail", "HONORIFIC_FORMS_MISSING")
 
 
+@pytest.mark.parametrize("section", [
+    {"elder": "ẹ"},
+    {"register": "elder", "forms": ["ẹ"]},
+    {"registers": {"elder": {"allowed": ["ẹ"]}}},
+    {"elder": ["ẹ"], "peer": ["ẹ"]},
+])
+def test_register_that_disallows_nothing_fails_closed(section: dict[str, Any]) -> None:
+    result = lint_honorifics(_item("ọ"), {"honorifics": section})
+    assert (result.status, result.rule_id) == ("fail", "HONORIFIC_FORMS_MISSING")
+
+
 def test_shipped_zulu_kit_fails_closed() -> None:
     path = Path(__file__).resolve().parents[1] / "kits/zu/kit.yaml"
     kit = yaml.safe_load(path.read_text(encoding="utf-8"))

@@ -9,6 +9,12 @@
 A form is disallowed in a register when that register forbids it, or when
 another register lists it and this one does not allow it. No forms are
 built in: a kit without enumerated forms fails closed.
+
+Each register that is checked must disallow at least one form, through its
+own ``forbidden`` list or through another register's forms. A kit such as
+``{"elder": "ẹ"}`` or ``{"register": "hlonipha", "forms": [...]}`` disallows
+nothing, so it fails with HONORIFIC_FORMS_MISSING. For a single register use
+``{"register": "hlonipha", "forms": {"allowed": [...], "forbidden": [...]}}``.
 """
 
 from __future__ import annotations
@@ -187,6 +193,8 @@ def lint_honorifics(item: Mapping[str, Any], kit: Mapping[str, Any]) -> LintResu
     allowed, forbidden = registers[name]
     elsewhere = frozenset().union(*(a for other, (a, _) in registers.items() if other != name))
     disallowed = forbidden | (elsewhere - allowed)
+    if not disallowed:
+        return LintResult(item_id, RULE_FORMS_MISSING, Span(0, 0), "fail")
 
     tokens = _tokens(text)
     words = [t for t, _, _ in tokens]
