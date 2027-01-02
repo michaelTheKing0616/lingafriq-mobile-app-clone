@@ -13158,4 +13158,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get learnF026OpenMyWords => 'افتح كلماتي';
+
+  @override
+  String get learnF028About => 'عن هذا العنصر';
+
+  @override
+  String get learnF028Licence => 'الترخيص';
+
+  @override
+  String get learnF028NoLicence => 'لا يوجد ترخيص مسجل';
+
+  @override
+  String get learnF028Contributor => 'شاركه';
+
+  @override
+  String get learnF028NoContributor => 'لا يوجد مساهم مسجل';
+
+  @override
+  String get learnF028Anonymous => 'تمت المشاركة دون اسم';
+
+  @override
+  String get learnF028Consent => 'الإذن';
+
+  @override
+  String get learnF028ConsentGiven => 'تم منح الإذن';
+
+  @override
+  String get learnF028ConsentPending => 'في انتظار الإذن';
+
+  @override
+  String get learnF028ConsentWithdrawn => 'تم سحب الإذن';
+
+  @override
+  String get learnF028ConsentRefused => 'تم رفض الإذن';
+
+  @override
+  String get learnF028NoConsent => 'لا يوجد إذن مسجل';
+
+  @override
+  String get learnF028Hidden =>
+      'أخفينا هذا العنصر لأنه ليس لدينا إذن بمشاركته.';
 }

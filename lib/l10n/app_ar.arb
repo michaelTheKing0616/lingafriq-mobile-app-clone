@@ -1396,5 +1396,18 @@
   "learnF026Saved": "تم الحفظ في كلماتي",
   "learnF026SaveFailed": "تعذّر حفظ هذه الكلمة. حاول مرة أخرى بعد قليل.",
   "learnF026NoLanguage": "اختر لغة تتعلمها قبل أن تحفظ الكلمات.",
-  "learnF026OpenMyWords": "افتح كلماتي"
+  "learnF026OpenMyWords": "افتح كلماتي",
+  "learnF028About": "عن هذا العنصر",
+  "learnF028Licence": "الترخيص",
+  "learnF028NoLicence": "لا يوجد ترخيص مسجل",
+  "learnF028Contributor": "شاركه",
+  "learnF028NoContributor": "لا يوجد مساهم مسجل",
+  "learnF028Anonymous": "تمت المشاركة دون اسم",
+  "learnF028Consent": "الإذن",
+  "learnF028ConsentGiven": "تم منح الإذن",
+  "learnF028ConsentPending": "في انتظار الإذن",
+  "learnF028ConsentWithdrawn": "تم سحب الإذن",
+  "learnF028ConsentRefused": "تم رفض الإذن",
+  "learnF028NoConsent": "لا يوجد إذن مسجل",
+  "learnF028Hidden": "أخفينا هذا العنصر لأنه ليس لدينا إذن بمشاركته."
 }

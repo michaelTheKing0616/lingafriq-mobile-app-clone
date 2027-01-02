@@ -22591,6 +22591,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open My Words'**
   String get learnF026OpenMyWords;
+
+  /// Heritage archive item details.
+  ///
+  /// In en, this message translates to:
+  /// **'About this item'**
+  String get learnF028About;
+
+  /// Heritage archive item details.
+  ///
+  /// In en, this message translates to:
+  /// **'License'**
+  String get learnF028Licence;
+
+  /// Heritage archive item details.
+  ///
+  /// In en, this message translates to:
+  /// **'No license recorded'**
+  String get learnF028NoLicence;
+
+  /// Heritage archive item details.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared by'**
+  String get learnF028Contributor;
+
+  /// Heritage archive item details.
+  ///
+  /// In en, this message translates to:
+  /// **'No contributor recorded'**
+  String get learnF028NoContributor;
+
+  /// Heritage archive item details.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared without a name'**
+  String get learnF028Anonymous;
+
+  /// Heritage archive item details.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission'**
+  String get learnF028Consent;
+
+  /// Heritage archive item details.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission given'**
+  String get learnF028ConsentGiven;
+
+  /// Heritage archive item details.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for permission'**
+  String get learnF028ConsentPending;
+
+  /// Heritage archive item details.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission withdrawn'**
+  String get learnF028ConsentWithdrawn;
+
+  /// Heritage archive item details.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission refused'**
+  String get learnF028ConsentRefused;
+
+  /// Heritage archive item details.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission recorded'**
+  String get learnF028NoConsent;
+
+  /// Heritage archive item details.
+  ///
+  /// In en, this message translates to:
+  /// **'We hid this item because we do not have permission to share it.'**
+  String get learnF028Hidden;
 }
 
 class _AppLocalizationsDelegate

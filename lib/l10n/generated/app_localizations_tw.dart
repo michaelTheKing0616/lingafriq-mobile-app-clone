@@ -13103,4 +13103,44 @@ class AppLocalizationsTw extends AppLocalizations {
 
   @override
   String get learnF026OpenMyWords => 'Open My Words';
+
+  @override
+  String get learnF028About => 'About this item';
+
+  @override
+  String get learnF028Licence => 'License';
+
+  @override
+  String get learnF028NoLicence => 'No license recorded';
+
+  @override
+  String get learnF028Contributor => 'Shared by';
+
+  @override
+  String get learnF028NoContributor => 'No contributor recorded';
+
+  @override
+  String get learnF028Anonymous => 'Shared without a name';
+
+  @override
+  String get learnF028Consent => 'Permission';
+
+  @override
+  String get learnF028ConsentGiven => 'Permission given';
+
+  @override
+  String get learnF028ConsentPending => 'Waiting for permission';
+
+  @override
+  String get learnF028ConsentWithdrawn => 'Permission withdrawn';
+
+  @override
+  String get learnF028ConsentRefused => 'Permission refused';
+
+  @override
+  String get learnF028NoConsent => 'No permission recorded';
+
+  @override
+  String get learnF028Hidden =>
+      'We hid this item because we do not have permission to share it.';
 }

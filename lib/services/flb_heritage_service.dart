@@ -47,6 +47,9 @@ class FlbHeritageService {
         final out = rawList
             .map((e) =>
                 CultureContent.fromBackendMap(Map<String, dynamic>.from(e as Map)))
+            .where((item) =>
+                item.consent != CultureConsent.withdrawn &&
+                item.consent != CultureConsent.refused)
             .toList();
         if (out.isEmpty) return await _loadBundled();
         return out;

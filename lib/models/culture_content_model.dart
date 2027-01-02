@@ -9,6 +9,9 @@ enum ContentType {
   recipe,
 }
 
+/// Whether the people behind an item agreed to share it.
+enum CultureConsent { given, pending, withdrawn, refused, notRecorded }
+
 class CultureContent {
   final String id;
   final String title;
@@ -31,6 +34,9 @@ class CultureContent {
   final List<String> tags;
   final int views;
   final bool isFeatured;
+  final String? contributor;
+  final bool creditHidden;
+  final CultureConsent consent;
 
   CultureContent({
     required this.id,
@@ -53,6 +59,9 @@ class CultureContent {
     this.tags = const [],
     this.views = 0,
     this.isFeatured = false,
+    this.contributor,
+    this.creditHidden = false,
+    this.consent = CultureConsent.notRecorded,
   });
 
   Map<String, dynamic> toMap() => {
@@ -76,6 +85,9 @@ class CultureContent {
     'tags': tags,
     'views': views,
     'isFeatured': isFeatured,
+    if (contributor != null) 'contributor': contributor,
+    if (creditHidden) 'credit_opt_out': true,
+    if (consent != CultureConsent.notRecorded) 'consent_status': consent.name,
   };
 
   factory CultureContent.fromMap(Map<String, dynamic> map) => CultureContent(
@@ -102,6 +114,9 @@ class CultureContent {
     tags: List<String>.from(map['tags'] ?? []),
     views: map['views'] ?? 0,
     isFeatured: map['isFeatured'] ?? false,
+    contributor: _readContributor(map),
+    creditHidden: _creditHidden(map),
+    consent: _readConsent(map),
   );
 
   /// Factory constructor to parse backend API response
@@ -183,7 +198,7 @@ class CultureContent {
       highlights: highlights,
       relatedTopics: related,
       readingTimeMinutes: readingMins,
-      license: map['license']?.toString(),
+      license: map['license']?.toString() ?? _readLicence(map),
       attribution: map['attribution']?.toString(),
       content: map['content'] ?? '',
       language: _unlabeledCultureLanguage(map['language']),
@@ -192,6 +207,9 @@ class CultureContent {
       tags: List<String>.from(map['tags'] ?? []),
       views: map['views'] ?? 0,
       isFeatured: map['featured'] ?? false,
+      contributor: _readContributor(map),
+      creditHidden: _creditHidden(map),
+      consent: _readConsent(map),
     );
   }
 
@@ -241,6 +259,9 @@ class CultureContent {
       tags: tags ?? this.tags,
       views: views ?? this.views,
       isFeatured: isFeatured ?? this.isFeatured,
+      contributor: contributor,
+      creditHidden: creditHidden,
+      consent: consent,
     );
   }
 }
@@ -257,3 +278,122 @@ String _unlabeledCultureLanguage(dynamic value) {
   return text;
 }
 
+
+String? _clean(Object? value) {
+  if (value is! String) return null;
+  final text = value.trim();
+  return text.isEmpty ? null : text;
+}
+
+Map<dynamic, dynamic> _nested(Object? value) =>
+    value is Map ? value : const <dynamic, dynamic>{};
+
+String? _readLicence(Map<String, dynamic> map) {
+  final direct = _clean(map['licence']);
+  if (direct != null) return direct;
+  final sources = _nested(map['provenance'])['sources'];
+  if (sources is! List) return null;
+  final found = <String>{
+    for (final source in sources)
+      if (_clean(_nested(source)['licence']) != null)
+        _clean(_nested(source)['licence'])!,
+  };
+  return found.isEmpty ? null : found.join(', ');
+}
+
+bool _creditHidden(Map<String, dynamic> map) =>
+    map['credit_opt_out'] == true ||
+    _nested(map['contributor'])['credit_opt_out'] == true ||
+    _nested(map['provenance'])['credit_opt_out'] == true;
+
+String? _personName(Object? value) {
+  if (value is List) {
+    final names = value.map(_personName).whereType<String>().toList();
+    return names.isEmpty ? null : names.join(', ');
+  }
+  if (value is Map) {
+    if (value['credit_opt_out'] == true) return null;
+    return _clean(value['display_name']) ??
+        _clean(value['displayName']) ??
+        _clean(value['name']);
+  }
+  return _clean(value);
+}
+
+String? _readContributor(Map<String, dynamic> map) {
+  if (_creditHidden(map)) return null;
+  for (final Object? value in <Object?>[
+    map['contributor_credit'],
+    map['contributorCredit'],
+    map['contributor'],
+    map['contributors'],
+    map['contributor_name'],
+    map['contributed_by'],
+    map['credit'],
+    map['author'],
+    _nested(map['provenance'])['author'],
+    map['attribution'],
+  ]) {
+    final name = _personName(value);
+    if (name != null) return name;
+  }
+  return null;
+}
+
+/// Only a clear yes counts as given. Anything unrecognised is not recorded.
+CultureConsent _readConsent(Map<String, dynamic> map) {
+  for (final source in <Map<dynamic, dynamic>>[
+    map,
+    _nested(map['provenance']),
+  ]) {
+    final nested = _nested(source['consent']);
+    for (final Object? value in <Object?>[
+      source['consent_status'],
+      source['consentStatus'],
+      nested['status'],
+      nested['state'],
+      source['consent'],
+    ]) {
+      if (value is bool) {
+        return value ? CultureConsent.given : CultureConsent.notRecorded;
+      }
+      final status = _clean(value)?.toLowerCase();
+      if (status == null) continue;
+      switch (status) {
+        case 'given':
+        case 'granted':
+        case 'recorded':
+        case 'consented':
+        case 'approved':
+        case 'active':
+          return CultureConsent.given;
+        case 'pending':
+        case 'requested':
+          return CultureConsent.pending;
+        case 'withdrawn':
+        case 'revoked':
+          return CultureConsent.withdrawn;
+        case 'refused':
+        case 'denied':
+        case 'declined':
+          return CultureConsent.refused;
+        default:
+          return CultureConsent.notRecorded;
+      }
+    }
+    for (final Object? flag in <Object?>[
+      source['consent_recorded'],
+      source['consentRecorded'],
+      source['consent_given'],
+      source['consentGiven'],
+      nested['given'],
+      nested['granted'],
+      nested['recorded'],
+    ]) {
+      if (flag is bool) {
+        return flag ? CultureConsent.given : CultureConsent.notRecorded;
+      }
+    }
+  }
+  return CultureConsent.notRecorded;
+}

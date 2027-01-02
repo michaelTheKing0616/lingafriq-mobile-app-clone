@@ -1396,5 +1396,18 @@
   "learnF026Saved": "Enregistré dans Mes mots",
   "learnF026SaveFailed": "Nous n’avons pas pu enregistrer ce mot. Réessayez dans un instant.",
   "learnF026NoLanguage": "Choisissez une langue à apprendre avant d’enregistrer des mots.",
-  "learnF026OpenMyWords": "Ouvrir Mes mots"
+  "learnF026OpenMyWords": "Ouvrir Mes mots",
+  "learnF028About": "À propos de cet élément",
+  "learnF028Licence": "Licence",
+  "learnF028NoLicence": "Aucune licence enregistrée",
+  "learnF028Contributor": "Partagé par",
+  "learnF028NoContributor": "Aucun contributeur enregistré",
+  "learnF028Anonymous": "Partagé sans nom",
+  "learnF028Consent": "Autorisation",
+  "learnF028ConsentGiven": "Autorisation donnée",
+  "learnF028ConsentPending": "En attente d’autorisation",
+  "learnF028ConsentWithdrawn": "Autorisation retirée",
+  "learnF028ConsentRefused": "Autorisation refusée",
+  "learnF028NoConsent": "Aucune autorisation enregistrée",
+  "learnF028Hidden": "Nous avons masqué cet élément, car nous n’avons pas l’autorisation de le partager."
 }

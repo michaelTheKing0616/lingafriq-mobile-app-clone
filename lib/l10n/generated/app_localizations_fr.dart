@@ -13187,4 +13187,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get learnF026OpenMyWords => 'Ouvrir Mes mots';
+
+  @override
+  String get learnF028About => 'À propos de cet élément';
+
+  @override
+  String get learnF028Licence => 'Licence';
+
+  @override
+  String get learnF028NoLicence => 'Aucune licence enregistrée';
+
+  @override
+  String get learnF028Contributor => 'Partagé par';
+
+  @override
+  String get learnF028NoContributor => 'Aucun contributeur enregistré';
+
+  @override
+  String get learnF028Anonymous => 'Partagé sans nom';
+
+  @override
+  String get learnF028Consent => 'Autorisation';
+
+  @override
+  String get learnF028ConsentGiven => 'Autorisation donnée';
+
+  @override
+  String get learnF028ConsentPending => 'En attente d’autorisation';
+
+  @override
+  String get learnF028ConsentWithdrawn => 'Autorisation retirée';
+
+  @override
+  String get learnF028ConsentRefused => 'Autorisation refusée';
+
+  @override
+  String get learnF028NoConsent => 'Aucune autorisation enregistrée';
+
+  @override
+  String get learnF028Hidden =>
+      'Nous avons masqué cet élément, car nous n’avons pas l’autorisation de le partager.';
 }
