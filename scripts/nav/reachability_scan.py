@@ -97,6 +97,7 @@ LIVE_ENTRIES = {
     "screens/tabs_view/tabs_view.dart": ("TabsView",),
     "screens/tabs_view/profile/profile_tab.dart": ("ProfileTab",),
     "screens/tabs_view/home/home_tab.dart": ("HomeTab",),
+    "screens/tabs_view/home/home_tab_material3.dart": ("HomeTabMaterial3",),
     "screens/learn/words_tab.dart": ("WordsTab",),
     "navigation/app_shell.dart": ("AppShell",),
     "navigation/hub_learn.dart": ("LearnHub",),
@@ -104,6 +105,14 @@ LIVE_ENTRIES = {
     "navigation/hub_me.dart": ("MeHub", "openMeHub"),
     "navigation/hub_speak.dart": ("SpeakHub",),
     "navigation/hub_village.dart": ("VillageHub",),
+}
+
+# Map dispatchers in VILLAGE_NAV: method -> (map screen, pattern for its labels).
+# A dispatcher's default branch is dead while every label has its own case.
+VILLAGE_NAV = "navigation/village_navigation.dart"
+MAP_DISPATCHERS = {
+    "enterLanguageVillagePlace": ("screens/social/language_villages_screen.dart", r"\brouteName:\s*"),
+    "enterSwahiliMapBuilding": ("screens/village/swahili_village_map_screen.dart", r"\b_Building\(\s*"),
 }
 
 # Screens handled by consolidation cards P3-065..P3-071.
@@ -212,6 +221,9 @@ ROUTE_TABLE = "final routes = <String, WidgetBuilder>{"
 ROUTE_KEY = re.compile(r"^[ \t]*(?:'([^']+)'|(\w+)\.(\w+))\s*:\s*\(", re.M)
 PUSHED = re.compile(r"push\w*Named(?:<[^>]*>)?\(\s*(?:\w+,\s*)?(?:'/?\$\{)?(?:'/?([\w/-]+)'|(\w+\.\w+))")
 BUILT = re.compile(r"\b([A-Z]\w*)(?:\.\w+)?\s*\(")
+LITERAL = r"""(?:'([^']*)'|"([^"]*)")"""
+CASE = re.compile(rf"\bcase\s+{LITERAL}\s*:")
+DEFAULT_BRANCH = re.compile(r"\bdefault\s*:.*?(?=\n\s*\})", re.S)
 HELPER = re.compile(r"^(?:void|Future<[^>]*>)\s+(\w+)\(", re.M)
 
 
@@ -262,6 +274,21 @@ def walk(graph, entry, allow=lambda src, dst: True) -> set[str]:
     return seen
 
 
+def _labels(pattern, text) -> set[str]:
+    return {single or double for single, double in re.findall(pattern, text)}
+
+
+def without_dead_fallbacks(text: str, sources) -> str:
+    """Drop default branches of map dispatchers that no map label can reach."""
+    for method, (screen, label) in MAP_DISPATCHERS.items():
+        body = re.search(rf"static void {method}\(.*?(?=\n  \}}\n)", text, re.S)
+        labels = _labels(label + LITERAL, sources.get(screen, ""))
+        if body and labels and labels <= _labels(CASE, body.group()):
+            kept = DEFAULT_BRANCH.sub("", body.group())
+            text = text[:body.start()] + kept + text[body.end():]
+    return text
+
+
 def live_walk(sources, graph, routes, constants) -> tuple[set[str], set[str]]:
     """Files and named routes a learner can open from the live tab shell."""
     def allow(src, dst):
@@ -278,7 +305,10 @@ def live_walk(sources, graph, routes, constants) -> tuple[set[str], set[str]]:
         found = walk(graph, queue.pop(), lambda s, d: d not in seen and allow(s, d))
         seen |= found
         for path in found:
-            pushed = {lit or constants.get(ref, "").lstrip("/") for lit, ref in PUSHED.findall(sources[path])}
+            text = sources[path]
+            if path == VILLAGE_NAV:
+                text = without_dead_fallbacks(text, sources)
+            pushed = {lit or constants.get(ref, "").lstrip("/") for lit, ref in PUSHED.findall(text)}
             for name in pushed & routes.keys() - opened:
                 opened.add(name)
                 for widget in BUILT.findall(routes[name]):

@@ -128,6 +128,70 @@ class DropTest(FixtureCase):
         self.assertIn("net of consolidation", output)
 
 
+class LiveWalkTest(unittest.TestCase):
+    HOME = "screens/tabs_view/home/home_tab_material3.dart"
+    NAV = "navigation/village_navigation.dart"
+    CONSTANTS = {"R.cafe": "cafe", "R.fallback": "fallback"}
+    ROUTES = {"cafe": "CafeScreen()", "fallback": "FallbackScreen()", "daily": "DailyScreen()"}
+
+    def walk(self, shell, **files):
+        sources = {scan.LIVE_SHELL: shell, **files}
+        return scan.live_walk(sources, scan.build_graph(sources), self.ROUTES, self.CONSTANTS)
+
+    def walk_home(self, body):
+        return self.walk(
+            f"import '{scan.PACKAGE}{self.HOME}';\n{body}",
+            **{self.HOME: "class HomeTabMaterial3 { void go() => nav.pushNamed('/daily'); }"},
+        )
+
+    def walk_map(self, method, caller, labels):
+        nav = (
+            f"class VillageNavigation {{\n  static void {method}(\n    BuildContext c, {{\n    required String label,\n  }}) {{\n"
+            "    switch (label) {\n      case \"Elder's Hut\":\n      case 'Cafe':\n"
+            "        nav.pushNamed('/${R.cafe}');\n        return;\n"
+            "      default:\n        nav.pushNamed('/${R.fallback}');\n    }\n  }\n}\n"
+        )
+        return self.walk(
+            f"import '{scan.PACKAGE}{self.NAV}';",
+            **{self.NAV: nav, caller: labels},
+        )[1]
+
+    def test_follows_imports_and_named_pushes(self):
+        live, opened = self.walk(
+            "import 'package:lingafriq/a.dart';",
+            **{"a.dart": "nav.pushNamed('/daily');", "b.dart": "nav.pushNamed('/cafe');"},
+        )
+        self.assertEqual(live, {scan.LIVE_SHELL, "a.dart"})
+        self.assertEqual(opened, {"daily"})
+
+    def test_home_tab_imported_only_for_a_provider_is_not_live(self):
+        live, opened = self.walk_home("ref.watch(languagesProvider);")
+        self.assertNotIn(self.HOME, live)
+        self.assertEqual(opened, set())
+
+    def test_home_tab_is_live_when_built(self):
+        self.assertEqual(self.walk_home("const HomeTabMaterial3();")[1], {"daily"})
+
+    def test_fallback_no_map_location_can_trigger_is_ignored(self):
+        opened = self.walk_map(
+            "enterLanguageVillagePlace", "screens/social/language_villages_screen.dart",
+            "_VillageLocation(routeName: \"Elder's Hut\"), _VillageLocation(routeName: 'Cafe'),",
+        )
+        self.assertEqual(opened, {"cafe"})
+        opened = self.walk_map(
+            "enterSwahiliMapBuilding", "screens/village/swahili_village_map_screen.dart",
+            "_Building('Cafe', icon), const _Building(this.routeLabel, this.icon);",
+        )
+        self.assertEqual(opened, {"cafe"})
+
+    def test_fallback_counts_when_a_map_location_has_no_case(self):
+        opened = self.walk_map(
+            "enterSwahiliMapBuilding", "screens/village/swahili_village_map_screen.dart",
+            "_Building('Cafe', icon), _Building('Well', icon),",
+        )
+        self.assertEqual(opened, {"cafe", "fallback"})
+
+
 class RepoTest(unittest.TestCase):
     def test_table_covers_rev_01_to_25(self):
         self.assertEqual([i.rev for i in scan.ITEMS], [f"REV-{n:02d}" for n in range(1, 26)])
