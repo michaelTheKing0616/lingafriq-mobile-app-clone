@@ -1,3 +1,6 @@
+/// Client-routed type: the outbox sends it to the Living Dictionary endpoint.
+const String kLivingDictionaryAddOutboxType = 'living_dictionary_add';
+
 /// Typed operations accepted by `POST /api/v2/sync/outbox/push`.
 /// Keep in sync with `ALLOWED_TYPES` in `syncV2.controller.ts` (node-backend).
 const Set<String> kSyncOutboxOperationTypes = {
@@ -21,6 +24,7 @@ const Set<String> kSyncOutboxOperationTypes = {
   'onboarding_sync',
   'telemetry_sync',
   'learning_event',
+  kLivingDictionaryAddOutboxType,
 };
 
 bool isValidSyncOutboxOperationType(String type) =>

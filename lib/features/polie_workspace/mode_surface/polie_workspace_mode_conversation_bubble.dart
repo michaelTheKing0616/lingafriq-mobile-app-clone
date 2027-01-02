@@ -6,7 +6,7 @@ import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_args.dart';
 import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_surface_layout.dart';
 import 'package:lingafriq/features/polie_workspace/polie_workspace_models.dart';
-import 'package:lingafriq/services/learning/living_dictionary_service.dart';
+import 'package:lingafriq/features/polie_workspace/mode_surface/polie_workspace_mode_phrase_actions.dart';
 import 'package:lingafriq/theme/lingafriq_fonts.dart';
 import 'package:lingafriq/widgets/lingai/tone_marked_text.dart';
 import 'package:lingafriq/widgets/lingai/lingai_characters.dart';
@@ -32,7 +32,11 @@ Widget buildLingAiReplyBubble({
                                 ]
                               : const <ConversationTranslation>[]);
 
-  return LingAiTapToTranslate(
+  return LingAiPhraseScope(
+    reply: ai,
+    language: a.translationTargetLang.value,
+    translations: effectiveTranslations,
+    builder: (_, phrase) => LingAiTapToTranslate(
     alwaysShown: a.conversationIncludeEnglishTranslations.value,
     hasTranslations: effectiveTranslations.isNotEmpty,
     child: (bubbleContext, showTranslations) => Row(
@@ -85,11 +89,17 @@ Widget buildLingAiReplyBubble({
                                 ],
                               ),
                               const SizedBox(height: 6),
-                              if (ToneMarkedText.hasAnyToneSignal(ai.messageTarget) &&
-                                  !RegExp(r'[*_`#]').hasMatch(ai.messageTarget))
+                              // A hidden translation keeps its tap to reveal.
+                              LingAiPhraseTapTarget(
+                                phrase: showTranslations || effectiveTranslations.isEmpty
+                                    ? phrase
+                                    : null,
+                                child: ToneMarkedText.hasAnyToneSignal(ai.messageTarget) &&
+                                  !RegExp(r'[*_`#]').hasMatch(ai.messageTarget)
+                                  ?
                                 ToneMarkedText(
                                   text: ai.messageTarget,
-                                  selectable: true,
+                                  selectable: phrase == null,
                                   style: lingAiTargetStyle(
                                     color: cs.onSurface,
                                     fontWeight: FontWeight.w600,
@@ -97,7 +107,7 @@ Widget buildLingAiReplyBubble({
                                     height: 1.38,
                                   ),
                                 )
-                              else
+                              :
                                 MarkdownBody(
                                   data: ai.messageTarget,
                                   styleSheet: MarkdownStyleSheet(
@@ -109,6 +119,7 @@ Widget buildLingAiReplyBubble({
                                     ),
                                   ),
                                 ),
+                              ),
                               if (showTranslations &&
                                   effectiveTranslations.isNotEmpty) ...[
                                 const SizedBox(height: 8),
@@ -212,14 +223,16 @@ Widget buildLingAiReplyBubble({
                                   ],
                                 ),
                               ],
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
+                              if (phrase != null)
+                                LingAiStudyPhraseButton(phrase: phrase),
+                              Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   IconButton(
                                     tooltip: 'Listen',
                                     constraints: const BoxConstraints(
-                                      minWidth: 34,
-                                      minHeight: 34,
+                                      minWidth: 48,
+                                      minHeight: 48,
                                     ),
                                     padding: EdgeInsets.zero,
                                     onPressed: () => a.onSpeakText(
@@ -233,49 +246,13 @@ Widget buildLingAiReplyBubble({
                                       color: cs.onSurfaceVariant,
                                     ),
                                   ),
-                                  IconButton(
-                                    tooltip: 'Save to Living Dictionary',
-                                    constraints: const BoxConstraints(
-                                      minWidth: 34,
-                                      minHeight: 34,
-                                    ),
-                                    padding: EdgeInsets.zero,
-                                    onPressed: () async {
-                                      final messenger =
-                                          ScaffoldMessenger.of(a.context);
-                                      try {
-                                        await LivingDictionaryService()
-                                            .addEntry(
-                                          language:
-                                              a.translationTargetLang.value,
-                                          lemma: ai.messageTarget.trim(),
-                                          translation: effectiveTranslations
-                                                  .isNotEmpty
-                                              ? effectiveTranslations.first.text
-                                              : null,
-                                          entrySource: 'conversation',
-                                          reviewStatus: 'unreviewed',
-                                        );
-                                        messenger.showSnackBar(
-                                          const SnackBar(
-                                            content: Text(
-                                              'Saved to Living Dictionary',
-                                            ),
-                                          ),
-                                        );
-                                      } catch (_) {}
-                                    },
-                                    icon: Icon(
-                                      Icons.bookmark_add_outlined,
-                                      size: 17,
-                                      color: cs.onSurfaceVariant,
-                                    ),
-                                  ),
+                                  if (phrase != null)
+                                    LingAiSavePhraseButton(phrase: phrase),
                                   IconButton(
                                     tooltip: 'Copy',
                                     constraints: const BoxConstraints(
-                                      minWidth: 34,
-                                      minHeight: 34,
+                                      minWidth: 48,
+                                      minHeight: 48,
                                     ),
                                     padding: EdgeInsets.zero,
                                     onPressed: () async {
@@ -294,8 +271,8 @@ Widget buildLingAiReplyBubble({
                                   IconButton(
                                     tooltip: 'Share',
                                     constraints: const BoxConstraints(
-                                      minWidth: 34,
-                                      minHeight: 34,
+                                      minWidth: 48,
+                                      minHeight: 48,
                                     ),
                                     padding: EdgeInsets.zero,
                                     onPressed: () =>
@@ -315,5 +292,6 @@ Widget buildLingAiReplyBubble({
                         ),
                       ],
                     ),
+  ),
   );
 }

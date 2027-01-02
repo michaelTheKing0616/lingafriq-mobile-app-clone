@@ -13332,4 +13332,88 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get f033Decline => 'Quitter pour l’instant';
+
+  @override
+  String get f035OpenDetails => 'Étudier cette phrase';
+
+  @override
+  String get f035MeaningTitle => 'Sens';
+
+  @override
+  String get f035NoMeaning => 'LingAI n’a pas envoyé le sens de cette phrase.';
+
+  @override
+  String get f035WordsTitle => 'Choisis un mot';
+
+  @override
+  String get f035LookingUp => 'Recherche de ce mot';
+
+  @override
+  String get f035LookupFailed =>
+      'Impossible de joindre le dictionnaire. Vérifie ta connexion et choisis le mot à nouveau.';
+
+  @override
+  String get f035NoWordMeaning =>
+      'Nous n’avons pas encore de sens vérifié pour ce mot.';
+
+  @override
+  String get f035FromDictionary => 'Du dictionnaire vérifié';
+
+  @override
+  String get f035FromLingAi => 'De LingAI, non vérifié';
+
+  @override
+  String get f035ToneTitle => 'Loupe des tons';
+
+  @override
+  String get f035WrittenTones => 'Lu sur les marques de ce mot';
+
+  @override
+  String get f035NoTones =>
+      'Nous ne connaissons pas encore les tons de ce mot.';
+
+  @override
+  String get f035ToneHigh => 'Haut';
+
+  @override
+  String get f035ToneMid => 'Moyen';
+
+  @override
+  String get f035ToneLow => 'Bas';
+
+  @override
+  String get f035ToneRising => 'Montant';
+
+  @override
+  String get f035ToneFalling => 'Descendant';
+
+  @override
+  String get f035ToneDownstep => 'Abaissement';
+
+  @override
+  String get f035ToneUnknown => 'Incertain';
+
+  @override
+  String get f035Save => 'Enregistrer la phrase';
+
+  @override
+  String get f035Saving => 'Enregistrement';
+
+  @override
+  String get f035Saved =>
+      'Enregistrée pour la révision dans ton dictionnaire vivant.';
+
+  @override
+  String get f035Queued =>
+      'Enregistrée sur ce téléphone. Elle arrivera dans la révision après la synchronisation.';
+
+  @override
+  String get f035SaveFailed =>
+      'Impossible d’enregistrer cette phrase. Réessaie.';
+
+  @override
+  String get f035Rejected => 'La révision n’a pas pu accepter cette phrase.';
+
+  @override
+  String get f035Close => 'Fermer';
 }

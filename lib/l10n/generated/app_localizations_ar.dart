@@ -13299,4 +13299,84 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get f033Decline => 'غادر الآن';
+
+  @override
+  String get f035OpenDetails => 'ادرس هذه العبارة';
+
+  @override
+  String get f035MeaningTitle => 'المعنى';
+
+  @override
+  String get f035NoMeaning => 'لم يرسل LingAI معنى هذه العبارة.';
+
+  @override
+  String get f035WordsTitle => 'اختر كلمة';
+
+  @override
+  String get f035LookingUp => 'جارٍ البحث عن هذه الكلمة';
+
+  @override
+  String get f035LookupFailed =>
+      'تعذّر الوصول إلى القاموس. تحقق من اتصالك واختر الكلمة مرة أخرى.';
+
+  @override
+  String get f035NoWordMeaning => 'ليس لدينا معنى مُراجَع لهذه الكلمة بعد.';
+
+  @override
+  String get f035FromDictionary => 'من القاموس المُراجَع';
+
+  @override
+  String get f035FromLingAi => 'من LingAI، غير مُراجَع';
+
+  @override
+  String get f035ToneTitle => 'عدسة النغمات';
+
+  @override
+  String get f035WrittenTones => 'مقروءة من العلامات على هذه الكلمة';
+
+  @override
+  String get f035NoTones => 'لا نعرف نغمات هذه الكلمة بعد.';
+
+  @override
+  String get f035ToneHigh => 'عالية';
+
+  @override
+  String get f035ToneMid => 'متوسطة';
+
+  @override
+  String get f035ToneLow => 'منخفضة';
+
+  @override
+  String get f035ToneRising => 'صاعدة';
+
+  @override
+  String get f035ToneFalling => 'هابطة';
+
+  @override
+  String get f035ToneDownstep => 'انخفاض تدريجي';
+
+  @override
+  String get f035ToneUnknown => 'غير مؤكدة';
+
+  @override
+  String get f035Save => 'احفظ العبارة';
+
+  @override
+  String get f035Saving => 'جارٍ الحفظ';
+
+  @override
+  String get f035Saved => 'حُفظت للمراجعة في قاموسك الحي.';
+
+  @override
+  String get f035Queued =>
+      'حُفظت على هذا الهاتف. ستصل إلى المراجعة بعد المزامنة.';
+
+  @override
+  String get f035SaveFailed => 'تعذّر حفظ هذه العبارة. حاول مرة أخرى.';
+
+  @override
+  String get f035Rejected => 'لم تتمكن المراجعة من قبول هذه العبارة.';
+
+  @override
+  String get f035Close => 'أغلق';
 }

@@ -22843,6 +22843,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave for now'**
   String get f033Decline;
+
+  /// Opens tone, meaning and save for a LingAI reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Study this phrase'**
+  String get f035OpenDetails;
+
+  /// Heading for the meaning of a reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning'**
+  String get f035MeaningTitle;
+
+  /// The reply came without a translation.
+  ///
+  /// In en, this message translates to:
+  /// **'LingAI did not send a meaning for this phrase.'**
+  String get f035NoMeaning;
+
+  /// Heading above the words of a reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a word'**
+  String get f035WordsTitle;
+
+  /// Shown while a word is looked up.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking up this word'**
+  String get f035LookingUp;
+
+  /// Word lookup failed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not reach the dictionary. Check your connection and pick the word again.'**
+  String get f035LookupFailed;
+
+  /// No meaning is known for the picked word.
+  ///
+  /// In en, this message translates to:
+  /// **'We have no checked meaning for this word yet.'**
+  String get f035NoWordMeaning;
+
+  /// Source label for reviewed dictionary data.
+  ///
+  /// In en, this message translates to:
+  /// **'From the checked dictionary'**
+  String get f035FromDictionary;
+
+  /// Source label for AI-written meanings.
+  ///
+  /// In en, this message translates to:
+  /// **'From LingAI, not checked'**
+  String get f035FromLingAi;
+
+  /// Heading for the tone view of a word.
+  ///
+  /// In en, this message translates to:
+  /// **'Tone Lens'**
+  String get f035ToneTitle;
+
+  /// Tones come from the written tone marks.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the marks on this word'**
+  String get f035WrittenTones;
+
+  /// No tone data for the picked word.
+  ///
+  /// In en, this message translates to:
+  /// **'We do not know the tones for this word yet.'**
+  String get f035NoTones;
+
+  /// High tone.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get f035ToneHigh;
+
+  /// Mid tone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid'**
+  String get f035ToneMid;
+
+  /// Low tone.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get f035ToneLow;
+
+  /// Rising tone.
+  ///
+  /// In en, this message translates to:
+  /// **'Rising'**
+  String get f035ToneRising;
+
+  /// Falling tone.
+  ///
+  /// In en, this message translates to:
+  /// **'Falling'**
+  String get f035ToneFalling;
+
+  /// Downstep tone.
+  ///
+  /// In en, this message translates to:
+  /// **'Downstep'**
+  String get f035ToneDownstep;
+
+  /// Unknown tone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure'**
+  String get f035ToneUnknown;
+
+  /// Saves a reply for review.
+  ///
+  /// In en, this message translates to:
+  /// **'Save phrase'**
+  String get f035Save;
+
+  /// Shown while a phrase is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving'**
+  String get f035Saving;
+
+  /// The phrase reached the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Review in your Living Dictionary.'**
+  String get f035Saved;
+
+  /// The phrase waits in the offline queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone. It will reach Review once it syncs.'**
+  String get f035Queued;
+
+  /// Saving the phrase failed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not save this phrase. Try again.'**
+  String get f035SaveFailed;
+
+  /// The server refused the phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Review could not accept this phrase.'**
+  String get f035Rejected;
+
+  /// Closes the phrase sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get f035Close;
 }
 
 class _AppLocalizationsDelegate

@@ -13248,4 +13248,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get f033Decline => 'Leave for now';
+
+  @override
+  String get f035OpenDetails => 'Study this phrase';
+
+  @override
+  String get f035MeaningTitle => 'Meaning';
+
+  @override
+  String get f035NoMeaning => 'LingAI did not send a meaning for this phrase.';
+
+  @override
+  String get f035WordsTitle => 'Pick a word';
+
+  @override
+  String get f035LookingUp => 'Looking up this word';
+
+  @override
+  String get f035LookupFailed =>
+      'We could not reach the dictionary. Check your connection and pick the word again.';
+
+  @override
+  String get f035NoWordMeaning =>
+      'We have no checked meaning for this word yet.';
+
+  @override
+  String get f035FromDictionary => 'From the checked dictionary';
+
+  @override
+  String get f035FromLingAi => 'From LingAI, not checked';
+
+  @override
+  String get f035ToneTitle => 'Tone Lens';
+
+  @override
+  String get f035WrittenTones => 'Read from the marks on this word';
+
+  @override
+  String get f035NoTones => 'We do not know the tones for this word yet.';
+
+  @override
+  String get f035ToneHigh => 'High';
+
+  @override
+  String get f035ToneMid => 'Mid';
+
+  @override
+  String get f035ToneLow => 'Low';
+
+  @override
+  String get f035ToneRising => 'Rising';
+
+  @override
+  String get f035ToneFalling => 'Falling';
+
+  @override
+  String get f035ToneDownstep => 'Downstep';
+
+  @override
+  String get f035ToneUnknown => 'Not sure';
+
+  @override
+  String get f035Save => 'Save phrase';
+
+  @override
+  String get f035Saving => 'Saving';
+
+  @override
+  String get f035Saved => 'Saved to Review in your Living Dictionary.';
+
+  @override
+  String get f035Queued =>
+      'Saved on this phone. It will reach Review once it syncs.';
+
+  @override
+  String get f035SaveFailed => 'We could not save this phrase. Try again.';
+
+  @override
+  String get f035Rejected => 'Review could not accept this phrase.';
+
+  @override
+  String get f035Close => 'Close';
 }

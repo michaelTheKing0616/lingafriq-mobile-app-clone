@@ -11,6 +11,7 @@ import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/config/sync_outbox_operation_types.dart';
 import 'package:lingafriq/services/connectivity_service.dart';
 import 'package:lingafriq/services/learning/learning_event_log.dart';
+import 'package:lingafriq/services/learning/lingai_saved_phrase_outbox.dart';
 import 'package:lingafriq/services/sync/outbox_service.dart';
 import 'package:lingafriq/services/sync/outbox_worker.dart';
 import 'package:lingafriq/utils/api_service.dart';
@@ -390,6 +391,9 @@ class PersistedOutboxService {
     await prefs.clear();
   }
 
+  /// The queued row [id], or null once the server has applied it.
+  OutboxRecord? record(String id) => _store.byId(id);
+
   int get pendingCount => _store.pendingCount;
 
   int get retryingCount => _store.retryingCount;
@@ -468,6 +472,9 @@ class _ApiOutboxTransport implements OutboxTransport {
   }
 
   Future<OutboxItemResult> _postLegacy(OutboxRecord row) async {
+    if (row.type == kLivingDictionaryAddOutboxType) {
+      return deliverSavedPhrase(row);
+    }
     try {
       final response = await _legacyRequest(row);
       final code = response.statusCode ?? 0;
@@ -544,6 +551,7 @@ const Set<String> _legacyOutboxTypes = {
   'onboarding_sync',
   'telemetry_sync',
   'learning_event',
+  kLivingDictionaryAddOutboxType,
 };
 
 enum SyncCategory {
