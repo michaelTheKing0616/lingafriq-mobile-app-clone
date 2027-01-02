@@ -220,6 +220,13 @@ class OutboxService {
 
   OutboxRecord? byId(String id) => _rows[id];
 
+  /// Removes every row that matches, dead letters included.
+  Future<void> discardWhere(bool Function(OutboxRecord) match) async {
+    for (final row in _rows.values.where(match).toList()) {
+      await complete(row.id);
+    }
+  }
+
   Future<void> complete(String id) async {
     final db = _requireDb();
     _rows.remove(id);

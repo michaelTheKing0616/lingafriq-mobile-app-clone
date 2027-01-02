@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lingafriq/services/conversation_analytics_service.dart'
+    show ConversationAnalyticsService;
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/providers/ai_chat_provider_groq.dart';
 
@@ -410,6 +412,9 @@ class PolieChatTrackingSession {
   int wordCount = 0;
   int errors = 0;
   bool flushed = false;
+
+  /// The account store this chat belongs to, fixed at its first turn.
+  ConversationAnalyticsService? owner;
   final Set<String> topics = <String>{};
   final Map<String, int> vocabularyUsed = <String, int>{};
   final List<String> corrections = <String>[];
@@ -420,6 +425,7 @@ class PolieChatTrackingSession {
     wordCount = 0;
     errors = 0;
     flushed = false;
+    owner = null;
     topics.clear();
     vocabularyUsed.clear();
     corrections.clear();

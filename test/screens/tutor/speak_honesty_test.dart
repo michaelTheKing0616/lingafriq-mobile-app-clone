@@ -8,11 +8,14 @@ import 'package:lingafriq/screens/ai_chat/conversation_analytics_screen.dart';
 import 'package:lingafriq/screens/learning/speak_engine_lab_screen.dart';
 import 'package:lingafriq/screens/tutor/tutor_ai_honesty.dart';
 import 'package:lingafriq/screens/tutor/tutor_story_mode_screen.dart';
+import 'package:lingafriq/services/conversation_analytics_scope.dart';
+import 'package:lingafriq/services/conversation_analytics_service.dart';
 import 'package:lingafriq/widgets/polie/polie_components.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _host(Widget child) {
   return ProviderScope(
+    overrides: [conversationOwnerProvider.overrideWithValue('7')],
     child: ScreenUtilInit(
       designSize: const Size(428, 926),
       minTextAdapt: true,
@@ -76,7 +79,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'conversation_analytics_yoruba': ConversationAnalytics(
+      ConversationAnalyticsScope.keyFor('7', 'yoruba'): ConversationAnalytics(
         language: 'yoruba',
         sessions: <ConversationSession>[
           ConversationSession(

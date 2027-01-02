@@ -8,7 +8,10 @@ import '../games/gamekit/game_scoring.dart';
 import '../models/conversation_analytics_model.dart';
 import '../providers/user_provider.dart';
 
+import 'package:lingafriq/services/conversation_analytics_scope.dart';
+import 'package:lingafriq/services/journey_account_scope.dart';
 import 'package:lingafriq/services/offline/persisted_outbox_service.dart';
+import 'package:lingafriq/utils/structured_logger.dart';
 
 /// What a Speak insights load is showing.
 enum SpeakInsightStatus { loading, empty, error, offline, ready }
@@ -103,16 +106,91 @@ GameScore? scoreFromMetadata(Map<String, dynamic> metadata, String kind) {
   );
 }
 
+/// Account whose chat insights are in use. Null when signed out.
+final conversationOwnerProvider = Provider<String?>(
+  (ref) => ref.watch(userProvider.select((u) => u?.id.toString())),
+);
+
+typedef ConversationSyncQueue = Future<void> Function(Map<String, dynamic>);
+
+final conversationSyncQueueProvider = Provider<ConversationSyncQueue>(
+  (ref) =>
+      (data) => PersistedOutboxService.instance.enqueue(
+        type: 'progress_sync',
+        data: data,
+      ),
+);
+
+/// A new service for each account, so no cache crosses accounts.
 final conversationAnalyticsServiceProvider =
     Provider<ConversationAnalyticsService>((ref) {
-      return ConversationAnalyticsService(ref);
+      final owner = ref.watch(conversationOwnerProvider);
+      final container = ref.container;
+      final service = ConversationAnalyticsService(
+        owner,
+        ref.read(conversationSyncQueueProvider),
+        // Riverpod may rebuild late, so ask who is signed in right now.
+        isCurrent: () => container.read(conversationOwnerProvider) == owner,
+      );
+      ref.onDispose(service.close);
+      return service;
     });
 
-class ConversationAnalyticsService {
-  final Ref _ref;
-  ConversationAnalytics? _cachedAnalytics;
+/// Deletes [account]'s chat insights on this device, queued uploads too.
+/// Never throws, so it cannot stop a sign-out.
+Future<void> forgetConversationAnalytics(String? account) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final owner = account ?? JourneyAccountScope(prefs).owner;
+    if (owner == null) {
+      await ConversationAnalyticsScope.discardLegacy(prefs);
+      return;
+    }
+    await ConversationAnalyticsScope.forget(prefs, owner);
+    await PersistedOutboxService.instance.discardWhere(
+      (type, data) => ConversationAnalyticsScope.isSyncOf(owner, type, data),
+    );
+  } catch (e) {
+    logger.error('chat insights not deleted', tag: _tag, error: e);
+  }
+}
 
-  ConversationAnalyticsService(this._ref);
+const _tag = 'conversation_analytics';
+
+/// Chat insights of one account. Without an account nothing is kept.
+class ConversationAnalyticsService {
+  ConversationAnalyticsService(this.owner, this._queue, {this.isCurrent});
+
+  final String? owner;
+  final bool Function()? isCurrent;
+  final ConversationSyncQueue _queue;
+  ConversationAnalytics? _cachedAnalytics;
+  bool _closed = false;
+  Future<void> _writes = Future<void>.value();
+
+  /// Stops this service once its account signed out or was replaced.
+  void close() {
+    _closed = true;
+    _cachedAnalytics = null;
+  }
+
+  String? get _account {
+    final o = owner;
+    if (_closed || o == null || ConversationAnalyticsScope.isForgotten(o)) {
+      return null;
+    }
+    if (isCurrent?.call() == false) {
+      close();
+      return null;
+    }
+    return o;
+  }
+
+  Future<SharedPreferences> _prefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    await ConversationAnalyticsScope.discardLegacy(prefs);
+    return prefs;
+  }
 
   /// Saved analytics for [language]. Null means nothing is stored.
   ///
@@ -120,9 +198,13 @@ class ConversationAnalyticsService {
   /// instead of a made-up count.
   Future<ConversationAnalytics?> readStored(String language) async {
     final String name = language.trim();
+    final SharedPreferences prefs = await _prefs();
     if (name.isEmpty) return null;
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final String? raw = prefs.getString('conversation_analytics_$name');
+    final account = _account;
+    if (account == null) return null;
+    final String? raw = prefs.getString(
+      ConversationAnalyticsScope.keyFor(account, name),
+    );
     if (raw == null || raw.trim().isEmpty) return null;
     final ConversationAnalytics parsed = ConversationAnalytics.fromJsonString(
       raw,
@@ -138,12 +220,15 @@ class ConversationAnalyticsService {
   ///
   /// Used when Speak opens Coach insights without a language argument.
   Future<ConversationAnalytics?> readAnyStored() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await _prefs();
+    final account = _account;
+    if (account == null) return null;
+    final prefix = ConversationAnalyticsScope.prefixFor(account);
     ConversationAnalytics? latest;
     DateTime? latestAt;
     for (final String key in prefs.getKeys()) {
-      if (!key.startsWith('conversation_analytics_')) continue;
-      final String language = key.substring('conversation_analytics_'.length);
+      if (!key.startsWith(prefix)) continue;
+      final String language = key.substring(prefix.length);
       if (language.trim().isEmpty) continue;
       final ConversationAnalytics? stored = await readStored(language);
       if (stored == null) continue;
@@ -154,31 +239,38 @@ class ConversationAnalyticsService {
         latestAt = at;
       }
     }
-    return latest;
+    return _account == null ? null : latest;
   }
 
   /// Load conversation analytics from local storage
   Future<ConversationAnalytics> loadAnalytics(String language) async {
+    final empty = ConversationAnalytics(language: language);
+    if (_account == null) return empty;
     if (_cachedAnalytics != null && _cachedAnalytics!.language == language) {
       return _cachedAnalytics!;
     }
 
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final analyticsJson = prefs.getString('conversation_analytics_$language');
+      final prefs = await _prefs();
+      final account = _account;
+      if (account == null) return empty;
+      final analyticsJson = prefs.getString(
+        ConversationAnalyticsScope.keyFor(account, language),
+      );
 
       if (analyticsJson != null && analyticsJson.isNotEmpty) {
-        _cachedAnalytics = ConversationAnalytics.fromJsonString(analyticsJson);
-        if (_cachedAnalytics!.language == language) {
-          return _cachedAnalytics!;
+        final parsed = ConversationAnalytics.fromJsonString(analyticsJson);
+        if (parsed.language == language) {
+          _cachedAnalytics = parsed;
+          return parsed;
         }
       }
     } catch (e) {
       debugPrint('Error loading conversation analytics: $e');
     }
 
-    _cachedAnalytics = ConversationAnalytics(language: language);
-    return _cachedAnalytics!;
+    if (_account != null) _cachedAnalytics = empty;
+    return empty;
   }
 
   /// Save conversation analytics to local storage
@@ -187,21 +279,23 @@ class ConversationAnalyticsService {
     bool sync = true,
   }) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      if (_account == null) return;
+      final prefs = await _prefs();
+      final account = _account;
+      if (account == null) return;
       await prefs.setString(
-        'conversation_analytics_${analytics.language}',
+        ConversationAnalyticsScope.keyFor(account, analytics.language),
         analytics.toJsonString(),
       );
+      if (_account == null) return;
       _cachedAnalytics = analytics;
 
       // Sync to backend
-      if (sync) await _syncToBackend(analytics);
+      if (sync) await _syncToBackend(account, analytics);
     } catch (e) {
       debugPrint('Error saving conversation analytics: $e');
     }
   }
-
-  Future<void> _writes = Future<void>.value();
 
   /// Record a conversation session. A session with a known id replaces the
   /// stored one. Writes run one at a time so none is lost.
@@ -280,22 +374,21 @@ class ConversationAnalyticsService {
     return suggestions.take(5).toList();
   }
 
-  /// Sync analytics to backend
-  Future<void> _syncToBackend(ConversationAnalytics analytics) async {
+  /// Queues [analytics] for [account], the owner of the data.
+  Future<void> _syncToBackend(
+    String account,
+    ConversationAnalytics analytics,
+  ) async {
     try {
-      final user = _ref.read(userProvider);
-      if (user == null) return;
-
-      await PersistedOutboxService.instance.enqueue(
-        type: 'progress_sync',
-        data: {
-          'user_id': user.id.toString(),
-          'type': 'conversation_analytics',
-          'language': analytics.language,
-          'analytics': analytics.toJson(),
-          'timestamp': DateTime.now().toIso8601String(),
-        },
-      );
+      if (_account != account) return;
+      await _queue({
+        'user_id': account,
+        JourneyAccountScope.outboxOwnerField: account,
+        'type': ConversationAnalyticsScope.syncType,
+        'language': analytics.language,
+        'analytics': analytics.toJson(),
+        'timestamp': DateTime.now().toIso8601String(),
+      });
     } catch (e) {
       debugPrint('Error syncing conversation analytics: $e');
     }

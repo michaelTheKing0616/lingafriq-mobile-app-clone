@@ -115,9 +115,11 @@ class AiChatIntegrationService {
     required Map<String, int> vocabularyUsed,
     required Map<String, dynamic> metadata,
     bool sync = true,
+    ConversationAnalyticsService? owner,
   }) async {
     try {
-      final analyticsService = _ref.read(conversationAnalyticsServiceProvider);
+      final ConversationAnalyticsService analyticsService =
+          owner ?? _ref.read(conversationAnalyticsServiceProvider);
       
       final session = ConversationSession(
         sessionId: sessionId,

@@ -201,7 +201,12 @@ class PolieWorkspaceHostState {
     } catch (_) {}
   }
 
+  void _bindChatOwner() => harvest.session.owner ??= ref.read(
+        conversationAnalyticsServiceProvider,
+      );
+
   void noteConversationUserTurn(String text) {
+    if (context.mounted) _bindChatOwner();
     harvest.session.recordUserMessage(text);
     unawaited(refreshTopicSuggestions(text));
   }
@@ -218,6 +223,7 @@ class PolieWorkspaceHostState {
     }
     if (!context.mounted) return;
     final integration = ref.read(aiChatIntegrationServiceProvider);
+    _bindChatOwner();
     final language = targetLanguage;
     // Saved after every turn so insights opened mid-chat include it.
     unawaited(_saveConversation(integration, language, sync: false));
@@ -229,10 +235,13 @@ class PolieWorkspaceHostState {
     harvest.session.recordError();
   }
 
-  Future<void> flushConversationTracking() => _flushConversation(
-        ref.read(aiChatIntegrationServiceProvider),
-        targetLanguage,
-      );
+  Future<void> flushConversationTracking() {
+    _bindChatOwner();
+    return _flushConversation(
+      ref.read(aiChatIntegrationServiceProvider),
+      targetLanguage,
+    );
+  }
 
   Future<void> _flushConversation(
     AiChatIntegrationService integration,
@@ -273,6 +282,7 @@ class PolieWorkspaceHostState {
       vocabularyUsed: Map<String, int>.from(session.vocabularyUsed),
       metadata: const <String, dynamic>{},
       sync: sync,
+      owner: session.owner,
     );
   }
 

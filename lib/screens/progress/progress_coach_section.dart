@@ -18,7 +18,7 @@ final progressCoachProvider = FutureProvider.autoDispose<CoachInsightStory?>(
   (ref) async {
     try {
       final stored = await ref
-          .read(conversationAnalyticsServiceProvider)
+          .watch(conversationAnalyticsServiceProvider)
           .readAnyStored();
       return stored == null ? null : storyFromAnalytics(stored);
     } catch (e) {
@@ -48,7 +48,8 @@ class ProgressCoachSection extends ConsumerWidget {
         builder: (context) {
           final story = load.value;
           final List<Widget> body;
-          if (load.isLoading && !load.hasValue) {
+          // A reload means another account, so the old value must not show.
+          if (load.isLoading && (!load.hasValue || load.isReloading)) {
             return const SizedBox.shrink();
           } else if (load.hasError) {
             body = [

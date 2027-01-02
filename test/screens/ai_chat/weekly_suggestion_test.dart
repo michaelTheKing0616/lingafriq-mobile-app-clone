@@ -11,6 +11,7 @@ import 'package:lingafriq/screens/progress/progress_dashboard_data.dart';
 import 'package:lingafriq/screens/progress/progress_dashboard_screen.dart';
 import 'package:lingafriq/screens/tabs_view/home/home_tab_material3.dart'
     show ageTierStatusProvider;
+import 'package:lingafriq/services/conversation_analytics_scope.dart';
 import 'package:lingafriq/services/conversation_analytics_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -45,7 +46,7 @@ ConversationSession _chat(
 void _store(List<ConversationSession> sessions) =>
     SharedPreferences.setMockInitialValues({
       if (sessions.isNotEmpty)
-        'conversation_analytics_Yoruba': ConversationAnalytics(
+        ConversationAnalyticsScope.keyFor('7', 'Yoruba'): ConversationAnalytics(
           language: 'Yoruba',
           sessions: sessions,
           lastActivity: sessions.first.startTime,
@@ -73,6 +74,7 @@ Future<void> _show(
   size: size,
   reduced: true,
   overrides: [
+    conversationOwnerProvider.overrideWithValue('7'),
     progressSnapshotProvider.overrideWith(
       (ref) async => ProgressSnapshot(
         metrics: ProgressMetrics(
@@ -159,7 +161,9 @@ void main() {
 
   test('saving the same chat again replaces it', () async {
     _store([]);
-    final c = ProviderContainer();
+    final c = ProviderContainer(
+      overrides: [conversationOwnerProvider.overrideWithValue('7')],
+    );
     addTearDown(c.dispose);
     final service = c.read(conversationAnalyticsServiceProvider);
     await Future.wait([
@@ -254,7 +258,7 @@ void main() {
 
   testWidgets('Progress offers a retry when chats cannot be read', (t) async {
     SharedPreferences.setMockInitialValues({
-      'conversation_analytics_Yoruba': '{broken',
+      ConversationAnalyticsScope.keyFor('7', 'Yoruba'): '{broken',
     });
     await _show(
       t,

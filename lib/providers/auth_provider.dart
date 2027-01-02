@@ -1,3 +1,5 @@
+import 'package:lingafriq/services/conversation_analytics_service.dart'
+    show forgetConversationAnalytics;
 import 'package:lingafriq/services/journey_account_scope.dart';
 import 'dart:async';
 
@@ -356,6 +358,11 @@ class AuthProvider extends Notifier<BaseProviderState> with BaseProviderMixin {
   // }
 
   Future<void> signOut({bool deleteAccount = false}) async {
+    if (deleteAccount) {
+      await forgetConversationAnalytics(
+        ref.read(userProvider)?.id.toString(),
+      );
+    }
     try {
       try {
         await ref.read(apiProvider.notifier).logout();

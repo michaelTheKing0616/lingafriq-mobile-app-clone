@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:workmanager/workmanager.dart';
+import 'package:lingafriq/services/conversation_analytics_scope.dart';
 import 'package:lingafriq/services/journey_account_scope.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/config/sync_outbox_operation_types.dart';
@@ -267,6 +268,14 @@ class PersistedOutboxService {
     return record.id;
   }
 
+  /// Drops queued operations that match.
+  Future<void> discardWhere(
+    bool Function(String type, Map<String, dynamic> data) match,
+  ) async {
+    await ensureOpen();
+    await _store.discardWhere((row) => match(row.type, row.payload));
+  }
+
   /// Push due operations. A row is removed only after the server applies it
   /// once. A permanent 4xx stays in the dead-letter list.
   Future<int> flushPending({int batchSize = 50}) async {
@@ -476,7 +485,15 @@ class _ApiOutboxTransport implements OutboxTransport {
       return deliverSavedPhrase(row);
     }
     try {
-      final response = await _legacyRequest(row);
+      Map<String, dynamic>? released;
+      if (row.type == 'progress_sync' && ConversationAnalyticsScope.isSync(row.payload)) {
+        released = await ConversationAnalyticsScope.release(row.payload);
+        // Chat insights of anyone but the signed-in owner are dropped.
+        if (released == null) {
+          return OutboxItemResult(clientOperationId: row.id, ok: true);
+        }
+      }
+      final response = await _legacyRequest(row, released);
       final code = response.statusCode ?? 0;
       final ok = code == 200 || code == 201;
       final permanent = code >= 400 && code < 500 && code != 408 && code != 429;
@@ -491,8 +508,11 @@ class _ApiOutboxTransport implements OutboxTransport {
     }
   }
 
-  Future<Response> _legacyRequest(OutboxRecord row) {
-    final data = row.payload;
+  Future<Response> _legacyRequest(
+    OutboxRecord row, [
+    Map<String, dynamic>? released,
+  ]) {
+    final data = released ?? row.payload;
     switch (row.type) {
       case 'gamification_sync':
         return ApiService.post(ApiContract.url(ApiContract.gamification.sync), data: data);
