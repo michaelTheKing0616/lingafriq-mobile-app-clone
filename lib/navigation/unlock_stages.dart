@@ -1046,3 +1046,12 @@ Widget _text(String text, TextStyle style, {Key? key}) {
     overflow: TextOverflow.visible,
   );
 }
+
+/// Avatar creation opens after the second finished lesson (P3-085).
+/// Learners who joined before onboarding v2 are never locked.
+abstract final class AvatarUnlock {
+  static const lessonsRequired = 2;
+
+  static bool isOpen({required bool joinedInV2, required int lessonsDone}) =>
+      !joinedInV2 || lessonsDone >= lessonsRequired;
+}
