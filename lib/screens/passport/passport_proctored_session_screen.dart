@@ -301,10 +301,12 @@ class _PassportProctoredSessionScreenState extends ConsumerState<_Session>
       if (token.isNotEmpty && scoredByServer && level.isNotEmpty) {
         await Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(
-            builder: (_) => PassportCredentialScreen(
-              verifyToken: token,
-              level: level,
-              score: score,
+            builder: (_) => PassportCredentialGate(
+              child: PassportCredentialScreen(
+                verifyToken: token,
+                level: level,
+                score: score,
+              ),
             ),
           ),
         );

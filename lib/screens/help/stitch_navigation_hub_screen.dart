@@ -53,11 +53,6 @@ class StitchNavigationHubScreen extends ConsumerWidget {
           'language': 'yoruba',
           'proctorMode': 'device_rules',
         }),
-        _HubRoute('Passport credential (verify demo)', 'passport-credential', {
-          'verifyToken': 'demo-token',
-          'level': 'L2',
-          'score': 88,
-        }),
         _HubRoute('Micro-mentor hub', 'micro-mentor-hub'),
         _HubRoute(
           'Staff mentor reports',

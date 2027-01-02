@@ -169,6 +169,8 @@ import 'screens/personalities/personality_selection_screen.dart';
 import 'package:lingafriq/screens/staff/micro_mentor_reports_screen.dart';
 import 'package:lingafriq/screens/passport/passport_route_args.dart';
 import 'package:lingafriq/screens/passport/passport_proctored_session_screen.dart';
+import 'package:lingafriq/screens/passport/passport_availability.dart'
+    show PassportCredentialGate;
 import 'package:lingafriq/screens/passport/passport_credential_screen.dart';
 import 'package:lingafriq/screens/community/micro_mentor_hub_screen.dart';
 
@@ -755,11 +757,17 @@ Route<dynamic>? generateAppRoute(RouteSettings settings) {
     },
     'passport-credential': (ctx) {
       final p = PassportRouteArgs.parseCredential(settings.arguments);
-      if (p == null) return PassportRouteArgs.missingCredentialScaffold(ctx);
-      return PassportCredentialScreen(
-        verifyToken: p.verifyToken,
-        level: p.level,
-        score: p.score,
+      if (p == null) {
+        return PassportCredentialGate(
+          child: PassportRouteArgs.missingCredentialScaffold(ctx),
+        );
+      }
+      return PassportCredentialGate(
+        child: PassportCredentialScreen(
+          verifyToken: p.verifyToken,
+          level: p.level,
+          score: p.score,
+        ),
       );
     },
     'micro-mentor-hub': (_) => const MicroMentorHubScreen(),

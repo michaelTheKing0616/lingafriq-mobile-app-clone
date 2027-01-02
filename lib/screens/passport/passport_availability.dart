@@ -133,3 +133,39 @@ class PassportStop extends StatelessWidget {
     );
   }
 }
+
+/// Builds [child], a credential, only while Passport is open.
+class PassportCredentialGate extends ConsumerWidget {
+  const PassportCredentialGate({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = l10nOf(context);
+    return switch (settledAvailability(
+      ref.watch(passportAvailabilityProvider),
+    )) {
+      PassportAvailability.open => child,
+      PassportAvailability.closed => PassportStop.unavailable(
+        context,
+        key: const Key('passport-unavailable'),
+      ),
+      PassportAvailability.unknown => PassportStop.unavailable(
+        context,
+        key: const Key('passport-unavailable'),
+        onRetry: () => ref.invalidate(passportAvailabilityProvider),
+      ),
+      null => JourneyFrame(
+        child: JourneyPage(
+          key: const Key('passport-loading'),
+          topBar: JourneyTopBar(
+            backLabel: l.journeyBack,
+            onBack: () => Navigator.of(context).maybePop(),
+          ),
+          children: [JourneySkeleton(semanticLabel: l.f033Checking)],
+        ),
+      ),
+    };
+  }
+}
