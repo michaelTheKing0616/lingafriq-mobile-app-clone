@@ -6,7 +6,11 @@ from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
-from tools.content_engine.pipeline.highrisk import validate_publish_with_high_risk
+from tools.content_engine.pipeline.highrisk import (
+    TAG_HONORIFIC,
+    respect_sensitive,
+    validate_publish_with_high_risk,
+)
 
 CARD_ID = "P4-067"
 
@@ -32,6 +36,17 @@ class PublishError(Exception):
 
 
 def _high_risk_tags(
+    item: Mapping[str, Any],
+    routing_stage: Mapping[str, Any],
+) -> tuple[str, ...]:
+    tags = _recorded_tags(item, routing_stage)
+    # A stale routing decision must not drop the respect-sensitive gate.
+    if respect_sensitive(item) and TAG_HONORIFIC not in tags:
+        return (*tags, TAG_HONORIFIC)
+    return tags
+
+
+def _recorded_tags(
     item: Mapping[str, Any],
     routing_stage: Mapping[str, Any],
 ) -> tuple[str, ...]:

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from tools.content_engine.linters.honorifics import is_respect_sensitive
 from tools.content_engine.pipeline.generation_guard import (
     MAX_REGENERATION_ATTEMPTS,
     may_regenerate,
@@ -167,6 +168,13 @@ def run_routing_stage(
                 raise RoutingError("HIGH_RISK_TAGS_INVALID", "item.high_risk_tags must be a sequence")
             tags = tuple(str(t) for t in raw if isinstance(t, str))
 
+    try:
+        sensitive = is_respect_sensitive(item)
+    except ValueError as exc:
+        raise RoutingError("RESPECT_FLAG_INVALID", str(exc)) from exc
+    if sensitive:
+        tags = tuple(dict.fromkeys((*_normalize_tags(tags), "honorific")))
+
     decision = route_scored_item(
         score=float(score),
         linters_pass=linters_pass,
@@ -174,6 +182,19 @@ def run_routing_stage(
         hard_linter_failure=hard_failure,
         regeneration_count=regeneration_count,
     )
+    if sensitive:
+        # P4-052: every item of a respect-sensitive unit reaches a linguist,
+        # including rejected ones; reject_reason still records the failure.
+        decision = {
+            **decision,
+            "route": "linguist",
+            "publish_label": None,
+            "can_publish": False,
+            "queue": "linguist",
+            "high_risk_tags": list(tags),
+            "regeneration_count": regeneration_count,
+            "may_regenerate": may_regenerate(regeneration_count),
+        }
     return {
         **decision,
         "score": float(score),

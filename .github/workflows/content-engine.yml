@@ -64,3 +64,6 @@ jobs:
 
       - name: Linter runner tests
         run: python3 -m pytest tools/content_engine/tests/test_runner.py
+
+      - name: Honorific register tests
+        run: python3 -m pytest tools/content_engine/tests/test_honorifics.py

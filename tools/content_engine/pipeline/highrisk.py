@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from tools.content_engine.linters.honorifics import is_respect_sensitive
 from tools.content_engine.pipeline.routing import run_routing_stage
 from tools.content_engine.pipeline.tone_agreement import has_tone_or_teaching_mark
 
@@ -105,6 +106,14 @@ def _honorific_in_text(text: str, surfaces: Sequence[str]) -> bool:
     return False
 
 
+def respect_sensitive(record: Mapping[str, Any]) -> bool:
+    """Whether an item or unit is respect-sensitive (P4-052)."""
+    try:
+        return is_respect_sensitive(record)
+    except ValueError as exc:
+        raise HighRiskError("RESPECT_FLAG_INVALID", str(exc)) from exc
+
+
 def detect_high_risk_tags(item: Mapping[str, Any]) -> list[str]:
     """Return sorted unique high-risk tags for a curriculum item (AC1)."""
     if not isinstance(item, Mapping):
@@ -120,6 +129,9 @@ def detect_high_risk_tags(item: Mapping[str, Any]) -> list[str]:
 
     if _detect_from_tokens(item.get("tokens")) and TAG_TONE not in tags:
         tags.append(TAG_TONE)
+
+    if respect_sensitive(item) and TAG_HONORIFIC not in tags:
+        tags.append(TAG_HONORIFIC)
 
     honorific_surfaces = item.get("honorific_surfaces")
     if honorific_surfaces is not None:
@@ -234,3 +246,23 @@ def run_highrisk_routing_stage(
         "high_risk_stage": run_highrisk_stage(item),
         "high_risk_tags": merged,
     }
+
+
+def route_unit_items(unit: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Route every item in ``unit["items"]``; a respect-sensitive unit flags them all.
+
+    The input is not mutated. An item cannot opt out of its unit's flag.
+    """
+    if not isinstance(unit, Mapping):
+        raise HighRiskError("UNIT_INVALID", "unit must be a mapping")
+    items = unit.get("items")
+    if not isinstance(items, Sequence) or isinstance(items, (str, bytes)):
+        raise HighRiskError("UNIT_INVALID", "unit.items must be a list")
+    sensitive = respect_sensitive(unit)
+    decisions: list[dict[str, Any]] = []
+    for item in items:
+        if sensitive and isinstance(item, Mapping):
+            respect_sensitive(item)
+            item = {**item, "respect_sensitive_unit": True}
+        decisions.append(run_highrisk_routing_stage(item))
+    return decisions
