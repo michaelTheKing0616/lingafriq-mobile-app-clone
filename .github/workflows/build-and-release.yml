@@ -305,6 +305,12 @@ jobs:
             --dart-define=FIREBASE_API_KEY_IOS="${{ secrets.FIREBASE_API_KEY_IOS }}" \
             --build-name="$VERSION_NAME" --build-number="$BUILD_NUMBER"
 
+      - name: Scan release APK for provider keys (P1-006)
+        run: |
+          mkdir -p /tmp/apk-scan
+          unzip -q -o "$(ls build/app/outputs/flutter-apk/*release*.apk | head -1)" -d /tmp/apk-scan
+          node scripts/ci/check_no_client_keys.mjs --binary /tmp/apk-scan
+
       - name: APK download size gate (P12-004)
         run: |
           chmod +x scripts/ci/apk_size_gate.sh
