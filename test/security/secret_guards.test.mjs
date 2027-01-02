@@ -1,6 +1,7 @@
 // P1-003 and P1-006: seeded violations must fail the guards.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -80,4 +81,18 @@ test('gitleaks with the repo config rejects a seeded private key', { skip: !hasG
   git('add', '.');
   const r = spawnSync('gitleaks', ['git', '--pre-commit', '--staged', '--redact', '--no-banner', '-c', path.resolve('.gitleaks.toml')], { cwd: root });
   assert.equal(r.status, 1);
+});
+
+test('gitleaks with the repo config finds AI provider keys', { skip: !hasGitleaks }, () => {
+  const dir = tmp();
+  const rnd = (n) => randomBytes(n).toString('base64').replace(/[^A-Za-z0-9]/g, '').slice(0, n);
+  for (const p of ['gsk_', 'r8_', 'sk-']) writeFileSync(path.join(dir, `${p.slice(0, 2)}.dart`), `const a = '${p}${rnd(48)}';\n`);
+  const report = path.join(tmp(), 'r.json');
+  spawnSync('gitleaks', ['dir', dir, '--redact', '--no-banner', '-c', path.resolve('.gitleaks.toml'), '-f', 'json', '-r', report]);
+  const ids = JSON.parse(readFileSync(report, 'utf8')).map((f) => f.RuleID).sort();
+  assert.deepEqual(ids, ['groq-api-key', 'replicate-api-token', 'stability-api-key']);
+});
+
+test('the installed git hook runs gitleaks', () => {
+  assert.match(readFileSync('.githooks/pre-commit', 'utf8'), /gitleaks git --pre-commit --staged/);
 });

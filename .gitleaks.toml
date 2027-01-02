@@ -31,3 +31,25 @@ regexes = [
 [[allowlists]]
 description = "Local rating-console storage key"
 paths = ['''(?i)tools/rating_console/index\.html''']
+
+# Default rules miss these AI provider keys.
+[[rules]]
+id = "groq-api-key"
+description = "Groq API key"
+regex = '''\b(gsk_[A-Za-z0-9]{40,})\b'''
+entropy = 3.5
+keywords = ["gsk_"]
+
+[[rules]]
+id = "replicate-api-token"
+description = "Replicate API token"
+regex = '''\b(r8_[A-Za-z0-9]{30,})\b'''
+entropy = 3.5
+keywords = ["r8_"]
+
+[[rules]]
+id = "stability-api-key"
+description = "Stability AI API key"
+regex = '''\b(sk-[A-Za-z0-9]{40,})\b'''
+entropy = 3.5
+keywords = ["sk-"]

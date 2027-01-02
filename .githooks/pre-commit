@@ -3,3 +3,9 @@ set -e
 ROOT="$(git rev-parse --show-toplevel)"
 python3 "$ROOT/scripts/check_agent_files.py" --staged
 python3 "$ROOT/scripts/plan/archive_status_md.py" --check
+# core.hooksPath disables `pre-commit install`, so gitleaks runs from here.
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner "$ROOT"
+else
+  echo "pre-commit: gitleaks is not installed; CI will scan this commit" >&2
+fi
