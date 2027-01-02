@@ -48,13 +48,14 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
 evidence:
-- "Audited 2027-01-02: partial. Met: AC2, AC3, AC4"
-- "AC1 open: Setup offer sits on unmounted ProfileTab; live profile hides it inside Edit Profile."
-- "Live: lib/screens/profile/global_handle_edit_screen.dart, lib/screens/tabs_view/profile/profile_edit_screen.dart, lib/screens/chat/user_search_global_id_screen.dart"
-- "test/screens/profile/global_handle_honesty_test.dart"
-- "Next: Port the profile-handle-setup button from ProfileTab to ProfileTabMaterial3 and ProfileScreenMaterial3 when no handle is stored."
+- "lib/screens/profile/handle_setup_offer.dart"
+- "lib/screens/profile/global_handle_edit_screen.dart"
+- "lib/screens/tabs_view/profile/profile_tab_material3.dart"
+- "lib/screens/onboarding/steps/save_progress_step.dart"
+- "test/screens/profile/handle_setup_offer_test.dart"
+- "Independent review: PASS"
 test_plan:
   unit:
   - handle validation rules

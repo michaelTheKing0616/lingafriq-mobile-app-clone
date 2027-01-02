@@ -45,13 +45,12 @@ risks: []
 gate: G3
 external_blockers: []
 owner: agent
-status: Draft
+status: Done
 evidence:
-- "Audited 2027-01-02: todo. Met: none"
-- "AC1 open: No record of wait screen content"
-- "AC2 open: UNV-E12 not marked Verified"
-- "Live: lib/screens/loading/dynamic_loading_screen.dart, lib/models/loading_screen_content.dart"
-- "Next: Read dynamic_loading_screen.dart and loading_screen_content.dart, write P0-VER-12.md with file:line, and mark UNV-E12 Verified."
+- "docs/build/verification/P0-VER-12.md"
+- "docs/build/UNVERIFIED.md"
+- "test/verification/test_p0_ver_12.py"
+- "Independent review: PASS"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

@@ -101,10 +101,10 @@ F-007	Partial	Elevate Lessons map / Courses	P7/F-007.yaml
 F-008	Partial	Elevate Authentic Path (A1–C1)	P7/F-008.yaml
 F-009	Partial	Elevate Lesson Flow	P7/F-009.yaml
 F-010	Partial	Elevate Lesson detail & Level certificate	P7/F-010.yaml
-F-011	Partial	Elevate Learning Path (personal plan)	P7/F-011.yaml
+F-011	Done	Elevate Learning Path (personal plan)	P7/F-011.yaml
 F-012	Done	Elevate Placement test	P7/F-012.yaml
 F-013	Partial	Elevate Grammar Hub	P7/F-013.yaml
-F-014	Partial	Elevate Vocabulary Builder	P7/F-014.yaml
+F-014	Done	Elevate Vocabulary Builder	P7/F-014.yaml
 F-015	Partial	Elevate My Words & Review (SRS)	P7/F-015.yaml
 F-016	Partial	Elevate Review Rush (gamified review)	P7/F-016.yaml
 F-017	Partial	Elevate Listening Practice	P7/F-017.yaml
@@ -145,7 +145,7 @@ F-051	Partial	Elevate Synthetic Voice Styles	P7/F-051.yaml
 F-052	Partial	Elevate Point and Say Lens	P7/F-052.yaml
 F-053	Partial	Elevate Live Translate Bridge	P7/F-053.yaml
 F-054	Partial	Elevate Import Media OCR and clips	P7/F-054.yaml
-F-055	Partial	Elevate Games Arcade (hub & catalogue)	P8/F-055.yaml
+F-055	Done	Elevate Games Arcade (hub & catalogue)	P8/F-055.yaml
 F-056	Partial	Elevate Game shell, guides & results (revived)	P8/F-056.yaml
 F-057	Partial	Elevate Word Match	P8/F-057.yaml
 F-058	Partial	Elevate Word Match (audio)	P8/F-058.yaml
@@ -228,7 +228,7 @@ F-134	Partial	Elevate Voice Contribution	P9/F-134.yaml
 F-135	Partial	Elevate Native Speaker Verification Queue	P9/F-135.yaml
 F-136	Partial	Elevate Native Content Review	P9/F-136.yaml
 F-137	Partial	Elevate Profile	P10/F-137.yaml
-F-138	Partial	Elevate Global Handle (@id)	P10/F-138.yaml
+F-138	Done	Elevate Global Handle (@id)	P10/F-138.yaml
 F-139	Partial	Elevate Progress Dashboard	P10/F-139.yaml
 F-140	Partial	Elevate Achievements & Badges	P10/F-140.yaml
 F-141	Partial	Elevate Leaderboards	P10/F-141.yaml
@@ -255,15 +255,15 @@ P0-INT-10	Done	Containment evidence index (containment_index.py, CONTAINMENT_EVI
 P0-VER-01	Blocked-External	Verify which live-translate path runs in production	P0/P0-VER-01.yaml
 P0-VER-02	Draft	Verify social audio rooms status on staging	P0/P0-VER-02.yaml
 P0-VER-03	Draft	Verify Yoruba diacritics render in fallback fonts	P0/P0-VER-03.yaml
-P0-VER-04	Draft	Verify assets/audio is absent from pubspec	P0/P0-VER-04.yaml
+P0-VER-04	Done	Verify assets/audio is absent from pubspec	P0/P0-VER-04.yaml
 P0-VER-05	Draft	Benchmark Omnilingual 300M on mid-range Android	P0/P0-VER-05.yaml
 P0-VER-06	Blocked-External	Confirm DPIA thresholds for voice data with counsel	P0/P0-VER-06.yaml
 P0-VER-07	Draft	Test Latin-only OCR on stacked diacritics	P0/P0-VER-07.yaml
 P0-VER-08	Draft	Confirm Point and Say OCR mangles tone marks	P0/P0-VER-08.yaml
 P0-VER-09	Draft	Trace whether Pronunciation Game records audio	P0/P0-VER-09.yaml
-P0-VER-10	Draft	Inspect micro-mentor verification, safeguarding and payment flow	P0/P0-VER-10.yaml
+P0-VER-10	Done	Inspect micro-mentor verification, safeguarding and payment flow	P0/P0-VER-10.yaml
 P0-VER-11	Blocked-External	Check consent and licensing of recorded UGC	P0/P0-VER-11.yaml
-P0-VER-12	Draft	Read the wait and loading screen content	P0/P0-VER-12.yaml
+P0-VER-12	Done	Read the wait and loading screen content	P0/P0-VER-12.yaml
 P0-VER-13	Draft	Test role checks on staff tooling in consumer app	P0/P0-VER-13.yaml
 P0-VER-14	Blocked-External	Verify Igbo Ọnwụ orthography citation	P0/P0-VER-14.yaml
 P0-VER-15	Blocked-External	Purchase and confirm first reference grammar	P0/P0-VER-15.yaml
@@ -271,7 +271,7 @@ P0-VER-16	Blocked-External	Purchase and confirm grammar and corpora set	P0/P0-VE
 P0-VER-17	Blocked-External	Verify BAKITA Kiswahili Sanifu citation	P0/P0-VER-17.yaml
 P0-VER-18	Blocked-External	Purchase and confirm Emenanjo reference	P0/P0-VER-18.yaml
 P0-VER-19	Blocked-External	Purchase and confirm Zulu references and SADiLaR terms	P0/P0-VER-19.yaml
-P0-VER-20	Draft	Scan for a mature open Xhosa morphological analyser	P0/P0-VER-20.yaml
+P0-VER-20	Done	Scan for a mature open Xhosa morphological analyser	P0/P0-VER-20.yaml
 P0-VER-21	Done	Re-estimate Curriculum Studio effort from cards	P0/P0-VER-21.yaml
 P0-VER-22	Blocked-External	Obtain isiXhosa custom voice quote	P0/P0-VER-22.yaml
 P0-VER-23	Blocked-External	Obtain data licence cost quotes	P0/P0-VER-23.yaml

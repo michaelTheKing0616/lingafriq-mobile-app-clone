@@ -25,26 +25,26 @@ charter: v2
 | Keys out of client | P1-006 | PASS in source | `scripts/ci/check_no_client_keys.mjs` |
 | AI gateway | P1-007 to P1-012 | 5 of 6 | `docs/build/cards/P1/P1-009.yaml` |
 | Sockets, economy, auth, IDOR, payments | P1-013 to P1-019, P1-043 to P1-062 | PASS | `docs/build/cards/P1/` |
-| Age gate, moderation | P1-020 to P1-025 | PASS | `test/screens/p1_022_age_policy_test.dart` |
+| Age gate, moderation | P1-020 to P1-025 | PASS for P1 scope | `test/screens/p1_022_age_policy_test.dart` |
 | Honest scores and content | P1-026 to P1-032 | PASS | `docs/build/CONTAINMENT_EVIDENCE.md` |
 | Notification dedupe | P1-037 to P1-039 | Live check open | `docs/build/cards/P1/P1-039.yaml` |
 | Licence swaps | P1-040 to P1-042 | PASS | `docs/build/adr/ADR-042-commercial-tts-mt.md` |
 
 ## Tests and evals
-Client suite about 5,520 passing. Secret guards: 30 passing. gitleaks on the tracked tree: 0 findings. Backend suites were not rerun.
+Client suite about 5,520 passing. Secret guards: 32 passing. gitleaks on the tracked tree: 0 findings. Backend suites were not rerun.
 
 ## Budget vs actual
 | Tier | Cards | Attempts | Tokens | Overruns |
 |---|---|---|---|---|
 | T1 | 5 | 5 | n/a | n/a |
-| T2 | 21 | 21 | n/a | n/a |
-| T3 | 20 | 20 | n/a | n/a |
-| T4 | 26 | 32 | n/a | n/a |
+| T2 | 21 | 27 | n/a | n/a |
+| T3 | 20 | 29 | n/a | n/a |
+| T4 | 26 | 33 | n/a | n/a |
 
 ## Open risks
-1. An Apple key remains in git history.
+1. An Apple key and Firebase keys remain in git history.
 2. Server-side evidence comes from earlier records.
-3. Some newer social games had no client age gate. P3-052 covers them.
+3. Later social surfaces lacked client age gates. P3-052 adds them. Server checks are unverified.
 4. The three curriculum claims in the evidence index were not re-measured.
 
 ## Decisions needed from Tope

@@ -437,7 +437,7 @@ EP-§6.1-20,ELEVATION,§6.1:L1121-L1122,risk,That breaks across NFC/NFD normalis
 EP-§6.1-21,ELEVATION,§6.1:L1122-L1123,informational,the file name drops the tone mark on kọ́ while the text,P1,agent,P5-005,Verified-Done
 EP-§6.1-22,ELEVATION,§6.1:L1124,informational,assets/audio is not in pubspec.yaml assets,P1,agent,P5-005,Verified-Done
 EP-§6.1-23,ELEVATION,§6.1:L1124-L1125,requirement,Sample label errors to send to native review,P1,external,P5-007,Blocked-External
-UNV-E04,ELEVATION,§6.1:L1124,external,[Unverified: media was stripped from the copy] assets/audio is not in pubspec.yaml,P1,external,P0-VER-04,Mapped
+UNV-E04,ELEVATION,§6.1:L1124,external,[Unverified: media was stripped from the copy] assets/audio is not in pubspec.yaml,P1,external,P0-VER-04,Verified-Done
 EP-§6.1-24,ELEVATION,§6.1:L1126,requirement,"Twi A1 Akyiade for ""Greetings""",P1,external,P5-007,Blocked-External
 EP-§6.1-25,ELEVATION,§6.1:L1128,metric,"1,409 words across 14 languages, about 85–118 each",P1,agent,P5-001,Verified-Done
 EP-§6.1-26,ELEVATION,§6.1:L1128-L1129,informational,"phonetic_guide is a copy of tonal_note for all 1,409",P1,agent,P5-004,Verified-Done
@@ -1802,11 +1802,11 @@ F-010.D,ELEVATION,§18.3:L3648,requirement,[3] Certificates aren't evidence-base
 F-010.E,ELEVATION,§18.3:L3649,requirement,"[3] Lesson detail shows can-dos, words and the culture note, with a",P1,agent,F-010,Mapped
 F-010.U,ELEVATION,§18.3:L3652,requirement,[3] Certificate rendered with the learner's avatar and a QR verification link.,P1,agent,F-010,Mapped
 F-010.L,ELEVATION,§18.3:L3654,requirement,[3] Learn → Path → lesson; Me → Credentials.,P1,agent,F-010,Mapped
-F-011,ELEVATION,§18.3:L3655-L3665,requirement,Learning Path (personal plan),P1,agent,F-011,Mapped
-F-011.D,ELEVATION,§18.3:L3660,requirement,[3] Duplicates the course map conceptually.,P1,agent,F-011,Mapped
-F-011.E,ELEVATION,§18.3:L3661,requirement,"[3] Make it the ""My plan"" view of Path: the learner's goal",P1,agent,F-011,Mapped
-F-011.U,ELEVATION,§18.3:L3663,requirement,[3] Timeline with milestones; editable goal. Rendered on the single unified design,P1,agent,F-011,Mapped
-F-011.L,ELEVATION,§18.3:L3665,requirement,"[3] Learn → Path → ""My plan"".",P1,agent,F-011,Mapped
+F-011,ELEVATION,§18.3:L3655-L3665,requirement,Learning Path (personal plan),P1,agent,F-011,Verified-Done
+F-011.D,ELEVATION,§18.3:L3660,requirement,[3] Duplicates the course map conceptually.,P1,agent,F-011,Verified-Done
+F-011.E,ELEVATION,§18.3:L3661,requirement,"[3] Make it the ""My plan"" view of Path: the learner's goal",P1,agent,F-011,Verified-Done
+F-011.U,ELEVATION,§18.3:L3663,requirement,[3] Timeline with milestones; editable goal. Rendered on the single unified design,P1,agent,F-011,Verified-Done
+F-011.L,ELEVATION,§18.3:L3665,requirement,"[3] Learn → Path → ""My plan"".",P1,agent,F-011,Verified-Done
 F-012,ELEVATION,§18.3:L3666-L3678,requirement,Placement test,P1,agent,F-012,Verified-Done
 F-012.D,ELEVATION,§18.3:L3673,requirement,[3] Not adaptive; no speaking.,P1,agent,F-012,Verified-Done
 F-012.E,ELEVATION,§18.3:L3674,requirement,"[3] An adaptive 3-minute CAT placement with listening, reading and one speaking",P1,agent,F-012,Verified-Done
@@ -1817,11 +1817,11 @@ F-013.D,ELEVATION,§18.3:L3685,requirement,[3] Grammar content is the repeated t
 F-013.E,ELEVATION,§18.3:L3686,requirement,[3] A Pattern Library: each pattern card has a plain-language explanation in,P1,agent,F-013,Mapped
 F-013.U,ELEVATION,§18.3:L3690,requirement,[3] Cards with colour-coded morphology (not colour-only); swipe through examples.,P1,agent,F-013,Mapped
 F-013.L,ELEVATION,§18.3:L3694,requirement,[3] Learn → Patterns.,P1,agent,F-013,Mapped
-F-014,ELEVATION,§18.3:L3695-L3706,requirement,Vocabulary Builder,P1,agent,F-014,Mapped
-F-014.D,ELEVATION,§18.3:L3700,requirement,[3] Images are stock or remote with spinners; words have no audio,P1,agent,F-014,Mapped
-F-014.E,ELEVATION,§18.3:L3701,requirement,"[3] Themed word packs (market, family, body, church/mosque, football) with native audio,",P1,agent,F-014,Mapped
-F-014.U,ELEVATION,§18.3:L3704,requirement,[3] Grid of picture cards; tap to hear; long-press for the Word,P1,agent,F-014,Mapped
-F-014.L,ELEVATION,§18.3:L3706,requirement,[3] Learn → Words → Packs.,P1,agent,F-014,Mapped
+F-014,ELEVATION,§18.3:L3695-L3706,requirement,Vocabulary Builder,P1,agent,F-014,Verified-Done
+F-014.D,ELEVATION,§18.3:L3700,requirement,[3] Images are stock or remote with spinners; words have no audio,P1,agent,F-014,Verified-Done
+F-014.E,ELEVATION,§18.3:L3701,requirement,"[3] Themed word packs (market, family, body, church/mosque, football) with native audio,",P1,agent,F-014,Verified-Done
+F-014.U,ELEVATION,§18.3:L3704,requirement,[3] Grid of picture cards; tap to hear; long-press for the Word,P1,agent,F-014,Verified-Done
+F-014.L,ELEVATION,§18.3:L3706,requirement,[3] Learn → Words → Packs.,P1,agent,F-014,Verified-Done
 F-015,ELEVATION,§18.3:L3707-L3727,requirement,My Words & Review (SRS) (revived),P1,agent,F-015,Mapped
 F-015.D,ELEVATION,§18.3:L3719,requirement,"[3] Four separate SRS implementations (§6.3). No FSRS. Saved words in chat,",P1,agent,F-015,Mapped
 F-015.E,ELEVATION,§18.3:L3721,requirement,[3] One FSRS-6 review fed by every feature (save a word anywhere,P1,agent,F-015,Mapped
@@ -2023,11 +2023,11 @@ UNV-E08,ELEVATION,§18.4:L4270,external,[verify on device] Defects. ML Kit Latin
 F-054.E,ELEVATION,§18.4:L4272,requirement,"[4] Learn from anything: import a song, a WhatsApp voice note, a",P1,agent,F-054;P7-961,Mapped
 F-054.U,ELEVATION,§18.4:L4276,requirement,[4] Import sheet (camera/files/share-sheet target); processing steps shown honestly.,P1,agent,F-054,Mapped
 F-054.L,ELEVATION,§18.4:L4279,requirement,"[4] Global Lens → ""Import""; share-sheet target from other apps.",P1,agent,F-054,Mapped
-F-055,ELEVATION,§18.5:L4281-L4302,requirement,Games Arcade (hub & catalogue),P1,agent,F-055,Mapped
-F-055.D,ELEVATION,§18.5:L4292,requirement,[5] Three competing catalogues; games are a separate destination and don't update,P1,agent,F-055,Mapped
-F-055.E,ELEVATION,§18.5:L4294,requirement,"[5] One Arcade with shelves: ""For you today"" (games that train the",P1,agent,F-055,Mapped
-F-055.U,ELEVATION,§18.5:L4299,requirement,[5] Shelf layout with game art (one consistent illustration style); skill chips;,P1,agent,F-055,Mapped
-F-055.L,ELEVATION,§18.5:L4302,requirement,[5] Play tab (root).,P1,agent,F-055,Mapped
+F-055,ELEVATION,§18.5:L4281-L4302,requirement,Games Arcade (hub & catalogue),P1,agent,F-055,Verified-Done
+F-055.D,ELEVATION,§18.5:L4292,requirement,[5] Three competing catalogues; games are a separate destination and don't update,P1,agent,F-055,Verified-Done
+F-055.E,ELEVATION,§18.5:L4294,requirement,"[5] One Arcade with shelves: ""For you today"" (games that train the",P1,agent,F-055,Verified-Done
+F-055.U,ELEVATION,§18.5:L4299,requirement,[5] Shelf layout with game art (one consistent illustration style); skill chips;,P1,agent,F-055,Verified-Done
+F-055.L,ELEVATION,§18.5:L4302,requirement,[5] Play tab (root).,P1,agent,F-055,Verified-Done
 F-056,ELEVATION,§18.5:L4303-L4322,requirement,"Game shell, guides & results (revived)",P1,agent,F-056,Mapped
 F-056.D,ELEVATION,§18.5:L4315,requirement,[5] Inconsistent results screens; no mastery feedback after play.,P1,agent,F-056,Mapped
 F-056.E,ELEVATION,§18.5:L4316,requirement,[5] One GameKit frame. A 10-second how-to (from the start guide) on,P1,agent,F-056,Mapped
@@ -2371,7 +2371,7 @@ F-123.U,ELEVATION,§18.6:L5251,requirement,[6] Tree with avatar nodes; kinship t
 F-123.L,ELEVATION,§18.6:L5253,requirement,[6] Me → Heritage; Learn → Culture.,P1,agent,F-123,Mapped
 F-124,ELEVATION,§18.6:L5254-L5267,requirement,Micro-Mentors,P1,agent,F-124,Mapped
 F-124.D,ELEVATION,§18.6:L5260,requirement,"[6] No verification, safeguarding or payment flow visible [verify].",P1,agent,F-124,Mapped
-UNV-E10,ELEVATION,§18.6:L5260,external,"[verify] Defects. No verification, safeguarding or payment flow visible [verify].",P1,external,P0-VER-10,Mapped
+UNV-E10,ELEVATION,§18.6:L5260,external,"[verify] Defects. No verification, safeguarding or payment flow visible [verify].",P1,external,P0-VER-10,Verified-Done
 F-124.E,ELEVATION,§18.6:L5261,requirement,"[6] Book a native for 10–20 minute focused sessions (pronunciation clinic, heritage",P1,agent,F-124,Mapped
 F-124.U,ELEVATION,§18.6:L5264,requirement,[6] Mentor profiles with sample audio; booking sheet. Rendered on the single,P1,agent,F-124,Mapped
 F-124.L,ELEVATION,§18.6:L5267,requirement,[6] Village → Elder Hut → Mentors.,P1,agent,F-124,Mapped
@@ -2441,11 +2441,11 @@ F-137.D,ELEVATION,§18.7:L5443,requirement,"[7] Duplicate edit flows; profile is
 F-137.E,ELEVATION,§18.7:L5444,requirement,"[7] My LingAfriq identity: avatar (§4), languages and levels, heritage story (optional),",P1,agent,F-137,Mapped
 F-137.U,ELEVATION,§18.7:L5446,requirement,[7] Avatar hero; language pills; stamp shelf. Rendered on the single unified,P1,agent,F-137,Mapped
 F-137.L,ELEVATION,§18.7:L5448,requirement,"[7] Me (avatar, top-left).",P1,agent,F-137,Mapped
-F-138,ELEVATION,§18.7:L5449-L5463,requirement,Global Handle (@id) (revived),P1,agent,F-138,Mapped
-F-138.D,ELEVATION,§18.7:L5458,requirement,[7] People can be searched by global ID but can't set one.,P1,agent,F-138,Mapped
-F-138.E,ELEVATION,§18.7:L5459,requirement,"[7] Revive in onboarding (after account creation) and profile: choose an @handle,",P1,agent,F-138,Mapped
-F-138.U,ELEVATION,§18.7:L5461,requirement,"[7] Inline availability check. Rendered on the single unified design system (§3.4),",P1,agent,F-138,Mapped
-F-138.L,ELEVATION,§18.7:L5463,requirement,[7] Me → Profile → Handle; onboarding.,P1,agent,F-138,Mapped
+F-138,ELEVATION,§18.7:L5449-L5463,requirement,Global Handle (@id) (revived),P1,agent,F-138,Verified-Done
+F-138.D,ELEVATION,§18.7:L5458,requirement,[7] People can be searched by global ID but can't set one.,P1,agent,F-138,Verified-Done
+F-138.E,ELEVATION,§18.7:L5459,requirement,"[7] Revive in onboarding (after account creation) and profile: choose an @handle,",P1,agent,F-138,Verified-Done
+F-138.U,ELEVATION,§18.7:L5461,requirement,"[7] Inline availability check. Rendered on the single unified design system (§3.4),",P1,agent,F-138,Verified-Done
+F-138.L,ELEVATION,§18.7:L5463,requirement,[7] Me → Profile → Handle; onboarding.,P1,agent,F-138,Verified-Done
 F-139,ELEVATION,§18.7:L5464-L5477,requirement,Progress Dashboard,P1,agent,F-139,Mapped
 F-139.D,ELEVATION,§18.7:L5471,requirement,[7] Vanity metrics (XP) rather than ability.,P1,agent,F-139,Mapped
 F-139.E,ELEVATION,§18.7:L5472,requirement,"[7] Can-do progress: CEFR can-do statements ticked with evidence, skill radar (listen,",P1,agent,F-139,Mapped
@@ -2498,7 +2498,7 @@ F-148.U,ELEVATION,§18.7:L5601,requirement,[7] Full-screen illustrated steps; sk
 F-148.L,ELEVATION,§18.7:L5603,requirement,[7] First run.,P1,agent,F-148,Verified-Done
 F-149,ELEVATION,§18.7:L5604-L5613,requirement,Splash,P1,agent,F-149,Verified-Done
 F-149.D,ELEVATION,§18.7:L5608,requirement,[7] Plain wait screen [verify content].,P1,agent,F-149,Verified-Done
-UNV-E12,ELEVATION,§18.7:L5608,external,[verify content] Defects. Plain wait screen [verify content].,P1,external,P0-VER-12,Mapped
+UNV-E12,ELEVATION,§18.7:L5608,external,[verify content] Defects. Plain wait screen [verify content].,P1,external,P0-VER-12,Verified-Done
 F-149.E,ELEVATION,§18.7:L5609,requirement,"[7] A 1-second greeting in the learner's target language, with the avatar",P1,agent,F-149,Verified-Done
 F-149.U,ELEVATION,§18.7:L5611,requirement,[7] Brand mark + greeting. Rendered on the single unified design system,P1,agent,F-149,Verified-Done
 F-149.L,ELEVATION,§18.7:L5613,requirement,[7] Launch.,P1,agent,F-149,Verified-Done
@@ -2679,7 +2679,7 @@ CP-§2.4-xh-03,CURRICULUM,§2.4:L449-L452,external,a standard Xhosa reference gr
 CP-§2.4-xh-04,CURRICULUM,§2.4:L453-L457,requirement,"NCHLT, FLEURS, WAXAL, African Storybook",P1,agent,P4-034,Verified-Done
 CP-§2.4-xh-05,CURRICULUM,§2.4:L458-L461,requirement,Concord checker; no mature open Xhosa,P1,agent,P4-034;P4-045,Verified-Done
 CP-§2.4-xh-08,CURRICULUM,§2.4:L458-L460,risk,no mature open Xhosa analyser confirmed,P1,agent,P4-034,Verified-Done
-UNV-C07,CURRICULUM,§2.4:L461,external,[verify] [verify],P1,external,P0-VER-20,Mapped
+UNV-C07,CURRICULUM,§2.4:L461,external,[verify] [verify],P1,external,P0-VER-20,Verified-Done
 CP-§2.4-later-01,CURRICULUM,§2.4:L462,requirement,Later waves. Reuse the same template.,P1,agent,P13-001,Verified-Done
 CP-§2.4-later-02,CURRICULUM,§2.4:L462,requirement,1. an orthography authority;,P1,agent,P13-001,Verified-Done
 CP-§2.4-later-03,CURRICULUM,§2.4:L462-L463,requirement,2. one licensed or public-domain lexicon;,P1,agent,P13-001,Verified-Done

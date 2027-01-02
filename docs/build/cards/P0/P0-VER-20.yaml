@@ -46,12 +46,12 @@ risks: []
 gate: G4
 external_blockers: []
 owner: agent
-status: Draft
+status: Done
 evidence:
-- "Audited 2027-01-02: todo. Met: none"
-- "AC1 open: No candidate list with licence, release date and coverage"
-- "AC2 open: UNV-C07 has no search log"
-- "Next: Run at most 10 searches, record candidates with licence, last release and coverage in P0-VER-20.md, and update UNV-C07 with the log."
+- "docs/build/verification/P0-VER-20.md"
+- "docs/build/UNVERIFIED.md"
+- "test/verification/test_p0_ver_20.py"
+- "Independent review: PASS"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

@@ -991,3 +991,12 @@ P1-005,build,T4,grok-5,n/a,n/a,1,pass,Schedule starts once merged to the default
 P1-003,build,T4,grok-5,n/a,n/a,1,blocked,Only the required-check setting remains
 P1-006,build,T4,grok-5,n/a,n/a,1,blocked,Needs a release run and EXT-21
 P1-041,build,T4,grok-5,n/a,n/a,1,pass,docs/build/adr/ADR-042-commercial-tts-mt.md; test/content/test_adr_042.py
+F-055,build,T4,grok-5,n/a,n/a,1,pass,"Play shelves now list games and read their mastery chips in pages of 10, adding the next page after the frame as the learner nears the end."
+F-138,build,T4,grok-5,n/a,n/a,1,pass,"Handle setup is offered on both profile screens and once after v2 sign-up, and opens the existing handle editor."
+P0-VER-04,build,T4,grok-5,n/a,n/a,1,pass,assets/audio is in pubspec.yaml:222 and absent from the built manifest; UNV-E04 marked Not-verified.
+F-014,build,T4,grok-5,n/a,n/a,1,pass,Tap plays native audio with Tone Lens (card tone_pattern or verified lexicon); add-all queues deduped FSRS rows and links to Words and Review.
+F-011,build,T4,grok-5,n/a,n/a,1,pass,"My plan on the path edits goals, pace and target, shows weekly targets, ETA and unit milestones; reuses the v2 plan and keeps a per-account plan for pre-v2 learners."
+P0-VER-12,build,T4,grok-5,n/a,n/a,1,pass,Recorded the anchored splash screen and the in-app loader; UNV-E12 marked Verified.
+P0-VER-20,build,T4,grok-5,n/a,n/a,1,pass,"Nine searches found 11 candidates; the CTexT/SADiLaR analyser is the open candidate, with maturity unconfirmed."
+P0-VER-10,build,T4,grok-5,n/a,n/a,1,pass,"Verification, payment, route/booking age check and blocking are ABSENT in the client and linked to G9 as blockers for minors."
+P1-001,build,T4,grok-5,n/a,n/a,1,blocked,Tooling rehearsed; revocation and purge are human-run

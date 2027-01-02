@@ -103,14 +103,13 @@ p0_area: false
 charter: v2
 inherits: FEATURE_BASE
 gate: HUB
-status: Draft
+status: Done
 evidence:
-- "Audited 2027-01-02: partial. Met: AC1, AC2"
-- "AC3 open: PlayShelfPage builds every game row eagerly in a Column; no incremental loading on scroll."
-- "Live: lib/navigation/hub_play.dart, lib/games/gamekit/play_shelves.dart, lib/games/gamekit/game_result.dart"
-- "test/navigation/play_catalog_routes_test.dart"
-- "test/games/arcade_mastery_chips_test.dart"
-- "Next: Replace the eager Column in PlayShelfPage (hub_play.dart) with a paged ListView.builder that loads more games on scroll; add a widget test."
+- "lib/navigation/hub_play.dart"
+- "lib/games/gamekit/play_shelves.dart"
+- "lib/games/gamekit/game_result.dart"
+- "test/navigation/play_shelf_paging_test.dart"
+- "Independent review: PASS"
 user_facing: true
 risks: []
 external_blockers: []

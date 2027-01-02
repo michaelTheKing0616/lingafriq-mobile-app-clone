@@ -97,14 +97,14 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
 evidence:
-- "Audited 2027-01-02: partial. Met: AC3"
-- "AC1 open: No goal editor, weekly targets, ETA or timeline; My plan is one text line."
-- "AC2 open: Only a lesson count is shown; no milestone timeline from unit completion."
-- "Live: lib/screens/learning/learning_path_screen.dart, lib/providers/learning_path_provider.dart"
-- "test/screens/learning/learning_path_screen_test.dart"
-- "Next: Turn the My plan line in LearningPathScreen into a sheet with goal editor, weekly target, ETA and unit milestones from pathLessonsProvider."
+- "lib/screens/learning/my_plan.dart"
+- "lib/screens/learning/my_plan_store.dart"
+- "lib/screens/learning/my_plan_screen.dart"
+- "lib/screens/learning/learning_path_screen.dart"
+- "test/screens/learning/my_plan_test.dart"
+- "Independent review: PASS"
 skills:
   worker:
   - prime/conversational-ux

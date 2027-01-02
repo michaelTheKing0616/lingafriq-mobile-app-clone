@@ -23,5 +23,6 @@ charter: v2
 | C17 | ADR-012: Nunito display, Andika target | 02_DESIGN_RULES invites a better face | ADR-040 scopes Brygada 1918 and Onest to onboarding v2. Andika stays for lesson text. | Resolved by 00_MISSION priority |
 | C18 | Epic: eight steps | Blueprint: six phases, 15 to 18 screens | Merged into six phases with 14 to 15 screens per learner, keeping the cards' order except C13. | Resolved by 00_MISSION priority |
 | C19 | P3-080 AC2: every string at grade 7 or below | Flesch-Kincaid scores short labels such as "Notifications" above 7 | The gate applies to strings of four words or more, and the repo gate covers eight or more. Short labels stay plain. | Resolved by 00_MISSION priority |
+| C20 | P3-052 AC4: games are fully open for under-18 | F-080, F-089, F-090, F-097, F-098, F-100, F-110: hide these games from under-18 and unknown age | These games are solo today, with no other people. Keep them open and apply the gate when multiplayer, chat or invites are added. `lib/navigation/minor_gates.dart` holds the switch. | Open, Tope decides |
 
 Rules: a conflict is never resolved silently; each gets an ADR or a DECISIONS.md line signed by Tope before the first card that depends on it reaches Ready.

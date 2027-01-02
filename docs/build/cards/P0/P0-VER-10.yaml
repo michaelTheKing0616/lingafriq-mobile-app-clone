@@ -45,14 +45,12 @@ risks: []
 gate: G9
 external_blockers: []
 owner: agent
-status: Draft
+status: Done
 evidence:
-- "Audited 2027-01-02: todo. Met: none"
-- "AC1 open: No inspection record for verification, safeguarding and payment"
-- "AC2 open: No ABSENT items linked to the P9 gate"
-- "Live: lib/services/community/micro_mentor_service.dart, lib/screens/community/micro_mentor_hub_screen.dart"
-- "test/screens/community/micro_mentor_honesty_test.dart"
-- "Next: Inspect micro_mentor_service.dart and HANDOFF backend notes, write P0-VER-10.md with file:line or ABSENT, link gaps to the P9 gate, update UNV-E10."
+- "docs/build/verification/P0-VER-10.md"
+- "docs/build/UNVERIFIED.md"
+- "test/verification/test_p0_ver_10.py"
+- "Independent review: PASS"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking
