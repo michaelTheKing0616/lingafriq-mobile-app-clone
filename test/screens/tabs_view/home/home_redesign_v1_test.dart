@@ -273,7 +273,8 @@ void main() {
 
     final saveBtn = find.byKey(const Key('home-phrase-save'));
     expect(saveBtn, findsOneWidget);
-    await tester.ensureVisible(saveBtn);
+    await Scrollable.ensureVisible(tester.element(saveBtn), alignment: 0.5);
+    await tester.pumpAndSettle();
     await tester.tap(saveBtn);
     await tester.pumpAndSettle();
 
@@ -298,7 +299,6 @@ void main() {
       ],
     );
 
-    expect(find.byKey(const Key('home-quick-actions')), findsOneWidget);
     expect(find.byKey(const Key('home-unit-header')), findsOneWidget);
     expect(find.byKey(const Key('home-continue-card')), findsOneWidget);
     expect(find.byKey(const Key('home-mini-path')), findsOneWidget);
@@ -313,6 +313,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-lesson-sheet')), findsOneWidget);
     expect(find.text('Start'), findsWidgets);
+
+    // Quick actions sit below the path since Home v5.
+    Navigator.of(tester.element(find.byKey(const Key('home-lesson-sheet')))).pop();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('home-quick-actions')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('home-quick-actions')), findsOneWidget);
   });
 
   testWidgets('kids mode shows friendly labelled banner and keeps Continue', (

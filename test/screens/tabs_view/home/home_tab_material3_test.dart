@@ -142,7 +142,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Welcome back, Ada'), findsOneWidget);
-    expect(find.textContaining('5-day streak'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(const Key('home-top-streak-chip')), matching: find.text('5 days')),
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel('5 days streak'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Swahili'),
