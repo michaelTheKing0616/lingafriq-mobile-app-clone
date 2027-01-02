@@ -111,6 +111,15 @@ List<PlayShelfGame> playGamesOnShelf(PlayShelfId shelf) {
   ];
 }
 
+/// Games a shelf adds each time the learner nears the end of the list.
+const int kPlayShelfPageSize = 10;
+
+/// How many of [total] games are listed after one more page.
+int nextPlayShelfLoadedCount(int loaded, int total) {
+  final int next = loaded + kPlayShelfPageSize;
+  return next < total ? next : total;
+}
+
 PlayShelfGame? playGameByKey(String key) {
   for (final PlayShelfGame game in kPlayShelfGames) {
     if (game.key == key) return game;

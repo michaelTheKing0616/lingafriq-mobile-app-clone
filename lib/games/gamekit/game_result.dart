@@ -847,17 +847,21 @@ String _arcadeGameKey(String id) =>
 /// A skill is shown only when the learner model has recorded attempts for it,
 /// or the archived session stored a measured mastery for it. Games without a
 /// real session write get no chip; nothing is defaulted to 0%.
+/// [onlyGames] limits the work to those shelf game keys.
 Map<String, List<ArcadeMasteryChip>> arcadeMasteryChipsByGame({
   required String learnerId,
   required List<GameMasterySessionRecord> records,
   required LearnerModelService learnerModel,
+  Iterable<String>? onlyGames,
 }) {
+  final wanted = onlyGames?.map(_arcadeGameKey).toSet();
   final sorted = [...records]
     ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
   final out = <String, List<ArcadeMasteryChip>>{};
   for (final record in sorted) {
     if (record.learnerId != learnerId) continue;
     final key = _arcadeGameKey(record.gameId);
+    if (wanted != null && !wanted.contains(key)) continue;
     if (out.containsKey(key)) continue;
     final chips = <ArcadeMasteryChip>[];
     final skills = <String>{

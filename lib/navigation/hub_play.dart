@@ -393,12 +393,70 @@ class _PlayShelfPageState extends ConsumerState<PlayShelfPage> {
       const <String, List<ArcadeMasteryChip>>{};
   bool _wasCurrent = true;
 
+  late List<PlayShelfGame> _shelfGames;
+  int _loadedCount = 0;
+  bool _isNextPageScheduled = false;
+  String? _learnerId;
+  List<GameMasterySessionRecord> _records =
+      const <GameMasterySessionRecord>[];
+
   PlayShelfId get shelf => widget.shelf;
 
   @override
   void initState() {
     super.initState();
+    _resetPages();
     _loadChips();
+  }
+
+  @override
+  void didUpdateWidget(PlayShelfPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.shelf != widget.shelf) {
+      _resetPages();
+      _chips = _chipsFor(_shelfGames.take(_loadedCount));
+    }
+  }
+
+  void _resetPages() {
+    _shelfGames = playGamesOnShelf(shelf);
+    _loadedCount = nextPlayShelfLoadedCount(0, _shelfGames.length);
+  }
+
+  /// Adds the next page after this frame, so scrolling never waits on it.
+  void _scheduleNextPage() {
+    if (_isNextPageScheduled) return;
+    _isNextPageScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _isNextPageScheduled = false;
+      if (!mounted || _loadedCount >= _shelfGames.length) return;
+      final int next = nextPlayShelfLoadedCount(
+        _loadedCount,
+        _shelfGames.length,
+      );
+      final Map<String, List<ArcadeMasteryChip>> added = _chipsFor(
+        _shelfGames.sublist(_loadedCount, next),
+      );
+      setState(() {
+        _loadedCount = next;
+        _chips = <String, List<ArcadeMasteryChip>>{..._chips, ...added};
+      });
+    });
+  }
+
+  Map<String, List<ArcadeMasteryChip>> _chipsFor(
+    Iterable<PlayShelfGame> games,
+  ) {
+    final String? learnerId = _learnerId;
+    if (learnerId == null || _records.isEmpty) {
+      return const <String, List<ArcadeMasteryChip>>{};
+    }
+    return arcadeMasteryChipsByGame(
+      learnerId: learnerId,
+      records: _records,
+      learnerModel: LearnerModelService.instance,
+      onlyGames: games.map((PlayShelfGame game) => game.key),
+    );
   }
 
   @override
@@ -419,15 +477,15 @@ class _PlayShelfPageState extends ConsumerState<PlayShelfPage> {
       final List<GameMasterySessionRecord> records =
           await loadMasteryMapSessionRecords(learnerId);
       if (!mounted) return;
-      setState(() {
-        _chips = arcadeMasteryChipsByGame(
-          learnerId: learnerId,
-          records: records,
-          learnerModel: LearnerModelService.instance,
-        );
-      });
-    } catch (_) {
+      _learnerId = learnerId;
+      _records = records;
+      final Map<String, List<ArcadeMasteryChip>> chips = _chipsFor(
+        _shelfGames.take(_loadedCount),
+      );
+      setState(() => _chips = chips);
+    } catch (error) {
       // Chips stay absent; the shelf itself is unaffected.
+      debugPrint('Play shelf mastery chips did not load: $error');
     }
   }
 
@@ -436,20 +494,22 @@ class _PlayShelfPageState extends ConsumerState<PlayShelfPage> {
     final _PlayHubData data = _PlayHubData.of(context);
     final AppLocalizations l10n = l10nOf(context);
     final LingPalette palette = LingPalette.of(Theme.of(context).brightness);
-    final List<PlayShelfGame> games = playGamesOnShelf(shelf);
+    final List<PlayShelfGame> games = _shelfGames;
+    if (data.status == PlayHubStatus.ready && games.isNotEmpty) {
+      return Scaffold(
+        backgroundColor: palette.surface,
+        body: SafeArea(child: _games(context, l10n, palette, games)),
+      );
+    }
     final Widget body = switch (data.status) {
-      PlayHubStatus.ready =>
-        games.isEmpty
-            ? _shelfEmpty(context, l10n, shelf)
-            : _games(context, l10n, palette, games),
+      PlayHubStatus.ready => _shelfEmpty(context, l10n, shelf),
       PlayHubStatus.empty => _hubEmpty(l10n, data.onRetry),
       PlayHubStatus.error => _hubError(l10n, data.onRetry),
       PlayHubStatus.offline => _hubOffline(l10n, data.onRetry),
     };
     final bool titled =
         data.status == PlayHubStatus.error ||
-        data.status == PlayHubStatus.offline ||
-        (data.status == PlayHubStatus.ready && games.isNotEmpty);
+        data.status == PlayHubStatus.offline;
     return Scaffold(
       backgroundColor: palette.surface,
       body: SafeArea(
@@ -466,42 +526,65 @@ class _PlayShelfPageState extends ConsumerState<PlayShelfPage> {
               const SizedBox(height: LingAfriqTokens.spacing16),
             ],
             body,
-            if (data.status == PlayHubStatus.ready && games.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: LingAfriqTokens.spacing16),
-                child: LingButton(
-                  label: l10n.hubHPlayBack,
-                  unavailableLabel: l10n.commonStateUnavailable,
-                  onPressed: () => playBackToRoot(context),
-                ),
-              ),
           ],
         ),
       ),
     );
   }
 
+  /// Title, the loaded games, then the way back once every page is listed.
   Widget _games(
     BuildContext context,
     AppLocalizations l10n,
     LingPalette palette,
     List<PlayShelfGame> games,
   ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        for (final PlayShelfGame game in games)
-          Padding(
-            padding: const EdgeInsets.only(bottom: LingAfriqTokens.spacing8),
-            child: _PlayRow(
-              rowKey: PlayHub.gameKey(game.key),
-              label: playGameLabel(l10n, game.key),
-              palette: palette,
-              chips: arcadeMasteryChipsFor(_chips, game.key),
-              onTap: () => Navigator.of(context).pushNamed(game.path),
+    const int headerRows = 1;
+    const int footerRows = 1;
+    return ListView.builder(
+      padding: const EdgeInsets.all(LingAfriqTokens.spacing16),
+      itemCount: headerRows + _loadedCount + footerRows,
+      itemBuilder: (BuildContext context, int index) {
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: LingAfriqTokens.spacing16),
+            child: Text(
+              playShelfLabel(l10n, shelf),
+              style: lingBody(palette.onSurface),
+              softWrap: true,
+              overflow: TextOverflow.visible,
             ),
+          );
+        }
+        final int gameIndex = index - headerRows;
+        if (gameIndex >= _loadedCount) {
+          if (_loadedCount < games.length) {
+            // The list builds this row shortly before it scrolls into view,
+            // and at once when the first page does not fill the screen.
+            _scheduleNextPage();
+            return const SizedBox(height: LingAfriqTokens.spacing48);
+          }
+          return Padding(
+            padding: const EdgeInsets.only(top: LingAfriqTokens.spacing16),
+            child: LingButton(
+              label: l10n.hubHPlayBack,
+              unavailableLabel: l10n.commonStateUnavailable,
+              onPressed: () => playBackToRoot(context),
+            ),
+          );
+        }
+        final PlayShelfGame game = games[gameIndex];
+        return Padding(
+          padding: const EdgeInsets.only(bottom: LingAfriqTokens.spacing8),
+          child: _PlayRow(
+            rowKey: PlayHub.gameKey(game.key),
+            label: playGameLabel(l10n, game.key),
+            palette: palette,
+            chips: arcadeMasteryChipsFor(_chips, game.key),
+            onTap: () => Navigator.of(context).pushNamed(game.path),
           ),
-      ],
+        );
+      },
     );
   }
 }
