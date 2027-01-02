@@ -19,6 +19,7 @@ import 'package:lingafriq/services/offline/vocabulary_store.dart';
 import 'package:lingafriq/models/offline/local_vocabulary.dart';
 import 'package:lingafriq/utils/structured_logger.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/navigation/minor_gates.dart';
 import 'package:lingafriq/screens/media/media_clip_player_screen.dart';
 import 'package:lingafriq/services/connectivity_service.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
@@ -38,6 +39,36 @@ String? _extractMediaIdFromUploadResponse(dynamic data) {
   final inner = data['data'] as Map<String, dynamic>?;
   final media = data['media'] as Map<String, dynamic>?;
   return _extractId(inner) ?? _extractId(media) ?? _extractId(data);
+}
+
+/// Save action for a generated lesson. Saving creates user-generated content,
+/// so the action is hidden unless [MinorGates] opens
+/// [MinorGateSurface.userContent] for this learner.
+class ImportMediaSaveLessonButton extends ConsumerWidget {
+  const ImportMediaSaveLessonButton({required this.onSave, super.key});
+
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final MinorGateDecision decision = MinorGates.decide(
+      MinorGateSurface.userContent,
+      ref.watch(minorGateAudienceProvider),
+    );
+    if (decision != MinorGateDecision.open) return const SizedBox.shrink();
+    return PrimaryButton(
+      text: 'Save Lesson',
+      onTap: onSave,
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.save, size: 20),
+          SizedBox(width: 8),
+          Text('Save Lesson'),
+        ],
+      ),
+    );
+  }
 }
 
 /// Enhanced Import Media Screen with Transcription Preview, Lesson Generation Preview, Edit/Customize
@@ -803,9 +834,8 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
                       label: const Text('Edit'),
                     ),
                     SizedBox(width: PanAfricanSpacing.sm),
-                    PrimaryButton(
-                      text: 'Save Lesson',
-                      onTap: () async {
+                    ImportMediaSaveLessonButton(
+                      onSave: () async {
                         try {
                           final ugcService = ref.read(userGeneratedContentServiceProvider);
                           final sections = lesson['sections'] as List? ?? [];
@@ -855,14 +885,6 @@ class ImportMediaScreenEnhanced extends HookConsumerWidget {
                           }
                         }
                       },
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.save, size: 20),
-                          SizedBox(width: 8),
-                          Text('Save Lesson'),
-                        ],
-                      ),
                     ),
                   ],
                 ),

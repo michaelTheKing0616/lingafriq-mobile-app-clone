@@ -480,9 +480,11 @@ Route<dynamic>? generateAppRoute(RouteSettings settings) {
     },
     'speaker-queue': (_) {
       final args = settings.arguments as Map<String, dynamic>?;
-      return SpeakerQueueScreen(
-        initialTribeId: args?['tribeId']?.toString(),
-        initialRoomName: args?['roomName']?.toString(),
+      return ClassroomAgeGate(
+        child: SpeakerQueueScreen(
+          initialTribeId: args?['tribeId']?.toString(),
+          initialRoomName: args?['roomName']?.toString(),
+        ),
       );
     },
     'classroom-roster-v2': (ctx) {

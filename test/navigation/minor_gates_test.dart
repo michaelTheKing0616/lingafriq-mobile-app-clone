@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,13 +13,20 @@ import 'package:lingafriq/navigation/hub_village.dart';
 import 'package:lingafriq/navigation/minor_gates.dart';
 import 'package:lingafriq/navigation/play_game_launch.dart';
 import 'package:lingafriq/providers/age_policy_provider.dart';
+import 'package:lingafriq/providers/gamification_services_provider.dart';
 import 'package:lingafriq/providers/shared_preferences_provider.dart';
+import 'package:lingafriq/screens/classroom/classroom_roster_screen.dart';
+import 'package:lingafriq/screens/classroom/classroom_student_requests_screen.dart';
 import 'package:lingafriq/screens/classroom/live_classroom_screen.dart';
+import 'package:lingafriq/screens/classroom/speaker_queue_screen.dart';
+import 'package:lingafriq/screens/home_screen.dart';
+import 'package:lingafriq/screens/media/import_media_screen_enhanced.dart';
 import 'package:lingafriq/screens/social/challenge_friend_screen.dart';
 import 'package:lingafriq/screens/tabs_view/app_drawer/app_drawer.dart';
 import 'package:lingafriq/screens/tabs_view/app_drawer/app_drawer_material3.dart';
 import 'package:lingafriq/screens/village/matching_pairs_screen.dart';
 import 'package:lingafriq/screens/village/villages_hub_screen.dart';
+import 'package:lingafriq/services/classroom/classroom_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/adult_age_policy.dart';
@@ -31,6 +39,31 @@ class _PendingPolicy extends AgePolicyNotifier {
 class _FailingPolicy extends AgePolicyNotifier {
   @override
   Future<AgePolicyState> build() async => throw StateError('no policy');
+}
+
+class _FakeClassroom extends ClassroomService {
+  _FakeClassroom() : super(Dio());
+
+  int queueLoads = 0;
+
+  @override
+  Future<Map<String, dynamic>> getRosterV2(String tribeId) async =>
+      <String, dynamic>{
+        'classroom': <String, dynamic>{
+          'privacy': <String, dynamic>{'share_roster_emails': false},
+        },
+        'roster': <Map<String, dynamic>>[],
+      };
+
+  @override
+  Future<Map<String, dynamic>> getSpeakerQueue(String tribeId) async {
+    queueLoads++;
+    return <String, dynamic>{
+      'is_host': false,
+      'waiting': <Map<String, dynamic>>[],
+      'queue_total': 0,
+    };
+  }
 }
 
 const List<String> _gatedRoutes = <String>[
@@ -59,6 +92,9 @@ const List<String> _gatedRoutes = <String>[
   'micro-mentor-hub',
   'village/school/teacher',
   'classroom-student-requests-v2',
+  'classroom-roster-v2',
+  'classroom-assignments-v2',
+  'classroom-privacy-v2',
   'village/radio/following',
   'village/radio/scheduled',
   'village/contact-info',
@@ -127,6 +163,7 @@ Widget _host(
   double scale = 1,
   Brightness brightness = Brightness.light,
   RouteFactory? onGenerateRoute,
+  ClassroomService? classroom,
 }) {
   return ProviderScope(
     key: UniqueKey(),
@@ -136,6 +173,8 @@ Widget _host(
         SharedPreferencesProvider(_prefs),
       ),
       agePolicyProvider.overrideWith(policy),
+      if (classroom != null)
+        classroomServiceProvider.overrideWithValue(classroom),
     ],
     child: ScreenUtilInit(
       designSize: const Size(390, 844),
@@ -588,6 +627,124 @@ void main() {
       expect(find.byType(LiveClassroomScreen), findsNothing);
       expect(find.byKey(MinorGateLockedPage.pageKey), findsOneWidget);
     });
+  });
+
+  group('classroom and content entry points', () {
+    const Key requestsButton = ValueKey<String>('roster-student-requests');
+
+    Future<void> openRequests(WidgetTester tester, String? band) async {
+      await _pump(
+        tester,
+        _host(
+          const ClassroomRosterScreen(tribeId: 'tribe-1', tribeName: 'Igbo'),
+          () => FixedAgePolicy(band),
+          classroom: _FakeClassroom(),
+        ),
+      );
+      await tester.tap(find.byKey(requestsButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    for (final String? band in <String?>['teen', 'child', null]) {
+      testWidgets('roster requests button is locked for $band', (tester) async {
+        await openRequests(tester, band);
+        expect(find.byKey(MinorGateLockedPage.pageKey), findsOneWidget);
+        expect(find.byType(ClassroomStudentRequestsScreen), findsNothing);
+      });
+    }
+
+    testWidgets('roster requests button opens for an adult', (tester) async {
+      await openRequests(tester, 'adult');
+      expect(find.byType(ClassroomStudentRequestsScreen), findsOneWidget);
+      // Let the screen's own request timers run out.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(minutes: 1));
+    });
+
+    test('classroom teacher routes map to teacher tools', () {
+      for (final String name in <String>[
+        'classroom-roster-v2',
+        'classroom-assignments-v2',
+        'classroom-privacy-v2',
+      ]) {
+        expect(
+          MinorGates.surfaceForRoute(name),
+          MinorGateSurface.teacherTools,
+          reason: name,
+        );
+      }
+    });
+
+    Future<_FakeClassroom> openQueue(WidgetTester tester, String? band) async {
+      await _store(band);
+      final _FakeClassroom classroom = _FakeClassroom();
+      final Route<dynamic> route = generateAppRoute(
+        const RouteSettings(
+          name: '/speaker-queue',
+          arguments: <String, dynamic>{'tribeId': 'tribe-1'},
+        ),
+      )!;
+      await _pump(
+        tester,
+        _host(
+          Builder(builder: (route as MaterialPageRoute<dynamic>).builder),
+          () => FixedAgePolicy(band),
+          classroom: classroom,
+        ),
+      );
+      return classroom;
+    }
+
+    testWidgets('speaker queue sends a child to guardian consent', (
+      tester,
+    ) async {
+      final _FakeClassroom classroom = await openQueue(tester, 'child');
+      expect(find.byType(ClassroomGuardianConsentPage), findsOneWidget);
+      expect(find.byType(SpeakerQueueScreen), findsNothing);
+      expect(classroom.queueLoads, 0);
+    });
+
+    testWidgets('speaker queue stays closed for unknown age', (tester) async {
+      final _FakeClassroom classroom = await openQueue(tester, null);
+      expect(find.byType(AgeRestrictedSurfaceScreen), findsOneWidget);
+      expect(find.byType(SpeakerQueueScreen), findsNothing);
+      expect(classroom.queueLoads, 0);
+    });
+
+    for (final String band in <String>['teen', 'adult']) {
+      testWidgets('speaker queue opens for $band', (tester) async {
+        final _FakeClassroom classroom = await openQueue(tester, band);
+        expect(find.byType(SpeakerQueueScreen), findsOneWidget);
+        expect(classroom.queueLoads, 1);
+      });
+    }
+
+    for (final String? band in <String?>['adult', 'teen', 'child', null]) {
+      testWidgets('saving an imported lesson as content for $band', (
+        tester,
+      ) async {
+        var saved = 0;
+        await _pump(
+          tester,
+          _host(
+            Scaffold(
+              body: Center(
+                child: ImportMediaSaveLessonButton(onSave: () => saved++),
+              ),
+            ),
+            () => FixedAgePolicy(band),
+          ),
+        );
+        if (band == 'adult') {
+          await tester.tap(find.text('Save Lesson'));
+          await tester.pump(const Duration(seconds: 1));
+          expect(saved, 1);
+        } else {
+          expect(find.text('Save Lesson'), findsNothing);
+        }
+      });
+    }
   });
 
   group('Play and drawer', () {

@@ -1,4 +1,5 @@
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
+import 'package:lingafriq/navigation/minor_gates.dart';
 import 'package:lingafriq/screens/classroom/classroom_student_requests_screen.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -144,11 +145,14 @@ class _ClassroomRosterScreenState extends ConsumerState<ClassroomRosterScreen> {
             icon: const Icon(Icons.how_to_reg_outlined),
             onPressed: () => Navigator.of(context).push<void>(
               MaterialPageRoute<void>(
-                builder: (_) => ClassroomStudentRequestsScreen(
-                  tribeId: widget.tribeId,
-                  tribeName: widget.tribeName.trim().isEmpty
-                      ? null
-                      : widget.tribeName.trim(),
+                builder: (_) => MinorGate(
+                  surface: MinorGateSurface.teacherTools,
+                  child: ClassroomStudentRequestsScreen(
+                    tribeId: widget.tribeId,
+                    tribeName: widget.tribeName.trim().isEmpty
+                        ? null
+                        : widget.tribeName.trim(),
+                  ),
                 ),
               ),
             ),
