@@ -9,7 +9,7 @@ Every `[verify] [purchase] [quote] [Unverified] [estimate]` tag in the sources i
 | UNV-E01 | ELEVATION §2:L583 | which live-translate path is live in prod | read deployed config/env (EXT-23) | Tope |
 | UNV-E02 | ELEVATION §2:L652 | social audio rooms status | route + socket trace on staging | agent |
 | UNV-E03 | ELEVATION §3.2:L786 | Yoruba diacritics mis-render in fallback fonts on device | golden test on reference device with bundled font off/on | agent |
-| UNV-E04 | ELEVATION §6.1:L1124 | `assets/audio` absent from pubspec; media stripped | check pubspec + asset manifest | agent (T0) |
+| UNV-E04 | ELEVATION §6.1:L1124 | `assets/audio` absent from pubspec; media stripped | **Not-verified (P0-VER-04)**: now in `pubspec.yaml:222`; no audio in the built manifest; stripping unproven. `docs/build/verification/P0-VER-04.md` | agent (T0) |
 | UNV-E05 | ELEVATION §7.4:L1447 | Omnilingual 300M on-device performance | benchmark on Tecno/Infinix class | agent |
 | UNV-E06 | ELEVATION §13.2:L1881 | DPIA thresholds for voice data | counsel (EXT-18) | Tope |
 | UNV-E07 | ELEVATION §17.6:L2366 | Latin-only OCR mangles stacked diacritics | **Verified (P7-944)** — fixture ledger mean per-mark error 1.0; device re-capture via `integration_test/p7_944_ml_kit_ocr_capture_test.dart` | agent |
