@@ -1,0 +1,11 @@
+# Design rules card (binding; from Tope, latest wins)
+- White canvas. Brand: main #C7463A, warm #EB8937 (dark ink), gold #F7CB46; brand-fill token `LingBrandFill` #AD3328 (`lib/design/brand_fill.dart`). Navy is out.
+- Green = correct only; red = wrong/error (distinct from brand red, always icon + text); amber = warning.
+- NO adire/kente, sparkles, glows, gradients, robot icons, emoji (incl. emoji-as-icons), cartoon flags. Scenic paintings are OK.
+- Quiet glass (`lib/widgets/griot/quiet_glass.dart`) only on floating elements.
+- Mascot = LingAI (older cards say "Polie": read that as LingAI), always via `lib/widgets/lingai/lingai_character.dart` (premium Rive version is being made by another designer; do not fork the character).
+- Use the word "Practice". Copy: grade-7, verb-first buttons, no em dashes in UI strings, banned words World-class / Elite / Seamless (`docs/build/design/COPY_DECK.md`).
+- Motion: easing cubic-bezier(0.23,1,0.32,1), ≤300 ms, fade-through + directional slide, shared-element continuity, honour reduced motion.
+- Typography/icons: the paused pass started Playfair Display (display) + Plus Jakarta Sans (text), bundled in `assets/google_fonts`, and Phosphor icons (see `paused-redesign.patch`). Keep, refine or replace with something better, but justify in an ADR; must be bundled locally (offline) and cover Yoruba/Igbo/Hausa diacritics (ẹ ọ ṣ ń ɓ ɗ ƙ) and Arabic/Ge'ez script fallbacks for Amharic.
+- Currencies: Cowries (everyday), Manillas (rare).
+- Child safety: birth year only, <13 parental consent, teens private, no adult→teen DMs.

@@ -1,0 +1,440 @@
+diff --git a/lib/l10n/app_ar.arb b/lib/l10n/app_ar.arb
+index fd07e313..a1816aed 100644
+--- a/lib/l10n/app_ar.arb
++++ b/lib/l10n/app_ar.arb
+@@ -996,5 +996,50 @@
+   "practiceReviewMistake": "مراجعة الخطأ",
+   "practiceAlmostWatchToneMarks": "اقتربت! انتبه إلى علامات النبرة.",
+   "practiceLookForPhoto": "ابحث عن صورة «{concept}».",
+-  "practiceReviewNext": "مراجعة"
++  "practiceReviewNext": "مراجعة",
++  "onboardingV2WelcomeHeadline": "لغتك.\nجذورك. عالمك.",
++  "onboardingV2WelcomeSubheadline": "اكتشف جمال اللغات الأفريقية، محادثةً هادفة تلو الأخرى.",
++  "onboardingV2StartJourney": "ابدأ رحلتك",
++  "onboardingV2PhaseImpression": "البداية",
++  "onboardingV2PhasePersonalize": "التخصيص",
++  "onboardingV2PhaseProfile": "ملف التعلم",
++  "onboardingV2PhaseLesson": "درسك الأول",
++  "onboardingV2PhasePlan": "خطتك",
++  "onboardingV2PhaseActivate": "الحفظ والبدء",
++  "onboardingV2PromiseOverline": "أسلوب لينغ أفريق",
++  "onboardingV2PromiseHeadline": "مصمم لأصوات حقيقية،\nلا لبطاقات محفوظة.",
++  "onboardingV2PromiseCard1Title": "تحدث بثقة",
++  "onboardingV2PromiseCard1Body": "تعلّم كلمات وعبارات يمكنك استخدامها فعليًا منذ اليوم الأول.",
++  "onboardingV2PromiseCard2Title": "تواصل بعمق",
++  "onboardingV2PromiseCard2Body": "افهم الثقافة والأمثال والتقاليد والمحادثات اليومية.",
++  "onboardingV2PromiseCard3Title": "تعلّم بطبيعية",
++  "onboardingV2PromiseCard3Body": "ابنِ عادة مستمرة عبر جلسات يومية قصيرة ومركّزة.",
++  "onboardingV2PromiseCta": "هيا نبدأ",
++  "onboardingV2RegionAll": "الكل",
++  "onboardingV2RegionWest": "الغرب",
++  "onboardingV2RegionEast": "الشرق",
++  "onboardingV2RegionSouth": "الجنوب",
++  "onboardingV2RegionNorth": "الشمال",
++  "onboardingV2Recommended": "موصى به",
++  "onboardingV2SlowPlayback": "بطيء",
++  "onboardingV2CheckQuestion": "ماذا تعني «{word}»؟",
++  "onboardingV2CheckCorrect": "صحيح — أتقنت كلمتك الأولى.",
++  "onboardingV2CheckWrong": "ليس تمامًا — استمع للتحية مرة أخرى.",
++  "onboardingV2BuildingHeadline": "نُعدّ رحلتك في {language}...",
++  "onboardingV2BuildingStep1": "تحديد نقطة البداية",
++  "onboardingV2BuildingStep2": "مطابقة أهدافك التعليمية",
++  "onboardingV2BuildingStep3": "ترتيب أسبوعك الأول",
++  "onboardingV2BuildingStep4": "تجهيز حزمة البدء دون اتصال",
++  "onboardingV2ViewPlan": "عرض خطتي",
++  "onboardingV2PlanOverline": "رحلتك التعليمية",
++  "onboardingV2PlanHeadline": "رحلتك في {language}",
++  "onboardingV2PlanMilestoneLabel": "الهدف الأول",
++  "onboardingV2PlanMilestoneValue": "7 أيام · 7 دروس",
++  "onboardingV2PlanMilestoneNote": "هدفك الموصى به للأسبوع الأول",
++  "onboardingV2PlanUnit1": "التحيات والتعارف",
++  "onboardingV2PlanUnit2": "تعبيرات يومية",
++  "onboardingV2PlanUnit3": "تقديم نفسك",
++  "onboardingV2PlanUnit4": "محادثات بسيطة",
++  "onboardingV2StartPlan": "ابدأ خطتي",
++  "onboardingV2ReminderPromise": "ستشكرك نفسك في المستقبل على التزامك."
+ }
+diff --git a/lib/l10n/app_en.arb b/lib/l10n/app_en.arb
+index d87c5c5b..93e33dd1 100644
+--- a/lib/l10n/app_en.arb
++++ b/lib/l10n/app_en.arb
+@@ -11723,8 +11723,12 @@
+   "@memoryMap061Progress": {
+     "description": "Memory Map app bar progress",
+     "placeholders": {
+-      "found": { "type": "int" },
+-      "total": { "type": "int" }
++      "found": {
++        "type": "int"
++      },
++      "total": {
++        "type": "int"
++      }
+     }
+   },
+   "memoryMap061EmptyTitle": "No reviewed words",
+@@ -13606,7 +13610,6 @@
+       }
+     }
+   },
+-
+   "talkingDrum920Title": "Talking Drum",
+   "@talkingDrum920Title": {
+     "description": "Talking Drum shelf and app bar title"
+@@ -13615,8 +13618,12 @@
+   "@talkingDrum920Progress": {
+     "description": "Talking Drum round position without an accuracy percent",
+     "placeholders": {
+-      "current": { "type": "int" },
+-      "total": { "type": "int" }
++      "current": {
++        "type": "int"
++      },
++      "total": {
++        "type": "int"
++      }
+     }
+   },
+   "talkingDrum920UnderReview": "Content under review",
+@@ -13735,7 +13742,6 @@
+   "@talkingDrum920ContourUnavailableSemantics": {
+     "description": "Semantics label when the learner pitch overlay is unavailable"
+   },
+-
+   "flashcardSafari087Title": "Flashcard Safari",
+   "@flashcardSafari087Title": {
+     "description": "Flashcard Safari game title"
+@@ -13821,7 +13827,6 @@
+       }
+     }
+   },
+-
+   "foodQuest088Title": "Food Quest",
+   "@foodQuest088Title": {
+     "description": "Food Quest game title"
+@@ -15291,5 +15296,200 @@
+   "practiceReviewNext": "Review",
+   "@practiceReviewNext": {
+     "description": "Button that opens the review of a missed practice exercise"
++  },
++  "onboardingV2WelcomeHeadline": "Your language.\nYour roots. Your world.",
++  "@onboardingV2WelcomeHeadline": {
++    "description": "Editorial welcome headline"
++  },
++  "onboardingV2WelcomeSubheadline": "Discover the beauty of African languages, one meaningful conversation at a time.",
++  "@onboardingV2WelcomeSubheadline": {
++    "description": "Editorial welcome subheadline"
++  },
++  "onboardingV2StartJourney": "Start your journey",
++  "@onboardingV2StartJourney": {
++    "description": "Primary CTA on welcome screen"
++  },
++  "onboardingV2PhaseImpression": "First impression",
++  "@onboardingV2PhaseImpression": {
++    "description": "Phase 1 label"
++  },
++  "onboardingV2PhasePersonalize": "Personalization",
++  "@onboardingV2PhasePersonalize": {
++    "description": "Phase 2 label"
++  },
++  "onboardingV2PhaseProfile": "Learning profile",
++  "@onboardingV2PhaseProfile": {
++    "description": "Phase 3 label"
++  },
++  "onboardingV2PhaseLesson": "First lesson",
++  "@onboardingV2PhaseLesson": {
++    "description": "Phase 4 label"
++  },
++  "onboardingV2PhasePlan": "Your plan",
++  "@onboardingV2PhasePlan": {
++    "description": "Phase 5 label"
++  },
++  "onboardingV2PhaseActivate": "Save & start",
++  "@onboardingV2PhaseActivate": {
++    "description": "Phase 6 label"
++  },
++  "onboardingV2PromiseOverline": "THE LINGAFRIQ WAY",
++  "@onboardingV2PromiseOverline": {
++    "description": "Overline on promise screen"
++  },
++  "onboardingV2PromiseHeadline": "Built for real voices,\nnot flashcards.",
++  "@onboardingV2PromiseHeadline": {
++    "description": "Headline on promise screen"
++  },
++  "onboardingV2PromiseCard1Title": "Speak confidently",
++  "@onboardingV2PromiseCard1Title": {
++    "description": "Promise card 1 title"
++  },
++  "onboardingV2PromiseCard1Body": "Learn words and expressions you can actually use from day one.",
++  "@onboardingV2PromiseCard1Body": {
++    "description": "Promise card 1 body"
++  },
++  "onboardingV2PromiseCard2Title": "Connect deeply",
++  "@onboardingV2PromiseCard2Title": {
++    "description": "Promise card 2 title"
++  },
++  "onboardingV2PromiseCard2Body": "Understand culture, proverbs, traditions and everyday conversations.",
++  "@onboardingV2PromiseCard2Body": {
++    "description": "Promise card 2 body"
++  },
++  "onboardingV2PromiseCard3Title": "Learn naturally",
++  "@onboardingV2PromiseCard3Title": {
++    "description": "Promise card 3 title"
++  },
++  "onboardingV2PromiseCard3Body": "Build a lasting habit through short, focused daily sessions.",
++  "@onboardingV2PromiseCard3Body": {
++    "description": "Promise card 3 body"
++  },
++  "onboardingV2PromiseCta": "Let's get started",
++  "@onboardingV2PromiseCta": {
++    "description": "CTA on promise screen"
++  },
++  "onboardingV2RegionAll": "All",
++  "@onboardingV2RegionAll": {
++    "description": "All regions filter"
++  },
++  "onboardingV2RegionWest": "West",
++  "@onboardingV2RegionWest": {
++    "description": "West Africa filter"
++  },
++  "onboardingV2RegionEast": "East",
++  "@onboardingV2RegionEast": {
++    "description": "East Africa filter"
++  },
++  "onboardingV2RegionSouth": "South",
++  "@onboardingV2RegionSouth": {
++    "description": "Southern Africa filter"
++  },
++  "onboardingV2RegionNorth": "North",
++  "@onboardingV2RegionNorth": {
++    "description": "North Africa filter"
++  },
++  "onboardingV2Recommended": "Recommended",
++  "@onboardingV2Recommended": {
++    "description": "Recommended badge"
++  },
++  "onboardingV2SlowPlayback": "Slow",
++  "@onboardingV2SlowPlayback": {
++    "description": "Slow audio playback toggle"
++  },
++  "onboardingV2CheckQuestion": "What does \"{word}\" mean?",
++  "@onboardingV2CheckQuestion": {
++    "description": "Quick meaning check question",
++    "placeholders": {
++      "word": {
++        "type": "String"
++      }
++    }
++  },
++  "onboardingV2CheckCorrect": "That's right — you've got your first word.",
++  "@onboardingV2CheckCorrect": {
++    "description": "Correct feedback on first word check"
++  },
++  "onboardingV2CheckWrong": "Not quite — tap the greeting again to hear it.",
++  "@onboardingV2CheckWrong": {
++    "description": "Wrong feedback on first word check"
++  },
++  "onboardingV2BuildingHeadline": "Building your {language} journey...",
++  "@onboardingV2BuildingHeadline": {
++    "description": "Headline while assembling personalized plan",
++    "placeholders": {
++      "language": {
++        "type": "String"
++      }
++    }
++  },
++  "onboardingV2BuildingStep1": "Calibrating your starting point",
++  "@onboardingV2BuildingStep1": {
++    "description": "Plan building step 1"
++  },
++  "onboardingV2BuildingStep2": "Matching your learning goals",
++  "@onboardingV2BuildingStep2": {
++    "description": "Plan building step 2"
++  },
++  "onboardingV2BuildingStep3": "Sequencing your first week",
++  "@onboardingV2BuildingStep3": {
++    "description": "Plan building step 3"
++  },
++  "onboardingV2BuildingStep4": "Preparing your offline starter pack",
++  "@onboardingV2BuildingStep4": {
++    "description": "Plan building step 4"
++  },
++  "onboardingV2ViewPlan": "View my plan",
++  "@onboardingV2ViewPlan": {
++    "description": "CTA after building plan"
++  },
++  "onboardingV2PlanOverline": "YOUR LEARNING JOURNEY",
++  "@onboardingV2PlanOverline": {
++    "description": "Overline on personalized plan screen"
++  },
++  "onboardingV2PlanHeadline": "Your {language} journey",
++  "@onboardingV2PlanHeadline": {
++    "description": "Headline on personalized plan screen",
++    "placeholders": {
++      "language": {
++        "type": "String"
++      }
++    }
++  },
++  "onboardingV2PlanMilestoneLabel": "First milestone",
++  "@onboardingV2PlanMilestoneLabel": {
++    "description": "First milestone label"
++  },
++  "onboardingV2PlanMilestoneValue": "7 days · 7 lessons",
++  "@onboardingV2PlanMilestoneValue": {
++    "description": "First milestone value"
++  },
++  "onboardingV2PlanMilestoneNote": "Your recommended first-week target",
++  "@onboardingV2PlanMilestoneNote": {
++    "description": "First milestone note"
++  },
++  "onboardingV2PlanUnit1": "Greetings and introductions",
++  "@onboardingV2PlanUnit1": {
++    "description": "First week unit 1"
++  },
++  "onboardingV2PlanUnit2": "Everyday expressions",
++  "@onboardingV2PlanUnit2": {
++    "description": "First week unit 2"
++  },
++  "onboardingV2PlanUnit3": "Introducing yourself",
++  "@onboardingV2PlanUnit3": {
++    "description": "First week unit 3"
++  },
++  "onboardingV2PlanUnit4": "Simple conversations",
++  "@onboardingV2PlanUnit4": {
++    "description": "First week unit 4"
++  },
++  "onboardingV2StartPlan": "Start my plan",
++  "@onboardingV2StartPlan": {
++    "description": "Primary CTA on personalized plan screen"
++  },
++  "onboardingV2ReminderPromise": "Your future self will thank you for showing up.",
++  "@onboardingV2ReminderPromise": {
++    "description": "Reminder screen headline"
+   }
+ }
+diff --git a/lib/l10n/app_fr.arb b/lib/l10n/app_fr.arb
+index e096ac07..6aeb25dd 100644
+--- a/lib/l10n/app_fr.arb
++++ b/lib/l10n/app_fr.arb
+@@ -996,5 +996,50 @@
+   "practiceReviewMistake": "Revoir l’erreur",
+   "practiceAlmostWatchToneMarks": "Presque ! Faites attention aux tons.",
+   "practiceLookForPhoto": "Cherchez la photo correspondant à « {concept} ».",
+-  "practiceReviewNext": "Réviser"
++  "practiceReviewNext": "Réviser",
++  "onboardingV2WelcomeHeadline": "Votre langue.\nVos racines. Votre monde.",
++  "onboardingV2WelcomeSubheadline": "Découvrez la richesse des langues africaines, une vraie conversation à la fois.",
++  "onboardingV2StartJourney": "Commencer le voyage",
++  "onboardingV2PhaseImpression": "Découverte",
++  "onboardingV2PhasePersonalize": "Personnalisation",
++  "onboardingV2PhaseProfile": "Profil",
++  "onboardingV2PhaseLesson": "Premier cours",
++  "onboardingV2PhasePlan": "Votre plan",
++  "onboardingV2PhaseActivate": "Enregistrer",
++  "onboardingV2PromiseOverline": "LA MÉTHODE LINGAFRIQ",
++  "onboardingV2PromiseHeadline": "Pensé pour de vraies voix,\npas des cartes mémoire.",
++  "onboardingV2PromiseCard1Title": "Parlez avec assurance",
++  "onboardingV2PromiseCard1Body": "Apprenez des mots et expressions utiles dès le premier jour.",
++  "onboardingV2PromiseCard2Title": "Créez un lien profond",
++  "onboardingV2PromiseCard2Body": "Comprenez la culture, les proverbes et les échanges du quotidien.",
++  "onboardingV2PromiseCard3Title": "Apprenez naturellement",
++  "onboardingV2PromiseCard3Body": "Prenez le rythme grâce à de courtes séances quotidiennes.",
++  "onboardingV2PromiseCta": "C'est parti",
++  "onboardingV2RegionAll": "Toutes",
++  "onboardingV2RegionWest": "Ouest",
++  "onboardingV2RegionEast": "Est",
++  "onboardingV2RegionSouth": "Sud",
++  "onboardingV2RegionNorth": "Nord",
++  "onboardingV2Recommended": "Recommandé",
++  "onboardingV2SlowPlayback": "Lent",
++  "onboardingV2CheckQuestion": "Que signifie « {word} » ?",
++  "onboardingV2CheckCorrect": "Exact — vous maîtrisez votre premier mot.",
++  "onboardingV2CheckWrong": "Pas tout à fait — réécoutez la salutation.",
++  "onboardingV2BuildingHeadline": "Préparation de votre parcours en {language}...",
++  "onboardingV2BuildingStep1": "Évaluation de votre point de départ",
++  "onboardingV2BuildingStep2": "Adaptation à vos objectifs",
++  "onboardingV2BuildingStep3": "Organisation de votre première semaine",
++  "onboardingV2BuildingStep4": "Préparation du pack hors ligne",
++  "onboardingV2ViewPlan": "Voir mon plan",
++  "onboardingV2PlanOverline": "VOTRE PARCOURS",
++  "onboardingV2PlanHeadline": "Votre parcours en {language}",
++  "onboardingV2PlanMilestoneLabel": "Premier jalon",
++  "onboardingV2PlanMilestoneValue": "7 jours · 7 leçons",
++  "onboardingV2PlanMilestoneNote": "Objectif recommandé pour la première semaine",
++  "onboardingV2PlanUnit1": "Salutations et présentations",
++  "onboardingV2PlanUnit2": "Expressions du quotidien",
++  "onboardingV2PlanUnit3": "Se présenter",
++  "onboardingV2PlanUnit4": "Conversations simples",
++  "onboardingV2StartPlan": "Démarrer mon plan",
++  "onboardingV2ReminderPromise": "Votre futur vous remerciera de votre régularité."
+ }
+diff --git a/pubspec.lock b/pubspec.lock
+index f4c9c3d7..4a9e9cf2 100644
+--- a/pubspec.lock
++++ b/pubspec.lock
+@@ -1700,6 +1700,14 @@ packages:
+       url: "https://pub.dev"
+     source: hosted
+     version: "6.0.2"
++  phosphor_flutter:
++    dependency: "direct main"
++    description:
++      name: phosphor_flutter
++      sha256: "8a14f238f28a0b54842c5a4dc20676598dd4811fcba284ed828bd5a262c11fde"
++      url: "https://pub.dev"
++    source: hosted
++    version: "2.1.0"
+   platform:
+     dependency: transitive
+     description:
+diff --git a/pubspec.yaml b/pubspec.yaml
+index e9d5ac3f..eb724c65 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -31,6 +31,7 @@ dependencies:
+     sdk: flutter
+ 
+   cupertino_icons: ^1.0.8
++  phosphor_flutter: ^2.1.0
+   flutter_hooks: ^0.21.3+1
+   hooks_riverpod: ^3.0.3
+   riverpod: ^3.0.3
+@@ -272,4 +273,37 @@ flutter:
+           weight: 400
+         - asset: assets/fonts/Dosis-Bold.ttf
+           weight: 700
++    - family: PlayfairDisplay
++      fonts:
++        - asset: assets/google_fonts/PlayfairDisplay-Regular.ttf
++          weight: 400
++        - asset: assets/google_fonts/PlayfairDisplay-Medium.ttf
++          weight: 500
++        - asset: assets/google_fonts/PlayfairDisplay-SemiBold.ttf
++          weight: 600
++        - asset: assets/google_fonts/PlayfairDisplay-Bold.ttf
++          weight: 700
++        - asset: assets/google_fonts/PlayfairDisplay-Italic.ttf
++          weight: 400
++          style: italic
++    - family: PlusJakartaSans
++      fonts:
++        - asset: assets/google_fonts/PlusJakartaSans-Regular.ttf
++          weight: 400
++        - asset: assets/google_fonts/PlusJakartaSans-Medium.ttf
++          weight: 500
++        - asset: assets/google_fonts/PlusJakartaSans-SemiBold.ttf
++          weight: 600
++        - asset: assets/google_fonts/PlusJakartaSans-Bold.ttf
++          weight: 700
++        - asset: assets/google_fonts/PlusJakartaSans-ExtraBold.ttf
++          weight: 800
++    - family: JetBrainsMono
++      fonts:
++        - asset: assets/google_fonts/JetBrainsMono-Regular.ttf
++          weight: 400
++        - asset: assets/google_fonts/JetBrainsMono-Medium.ttf
++          weight: 500
++        - asset: assets/google_fonts/JetBrainsMono-SemiBold.ttf
++          weight: 600
+ 
