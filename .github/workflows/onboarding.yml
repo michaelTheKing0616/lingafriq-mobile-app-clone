@@ -1,0 +1,55 @@
+name: Onboarding v2
+
+on:
+  push:
+    paths:
+      - 'lib/screens/onboarding/**'
+      - 'lib/design/journey/**'
+      - 'lib/services/**'
+      - 'assets/data/onboarding/**'
+      - 'test/onboarding_v2/**'
+      - 'integration_test/onboarding_*'
+      - '.github/workflows/onboarding.yml'
+  pull_request:
+    paths:
+      - 'lib/screens/onboarding/**'
+      - 'lib/design/journey/**'
+      - 'lib/services/**'
+      - 'assets/data/onboarding/**'
+      - 'test/onboarding_v2/**'
+      - 'integration_test/onboarding_*'
+      - '.github/workflows/onboarding.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: onboarding-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  onboarding:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+
+      - run: flutter pub get
+
+      - name: Prepare Rive native runtime
+        run: |
+          dart run rive_native:setup --platform linux
+          echo "LD_LIBRARY_PATH=$PWD/build/rive_native/native/build/linux/bin/lib/debug_shared" >> $GITHUB_ENV
+
+      - name: Onboarding, first lesson and sync
+        run: |
+          flutter test -d flutter-tester integration_test/onboarding_v2_sync_test.dart
+          flutter test -d flutter-tester integration_test/onboarding_first_lesson_sync_test.dart
+
+      - name: Onboarding v2 suite
+        run: flutter test test/onboarding_v2 test/services/irt_selector_test.dart

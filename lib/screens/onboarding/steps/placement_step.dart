@@ -245,6 +245,10 @@ class _PlacementStepState extends ConsumerState<PlacementStep> {
                 )
               : _irtBody(item!),
         ),
+        if (irt == null) ...[
+          const JGap(JSpace.md),
+          ContentLabel(wordId: _ladder[_rung].word.id),
+        ],
       ],
     );
   }

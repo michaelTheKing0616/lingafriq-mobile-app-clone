@@ -46,6 +46,16 @@ void main() {
     );
   });
 
+  testWidgets('answer feedback appears within 160 ms', (t) async {
+    final rig = await _lesson(1);
+    await rig.pump(t);
+    await tapKey(t, 'option-${_items[1].word.id}');
+    await t.tap(key('lesson-check'));
+    await t.pump(const Duration(milliseconds: 160));
+    expect(key('lesson-verdict'), findsOneWidget);
+    expect(find.byType(ContentLabel), findsOneWidget);
+  });
+
   testWidgets('leaving goes home with no account prompt', (t) async {
     final rig = await _lesson();
     await rig.pump(t);

@@ -112,10 +112,8 @@ class _LessonStepState extends ConsumerState<LessonStep> {
             onSpoken: (f) => setState(() => _spoken = f),
           ),
         ),
-        if (e.kind == ExerciseKind.learn) ...[
-          const JGap(JSpace.md),
-          ContentLabel(wordId: e.word.id),
-        ],
+        const JGap(JSpace.md),
+        ContentLabel(wordId: e.word.id),
       ],
     );
   }
