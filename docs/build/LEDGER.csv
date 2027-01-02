@@ -990,3 +990,4 @@ P1-004,build,T4,grok-5,n/a,n/a,1,pass,docs/build/adr/ADR-041-secrets-manager.md 
 P1-005,build,T4,grok-5,n/a,n/a,1,pass,Schedule starts once merged to the default branch
 P1-003,build,T4,grok-5,n/a,n/a,1,blocked,Only the required-check setting remains
 P1-006,build,T4,grok-5,n/a,n/a,1,blocked,Needs a release run and EXT-21
+P1-041,build,T4,grok-5,n/a,n/a,1,pass,docs/build/adr/ADR-042-commercial-tts-mt.md; test/content/test_adr_042.py

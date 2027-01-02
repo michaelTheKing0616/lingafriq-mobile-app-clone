@@ -102,8 +102,12 @@ def card_yaml_path(card_id: str, cards_dir: Path) -> Path | None:
     return None
 
 
-def evidence_for_owning(_card_id: str, _cards_dir: Path) -> str:
-    return "PENDING"
+def evidence_for_owning(card_id: str, cards_dir: Path) -> str:
+    """Link a Done card, whose YAML and LEDGER rows hold the evidence."""
+    path = card_yaml_path(card_id, cards_dir)
+    if path is None or not re.search(r"^status: *Done\s*$", path.read_text(encoding="utf-8"), re.M):
+        return "PENDING"
+    return f"[{card_id}](cards/{path.relative_to(cards_dir).as_posix()})"
 
 
 def defect_rows(rtm: list[RtmRow], cards_dir: Path) -> list[DefectRow]:
@@ -306,6 +310,11 @@ CP-§pre-12,CURRICULUM,§pre:L5,external,AI model stack,P1,agent,P0-INT-10,Mappe
         self.assertIn("| P4 |", md)
         self.assertIn("LINGAFRIQ_AI_MODEL_STACK", md)
         self.assertTrue(all(d.evidence == "PENDING" for d in defects))
+
+    def test_done_card_links_evidence(self) -> None:
+        _, cards, _ = self._fixture()
+        self.assertEqual(evidence_for_owning("P4-106", cards), "[P4-106](cards/P4-106.yaml)")
+        self.assertEqual(evidence_for_owning("P1-001", cards), "PENDING")
 
 
 if __name__ == "__main__":

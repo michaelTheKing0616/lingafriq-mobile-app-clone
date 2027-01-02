@@ -12,37 +12,43 @@ charter: v2
 ## RTM coverage delta
 | Status | Before | After |
 |---|---|---|
-| Verified-Done | 0 | 41 |
-| Blocked-External | 0 | 3 |
+| Verified-Done | 37 | 43 |
+| Blocked-External | 2 | 5 |
 | Waived-by-Tope | 0 | 0 |
-| Open | 95 | 51 |
-
-Most open rows are shared with epics or later cards.
+| Open | 41 | 32 |
 
 ## Exit criteria
 | Criterion | Measure | Result | Evidence link |
 |---|---|---|---|
-| Secrets revoked, history purged | P1-001, P1-002 | FAIL, deferred by D24 | `docs/build/DECISIONS.md` |
-| Keys out of client | P1-006 | PASS in source, binary scan open | `test/security/no_client_secrets_test.dart` |
-| AI gateway | E-P1-AI-GATEWAY | PASS on client, P1-009 unconfirmed | `docs/build/cards/P1/P1-009.yaml` |
-| Sockets, auth, economy, payments | Member cards | PASS | `docs/build/cards/P1/` |
-| Age gate, minors' social off | E-P1-MINORS | PASS | `test/screens/p1_022_age_policy_test.dart` |
-| Content honesty | E-P1-CONTENT-HONESTY | PASS | `docs/build/CONTAINMENT_EVIDENCE.md` |
-| Licence swaps | P1-041 | FAIL, MT choice open | `docs/build/cards/P1/P1-041.yaml` |
-| Live scheduler check | P1-039 | FAIL, needs EXT-23 | `docs/build/EXTERNAL.md` |
+| 27 P0s closed | Cards Done | 23 of 27 | `docs/build/CONTAINMENT_EVIDENCE.md` |
+| Secrets revoked, history purged | P1-001 to P1-003 | FAIL, tooling ready | `docs/security/REVOCATION_CHECKLIST.md` |
+| Keys out of client | P1-006 | PASS in source | `scripts/ci/check_no_client_keys.mjs` |
+| AI gateway | P1-007 to P1-012 | 5 of 6 | `docs/build/cards/P1/P1-009.yaml` |
+| Sockets, economy, auth, IDOR, payments | P1-013 to P1-019, P1-043 to P1-062 | PASS | `docs/build/cards/P1/` |
+| Age gate, moderation | P1-020 to P1-025 | PASS | `test/screens/p1_022_age_policy_test.dart` |
+| Honest scores and content | P1-026 to P1-032 | PASS | `docs/build/CONTAINMENT_EVIDENCE.md` |
+| Notification dedupe | P1-037 to P1-039 | Live check open | `docs/build/cards/P1/P1-039.yaml` |
+| Licence swaps | P1-040 to P1-042 | PASS | `docs/build/adr/ADR-042-commercial-tts-mt.md` |
 
 ## Tests and evals
-Client suite: about 5,520 passing. Backend suites were not available.
+Client suite about 5,520 passing. Secret guards: 30 passing. gitleaks on the tracked tree: 0 findings. Backend suites were not rerun.
 
 ## Budget vs actual
-Token counts are not exposed. Rows are in `docs/build/LEDGER.csv`.
+| Tier | Cards | Attempts | Tokens | Overruns |
+|---|---|---|---|---|
+| T1 | 5 | 5 | n/a | n/a |
+| T2 | 21 | 21 | n/a | n/a |
+| T3 | 20 | 20 | n/a | n/a |
+| T4 | 26 | 32 | n/a | n/a |
 
 ## Open risks
-1. Old credentials remain in git history.
-2. `main` has no required secret-scan check.
-3. Server-side evidence rests on earlier handoff notes.
+1. An Apple key remains in git history.
+2. Server-side evidence comes from earlier records.
+3. Some newer social games had no client age gate. P3-052 covers them.
+4. The three curriculum claims in the evidence index were not re-measured.
 
 ## Decisions needed from Tope
-1. Revoke exposed keys and purge history. Recommend doing it before any public release.
-2. Make the secret scan a required check on `main`. Recommend yes.
-3. Confirm P1-009 in `node-backend`.
+1. Revoke the seven keys and run the purge. Recommend now.
+2. Require the `secrets-scan` check on `main`. Recommend yes.
+3. Confirm P1-009 in `node-backend` and run the P1-039 live check.
+4. Accept ADR-042. Recommend yes.

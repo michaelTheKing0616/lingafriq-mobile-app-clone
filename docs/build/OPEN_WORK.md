@@ -204,3 +204,6 @@ A row is required for: skipped acceptance criteria, allowlist leftovers, unmeasu
 | OW-192 | open | E-P3-ONBOARDING | Starter words are Beta. Native review is needed for all 14 languages. Locales other than en, fr and ar fall back to English (EXT-24). |
 | OW-193 | open | E-P3-ONBOARDING | No sound palette, usability test (SUS) or blind design panel. The scorecard in REPORT.md is a self-assessment. |
 | OW-194 | open | E-P3-ONBOARDING | `lib/my_app.dart` still pins text scale to 1.0 outside onboarding v2. v1 stays behind `ONBOARDING_V1` until v2 has shipped. |
+| OW-195 | open | P1-006 | Release APK scan is wired but has not run. Leonardo keys have no prefix, so only the symbol guard covers them. Revocation waits on EXT-21. |
+| OW-196 | open | P1-003 | `secrets-scan` must be made a required check on `main` by Tope. |
+| OW-197 | open | P1-005 | The rotation schedule starts only once merged to the default branch. |

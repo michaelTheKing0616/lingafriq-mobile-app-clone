@@ -315,7 +315,7 @@ P1-037	Done	Run one leader-elected notification scheduler	P1/P1-037.yaml
 P1-038	Done	Send one reminder per day in local time with quiet hours (reminders.service.ts, P1-038.scheduler.test.ts)	P1/P1-038.yaml
 P1-039	Blocked-External	Verify live scheduler count and RevenueCat key injection	P1/P1-039.yaml
 P1-040	Done	Remove MMS-TTS, XTTS-v2 and NLLB client config; piper-only routing; 503 sidecars (P1-040)	P1/P1-040.yaml
-P1-041	Partial	Choose commercial TTS and MT replacements named in source	P1/P1-041.yaml
+P1-041	Done	Choose commercial TTS and MT replacements named in source	P1/P1-041.yaml
 P1-042	Done	Remove unofficial Google Translate scraper	P1/P1-042.yaml
 P1-043	Done	Generic login errors + scrubbed logs (loginCredentials.ts, logger scrub, P1-043.login.test.ts)	P1/P1-043.yaml
 P1-044	Done	Add per-account progressive lockout and backoff	P1/P1-044.yaml

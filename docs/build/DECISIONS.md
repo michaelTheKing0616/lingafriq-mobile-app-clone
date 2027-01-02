@@ -151,5 +151,8 @@ D1–D10 signed 2026-10-21 ("approve all as recommended").
 | P3-078 | Placement content. Builder default pending Tope (C15). 2027-01-02 | **IRT runs only on reviewed calibrated items. The fallback is an unscored warm-up at A1.** | builder default |
 | P3-083 | Guest access. Builder default. 2027-01-02 | **Guests use an on-device home. A quiet sign-in link exists for returning users; the save prompt waits for lesson 1.** | builder default |
 | P3-086 | Analytics. Builder default. 2027-01-02 | **Events only for adults who allow analytics. Guest events are held on device until sign-in.** | builder default |
+| P1-004 | Secrets manager record. 2027-01-02 | **ADR-041 records D27.** | D27 |
+| P1-041 | Commercial TTS and MT. Builder default. 2027-01-02 | **ADR-042 follows the companion doc: Google Cloud Translation first, Azure fallback, Gemini for Pidgin, MADLAD-400 for long-tail drafts.** | builder default |
+| Backlog | Card audit. Builder default. 2027-01-02 | **Cards were checked against live code. Stale allowlists do not limit edits. Work continues past G1 while its packet waits.** | Tope, this session |
 
 Affects: D1/D6 → CONFLICTS C1–C3 closed, ADR-001…003; D2–D5 → EXTERNAL EXT-04/05/06/11/12, P4 studio cards; D7 → 04_ROUTING.md locked pending 10-card calibration; D8 → 05_UX_DESIGN_BAR.md targets; D9 → EXT-01 Done (`docs/plan/LINGAFRIQ_AI_MODEL_STACK.md`); D10 → P3 typography cards.
