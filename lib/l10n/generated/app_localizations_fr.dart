@@ -12758,4 +12758,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get journeyPathHere => 'Vous êtes ici';
+
+  @override
+  String get journeySwitchLanguage => 'Changer de langue';
+
+  @override
+  String get journeySwitchBody => 'Vos leçons terminées restent enregistrées.';
 }

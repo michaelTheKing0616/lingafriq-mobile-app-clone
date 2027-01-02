@@ -78,7 +78,7 @@ class WelcomeStep extends ConsumerWidget {
     ];
     final height = MediaQuery.sizeOf(context).height;
     final artHeight = (height * 0.4).clamp(180.0, 360.0);
-    final signedIn = ref.journey.isSignedIn;
+    final signedIn = ref.journey.isSignedIn || !ref.journey.maySignIn;
     return JourneyPage(
       padding: const EdgeInsets.fromLTRB(
         JSpace.gutter,

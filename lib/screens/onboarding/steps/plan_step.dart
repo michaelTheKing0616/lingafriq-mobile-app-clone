@@ -355,7 +355,10 @@ class PathRow extends StatelessWidget {
     return JourneyPressable(
       onTap: onTap,
       scale: false,
-      builder: (context, s) => row,
+      builder: (context, s) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: JSpace.x4),
+        child: row,
+      ),
     );
   }
 }

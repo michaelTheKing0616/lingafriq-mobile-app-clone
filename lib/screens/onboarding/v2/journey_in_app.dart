@@ -83,21 +83,29 @@ class JourneyAppHost extends ConsumerStatefulWidget {
 class _JourneyAppHostState extends ConsumerState<JourneyAppHost> {
   Timer? _timer;
   bool _open = false;
+  late final AppLifecycleListener _life;
 
   @override
   void initState() {
     super.initState();
+    _life = AppLifecycleListener(onResume: _catchUp);
     JourneyProgressStore.changes.addListener(_schedule);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (ref.read(_storeProvider)?.read().joined != true) return;
-      unawaited(ref.journey.checkReturn());
+      _catchUp();
       _schedule();
     });
   }
 
+  void _catchUp() {
+    if (!mounted) return;
+    if (ref.read(_storeProvider)?.read().joined != true) return;
+    unawaited(ref.journey.checkReturn());
+    unawaited(ref.journey.catchUp());
+  }
+
   @override
   void dispose() {
+    _life.dispose();
     JourneyProgressStore.changes.removeListener(_schedule);
     _timer?.cancel();
     super.dispose();

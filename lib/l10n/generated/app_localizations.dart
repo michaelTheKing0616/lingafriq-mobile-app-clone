@@ -21877,6 +21877,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are here'**
   String get journeyPathHere;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Change language'**
+  String get journeySwitchLanguage;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'The lessons you did stay saved.'**
+  String get journeySwitchBody;
 }
 
 class _AppLocalizationsDelegate

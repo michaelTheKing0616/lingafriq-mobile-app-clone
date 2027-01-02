@@ -5,10 +5,14 @@ import 'package:lingafriq/avatars/avatar_providers.dart'
     show userAvatarConfigProvider;
 import 'package:lingafriq/avatars/social/user_avatar_customizer.dart'
     show UserAvatarConfig;
+import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/providers/dio_provider.dart' show client;
 import 'package:lingafriq/providers/shared_preferences_provider.dart';
 import 'package:lingafriq/services/journey_platform.dart'
-    show guardJourneyGuestRequests;
+    show
+        guardJourneyGuestRequests,
+        isJourneySuccessStatus,
+        journeyAuthedRequest;
 import 'package:lingafriq/utils/structured_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -100,3 +104,39 @@ final journeyAvatarStoreProvider = Provider<JourneyAvatarStore>(
     },
   ),
 );
+
+/// Uploads the avatar made on this device to the signed-in account.
+/// An avatar the account already has wins. False when it should be retried.
+typedef JourneyAvatarUpload = Future<bool> Function();
+
+final journeyAvatarUploadProvider = Provider<JourneyAvatarUpload>((ref) {
+  return () async {
+    final local = ref.read(journeyAvatarStoreProvider).load().toJson();
+    final dio = ref.read(client);
+    final url = ApiContract.url(ApiContract.avatar.config);
+    final found = await journeyAuthedRequest(
+      ref,
+      (options) => dio.get<dynamic>(url, options: options),
+    );
+    if (found.statusCode != 404) {
+      final body = found.data;
+      if (!isJourneySuccessStatus(found.statusCode) || body is! Map) {
+        return false;
+      }
+      final remote = body['data'] is Map ? body['data'] as Map : body;
+      if (remote['isDefault'] != true &&
+          !(body.containsKey('data') && body['data'] == null)) {
+        await ref.read(userAvatarConfigProvider.notifier).refreshFromBackend();
+        return true;
+      }
+    }
+    final response = await journeyAuthedRequest(
+      ref,
+      (options) => dio.put<dynamic>(url, data: local, options: options),
+    );
+    final body = response.data;
+    return isJourneySuccessStatus(response.statusCode) &&
+        body is Map &&
+        body['success'] == true;
+  };
+});

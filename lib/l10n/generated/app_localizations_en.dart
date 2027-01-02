@@ -12693,4 +12693,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journeyPathHere => 'You are here';
+
+  @override
+  String get journeySwitchLanguage => 'Change language';
+
+  @override
+  String get journeySwitchBody => 'The lessons you did stay saved.';
 }

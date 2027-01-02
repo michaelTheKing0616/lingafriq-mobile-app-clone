@@ -6,6 +6,7 @@ import 'package:lingafriq/providers/dio_provider.dart' show client;
 import 'package:lingafriq/providers/firebase_messaging_provider.dart';
 import 'package:lingafriq/providers/notification_provider.dart';
 import 'package:lingafriq/providers/shared_preferences_provider.dart';
+import 'package:lingafriq/services/device_timezone.dart';
 import 'package:lingafriq/services/journey_platform.dart'
     show guardJourneyGuestRequests;
 import 'package:lingafriq/utils/structured_logger.dart';
@@ -35,9 +36,17 @@ abstract class ReminderGateway {
   Future<void> openSettings();
 }
 
+/// A gateway that can read the permission without prompting.
+abstract class ReminderStatusReader {
+  Future<bool> isAllowed();
+}
+
 /// Owns the reminder decision, the chosen slot and the in-app fallback.
 class NotificationPermissionService {
-  NotificationPermissionService(this._prefs, this._gateway);
+  NotificationPermissionService(this._prefs, this._gateway, {this.isAllowed});
+
+  /// Reads the system permission without prompting.
+  final Future<bool> Function()? isAllowed;
 
   static const String decisionKey = 'reminder_decision';
   static const String slotKey = 'reminder_slot_minute';
@@ -113,6 +122,27 @@ class NotificationPermissionService {
 
   Future<void> openSettings() => _gateway.openSettings();
 
+  /// Picks up permission the learner granted in system settings after a
+  /// denial, and retries a reminder that could not be scheduled.
+  /// True when the decision or the schedule changed. Never throws.
+  Future<bool> recheck() async {
+    final chosen = slot;
+    final before = decision;
+    final waiting =
+        before == ReminderDecision.denied ||
+        (before == ReminderDecision.granted && _usesInAppReminder);
+    if (chosen == null || !waiting || isAllowed == null) return false;
+    try {
+      if (!await isAllowed!()) return false;
+      await _storeDecision(ReminderDecision.granted);
+      await enable(chosen.hour, chosen.minute);
+      return before != decision || !_usesInAppReminder;
+    } catch (error) {
+      logger.warn('reminder not rechecked', tag: _logTag, error: error);
+      return false;
+    }
+  }
+
   bool get _usesInAppReminder => switch (decision) {
     ReminderDecision.unasked => false,
     ReminderDecision.denied || ReminderDecision.declined => true,
@@ -173,7 +203,7 @@ class NotificationPermissionService {
 
 /// Production gateway over [firebaseMessagingProvider] and
 /// [notificationProvider].
-class AppReminderGateway implements ReminderGateway {
+class AppReminderGateway implements ReminderGateway, ReminderStatusReader {
   AppReminderGateway(this._ref);
 
   /// Same id and channel as the study reminder in [NotificationNotifier],
@@ -181,6 +211,7 @@ class AppReminderGateway implements ReminderGateway {
   static const int _studyReminderId = 0;
   static const String _channelId = 'study_reminder';
   static const String _channelName = 'Study Reminders';
+  static const Duration _readyLimit = Duration(seconds: 4);
 
   final Ref _ref;
 
@@ -196,11 +227,39 @@ class AppReminderGateway implements ReminderGateway {
   }
 
   @override
+  Future<bool> isAllowed() async {
+    if (!_isSupported) return false;
+    final messaging = _ref.read(firebaseMessagingProvider).messaging;
+    if (messaging != null) {
+      final settings = await messaging.getNotificationSettings();
+      return FirebaseMessagingProvider.isNotificationPermissionGranted(
+        settings.authorizationStatus,
+      );
+    }
+    final plugin = FlutterLocalNotificationsPlugin();
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return await plugin
+              .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin
+              >()
+              ?.areNotificationsEnabled() ??
+          false;
+    }
+    final ios = await plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >()
+        ?.checkPermissions();
+    return ios?.isEnabled ?? false;
+  }
+
+  @override
   Future<void> schedule(int hour, int minute) async {
     if (!_isSupported) throw UnsupportedError('reminders_unsupported');
     guardJourneyGuestRequests(_ref.read(client));
     try {
       final notifier = _ref.read(notificationProvider.notifier);
+      await notifier.ready.timeout(_readyLimit);
       if (!_ref.read(notificationProvider).studyRemindersEnabled) {
         await notifier.setStudyRemindersEnabled(true);
       }
@@ -226,6 +285,7 @@ class AppReminderGateway implements ReminderGateway {
     await prefs.setInt('notif_reminder_minute', minute);
     await prefs.setBool('notif_study_enabled', true);
 
+    ensureDeviceTimezone();
     final plugin = FlutterLocalNotificationsPlugin();
     await plugin.initialize(
       const InitializationSettings(
@@ -259,7 +319,7 @@ class AppReminderGateway implements ReminderGateway {
       _studyReminderId,
       copy.title,
       copy.body,
-      tz.TZDateTime.from(fireAt, tz.UTC),
+      tz.TZDateTime.from(fireAt, tz.local),
       const NotificationDetails(
         android: AndroidNotificationDetails(_channelId, _channelName),
         iOS: DarwinNotificationDetails(),
@@ -276,9 +336,13 @@ final reminderGatewayProvider = Provider<ReminderGateway>(
 );
 
 final notificationPermissionServiceProvider =
-    Provider<NotificationPermissionService>(
-      (ref) => NotificationPermissionService(
+    Provider<NotificationPermissionService>((ref) {
+      final gateway = ref.watch(reminderGatewayProvider);
+      return NotificationPermissionService(
         ref.watch(sharedPreferencesProvider).prefs,
-        ref.watch(reminderGatewayProvider),
-      ),
-    );
+        gateway,
+        isAllowed: gateway is ReminderStatusReader
+            ? (gateway as ReminderStatusReader).isAllowed
+            : null,
+      );
+    });

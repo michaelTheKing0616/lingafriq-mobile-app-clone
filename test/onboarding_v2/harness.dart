@@ -9,7 +9,9 @@ import 'package:lingafriq/screens/onboarding/v2/journey_ui.dart';
 import 'package:lingafriq/screens/onboarding/v2/onboarding_journey.dart';
 import 'package:lingafriq/services/account_link_service.dart';
 import 'package:lingafriq/services/age_band_service.dart';
+import 'package:lingafriq/services/age_tier_service.dart';
 import 'package:lingafriq/services/guardian_flow_service.dart';
+import 'package:lingafriq/services/journey_age_sync.dart';
 import 'package:lingafriq/services/journey_avatar_service.dart';
 import 'package:lingafriq/services/journey_placement_source.dart';
 import 'package:lingafriq/services/journey_platform.dart';
@@ -134,8 +136,30 @@ class FakeLink implements AccountLinkGateway {
   }
 }
 
-class FakeReminders implements ReminderGateway {
+class FakeAge implements JourneyAgeGateway {
+  AgeTierAssignmentResult result = AgeTierAssignmentResult(
+    ok: true,
+    tier: 'adult',
+  );
+  AgeTierStatus known = AgeTierStatus(assigned: false);
+  bool down = false;
+  final sent = <int>[];
+  @override
+  Future<AgeTierAssignmentResult> assign(int birthYear) async {
+    if (down) throw StateError('offline');
+    sent.add(birthYear);
+    return result;
+  }
+
+  @override
+  Future<AgeTierStatus> status() async => known;
+}
+
+class FakeReminders implements ReminderGateway, ReminderStatusReader {
   bool allow = true;
+  bool allowedInSettings = false;
+  @override
+  Future<bool> isAllowed() async => allowedInSettings;
   int asked = 0, settings = 0;
   int? hour;
   @override
@@ -201,6 +225,9 @@ class Rig {
   final link = FakeLink();
   final reminders = FakeReminders();
   final avatars = FakeAvatars();
+  final age = FakeAge();
+  int avatarUploads = 0;
+  bool avatarUploadWorks = true;
   GuardianGateway guardian = const UnavailableGuardianGateway();
   StarterPack? content = pack;
   List<Map<String, Object?>> bank = [];
@@ -264,7 +291,11 @@ class Rig {
     ),
     journeyTelemetryProvider.overrideWithValue((e, p) => events.add((e, p))),
     journeyOnlineProvider.overrideWith((ref) async => online),
-    journeyAgeSyncProvider.overrideWithValue((_) async => true),
+    journeyAgeGatewayProvider.overrideWithValue(age),
+    journeyAvatarUploadProvider.overrideWithValue(() async {
+      if (avatarUploadWorks) avatarUploads++;
+      return avatarUploadWorks;
+    }),
     journeyOutboxProvider.overrideWithValue(
       queue ?? (p) async => outbox.add(p),
     ),

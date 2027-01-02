@@ -1,13 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:dio/dio.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/config/api_contract.dart';
+import 'package:lingafriq/providers/api_provider.dart' show apiProvider;
 import 'package:lingafriq/providers/dio_provider.dart' show client;
 import 'package:lingafriq/providers/shared_preferences_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/services/age_tier_service.dart';
+import 'package:lingafriq/services/journey_account_scope.dart';
+import 'package:lingafriq/services/journey_age_sync.dart';
 import 'package:lingafriq/services/connectivity_service.dart';
 import 'package:lingafriq/services/localization/dynamic_localization_service.dart';
 import 'package:lingafriq/services/offline/persisted_outbox_service.dart';
@@ -29,9 +33,6 @@ const int _maxHeldEvents = 100;
 typedef JourneyTelemetry =
     void Function(String event, Map<String, Object?> props);
 
-/// Sends a birth year to the server. False when it was not accepted.
-typedef JourneyAgeSync = Future<bool> Function(int birthYear);
-
 /// Queues onboarding answers for later delivery. Throws when the queue
 /// cannot be written.
 typedef JourneyOutbox = Future<void> Function(Map<String, Object?> payload);
@@ -46,6 +47,19 @@ typedef JourneyLocaleSetter = Future<void> Function(String code);
 /// all statuses keeps that decision with the adapter.
 Options journeyStatusOptions() =>
     Options(validateStatus: (status) => status != null);
+
+/// Sends a signed-in request and, after a 401, refreshes the token once
+/// and sends it again. A failed refresh leaves the session alone.
+Future<Response<dynamic>> journeyAuthedRequest(
+  Ref ref,
+  Future<Response<dynamic>> Function(Options options) send,
+) async {
+  final first = await send(journeyStatusOptions());
+  if (first.statusCode != 401) return first;
+  final token = await ref.read(apiProvider.notifier).refreshAccessToken();
+  if (token == null || token.isEmpty) return first;
+  return send(journeyStatusOptions());
+}
 
 /// Whether [status] is a 2xx HTTP status.
 bool isJourneySuccessStatus(int? status) =>
@@ -96,25 +110,55 @@ class _GuestUnauthorizedGuard extends Interceptor {
   }
 }
 
-/// Holds guest events in memory until a session exists, because the
+/// Holds guest events on the device until a session exists, because the
 /// telemetry endpoint refuses anonymous events.
 class _JourneyTelemetryBuffer {
   _JourneyTelemetryBuffer(this._ref, this._prefs);
 
+  static const _key = JourneyAccountScope.heldEventsKey;
+  static const _kept = 'retention_return';
+
   final Ref _ref;
   final SharedPreferences _prefs;
-  final List<(String, Map<String, Object?>)> _held = [];
 
   bool get _isAllowed => _prefs.get(_analyticsConsentKey) != false;
 
+  List<Map<String, Object?>> _read() {
+    final raw = _prefs.get(_key);
+    if (raw is! String) return [];
+    try {
+      return [
+        for (final e in jsonDecode(raw) as List)
+          Map<String, Object?>.from(e as Map),
+      ];
+    } catch (error) {
+      logger.warn('held events unreadable', tag: _logTag, error: error);
+      return [];
+    }
+  }
+
+  void _write(List<Map<String, Object?>> held) {
+    final write = held.isEmpty
+        ? _prefs.remove(_key)
+        : _prefs.setString(_key, jsonEncode(held));
+    unawaited(
+      write.catchError((Object error) {
+        logger.warn('held events not saved', tag: _logTag, error: error);
+        return false;
+      }),
+    );
+  }
+
   void track(String event, Map<String, Object?> props) {
     try {
-      if (!_isAllowed) {
-        _held.clear();
-        return;
+      if (!_isAllowed) return _write([]);
+      final held = _read()..add({'e': event, 'p': props});
+      while (held.length > _maxHeldEvents) {
+        // Retention is reported once, so it outlives funnel events.
+        final i = held.indexWhere((h) => h['e'] != _kept);
+        held.removeAt(i < 0 ? 0 : i);
       }
-      _held.add((event, Map<String, Object?>.of(props)));
-      if (_held.length > _maxHeldEvents) _held.removeAt(0);
+      _write(held);
       flush();
     } catch (error) {
       logger.warn('onboarding telemetry dropped', tag: _logTag, error: error);
@@ -122,30 +166,32 @@ class _JourneyTelemetryBuffer {
   }
 
   void flush() {
-    if (!_isAllowed) {
-      _held.clear();
-      return;
-    }
-    if (_held.isEmpty || !hasJourneySession(_prefs)) return;
+    if (!_isAllowed) return _write([]);
+    if (!hasJourneySession(_prefs)) return;
+    final held = _read();
+    if (held.isEmpty) return;
     final service = _ref.read(telemetryServiceProvider);
-    for (final (event, props) in _held) {
+    _write([]);
+    for (final h in held) {
+      final event = h['e'];
+      final props = h['p'];
+      if (event is! String || props is! Map) continue;
       unawaited(
         service.trackEngagement(
           eventType: event,
           feature: _telemetryFeature,
-          metadata: Map<String, dynamic>.of(props),
+          metadata: Map<String, dynamic>.from(props),
         ),
       );
     }
-    _held.clear();
   }
 }
 
 /// Sends events through [TelemetryService] with feature `onboarding_v2`.
 ///
 /// Events are dropped when `privacy_analytics_enabled` is false. Age-based
-/// filtering stays with the caller. Events recorded before sign-in wait in
-/// memory (at most 100) and are sent once a user is signed in.
+/// filtering stays with the caller. Events recorded before sign-in wait on
+/// the device (at most 100) and are sent once a user is signed in.
 final journeyTelemetryProvider = Provider<JourneyTelemetry>((ref) {
   final prefs = ref.watch(sharedPreferencesProvider).prefs;
   guardJourneyGuestRequests(ref.read(client));
@@ -161,37 +207,56 @@ final journeyOnlineProvider = FutureProvider.autoDispose<bool>(
   (ref) => ConnectivityService.hasInternet(),
 );
 
-/// Assigns the server age tier for this device.
-///
-/// Returns true only when the server accepted the year. Reuses the
+/// Assigns the server age tier for this device. Reuses the
 /// `age_gate_device_key` pref shared with the v1 age gate.
-final journeyAgeSyncProvider = Provider<JourneyAgeSync>((ref) {
-  final prefs = ref.watch(sharedPreferencesProvider).prefs;
-  final service = AgeTierService(
-    post: (path, {data}) async {
-      final response = await ref
-          .read(client)
-          .post<dynamic>(path, data: data, options: journeyStatusOptions());
-      final body = response.data;
-      if (!isJourneySuccessStatus(response.statusCode) || body is! Map) {
-        return <String, dynamic>{'ok': false};
-      }
-      return Map<String, dynamic>.from(body);
-    },
-  );
-  return (birthYear) async {
-    try {
-      final result = await service.assignBirthDate(
+class _AppAgeGateway implements JourneyAgeGateway {
+  _AppAgeGateway(this._ref, this._prefs) {
+    final dio = _ref.read(client);
+    _service = AgeTierService(
+      post: (path, {data}) async => _body(
+        await journeyAuthedRequest(
+          _ref,
+          (o) => dio.post<dynamic>(path, data: data, options: o),
+        ),
+      ),
+      get: (path) async => _body(
+        await journeyAuthedRequest(
+          _ref,
+          (o) => dio.get<dynamic>(path, options: o),
+        ),
+      ),
+    );
+  }
+
+  final Ref _ref;
+  final SharedPreferences _prefs;
+  late final AgeTierService _service;
+
+  /// A refusal such as `AGE_RETRY_BLOCKED` may arrive with an error status.
+  static Map<String, dynamic> _body(Response<dynamic> response) {
+    final body = response.data;
+    final map = body is Map
+        ? Map<String, dynamic>.from(body)
+        : <String, dynamic>{};
+    if (isJourneySuccessStatus(response.statusCode)) return map;
+    final code = map['code'];
+    return {'ok': false, if (code is String) 'code': code};
+  }
+
+  @override
+  Future<AgeTierAssignmentResult> assign(int birthYear) async =>
+      _service.assignBirthDate(
         birthYear: birthYear,
-        deviceKey: await _deviceKey(prefs),
+        deviceKey: await _deviceKey(_prefs),
       );
-      return result.ok;
-    } catch (error) {
-      logger.warn('age sync failed', tag: _logTag, error: error);
-      return false;
-    }
-  };
-});
+
+  @override
+  Future<AgeTierStatus> status() => _service.fetchStatus();
+}
+
+final journeyAgeGatewayProvider = Provider<JourneyAgeGateway>(
+  (ref) => _AppAgeGateway(ref, ref.watch(sharedPreferencesProvider).prefs),
+);
 
 Future<String> _deviceKey(SharedPreferences prefs) async {
   final stored = prefs.getString(_ageDeviceKey);
@@ -211,9 +276,15 @@ final journeyOutboxProvider = Provider<JourneyOutbox>((ref) {
   guardJourneyGuestRequests(ref.read(client));
   return (payload) async {
     final outbox = PersistedOutboxService.instance;
+    final owner = JourneyAccountScope(
+      ref.read(sharedPreferencesProvider).prefs,
+    ).owner;
     await outbox.enqueue(
       type: _outboxType,
-      data: Map<String, dynamic>.of(payload),
+      data: {
+        ...payload,
+        if (owner != null) JourneyAccountScope.outboxOwnerField: owner,
+      },
     );
     // The app flushes only on start and resume, so deliver now.
     unawaited(

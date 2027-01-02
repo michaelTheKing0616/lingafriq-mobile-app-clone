@@ -1277,5 +1277,7 @@
   "journeyFeaturesTitle": "كل الميزات",
   "journeyNudgeTitle": "تذكير يومي",
   "journeyRetakeHint": "اختبار قصير يحدد من أين تبدأ.",
-  "journeyPathHere": "أنت هنا"
+  "journeyPathHere": "أنت هنا",
+  "journeySwitchLanguage": "تغيير اللغة",
+  "journeySwitchBody": "ستبقى الدروس التي أنهيتها محفوظة."
 }

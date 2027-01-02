@@ -15853,5 +15853,9 @@
   "journeyRetakeHint": "A short check finds where you start.",
   "@journeyRetakeHint": {"description": "Onboarding v2."},
   "journeyPathHere": "You are here",
-  "@journeyPathHere": {"description": "Onboarding v2."}
+  "@journeyPathHere": {"description": "Onboarding v2."},
+  "journeySwitchLanguage": "Change language",
+  "@journeySwitchLanguage": {"description": "Onboarding v2."},
+  "journeySwitchBody": "The lessons you did stay saved.",
+  "@journeySwitchBody": {"description": "Onboarding v2."}
 }

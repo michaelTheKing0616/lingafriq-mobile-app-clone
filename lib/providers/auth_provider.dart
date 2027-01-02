@@ -1,3 +1,4 @@
+import 'package:lingafriq/services/journey_account_scope.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -241,6 +242,7 @@ class AuthProvider extends Notifier<BaseProviderState> with BaseProviderMixin {
         // Ignore, not critical for login.
       }
 
+      await JourneyAccountScope.claimFor(user.id);
       // Ensure user state is set immediately.
       ref.read(userProvider.notifier).overrideUser(user);
 
@@ -372,6 +374,7 @@ class AuthProvider extends Notifier<BaseProviderState> with BaseProviderMixin {
         // Ignore secure storage clear errors
       }
       "Delete Account $deleteAccount".log('signout');
+      if (deleteAccount) await JourneyAccountScope(prefs.prefs).forget();
       
       // Try to unregister device, but don't block if it fails
       if (deleteAccount == false) {
@@ -404,6 +407,7 @@ class AuthProvider extends Notifier<BaseProviderState> with BaseProviderMixin {
       await prefs.removeEmailAndPassword();
       await prefs.clearAuthTokens();
       ref.read(apiProvider.notifier).clearToken();
+      if (deleteAccount) await JourneyAccountScope(prefs.prefs).forget();
       try {
         await CredentialStorageService().clearCredentials();
       } catch (_) {

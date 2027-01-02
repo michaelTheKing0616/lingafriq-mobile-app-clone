@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/screens/onboarding/steps/avatar_step.dart';
+import 'package:lingafriq/screens/onboarding/steps/language_step.dart';
 import 'package:lingafriq/screens/onboarding/steps/plan_settings_screen.dart';
 import 'package:lingafriq/screens/onboarding/steps/plan_step.dart';
 import 'package:lingafriq/screens/onboarding/v2/journey_ui.dart';
@@ -196,7 +197,26 @@ class _HomeStepState extends ConsumerState<HomeStep> {
           onTap: () => Navigator.of(context).push(planSettingsRoute()),
         ),
         const JGap(JSpace.sm),
+        MenuRow(
+          key: const Key('home-language'),
+          leading: const JourneyBadge(JourneyGlyph.translate, size: JSpace.x3),
+          title: l.journeySwitchLanguage,
+          subtitle: context.tr(lang.name),
+          onTap: () => Navigator.of(
+            context,
+          ).push(journeyRoute(const LanguageStep(switching: true))),
+        ),
+        const JGap(JSpace.sm),
         AvatarEntry(onOpen: () => ctl.openFromHome(JourneyStep.avatar)),
+        if (!ctl.isSignedIn && ctl.maySignIn) ...[
+          const JGap(JSpace.lg),
+          JourneyButton(
+            key: const Key('home-sign-in'),
+            label: l.journeyHaveAccount,
+            kind: JButtonKind.quiet,
+            onPressed: () => ref.read(journeyExitsProvider).signIn(context),
+          ),
+        ],
       ],
     );
   }

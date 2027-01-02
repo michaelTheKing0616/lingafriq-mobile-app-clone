@@ -13,6 +13,10 @@ import 'package:lingafriq/screens/onboarding/v2/starter_content.dart';
 import 'package:lingafriq/services/account_link_service.dart';
 import 'package:lingafriq/services/age_band_service.dart';
 import 'package:lingafriq/services/guardian_flow_service.dart';
+import 'package:lingafriq/services/journey_account_scope.dart';
+import 'package:lingafriq/services/journey_age_sync.dart';
+import 'package:lingafriq/services/journey_avatar_service.dart'
+    show journeyAvatarUploadProvider;
 import 'package:lingafriq/services/journey_platform.dart';
 import 'package:lingafriq/services/journey_progress_store.dart';
 import 'package:lingafriq/services/notification_permission_service.dart';
@@ -40,13 +44,30 @@ final ageBandServiceProvider = Provider<AgeBandService>(
   ),
 );
 
-final onboardingMetricsProvider = Provider<OnboardingMetrics>(
-  (ref) => OnboardingMetrics(
+/// Rebuilds the watching provider when another account takes over.
+void _followAccount(Ref ref) {
+  JourneyAccountScope.changes.addListener(ref.invalidateSelf);
+  ref.onDispose(
+    () => JourneyAccountScope.changes.removeListener(ref.invalidateSelf),
+  );
+}
+
+final journeyAgeSyncProvider = Provider<JourneyAgeSyncService>(
+  (ref) => JourneyAgeSyncService(
+    ref.watch(_prefsProvider),
+    ref.watch(ageBandServiceProvider),
+    ref.watch(journeyAgeGatewayProvider),
+  ),
+);
+
+final onboardingMetricsProvider = Provider<OnboardingMetrics>((ref) {
+  _followAccount(ref);
+  return OnboardingMetrics(
     ref.watch(_prefsProvider),
     ref.watch(journeyTelemetryProvider),
     now: ref.watch(journeyClockProvider),
-  ),
-);
+  );
+});
 
 final journeyProgressStoreProvider = Provider<JourneyProgressStore>(
   (ref) => JourneyProgressStore(ref.watch(_prefsProvider)),
@@ -149,7 +170,12 @@ class JourneyController extends Notifier<JourneyState> {
 
   @override
   JourneyState build() {
+    _followAccount(ref);
+    _generation = JourneyAccountScope.changes.value;
+    _merged = null;
+    _inApp = false;
     final age = ref.read(ageBandServiceProvider);
+    _queue(age.ensureSalt);
     final progress = _store.read();
     final read = OnboardingStateService(_prefs).read();
     var s = JourneyState(progress: progress);
@@ -192,7 +218,9 @@ class JourneyController extends Notifier<JourneyState> {
     }
 
     // The age service is the authority, whatever the snapshot says.
-    final band = age.storedBand;
+    // A server decision narrows access in the app (P9-912 AC2) but does
+    // not send an existing account back to the guardian route.
+    final band = _routeBand(age);
     var profile = s.profile;
     if (band != null) {
       profile = LearnerProfile.fromJson({
@@ -215,7 +243,8 @@ class JourneyController extends Notifier<JourneyState> {
       step: step,
       stack: [
         for (final b in s.stack)
-          if (b.index < step.index &&
+          if (!step.isOneWay &&
+              b.index < step.index &&
               !b.isOneWay &&
               !(b == JourneyStep.age && band != null))
             b,
@@ -223,11 +252,26 @@ class JourneyController extends Notifier<JourneyState> {
     );
 
     metrics.path = profile.entryPath;
-    if (band != null) metrics.resolveAudience(isAdult: !band.isMinor);
+    final effective = age.storedBand;
+    if (effective != null) {
+      metrics.resolveAudience(isAdult: !effective.isMinor);
+    }
     metrics.track(resumed ? OnboardingEvent.resumed : OnboardingEvent.started);
     metrics.entered(step.name);
     return s;
   }
+
+  AgeBand? _routeBand(AgeBandService age) {
+    final answered = age.answeredBand;
+    final effective = age.storedBand;
+    if (answered == null || effective == null) return answered ?? effective;
+    return effective == AgeBand.child && answered != AgeBand.child
+        ? AgeBand.teen
+        : effective;
+  }
+
+  /// False while a child answer holds this device.
+  bool get maySignIn => !ref.read(ageBandServiceProvider).isLocked;
 
   FlowContext _context(JourneyRecord progress) => FlowContext(
     guardianConsented: ref.read(guardianFlowServiceProvider).mayContinue,
@@ -258,8 +302,13 @@ class JourneyController extends Notifier<JourneyState> {
     });
   }
 
+  int _generation = 0;
+
   void _queue(Future<void> Function() write) {
+    final generation = _generation;
     _writes = _writes.then((_) async {
+      // Queued for an account that is no longer active.
+      if (generation != JourneyAccountScope.changes.value) return;
       try {
         await write();
         if (ref.mounted && state.saveFailed) {
@@ -447,7 +496,8 @@ class JourneyController extends Notifier<JourneyState> {
     final check = await ref.read(ageBandServiceProvider).submit(input);
     final band = check.band;
     if (band == null) return check;
-    metrics.resolveAudience(isAdult: !band.isMinor);
+    final effective = ref.read(ageBandServiceProvider).storedBand ?? band;
+    metrics.resolveAudience(isAdult: !effective.isMinor);
     ref.invalidate(agePolicyProvider);
     final p = LearnerProfile.fromJson({
       ...state.profile.toJson(),
@@ -460,6 +510,17 @@ class JourneyController extends Notifier<JourneyState> {
   void _progress(JourneyRecord Function(JourneyRecord) change) {
     state = state.copyWith(progress: change(state.progress));
     _queue(() async => _store.update(change));
+  }
+
+  /// Moves a guest to another language and keeps the lessons done.
+  Future<void> switchLanguage(String code) async {
+    if (code == state.profile.language) return;
+    metrics.track(OnboardingEvent.languageSelected, {
+      'language': code,
+      'family_speaks': state.profile.familySpeaks,
+    });
+    chooseLanguage(code);
+    await commitEdits();
   }
 
   void startLesson(String unitId, {bool fromHome = false}) {
@@ -506,6 +567,10 @@ class JourneyController extends Notifier<JourneyState> {
   }
 
   void avatarAnswered({required bool created}) {
+    if (created && !isSignedIn) {
+      final prefs = _prefs;
+      _queue(() => prefs.setBool(JourneyAccountScope.avatarPendingKey, true));
+    }
     metrics.track(OnboardingEvent.avatarAnswered, {'created': created});
     _progress(
       (g) => g.copyWith(
@@ -539,13 +604,78 @@ class JourneyController extends Notifier<JourneyState> {
   /// Merges local progress into the signed-in account.
   Future<bool> mergeIntoAccount() async {
     await settled;
-    final year = ref.read(ageBandServiceProvider).storedYear;
-    if (year != null) unawaited(ref.read(journeyAgeSyncProvider)(year));
+    await _startAccountSync();
     final print = _fingerprint();
     final ok = await _link.mergeProgress(syncPayload());
     _merged = ok ? print : null;
     if (!ok) metrics.track(OnboardingEvent.mergeFailed);
     return ok;
+  }
+
+  Future<void> _startAccountSync() async {
+    try {
+      await ref.read(journeyAgeSyncProvider).markPending();
+    } catch (e) {
+      logger.warn('age sync not queued', tag: _tag, error: e);
+    }
+    unawaited(_deliverAccountExtras());
+  }
+
+  /// Age tier and guest avatar. Both stay queued until the server answers.
+  Future<void> _deliverAccountExtras() async {
+    final prefs = _prefs;
+    final generation = _generation;
+    try {
+      if (await ref.read(journeyAgeSyncProvider).deliver() &&
+          ref.mounted &&
+          generation == _generation) {
+        final age = ref.read(ageBandServiceProvider);
+        metrics.resolveAudience(isAdult: age.storedBand == AgeBand.adult);
+        ref.invalidate(agePolicyProvider);
+        final band = _routeBand(age);
+        if (band != null && band != state.profile.ageBand) {
+          _set(
+            state.copyWith(
+              profile: LearnerProfile.fromJson({
+                ...state.profile.toJson(),
+                'age_band': band.name,
+              }),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      logger.warn('age sync unavailable', tag: _tag, error: e);
+    }
+    if (!ref.mounted ||
+        prefs.get(JourneyAccountScope.avatarPendingKey) != true) {
+      return;
+    }
+    try {
+      if (await ref.read(journeyAvatarUploadProvider)() &&
+          generation == _generation) {
+        await prefs.remove(JourneyAccountScope.avatarPendingKey);
+      }
+    } catch (e) {
+      logger.warn('avatar upload deferred', tag: _tag, error: e);
+    }
+  }
+
+  /// Runs on launch and resume: retries undelivered data and picks up
+  /// notification permission granted in system settings.
+  Future<void> catchUp() async {
+    try {
+      final reminders = ref.read(notificationPermissionServiceProvider);
+      if (await reminders.recheck() && ref.mounted) {
+        ref.invalidate(notificationPermissionServiceProvider);
+        if (state.progress.joined) unawaited(commitEdits());
+      }
+      if (!ref.mounted || !state.progress.joined || !isSignedIn) return;
+      await _link.retryMerge();
+      if (ref.mounted) await _deliverAccountExtras();
+    } catch (e) {
+      logger.warn('catch-up deferred', tag: _tag, error: e);
+    }
   }
 
   void _arriveHome() {
@@ -564,11 +694,10 @@ class JourneyController extends Notifier<JourneyState> {
     _progress((g) => g.copyWith(joined: true, guest: false));
     _queue(_writeLegacy);
     await settled;
+    if (_merged == null) await _startAccountSync();
     // Answers given after the merge, such as the reminder, follow here.
     if (_link.hasPendingMerge || _merged != _fingerprint()) {
       final payload = syncPayload();
-      final year = ref.read(ageBandServiceProvider).storedYear;
-      if (year != null) unawaited(ref.read(journeyAgeSyncProvider)(year));
       try {
         await ref.read(journeyOutboxProvider)(payload);
         await _prefs.remove(AccountLinkService.pendingMergeKey);

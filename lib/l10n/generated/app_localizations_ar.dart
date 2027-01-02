@@ -12750,4 +12750,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get journeyPathHere => 'أنت هنا';
+
+  @override
+  String get journeySwitchLanguage => 'تغيير اللغة';
+
+  @override
+  String get journeySwitchBody => 'ستبقى الدروس التي أنهيتها محفوظة.';
 }

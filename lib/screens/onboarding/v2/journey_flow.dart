@@ -29,6 +29,8 @@ enum JourneyStep {
 
   /// Steps that cannot be returned to.
   bool get isOneWay => const {
+    // A child must not walk back to the sign-in on Welcome (P1-020).
+    guardian,
     preparing,
     lesson,
     complete,
@@ -109,6 +111,11 @@ JourneyStep nextStep(JourneyStep from, LearnerProfile p, FlowContext c) {
 
 /// The earliest required step still unanswered before [target].
 JourneyStep guard(JourneyStep target, LearnerProfile p, FlowContext c) {
+  if (p.ageBand == AgeBand.child &&
+      !c.guardianConsented &&
+      p.language != null) {
+    return JourneyStep.guardian;
+  }
   if (target.index > JourneyStep.language.index && p.language == null) {
     return JourneyStep.language;
   }

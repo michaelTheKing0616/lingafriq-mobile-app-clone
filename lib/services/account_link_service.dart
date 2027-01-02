@@ -12,8 +12,9 @@ import 'package:lingafriq/providers/dio_provider.dart' show client;
 import 'package:lingafriq/providers/shared_preferences_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/services/device_identity.dart';
+import 'package:lingafriq/services/journey_account_scope.dart';
 import 'package:lingafriq/services/journey_platform.dart'
-    show isJourneySuccessStatus, journeyStatusOptions;
+    show isJourneySuccessStatus, journeyAuthedRequest, journeyStatusOptions;
 import 'package:lingafriq/services/passkey_service.dart' show PasskeyApi;
 import 'package:lingafriq/utils/api.dart';
 import 'package:lingafriq/utils/structured_logger.dart';
@@ -263,13 +264,16 @@ class AppAccountLinkGateway implements AccountLinkGateway {
   Future<bool> merge(Map<String, Object?> payload) async {
     if (!isSignedIn) return false;
     try {
-      final response = await _dio.post<dynamic>(
-        ApiContract.url(ApiContract.onboarding.save),
-        data: {
-          'onboarding_data': payload,
-          'timestamp': DateTime.now().toUtc().toIso8601String(),
-        },
-        options: journeyStatusOptions(),
+      final response = await journeyAuthedRequest(
+        _ref,
+        (options) => _dio.post<dynamic>(
+          ApiContract.url(ApiContract.onboarding.save),
+          data: {
+            'onboarding_data': payload,
+            'timestamp': DateTime.now().toUtc().toIso8601String(),
+          },
+          options: options,
+        ),
       );
       return isJourneySuccessStatus(response.statusCode);
     } catch (error) {
@@ -320,6 +324,7 @@ class AppAccountLinkGateway implements AccountLinkGateway {
     try {
       final userInfo = await api.getUserInfo();
       final user = await api.getProfileUser(userInfo.id);
+      await JourneyAccountScope.claimFor(user.id);
       _ref.read(userProvider.notifier).overrideUser(user);
     } catch (_) {
       // Half a session would read as signed in after a failed attempt.

@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:workmanager/workmanager.dart';
+import 'package:lingafriq/services/journey_account_scope.dart';
 import 'package:lingafriq/config/api_contract.dart';
 import 'package:lingafriq/config/sync_outbox_operation_types.dart';
 import 'package:lingafriq/services/connectivity_service.dart';
@@ -512,13 +513,17 @@ class _ApiOutboxTransport implements OutboxTransport {
       case 'progress_sync':
         return ApiService.post(ApiContract.url(ApiContract.gamification.progressSync), data: data);
       case 'onboarding_sync':
-        return ApiService.post(
+        return JourneyAccountScope.releaseOutbox(data).then((answers) {
+          // Another account's answers wait until that account is back.
+          if (answers == null) throw StateError('onboarding_owner_mismatch');
+          return ApiService.post(
           ApiContract.url(ApiContract.onboarding.save),
           data: {
-            'onboarding_data': data,
+            'onboarding_data': answers,
             'timestamp': DateTime.now().toUtc().toIso8601String(),
           },
         );
+        });
       case 'telemetry_sync':
         return ApiService.post(ApiContract.url(ApiContract.games.telemetry), data: data);
       case 'learning_event':

@@ -1277,5 +1277,7 @@
   "journeyFeaturesTitle": "Toutes les fonctions",
   "journeyNudgeTitle": "Rappel du jour",
   "journeyRetakeHint": "Un court test trouve où commencer.",
-  "journeyPathHere": "Vous êtes ici"
+  "journeyPathHere": "Vous êtes ici",
+  "journeySwitchLanguage": "Changer de langue",
+  "journeySwitchBody": "Vos leçons terminées restent enregistrées."
 }

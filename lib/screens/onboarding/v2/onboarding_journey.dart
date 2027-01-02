@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/screens/onboarding/steps/age_step.dart';
@@ -47,18 +49,30 @@ class OnboardingJourney extends ConsumerStatefulWidget {
 
 class _OnboardingJourneyState extends ConsumerState<OnboardingJourney> {
   bool _left = false;
+  late final AppLifecycleListener _life;
 
   @override
   void initState() {
     super.initState();
+    _life = AppLifecycleListener(
+      onResume: () => unawaited(ref.journey.catchUp()),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final s = ref.read(journeyControllerProvider);
       // A guest who signed in elsewhere, or a hand-off cut short.
       if (s.step == JourneyStep.home && ref.journey.isSignedIn) {
         ref.journey.enterApp();
+      } else {
+        unawaited(ref.journey.catchUp());
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
   }
 
   void _leave() {

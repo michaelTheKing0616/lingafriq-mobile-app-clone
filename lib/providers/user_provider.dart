@@ -4,6 +4,7 @@ import 'package:lingafriq/models/profile_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lingafriq/services/games_learning_language_preload.dart';
+import 'package:lingafriq/services/journey_account_scope.dart';
 import 'package:lingafriq/services/lazy_game_loader.dart';
 
 import 'api_provider.dart';
@@ -21,6 +22,7 @@ class UserProvider extends Notifier<ProfileModel?> {
   void overrideUser(ProfileModel? user) {
     state = user;
     if (user != null) {
+      JourneyAccountScope.claimFor(user.id);
       _syncLearningLanguagePrefsFromProfile(user);
     }
   }
@@ -47,6 +49,7 @@ class UserProvider extends Notifier<ProfileModel?> {
       final userInfo = await apiNotifier.getUserInfo();
       // Then get the full profile
       final updatedProfile = await apiNotifier.getProfileUser(userInfo.id);
+      await JourneyAccountScope.claimFor(updatedProfile.id);
       state = updatedProfile;
       _syncLearningLanguagePrefsFromProfile(updatedProfile);
     } catch (e) {

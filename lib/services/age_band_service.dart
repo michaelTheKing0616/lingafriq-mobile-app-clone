@@ -19,6 +19,18 @@ enum AgeBand {
 
   bool get isMinor => this != adult;
 
+  /// Reads a server tier such as `under_13`, `13_15` or `adult`.
+  /// An unknown tier counts as a teen, so it never widens access.
+  static AgeBand? fromTier(String? raw) {
+    final tier = raw?.trim().toLowerCase().replaceAll('-', '_');
+    if (tier == null || tier.isEmpty) return null;
+    return switch (tier) {
+      'adult' || '18_plus' => adult,
+      'child' || 'under_13' || 'u13' => child,
+      _ => teen,
+    };
+  }
+
   /// The stricter of two bands.
   AgeBand stricter(AgeBand other) => index <= other.index ? this : other;
 }
@@ -49,6 +61,18 @@ class AgeBandService {
   static const guardianKey = 'needs_guardian_consent';
   static const saltKey = 'age_check_salt';
   static const lockKey = 'age_child_lock_at';
+  static const serverKey = 'age_server_band';
+  static const answeredKey = 'age_answered_band';
+  static const keys = [
+    yearKey,
+    bandKey,
+    categoryKey,
+    guardianKey,
+    saltKey,
+    lockKey,
+    serverKey,
+    answeredKey,
+  ];
 
   static const minYear = 1900;
   static const adultAge = 18;
@@ -91,9 +115,20 @@ class AgeBandService {
     return y is int ? y : null;
   }
 
-  /// Stored band, never wider than the stored year allows today.
+  /// Stored band, never wider than the stored year allows today or than
+  /// the server decided.
   AgeBand? get storedBand {
-    final band = AgeBand.parse(_prefs.get(bandKey));
+    final local = answeredBand;
+    final server = AgeBand.parse(_prefs.get(serverKey));
+    if (server == null) return local;
+    return local == null ? server : local.stricter(server);
+  }
+
+  /// The band from the answer given on this device.
+  AgeBand? get answeredBand {
+    final band = AgeBand.parse(
+      _prefs.get(_prefs.containsKey(serverKey) ? answeredKey : bandKey),
+    );
     final year = storedYear;
     if (year == null) return band;
     final computed = bandFor(year);
@@ -108,7 +143,7 @@ class AgeBandService {
   /// the stored year is still a child year.
   bool get isLocked {
     final year = storedYear;
-    if (storedBand == AgeBand.child &&
+    if (answeredBand == AgeBand.child &&
         (year == null || bandFor(year) == AgeBand.child)) {
       return true;
     }
@@ -128,21 +163,51 @@ class AgeBandService {
       return const AgeCheck.invalid(AgeInputError.retryBlocked);
     }
     await _prefs.setInt(yearKey, year);
-    await _prefs.setString(bandKey, band.name);
-    await _prefs.setString(categoryKey, band.name);
+    final server = AgeBand.parse(_prefs.get(serverKey));
+    final effective = server == null ? band : band.stricter(server);
+    if (server != null) await _prefs.setString(answeredKey, band.name);
+    await _prefs.setString(bandKey, effective.name);
+    await _prefs.setString(categoryKey, effective.name);
     if (band == AgeBand.child) {
       await _prefs.setBool(guardianKey, true);
       if (_prefs.get(lockKey) is! int)
         await _prefs.setInt(lockKey, _now().millisecondsSinceEpoch);
     } else {
-      await _prefs.remove(guardianKey);
+      if (effective != AgeBand.child) await _prefs.remove(guardianKey);
       await _prefs.remove(lockKey);
     }
-    if (_prefs.getString(saltKey) == null) {
-      final salt = List.generate(16, (_) => _random.nextInt(256));
-      await _prefs.setString(saltKey, base64UrlEncode(salt));
-    }
+    await ensureSalt();
     return check;
+  }
+
+  String? get _salt {
+    final salt = _prefs.get(saltKey);
+    return salt is String && salt.isNotEmpty ? salt : null;
+  }
+
+  /// Creates the salt for a stored year, including one answered in v1.
+  Future<void> ensureSalt() async {
+    if (_salt != null || storedYear == null) return;
+    final salt = List.generate(16, (_) => _random.nextInt(256));
+    await _prefs.setString(saltKey, base64UrlEncode(salt));
+  }
+
+  /// Applies the band the server assigned. It can only narrow access.
+  /// Returns true when the effective band changed.
+  Future<bool> applyServerBand(AgeBand server) async {
+    final before = storedBand;
+    final answered = answeredBand;
+    if (answered != null) await _prefs.setString(answeredKey, answered.name);
+    await _prefs.setString(serverKey, server.name);
+    final after = storedBand!;
+    await _prefs.setString(bandKey, after.name);
+    await _prefs.setString(categoryKey, after.name);
+    if (after == AgeBand.child) {
+      await _prefs.setBool(guardianKey, true);
+    } else {
+      await _prefs.remove(guardianKey);
+    }
+    return before != after;
   }
 
   /// What onboarding sync may carry: the band and a salted check value.
@@ -150,11 +215,12 @@ class AgeBandService {
     final band = storedBand;
     final year = storedYear;
     if (band == null) return const {};
-    final salt = _prefs.getString(saltKey) ?? '';
+    final salt = _salt;
     return {
       'age_band': band.name,
       'age_category': band.name,
-      if (year != null)
+      // Without a salt the hash would give the year away.
+      if (year != null && salt != null)
         'age_check': sha256
             .convert(utf8.encode('$salt:$year:${band.name}'))
             .toString(),

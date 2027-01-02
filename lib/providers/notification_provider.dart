@@ -1,6 +1,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/learning/reminders/reminder_policy.dart';
+import 'package:lingafriq/services/device_timezone.dart';
 import 'package:lingafriq/services/reminder_settings_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -35,7 +36,8 @@ class NotificationNotifier extends Notifier<NotificationState> {
 
   @override
   NotificationState build() {
-    _initializeNotifications();
+    ensureDeviceTimezone();
+    _initialized = _initializeNotifications();
     return NotificationState(
       studyRemindersEnabled: true,
       streakRemindersEnabled: true,
@@ -46,6 +48,14 @@ class NotificationNotifier extends Notifier<NotificationState> {
       hasCustomWindow: false,
     );
   }
+
+  Future<void>? _initialized;
+
+  /// Completes once saved and server settings are loaded, so a change made
+  /// right after the first read is not overwritten.
+  Future<void> get ready => (_initialized ?? Future.value()).catchError(
+    (Object e) => logger.warn('Notifications unavailable', tag: 'notifications', error: e),
+  );
 
   bool get _anyReminderChannelEnabled =>
       state.studyRemindersEnabled &&
@@ -92,7 +102,10 @@ class NotificationNotifier extends Notifier<NotificationState> {
       }
 
       await _syncFromServer();
-      await _rescheduleStudyReminder();
+      // Only a reminder the learner chose is restored on its own.
+      if (prefs.getInt('notif_reminder_hour') != null) {
+        await _rescheduleStudyReminder();
+      }
     } catch (e) {
       logger.warn('Failed to load notification preferences', tag: 'notifications', error: e);
     }
@@ -143,6 +156,9 @@ class NotificationNotifier extends Notifier<NotificationState> {
     await prefs.setString('notif_timezone', state.timezone);
     await prefs.setBool('notif_custom_window', state.hasCustomWindow);
 
+    // The local copy is saved; an unreachable server must not stop the
+    // reminder from being scheduled on this device.
+    try {
     await ReminderSettingsService.pushRemote({
       'streakRemindersEnabled': state.studyRemindersEnabled && state.streakRemindersEnabled,
       'dailyGoalRemindersEnabled': state.studyRemindersEnabled && state.dailyGoalRemindersEnabled,
@@ -153,6 +169,9 @@ class NotificationNotifier extends Notifier<NotificationState> {
       },
       'timezone': state.timezone,
     });
+    } catch (e) {
+      logger.warn('Reminder settings kept on device', tag: 'notifications', error: e);
+    }
   }
 
   void _onNotificationTapped(NotificationResponse response) {}
@@ -178,7 +197,8 @@ class NotificationNotifier extends Notifier<NotificationState> {
     final time = state.reminderTime;
     tz.Location location;
     try {
-      location = tz.getLocation(state.timezone);
+      // Older builds and server defaults say UTC for everyone.
+      location = state.timezone == 'UTC' ? tz.local : tz.getLocation(state.timezone);
     } catch (_) {
       location = tz.local;
     }
@@ -201,7 +221,8 @@ class NotificationNotifier extends Notifier<NotificationState> {
         ),
         iOS: DarwinNotificationDetails(),
       ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      // Exact alarms need a permission the app does not hold.
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
   }
