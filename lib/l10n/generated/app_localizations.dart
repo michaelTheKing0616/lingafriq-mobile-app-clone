@@ -21949,6 +21949,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change handle'**
   String get f138Change;
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a word to hear it. Hold it to see more.'**
+  String get learnF014Hint;
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear {word}, meaning {meaning}'**
+  String learnF014HearWord(String word, String meaning);
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'See more about {word}'**
+  String learnF014OpenWord(String word);
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'Tone: {pattern}'**
+  String learnF014ToneLabel(String pattern);
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'We have no checked tone for this word yet.'**
+  String get learnF014ToneUnchecked;
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'high'**
+  String get learnF014ToneHigh;
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'mid'**
+  String get learnF014ToneMid;
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'low'**
+  String get learnF014ToneLow;
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'rising'**
+  String get learnF014ToneRising;
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'falling'**
+  String get learnF014ToneFalling;
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'downstep'**
+  String get learnF014ToneDownstep;
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'Add all to review'**
+  String get learnF014AddAll;
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'Add these words to review?'**
+  String get learnF014ConfirmTitle;
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'Words in this list: {count}. Words you already saved keep their progress.'**
+  String learnF014ConfirmBody(int count);
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'Add words'**
+  String get learnF014Confirm;
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'Words added to review: {count}'**
+  String learnF014Added(int count);
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'These words are already in your review.'**
+  String get learnF014AlreadyAdded;
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not add these words. Try again in a moment.'**
+  String get learnF014AddFailed;
+
+  /// Vocabulary Builder pack.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Words and Review'**
+  String get learnF014OpenReview;
 }
 
 class _AppLocalizationsDelegate

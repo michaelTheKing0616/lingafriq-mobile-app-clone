@@ -12728,4 +12728,73 @@ class AppLocalizationsZu extends AppLocalizations {
 
   @override
   String get f138Change => 'Change handle';
+
+  @override
+  String get learnF014Hint => 'Tap a word to hear it. Hold it to see more.';
+
+  @override
+  String learnF014HearWord(String word, String meaning) {
+    return 'Hear $word, meaning $meaning';
+  }
+
+  @override
+  String learnF014OpenWord(String word) {
+    return 'See more about $word';
+  }
+
+  @override
+  String learnF014ToneLabel(String pattern) {
+    return 'Tone: $pattern';
+  }
+
+  @override
+  String get learnF014ToneUnchecked =>
+      'We have no checked tone for this word yet.';
+
+  @override
+  String get learnF014ToneHigh => 'high';
+
+  @override
+  String get learnF014ToneMid => 'mid';
+
+  @override
+  String get learnF014ToneLow => 'low';
+
+  @override
+  String get learnF014ToneRising => 'rising';
+
+  @override
+  String get learnF014ToneFalling => 'falling';
+
+  @override
+  String get learnF014ToneDownstep => 'downstep';
+
+  @override
+  String get learnF014AddAll => 'Add all to review';
+
+  @override
+  String get learnF014ConfirmTitle => 'Add these words to review?';
+
+  @override
+  String learnF014ConfirmBody(int count) {
+    return 'Words in this list: $count. Words you already saved keep their progress.';
+  }
+
+  @override
+  String get learnF014Confirm => 'Add words';
+
+  @override
+  String learnF014Added(int count) {
+    return 'Words added to review: $count';
+  }
+
+  @override
+  String get learnF014AlreadyAdded => 'These words are already in your review.';
+
+  @override
+  String get learnF014AddFailed =>
+      'We could not add these words. Try again in a moment.';
+
+  @override
+  String get learnF014OpenReview => 'Open Words and Review';
 }

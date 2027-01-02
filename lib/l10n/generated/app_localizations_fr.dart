@@ -12798,4 +12798,74 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get f138Change => 'Changer de pseudo';
+
+  @override
+  String get learnF014Hint =>
+      'Touchez un mot pour l’écouter. Maintenez-le pour en voir plus.';
+
+  @override
+  String learnF014HearWord(String word, String meaning) {
+    return 'Écouter $word, qui veut dire $meaning';
+  }
+
+  @override
+  String learnF014OpenWord(String word) {
+    return 'En voir plus sur $word';
+  }
+
+  @override
+  String learnF014ToneLabel(String pattern) {
+    return 'Ton : $pattern';
+  }
+
+  @override
+  String get learnF014ToneUnchecked =>
+      'Nous n’avons pas encore de ton vérifié pour ce mot.';
+
+  @override
+  String get learnF014ToneHigh => 'haut';
+
+  @override
+  String get learnF014ToneMid => 'moyen';
+
+  @override
+  String get learnF014ToneLow => 'bas';
+
+  @override
+  String get learnF014ToneRising => 'montant';
+
+  @override
+  String get learnF014ToneFalling => 'descendant';
+
+  @override
+  String get learnF014ToneDownstep => 'abaissé';
+
+  @override
+  String get learnF014AddAll => 'Tout ajouter à la révision';
+
+  @override
+  String get learnF014ConfirmTitle => 'Ajouter ces mots à la révision ?';
+
+  @override
+  String learnF014ConfirmBody(int count) {
+    return 'Mots dans cette liste : $count. Les mots déjà enregistrés gardent leur progression.';
+  }
+
+  @override
+  String get learnF014Confirm => 'Ajouter les mots';
+
+  @override
+  String learnF014Added(int count) {
+    return 'Mots ajoutés à la révision : $count';
+  }
+
+  @override
+  String get learnF014AlreadyAdded => 'Ces mots sont déjà dans votre révision.';
+
+  @override
+  String get learnF014AddFailed =>
+      'Nous n’avons pas pu ajouter ces mots. Réessayez dans un instant.';
+
+  @override
+  String get learnF014OpenReview => 'Ouvrir Mots et révision';
 }

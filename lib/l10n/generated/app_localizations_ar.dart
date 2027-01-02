@@ -12787,4 +12787,72 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get f138Change => 'غيّر المعرّف';
+
+  @override
+  String get learnF014Hint => 'اضغط على كلمة لتسمعها. اضغط مطولًا لترى المزيد.';
+
+  @override
+  String learnF014HearWord(String word, String meaning) {
+    return 'استمع إلى $word، ومعناها $meaning';
+  }
+
+  @override
+  String learnF014OpenWord(String word) {
+    return 'اعرض المزيد عن $word';
+  }
+
+  @override
+  String learnF014ToneLabel(String pattern) {
+    return 'النغمة: $pattern';
+  }
+
+  @override
+  String get learnF014ToneUnchecked => 'ليس لدينا نغمة مؤكدة لهذه الكلمة بعد.';
+
+  @override
+  String get learnF014ToneHigh => 'عالية';
+
+  @override
+  String get learnF014ToneMid => 'متوسطة';
+
+  @override
+  String get learnF014ToneLow => 'منخفضة';
+
+  @override
+  String get learnF014ToneRising => 'صاعدة';
+
+  @override
+  String get learnF014ToneFalling => 'هابطة';
+
+  @override
+  String get learnF014ToneDownstep => 'منخفضة قليلًا';
+
+  @override
+  String get learnF014AddAll => 'أضف الكل إلى المراجعة';
+
+  @override
+  String get learnF014ConfirmTitle => 'هل تريد إضافة هذه الكلمات إلى المراجعة؟';
+
+  @override
+  String learnF014ConfirmBody(int count) {
+    return 'عدد الكلمات في هذه القائمة: $count. الكلمات المحفوظة من قبل تحتفظ بتقدمها.';
+  }
+
+  @override
+  String get learnF014Confirm => 'أضف الكلمات';
+
+  @override
+  String learnF014Added(int count) {
+    return 'عدد الكلمات المضافة إلى المراجعة: $count';
+  }
+
+  @override
+  String get learnF014AlreadyAdded => 'هذه الكلمات موجودة بالفعل في مراجعتك.';
+
+  @override
+  String get learnF014AddFailed =>
+      'تعذّرت إضافة هذه الكلمات. حاول مرة أخرى بعد قليل.';
+
+  @override
+  String get learnF014OpenReview => 'افتح الكلمات والمراجعة';
 }

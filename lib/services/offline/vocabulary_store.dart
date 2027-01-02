@@ -1,5 +1,6 @@
 import '../learning/fsrs6_scheduler.dart';
 import '../learning/memory_state.dart';
+import '../quiz/diacritic_grader.dart' show nfc;
 import '../../models/offline/local_vocabulary.dart';
 import '../../utils/api_service.dart';
 import '../../utils/structured_logger.dart';
@@ -46,6 +47,67 @@ class VocabularyStore {
     } else {
       await _db.saveVocabulary(word);
     }
+  }
+
+  /// Spelling used to spot the same word twice. Tone marks are kept because
+  /// they can change the meaning.
+  static String _spellingKey(String word) =>
+      nfc(word.trim().toLowerCase()).replaceAll(RegExp(r'\s+'), ' ');
+
+  /// Stable id for a word saved from [source].
+  static String stableId(String source, String language, String word) =>
+      '$source:${_languageCode(language.trim().toLowerCase())}:${_spellingKey(word)}';
+
+  /// Saved row with the same spelling in [language], or null.
+  LocalVocabulary? findWord(String language, String word) =>
+      findIn(_vocabularyForLanguage(language), word);
+
+  /// First row in [rows] spelled like [word], or null.
+  static LocalVocabulary? findIn(Iterable<LocalVocabulary> rows, String word) {
+    final String key = _spellingKey(word);
+    for (final LocalVocabulary saved in rows) {
+      if (_spellingKey(saved.word) == key) return saved;
+    }
+    return null;
+  }
+
+  /// Rows of [words] that [store] does not hold yet, one per spelling.
+  /// Rows without a word, meaning or language are skipped.
+  static List<LocalVocabulary> newRows(
+    VocabularyStore store,
+    Iterable<LocalVocabulary> words,
+  ) {
+    final Map<String, Set<String>> seen = <String, Set<String>>{};
+    final List<LocalVocabulary> fresh = <LocalVocabulary>[];
+    for (final LocalVocabulary word in words) {
+      final String language = word.language.trim().toLowerCase();
+      if (language.isEmpty ||
+          word.word.trim().isEmpty ||
+          word.translation.trim().isEmpty) {
+        continue;
+      }
+      final Set<String> known = seen.putIfAbsent(
+        _languageCode(language),
+        () => store
+            .getVocabularyByLanguage(language)
+            .map((LocalVocabulary v) => _spellingKey(v.word))
+            .toSet(),
+      );
+      if (store.getVocabulary(word.id) != null) continue;
+      if (known.add(_spellingKey(word.word))) fresh.add(word);
+    }
+    return fresh;
+  }
+
+  /// Queues each new word for FSRS review and returns how many were added.
+  ///
+  /// Opens the local store. A word already saved in that language keeps its
+  /// review progress.
+  Future<int> addNewWords(Iterable<LocalVocabulary> words) async {
+    await _db.init();
+    final List<LocalVocabulary> fresh = newRows(this, words);
+    if (fresh.isNotEmpty) await _db.saveVocabularyBatch(fresh);
+    return fresh.length;
   }
 
   /// Get words due for review

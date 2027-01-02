@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -15,6 +17,9 @@ import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/screens/content/content_language.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
+import 'package:lingafriq/screens/content/vocabulary_pack.dart';
+import 'package:lingafriq/services/offline/vocabulary_store.dart';
+import 'package:lingafriq/services/word_card_service.dart' show WordCardTone;
 import 'package:lingafriq/utils/media_url_resolver.dart';
 
 /// Stored vocabulary category or tag, or null when missing or blank.
@@ -55,10 +60,18 @@ class VocabularyBuilderScreen extends StatelessWidget {
   /// Test seam. Production uses [resolveNamedRouteStoredLearnerLanguage].
   final Future<String?> Function()? loadStoredLanguage;
 
+  /// Test seams. Production plays with just_audio and reads the lexicon.
+  final PackAudioPlayer? playAudio;
+  final PackToneLookup? lookupTone;
+  final VocabularyStore? store;
+
   const VocabularyBuilderScreen({
     super.key,
     this.language,
     this.loadStoredLanguage,
+    this.playAudio,
+    this.lookupTone,
+    this.store,
   });
 
   @override
@@ -67,19 +80,32 @@ class VocabularyBuilderScreen extends StatelessWidget {
     if (explicit == null) {
       return NamedRouteStoredLanguageGate(
         loadLanguage: loadStoredLanguage,
-        builder: (String storedLanguage) =>
-            _VocabularyBuilderScreenBody(language: storedLanguage),
+        builder: (String storedLanguage) => _body(storedLanguage),
       );
     }
-    return _VocabularyBuilderScreenBody(language: explicit);
+    return _body(explicit);
   }
+
+  Widget _body(String language) => _VocabularyBuilderScreenBody(
+        language: language,
+        playAudio: playAudio,
+        lookupTone: lookupTone ?? lookupPackTone,
+        store: store,
+      );
 }
 
 class _VocabularyBuilderScreenBody extends ConsumerStatefulWidget {
   final String? language;
 
+  final PackAudioPlayer? playAudio;
+  final PackToneLookup lookupTone;
+  final VocabularyStore? store;
+
   const _VocabularyBuilderScreenBody({
     this.language,
+    this.playAudio,
+    required this.lookupTone,
+    this.store,
   });
 
   @override
@@ -236,6 +262,7 @@ class _VocabularyBuilderScreenBodyState
             family: storedVocabularyFamilyFromTags(card['tags']) ??
                 storedVocabularyFamily(card['category']),
             language: language,
+            tone: packToneFromCard(card),
           );
         })
         .whereType<VocabularyWord>()
@@ -498,10 +525,10 @@ class _VocabularyBuilderScreenBodyState
         indicatorColor: PolieColors.electricTeal,
         labelColor: PolieColors.textPrimary,
         unselectedLabelColor: PolieColors.textSecondary,
-        tabs: [
-          Tab(text: 'Word Families', icon: Icon(Icons.category_rounded, size: 20.sp, semanticLabel: 'Word Families')),
-          Tab(text: 'Picture Match', icon: Icon(Icons.image_search_rounded, size: 20.sp, semanticLabel: 'Picture Match')),
-          Tab(text: 'Visual Cards', icon: Icon(Icons.style_rounded, size: 20.sp, semanticLabel: 'Visual Cards')),
+        tabs: const [
+          Tab(text: 'Word Families', icon: Icon(Icons.category_rounded, size: 20, semanticLabel: 'Word Families')),
+          Tab(text: 'Picture Match', icon: Icon(Icons.image_search_rounded, size: 20, semanticLabel: 'Picture Match')),
+          Tab(text: 'Visual Cards', icon: Icon(Icons.style_rounded, size: 20, semanticLabel: 'Visual Cards')),
         ],
       ),
     );
@@ -738,38 +765,34 @@ class _VocabularyBuilderScreenBodyState
         ? _allWords
         : _wordFamilies[_selectedFamily]?.words ?? _allWords;
     
-    return GridView.builder(
-      padding: EdgeInsets.all(PolieSpacing.md),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: PolieSpacing.md,
-        mainAxisSpacing: PolieSpacing.md,
-        childAspectRatio: 0.75,
-      ),
-      itemCount: words.length,
-      itemBuilder: (context, index) {
-        final word = words[index];
-        return _VocabularyCard(
-          word: word,
-          onTap: () => _showWordDetail(word),
-          onPlayAudio: () => _playAudio(word.audioUrl, word.word),
-        )
-            .animate(delay: (index * 30).ms)
-            .fadeIn(duration: 200.ms)
-            .scale(begin: const Offset(0.9, 0.9));
-      },
+    return VocabularyPackView(
+      key: ValueKey<String>(_selectedFamily),
+      words: [
+        for (final word in words)
+          PackWord(
+            id: word.id,
+            word: word.word,
+            meaning: word.translation,
+            language: word.language,
+            pronunciation: word.pronunciation,
+            audioUrl: word.audioUrl,
+            category: word.family,
+            tone: word.tone,
+          ),
+      ],
+      playAudio: widget.playAudio ?? _playClip,
+      lookupTone: widget.lookupTone,
+      store: widget.store,
     );
   }
 
-  void _showWordDetail(VocabularyWord word) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _WordDetailSheet(
-        word: word,
-        onPlayAudio: () => _playAudio(word.audioUrl, word.word),
-      ),
-    );
+  Future<void> _playClip(String url) async {
+    await _audioPlayer.stop();
+    await _audioPlayer.setUrl(url);
+    // play() completes only when the clip ends.
+    unawaited(_audioPlayer.play().catchError((Object e) {
+      debugPrint('Error playing audio: $e');
+    }));
   }
 }
 
@@ -782,6 +805,7 @@ class VocabularyWord {
   final String? audioUrl;
   final String? family;
   final String language;
+  final WordCardTone? tone;
 
   VocabularyWord({
     required this.id,
@@ -792,6 +816,7 @@ class VocabularyWord {
     this.audioUrl,
     this.family,
     required this.language,
+    this.tone,
   });
 }
 
@@ -952,228 +977,6 @@ class _FamilyCard extends StatelessWidget {
           ),
         ),
       ),
-      ),
-    );
-  }
-}
-
-class _VocabularyCard extends StatelessWidget {
-  final VocabularyWord word;
-  final VoidCallback onTap;
-  final VoidCallback onPlayAudio;
-
-  const _VocabularyCard({
-    required this.word,
-    required this.onTap,
-    required this.onPlayAudio,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? PolieColors.surfaceContainer : PolieColors.surfaceContainerLight,
-        borderRadius: BorderRadius.circular(PolieRadius.lg),
-        boxShadow: [
-          BoxShadow(
-            color: PolieColors.royalAmethyst.withValues(alpha: 0.15),
-            blurRadius: 16,
-            spreadRadius: 0,
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: Semantics(
-          label: 'Vocabulary card: ${word.word} means ${word.translation}',
-          button: true,
-          child: InkWell(
-            onTap: () {
-              HapticFeedback.mediumImpact();
-              onTap();
-            },
-            borderRadius: BorderRadius.circular(PolieRadius.lg),
-            child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: PolieColors.royalAmethyst.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(PolieRadius.lg)),
-                  ),
-                  child: word.imageUrl != null && word.imageUrl!.startsWith('http')
-                      ? CachedNetworkImage(
-                          imageUrl: word.imageUrl!,
-                          fit: BoxFit.cover,
-                          placeholder: (context, url) => const Center(
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                          errorWidget: (context, url, error) => Icon(
-                            Icons.image_outlined,
-                            size: 48.sp,
-                            color: PolieColors.textSecondary,
-                          ),
-                        )
-                      : Icon(
-                          Icons.image_outlined,
-                          size: 48.sp,
-                          color: PolieColors.textSecondary,
-                        ),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.all(PolieSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            word.word,
-                            style: PolieTypography.h3(context).copyWith(
-                              color: PolieColors.textPrimary,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        Semantics(
-                          label: 'Play pronunciation',
-                          button: true,
-                          child: IconButton(
-                            icon: Icon(Icons.volume_up_rounded, size: 18.sp, semanticLabel: 'Play audio'),
-                            onPressed: () {
-                              HapticFeedback.lightImpact();
-                              onPlayAudio();
-                            },
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      word.translation,
-                      style: PolieTypography.body(context).copyWith(
-                        color: PolieColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      ),
-    );
-  }
-}
-
-class _WordDetailSheet extends StatelessWidget {
-  final VocabularyWord word;
-  final VoidCallback onPlayAudio;
-
-  const _WordDetailSheet({
-    required this.word,
-    required this.onPlayAudio,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-
-    return Container(
-      padding: EdgeInsets.all(PolieSpacing.lg),
-      decoration: BoxDecoration(
-        color: isDark ? PolieColors.surfaceContainer : PolieColors.surfaceContainerLight,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(PolieRadius.xl)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 40.w,
-              height: 4.h,
-              margin: EdgeInsets.only(bottom: PolieSpacing.md),
-              decoration: BoxDecoration(
-                color: PolieColors.textSecondary.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          if (word.imageUrl != null && word.imageUrl!.startsWith('http'))
-            Container(
-              height: 200.h,
-              width: double.infinity,
-              margin: EdgeInsets.only(bottom: PolieSpacing.md),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(PolieRadius.md),
-              ),
-              child: CachedNetworkImage(
-                imageUrl: word.imageUrl!,
-                fit: BoxFit.cover,
-                placeholder: (context, url) => const Center(
-                  child: CircularProgressIndicator(),
-                ),
-                errorWidget: (context, url, error) => Icon(
-                  Icons.image_not_supported_outlined,
-                  size: 48.sp,
-                ),
-              ),
-            ),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      word.word,
-                      style: PolieTypography.h1(context).copyWith(
-                        color: PolieColors.textPrimary,
-                      ),
-                    ),
-                    Text(
-                      word.pronunciation,
-                      style: PolieTypography.body(context).copyWith(
-                        color: PolieColors.textSecondary,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Semantics(
-                label: 'Play pronunciation of ${word.word}',
-                button: true,
-                child: IconButton(
-                  icon: Icon(Icons.volume_up_rounded, size: 32.sp, semanticLabel: 'Play audio'),
-                  onPressed: () {
-                    HapticFeedback.mediumImpact();
-                    onPlayAudio();
-                  },
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: PolieSpacing.md),
-          Text(
-            'Translation',
-            style: PolieTypography.titleMedium(context),
-          ),
-          SizedBox(height: PolieSpacing.xs),
-          Text(
-            word.translation,
-            style: PolieTypography.bodyLarge(context),
-          ),
-        ],
       ),
     );
   }
