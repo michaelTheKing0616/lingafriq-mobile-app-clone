@@ -58,15 +58,17 @@ list_matches() {
 matches="$(list_matches)"
 if [ -z "$matches" ]; then
   echo "purge_history: no matching blobs"
-  exit 0
+else
+  echo "$matches"
 fi
-echo "$matches"
+echo "purge_history: key literals matching purge_replace.txt are redacted on --apply"
 
 if [ "$mode" = "dry-run" ]; then
   echo "purge_history: dry run, nothing changed"
   exit 0
 fi
 
-(cd "$repo" && git filter-repo --force --invert-paths --paths-from-file "$paths_file")
+(cd "$repo" && git filter-repo --force --invert-paths --paths-from-file "$paths_file" \
+  --replace-text "$here/purge_replace.txt")
 [ -z "$(list_matches)" ] || { echo "purge_history: matching blobs remain" >&2; exit 1; }
 echo "purge_history: done. Scan with gitleaks before force-pushing by hand."

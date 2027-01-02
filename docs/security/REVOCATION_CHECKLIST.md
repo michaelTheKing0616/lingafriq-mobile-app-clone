@@ -19,5 +19,5 @@ Owner: Tope. D24 defers this to the end of the build. Revoke first, then purge h
 1. `git clone --mirror <url> backup.git` and `git clone --mirror <url> purge.git`.
 2. `scripts/security/purge_history.sh --repo purge.git --dry-run`
 3. `scripts/security/purge_history.sh --repo purge.git --apply --confirm-backup`
-4. `gitleaks git purge.git --redact` must report 0 findings.
+4. `gitleaks git purge.git --redact -c scripts/security/gitleaks_history.toml` must report 0 findings. The purge also drops historic Firebase config files and redacts key literals.
 5. Force-push by hand, ask GitHub support to drop cached views, and have everyone re-clone.

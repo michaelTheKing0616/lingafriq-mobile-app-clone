@@ -1,0 +1,5 @@
+regex:AIza[0-9A-Za-z_\-]{35}==>REDACTED
+regex:gsk_[A-Za-z0-9]{40,}==>REDACTED
+regex:hf_[A-Za-z0-9]{30,}==>REDACTED
+regex:r8_[A-Za-z0-9]{30,}==>REDACTED
+regex:sk-[A-Za-z0-9]{40,}==>REDACTED

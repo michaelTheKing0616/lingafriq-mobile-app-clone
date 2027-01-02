@@ -11,3 +11,7 @@ glob:.env.production
 glob:**/.env.production
 glob:.env.local
 glob:**/.env.local
+glob:google-services.json
+glob:**/google-services.json
+glob:GoogleService-Info.plist
+glob:**/GoogleService-Info.plist

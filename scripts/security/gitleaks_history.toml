@@ -1,0 +1,61 @@
+title = "LingAfriq"
+
+[extend]
+useDefault = true
+
+# Curriculum ids, route keys, and documented example curls trip the default
+# rules. Each allowlist is one class of false positive. A real secret in
+# app code is still reported.
+[[allowlists]]
+description = "Curriculum locators and unit ids look like tokens"
+paths = [
+  '''(?i)curriculum/''',
+  '''(?i)assets/data/cando_map\.json''',
+  '''(?i)assets/data/dialogues/pcm\.json''',
+]
+
+[[allowlists]]
+description = "Setup docs use example curls and a sample JWT of x characters"
+paths = [
+  '''(?i)docs/''',
+  '''(?i)Elite Features to implement/''',
+]
+
+[[allowlists]]
+description = "Screen route keys, not API keys"
+regexes = [
+  '''village/contribute''',
+  '''speak/shadowing''',
+]
+
+[[allowlists]]
+description = "Local rating-console storage key"
+paths = ['''(?i)tools/rating_console/index\.html''']
+
+# Default rules miss these AI provider keys.
+[[rules]]
+id = "groq-api-key"
+description = "Groq API key"
+regex = '''\b(gsk_[A-Za-z0-9]{40,})\b'''
+entropy = 3.5
+keywords = ["gsk_"]
+
+[[rules]]
+id = "replicate-api-token"
+description = "Replicate API token"
+regex = '''\b(r8_[A-Za-z0-9]{30,})\b'''
+entropy = 3.5
+keywords = ["r8_"]
+
+[[rules]]
+id = "stability-api-key"
+description = "Stability AI API key"
+regex = '''\b(sk-[A-Za-z0-9]{40,})\b'''
+entropy = 3.5
+keywords = ["sk-"]
+
+# History only: these docs lived at the repo root before moving under docs/.
+[[allowlists]]
+description = "Root-level setup docs with example curls and dummy JWTs"
+targetRules = ["curl-auth-header", "jwt"]
+paths = ['''^[A-Z0-9_]+\.md$''']

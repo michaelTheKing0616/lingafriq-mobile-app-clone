@@ -11,8 +11,8 @@ const has = (cmd, args) => spawnSync(cmd, args, { stdio: 'ignore' }).status === 
 const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t.invalid', ...a], { cwd, encoding: 'utf8' });
 const run = (...a) => spawnSync('bash', [script, ...a], { encoding: 'utf8' });
 
-const purged = ['sample.json', 'src/services/x-firebase-adminsdk-1.json', 'AuthKey_ABC.p8', '.env', 'admin/.env'];
-const kept = ['README.md', 'evidence.sample.json', '.env.example'];
+const purged = ['sample.json', 'src/services/x-firebase-adminsdk-1.json', 'AuthKey_ABC.p8', '.env', 'admin/.env', 'android/app/google-services.json', 'GoogleService-Info.plist'];
+const kept = ['README.md', 'evidence.sample.json', '.env.example', 'GoogleService-Info.plist.example'];
 
 function fixture() {
   const dir = mkdtempSync(path.join(tmpdir(), 'purge-'));
@@ -66,6 +66,7 @@ test('gitleaks finds nothing after apply', { skip: !(has('gitleaks', ['version']
   const { dir, work } = fixture();
   const body = execFileSync('openssl', ['genrsa', '2048'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   writeFileSync(path.join(work, 'AuthKey_XYZ.p8'), body);
+  writeFileSync(path.join(work, 'options.dart'), `const k = '${'AI' + 'za'}${'SyB3dE6gH9jK2mN5pQ8rS1tU4vW7xY0zAbC'}';\n`);
   git(work, 'add', '.');
   git(work, 'commit', '-qm', 'leak');
   const mirror = path.join(dir, 'm2.git');
@@ -74,13 +75,14 @@ test('gitleaks finds nothing after apply', { skip: !(has('gitleaks', ['version']
   assert.equal(scan(), 1);
   assert.equal(run('--repo', mirror, '--apply', '--confirm-backup').status, 0);
   assert.equal(scan(), 0);
+  assert.match(git(mirror, 'show', 'HEAD:options.dart'), /REDACTED/);
 });
 
 test('revocation checklist covers every exposed secret', () => {
   const text = readFileSync('docs/security/REVOCATION_CHECKLIST.md', 'utf8');
   assert.match(text, /EXT-21/);
   for (const name of ['Firebase service account', 'Apple .p8', 'Groq', 'Hugging Face', 'Stability', 'Replicate', 'Leonardo']) {
-    const row = text.split('\n').find((l) => l.startsWith('| [ ] |') && l.includes(name));
+    const row = text.split('\n').find((l) => /^\| \[[ xX]\] \|/.test(l) && l.includes(name));
     assert.ok(row, name);
     const cells = row.split('|').slice(1, -1).map((c) => c.trim());
     assert.ok(cells.slice(1, 5).every(Boolean), name);
