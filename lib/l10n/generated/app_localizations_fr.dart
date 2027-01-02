@@ -13144,4 +13144,47 @@ class AppLocalizationsFr extends AppLocalizations {
   String f060SayItFinal(int points) {
     return 'Points bonus de prononciation dans cette partie : $points';
   }
+
+  @override
+  String get learnF026AiDraft =>
+      'Brouillon écrit par une IA, pas encore vérifié';
+
+  @override
+  String get learnF026AiDraftBody =>
+      'Une IA a aidé à écrire ce texte. Personne ne l’a vérifié, donc certains faits peuvent être faux.';
+
+  @override
+  String get learnF026AiInReview =>
+      'Brouillon écrit par une IA, en cours de vérification';
+
+  @override
+  String get learnF026AiInReviewBody =>
+      'Une IA a aidé à écrire ce texte. Un relecteur le vérifie en ce moment.';
+
+  @override
+  String get learnF026AiReviewed =>
+      'Écrit avec une IA, vérifié par un relecteur';
+
+  @override
+  String get learnF026WordsTitle => 'Mots de cet article';
+
+  @override
+  String get learnF026NoWords => 'Cet article n’a pas encore de liste de mots.';
+
+  @override
+  String get learnF026SaveWord => 'Enregistrer le mot';
+
+  @override
+  String get learnF026Saved => 'Enregistré dans Mes mots';
+
+  @override
+  String get learnF026SaveFailed =>
+      'Nous n’avons pas pu enregistrer ce mot. Réessayez dans un instant.';
+
+  @override
+  String get learnF026NoLanguage =>
+      'Choisissez une langue à apprendre avant d’enregistrer des mots.';
+
+  @override
+  String get learnF026OpenMyWords => 'Ouvrir Mes mots';
 }

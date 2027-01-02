@@ -13064,4 +13064,44 @@ class AppLocalizationsPt extends AppLocalizations {
   String f060SayItFinal(int points) {
     return 'Say-it bonus points in this game: $points';
   }
+
+  @override
+  String get learnF026AiDraft => 'AI draft, not checked yet';
+
+  @override
+  String get learnF026AiDraftBody =>
+      'AI helped write this. A person has not checked it, so some facts may be wrong.';
+
+  @override
+  String get learnF026AiInReview => 'AI draft, being checked';
+
+  @override
+  String get learnF026AiInReviewBody =>
+      'AI helped write this. A reviewer is checking it now.';
+
+  @override
+  String get learnF026AiReviewed => 'Written with AI, checked by a reviewer';
+
+  @override
+  String get learnF026WordsTitle => 'Words from this article';
+
+  @override
+  String get learnF026NoWords => 'This article has no word list yet.';
+
+  @override
+  String get learnF026SaveWord => 'Save word';
+
+  @override
+  String get learnF026Saved => 'Saved to My Words';
+
+  @override
+  String get learnF026SaveFailed =>
+      'We could not save this word. Try again in a moment.';
+
+  @override
+  String get learnF026NoLanguage =>
+      'Choose a language to learn before you save words.';
+
+  @override
+  String get learnF026OpenMyWords => 'Open My Words';
 }

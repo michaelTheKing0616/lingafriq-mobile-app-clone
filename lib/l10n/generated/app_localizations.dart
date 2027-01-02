@@ -22519,6 +22519,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Say-it bonus points in this game: {points}'**
   String f060SayItFinal(int points);
+
+  /// Culture Magazine article.
+  ///
+  /// In en, this message translates to:
+  /// **'AI draft, not checked yet'**
+  String get learnF026AiDraft;
+
+  /// Culture Magazine article.
+  ///
+  /// In en, this message translates to:
+  /// **'AI helped write this. A person has not checked it, so some facts may be wrong.'**
+  String get learnF026AiDraftBody;
+
+  /// Culture Magazine article.
+  ///
+  /// In en, this message translates to:
+  /// **'AI draft, being checked'**
+  String get learnF026AiInReview;
+
+  /// Culture Magazine article.
+  ///
+  /// In en, this message translates to:
+  /// **'AI helped write this. A reviewer is checking it now.'**
+  String get learnF026AiInReviewBody;
+
+  /// Culture Magazine article.
+  ///
+  /// In en, this message translates to:
+  /// **'Written with AI, checked by a reviewer'**
+  String get learnF026AiReviewed;
+
+  /// Culture Magazine article.
+  ///
+  /// In en, this message translates to:
+  /// **'Words from this article'**
+  String get learnF026WordsTitle;
+
+  /// Culture Magazine article.
+  ///
+  /// In en, this message translates to:
+  /// **'This article has no word list yet.'**
+  String get learnF026NoWords;
+
+  /// Culture Magazine article.
+  ///
+  /// In en, this message translates to:
+  /// **'Save word'**
+  String get learnF026SaveWord;
+
+  /// Culture Magazine article.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to My Words'**
+  String get learnF026Saved;
+
+  /// Culture Magazine article.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not save this word. Try again in a moment.'**
+  String get learnF026SaveFailed;
+
+  /// Culture Magazine article.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a language to learn before you save words.'**
+  String get learnF026NoLanguage;
+
+  /// Culture Magazine article.
+  ///
+  /// In en, this message translates to:
+  /// **'Open My Words'**
+  String get learnF026OpenMyWords;
 }
 
 class _AppLocalizationsDelegate

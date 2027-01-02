@@ -13117,4 +13117,45 @@ class AppLocalizationsAr extends AppLocalizations {
   String f060SayItFinal(int points) {
     return 'النقاط الإضافية للنطق في هذه اللعبة: $points';
   }
+
+  @override
+  String get learnF026AiDraft => 'مسودة كتبها الذكاء الاصطناعي ولم تُراجَع بعد';
+
+  @override
+  String get learnF026AiDraftBody =>
+      'ساعد الذكاء الاصطناعي في كتابة هذا النص. لم يراجعه أحد، لذا قد تكون بعض المعلومات خاطئة.';
+
+  @override
+  String get learnF026AiInReview =>
+      'مسودة كتبها الذكاء الاصطناعي وهي قيد المراجعة';
+
+  @override
+  String get learnF026AiInReviewBody =>
+      'ساعد الذكاء الاصطناعي في كتابة هذا النص. يراجعه أحد المراجعين الآن.';
+
+  @override
+  String get learnF026AiReviewed =>
+      'كُتب بمساعدة الذكاء الاصطناعي وراجعه أحد المراجعين';
+
+  @override
+  String get learnF026WordsTitle => 'كلمات من هذا المقال';
+
+  @override
+  String get learnF026NoWords => 'لا توجد قائمة كلمات لهذا المقال بعد.';
+
+  @override
+  String get learnF026SaveWord => 'احفظ الكلمة';
+
+  @override
+  String get learnF026Saved => 'تم الحفظ في كلماتي';
+
+  @override
+  String get learnF026SaveFailed =>
+      'تعذّر حفظ هذه الكلمة. حاول مرة أخرى بعد قليل.';
+
+  @override
+  String get learnF026NoLanguage => 'اختر لغة تتعلمها قبل أن تحفظ الكلمات.';
+
+  @override
+  String get learnF026OpenMyWords => 'افتح كلماتي';
 }

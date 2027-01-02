@@ -1384,5 +1384,17 @@
   "f060SayItNone": "Pas de points bonus cette fois. Continue à t'entraîner.",
   "f060SayItUnsure": "Mode entraînement. On ne t'a pas bien entendu, donc pas de score. Réessaie.",
   "f060SayItChecking": "Vérification de ta prononciation",
-  "f060SayItFinal": "Points bonus de prononciation dans cette partie : {points}"
+  "f060SayItFinal": "Points bonus de prononciation dans cette partie : {points}",
+  "learnF026AiDraft": "Brouillon écrit par une IA, pas encore vérifié",
+  "learnF026AiDraftBody": "Une IA a aidé à écrire ce texte. Personne ne l’a vérifié, donc certains faits peuvent être faux.",
+  "learnF026AiInReview": "Brouillon écrit par une IA, en cours de vérification",
+  "learnF026AiInReviewBody": "Une IA a aidé à écrire ce texte. Un relecteur le vérifie en ce moment.",
+  "learnF026AiReviewed": "Écrit avec une IA, vérifié par un relecteur",
+  "learnF026WordsTitle": "Mots de cet article",
+  "learnF026NoWords": "Cet article n’a pas encore de liste de mots.",
+  "learnF026SaveWord": "Enregistrer le mot",
+  "learnF026Saved": "Enregistré dans Mes mots",
+  "learnF026SaveFailed": "Nous n’avons pas pu enregistrer ce mot. Réessayez dans un instant.",
+  "learnF026NoLanguage": "Choisissez une langue à apprendre avant d’enregistrer des mots.",
+  "learnF026OpenMyWords": "Ouvrir Mes mots"
 }

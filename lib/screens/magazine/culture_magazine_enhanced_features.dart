@@ -12,6 +12,8 @@ import 'package:lingafriq/widgets/animations/smooth_transitions.dart';
 import 'package:lingafriq/widgets/portrait_video_player.dart';
 import 'package:lingafriq/utils/api_service.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
+import 'package:lingafriq/screens/magazine/magazine_article_review.dart';
+import 'package:lingafriq/services/offline/vocabulary_store.dart';
 
 /// Enhanced Features for Cultural Magazine
 /// Polie Translation, Cultural Context, Vocabulary Extraction, Share/Favorite, Progress Tracking, Related Articles
@@ -277,6 +279,9 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
   final bool showTranslation;
   final String? userLanguage;
 
+  /// Test seam. Production saves words to the on-device store.
+  final VocabularyStore? store;
+
   const ArticleDetailEnhanced({
     super.key,
     required this.article,
@@ -284,6 +289,7 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
     this.translatedExcerpt,
     this.showTranslation = false,
     this.userLanguage,
+    this.store,
   });
 
   @override
@@ -294,7 +300,6 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
     final isFavorite = useState(article['isFavorite'] ?? false);
     final readingProgress = useState(0.0);
     final relatedArticles = useState<List<Map<String, dynamic>>>([]);
-    final vocabulary = useState<List<Map<String, dynamic>>>([]);
     final culturalContext = useState<Map<String, dynamic>?>(null);
     final isTranslating = useState(false);
     final contentTranslation = useState<String?>(null);
@@ -313,14 +318,6 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
         relatedArticles.value = articles;
       });
 
-      // Extract vocabulary using Groq provider
-      final rawVocab = article['vocabulary'];
-      if (rawVocab is List) {
-        vocabulary.value = rawVocab
-            .whereType<Map>()
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList();
-      }
       final reviewedContext = article['cultural_context'] ?? article['culturalContext'];
       if (reviewedContext is Map) {
         culturalContext.value = Map<String, dynamic>.from(reviewedContext);
@@ -382,6 +379,7 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              MagazineReviewLabel(review: magazineAiReview(article)),
               _MagazineArticleRichMedia(article: article),
               _MagazineArticleStructuredSections(article: article),
               SizedBox(height: PanAfricanSpacing.md),
@@ -456,8 +454,13 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
               SizedBox(height: PanAfricanSpacing.lg),
 
               // Vocabulary Drawer
-              if (showVocabulary.value && vocabulary.value.isNotEmpty)
-                _buildVocabularySection(context, vocabulary.value, isDark),
+              if (showVocabulary.value)
+                MagazineWordsPanel(
+                  article: article,
+                  learnerLanguage: storedUserLanguage,
+                  store: store,
+                  usageKey: 'example',
+                ),
 
               // Cultural Context
               if (showCulturalContext.value && culturalContext.value != null)
@@ -477,46 +480,6 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildVocabularySection(
-    BuildContext context,
-    List<Map<String, dynamic>> vocab,
-    bool isDark,
-  ) {
-    return Card(
-      color: isDark ? PanAfricanColors.cardDark : PanAfricanColors.cardLight,
-      child: ExpansionTile(
-        title: Text('Vocabulary (${vocab.length})'),
-        children: [
-          Padding(
-            padding: EdgeInsets.all(PanAfricanSpacing.md),
-            child: Column(
-              children: vocab.map((v) {
-                return ListTile(
-                  title: Text(v['word'] ?? ''),
-                  subtitle: Text(v['meaning'] ?? ''),
-                  trailing: v['example'] != null
-                      ? IconButton(
-                          icon: const Icon(Icons.info_outline),
-                          onPressed: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: const Text('Example'),
-                                content: Text(v['example']),
-                              ),
-                            );
-                          },
-                        )
-                      : null,
-                );
-              }).toList(),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -617,6 +580,7 @@ class ArticleDetailEnhanced extends HookConsumerWidget {
                     child: ArticleDetailEnhanced(
                       article: article,
                       userLanguage: storedUserLanguage,
+                      store: store,
                     ),
                   ),
                 );
