@@ -11820,4 +11820,930 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get practiceReviewNext => 'Réviser';
+
+  @override
+  String get onboardingWelcome =>
+      'Bienvenue. Écoutez cette salutation, puis répétez-la.';
+
+  @override
+  String get onboardingAskTarget => 'Quelle langue voulez-vous apprendre ?';
+
+  @override
+  String get onboardingAskBirthYear => 'Quelle est votre année de naissance ?';
+
+  @override
+  String get onboardingAskWhy => 'Pourquoi apprendre cette langue ?';
+
+  @override
+  String get onboardingAskSpeak =>
+      'Pouvez-vous dire cette salutation à voix haute ?';
+
+  @override
+  String get onboardingAskTime => 'Combien de temps par jour vous convient ?';
+
+  @override
+  String get onboardingAskSave => 'Sauvegarder vos progrès ?';
+
+  @override
+  String get onboardingSaveDone => 'Vous avez terminé la première leçon.';
+
+  @override
+  String get onboardingSaveWhy =>
+      'Un compte les conserve, même si vous changez de téléphone.';
+
+  @override
+  String get onboardingSaveLater => 'Vos réponses restent sur ce téléphone.';
+
+  @override
+  String get onboardingAskNudge =>
+      'Envie d’un rappel à l’heure où vous avez pratiqué aujourd’hui ?';
+
+  @override
+  String get onboardingFamilySpeaks => 'Ma famille parle cette langue.';
+
+  @override
+  String get onboardingGoalFamily => 'Pour ma famille';
+
+  @override
+  String get onboardingGoalHeritage => 'Pour mes racines';
+
+  @override
+  String get onboardingGoalTravel => 'Pour voyager';
+
+  @override
+  String get onboardingGoalWork => 'Pour le travail';
+
+  @override
+  String get onboardingGoalSchool => 'Pour mes études';
+
+  @override
+  String get onboardingGoalPartner => 'Pour mon ou ma partenaire';
+
+  @override
+  String get onboardingGoalCurious => 'Par curiosité';
+
+  @override
+  String get onboardingHintFamily =>
+      'Saluer les aînés et suivre les conversations en famille';
+
+  @override
+  String get onboardingHintHeritage => 'Proverbes, prénoms, musique et contes';
+
+  @override
+  String get onboardingHintTravel =>
+      'Marchés, itinéraires et petites conversations';
+
+  @override
+  String get onboardingHintWork => 'Échanger avec vos collègues.';
+
+  @override
+  String get onboardingTime5 => '5 minutes par jour';
+
+  @override
+  String get onboardingTime10 => '10 minutes par jour';
+
+  @override
+  String get onboardingTime15 => '15 minutes par jour';
+
+  @override
+  String get onboardingTime20 => '20 minutes par jour';
+
+  @override
+  String get buttonStart => 'Commencer';
+
+  @override
+  String get buttonTryAgain => 'Réessayer';
+
+  @override
+  String get buttonClose => 'Fermer';
+
+  @override
+  String get buttonSave => 'Enregistrer';
+
+  @override
+  String get buttonHoldToTalk => 'Maintenir pour parler';
+
+  @override
+  String get buttonStop => 'Arrêter';
+
+  @override
+  String get buttonSkipForNow => 'Plus tard';
+
+  @override
+  String get buttonISaidIt => 'Je l’ai dit';
+
+  @override
+  String get buttonHearIt => 'Écouter';
+
+  @override
+  String get buttonOpenAllFeatures => 'Toutes les fonctions';
+
+  @override
+  String get buttonPlayAudio => 'Écouter l’audio';
+
+  @override
+  String get buttonCheck => 'Vérifier';
+
+  @override
+  String get buttonSaveLook => 'Garder ce look';
+
+  @override
+  String get stateYouAreOffline => 'Vous êtes hors ligne';
+
+  @override
+  String get errorNoNetwork => 'Votre téléphone n’a pas de réseau.';
+
+  @override
+  String get errorConnectTryAgain =>
+      'Connectez-vous à Internet, puis réessayez.';
+
+  @override
+  String get errorFirstWhat => 'La salutation ne s’est pas chargée.';
+
+  @override
+  String get errorFirstWhy => 'Nous n’avons pas pu récupérer ce mot.';
+
+  @override
+  String get profileAvatarLater =>
+      'Vous pourrez créer un avatar après la deuxième leçon.';
+
+  @override
+  String get toneUnsure => 'Nous n’avons pas bien saisi.';
+
+  @override
+  String get toneTryQuiet => 'Répétez le mot dans un endroit calme.';
+
+  @override
+  String get firstWordTitle => 'Ça y est, vous parlez.';
+
+  @override
+  String get firstWordHeard => 'Voici la syllabe entendue.';
+
+  @override
+  String get firstWordGreet => 'LingAI vous salue dans cette langue.';
+
+  @override
+  String get lineLessonComplete => 'Leçon terminée.';
+
+  @override
+  String get lineYouSaidGreeting => 'Vous avez dit la salutation.';
+
+  @override
+  String get journeyGoOn => 'Continuer';
+
+  @override
+  String get journeyBack => 'Retour';
+
+  @override
+  String get journeySkip => 'Passer';
+
+  @override
+  String journeyProgress(int step, int total) {
+    return 'Étape $step sur $total';
+  }
+
+  @override
+  String get journeyLoading => 'Chargement de vos mots';
+
+  @override
+  String get journeyLoadWhat => 'Vos mots ne se sont pas chargés.';
+
+  @override
+  String get journeyLoadWhy => 'L’appli n’a pas pu les lire. Réessayez.';
+
+  @override
+  String get journeyOfflineBody =>
+      'Vous pouvez continuer. Vos réponses restent sur ce téléphone.';
+
+  @override
+  String get journeyRecovered =>
+      'Impossible de lire vos réponses enregistrées. On repart de zéro.';
+
+  @override
+  String get journeyNotSaved =>
+      'Réponse non enregistrée. Votre téléphone manque peut-être d’espace. Libérez-en un peu, puis réessayez.';
+
+  @override
+  String get journeyWelcomeTop => 'Votre langue.';
+
+  @override
+  String get journeyWelcomeAccent => 'Vos racines. Votre monde.';
+
+  @override
+  String get journeyWelcomeBody =>
+      'Apprenez à parler avec ceux qui comptent pour vous. Commencez par un mot aujourd’hui.';
+
+  @override
+  String get journeyStartJourney => 'C’est parti';
+
+  @override
+  String get journeyHaveAccount => 'Me connecter';
+
+  @override
+  String get journeyAppLanguage => 'Langue de l’appli';
+
+  @override
+  String get journeyPromiseKicker => 'Comment ça marche';
+
+  @override
+  String get journeyPromiseTitle => 'Des mots utiles dès le premier jour.';
+
+  @override
+  String get journeyPromise1 => 'Parlez tout de suite';
+
+  @override
+  String get journeyPromise1Body =>
+      'Des phrases courtes pour de vrais échanges, à la maison comme dehors.';
+
+  @override
+  String get journeyPromise2 => 'Comprenez le contexte';
+
+  @override
+  String get journeyPromise2Body =>
+      'De courtes notes vous disent quand employer ces phrases.';
+
+  @override
+  String get journeyPromise3 => 'Quelques minutes par jour';
+
+  @override
+  String get journeyPromise3Body =>
+      'Choisissez un rythme adapté à votre semaine.';
+
+  @override
+  String get journeyPromiseGo => 'Commencer à apprendre';
+
+  @override
+  String get journeySearchLabel => 'Trouver une langue';
+
+  @override
+  String get journeySearchHint => 'Saisissez un nom';
+
+  @override
+  String get journeyRegionAll => 'Toutes';
+
+  @override
+  String get journeyRegionWest => 'Ouest';
+
+  @override
+  String get journeyRegionEast => 'Est';
+
+  @override
+  String get journeyRegionCentral => 'Centre';
+
+  @override
+  String get journeyRegionSouth => 'Sud';
+
+  @override
+  String get journeyRegionNorth => 'Nord';
+
+  @override
+  String get journeyAudioComing => 'Audio bientôt disponible';
+
+  @override
+  String get journeyComingSoon => 'Bientôt';
+
+  @override
+  String get journeyNoMatch => 'Aucune langue ne porte ce nom.';
+
+  @override
+  String get journeyNoMatchBody =>
+      'Vérifiez l’orthographe ou consultez la liste complète.';
+
+  @override
+  String get journeySeeAll => 'Tout voir';
+
+  @override
+  String journeyHearIn(String language) {
+    return 'Écouter une salutation en $language';
+  }
+
+  @override
+  String get journeyFamilyHint =>
+      'Nous commencerons par les mots de la maison.';
+
+  @override
+  String journeyChooseLanguage(String language) {
+    return 'Continuer : $language';
+  }
+
+  @override
+  String get journeyAgeBody => 'Cela nous aide à adapter l’appli pour vous.';
+
+  @override
+  String get journeyAgeLabel => 'Année de naissance';
+
+  @override
+  String get journeyAgeHint => 'AAAA';
+
+  @override
+  String get journeyAgeEmpty => 'Indiquez votre année de naissance.';
+
+  @override
+  String get journeyAgeBad => 'Saisissez l’année en quatre chiffres.';
+
+  @override
+  String get journeyAgeFuture =>
+      'Cette année n’est pas encore arrivée. Vérifiez-la.';
+
+  @override
+  String get journeyAgeEarly => 'Cette année est trop ancienne. Vérifiez-la.';
+
+  @override
+  String get journeyAgeLocked =>
+      'Nous avons gardé votre première réponse. Elle ne peut plus être modifiée.';
+
+  @override
+  String get journeyAgePrivate => 'Elle sert uniquement à configurer l’appli.';
+
+  @override
+  String get journeyGuardTitle => 'Demandez l’aide d’un parent.';
+
+  @override
+  String get journeyGuardBody =>
+      'Un parent ou un tuteur doit donner son accord avant que vous commenciez.';
+
+  @override
+  String get journeyGuardLabel => 'E-mail de votre parent';
+
+  @override
+  String get journeyGuardSend => 'Envoyer à mon parent';
+
+  @override
+  String get journeyGuardBad =>
+      'Vérifiez l’adresse e-mail et saisissez-la à nouveau.';
+
+  @override
+  String get journeyGuardWait => 'Nous avons écrit à votre parent.';
+
+  @override
+  String get journeyGuardWaitBody => 'Vous pourrez commencer dès son accord.';
+
+  @override
+  String get journeyGuardCheck => 'Revérifier';
+
+  @override
+  String get journeyGuardOff => 'Ce n’est pas encore disponible.';
+
+  @override
+  String get journeyGuardOffBody =>
+      'Impossible de contacter un parent depuis l’appli pour le moment. Aucune information vous concernant n’a été envoyée. Revenez plus tard avec un parent.';
+
+  @override
+  String get journeyGuardFail =>
+      'Le message n’est pas parti : la connexion a été coupée. Réessayez.';
+
+  @override
+  String get journeyBeta => 'Bêta';
+
+  @override
+  String get journeyBetaNote =>
+      'Ces mots sont nouveaux ici. Des locuteurs les vérifient encore.';
+
+  @override
+  String get journeyReport => 'Signaler une erreur';
+
+  @override
+  String get journeyReported => 'Merci, c’est noté.';
+
+  @override
+  String get journeySayAs => 'Se prononce';
+
+  @override
+  String get journeyToneTitle => 'Courbe des tons';
+
+  @override
+  String get journeyToneHigh => 'haut';
+
+  @override
+  String get journeyToneMid => 'moyen';
+
+  @override
+  String get journeyToneLow => 'bas';
+
+  @override
+  String get journeyToneRising => 'montant';
+
+  @override
+  String get journeyToneFalling => 'descendant';
+
+  @override
+  String get journeyToneNone =>
+      'C’est une langue à tons. Ceux de ce mot ne sont pas encore indiqués.';
+
+  @override
+  String get journeySlow => 'Au ralenti';
+
+  @override
+  String get journeyAgain => 'Réécouter';
+
+  @override
+  String get journeyAudioFail =>
+      'L’audio ne s’est pas lancé. L’extrait manque peut-être. Réessayez.';
+
+  @override
+  String get journeyMicHint =>
+      'Maintenez pour parler, ou touchez une fois pour commencer.';
+
+  @override
+  String get journeyMicLive =>
+      'On vous écoute. Relâchez ou touchez pour arrêter.';
+
+  @override
+  String get journeyMicCheck => 'Analyse de votre voix';
+
+  @override
+  String get journeyMicPrivacy => 'Votre voix est analysée, puis supprimée.';
+
+  @override
+  String get journeyMicOff => 'Le micro est désactivé.';
+
+  @override
+  String get journeyMicOffBody =>
+      'Vous pouvez quand même le dire à voix haute. Nous ne vous enregistrerons pas.';
+
+  @override
+  String get journeyMicNone => 'Dites-le à voix haute.';
+
+  @override
+  String get journeyMicNoneBody =>
+      'Prenez votre temps. Touchez le bouton quand vous l’avez dit.';
+
+  @override
+  String get journeyOpenSettings => 'Ouvrir les réglages';
+
+  @override
+  String get journeySayWithout => 'Sans micro';
+
+  @override
+  String get journeyFbClear => 'C’est bien clair.';
+
+  @override
+  String journeyFbClearBody(String part) {
+    return 'Le son « $part » est très bien passé.';
+  }
+
+  @override
+  String get journeyFbPractice => 'Bon début.';
+
+  @override
+  String journeyFbPracticeBody(String part) {
+    return 'Réessayez le son « $part », tout doucement.';
+  }
+
+  @override
+  String get journeyFbOff => 'Impossible d’analyser votre voix pour le moment.';
+
+  @override
+  String get journeyFbOffBody =>
+      'L’analyse vocale n’a pas répondu. Vous pouvez continuer.';
+
+  @override
+  String journeyFbSelfBody(String language) {
+    return 'Voilà vos premiers pas en $language.';
+  }
+
+  @override
+  String journeyExpTitle(String language) {
+    return '$language : où en êtes-vous ?';
+  }
+
+  @override
+  String get journeyExpNew => 'Je débute';
+
+  @override
+  String get journeyExpNewBody => 'Je pars de zéro.';
+
+  @override
+  String get journeyExpSome => 'Je connais quelques mots';
+
+  @override
+  String get journeyExpSomeBody => 'Je sais dire quelques salutations.';
+
+  @override
+  String get journeyExpTalk => 'Je me débrouille un peu';
+
+  @override
+  String get journeyExpTalkBody => 'Je tiens une courte conversation.';
+
+  @override
+  String get journeyExpMore => 'J’ai un bon niveau';
+
+  @override
+  String get journeyExpMoreBody => 'Je suis la plupart des conversations.';
+
+  @override
+  String get journeyPlaceTitle => 'Trouvons votre point de départ.';
+
+  @override
+  String get journeyPlaceBody =>
+      'Quelques questions rapides, environ trois minutes.';
+
+  @override
+  String get journeyPlaceWarm => 'C’est un échauffement, sans note.';
+
+  @override
+  String get journeyPlaceStart => 'Partir du début';
+
+  @override
+  String get journeyDontKnow => 'Je ne sais pas';
+
+  @override
+  String get journeyWhatMeans => 'Qu’est-ce que ça veut dire ?';
+
+  @override
+  String get journeyWhichMeans => 'Comment dit-on cela ?';
+
+  @override
+  String get journeyWhatHeard => 'Qu’avez-vous entendu ?';
+
+  @override
+  String get journeySayThis => 'Dites ceci à voix haute.';
+
+  @override
+  String get journeyPlaceDone => 'Votre point de départ est trouvé.';
+
+  @override
+  String journeyPlaceDoneBody(String unit) {
+    return 'Vous commencerez par la leçon « $unit ». Vous pourrez changer plus tard.';
+  }
+
+  @override
+  String get journeyPlaceDoneWarm => 'Vos premières leçons vous attendent.';
+
+  @override
+  String get journeyGoalBody => 'Choisissez tout ce qui vous correspond.';
+
+  @override
+  String get journeyHintSchool => 'Suivre en classe';
+
+  @override
+  String get journeyHintPartner => 'Parler avec une personne chère';
+
+  @override
+  String get journeyHintCurious => 'Voir où cela vous mène';
+
+  @override
+  String get journeyMinShort => 'min';
+
+  @override
+  String get journeySuggested => 'Pour bien démarrer';
+
+  @override
+  String get journeyRhythmTitle => 'À petits pas, chaque semaine.';
+
+  @override
+  String get journeyRhythmBody =>
+      'Combien de jours par semaine pouvez-vous apprendre ?';
+
+  @override
+  String journeyDays(int count) {
+    return '$count jours';
+  }
+
+  @override
+  String journeyDaysWeek(int count) {
+    return '$count jours par semaine';
+  }
+
+  @override
+  String journeyWeekTotal(int count) {
+    return '$count minutes par semaine';
+  }
+
+  @override
+  String get journeyWhenTitle => 'Quel moment vous convient ?';
+
+  @override
+  String get journeyMorning => 'Matin';
+
+  @override
+  String get journeyMidday => 'Midi';
+
+  @override
+  String get journeyEvening => 'Soir';
+
+  @override
+  String get journeyNight => 'Nuit';
+
+  @override
+  String journeyPrepTitle(String language) {
+    return '$language : préparation de votre programme';
+  }
+
+  @override
+  String get journeyPrep1 => 'Recherche de votre point de départ';
+
+  @override
+  String get journeyPrep2 => 'Priorité à vos objectifs';
+
+  @override
+  String get journeyPrep3 => 'Enregistrement des leçons sur ce téléphone';
+
+  @override
+  String get journeyPlanKicker => 'Votre programme';
+
+  @override
+  String journeyPlanTitle(String language) {
+    return 'Votre parcours : $language';
+  }
+
+  @override
+  String get journeyPlanStart => 'Point de départ';
+
+  @override
+  String get journeyPlanDaily => 'Chaque jour';
+
+  @override
+  String get journeyPlanWeekly => 'Chaque semaine';
+
+  @override
+  String journeyPlanMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get journeyPlanSuggested =>
+      'Nous avons choisi 10 minutes pour vous. Modifiable à tout moment.';
+
+  @override
+  String get journeyPlanPath => 'Vos premières leçons';
+
+  @override
+  String get journeyPlanFamily => 'Les mots de la famille passent en premier.';
+
+  @override
+  String journeyPlanGoal(int count) {
+    return 'Premier objectif : $count nouveaux mots';
+  }
+
+  @override
+  String get journeyPlanGo => 'Lancer la leçon 1';
+
+  @override
+  String get journeyEdit => 'Modifier';
+
+  @override
+  String journeyUnitN(int count) {
+    return 'Leçon $count';
+  }
+
+  @override
+  String journeyWords(int count) {
+    return '$count mots';
+  }
+
+  @override
+  String get journeyThemeGreeting => 'Bonjour et merci';
+
+  @override
+  String get journeyThemeFamily => 'Famille et maison';
+
+  @override
+  String get journeyThemeMarket => 'Au marché';
+
+  @override
+  String get journeyThemeTravel => 'En voyage';
+
+  @override
+  String get journeyNewWord => 'Nouveau mot';
+
+  @override
+  String get journeyRight => 'Exact';
+
+  @override
+  String get journeyWrong => 'Pas tout à fait';
+
+  @override
+  String journeyAnswerIs(String answer) {
+    return 'La réponse est « $answer ».';
+  }
+
+  @override
+  String get journeyLeave => 'Quitter la leçon';
+
+  @override
+  String journeyDoneBody(int count, String language) {
+    return 'Vous avez découvert $count mots en $language.';
+  }
+
+  @override
+  String get journeyDoneWords => 'Les mots de cette leçon';
+
+  @override
+  String get journeyWithPasskey => 'Continuer avec une clé d’accès';
+
+  @override
+  String get journeyWithGoogle => 'Continuer avec Google';
+
+  @override
+  String get journeyWithApple => 'Continuer avec Apple';
+
+  @override
+  String get journeyWithEmail => 'Continuer par e-mail';
+
+  @override
+  String get journeyNotHere => 'Indisponible sur cet appareil';
+
+  @override
+  String get journeyEmailLabel => 'E-mail';
+
+  @override
+  String get journeyEmailBad =>
+      'Vérifiez l’adresse e-mail et saisissez-la à nouveau.';
+
+  @override
+  String get journeySendLink => 'Recevoir un lien';
+
+  @override
+  String get journeyLinkSent => 'Consultez vos e-mails.';
+
+  @override
+  String journeyLinkSentBody(String email) {
+    return 'Nous avons envoyé un code à $email. Saisissez-le ici.';
+  }
+
+  @override
+  String get journeyCodeLabel => 'Code reçu par e-mail';
+
+  @override
+  String get journeyConfirm => 'Valider le code';
+
+  @override
+  String get journeyPasskeyNew =>
+      'Confirmez d’abord votre e-mail. Vous pourrez ensuite ajouter une clé d’accès.';
+
+  @override
+  String get journeyPasskeyHave => 'Utiliser ma clé d’accès';
+
+  @override
+  String get journeyPasskeyAdd => 'Ajouter une clé d’accès ?';
+
+  @override
+  String get journeyPasskeyAddBody =>
+      'La prochaine fois, connectez-vous avec votre visage, votre empreinte ou votre code PIN.';
+
+  @override
+  String get journeyAddPasskey => 'Ajouter la clé';
+
+  @override
+  String get journeyLinkFail =>
+      'La connexion a échoué : le service nous a refusé l’accès. Réessayez ou choisissez une autre méthode.';
+
+  @override
+  String get journeyLinkCancel =>
+      'Connexion interrompue. Réessayez quand vous voulez.';
+
+  @override
+  String get journeyMerging => 'Sauvegarde de vos progrès';
+
+  @override
+  String get journeyMergeFail =>
+      'La connexion a été coupée et vos progrès n’ont pas été sauvegardés sur votre compte. Ils sont en sécurité sur ce téléphone, vous pouvez réessayer.';
+
+  @override
+  String get journeyNudgeBody =>
+      'Un rappel par jour, à l’heure de votre choix. Vous pourrez le désactiver plus tard.';
+
+  @override
+  String get journeyNudgeOn => 'Activer le rappel';
+
+  @override
+  String get journeyNudgeOff =>
+      'Les notifications sont désactivées sur ce téléphone.';
+
+  @override
+  String get journeyNudgeOffBody =>
+      'Vos rappels s’afficheront dans l’appli. Vous pouvez changer cela dans les réglages.';
+
+  @override
+  String get journeyNudgeWeb => 'Vos rappels s’afficheront dans l’appli.';
+
+  @override
+  String get journeyAvatarTitle => 'Créez votre look.';
+
+  @override
+  String get journeyAvatarBody =>
+      'C’est vous qui choisissez. Vous pourrez le modifier plus tard.';
+
+  @override
+  String get journeyAvatarSkin => 'Teint';
+
+  @override
+  String get journeyAvatarHair => 'Cheveux';
+
+  @override
+  String get journeyAvatarOutfit => 'Tenue';
+
+  @override
+  String get journeyAvatarExtra => 'Accessoires';
+
+  @override
+  String journeyAvatarTone(int count) {
+    return 'Teinte $count';
+  }
+
+  @override
+  String get journeyAvatarPreview => 'Aperçu de votre avatar';
+
+  @override
+  String get journeyAvatarFail =>
+      'Votre look n’a pas été enregistré sur le téléphone. Réessayez.';
+
+  @override
+  String get journeyHair0 => 'Afro';
+
+  @override
+  String get journeyHair1 => 'Tresses';
+
+  @override
+  String get journeyHair2 => 'Locks';
+
+  @override
+  String get journeyHair3 => 'Nattes collées';
+
+  @override
+  String get journeyHair4 => 'Torsades';
+
+  @override
+  String get journeyHair5 => 'Dégradé';
+
+  @override
+  String get journeyHair6 => 'Nœuds bantou';
+
+  @override
+  String get journeyHair7 => 'Naturel';
+
+  @override
+  String get journeyExtra0 => 'Aucun';
+
+  @override
+  String get journeyExtra1 => 'Perles';
+
+  @override
+  String get journeyExtra4 => 'Boucles d’oreilles';
+
+  @override
+  String get journeyExtra5 => 'Lunettes';
+
+  @override
+  String get journeyHomeKicker => 'Aujourd’hui';
+
+  @override
+  String get journeyHomeNext => 'À suivre';
+
+  @override
+  String get journeyHomeDone => 'Vous avez terminé les leçons d’initiation.';
+
+  @override
+  String get journeyHomeDoneBody =>
+      'Revoyez la leçon de votre choix pour garder les mots en tête.';
+
+  @override
+  String journeyHomeDue(String language) {
+    return '$language : c’est l’heure de pratiquer un peu.';
+  }
+
+  @override
+  String get journeyReview => 'Reprendre';
+
+  @override
+  String get journeyDone => 'Terminé';
+
+  @override
+  String get journeySaveCard => 'Gardez vos progrès en sécurité';
+
+  @override
+  String get journeySettingsTitle => 'Mon programme';
+
+  @override
+  String get journeySettingsStart => 'Mon point de départ';
+
+  @override
+  String journeySettingsLevel(String level) {
+    return 'Niveau $level';
+  }
+
+  @override
+  String get journeyRetake => 'Évaluer mon niveau';
+
+  @override
+  String get journeyAvatarLocked => 'Disponible après la leçon 2';
+
+  @override
+  String get journeyAvatarOpen => 'Modifier mon look';
+
+  @override
+  String get journeyMe => 'Moi';
+
+  @override
+  String get journeyFeaturesHint => 'Trouver un outil dans l’appli';
+
+  @override
+  String get journeyWelcomeQuiet =>
+      'Bienvenue. Découvrez une salutation, puis dites-la.';
+
+  @override
+  String journeySaveProgress(int count) {
+    return '$count mots sur ce téléphone';
+  }
 }

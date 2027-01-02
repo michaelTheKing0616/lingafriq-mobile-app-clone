@@ -22,5 +22,6 @@ charter: v2
 | C16 | P2-050: 8 to 15 CAT items | P3-078: 3 or 4 items | 3 or 4 items choose a starting unit. The result stays provisional and shows no score. | Resolved by 00_MISSION priority |
 | C17 | ADR-012: Nunito display, Andika target | 02_DESIGN_RULES invites a better face | ADR-040 scopes Brygada 1918 and Onest to onboarding v2. Andika stays for lesson text. | Resolved by 00_MISSION priority |
 | C18 | Epic: eight steps | Blueprint: six phases, 15 to 18 screens | Merged into six phases with 14 to 15 screens per learner, keeping the cards' order except C13. | Resolved by 00_MISSION priority |
+| C19 | P3-080 AC2: every string at grade 7 or below | Flesch-Kincaid scores short labels such as "Notifications" above 7 | The gate applies to strings of four words or more, and the repo gate covers eight or more. Short labels stay plain. | Resolved by 00_MISSION priority |
 
 Rules: a conflict is never resolved silently; each gets an ADR or a DECISIONS.md line signed by Tope before the first card that depends on it reaches Ready.

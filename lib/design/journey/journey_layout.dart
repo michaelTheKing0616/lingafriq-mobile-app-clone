@@ -93,9 +93,18 @@ class JourneySwitcher extends StatelessWidget {
       layoutBuilder: (current, previous) => Stack(
         fit: StackFit.expand,
         children: [
+          // Same wrapper for both, so a leaving step keeps its state.
           for (final p in previous)
-            IgnorePointer(child: ExcludeSemantics(child: p)),
-          if (current != null) current,
+            IgnorePointer(
+              key: p.key,
+              child: ExcludeSemantics(child: p),
+            ),
+          if (current != null)
+            IgnorePointer(
+              key: current.key,
+              ignoring: false,
+              child: ExcludeSemantics(excluding: false, child: current),
+            ),
         ],
       ),
       transitionBuilder: (child, animation) {

@@ -6433,7 +6433,7 @@ abstract class AppLocalizations {
   /// **'Loading circles'**
   String get gcirLoading;
 
-  /// gcirUseInviteLink
+  /// No description provided for @gcirUseInviteLink.
   ///
   /// In en, this message translates to:
   /// **'Use invite link'**
@@ -20191,6 +20191,1668 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review'**
   String get practiceReviewNext;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome. You will hear a greeting, then say it.'**
+  String get onboardingWelcome;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to learn?'**
+  String get onboardingAskTarget;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'What year were you born?'**
+  String get onboardingAskBirthYear;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you learning this language?'**
+  String get onboardingAskWhy;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Can you say this greeting out loud?'**
+  String get onboardingAskSpeak;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'How much time a day feels right?'**
+  String get onboardingAskTime;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your progress?'**
+  String get onboardingAskSave;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished the first lesson.'**
+  String get onboardingSaveDone;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'An account keeps it if you change phones.'**
+  String get onboardingSaveWhy;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answers stay on this phone.'**
+  String get onboardingSaveLater;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Want a nudge at the time you practiced today?'**
+  String get onboardingAskNudge;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'My family speaks this.'**
+  String get onboardingFamilySpeaks;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'For my family'**
+  String get onboardingGoalFamily;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'For my heritage'**
+  String get onboardingGoalHeritage;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'For travel'**
+  String get onboardingGoalTravel;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'For work'**
+  String get onboardingGoalWork;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'For school'**
+  String get onboardingGoalSchool;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'For a partner'**
+  String get onboardingGoalPartner;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'I am curious'**
+  String get onboardingGoalCurious;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Greet elders and keep up at gatherings'**
+  String get onboardingHintFamily;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Proverbs, names, music and stories'**
+  String get onboardingHintHeritage;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Markets, directions and small talk'**
+  String get onboardingHintTravel;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk with people at work.'**
+  String get onboardingHintWork;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes a day'**
+  String get onboardingTime5;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'10 minutes a day'**
+  String get onboardingTime10;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'15 minutes a day'**
+  String get onboardingTime15;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'20 minutes a day'**
+  String get onboardingTime20;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get buttonStart;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get buttonTryAgain;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get buttonClose;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get buttonSave;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to talk'**
+  String get buttonHoldToTalk;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get buttonStop;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get buttonSkipForNow;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'I said it'**
+  String get buttonISaidIt;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear it'**
+  String get buttonHearIt;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Open all features'**
+  String get buttonOpenAllFeatures;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the audio'**
+  String get buttonPlayAudio;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get buttonCheck;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Save look'**
+  String get buttonSaveLook;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline'**
+  String get stateYouAreOffline;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone has no network.'**
+  String get errorNoNetwork;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect, then try again.'**
+  String get errorConnectTryAgain;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'The greeting did not load.'**
+  String get errorFirstWhat;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'The word did not come back.'**
+  String get errorFirstWhy;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'You can make an avatar after lesson two.'**
+  String get profileAvatarLater;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'The check is unsure.'**
+  String get toneUnsure;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the word again in a quiet place.'**
+  String get toneTryQuiet;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'You speak now.'**
+  String get firstWordTitle;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'We heard this syllable.'**
+  String get firstWordHeard;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'LingAI greets you in the language.'**
+  String get firstWordGreet;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'The lesson is complete.'**
+  String get lineLessonComplete;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'You said the greeting.'**
+  String get lineYouSaidGreeting;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get journeyGoOn;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get journeyBack;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get journeySkip;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String journeyProgress(int step, int total);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your words'**
+  String get journeyLoading;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your words did not load.'**
+  String get journeyLoadWhat;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not read them. Try again.'**
+  String get journeyLoadWhy;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep going. Your answers stay on this phone.'**
+  String get journeyOfflineBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not read your saved answers, so we start fresh.'**
+  String get journeyRecovered;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'That answer was not saved. The phone may be full. Free some space, then try again.'**
+  String get journeyNotSaved;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your language.'**
+  String get journeyWelcomeTop;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your roots. Your world.'**
+  String get journeyWelcomeAccent;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn to speak with the people who matter to you. Start with one word today.'**
+  String get journeyWelcomeBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Start your journey'**
+  String get journeyStartJourney;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to my account'**
+  String get journeyHaveAccount;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get journeyAppLanguage;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get journeyPromiseKicker;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Words you will use from day one.'**
+  String get journeyPromiseTitle;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak from the start'**
+  String get journeyPromise1;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Short phrases for real talks at home and out.'**
+  String get journeyPromise1Body;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Know the why'**
+  String get journeyPromise2;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Short notes tell you when to use each phrase.'**
+  String get journeyPromise2Body;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'A few minutes a day'**
+  String get journeyPromise3;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a pace that fits your week.'**
+  String get journeyPromise3Body;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Start learning'**
+  String get journeyPromiseGo;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a language'**
+  String get journeySearchLabel;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a name'**
+  String get journeySearchHint;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get journeyRegionAll;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'West'**
+  String get journeyRegionWest;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'East'**
+  String get journeyRegionEast;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Central'**
+  String get journeyRegionCentral;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'South'**
+  String get journeyRegionSouth;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'North'**
+  String get journeyRegionNorth;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio coming'**
+  String get journeyAudioComing;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get journeyComingSoon;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'No language by that name.'**
+  String get journeyNoMatch;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling or see the full list.'**
+  String get journeyNoMatchBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get journeySeeAll;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear a greeting in {language}'**
+  String journeyHearIn(String language);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'We will start with words for home.'**
+  String get journeyFamilyHint;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with {language}'**
+  String journeyChooseLanguage(String language);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'This helps us set up the app for you.'**
+  String get journeyAgeBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Year of birth'**
+  String get journeyAgeLabel;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'YYYY'**
+  String get journeyAgeHint;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the year you were born.'**
+  String get journeyAgeEmpty;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the year with four digits.'**
+  String get journeyAgeBad;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'That year has not come yet. Check the year.'**
+  String get journeyAgeFuture;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'That year is too far back. Check the year.'**
+  String get journeyAgeEarly;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'We kept your first answer. It cannot be changed now.'**
+  String get journeyAgeLocked;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'We use it only to set up the app.'**
+  String get journeyAgePrivate;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a parent to help.'**
+  String get journeyGuardTitle;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'A parent or guardian needs to say yes before you start.'**
+  String get journeyGuardBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your parent\'s email'**
+  String get journeyGuardLabel;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to my parent'**
+  String get journeyGuardSend;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the email and type it again.'**
+  String get journeyGuardBad;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a note to your parent.'**
+  String get journeyGuardWait;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'You can start once they say yes.'**
+  String get journeyGuardWaitBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get journeyGuardCheck;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not open yet.'**
+  String get journeyGuardOff;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'We cannot ask a parent from here right now. Nothing about you was sent. Come back later with a parent.'**
+  String get journeyGuardOffBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'The note was not sent. The link to our side broke. Try again.'**
+  String get journeyGuardFail;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Beta'**
+  String get journeyBeta;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'These words are new here. Speakers are still checking them.'**
+  String get journeyBetaNote;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a mistake'**
+  String get journeyReport;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks. We noted it.'**
+  String get journeyReported;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it like'**
+  String get journeySayAs;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tone shape'**
+  String get journeyToneTitle;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'high'**
+  String get journeyToneHigh;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'mid'**
+  String get journeyToneMid;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'low'**
+  String get journeyToneLow;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'rising'**
+  String get journeyToneRising;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'falling'**
+  String get journeyToneFalling;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'This language uses tone. The tones for this word are not mapped yet.'**
+  String get journeyToneNone;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Play slowly'**
+  String get journeySlow;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get journeyAgain;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'The audio did not play. The clip may be missing. Try again.'**
+  String get journeyAudioFail;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to talk, or tap once to start.'**
+  String get journeyMicHint;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'We are listening. Let go or tap to stop.'**
+  String get journeyMicLive;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your voice'**
+  String get journeyMicCheck;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your voice is checked, then deleted.'**
+  String get journeyMicPrivacy;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'The mic is off.'**
+  String get journeyMicOff;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still say it out loud. We will not record you.'**
+  String get journeyMicOffBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it out loud.'**
+  String get journeyMicNone;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your time. Tap the button when you have said it.'**
+  String get journeyMicNoneBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Open phone settings'**
+  String get journeyOpenSettings;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip the mic'**
+  String get journeySayWithout;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice and clear.'**
+  String get journeyFbClear;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'The sound \"{part}\" came through well.'**
+  String journeyFbClearBody(String part);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Good start.'**
+  String get journeyFbPractice;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the sound \"{part}\" once more. Take it slowly.'**
+  String journeyFbPracticeBody(String part);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'We cannot check your voice now.'**
+  String get journeyFbOff;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice check did not answer. You can keep going.'**
+  String get journeyFbOffBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'That is your first step in {language}.'**
+  String journeyFbSelfBody(String language);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'How much {language} do you know?'**
+  String journeyExpTitle(String language);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'I am new to it'**
+  String get journeyExpNew;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'I am starting fresh.'**
+  String get journeyExpNewBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'I know some words'**
+  String get journeyExpSome;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'I know a few greetings.'**
+  String get journeyExpSomeBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'I can chat a bit'**
+  String get journeyExpTalk;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'I can get by in a short talk.'**
+  String get journeyExpTalkBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'I know a lot'**
+  String get journeyExpMore;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'I follow most talks.'**
+  String get journeyExpMoreBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s find your starting point.'**
+  String get journeyPlaceTitle;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'A few quick questions. It takes about three minutes.'**
+  String get journeyPlaceBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a warm-up. There is no score.'**
+  String get journeyPlaceWarm;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Start at the first lesson'**
+  String get journeyPlaceStart;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip, I don\'t know'**
+  String get journeyDontKnow;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'What does this mean?'**
+  String get journeyWhatMeans;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you say this?'**
+  String get journeyWhichMeans;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you hear?'**
+  String get journeyWhatHeard;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Say this out loud.'**
+  String get journeySayThis;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your start is set.'**
+  String get journeyPlaceDone;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'You will begin with {unit}. You can change this later.'**
+  String journeyPlaceDoneBody(String unit);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first lessons are ready for you.'**
+  String get journeyPlaceDoneWarm;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick all that fit.'**
+  String get journeyGoalBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep up in class'**
+  String get journeyHintSchool;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk with someone close'**
+  String get journeyHintPartner;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'See where it takes you'**
+  String get journeyHintCurious;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get journeyMinShort;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Good start'**
+  String get journeySuggested;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Small steps, each week.'**
+  String get journeyRhythmTitle;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'How many days a week can you learn?'**
+  String get journeyRhythmBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String journeyDays(int count);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days a week'**
+  String journeyDaysWeek(int count);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} minutes a week'**
+  String journeyWeekTotal(int count);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'When suits you?'**
+  String get journeyWhenTitle;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get journeyMorning;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Midday'**
+  String get journeyMidday;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get journeyEvening;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get journeyNight;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Making your {language} plan'**
+  String journeyPrepTitle(String language);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your start'**
+  String get journeyPrep1;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Putting your goals first'**
+  String get journeyPrep2;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving lessons on this phone'**
+  String get journeyPrep3;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get journeyPlanKicker;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {language} journey'**
+  String journeyPlanTitle(String language);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'You start at'**
+  String get journeyPlanStart;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Each day'**
+  String get journeyPlanDaily;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Each week'**
+  String get journeyPlanWeekly;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String journeyPlanMinutes(int count);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'We picked 10 minutes for you. Change it any time.'**
+  String get journeyPlanSuggested;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first lessons'**
+  String get journeyPlanPath;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Words for family come first.'**
+  String get journeyPlanFamily;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'First goal: {count} new words'**
+  String journeyPlanGoal(int count);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Start lesson one'**
+  String get journeyPlanGo;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit plan'**
+  String get journeyEdit;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {count}'**
+  String journeyUnitN(int count);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} words'**
+  String journeyWords(int count);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello and thanks'**
+  String get journeyThemeGreeting;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Family and home'**
+  String get journeyThemeFamily;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'At the market'**
+  String get journeyThemeMarket;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'On the road'**
+  String get journeyThemeTravel;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'New word'**
+  String get journeyNewWord;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s right'**
+  String get journeyRight;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite'**
+  String get journeyWrong;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer is {answer}.'**
+  String journeyAnswerIs(String answer);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave lesson'**
+  String get journeyLeave;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'You met {count} words in {language}.'**
+  String journeyDoneBody(int count, String language);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Words from this lesson'**
+  String get journeyDoneWords;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with a passkey'**
+  String get journeyWithPasskey;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get journeyWithGoogle;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Apple'**
+  String get journeyWithApple;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with email'**
+  String get journeyWithEmail;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this device'**
+  String get journeyNotHere;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get journeyEmailLabel;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the email and type it again.'**
+  String get journeyEmailBad;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Send me a link'**
+  String get journeySendLink;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email.'**
+  String get journeyLinkSent;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to {email}. Type it here.'**
+  String journeyLinkSentBody(String email);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Code from the email'**
+  String get journeyCodeLabel;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm code'**
+  String get journeyConfirm;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'First, confirm your email. Then you can add a passkey.'**
+  String get journeyPasskeyNew;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with my passkey'**
+  String get journeyPasskeyHave;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a passkey?'**
+  String get journeyPasskeyAdd;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Next time, sign in with your face, finger or PIN.'**
+  String get journeyPasskeyAddBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Add passkey'**
+  String get journeyAddPasskey;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in did not work. The service did not let us in. Try again or pick another way.'**
+  String get journeyLinkFail;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in was stopped. Try again when you are ready.'**
+  String get journeyLinkCancel;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving your progress'**
+  String get journeyMerging;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress was not saved to your account. The link broke. It is safe on this phone, so try again.'**
+  String get journeyMergeFail;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'One reminder a day, at the time you pick. You can turn it off later.'**
+  String get journeyNudgeBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on reminder'**
+  String get journeyNudgeOn;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts are off on this phone.'**
+  String get journeyNudgeOff;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'We will remind you inside the app. You can change this in settings.'**
+  String get journeyNudgeOffBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'We will remind you inside the app.'**
+  String get journeyNudgeWeb;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Make your look.'**
+  String get journeyAvatarTitle;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'This is up to you. You can change it later.'**
+  String get journeyAvatarBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Skin tone'**
+  String get journeyAvatarSkin;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Hair'**
+  String get journeyAvatarHair;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Outfit'**
+  String get journeyAvatarOutfit;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra'**
+  String get journeyAvatarExtra;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tone {count}'**
+  String journeyAvatarTone(int count);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'A look at your avatar'**
+  String get journeyAvatarPreview;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your look was not saved. The phone did not store it. Try again.'**
+  String get journeyAvatarFail;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Afro'**
+  String get journeyHair0;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Braids'**
+  String get journeyHair1;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Locs'**
+  String get journeyHair2;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Cornrows'**
+  String get journeyHair3;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Twists'**
+  String get journeyHair4;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Fade'**
+  String get journeyHair5;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Knots'**
+  String get journeyHair6;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural'**
+  String get journeyHair7;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get journeyExtra0;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Beads'**
+  String get journeyExtra1;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Earrings'**
+  String get journeyExtra4;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Glasses'**
+  String get journeyExtra5;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get journeyHomeKicker;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get journeyHomeNext;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished the starter lessons.'**
+  String get journeyHomeDone;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Go over any lesson again to keep the words fresh.'**
+  String get journeyHomeDoneBody;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'It is time for a little {language}.'**
+  String journeyHomeDue(String language);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get journeyReview;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get journeyDone;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your progress safe'**
+  String get journeySaveCard;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'My plan'**
+  String get journeySettingsTitle;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Where I start'**
+  String get journeySettingsStart;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}'**
+  String journeySettingsLevel(String level);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the level check'**
+  String get journeyRetake;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocks after lesson 2'**
+  String get journeyAvatarLocked;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit my look'**
+  String get journeyAvatarOpen;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get journeyMe;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Find any tool in the app'**
+  String get journeyFeaturesHint;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome. You will meet a greeting, then say it.'**
+  String get journeyWelcomeQuiet;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} words on this phone'**
+  String journeySaveProgress(int count);
 }
 
 class _AppLocalizationsDelegate

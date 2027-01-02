@@ -58,6 +58,7 @@ Future<void> pumpJourney(
   WidgetTester tester,
   Widget home, {
   List<Override> overrides = const [],
+  ProviderContainer? container,
   double scale = 1,
   bool dark = false,
   String locale = 'en',
@@ -72,10 +73,10 @@ Future<void> pumpJourney(
   await tester.pumpWidget(
     RepaintBoundary(
       key: shotKey,
-      child: ProviderScope(
-        overrides: overrides,
-        retry: (_, _) => null,
-        child: MaterialApp(
+      child: _scope(
+        container,
+        overrides,
+        MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
             brightness: dark ? Brightness.dark : Brightness.light,
@@ -147,3 +148,7 @@ double contrast(Color a, Color b) {
   final x = a.computeLuminance(), y = b.computeLuminance();
   return ((x > y ? x : y) + 0.05) / ((x > y ? y : x) + 0.05);
 }
+
+Widget _scope(ProviderContainer? c, List<Override> o, Widget child) => c == null
+    ? ProviderScope(overrides: o, retry: (_, _) => null, child: child)
+    : UncontrolledProviderScope(container: c, child: child);
