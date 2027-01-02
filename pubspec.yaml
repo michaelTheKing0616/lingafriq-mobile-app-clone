@@ -209,6 +209,10 @@ flutter:
     - assets/alphabets/
     - assets/fonts/
     - assets/fonts/lingafriq/licenses/
+    - assets/fonts/journey/OFL-brygada1918.txt
+    - assets/fonts/journey/OFL-onest.txt
+    - assets/fonts/journey/LICENSE-phosphor.txt
+    - assets/data/onboarding/
     - assets/google_fonts/
     - assets/data/audio_manifest.json
     - assets/data/patterns/
@@ -266,6 +270,19 @@ flutter:
     - {family: NotoSansAdlam, fonts: [{asset: assets/fonts/lingafriq/NotoSansAdlam-Regular.ttf}]}
     - {family: NotoSansOsmanya, fonts: [{asset: assets/fonts/lingafriq/NotoSansOsmanya-Regular.ttf}]}
     - {family: NotoSansBamum, fonts: [{asset: assets/fonts/lingafriq/NotoSansBamum-Regular.ttf}]}
+    - family: JourneyDisplay
+      fonts:
+        - {asset: assets/fonts/journey/Brygada1918-Medium.ttf, weight: 500}
+        - {asset: assets/fonts/journey/Brygada1918-SemiBold.ttf, weight: 600}
+        - {asset: assets/fonts/journey/Brygada1918-MediumItalic.ttf, weight: 500, style: italic}
+    - family: JourneyText
+      fonts:
+        - {asset: assets/fonts/journey/Onest-Regular.ttf, weight: 400}
+        - {asset: assets/fonts/journey/Onest-Medium.ttf, weight: 500}
+        - {asset: assets/fonts/journey/Onest-SemiBold.ttf, weight: 600}
+        - {asset: assets/fonts/journey/Onest-Bold.ttf, weight: 700}
+    - {family: JourneyIcons, fonts: [{asset: assets/fonts/journey/JourneyIcons-Regular.ttf}]}
+    - {family: JourneyIconsFill, fonts: [{asset: assets/fonts/journey/JourneyIcons-Fill.ttf}]}
     - family: dosis
       fonts:
         - asset: assets/fonts/Dosis-Regular.ttf

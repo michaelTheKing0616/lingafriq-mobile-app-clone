@@ -35,6 +35,13 @@ const Map<String, String> kLingAfriqFontLicences = {
   'Noto Sans Bamum': 'notosansbamum',
 };
 
+/// Onboarding v2 faces and icon set (ADR-040), keyed to their licence file.
+const Map<String, String> kJourneyFontLicences = {
+  'Brygada 1918': 'OFL-brygada1918.txt',
+  'Onest': 'OFL-onest.txt',
+  'Phosphor Icons': 'LICENSE-phosphor.txt',
+};
+
 /// Call once before [runApp].
 void configureBundledFonts() {
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -54,6 +61,10 @@ Stream<LicenseEntry> _fontLicences() async* {
     final text = await rootBundle.loadString(
       'assets/fonts/lingafriq/licenses/OFL-${e.value}.txt',
     );
+    yield LicenseEntryWithLineBreaks(<String>[e.key], text);
+  }
+  for (final e in kJourneyFontLicences.entries) {
+    final text = await rootBundle.loadString('assets/fonts/journey/${e.value}');
     yield LicenseEntryWithLineBreaks(<String>[e.key], text);
   }
 }
