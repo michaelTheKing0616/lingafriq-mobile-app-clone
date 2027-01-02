@@ -31,7 +31,7 @@ charter: v2
 | Licence swaps | P1-040 to P1-042 | PASS | `docs/build/adr/ADR-042-commercial-tts-mt.md` |
 
 ## Tests and evals
-Client suite about 5,520 passing. Secret guards: 32 passing. gitleaks on the tracked tree: 0 findings. Backend suites were not rerun.
+Client suite 5,657 passing. Secret guards: 32 passing. gitleaks on the tracked tree: 0 findings. Backend suites were not rerun.
 
 ## Budget vs actual
 | Tier | Cards | Attempts | Tokens | Overruns |

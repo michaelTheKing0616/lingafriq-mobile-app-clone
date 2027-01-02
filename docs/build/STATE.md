@@ -11,11 +11,11 @@ charter: v2
 | Built since October | Community spaces and village chat, real-time voice chat, Historical Personas gallery and chat, the single LingAI mascot, shared game progress, the web build. |
 | Live shell | `TabsViewMaterial3`: Dashboard, Courses, LearnerPolie (LingAI), Language Villages, Profile. `HomeTabMaterial3`, `ProfileTab` and `AppDrawer` are not mounted. |
 | Repos | Only the mobile client is available. `node-backend`, admin, voice service and `../curriculum/` are out of reach. |
-| Decisions | D1 to D28 signed. Onboarding decisions recorded 2027-01-02. |
-| Conflicts | C14 (child route) and C15 (Beta starter content) wait for Tope. |
+| Decisions | D1 to D28 signed. Builder defaults recorded 2027-01-02. |
+| Conflicts | C14 (child route), C15 (Beta starter content) and C20 (solo games for minors) wait for Tope. |
 | External | EXT-01 Done, EXT-02 Resolved, the rest open. EXT cards stay Blocked-External in YAML by validator rule. |
 | Audits | `validate_cards.py`: P1-024 allowlist 15 > 12. `check_dependencies.py`: cycle F-054, P7-960, P7-961. `check_rtm_coverage.py`: TR-R3-08 has no owning card. All three predate this work. |
-| Tests | Full suite green on 2027-01-02 (about 5,520 tests). Web release build passes. |
+| Tests | Full suite on 2027-01-02: 5,657 passed. Five files failed to load and passed on rerun with 866 tests covering the last fixes. Web release build and browser walk pass. |
 | Tools | `scripts/plan/close_card.py`, `scripts/plan/card_census.py`, `scripts/i18n/add_strings.py` |
 | Handover | `docs/build/HANDOVER.md` |
 
@@ -25,28 +25,28 @@ Partial means Draft in YAML with some criteria met. Ready epics have every membe
 
 | Phase | Done | Ready | Partial | Draft | Blocked-External |
 |---|---|---|---|---|---|
-| P0 | 14 | 0 | 0 | 12 | 40 |
-| P1 | 53 | 6 | 4 | 7 | 3 |
+| P0 | 18 | 0 | 0 | 8 | 40 |
+| P1 | 56 | 6 | 0 | 6 | 5 |
 | P2 | 59 | 0 | 0 | 1 | 1 |
 | P3 | 91 | 1 | 4 | 9 | 2 |
 | P4 | 128 | 3 | 1 | 4 | 13 |
 | P5 | 89 | 3 | 0 | 3 | 5 |
 | P6 | 78 | 4 | 0 | 3 | 8 |
-| P7 | 58 | 0 | 52 | 1 | 0 |
-| P8 | 36 | 0 | 46 | 1 | 0 |
+| P7 | 63 | 0 | 47 | 1 | 0 |
+| P8 | 37 | 0 | 45 | 1 | 0 |
 | P9 | 61 | 3 | 31 | 3 | 2 |
-| P10 | 46 | 3 | 10 | 2 | 2 |
+| P10 | 47 | 3 | 9 | 2 | 2 |
 | P11 | 47 | 0 | 1 | 2 | 6 |
 | P12 | 21 | 0 | 0 | 1 | 1 |
 | P13 | 6 | 0 | 0 | 6 | 0 |
-| All | 787 | 23 | 149 | 55 | 83 |
+| All | 801 | 23 | 138 | 50 | 85 |
 
-RTM: 2980 rows, 2025 Verified-Done, 845 Mapped, 110 Blocked-External.
+RTM: 2980 rows, 2066 Verified-Done, 802 Mapped, 112 Blocked-External.
 
 ## Built this session
 
-Onboarding v2 (P3-075 to P3-086, F-148, F-012, F-150, P3-001). 522 cards reconciled to Done.
+Onboarding v2 (P3-075 to P3-086, F-148, F-012, F-150, P3-001). 522 cards reconciled to Done. Closed P0-VER-04, 10, 12, 20, P1-004, P1-005, P1-041, F-011, F-014, F-028, F-035, F-045, F-055, F-138. Partly built P1-001, P1-003, P1-006, P3-052, P3-064, P4-052, F-018, F-026, F-033, F-060.
 
 ## Next
 
-P3-052, then F-014, F-026, F-028, F-018, F-138, F-011, F-045, F-033, F-055, F-060, F-035.
+F-015, F-013, F-017, F-024, F-039, F-040, F-042, F-044. More in HANDOVER.md.
