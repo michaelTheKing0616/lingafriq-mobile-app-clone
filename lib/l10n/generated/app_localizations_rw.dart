@@ -13327,4 +13327,93 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get f035Close => 'Close';
+
+  @override
+  String get learnF018Check => 'Check my writing';
+
+  @override
+  String get learnF018CheckAgain => 'Check again';
+
+  @override
+  String get learnF018Checking => 'Checking your writing';
+
+  @override
+  String get learnF018AskTutor => 'Ask the AI tutor';
+
+  @override
+  String get learnF018SendNotice =>
+      'When you ask for feedback, your text goes to our AI tutor. Leave out private details.';
+
+  @override
+  String get learnF018AiLabel =>
+      'AI feedback. It can be wrong. Your text stays as you wrote it.';
+
+  @override
+  String get learnF018Suggested => 'Suggested version';
+
+  @override
+  String get learnF018YouWrote => 'You wrote';
+
+  @override
+  String get learnF018NoChanges => 'The AI tutor has no changes to suggest.';
+
+  @override
+  String get learnF018ToneUnclear =>
+      'The tone is unclear here, so we will not guess.';
+
+  @override
+  String get learnF018Unsure =>
+      'The AI tutor is not sure here, so we will not guess.';
+
+  @override
+  String get learnF018AskSpeaker => 'Ask a fluent speaker to check it.';
+
+  @override
+  String get learnF018Listen => 'Listen to a native speaker';
+
+  @override
+  String get learnF018ListenFailed => 'The recording did not play.';
+
+  @override
+  String get learnF018Unavailable =>
+      'AI feedback is not available right now. Your text is safe.';
+
+  @override
+  String get learnF018Offline =>
+      'You are offline. Connect to get AI feedback. Your text is safe.';
+
+  @override
+  String get learnF018Limit =>
+      'You have reached today\'s limit for AI feedback. Come back later.';
+
+  @override
+  String learnF018TooLong(int count) {
+    return 'Your text is too long to check. Keep it under $count characters.';
+  }
+
+  @override
+  String get learnF018MarksDiffer =>
+      'The letters match. Check the marks on them.';
+
+  @override
+  String get learnF018ReviewedAnswer => 'Reviewed answer';
+
+  @override
+  String get learnF018CatTone => 'Tone';
+
+  @override
+  String get learnF018CatDiacritic => 'Letter marks';
+
+  @override
+  String get learnF018CatGrammar => 'Grammar';
+
+  @override
+  String get learnF018CatRegister => 'Formal or casual style';
+
+  @override
+  String get learnF018Keys => 'Special letters';
+
+  @override
+  String get learnF018NotReleased =>
+      'AI feedback for writing is not available yet. You can still practice writing here.';
 }

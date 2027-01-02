@@ -6,14 +6,17 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/models/offline/local_vocabulary.dart';
 import 'package:lingafriq/services/offline/vocabulary_store.dart';
+import 'package:riverpod/misc.dart' show Override;
 
 /// Hosts a content screen the way the app does.
 Widget contentTestHost(
   Widget child, {
   Brightness brightness = Brightness.light,
   double textScale = 1,
+  List<Override> overrides = const <Override>[],
 }) {
   return ProviderScope(
+    overrides: overrides,
     child: ScreenUtilInit(
       designSize: const Size(390, 844),
       minTextAdapt: true,

@@ -4,13 +4,19 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/utils/polie_design_tokens.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dio/dio.dart';
 import 'package:lingafriq/config/api_contract.dart';
+import 'package:lingafriq/design/components/ling_button.dart';
+import 'package:lingafriq/design/components/ling_state.dart';
+import 'package:lingafriq/design/tokens.g.dart';
+import 'package:lingafriq/design/typography.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/screens/content/content_language.dart';
 import 'package:lingafriq/screens/content/practice_status_panel.dart';
+import 'package:lingafriq/screens/content/writing_feedback_panel.dart';
+import 'package:lingafriq/services/writing_feedback_service.dart';
+import 'package:lingafriq/utils/structured_logger.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 /// Exact match after trim. Diacritics and tone marks stay as typed.
@@ -28,10 +34,14 @@ class WritingPracticeScreen extends StatelessWidget {
   /// Test seam. Production uses [resolveNamedRouteStoredLearnerLanguage].
   final Future<String?> Function()? loadStoredLanguage;
 
+  /// Test seam. Production plays native clips with just_audio.
+  final WritingAudioPlayer? playAudio;
+
   const WritingPracticeScreen({
     super.key,
     this.language,
     this.loadStoredLanguage,
+    this.playAudio,
   });
 
   @override
@@ -41,18 +51,23 @@ class WritingPracticeScreen extends StatelessWidget {
       return NamedRouteStoredLanguageGate(
         loadLanguage: loadStoredLanguage,
         builder: (String storedLanguage) =>
-            _WritingPracticeScreenBody(language: storedLanguage),
+            _WritingPracticeScreenBody(
+              language: storedLanguage,
+              playAudio: playAudio,
+            ),
       );
     }
-    return _WritingPracticeScreenBody(language: explicit);
+    return _WritingPracticeScreenBody(language: explicit, playAudio: playAudio);
   }
 }
 
 class _WritingPracticeScreenBody extends ConsumerStatefulWidget {
   final String? language;
+  final WritingAudioPlayer? playAudio;
 
   const _WritingPracticeScreenBody({
     this.language,
+    this.playAudio,
   });
 
   @override
@@ -69,23 +84,48 @@ class _WritingPracticeScreenBodyState
   bool _isLoading = true;
   bool _languageMissing = false;
   PracticeLoadKind _loadKind = PracticeLoadKind.loading;
-  String _userAnswer = '';
   bool _isEvaluating = false;
-  WritingFeedback? _feedback;
+  WritingMatch? _match;
+  WritingReview? _review;
+  String _checkedText = '';
+
+  /// Bumped whenever an in-flight check no longer applies.
+  int _checkRun = 0;
   final Map<String, bool> _completedExercises = {};
   final TextEditingController _answerController = TextEditingController();
+  final FocusNode _answerFocus = FocusNode();
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 3, vsync: this)
+      ..addListener(_onTabChanged);
+    _answerController.addListener(_onAnswerChanged);
     _loadExercises();
+  }
+
+  void _onTabChanged() => setState(() {});
+
+  /// Listens to the controller so diacritic bar input counts too.
+  void _onAnswerChanged() {
+    final bool hasFeedback = _isEvaluating || _match != null || _review != null;
+    if (hasFeedback && _answerController.text.trim() != _checkedText) {
+      setState(_clearFeedback);
+    }
+  }
+
+  void _clearFeedback() {
+    _checkRun++;
+    _isEvaluating = false;
+    _match = null;
+    _review = null;
   }
 
   @override
   void dispose() {
     _tabController.dispose();
     _answerController.dispose();
+    _answerFocus.dispose();
     super.dispose();
   }
 
@@ -166,6 +206,7 @@ class _WritingPracticeScreenBodyState
         instruction: 'Translate this sentence into your target language.',
         sourceText: source,
         correctAnswer: answer,
+        audioUrl: card['audio_native_url']?.toString(),
         language: language,
       );
     });
@@ -182,69 +223,87 @@ class _WritingPracticeScreenBodyState
     return [...translationExercises, freeWritingPrompt];
   }
 
+  bool get _aiLive => ref.read(writingFeedbackServiceProvider).isLive;
+
+  bool get _freeWritingClosed =>
+      _currentExercise?.type == WritingExerciseType.freeWriting && !_aiLive;
+
   Future<void> _evaluateAnswer() async {
-    if (_userAnswer.trim().isEmpty) {
+    final WritingExercise? exercise = _currentExercise;
+    if (exercise == null || _isEvaluating) return;
+    final String answer = _answerController.text.trim();
+    if (answer.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please write your answer')),
       );
       return;
     }
 
+    _answerFocus.unfocus();
     setState(() {
-      _isEvaluating = true;
-      _feedback = null;
+      _clearFeedback();
+      _checkedText = answer;
     });
 
-    try {
-      if (_currentExercise?.type == WritingExerciseType.freeWriting) {
-        _evaluateFreeWritingUnavailable();
-      } else {
-        _evaluateSimple();
-      }
-    } catch (e) {
-      debugPrint('Error evaluating: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Error evaluating answer')),
-      );
-    } finally {
-      setState(() {
-        _isEvaluating = false;
-      });
+    if (exercise.type == WritingExerciseType.freeWriting) {
+      await _askTutor();
+    } else {
+      _evaluateSimple(exercise, answer);
     }
   }
 
-  void _evaluateFreeWritingUnavailable() {
-    final l10n = l10nOf(context);
+  Future<void> _askTutor() async {
+    final WritingExercise? exercise = _currentExercise;
+    if (exercise == null || _isEvaluating) return;
+    final int run = ++_checkRun;
+    final WritingFeedbackService service =
+        ref.read(writingFeedbackServiceProvider);
+    if (!service.isLive) {
+      setState(() {
+        _review = const WritingReview.failed(WritingFailure.notReleased);
+      });
+      return;
+    }
     setState(() {
-      _feedback = WritingFeedback(
-        score: 0,
-        isCorrect: false,
-        feedback: l10n.writingAiFeedbackUnavailable,
-        suggestions: [l10n.writingKeepToneMarks],
-      );
+      _isEvaluating = true;
+      _review = null;
+    });
+
+    WritingReview review;
+    try {
+      review = await practiceIsOnline()
+          ? await service.review(text: _checkedText, language: exercise.language)
+          : const WritingReview.failed(WritingFailure.offline);
+    } on Object catch (error, stack) {
+      logger.error('Writing check failed', error: error, stackTrace: stack);
+      review = const WritingReview.failed(WritingFailure.unavailable);
+    }
+    if (!mounted || run != _checkRun) return;
+    setState(() {
+      _isEvaluating = false;
+      // The release flag may have lapsed while the check ran.
+      _review = service.isLive
+          ? review
+          : const WritingReview.failed(WritingFailure.notReleased);
     });
   }
 
-  void _evaluateSimple() {
-    if (_currentExercise == null) return;
-
+  void _evaluateSimple(WritingExercise exercise, String answer) {
     final l10n = l10nOf(context);
-    final correctAnswer = _currentExercise!.correctAnswer?.trim() ?? '';
-    final isCorrect =
-        writingPracticeAnswersMatch(_userAnswer, _currentExercise!.correctAnswer);
+    final correctAnswer = exercise.correctAnswer?.trim() ?? '';
+    final isCorrect = writingPracticeAnswersMatch(answer, correctAnswer);
 
     setState(() {
-      _feedback = WritingFeedback(
-        score: isCorrect ? 100 : 60,
+      _match = WritingMatch(
         isCorrect: isCorrect,
-        feedback: isCorrect ? l10n.writingAnswerCorrect : l10n.writingAnswerNotQuite,
-        suggestions: isCorrect
-            ? []
-            : [
-                l10n.writingCheckToneMarks,
-                if (correctAnswer.isNotEmpty)
-                  l10n.writingReviewedAnswer(correctAnswer),
-              ],
+        message: isCorrect
+            ? l10n.writingAnswerCorrect
+            : writingOnlyMarksDiffer(answer, correctAnswer)
+                ? l10n.learnF018MarksDiffer
+                : l10n.writingAnswerNotQuite,
+        reviewedAnswer:
+            isCorrect || correctAnswer.isEmpty ? null : correctAnswer,
+        audioUrl: exercise.audioUrl,
       );
     });
 
@@ -258,18 +317,19 @@ class _WritingPracticeScreenBodyState
       setState(() {
         _completedExercises[_currentExercise!.id] = true;
       });
-      SharedPreferences.getInstance().then((prefs) {
-        prefs.setBool('writing_${_currentExercise!.id}', true);
-      });
     }
   }
 
   void _startExercise(WritingExercise exercise) {
+    _clearFeedback();
     _answerController.clear();
+    setState(() => _currentExercise = exercise);
+  }
+
+  void _closeExercise() {
     setState(() {
-      _currentExercise = exercise;
-      _userAnswer = '';
-      _feedback = null;
+      _currentExercise = null;
+      _clearFeedback();
     });
   }
 
@@ -372,13 +432,15 @@ class _WritingPracticeScreenBodyState
       color: PolieColors.surfaceContainerLight.withValues(alpha: 0.1),
       child: TabBar(
         controller: _tabController,
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
         indicatorColor: PolieColors.electricTeal,
         labelColor: PolieColors.textPrimary,
         unselectedLabelColor: PolieColors.textSecondary,
-        tabs: [
-          Tab(text: 'Translation', icon: Icon(Icons.translate_rounded, size: 20.sp, semanticLabel: 'Translation')),
-          Tab(text: 'Sentence Building', icon: Icon(Icons.build_rounded, size: 20.sp, semanticLabel: 'Sentence Building')),
-          Tab(text: 'Free Writing', icon: Icon(Icons.edit_rounded, size: 20.sp, semanticLabel: 'Free Writing')),
+        tabs: const [
+          Tab(text: 'Translation', icon: Icon(Icons.translate_rounded, size: LingAfriqTokens.spacing20, semanticLabel: 'Translation')),
+          Tab(text: 'Sentence Building', icon: Icon(Icons.build_rounded, size: LingAfriqTokens.spacing20, semanticLabel: 'Sentence Building')),
+          Tab(text: 'Free Writing', icon: Icon(Icons.edit_rounded, size: LingAfriqTokens.spacing20, semanticLabel: 'Free Writing')),
         ],
       ),
     );
@@ -445,9 +507,17 @@ class _WritingPracticeScreenBodyState
                 _buildExerciseContent(context),
                 SizedBox(height: PolieSpacing.lg),
                 _buildAnswerInput(context),
-                if (_feedback != null) ...[
-                  SizedBox(height: PolieSpacing.lg),
-                  _buildFeedback(context),
+                if (_match != null || _review != null || _freeWritingClosed) ...[
+                  const SizedBox(height: LingAfriqTokens.spacing16),
+                  WritingFeedbackPanel(
+                    match: _match,
+                    review: _freeWritingClosed
+                        ? const WritingReview.failed(WritingFailure.notReleased)
+                        : _review,
+                    isChecking: _isEvaluating,
+                    onAskTutor: _aiLive ? _askTutor : null,
+                    playAudio: widget.playAudio,
+                  ),
                 ],
                 SizedBox(height: PolieSpacing.lg),
                 _buildActionButtons(context),
@@ -471,11 +541,7 @@ class _WritingPracticeScreenBodyState
               icon: const Icon(Icons.arrow_back_rounded, color: PolieColors.textPrimary, semanticLabel: 'Back'),
               onPressed: () {
                 HapticFeedback.lightImpact();
-                setState(() {
-                  _currentExercise = null;
-                  _userAnswer = '';
-                  _feedback = null;
-                });
+                _closeExercise();
               },
             ),
           ),
@@ -483,6 +549,8 @@ class _WritingPracticeScreenBodyState
           Expanded(
             child: Text(
               _currentExercise?.title ?? '',
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
               style: PolieTypography.h2(context).copyWith(
                 color: PolieColors.textPrimary,
               ),
@@ -520,6 +588,7 @@ class _WritingPracticeScreenBodyState
               child: Text(
                 _currentExercise!.sourceText!,
                 style: PolieTypography.bodyLarge(context).copyWith(
+                  color: PolieColors.textPrimary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -533,7 +602,9 @@ class _WritingPracticeScreenBodyState
               ),
               child: Text(
                 _currentExercise!.prompt!,
-                style: PolieTypography.body(context),
+                style: PolieTypography.body(context).copyWith(
+                  color: PolieColors.textPrimary,
+                ),
               ),
             ),
           if (_currentExercise!.wordBank != null && _currentExercise!.wordBank!.isNotEmpty) ...[
@@ -585,12 +656,17 @@ class _WritingPracticeScreenBodyState
           textField: true,
           child:           TextField(
             controller: _answerController,
-            onChanged: (value) => setState(() => _userAnswer = value),
-            maxLines: _currentExercise?.type == WritingExerciseType.freeWriting ? 10 : 3,
+            focusNode: _answerFocus,
+            minLines: _currentExercise?.type == WritingExerciseType.freeWriting ? 5 : 2,
+            maxLines: _currentExercise?.type == WritingExerciseType.freeWriting ? 10 : 4,
+            // The fill stays dark in both themes.
+            style: LingAfriqType.target.copyWith(color: PolieColors.textPrimary),
+            cursorColor: PolieColors.textPrimary,
             enableSuggestions: true,
             autocorrect: false,
             decoration: InputDecoration(
               hintText: 'Type your answer here...',
+              hintStyle: const TextStyle(color: PolieColors.textSecondary),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(PolieRadius.md),
               ),
@@ -599,117 +675,39 @@ class _WritingPracticeScreenBodyState
             ),
           ),
         ),
+        WritingKeyboardBar(
+          language: _currentExercise!.language,
+          focusNode: _answerFocus,
+          controller: _answerController,
+        ),
+        if (_currentExercise!.type == WritingExerciseType.freeWriting &&
+            _aiLive) ...[
+          const SizedBox(height: LingAfriqTokens.spacing8),
+          Text(
+            l10nOf(context).learnF018SendNotice,
+            style: lingBody(PolieColors.textSecondary),
+          ),
+        ],
       ],
     );
   }
 
-  Widget _buildFeedback(BuildContext context) {
-    if (_feedback == null) return const SizedBox.shrink();
-
-    return Semantics(
-      label: 'Feedback: Score ${_feedback!.score} out of 100. ${_feedback!.feedback}',
-      child: Container(
-      padding: EdgeInsets.all(PolieSpacing.lg),
-      decoration: BoxDecoration(
-        color: _feedback!.isCorrect
-            ? PolieColors.success.withValues(alpha: 0.1)
-            : PolieColors.error.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(PolieRadius.lg),
-        border: Border.all(
-          color: _feedback!.isCorrect ? PolieColors.success : PolieColors.error,
-          width: 2,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                _feedback!.isCorrect ? Icons.check_circle : Icons.error,
-                color: _feedback!.isCorrect ? PolieColors.success : PolieColors.error,
-                size: 24.sp,
-              ),
-              SizedBox(width: PolieSpacing.sm),
-              Text(
-                'Score: ${_feedback!.score}/100',
-                style: PolieTypography.titleMedium(context).copyWith(
-                  color: _feedback!.isCorrect ? PolieColors.success : PolieColors.error,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: PolieSpacing.md),
-          Text(
-            _feedback!.feedback,
-            style: PolieTypography.body(context),
-          ),
-          if (_feedback!.suggestions.isNotEmpty) ...[
-            SizedBox(height: PolieSpacing.md),
-            Text(
-              'Suggestions:',
-              style: PolieTypography.titleSmall(context),
-            ),
-            SizedBox(height: PolieSpacing.xs),
-            ..._feedback!.suggestions.map((suggestion) {
-              return Padding(
-                padding: EdgeInsets.only(bottom: PolieSpacing.xs),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.arrow_right, size: 16.sp, color: PolieColors.textSecondary),
-                    SizedBox(width: PolieSpacing.xs),
-                    Expanded(
-                      child: Text(
-                        suggestion,
-                        style: PolieTypography.body(context),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-          ],
-        ],
-      ),
-    ),
-    );
-  }
-
   Widget _buildActionButtons(BuildContext context) {
+    final l10n = l10nOf(context);
+    final bool checkingFree = _isEvaluating && _match == null;
+    if (_freeWritingClosed) return const SizedBox.shrink();
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          label: 'Evaluate your answer',
-          button: true,
-          child: SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _isEvaluating ? null : _evaluateAnswer,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: PolieColors.electricTeal,
-                padding: EdgeInsets.symmetric(vertical: PolieSpacing.md),
-              ),
-              child: _isEvaluating
-                  ? CircularProgressIndicator(color: Theme.of(context).colorScheme.onPrimary)
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.check_circle, color: Theme.of(context).colorScheme.onPrimary, semanticLabel: 'Evaluate'),
-                        SizedBox(width: PolieSpacing.sm),
-                        Text(
-                          'Evaluate',
-                          style: PolieTypography.labelLarge(context).copyWith(
-                            color: Theme.of(context).colorScheme.onPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-            ),
+        if (_review?.failure == null || _match != null)
+          LingButton(
+            key: const Key('writing-check'),
+            label: l10n.learnF018Check,
+            unavailableLabel: l10n.learnF018Checking,
+            forcedState: checkingFree ? LingForcedState.loading : null,
+            onPressed: _evaluateAnswer,
           ),
-        ),
-        if (_feedback != null && _feedback!.isCorrect) ...[
+        if (_match?.isCorrect ?? false) ...[
           SizedBox(height: PolieSpacing.md),
           Semantics(
             label: 'Next exercise',
@@ -719,11 +717,7 @@ class _WritingPracticeScreenBodyState
               child: OutlinedButton(
                 onPressed: () {
                   HapticFeedback.mediumImpact();
-                  setState(() {
-                    _currentExercise = null;
-                    _userAnswer = '';
-                    _feedback = null;
-                  });
+                  _closeExercise();
                 },
                 child: const Text('Next Exercise'),
               ),
@@ -744,6 +738,7 @@ class WritingExercise {
   final String? prompt;
   final List<String>? wordBank;
   final String? correctAnswer;
+  final String? audioUrl;
   final String language;
 
   WritingExercise({
@@ -755,6 +750,7 @@ class WritingExercise {
     this.prompt,
     this.wordBank,
     this.correctAnswer,
+    this.audioUrl,
     required this.language,
   });
 }
@@ -763,20 +759,6 @@ enum WritingExerciseType {
   translation,
   sentenceBuilding,
   freeWriting,
-}
-
-class WritingFeedback {
-  final int score;
-  final bool isCorrect;
-  final String feedback;
-  final List<String> suggestions;
-
-  WritingFeedback({
-    required this.score,
-    required this.isCorrect,
-    required this.feedback,
-    this.suggestions = const [],
-  });
 }
 
 class _ExerciseCard extends StatelessWidget {

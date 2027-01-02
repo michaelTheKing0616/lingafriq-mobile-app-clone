@@ -13379,4 +13379,90 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get f035Close => 'أغلق';
+
+  @override
+  String get learnF018Check => 'تحقّق من كتابتي';
+
+  @override
+  String get learnF018CheckAgain => 'تحقّق مرة أخرى';
+
+  @override
+  String get learnF018Checking => 'جارٍ التحقق من كتابتك';
+
+  @override
+  String get learnF018AskTutor => 'اسأل المعلّم الذكي';
+
+  @override
+  String get learnF018SendNotice =>
+      'عندما تطلب ملاحظات، يُرسَل نصك إلى معلّمنا الذكي. لا تكتب معلومات خاصة.';
+
+  @override
+  String get learnF018AiLabel =>
+      'ملاحظات من الذكاء الاصطناعي، وقد تكون خاطئة. يبقى نصك كما كتبته.';
+
+  @override
+  String get learnF018Suggested => 'الصيغة المقترحة';
+
+  @override
+  String get learnF018YouWrote => 'كتبتَ';
+
+  @override
+  String get learnF018NoChanges => 'لا يقترح المعلّم الذكي أي تغييرات.';
+
+  @override
+  String get learnF018ToneUnclear => 'النغمة هنا غير واضحة، لذلك لن نخمّن.';
+
+  @override
+  String get learnF018Unsure => 'المعلّم الذكي غير متأكد هنا، لذلك لن نخمّن.';
+
+  @override
+  String get learnF018AskSpeaker => 'اطلب من شخص يتحدث اللغة بطلاقة أن يتحقق.';
+
+  @override
+  String get learnF018Listen => 'استمع إلى متحدث أصلي';
+
+  @override
+  String get learnF018ListenFailed => 'تعذّر تشغيل التسجيل.';
+
+  @override
+  String get learnF018Unavailable =>
+      'ملاحظات الذكاء الاصطناعي غير متاحة الآن. نصك محفوظ.';
+
+  @override
+  String get learnF018Offline =>
+      'أنت غير متصل. اتصل بالإنترنت لتحصل على ملاحظات الذكاء الاصطناعي. نصك محفوظ.';
+
+  @override
+  String get learnF018Limit =>
+      'وصلت إلى حد اليوم لملاحظات الذكاء الاصطناعي. عُد لاحقًا.';
+
+  @override
+  String learnF018TooLong(int count) {
+    return 'نصك أطول من أن نتحقق منه. اجعله أقل من $count حرف.';
+  }
+
+  @override
+  String get learnF018MarksDiffer => 'الحروف صحيحة. تحقّق من العلامات عليها.';
+
+  @override
+  String get learnF018ReviewedAnswer => 'الإجابة المراجَعة';
+
+  @override
+  String get learnF018CatTone => 'النغمة';
+
+  @override
+  String get learnF018CatDiacritic => 'علامات الحروف';
+
+  @override
+  String get learnF018CatGrammar => 'القواعد';
+
+  @override
+  String get learnF018CatRegister => 'أسلوب رسمي أو عادي';
+
+  @override
+  String get learnF018Keys => 'حروف خاصة';
+
+  @override
+  String get learnF018NotReleased =>
+      'ملاحظات الذكاء الاصطناعي على الكتابة غير متاحة بعد. ما زال بإمكانك التدرّب على الكتابة هنا.';
 }

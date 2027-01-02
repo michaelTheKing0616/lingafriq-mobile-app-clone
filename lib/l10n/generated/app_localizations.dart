@@ -22999,6 +22999,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get f035Close;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Check my writing'**
+  String get learnF018Check;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get learnF018CheckAgain;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your writing'**
+  String get learnF018Checking;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the AI tutor'**
+  String get learnF018AskTutor;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'When you ask for feedback, your text goes to our AI tutor. Leave out private details.'**
+  String get learnF018SendNotice;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'AI feedback. It can be wrong. Your text stays as you wrote it.'**
+  String get learnF018AiLabel;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested version'**
+  String get learnF018Suggested;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'You wrote'**
+  String get learnF018YouWrote;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'The AI tutor has no changes to suggest.'**
+  String get learnF018NoChanges;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'The tone is unclear here, so we will not guess.'**
+  String get learnF018ToneUnclear;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'The AI tutor is not sure here, so we will not guess.'**
+  String get learnF018Unsure;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a fluent speaker to check it.'**
+  String get learnF018AskSpeaker;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to a native speaker'**
+  String get learnF018Listen;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'The recording did not play.'**
+  String get learnF018ListenFailed;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'AI feedback is not available right now. Your text is safe.'**
+  String get learnF018Unavailable;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect to get AI feedback. Your text is safe.'**
+  String get learnF018Offline;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached today\'s limit for AI feedback. Come back later.'**
+  String get learnF018Limit;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Your text is too long to check. Keep it under {count} characters.'**
+  String learnF018TooLong(int count);
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'The letters match. Check the marks on them.'**
+  String get learnF018MarksDiffer;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed answer'**
+  String get learnF018ReviewedAnswer;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Tone'**
+  String get learnF018CatTone;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Letter marks'**
+  String get learnF018CatDiacritic;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Grammar'**
+  String get learnF018CatGrammar;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Formal or casual style'**
+  String get learnF018CatRegister;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Special letters'**
+  String get learnF018Keys;
+
+  /// Writing Practice feedback
+  ///
+  /// In en, this message translates to:
+  /// **'AI feedback for writing is not available yet. You can still practice writing here.'**
+  String get learnF018NotReleased;
 }
 
 class _AppLocalizationsDelegate

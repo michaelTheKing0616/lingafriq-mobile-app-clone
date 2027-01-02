@@ -13416,4 +13416,94 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get f035Close => 'Fermer';
+
+  @override
+  String get learnF018Check => 'Vérifier mon texte';
+
+  @override
+  String get learnF018CheckAgain => 'Vérifier à nouveau';
+
+  @override
+  String get learnF018Checking => 'Vérification de ton texte';
+
+  @override
+  String get learnF018AskTutor => 'Demander au tuteur IA';
+
+  @override
+  String get learnF018SendNotice =>
+      'Quand tu demandes un avis, ton texte est envoyé à notre tuteur IA. N\'écris pas d\'informations privées.';
+
+  @override
+  String get learnF018AiLabel =>
+      'Avis de l\'IA. Il peut contenir des erreurs. Ton texte reste tel que tu l\'as écrit.';
+
+  @override
+  String get learnF018Suggested => 'Version proposée';
+
+  @override
+  String get learnF018YouWrote => 'Tu as écrit';
+
+  @override
+  String get learnF018NoChanges => 'Le tuteur IA ne propose aucun changement.';
+
+  @override
+  String get learnF018ToneUnclear =>
+      'Le ton n\'est pas clair ici, alors nous ne devinons pas.';
+
+  @override
+  String get learnF018Unsure =>
+      'Le tuteur IA n\'est pas sûr ici, alors nous ne devinons pas.';
+
+  @override
+  String get learnF018AskSpeaker =>
+      'Demande à une personne qui parle couramment de vérifier.';
+
+  @override
+  String get learnF018Listen => 'Écouter un locuteur natif';
+
+  @override
+  String get learnF018ListenFailed => 'L\'enregistrement n\'a pas pu être lu.';
+
+  @override
+  String get learnF018Unavailable =>
+      'L\'avis de l\'IA n\'est pas disponible pour le moment. Ton texte est conservé.';
+
+  @override
+  String get learnF018Offline =>
+      'Tu es hors ligne. Connecte-toi pour avoir l\'avis de l\'IA. Ton texte est conservé.';
+
+  @override
+  String get learnF018Limit =>
+      'Tu as atteint la limite du jour pour l\'avis de l\'IA. Reviens plus tard.';
+
+  @override
+  String learnF018TooLong(int count) {
+    return 'Ton texte est trop long pour être vérifié. Reste sous $count caractères.';
+  }
+
+  @override
+  String get learnF018MarksDiffer =>
+      'Les lettres sont bonnes. Vérifie les signes.';
+
+  @override
+  String get learnF018ReviewedAnswer => 'Réponse vérifiée';
+
+  @override
+  String get learnF018CatTone => 'Ton';
+
+  @override
+  String get learnF018CatDiacritic => 'Signes sur les lettres';
+
+  @override
+  String get learnF018CatGrammar => 'Grammaire';
+
+  @override
+  String get learnF018CatRegister => 'Style formel ou familier';
+
+  @override
+  String get learnF018Keys => 'Lettres spéciales';
+
+  @override
+  String get learnF018NotReleased =>
+      'L\'avis de l\'IA sur l\'écriture n\'est pas encore disponible. Tu peux quand même t\'entraîner à écrire ici.';
 }
