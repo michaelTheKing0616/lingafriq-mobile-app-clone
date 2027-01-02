@@ -86,7 +86,7 @@ class _LessonStepState extends ConsumerState<LessonStep> {
             key: const Key('lesson-verdict'),
             title: right ? l.journeyRight : l.journeyWrong,
             body: right
-                ? '${e.word.text} · ${context.tr(e.word.gloss)}'
+                ? joinFacts([e.word.text, context.tr(e.word.gloss)])
                 : l.journeyAnswerIs(optionText(context, e, e.word)),
             tone: right ? JTone.success : JTone.danger,
           ),

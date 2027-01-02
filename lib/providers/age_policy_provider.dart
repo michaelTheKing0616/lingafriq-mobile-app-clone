@@ -1,6 +1,7 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/providers/onboarding_provider.dart';
 import 'package:lingafriq/services/capability_gate.dart';
+import 'package:lingafriq/services/journey_account_scope.dart';
 
 /// P1-022 — client policy for hiding DMs, calls, snaps, and public feed.
 class AgePolicyState {
@@ -28,6 +29,8 @@ class AgePolicyNotifier extends AsyncNotifier<AgePolicyState> {
 
   @override
   Future<AgePolicyState> build() async {
+    JourneyAccountScope.follow(ref);
+    _gate.clearCache();
     final band = ref.read(onboardingProvider.notifier).registrationAgeBand ??
         ref.read(onboardingProvider).ageCategory;
     try {

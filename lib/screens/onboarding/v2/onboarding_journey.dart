@@ -140,7 +140,7 @@ class _OnboardingJourneyState extends ConsumerState<OnboardingJourney> {
                   _Banner(l.journeyNotSaved, JTone.danger, JourneyGlyph.error)
                 else if (offline)
                   _Banner(
-                    '${l.stateYouAreOffline}. ${l.journeyOfflineBody}',
+                    joinPhrases([l.stateYouAreOffline, l.journeyOfflineBody]),
                     JTone.neutral,
                     JourneyGlyph.offline,
                     key: const Key('journey-offline'),

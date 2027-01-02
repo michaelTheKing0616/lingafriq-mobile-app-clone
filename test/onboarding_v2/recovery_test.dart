@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/providers/age_policy_provider.dart';
 import 'package:lingafriq/providers/shared_preferences_provider.dart';
+import 'package:lingafriq/screens/onboarding/v2/journey_in_app.dart';
 import 'package:lingafriq/screens/onboarding/steps/language_step.dart';
 import 'package:lingafriq/screens/onboarding/steps/plan_settings_screen.dart';
 import 'package:lingafriq/services/account_link_service.dart';
@@ -144,6 +146,63 @@ void main() {
       await c.mergeIntoAccount();
       await _drain(c);
       expect(rig.prefs.getString(AgeBandService.bandKey), 'child');
+
+      rig.age.result = AgeTierAssignmentResult(ok: true, tier: 'adult');
+      await c.catchUp();
+      expect(rig.age.sent, hasLength(1));
+      rig.now = rig.now.add(AgeBandService.retryLock);
+      await c.catchUp();
+      expect(rig.age.sent, hasLength(2));
+      expect(rig.prefs.getString(AgeBandService.bandKey), 'adult');
+    });
+  });
+
+  group('an account that took over the device', () {
+    Future<Rig> second() async {
+      final rig = await _signedIn();
+      final scope = JourneyAccountScope(rig.prefs);
+      await scope.claim('1');
+      await scope.claim('2');
+      return rig;
+    }
+
+    const shell = JourneyAppHost(child: Text('shell'));
+
+    test('adopts the tier the server holds', () async {
+      final rig = await second();
+      rig.age.known = AgeTierStatus(assigned: true, tier: 'adult');
+      final c = await rig.boot();
+      await c.catchUp();
+      expect(rig.prefs.getString(AgeBandService.bandKey), 'adult');
+      expect(c.mustAskAge, isFalse);
+    });
+
+    testWidgets('is asked for its year when the server has none', (t) async {
+      final rig = await second();
+      await rig.pump(t, home: shell);
+      expect(find.text('shell'), findsNothing);
+      await t.enterText(find.byType(EditableText), '1990');
+      await next(t);
+      expect(find.text('shell'), findsOneWidget);
+      expect(rig.age.sent, [1990]);
+      expect(rig.prefs.getString(AgeBandService.bandKey), 'adult');
+    });
+
+    test('does not inherit the previous age policy', () async {
+      final rig = await _signedIn();
+      final scope = JourneyAccountScope(rig.prefs);
+      await scope.claim('1');
+      await rig.boot();
+      final sub = rig.container.listen(agePolicyProvider, (_, _) {});
+      addTearDown(sub.close);
+      expect(
+        (await rig.container.read(agePolicyProvider.future)).ageBand,
+        'adult',
+      );
+      await scope.claim('2');
+      final after = await rig.container.read(agePolicyProvider.future);
+      expect(after.ageBand, isNull);
+      expect(after.socialSurfacesBlocked, isTrue);
     });
   });
 

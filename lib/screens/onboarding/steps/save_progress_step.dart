@@ -190,7 +190,10 @@ class _SaveProgressStepState extends ConsumerState<SaveProgressStep> {
               center: true,
               title: l.onboardingAskSave,
               body: first <= 1
-                  ? '${l.onboardingSaveDone} ${l.onboardingSaveWhy}'
+                  ? joinPhrases([
+                      l.onboardingSaveDone,
+                      l.onboardingSaveWhy,
+                    ], ' ')
                   : l.onboardingSaveWhy,
             ),
             if (kept > 0) ...[

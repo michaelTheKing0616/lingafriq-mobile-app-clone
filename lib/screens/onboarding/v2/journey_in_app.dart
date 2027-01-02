@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/providers/shared_preferences_provider.dart';
+import 'package:lingafriq/screens/onboarding/steps/age_step.dart';
 import 'package:lingafriq/screens/onboarding/steps/avatar_step.dart';
 import 'package:lingafriq/screens/onboarding/steps/home_step.dart';
 import 'package:lingafriq/screens/onboarding/steps/notification_step.dart';
 import 'package:lingafriq/screens/onboarding/steps/plan_settings_screen.dart';
 import 'package:lingafriq/screens/onboarding/v2/journey_app_exits.dart';
 import 'package:lingafriq/screens/onboarding/v2/journey_ui.dart';
+import 'package:lingafriq/services/journey_account_scope.dart';
 import 'package:lingafriq/services/notification_permission_service.dart';
 import 'package:lingafriq/utils/structured_logger.dart';
 
@@ -83,6 +85,7 @@ class JourneyAppHost extends ConsumerStatefulWidget {
 class _JourneyAppHostState extends ConsumerState<JourneyAppHost> {
   Timer? _timer;
   bool _open = false;
+  bool _askAge = false;
   late final AppLifecycleListener _life;
 
   @override
@@ -98,9 +101,23 @@ class _JourneyAppHostState extends ConsumerState<JourneyAppHost> {
 
   void _catchUp() {
     if (!mounted) return;
-    if (ref.read(_storeProvider)?.read().joined != true) return;
-    unawaited(ref.journey.checkReturn());
-    unawaited(ref.journey.catchUp());
+    final store = ref.read(_storeProvider);
+    if (store == null) return;
+    if (store.read().joined) {
+      unawaited(ref.journey.checkReturn());
+    } else if (!JourneyAccountScope(
+      ref.read(sharedPreferencesProvider).prefs,
+    ).hasPendingSync) {
+      return;
+    }
+    unawaited(_sync());
+  }
+
+  Future<void> _sync() async {
+    await ref.journey.catchUp();
+    if (!mounted) return;
+    final ask = ref.journey.mustAskAge;
+    if (ask != _askAge) setState(() => _askAge = ask);
   }
 
   @override
@@ -146,7 +163,12 @@ class _JourneyAppHostState extends ConsumerState<JourneyAppHost> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    if (!_askAge) return widget.child;
+    return JourneyFrame(
+      child: AgeStep(onAnswered: () => setState(() => _askAge = false)),
+    );
+  }
 }
 
 /// Plan, reminder and avatar rows for the profile tab.

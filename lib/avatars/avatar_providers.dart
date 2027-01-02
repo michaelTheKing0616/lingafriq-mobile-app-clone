@@ -1,3 +1,4 @@
+import 'package:lingafriq/services/journey_account_scope.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -48,6 +49,8 @@ class UserAvatarConfigNotifier extends Notifier<UserAvatarConfig> {
   
   @override
   UserAvatarConfig build() {
+    JourneyAccountScope.follow(ref);
+    _isInitialized = false;
     _initialize();
     return const UserAvatarConfig();
   }

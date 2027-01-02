@@ -134,7 +134,7 @@ class _GoalTile extends StatelessWidget {
     return JourneyPressable(
       onTap: onTap,
       checked: selected,
-      semanticLabel: '$title. $hint',
+      semanticLabel: joinPhrases([title, hint]),
       excludeChildSemantics: true,
       builder: (context, s) => AnimatedContainer(
         duration: JMotion.of(context, JMotion.fast),

@@ -468,7 +468,7 @@ class JourneyToneLens extends StatelessWidget {
     final t = context.jt;
     return Semantics(
       container: true,
-      label: '$title. $sequence',
+      label: joinPhrases([title, sequence]),
       child: ExcludeSemantics(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -572,3 +572,10 @@ class JourneyEmpty extends StatelessWidget {
     );
   }
 }
+
+/// Joins already translated phrases for display or for a screen reader.
+String joinPhrases(List<String> parts, [String separator = '. ']) =>
+    parts.join(separator);
+
+/// Joins short facts on one line.
+String joinFacts(List<String> parts) => parts.join(' · ');

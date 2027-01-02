@@ -4,6 +4,7 @@ import 'package:lingafriq/models/onboarding_answers.dart';
 import 'package:lingafriq/providers/shared_preferences_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/utils/structured_logger.dart';
+import 'package:lingafriq/services/journey_account_scope.dart';
 import 'package:lingafriq/services/offline/persisted_outbox_service.dart';
 
 class OnboardingNotifier extends Notifier<OnboardingData> {
@@ -11,6 +12,7 @@ class OnboardingNotifier extends Notifier<OnboardingData> {
   
   @override
   OnboardingData build() {
+    JourneyAccountScope.follow(ref);
     // Load saved data asynchronously after initial build
     Future.microtask(() => _loadOnboardingData());
     return OnboardingData();

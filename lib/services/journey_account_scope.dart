@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart' show Ref;
 import 'package:lingafriq/services/age_band_service.dart';
 import 'package:lingafriq/services/journey_progress_store.dart';
 import 'package:lingafriq/services/onboarding_metrics.dart';
@@ -24,6 +25,8 @@ class JourneyAccountScope {
   static const ageRecheckKey = 'onboarding_v2_age_recheck';
   static const avatarPendingKey = 'onboarding_v2_avatar_pending';
   static const outboxOwnerField = '_journey_owner';
+  static const ageRetryAtKey = 'onboarding_v2_age_retry_at';
+  static const ageNeededKey = 'onboarding_v2_age_needed';
   static const heldEventsKey = 'onboarding_v2_held_events';
 
   /// Ticks after the active account's data was swapped or removed.
@@ -37,6 +40,8 @@ class JourneyAccountScope {
     OnboardingMetrics.returnedKey,
     agePendingKey,
     ageRecheckKey,
+    ageRetryAtKey,
+    ageNeededKey,
     avatarPendingKey,
     heldEventsKey,
     'account_link_prompted_at',
@@ -57,6 +62,26 @@ class JourneyAccountScope {
     'preferred_time',
     'reminders_enabled',
   ];
+
+  /// Rebuilds [ref]'s provider when another account's data takes over.
+  static void follow(Ref ref) {
+    changes.addListener(ref.invalidateSelf);
+    ref.onDispose(() => changes.removeListener(ref.invalidateSelf));
+  }
+
+  /// True when an account switch left this account without an age band.
+  bool get needsAge =>
+      _prefs.get(ageNeededKey) == true &&
+      AgeBandService(_prefs).storedBand == null;
+
+  /// Whether any delivery to the server is outstanding.
+  bool get hasPendingSync =>
+      needsAge ||
+      [
+        agePendingKey,
+        ageRecheckKey,
+        avatarPendingKey,
+      ].any((k) => _prefs.get(k) == true);
 
   String? get owner {
     final v = _prefs.get(ownerKey);
@@ -100,6 +125,7 @@ class JourneyAccountScope {
       writes.add(_prefs.remove('$archivePrefix$userId'));
     }
     writes.add(_prefs.setString(ownerKey, userId));
+    writes.addAll(_markAge());
     _announce();
     return Future.wait(writes);
   }
@@ -122,6 +148,7 @@ class JourneyAccountScope {
       ])
         if (_prefs.containsKey(k)) _prefs.remove(k),
     ];
+    writes.addAll(_markAge());
     _announce();
     return Future.wait(writes);
   }
@@ -178,6 +205,11 @@ class JourneyAccountScope {
     }
     return writes;
   }
+
+  List<Future<bool>> _markAge() => [
+    if (AgeBandService(_prefs).storedBand == null)
+      _prefs.setBool(ageNeededKey, true),
+  ];
 
   void _announce() {
     changes.value++;

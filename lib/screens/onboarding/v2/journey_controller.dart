@@ -44,24 +44,17 @@ final ageBandServiceProvider = Provider<AgeBandService>(
   ),
 );
 
-/// Rebuilds the watching provider when another account takes over.
-void _followAccount(Ref ref) {
-  JourneyAccountScope.changes.addListener(ref.invalidateSelf);
-  ref.onDispose(
-    () => JourneyAccountScope.changes.removeListener(ref.invalidateSelf),
-  );
-}
-
 final journeyAgeSyncProvider = Provider<JourneyAgeSyncService>(
   (ref) => JourneyAgeSyncService(
     ref.watch(_prefsProvider),
     ref.watch(ageBandServiceProvider),
     ref.watch(journeyAgeGatewayProvider),
+    now: ref.watch(journeyClockProvider),
   ),
 );
 
 final onboardingMetricsProvider = Provider<OnboardingMetrics>((ref) {
-  _followAccount(ref);
+  JourneyAccountScope.follow(ref);
   return OnboardingMetrics(
     ref.watch(_prefsProvider),
     ref.watch(journeyTelemetryProvider),
@@ -170,7 +163,7 @@ class JourneyController extends Notifier<JourneyState> {
 
   @override
   JourneyState build() {
-    _followAccount(ref);
+    JourneyAccountScope.follow(ref);
     _generation = JourneyAccountScope.changes.value;
     _merged = null;
     _inApp = false;
@@ -670,12 +663,28 @@ class JourneyController extends Notifier<JourneyState> {
         ref.invalidate(notificationPermissionServiceProvider);
         if (state.progress.joined) unawaited(commitEdits());
       }
-      if (!ref.mounted || !state.progress.joined || !isSignedIn) return;
-      await _link.retryMerge();
+      if (!ref.mounted || !isSignedIn) return;
+      if (state.progress.joined) await _link.retryMerge();
       if (ref.mounted) await _deliverAccountExtras();
     } catch (e) {
       logger.warn('catch-up deferred', tag: _tag, error: e);
     }
+  }
+
+  /// Whether an account that took over this device must give its year.
+  bool get mustAskAge => ref.read(journeyAgeSyncProvider).mustAsk;
+
+  /// Stores and delivers the year of an account that skipped onboarding.
+  Future<AgeCheck> answerAgeInApp(String input) async {
+    final age = ref.read(ageBandServiceProvider);
+    final check = await age.submit(input);
+    final band = check.band;
+    if (band == null) return check;
+    await _prefs.remove(JourneyAccountScope.ageNeededKey);
+    metrics.resolveAudience(isAdult: age.storedBand == AgeBand.adult);
+    ref.invalidate(agePolicyProvider);
+    await _startAccountSync();
+    return check;
   }
 
   void _arriveHome() {

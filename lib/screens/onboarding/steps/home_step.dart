@@ -49,8 +49,10 @@ class _HomeStepState extends ConsumerState<HomeStep> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${l.journeyHomeKicker} · ${context.tr(lang.name)}'
-                        .toUpperCase(),
+                    joinFacts([
+                      l.journeyHomeKicker,
+                      context.tr(lang.name),
+                    ]).toUpperCase(),
                     style: t.overline,
                   ),
                   Semantics(
@@ -108,8 +110,10 @@ class _HomeStepState extends ConsumerState<HomeStep> {
                         Text(themeName(l, next.theme), style: t.h2),
                         const JGap(JSpace.xs),
                         Text(
-                          '${l.journeyWords(next.words.length)} · '
-                          '${l.journeyPlanMinutes(plan.minutes)}',
+                          joinFacts([
+                            l.journeyWords(next.words.length),
+                            l.journeyPlanMinutes(plan.minutes),
+                          ]),
                           style: t.small,
                         ),
                       ] else ...[
@@ -191,9 +195,10 @@ class _HomeStepState extends ConsumerState<HomeStep> {
           key: const Key('home-plan'),
           leading: const JourneyBadge(JourneyGlyph.path, size: JSpace.x3),
           title: l.journeySettingsTitle,
-          subtitle:
-              '${minutesName(l, plan.minutes)} · '
-              '${l.journeyDaysWeek(plan.daysPerWeek)}',
+          subtitle: joinFacts([
+            minutesName(l, plan.minutes),
+            l.journeyDaysWeek(plan.daysPerWeek),
+          ]),
           onTap: () => Navigator.of(context).push(planSettingsRoute()),
         ),
         const JGap(JSpace.sm),

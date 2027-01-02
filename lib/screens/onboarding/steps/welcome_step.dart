@@ -144,7 +144,8 @@ class WelcomeStep extends ConsumerWidget {
             child: Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: '${l.journeyWelcomeTop}\n'),
+                  TextSpan(text: l.journeyWelcomeTop),
+                  const TextSpan(text: '\n'),
                   TextSpan(text: l.journeyWelcomeAccent, style: t.italic),
                 ],
               ),
