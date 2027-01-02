@@ -15,7 +15,7 @@ Every `[verify] [purchase] [quote] [Unverified] [estimate]` tag in the sources i
 | UNV-E07 | ELEVATION §17.6:L2366 | Latin-only OCR mangles stacked diacritics | **Verified (P7-944)** — fixture ledger mean per-mark error 1.0; device re-capture via `integration_test/p7_944_ml_kit_ocr_capture_test.dart` | agent |
 | UNV-E08 | ELEVATION §18.4:L4270 | same, in Point & Say | **Verified via UNV-E07 / P7-944** | agent |
 | UNV-E09 | ELEVATION §18.5:L4573 | whether Pronunciation Game records audio | code trace + device test | agent |
-| UNV-E10 | ELEVATION §18.6:L5260 | micro-mentor verification/safeguarding/payment flow | route + model inspection | agent |
+| UNV-E10 | ELEVATION §18.6:L5260 | micro-mentor verification/safeguarding/payment flow | **Verified (P0-VER-10)**: verification and payment ABSENT; safeguarding partial (drawer age gate, report, consent). Gaps are G9 blockers for minors. `docs/build/verification/P0-VER-10.md` | agent |
 | UNV-E11 | ELEVATION §18.6:L5402 | consent/licensing of UGC recordings | ToS + model inspection; counsel if unclear | Tope |
 | UNV-E12 | ELEVATION §18.7:L5608 | content of the wait/loading screen | code read | agent (T1) |
 | UNV-E13 | ELEVATION §18.7:L5637 | role checks on staff tooling | authz test | agent |
