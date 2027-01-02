@@ -13506,4 +13506,38 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get learnF018NotReleased =>
       'L\'avis de l\'IA sur l\'écriture n\'est pas encore disponible. Tu peux quand même t\'entraîner à écrire ici.';
+
+  @override
+  String get f033OffTitle => 'Le Passeport n’est pas encore disponible';
+
+  @override
+  String get f033OffBody =>
+      'Nous préparons encore le test et sa notation. D’ici là, personne ne peut passer le test ni recevoir d’attestation.';
+
+  @override
+  String get f033OffUnknownBody =>
+      'Nous n’avons pas pu vérifier si le Passeport est prêt, le test reste donc fermé. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get f033MeOff => 'Pas encore disponible';
+
+  @override
+  String get f033MeUnknown => 'Indisponible pour le moment';
+
+  @override
+  String get f033Checking => 'Vérification de la disponibilité du Passeport';
+
+  @override
+  String get f033NoScoreTitle => 'La notation n’est pas disponible';
+
+  @override
+  String get f033NoScoreBody =>
+      'Notre serveur n’a pas pu noter ce test, vous n’avez donc pas reçu d’attestation. Réessayez plus tard.';
+
+  @override
+  String get f033UnsureTitle => 'Il nous faut un enregistrement plus clair';
+
+  @override
+  String get f033UnsureBody =>
+      'Nous avons enregistré votre voix, mais nous n’étions pas assez sûrs pour vous donner un niveau. Réessayez dans un endroit calme.';
 }

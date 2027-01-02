@@ -13416,4 +13416,38 @@ class AppLocalizationsZu extends AppLocalizations {
   @override
   String get learnF018NotReleased =>
       'AI feedback for writing is not available yet. You can still practice writing here.';
+
+  @override
+  String get f033OffTitle => 'Passport is not available yet';
+
+  @override
+  String get f033OffBody =>
+      'We are still getting the test and its scoring ready. Until then, no one can take the test or get a credential.';
+
+  @override
+  String get f033OffUnknownBody =>
+      'We could not check if Passport is ready, so the test stays closed. Check your connection and try again.';
+
+  @override
+  String get f033MeOff => 'Not available yet';
+
+  @override
+  String get f033MeUnknown => 'Not available right now';
+
+  @override
+  String get f033Checking => 'Checking if Passport is ready';
+
+  @override
+  String get f033NoScoreTitle => 'Scoring is not available';
+
+  @override
+  String get f033NoScoreBody =>
+      'Our server could not score this test, so you did not get a credential. Try again later.';
+
+  @override
+  String get f033UnsureTitle => 'We need a clearer recording';
+
+  @override
+  String get f033UnsureBody =>
+      'We recorded your voice, but we were not sure enough to give you a level. Try again in a quiet place.';
 }

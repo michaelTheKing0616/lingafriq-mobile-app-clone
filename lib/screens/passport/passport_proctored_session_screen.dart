@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lingafriq/design/journey/journey_glyphs.g.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/services/passport/passport_service.dart';
-import 'package:lingafriq/services/voice/audio_recording_service.dart';
 import 'package:lingafriq/utils/polie_design_tokens.dart';
 import 'package:lingafriq/screens/passport/passport_credential_screen.dart';
 import 'package:lingafriq/screens/passport/passport_gate.dart';
 
-enum _CatPhase { active, flagged, resultUnsure, error }
+enum _CatPhase { active, flagged, resultUnsure, noScore, unavailable, error }
 
 /// Opens the speaking test only for learners at A2 or above who agreed
 /// to its rules. An empty [language] means the learner's stored one.
@@ -56,7 +56,7 @@ class _Session extends ConsumerStatefulWidget {
 class _PassportProctoredSessionScreenState extends ConsumerState<_Session>
     with WidgetsBindingObserver {
   late final PassportService _svc = ref.read(passportServiceProvider);
-  final _rec = AudioRecordingService();
+  late final PassportRecorder _rec = ref.read(passportRecorderProvider);
 
   bool _busy = true;
   String? _error;
@@ -93,7 +93,19 @@ class _PassportProctoredSessionScreenState extends ConsumerState<_Session>
     }
   }
 
+  void _end(_CatPhase phase) {
+    if (!mounted) return;
+    setState(() {
+      _phase = phase;
+      _busy = false;
+    });
+  }
+
   Future<void> _bootstrap() async {
+    if (!ref.read(passportEnabledProvider)) {
+      _end(_CatPhase.unavailable);
+      return;
+    }
     try {
       setState(() {
         _busy = true;
@@ -125,6 +137,8 @@ class _PassportProctoredSessionScreenState extends ConsumerState<_Session>
           _busy = false;
         });
       }
+    } on PassportUnavailableException {
+      _end(_CatPhase.unavailable);
     } on PassportCatException catch (e) {
       setState(() {
         _error = e.code;
@@ -162,14 +176,14 @@ class _PassportProctoredSessionScreenState extends ConsumerState<_Session>
 
   Future<void> _beginRecording() async {
     if (_session == null || _phase != _CatPhase.active) return;
-    final path = await _rec.startRecording();
+    final path = await _rec.start();
     if (path == null) {
       await _reportFlag('audio_unavailable');
       return;
     }
     setState(() {
       _recordingPath = path;
-      _recordingStartedAt = DateTime.now();
+      _recordingStartedAt = _rec.now();
     });
   }
 
@@ -181,12 +195,12 @@ class _PassportProctoredSessionScreenState extends ConsumerState<_Session>
     });
     try {
       final prompt = _session!.prompts[_idx];
-      await _rec.stopRecording();
+      await _rec.stop();
       final p = _recordingPath;
       if (p == null) throw Exception('No recording path');
       final duration = _recordingStartedAt == null
           ? 0
-          : DateTime.now().difference(_recordingStartedAt!).inSeconds;
+          : _rec.now().difference(_recordingStartedAt!).inSeconds;
       if (duration < 2) {
         await _reportFlag('audio_lost');
         return;
@@ -197,13 +211,17 @@ class _PassportProctoredSessionScreenState extends ConsumerState<_Session>
         filePath: p,
         durationSec: duration,
       );
+      if (isPassportPrereqRefusal(up)) {
+        _end(_CatPhase.unavailable);
+        return;
+      }
+      if (passportUnsure(up)) {
+        _end(_CatPhase.resultUnsure);
+        return;
+      }
       final serverScore = up['itemScore'] ?? up['score'];
       if (serverScore is! num) {
-        if (!mounted) return;
-        setState(() {
-          _phase = _CatPhase.resultUnsure;
-          _busy = false;
-        });
+        _end(_CatPhase.noScore);
         return;
       }
       final itemScore = serverScore.toDouble();
@@ -257,6 +275,11 @@ class _PassportProctoredSessionScreenState extends ConsumerState<_Session>
       );
 
       if (!mounted) return;
+      if (isPassportPrereqRefusal(submitted) ||
+          !ref.read(passportEnabledProvider)) {
+        _end(_CatPhase.unavailable);
+        return;
+      }
       if (submitted['heldForReview'] == true) {
         setState(() {
           _phase = _CatPhase.flagged;
@@ -265,11 +288,8 @@ class _PassportProctoredSessionScreenState extends ConsumerState<_Session>
         });
         return;
       }
-      if (submitted['unsure'] == true) {
-        setState(() {
-          _phase = _CatPhase.resultUnsure;
-          _busy = false;
-        });
+      if (passportUnsure(submitted)) {
+        _end(_CatPhase.resultUnsure);
         return;
       }
       final token = submitted['verifyToken']?.toString() ?? '';
@@ -288,12 +308,11 @@ class _PassportProctoredSessionScreenState extends ConsumerState<_Session>
             ),
           ),
         );
-      } else if (mounted) {
-        setState(() {
-          _phase = _CatPhase.resultUnsure;
-          _busy = false;
-        });
+      } else {
+        _end(_CatPhase.noScore);
       }
+    } on PassportUnavailableException {
+      _end(_CatPhase.unavailable);
     } catch (e) {
       setState(() {
         _error = e.toString();
@@ -306,6 +325,30 @@ class _PassportProctoredSessionScreenState extends ConsumerState<_Session>
 
   @override
   Widget build(BuildContext context) {
+    final l = l10nOf(context);
+    switch (_phase) {
+      case _CatPhase.unavailable:
+        return PassportStop.unavailable(
+          context,
+          key: const Key('passport-unavailable'),
+        );
+      case _CatPhase.noScore:
+        return PassportStop(
+          key: const Key('passport-no-score'),
+          glyph: JourneyGlyph.info,
+          title: l.f033NoScoreTitle,
+          body: l.f033NoScoreBody,
+        );
+      case _CatPhase.resultUnsure:
+        return PassportStop(
+          key: const Key('passport-unsure'),
+          glyph: JourneyGlyph.waveform,
+          title: l.f033UnsureTitle,
+          body: l.f033UnsureBody,
+        );
+      case _CatPhase.active || _CatPhase.flagged || _CatPhase.error:
+        break;
+    }
     return PopScope(
       canPop: _phase != _CatPhase.active || !_rec.isRecording,
       onPopInvokedWithResult: (didPop, result) async {
@@ -355,36 +398,6 @@ class _PassportProctoredSessionScreenState extends ConsumerState<_Session>
                 foregroundColor: PolieColors.textPrimary,
               ),
               child: const Text('Back'),
-            ),
-          ),
-        ],
-      );
-    }
-
-    if (_phase == _CatPhase.resultUnsure) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'We need a clearer sample',
-            style: PolieTypography.h3(context).copyWith(color: PolieColors.textPrimary),
-          ),
-          SizedBox(height: PolieSpacing.md),
-          Text(
-            'Your speaking was recorded safely, but confidence was too low to assign a Passport level. Try again when you are in a quiet space.',
-            style: PolieTypography.body(context).copyWith(color: PolieColors.textSecondary),
-          ),
-          const Spacer(),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: PolieColors.electricTeal,
-                foregroundColor: PolieColors.obsidian,
-                minimumSize: const Size.fromHeight(48),
-              ),
-              child: const Text('Done'),
             ),
           ),
         ],

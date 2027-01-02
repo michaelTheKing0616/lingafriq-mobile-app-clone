@@ -1490,5 +1490,15 @@
   "learnF018CatGrammar": "Grammaire",
   "learnF018CatRegister": "Style formel ou familier",
   "learnF018Keys": "Lettres spéciales",
-  "learnF018NotReleased": "L'avis de l'IA sur l'écriture n'est pas encore disponible. Tu peux quand même t'entraîner à écrire ici."
+  "learnF018NotReleased": "L'avis de l'IA sur l'écriture n'est pas encore disponible. Tu peux quand même t'entraîner à écrire ici.",
+  "f033OffTitle": "Le Passeport n’est pas encore disponible",
+  "f033OffBody": "Nous préparons encore le test et sa notation. D’ici là, personne ne peut passer le test ni recevoir d’attestation.",
+  "f033OffUnknownBody": "Nous n’avons pas pu vérifier si le Passeport est prêt, le test reste donc fermé. Vérifiez votre connexion et réessayez.",
+  "f033MeOff": "Pas encore disponible",
+  "f033MeUnknown": "Indisponible pour le moment",
+  "f033Checking": "Vérification de la disponibilité du Passeport",
+  "f033NoScoreTitle": "La notation n’est pas disponible",
+  "f033NoScoreBody": "Notre serveur n’a pas pu noter ce test, vous n’avez donc pas reçu d’attestation. Réessayez plus tard.",
+  "f033UnsureTitle": "Il nous faut un enregistrement plus clair",
+  "f033UnsureBody": "Nous avons enregistré votre voix, mais nous n’étions pas assez sûrs pour vous donner un niveau. Réessayez dans un endroit calme."
 }

@@ -72,13 +72,47 @@ class PassportPortfolioResult {
   const PassportPortfolioResult({required this.prereqBlocked, required this.entries});
 }
 
+const passportPrereqCode = 'PASSPORT_PREREQ_NOT_MET';
+
+/// The server says Passport content and scoring are not ready.
+class PassportUnavailableException implements Exception {
+  const PassportUnavailableException();
+  @override
+  String toString() => passportPrereqCode;
+}
+
+/// True when a server reply carries [passportPrereqCode].
+bool isPassportPrereqRefusal(Object? data) {
+  if (data is! Map) return false;
+  final error = data['error'];
+  return data['code'] == passportPrereqCode ||
+      error == passportPrereqCode ||
+      (error is Map && error['code'] == passportPrereqCode);
+}
+
+// ApiService drops the body of a failed reply, so 403 must come through.
+bool _keep403(int? status) =>
+    status != null && ((status >= 200 && status < 300) || status == 403);
+
+Future<Response> _guarded(Future<Response> request) async {
+  final res = await request;
+  if (isPassportPrereqRefusal(res.data)) {
+    throw const PassportUnavailableException();
+  }
+  if (res.data is! Map) throw Exception('Passport request failed');
+  return res;
+}
+
 class PassportService {
   Future<PassportPortfolioResult> fetchPortfolio() async {
     await ApiService.initialize();
     try {
-      final res = await ApiService.get('/api/v2/passport/portfolio');
+      final res = await ApiService.get(
+        '/api/v2/passport/portfolio',
+        options: Options(validateStatus: _keep403),
+      );
       final data = (res.data as Map).cast<String, dynamic>();
-      if (res.statusCode == 403 && data['code'] == 'PASSPORT_PREREQ_NOT_MET') {
+      if (isPassportPrereqRefusal(data)) {
         return const PassportPortfolioResult(prereqBlocked: true, entries: []);
       }
       if (res.statusCode != 200 || data['success'] != true) {
@@ -93,7 +127,7 @@ class PassportService {
       return PassportPortfolioResult(prereqBlocked: false, entries: entries);
     } on DioException catch (e) {
       final data = e.response?.data;
-      if (e.response?.statusCode == 403 && data is Map && data['code'] == 'PASSPORT_PREREQ_NOT_MET') {
+      if (isPassportPrereqRefusal(data)) {
         return const PassportPortfolioResult(prereqBlocked: true, entries: []);
       }
       rethrow;
@@ -106,14 +140,15 @@ class PassportService {
     required Map<String, dynamic> integritySignals,
   }) async {
     await ApiService.initialize();
-    final res = await ApiService.post(
+    final res = await _guarded(ApiService.post(
       ApiContract.learningV2.passportSessions,
+      options: Options(validateStatus: _keep403),
       data: {
         'language': language,
         'proctorMode': proctorMode,
         'integritySignals': integritySignals,
       },
-    );
+    ));
     final data = (res.data as Map).cast<String, dynamic>();
     if (res.statusCode != 201 || data['success'] != true) {
       throw Exception(data['error']?.toString() ?? 'Failed to start session');
@@ -134,7 +169,10 @@ class PassportService {
 
   Future<PassportSessionStart> resumeSession(String sessionId) async {
     await ApiService.initialize();
-    final res = await ApiService.get('/api/v2/passport/sessions/$sessionId/resume');
+    final res = await _guarded(ApiService.get(
+      '/api/v2/passport/sessions/$sessionId/resume',
+      options: Options(validateStatus: _keep403),
+    ));
     final data = (res.data as Map).cast<String, dynamic>();
     if (res.statusCode == 410 && data['code'] == 'CAT_SESSION_EXPIRED') {
       throw PassportCatException('CAT_SESSION_EXPIRED');
@@ -175,14 +213,15 @@ class PassportService {
     required double itemScore,
   }) async {
     await ApiService.initialize();
-    final res = await ApiService.post(
+    final res = await _guarded(ApiService.post(
       '/api/v2/passport/sessions/$sessionId/cat-step',
+      options: Options(validateStatus: _keep403),
       data: {
         'sessionToken': sessionToken,
         'promptId': promptId,
         'itemScore': itemScore,
       },
-    );
+    ));
     final data = (res.data as Map).cast<String, dynamic>();
     if (res.statusCode != 200 || data['success'] != true) {
       throw Exception(data['error']?.toString() ?? 'CAT step failed');
@@ -210,11 +249,11 @@ class PassportService {
         filename: 'passport_prompt_$promptId.wav',
       ),
     });
-    final res = await ApiService.post(
+    final res = await _guarded(ApiService.post(
       '/api/v2/passport/sessions/$sessionId/recordings',
       data: formData,
-      options: Options(contentType: 'multipart/form-data', receiveTimeout: const Duration(seconds: 90)),
-    );
+      options: Options(contentType: 'multipart/form-data', receiveTimeout: const Duration(seconds: 90), validateStatus: _keep403),
+    ));
     if (res.statusCode != 201 || res.data is! Map) {
       throw Exception('Upload failed');
     }
@@ -233,15 +272,16 @@ class PassportService {
     required Map<String, dynamic> integritySignals,
   }) async {
     await ApiService.initialize();
-    final res = await ApiService.post(
+    final res = await _guarded(ApiService.post(
       '/api/v2/passport/sessions/$sessionId/submit',
+      options: Options(validateStatus: _keep403),
       data: {
         'sessionToken': sessionToken,
         'recordings': recordings,
         'rubric': rubric,
         'integritySignals': integritySignals,
       },
-    );
+    ));
     if (res.statusCode != 200 || res.data is! Map) {
       throw Exception('Submit failed');
     }

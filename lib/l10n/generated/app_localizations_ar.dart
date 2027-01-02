@@ -13465,4 +13465,38 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get learnF018NotReleased =>
       'ملاحظات الذكاء الاصطناعي على الكتابة غير متاحة بعد. ما زال بإمكانك التدرّب على الكتابة هنا.';
+
+  @override
+  String get f033OffTitle => 'جواز السفر غير متاح بعد';
+
+  @override
+  String get f033OffBody =>
+      'ما زلنا نجهّز الاختبار وطريقة تقييمه. وحتى ذلك الحين، لا يمكن لأحد إجراء الاختبار أو الحصول على شهادة.';
+
+  @override
+  String get f033OffUnknownBody =>
+      'تعذّر التحقق من جاهزية جواز السفر، لذا يبقى الاختبار مغلقًا. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get f033MeOff => 'غير متاح بعد';
+
+  @override
+  String get f033MeUnknown => 'غير متاح الآن';
+
+  @override
+  String get f033Checking => 'جارٍ التحقق من جاهزية جواز السفر';
+
+  @override
+  String get f033NoScoreTitle => 'التقييم غير متاح';
+
+  @override
+  String get f033NoScoreBody =>
+      'لم يتمكن خادمنا من تقييم هذا الاختبار، لذا لم تحصل على شهادة. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get f033UnsureTitle => 'نحتاج إلى تسجيل أوضح';
+
+  @override
+  String get f033UnsureBody =>
+      'سجّلنا صوتك، لكننا لم نكن متأكدين بما يكفي لتحديد مستواك. حاول مرة أخرى في مكان هادئ.';
 }

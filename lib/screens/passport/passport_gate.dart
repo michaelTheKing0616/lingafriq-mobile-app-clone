@@ -8,12 +8,14 @@ import 'package:lingafriq/screens/onboarding/steps/home_step.dart' show MenuRow;
 import 'package:lingafriq/screens/onboarding/v2/journey_app_exits.dart'
     show openPlacementRetake;
 import 'package:lingafriq/screens/onboarding/v2/journey_ui.dart';
+import 'package:lingafriq/screens/passport/passport_availability.dart';
 import 'package:lingafriq/screens/passport/passport_proctored_session_screen.dart';
 import 'package:lingafriq/services/journey_account_scope.dart';
-import 'package:lingafriq/services/passport/passport_service.dart';
 import 'package:lingafriq/utils/structured_logger.dart';
 import 'package:lingafriq/utils/supported_languages.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+export 'package:lingafriq/screens/passport/passport_availability.dart';
 
 const _tag = 'passport';
 
@@ -53,19 +55,17 @@ String passportLanguage(String raw) {
       v;
 }
 
-typedef LevelCheckOpener =
-    Future<void> Function(BuildContext context, {String? language});
-
-final passportServiceProvider = Provider<PassportService>(
-  (ref) => PassportService(),
-);
+typedef LevelCheckOpener = Future<void> Function(
+  BuildContext context, {
+  String? language,
+});
 
 final passportLevelCheckProvider = Provider<LevelCheckOpener>(
   (ref) => openPlacementRetake,
 );
 
-/// F-033 AC1: keeps Passport closed below A2 and asks for consent before
-/// any session starts.
+/// F-033 AC1: keeps Passport closed while it is unavailable or below A2,
+/// and asks for consent before any session starts.
 class PassportGate extends ConsumerStatefulWidget {
   const PassportGate({super.key, required this.language, required this.child});
 
@@ -154,7 +154,23 @@ class _PassportGateState extends ConsumerState<PassportGate> {
   Widget build(BuildContext context) {
     final language = _language;
     final access = passportAccess(_level);
-    if (_agreed && language != null && access == PassportAccess.open) {
+    final available = settledAvailability(
+      ref.watch(passportAvailabilityProvider),
+    );
+    if (available == PassportAvailability.closed ||
+        available == PassportAvailability.unknown) {
+      return PassportStop.unavailable(
+        context,
+        key: const Key('passport-unavailable'),
+        onRetry: available == PassportAvailability.unknown
+            ? () => ref.invalidate(passportAvailabilityProvider)
+            : null,
+      );
+    }
+    if (_agreed &&
+        available == PassportAvailability.open &&
+        language != null &&
+        access == PassportAccess.open) {
       return widget.child(language);
     }
     final l = l10nOf(context);
@@ -178,9 +194,11 @@ class _PassportGateState extends ConsumerState<PassportGate> {
       onPressed: _leave,
     );
 
-    if (!_loaded) {
+    if (!_loaded || available == null) {
       return page('passport-loading', [
-        JourneySkeleton(semanticLabel: l.f033Loading),
+        JourneySkeleton(
+          semanticLabel: available == null ? l.f033Checking : l.f033Loading,
+        ),
       ]);
     }
     if (_failed) {
@@ -326,27 +344,38 @@ class _Rules extends StatelessWidget {
 }
 
 /// Way into Passport from the Me tab.
-class PassportEntry extends StatelessWidget {
+class PassportEntry extends ConsumerWidget {
   const PassportEntry({super.key});
 
   @override
-  Widget build(BuildContext context) => JourneyTheme(
-    child: Builder(
-      builder: (context) => Padding(
-        padding: const EdgeInsets.only(bottom: JSpace.sm),
-        child: MenuRow(
-          key: const Key('me-passport'),
-          leading: const JourneyBadge(JourneyGlyph.shield, size: JSpace.x3),
-          title: l10nOf(context).f033Name,
-          subtitle: l10nOf(context).f033MeHint,
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  const PassportProctoredSessionScreen(language: ''),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = l10nOf(context);
+    final hint = switch (settledAvailability(
+      ref.watch(passportAvailabilityProvider),
+    )) {
+      PassportAvailability.open => l.f033MeHint,
+      PassportAvailability.closed => l.f033MeOff,
+      PassportAvailability.unknown => l.f033MeUnknown,
+      null => l.f033Checking,
+    };
+    return JourneyTheme(
+      child: Builder(
+        builder: (context) => Padding(
+          padding: const EdgeInsets.only(bottom: JSpace.sm),
+          child: MenuRow(
+            key: const Key('me-passport'),
+            leading: const JourneyBadge(JourneyGlyph.shield, size: JSpace.x3),
+            title: l.f033Name,
+            subtitle: hint,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    const PassportProctoredSessionScreen(language: ''),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

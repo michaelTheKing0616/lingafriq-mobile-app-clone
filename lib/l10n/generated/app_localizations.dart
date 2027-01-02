@@ -23155,6 +23155,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI feedback for writing is not available yet. You can still practice writing here.'**
   String get learnF018NotReleased;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport is not available yet'**
+  String get f033OffTitle;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'We are still getting the test and its scoring ready. Until then, no one can take the test or get a credential.'**
+  String get f033OffBody;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not check if Passport is ready, so the test stays closed. Check your connection and try again.'**
+  String get f033OffUnknownBody;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get f033MeOff;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available right now'**
+  String get f033MeUnknown;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking if Passport is ready'**
+  String get f033Checking;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoring is not available'**
+  String get f033NoScoreTitle;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Our server could not score this test, so you did not get a credential. Try again later.'**
+  String get f033NoScoreBody;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'We need a clearer recording'**
+  String get f033UnsureTitle;
+
+  /// F-033 UI copy.
+  ///
+  /// In en, this message translates to:
+  /// **'We recorded your voice, but we were not sure enough to give you a level. Try again in a quiet place.'**
+  String get f033UnsureBody;
 }
 
 class _AppLocalizationsDelegate
