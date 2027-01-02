@@ -207,3 +207,4 @@ A row is required for: skipped acceptance criteria, allowlist leftovers, unmeasu
 | OW-195 | open | P1-006 | Release APK scan is wired but has not run. Leonardo keys have no prefix, so only the symbol guard covers them. Revocation waits on EXT-21. |
 | OW-196 | open | P1-003 | `secrets-scan` must be made a required check on `main` by Tope. |
 | OW-197 | open | P1-005 | The rotation schedule starts only once merged to the default branch. |
+| OW-198 | open | F-026 | Backend must send an AI marker (provenance.ai_assisted or ai_generated) and review_status on generated articles; the only known backend model has neither, nor a vocabulary list. Confirm field names against cultureArticleGenerator. |

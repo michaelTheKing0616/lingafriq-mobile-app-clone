@@ -5,14 +5,18 @@ phase: P7
 epic: E-P7-HUBS
 hub: Speak
 gate: HUB
-status: Draft
+status: Done
 evidence:
-- "Audited 2027-01-02: partial. Met: AC1, AC3, AC4"
-- "AC2 open: Tap-a-line Tone Lens/gloss sheet was removed; save posts directly online and swallows errors."
-- "Live: lib/screens/chat/lingchat_ai_conversation_screen.dart, lib/features/polie_workspace/mode_surface/polie_workspace_mode_conversation_bubble.dart, lib/services/ai/polie_voice_input_service.dart, lib/services/ai/polie_conversation_stream_service.dart"
-- "test/screens/ai_chat/polie_consolidation_test.dart"
-- "test/features/polie_workspace/polie_workspace_module_test.dart"
-- "Next: Restore showPoliePhraseSheet from commit 5a2c80ef on conversation bubble taps, with Tone Lens, gloss, and save-phrase through PersistedOutboxService."
+- "lib/features/polie_workspace/lingai_phrase_details.dart"
+- "lib/features/polie_workspace/mode_surface/polie_workspace_mode_phrase_sheet.dart"
+- "lib/features/polie_workspace/mode_surface/polie_workspace_mode_phrase_actions.dart"
+- "lib/services/learning/lingai_saved_phrase_outbox.dart"
+- "lib/features/polie_workspace/mode_surface/polie_workspace_mode_conversation_bubble.dart"
+- "lib/services/offline/persisted_outbox_service.dart"
+- "lib/config/sync_outbox_operation_types.dart"
+- "test/features/polie_workspace/lingai_phrase_sheet_test.dart"
+- "test/features/polie_workspace/lingai_phrase_sheet_flow_test.dart"
+- "Independent review: PASS"
 user_facing: true
 p0_area: true
 external_blockers: []

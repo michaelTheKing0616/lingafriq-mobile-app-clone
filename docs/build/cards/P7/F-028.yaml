@@ -91,13 +91,13 @@ risks: []
 gate: HUB
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
 evidence:
-- "Audited 2027-01-02: todo. Met: none"
-- "AC1 open: Only licence is shown; contributor credit and consent status are absent from model and screen."
-- "Live: lib/screens/heritage/flb_heritage_detail_screen.dart, lib/screens/heritage/flb_heritage_archive_screen.dart"
-- "test/screens/heritage/flb_heritage_missing_content_route_test.dart"
-- "Next: Parse contributor and consent fields in CultureContent and show them on FlbHeritageDetailScreen, stating honestly when missing."
+- "lib/models/culture_content_model.dart"
+- "lib/screens/heritage/flb_heritage_detail_screen.dart"
+- "lib/services/flb_heritage_service.dart"
+- "test/screens/heritage/flb_heritage_provenance_test.dart"
+- "Independent review: PASS"
 skills:
   worker:
   - prime/mobile-app-ui-design

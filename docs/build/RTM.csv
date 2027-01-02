@@ -1887,11 +1887,11 @@ F-027.D,ELEVATION,§18.3:L3881,requirement,[3] Milestones are generic.,P1,agent,
 F-027.E,ELEVATION,§18.3:L3882,requirement,"[3] Family milestones for heritage learners: ""Greeted grandma in Yoruba"", ""Understood a",P1,agent,F-027,Mapped
 F-027.U,ELEVATION,§18.3:L3885,requirement,[3] Timeline with photos and voice memories; private by default. Rendered on,P1,agent,F-027,Mapped
 F-027.L,ELEVATION,§18.3:L3887,requirement,[3] Me → Heritage; Today celebrates milestones.,P1,agent,F-027,Mapped
-F-028,ELEVATION,§18.3:L3888-L3899,requirement,FLB Heritage Archive,P1,agent,F-028,Mapped
-F-028.D,ELEVATION,§18.3:L3893,requirement,[3] Provenance and licensing of items are unclear.,P1,agent,F-028,Mapped
-F-028.E,ELEVATION,§18.3:L3894,requirement,"[3] The Living Archive (Wave 4 languages): folktales, praise poetry (oríkì), songs",P1,agent,F-028,Mapped
-F-028.U,ELEVATION,§18.3:L3897,requirement,"[3] Museum-like detail pages with audio first, then text. Rendered on the",P1,agent,F-028,Mapped
-F-028.L,ELEVATION,§18.3:L3899,requirement,[3] Learn → Culture → Archive.,P1,agent,F-028,Mapped
+F-028,ELEVATION,§18.3:L3888-L3899,requirement,FLB Heritage Archive,P1,agent,F-028,Verified-Done
+F-028.D,ELEVATION,§18.3:L3893,requirement,[3] Provenance and licensing of items are unclear.,P1,agent,F-028,Verified-Done
+F-028.E,ELEVATION,§18.3:L3894,requirement,"[3] The Living Archive (Wave 4 languages): folktales, praise poetry (oríkì), songs",P1,agent,F-028,Verified-Done
+F-028.U,ELEVATION,§18.3:L3897,requirement,"[3] Museum-like detail pages with audio first, then text. Rendered on the",P1,agent,F-028,Verified-Done
+F-028.L,ELEVATION,§18.3:L3899,requirement,[3] Learn → Culture → Archive.,P1,agent,F-028,Verified-Done
 F-029,ELEVATION,§18.3:L3900-L3911,requirement,Dialect Preference,P1,agent,F-029,Mapped
 F-029.D,ELEVATION,§18.3:L3905,requirement,[3] Dialect choice doesn't change content (no dialect-tagged content yet).,P1,agent,F-029,Mapped
 F-029.E,ELEVATION,§18.3:L3906,requirement,[3] Real dialect lanes: audio variants per item (Ọ̀yọ́ vs Ìjẹ̀bú Yoruba;,P1,agent,F-029,Mapped
@@ -1922,11 +1922,11 @@ F-034.D,ELEVATION,§18.3:L3971,requirement,"[3] Lessons end without consolidatio
 F-034.E,ELEVATION,§18.3:L3972,requirement,"[3] Revive as the 60-second recap after every lesson: three retrieval questions,",P1,agent,F-034,Mapped
 F-034.U,ELEVATION,§18.3:L3975,requirement,"[3] Card stack with large type; one celebratory moment, not confetti spam.",P1,agent,F-034,Mapped
 F-034.L,ELEVATION,§18.3:L3977,requirement,[3] End of every lesson (Learn → lesson → recap).,P1,agent,F-034,Mapped
-F-035,ELEVATION,§18.4:L3979-L4003,requirement,Polie AI Tutor workspace,P1,agent,F-035,Mapped
-F-035.D,ELEVATION,§18.4:L3994,requirement,"[4] 6,485-line god screen. Client keys (P0-3). No streaming on the backend",P1,agent,F-035,Mapped
-F-035.E,ELEVATION,§18.4:L3996,requirement,[4] Polie becomes a voice-first companion: hold-to-talk with live transcript and Tone,P1,agent,F-035,Mapped
-F-035.U,ELEVATION,§18.4:L4000,requirement,"[4] Chat surface with large target-language text (18 sp+), a gloss on",P1,agent,F-035,Mapped
-F-035.L,ELEVATION,§18.4:L4003,requirement,[4] Speak tab (root) → Polie.,P1,agent,F-035,Mapped
+F-035,ELEVATION,§18.4:L3979-L4003,requirement,Polie AI Tutor workspace,P1,agent,F-035,Verified-Done
+F-035.D,ELEVATION,§18.4:L3994,requirement,"[4] 6,485-line god screen. Client keys (P0-3). No streaming on the backend",P1,agent,F-035,Verified-Done
+F-035.E,ELEVATION,§18.4:L3996,requirement,[4] Polie becomes a voice-first companion: hold-to-talk with live transcript and Tone,P1,agent,F-035,Verified-Done
+F-035.U,ELEVATION,§18.4:L4000,requirement,"[4] Chat surface with large target-language text (18 sp+), a gloss on",P1,agent,F-035,Verified-Done
+F-035.L,ELEVATION,§18.4:L4003,requirement,[4] Speak tab (root) → Polie.,P1,agent,F-035,Verified-Done
 F-036,ELEVATION,§18.4:L4004-L4019,requirement,Tutor: Dialogue mode,P1,agent,F-036,Mapped
 F-036.D,ELEVATION,§18.4:L4010,requirement,[4] Client key dependency (P0-3): in release builds these modes fail and,P1,agent,F-036,Mapped
 F-036.E,ELEVATION,§18.4:L4012,requirement,"[4] Scripted-goal dialogues (""order food"", ""ask directions"") where Polie improvises inside",P1,agent,F-036,Mapped

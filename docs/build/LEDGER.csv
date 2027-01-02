@@ -1000,3 +1000,6 @@ P0-VER-12,build,T4,grok-5,n/a,n/a,1,pass,Recorded the anchored splash screen and
 P0-VER-20,build,T4,grok-5,n/a,n/a,1,pass,"Nine searches found 11 candidates; the CTexT/SADiLaR analyser is the open candidate, with maturity unconfirmed."
 P0-VER-10,build,T4,grok-5,n/a,n/a,1,pass,"Verification, payment, route/booking age check and blocking are ABSENT in the client and linked to G9 as blockers for minors."
 P1-001,build,T4,grok-5,n/a,n/a,1,blocked,Tooling rehearsed; revocation and purge are human-run
+F-035,build,T4,grok-5,n/a,n/a,1,pass,"Old sheet was dropped without a stated reason in the LingAI redesign (96787521) right after saves moved to Living Dictionary (603b8c67); the new sheet keeps inline translations and that destination, shows the reply's own meaning plus per-word gloss and Tone Lens, and saves through the outbox."
+F-028,build,T4,grok-5,n/a,n/a,1,pass,"Detail shows licence, contributor and consent, stating when each is missing; withdrawn or refused items are hidden. Consent values depend on the backend sending consent_status or consent_recorded."
+F-026,build,T4,grok-5,n/a,n/a,1,draft,Client shows an AI draft/review label above the body and saves article words to My Words with no client AI calls.
