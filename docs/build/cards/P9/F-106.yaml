@@ -106,6 +106,7 @@ evidence:
 - "Live: lib/screens/village/village_cafe_screen.dart"
 - "test/screens/village/village_cafe_honesty_test.dart"
 - "Next: Gate village-cafe with AgePolicyRouteShell; list social-audio practice rooms as tables using cefrLevel and practiceTopic, with a prompt before join."
+- "Client age gate added 2027-01-02 by P3-052 (village-cafe route): lib/navigation/minor_gates.dart, test/navigation/minor_gates_test.dart. Server enforcement unverified."
 skills:
   worker:
   - prime/mobile-app-ui-design

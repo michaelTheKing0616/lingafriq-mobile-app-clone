@@ -5,14 +5,18 @@ phase: P7
 epic: E-P7-HUBS
 hub: Speak
 gate: HUB
-status: Draft
+status: Done
 evidence:
-- "Audited 2027-01-02: partial. Met: AC1"
-- "AC2 open: No weekly refresh or single actionable suggestion on coach insights."
-- "AC3 open: Profile and progress screens do not show conversation analytics metrics."
-- "Live: lib/screens/ai_chat/conversation_analytics_screen.dart, lib/services/conversation_analytics_service.dart"
-- "test/screens/ai_chat/conversation_analytics_test.dart"
-- "Next: Add one weekly suggestion derived from stored corrections to ConversationAnalyticsScreen and link the same screen from ProgressDashboardScreen."
+- "lib/services/conversation_analytics_scope.dart"
+- "lib/services/conversation_analytics_service.dart"
+- "lib/providers/auth_provider.dart"
+- "lib/services/offline/persisted_outbox_service.dart"
+- "lib/features/polie_workspace/build_host/polie_workspace_host_state.dart"
+- "lib/screens/progress/progress_coach_section.dart"
+- "lib/screens/ai_chat/weekly_suggestion.dart"
+- "test/services/conversation_analytics_scope_test.dart"
+- "test/screens/ai_chat/weekly_suggestion_test.dart"
+- "Independent review: PASS"
 user_facing: true
 p0_area: false
 external_blockers: []

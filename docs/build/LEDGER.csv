@@ -1003,3 +1003,25 @@ P1-001,build,T4,grok-5,n/a,n/a,1,blocked,Tooling rehearsed; revocation and purge
 F-035,build,T4,grok-5,n/a,n/a,1,pass,"Old sheet was dropped without a stated reason in the LingAI redesign (96787521) right after saves moved to Living Dictionary (603b8c67); the new sheet keeps inline translations and that destination, shows the reply's own meaning plus per-word gloss and Tone Lens, and saves through the outbox."
 F-028,build,T4,grok-5,n/a,n/a,1,pass,"Detail shows licence, contributor and consent, stating when each is missing; withdrawn or refused items are hidden. Consent values depend on the backend sending consent_status or consent_recorded."
 F-026,build,T4,grok-5,n/a,n/a,1,draft,Client shows an AI draft/review label above the body and saves article words to My Words with no client AI calls.
+P4-052,build,T4,grok-5,n/a,n/a,1,draft,"Kit-driven HONORIFIC_MISMATCH linter (100% coverage, in CI); every respect-sensitive item routes to a linguist and cannot auto-publish. A register that disallows nothing now fails with HONORIFIC_FORMS_MISSING."
+P3-064,build,T4,grok-5,n/a,n/a,1,draft,"CI scan confirms 25/25 REV items reachable from lib/main.dart with card-matched routes and hubs, and a drop of 31 net of consolidation (5 via replacement screens). The live walk now ignores the unbuilt HomeTabMaterial3 and the dead village-map fallbacks."
+P3-052,build,T4,grok-5,n/a,n/a,1,draft,"Review fixes: gated the roster requests push and the classroom roster, assignments and privacy routes, put speaker-queue behind ClassroomAgeGate, and hid the imported-lesson UGC save action for non-adults."
+F-045,build,T4,grok-5,n/a,n/a,1,pass,"Chat insights are stored, cached and synced per account, legacy device-wide data is discarded, and account deletion removes them."
+F-060,build,T4,grok-5,n/a,n/a,1,draft,"Say-it bonus is gated by gameKitRealScorerLiveForGame; while closed, no audio is uploaded and the practice-mode banner stays."
+F-018,build,T4,grok-5,n/a,n/a,1,draft,"Free writing feedback goes through the tutor_correct gateway mode behind the default-off release flag; fixed scores are gone, the diacritic bar is live, tabs now switch, and no learner text is stored."
+F-106,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-108,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-111,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-112,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-119,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-121,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-122,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-123,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-124,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-126,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-127,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-128,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-129,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-130,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-132,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-133,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added

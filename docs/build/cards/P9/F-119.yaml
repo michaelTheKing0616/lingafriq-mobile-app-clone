@@ -116,6 +116,7 @@ evidence:
 - "Live: lib/screens/social/challenge_friend_screen.dart"
 - "test/screens/social/friend_quests_honesty_test.dart"
 - "Next: Wrap ChallengeFriendScreen in AgePolicyRouteShell inside play_game_launch.dart and open the server-verified CircleQuestScreen from CirclesScreen."
+- "Client age gate added 2027-01-02 by P3-052 (Challenge a Friend from Play hub, challenge-friend, friend-quests, create-friend-quest routes, Friend Quests drawer entry): lib/navigation/minor_gates.dart, test/navigation/minor_gates_test.dart. Server enforcement unverified."
 skills:
   worker:
   - prime/mobile-app-ui-design

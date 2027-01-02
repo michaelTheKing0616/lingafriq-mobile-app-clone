@@ -118,6 +118,7 @@ evidence:
 - "test/screens/village/practice_session_safety_test.dart"
 - "test/screens/village/session_summary_honesty_test.dart"
 - "Next: Wrap the three practice routes in AgePolicyRouteShell, pass a real roomId from setup, and show LiveKit active speakers."
+- "Client age gate added 2027-01-02 by P3-052 (practice-room-setup, practice-session, practice-room-collaborative and session-summary routes): lib/navigation/minor_gates.dart, test/navigation/minor_gates_test.dart. Server enforcement unverified."
 skills:
   worker:
   - prime/mobile-app-ui-design

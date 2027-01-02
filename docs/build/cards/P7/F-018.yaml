@@ -98,12 +98,12 @@ gate: HUB
 external_blockers: []
 status: Draft
 evidence:
-- "Audited 2027-01-02: partial. Met: AC3"
-- "AC1 open: Client key removed, but free writing gets no feedback; nothing calls the AI gateway."
-- "AC2 open: No uncertainty copy; mismatches always show a fixed 60/100 and unavailable feedback shows 0/100."
-- "Live: lib/screens/content/writing_practice_screen.dart"
-- "test/screens/content/writing_practice_diacritics_test.dart"
-- "Next: Send free writing through the existing backend AI gateway, hide numeric scores when unsure, and attach DiacriticKeyboardBar to the answer field."
+- "lib/services/writing_feedback_service.dart"
+- "lib/screens/content/writing_feedback_panel.dart"
+- "lib/screens/content/writing_practice_screen.dart"
+- "test/screens/content/writing_practice_feedback_test.dart"
+- "Independent review: PASS"
+- "Open: AC1 and AC2 stay hidden until E-P6-SCORER ships (hard stop H1): AI feedback needs the gamekit_real_speaking_scorer flag on and a populated FeatureFlagService passed to WritingFeedbackGate. Confirm the uncertainty field names against tutorCorrect.ts; the client accepts common aliases."
 skills:
   worker:
   - prime/mobile-app-ui-design

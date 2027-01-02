@@ -125,6 +125,7 @@ evidence:
 - "test/navigation/legacy_tribe_routes_circles_test.dart"
 - "test/screens/village/circles_ui_pass_test.dart"
 - "Next: Point tribe-selection routes and the drawer entry to CirclesScreen, and wrap every Circles entry in AgePolicyRouteShell."
+- "Client age gate added 2027-01-02 by P3-052 (Circles (no guardian-approval filter in CirclesScreen): Village hub, village-circles, tribe-hub, tribe-discovery, my-tribe, tribe-selection routes, My Tribes in both drawers, leaderboard pick-tribe push, social-hub): lib/navigation/minor_gates.dart, test/navigation/minor_gates_test.dart. Server enforcement unverified."
 skills:
   worker:
   - prime/mobile-app-ui-design

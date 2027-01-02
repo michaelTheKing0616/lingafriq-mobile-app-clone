@@ -103,12 +103,11 @@ inherits: FEATURE_BASE
 gate: HUB
 status: Draft
 evidence:
-- "Audited 2027-01-02: partial. Met: AC1, AC2"
-- "AC3 open: Reads undocumented top-level score fields; the known scorer payload carries syllable verdicts and a nested tone score."
-- "Live: lib/screens/games/picture_word_association_screen.dart"
-- "test/screens/games/picture_word_association_screen_test.dart"
+- "lib/screens/games/picture_word_say_it.dart"
+- "lib/screens/games/picture_word_association_screen.dart"
 - "test/screens/games/picture_word_say_it_test.dart"
-- "Next: Score the say-it bonus through RealScorerSpeakingEngine so it uses the documented syllable payload and shared confidence gate."
+- "Independent review: PASS"
+- "Open: AC3 stays hidden until E-P6-SCORER ships (hard stop H1). Going live needs the gamekit_real_speaking_scorer flag on, picture_word_association added to gameKitRealScorerAdapterPassingGameIds after its P8-910 adapter check, and a populated FeatureFlagService passed to PictureWordScorerGate."
 user_facing: true
 risks: []
 dod_evidence:

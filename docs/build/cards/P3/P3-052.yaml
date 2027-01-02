@@ -93,12 +93,19 @@ gate: G3
 external_blockers: []
 status: Draft
 evidence:
-- "Audited 2027-01-02: partial. Met: AC1, AC3, AC4, AC5"
-- "AC2 open: VillagesHubScreen always opens as adult, so Village locked states never show; feed entry is only hidden"
-- "Live: lib/providers/age_policy_provider.dart, lib/navigation/hub_village.dart, lib/screens/village/circles_screen.dart, lib/screens/tabs_view/app_drawer/app_drawer_material3.dart"
-- "test/navigation/hub_village_test.dart"
-- "test/screens/p1_022_age_policy_test.dart"
-- "Next: Derive VillagesHubScreen audience from agePolicyProvider so minors get guardian-locked states, keep School open for them, and add a widget test."
+- "lib/navigation/minor_gates.dart"
+- "test/navigation/minor_gates_test.dart"
+- "lib/screens/village/villages_hub_screen.dart"
+- "lib/navigation/hub_village.dart"
+- "lib/my_app.dart"
+- "lib/navigation/play_game_launch.dart"
+- "lib/screens/tabs_view/app_drawer/app_drawer_material3.dart"
+- "lib/screens/tabs_view/app_drawer/app_drawer.dart"
+- "lib/screens/gamification/leaderboard_screen.dart"
+- "lib/screens/classroom/classroom_roster_screen.dart"
+- "lib/screens/media/import_media_screen_enhanced.dart"
+- "Independent review: PASS"
+- "Open: AC1: Circles is fully locked for minors; a guardian-approved-only Circles view still needs building. Server-side enforcement for AC2, AC3, AC5 and the F-card gates could not be verified because the backend repo is unavailable. classroom-assignments-v2 is now adult-only as review asked, so teens lose its speaking-submission action."
 skills:
   worker:
   - prime/mobile-app-ui-design

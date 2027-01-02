@@ -15,6 +15,7 @@ evidence:
 - "Live: lib/screens/ugc/ugc_hub_screen.dart, lib/screens/ugc/create_lesson_screen.dart, lib/screens/ugc/ugc_validation_feedback_screen.dart"
 - "test/screens/ugc/ugc_honesty_test.dart"
 - "Next: Gate every UGC entry on age and stored CEFR level, run validation on submit, and pass its result to the feedback screen."
+- "Client age gate added 2027-01-02 by P3-052 (ugc route, Village create with verify and contribute, Create Content entry in both drawers, Save Lesson action in Import Media): lib/navigation/minor_gates.dart, test/navigation/minor_gates_test.dart. Server enforcement unverified."
 size: M
 token_budget: 80000
 user_facing: true

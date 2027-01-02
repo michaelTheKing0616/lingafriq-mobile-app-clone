@@ -15,6 +15,7 @@ evidence:
 - "Live: lib/navigation/village_corrections_page.dart"
 - "test/screens/village/village_corrections_honesty_test.dart"
 - "Next: Open CommunityCorrectionsScreen (v2 access check) from Village corrections behind AgePolicyRouteShell and render an inline word diff."
+- "Client age gate added 2027-01-02 by P3-052 (Village corrections place; CommunityCorrectionsScreen via gated social-hub): lib/navigation/minor_gates.dart, test/navigation/minor_gates_test.dart. Server enforcement unverified."
 size: M
 token_budget: 80000
 user_facing: true

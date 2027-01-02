@@ -62,13 +62,11 @@ gate: G3
 external_blockers: []
 status: Draft
 evidence:
-- "Audited 2027-01-02: partial. Met: none"
-- "AC1 open: Revived screens are imported from main, but no scan confirms 25 REV items or the net drop"
-- "AC2 open: REPO_MAP.md maps most REV ids to wrong files with no route or hub"
-- "AC3 open: No CI gate names unreachable REV items"
-- "Live: lib/screens/social/revived_social_screens.dart, lib/navigation/hub_village.dart"
-- "test/screens/social/revived_social_test.dart"
-- "Next: Add scripts/nav/reachability_scan.py with an explicit REV-01..25 file/route/hub table and run it in .github/workflows/audit.yml."
+- "scripts/nav/reachability_scan.py"
+- "test/scripts/reachability_scan_test.py"
+- ".github/workflows/audit.yml"
+- "Independent review: PASS"
+- "Open: Dart wiring needed: the /village/chat-search route key in lib/my_app.dart never matches; REV-04, REV-14, REV-17, REV-19, REV-22..25 and two REV-15 tips have no entry from the live tab shell. Raw unreachable screen count is still 78 because later work added unwired screens."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

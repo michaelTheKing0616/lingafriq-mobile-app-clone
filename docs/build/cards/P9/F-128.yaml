@@ -14,6 +14,7 @@ evidence:
 - "Live: lib/screens/wa/wa_status_list_screen.dart, lib/screens/wa/wa_status_create_screen.dart, lib/screens/wa/wa_status_view_screen.dart"
 - "test/screens/wa/wa_status_honesty_test.dart"
 - "Next: Wrap all wa-status routes and the Village status page in AgePolicyRouteShell."
+- "Client age gate added 2027-01-02 by P3-052 (Village status place and wa-status, wa-status-create, wa-status-view routes): lib/navigation/minor_gates.dart, test/navigation/minor_gates_test.dart. Server enforcement unverified."
 size: M
 token_budget: 80000
 user_facing: true

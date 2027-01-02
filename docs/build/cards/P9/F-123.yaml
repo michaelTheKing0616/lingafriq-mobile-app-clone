@@ -14,6 +14,7 @@ evidence:
 - "AC4 open: ancestral_tree route has no age gate and no live entry."
 - "test/screens/social/ancestral_tree_honesty_test.dart"
 - "Next: Checklist: backend adds family-tree nodes with kinship, tone-marked names, owner-only visibility and invites; then build the client tree."
+- "Client age gate added 2027-01-02 by P3-052 (ancestral_tree route): lib/navigation/minor_gates.dart, test/navigation/minor_gates_test.dart. Server enforcement unverified."
 size: M
 token_budget: 80000
 user_facing: true

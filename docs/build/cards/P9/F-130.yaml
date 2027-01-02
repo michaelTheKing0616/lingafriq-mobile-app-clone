@@ -13,6 +13,7 @@ evidence:
 - "Live: lib/screens/snap/snap_story_feed_screen.dart, lib/screens/snap/snap_camera_screen.dart, lib/screens/snap/snap_streaks_screen.dart, lib/providers/snap_provider.dart"
 - "test/screens/snap/snaps_honesty_test.dart"
 - "Next: Replace the Village clips target with ClipCameraScreen(loadCirclesOnInit: true) so minors post only to approved circles."
+- "Client age gate added 2027-01-02 by P3-052 (Village clips place (snap routes were already gated)): lib/navigation/minor_gates.dart, test/navigation/minor_gates_test.dart. Server enforcement unverified."
 size: M
 token_budget: 80000
 user_facing: true

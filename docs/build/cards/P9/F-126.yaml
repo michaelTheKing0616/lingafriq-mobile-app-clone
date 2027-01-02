@@ -15,6 +15,7 @@ evidence:
 - "Live: lib/screens/gamification/classroom_dashboard_screen.dart"
 - "test/screens/classroom/teacher_dashboard_honesty_test.dart"
 - "Next: Resolve teacher role and owned class from the classroom API, pass them to ClassroomDashboardScreen, and wrap it in AgePolicyRouteShell."
+- "Client age gate added 2027-01-02 by P3-052 (village/school/teacher route, Village teacher path and button, classroom-student-requests-v2, classroom-roster-v2, classroom-assignments-v2 and classroom-privacy-v2 routes, roster requests push; speaker-queue route behind ClassroomAgeGate (teens allowed)): lib/navigation/minor_gates.dart, test/navigation/minor_gates_test.dart. Server enforcement unverified."
 size: M
 token_budget: 80000
 user_facing: true

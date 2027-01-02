@@ -1972,11 +1972,11 @@ F-044.D,ELEVATION,§18.4:L4133,requirement,"[4] Without summary and progress, ro
 F-044.E,ELEVATION,§18.4:L4135,requirement,[4] Scenario Theatre: a library of real-life scenes with goals and a,P1,agent,F-044,Mapped
 F-044.U,ELEVATION,§18.4:L4139,requirement,[4] Scene cards with illustrated settings; summary screen with replay of key,P1,agent,F-044,Mapped
 F-044.L,ELEVATION,§18.4:L4142,requirement,[4] Speak → Scenarios.,P1,agent,F-044,Mapped
-F-045,ELEVATION,§18.4:L4143-L4154,requirement,Conversation Analytics (revived),P1,agent,F-045,Mapped
-F-045.D,ELEVATION,§18.4:L4148,requirement,[4] Insight data is collected but never shown.,P1,agent,F-045,Mapped
-F-045.E,ELEVATION,§18.4:L4149,requirement,"[4] Revive as ""How I speak"": words used vs avoided, average utterance",P1,agent,F-045,Mapped
-F-045.U,ELEVATION,§18.4:L4152,requirement,"[4] Simple, honest charts with an explanation line under each. Rendered on",P1,agent,F-045,Mapped
-F-045.L,ELEVATION,§18.4:L4154,requirement,[4] Speak → Coach → Insights; Me → Progress.,P1,agent,F-045,Mapped
+F-045,ELEVATION,§18.4:L4143-L4154,requirement,Conversation Analytics (revived),P1,agent,F-045,Verified-Done
+F-045.D,ELEVATION,§18.4:L4148,requirement,[4] Insight data is collected but never shown.,P1,agent,F-045,Verified-Done
+F-045.E,ELEVATION,§18.4:L4149,requirement,"[4] Revive as ""How I speak"": words used vs avoided, average utterance",P1,agent,F-045,Verified-Done
+F-045.U,ELEVATION,§18.4:L4152,requirement,"[4] Simple, honest charts with an explanation line under each. Rendered on",P1,agent,F-045,Verified-Done
+F-045.L,ELEVATION,§18.4:L4154,requirement,[4] Speak → Coach → Insights; Me → Progress.,P1,agent,F-045,Verified-Done
 F-046,ELEVATION,§18.4:L4155-L4169,requirement,Speak Engine Lab (code-switch & register coach),P1,agent,F-046,Mapped
 F-046.D,ELEVATION,§18.4:L4162,requirement,"[4] ""Lab"" framing hides two genuinely novel features.",P1,agent,F-046,Mapped
 F-046.E,ELEVATION,§18.4:L4163,requirement,[4] Split into two named features. Code-Switch Coach: practise natural Yoruba-English or,P1,agent,F-046,Mapped

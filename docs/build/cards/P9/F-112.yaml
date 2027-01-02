@@ -115,6 +115,7 @@ evidence:
 - "Live: lib/screens/village/circles_screen.dart"
 - "test/screens/village/circles_sections_honesty_test.dart"
 - "Next: Wrap tribe_vs_tribe and inter-tribe-leaderboard in AgePolicyRouteShell, link them from CirclesScreen, and add an end-event summary from /api/competitions/{id}/results."
+- "Client age gate added 2027-01-02 by P3-052 (tribe, tribe_vs_tribe (push notifications), tribal-duel and inter-tribe-leaderboard routes): lib/navigation/minor_gates.dart, test/navigation/minor_gates_test.dart. Server enforcement unverified."
 skills:
   worker:
   - prime/mobile-app-ui-design
