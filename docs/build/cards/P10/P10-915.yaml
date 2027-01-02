@@ -88,7 +88,13 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/passport/passport_service.dart"
+- "lib/screens/passport/passport_credential_screen.dart"
+- "commit c83c9b32 [P10-915] Show server-verified can-do evidence on Passport credential"
+- "Record: Build an evidence portfolio of passed can-do tasks (passport-portfolio.service.ts)"
 skills:
   worker:
   - prime/mobile-app-ui-design

@@ -66,7 +66,12 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/moderation/hostedApi.adapter.ts, node-backend/src/config/moderation.ts"
+- "commit 2e087236 [P9-922] Mark hosted moderation adapter Done; next P9-923."
+- "Record: Hosted moderation adapter: category map, LANGUAGE_UNSUPPORTED, circuit breaker (hostedApi.adapter.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

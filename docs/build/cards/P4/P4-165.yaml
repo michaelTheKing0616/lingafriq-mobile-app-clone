@@ -63,7 +63,12 @@ risks:
 - 33 existing pages must still build
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: lingafriq-admin/src/package.json, lingafriq-admin/vite.config.ts"
+- "commit 9164c19d [P4-165] Mark studio React/Vite upgrade and typed OpenAPI client done."
+- "Record: React 19.3.1/Vite 8.3.5; OpenAPI typed client + CI stale check (lingafriq-admin)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

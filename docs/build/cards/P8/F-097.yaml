@@ -113,6 +113,15 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1"
+- "AC2 open: No reviewed pack or bundled audio exists, and the screen has no per-item audio playback."
+- "AC3 open: Single player versus AI only; no pass-and-play mode or per-player difficulty."
+- "AC4 open: No client age gate in buildGameScreen or PlayGameLaunchPage; server-side enforcement unverified."
+- "Live: lib/screens/games/traditional/cultural_snakes_ladders_screen.dart, lib/screens/games/base_game_screen.dart, lib/screens/games/game_mastery_results_screen.dart"
+- "test/screens/games/snakes_ladders_honesty_test.dart"
+- "test/games/verified_play_event_writeback_test.dart"
+- "Next: Gate snakesAndLaddersCultural with AgePolicyRouteShell in buildGameScreen; add pass-and-play players each holding a level that filters their questions."
 skills:
   worker:
   - prime/mobile-app-ui-design

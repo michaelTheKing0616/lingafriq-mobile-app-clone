@@ -54,7 +54,12 @@ risks:
 gate: G1
 external_blockers:
 - EXT-23
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No live-server scheduler count or RevenueCat key injection record"
+- "Live: lib/services/revenuecat_service.dart"
+- "Next: Checklist (EXT-23): count scheduler processes on the live server; trace RevenueCat key injection; mark each Verified or Not-found with evidence."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

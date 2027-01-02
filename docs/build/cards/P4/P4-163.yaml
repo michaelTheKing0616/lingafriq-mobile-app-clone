@@ -73,7 +73,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: lingafriq-admin/src/pages/PromptRegistry.tsx, node-backend/src/services/prompt_registry.service.ts"
+- "docs/build/adr/ADR-007-ai-gateway.md"
+- "commit c83f56e1 [P4-163] Mark prompt registry card done and point handoff to P4-164."
+- "Record: AI ops prompt registry: versioned prompts, diffs, eval runs, production pin"
 skills:
   worker:
   - prime/mobile-app-ui-design

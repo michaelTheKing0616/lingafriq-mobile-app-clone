@@ -64,7 +64,13 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/stream.ts, node-backend/src/ai-gateway/routes/chat.route.ts"
+- "lib/services/ai_gateway_client.dart"
+- "commit 2eb09f8b [P6-017] Mark gateway SSE streaming card done in plan handoff."
+- "Record: Stream all chat with first token under 400 ms (stream.ts, chat.route.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

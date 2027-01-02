@@ -91,6 +91,12 @@ gate: HUB
 external_blockers:
 - EXT-13
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: Preference only reorders pack downloads; no dialect-tagged audio exists and dialect resolver is unused."
+- "Live: lib/screens/learning/dialect_preference_screen.dart, lib/services/learning/dialect_preference_service.dart"
+- "test/screens/learning/dialect_preference_screen_test.dart"
+- "Next: Checklist: agree dialect tag list per language; record reviewed dialect audio; publish dialect tags in content manifests."
 skills:
   worker:
   - prime/mobile-app-ui-design

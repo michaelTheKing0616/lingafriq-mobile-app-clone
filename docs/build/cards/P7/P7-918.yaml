@@ -73,7 +73,12 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/controllers/learningV2.controller.ts, node-backend/src/routes/admin/livingDictionary.admin.route.ts"
+- "commit d38f9e3b [P7-918] Mark two-layer lexicon migration card done in plan handoff."
+- "Record: Merge admin lexicon and user entries (lexiconMigration.service.ts, link table, migrate routes)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

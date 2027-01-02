@@ -89,7 +89,16 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/ai/personas/persona_disclosure_badge.dart"
+- "lib/ai/personas/historical_roleplay_controller.dart"
+- "lib/l10n/app_en.arb"
+- "test/persona/p11_007_disclosure_test.dart"
+- "test/golden/persona_disclosure_badge_test.dart"
+- "commit f1539459 [P11-007] review fix: make persona disclosure copy pass readability gate"
+- "Record: Make AI disclosure always visible on personas (persona_disclosure_badge.dart, historical_roleplay_controller.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

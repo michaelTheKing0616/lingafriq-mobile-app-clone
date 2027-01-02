@@ -6,6 +6,13 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC3"
+- "AC1 open: Live dashboard lists weak areas and topics, not a recommended mode with rationale."
+- "AC2 open: Progress is local SharedPreferences stats; no server-backed minutes, tone trend, or goals charts."
+- "Live: lib/screens/ai_chat/tutor_progress_dashboard_screen.dart, lib/features/polie_workspace/build_host/polie_workspace_host_state.dart"
+- "test/screens/ai_chat/tutor_progress_yoruba_honesty_test.dart"
+- "Next: Add a recommended-mode card with rationale to TutorProgressDashboardScreen, reusing recommendedTutorModeId and opening that LingAI mode."
 user_facing: true
 p0_area: false
 external_blockers: []

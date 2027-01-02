@@ -70,7 +70,15 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "schemas/v2/content/pattern.schema.json"
+- "schemas/v2/content/dialogue.schema.json"
+- "schemas/v2/content/unit.schema.json"
+- "test/content/test_pattern_dialogue_unit.py"
+- "commit 49fd1739 [P4-102] Add v2 pattern, dialogue, and unit schemas with validators."
+- "Record: Define pattern, dialogue and unit schemas (pattern/dialogue/unit JSON + tests)"
 skills:
   worker:
   - prime/conversational-ux

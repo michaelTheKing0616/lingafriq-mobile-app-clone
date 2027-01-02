@@ -62,7 +62,13 @@ risks:
 gate: G8
 external_blockers:
 - EXT-11
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/rating_console/"
+- "tools/rating_console/index.html"
+- "commit f3be0cd0 [P6-041] Add native rater console HTML for calibration API."
+- "Record: Collect native 1-5 rating data per language (rating/api.ts, rating.model.ts, tools/rating_console)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

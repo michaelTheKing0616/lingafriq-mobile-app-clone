@@ -43,7 +43,12 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-13
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No native reviewer ratings or reviewer ids"
+- "AC2 open: No rating bar or disable flag recorded"
+- "Next: Checklist (EXT-13): recruit two native reviewers per persona language; store ratings and ids; flag and disable personas below the agreed bar."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

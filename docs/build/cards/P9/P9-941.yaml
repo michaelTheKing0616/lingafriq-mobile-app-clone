@@ -63,7 +63,14 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/push/data_push_handler.dart"
+- "test/services/push/data_push_handler_test.dart"
+- "docs/build/adr/ADR-039-e2ee-protocol.md"
+- "commit 0fd6d27a [P9-941] Show local chat alerts only after authenticated sync, never from push data."
+- "Record: Content-free E2EE wake pushes; minor/age-unknown gate; local notify after sync (push.service.ts, data_push_handler.dart)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

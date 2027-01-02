@@ -68,7 +68,12 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/ai/persona_cognition/epistemic_classifier.dart"
+- "commit 14c8fb8a [P11-004] Route persona epistemic checks through gateway horizon classifier."
+- "Record: Enforce knowledge horizon with LLM classifier (knowledgeHorizon.ts, epistemic_classifier.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

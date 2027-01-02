@@ -95,6 +95,13 @@ risks: []
 gate: G9
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No mentor booking or minor safety tiers in Elder Hut."
+- "AC2 open: No Q&A flow, no reviewed elder pack, and no human-authored label."
+- "Live: lib/screens/village/elder_hut_screen.dart"
+- "test/screens/village/elder_hut_honesty_test.dart"
+- "Next: Add a booking entry in Elder Hut to MicroMentorHubScreen filtered to verified mentors, behind AgePolicyRouteShell, and label reviewed answers as human-authored."
 skills:
   worker:
   - prime/mobile-app-ui-design

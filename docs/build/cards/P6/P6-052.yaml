@@ -61,7 +61,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/tts/providers/pcm.ts, node-backend/src/ai-gateway/tts/voiceGate.ts"
+- "commit 96de67c2 [P6-052] Mark card Done and point handoff to P6-053."
+- "Record: Ship Nigerian Pidgin TTS voice behind tone-accuracy gate (providers/pcm.ts, voiceGate)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

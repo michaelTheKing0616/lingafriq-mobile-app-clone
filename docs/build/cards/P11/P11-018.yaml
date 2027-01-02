@@ -83,7 +83,14 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/ai/personas/quests/yaa_asantewaa/chapter3.dart"
+- "lib/ai/personas/quests/yaa_asantewaa/sentence_builder.dart"
+- "test/ai/sentence_builder_test.dart"
+- "commit affbb78d [P11-018] Yaa quest demand dialogue, checkpoint, and council builders."
+- "Record: Bilingual demand dialogue, 3-sentence checkpoint, council sentence builder (chapter3.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

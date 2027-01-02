@@ -101,6 +101,15 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1"
+- "AC2 open: Recap is typed recall only; no speak prompt or scorer."
+- "AC3 open: Finishing recap writes nothing; optional practice passes empty meanings, which are dropped."
+- "AC4 open: No scoring path or unsure state in recap."
+- "Live: lib/screens/learning/lesson_recap_screen.dart, lib/screens/lesson/lesson_flow_screen.dart"
+- "test/screens/learning/learn_dashboards_test.dart"
+- "test/screens/quiz/interactive/practice_review_store_test.dart"
+- "Next: Carry meanings and language in LessonRecapData, enqueue words idempotently to VocabularyStore on finish, and add a speak prompt using the existing scorer with unsure state."
 skills:
   worker:
   - prime/mobile-app-ui-design

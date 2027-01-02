@@ -104,6 +104,12 @@ risks: []
 gate: G9
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC2, AC3"
+- "AC1 open: No tandem speak/learn matching; SocialHubScreen has no live entry point."
+- "Live: lib/screens/chat/user_search_global_id_screen.dart, lib/screens/chat/private_chat_list_screen.dart, lib/services/chat/dm_safety_policy.dart"
+- "test/services/chat/dm_safety_policy_test.dart"
+- "Next: Checklist: backend adds a tandem-match suggestions endpoint (speak/learn pairs, adults only); then surface it in a People list linked from the drawer."
 skills:
   worker:
   - prime/mobile-app-ui-design

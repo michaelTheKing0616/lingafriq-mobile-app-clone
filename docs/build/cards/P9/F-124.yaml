@@ -6,6 +6,14 @@ epic: E-P9-SAFETY
 hub: Village
 gate: G9
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Unverified mentors still listed; no sample audio."
+- "AC2 open: No safeguarding check or server-confirmed payment in booking."
+- "AC3 open: Drawer entry and booking flow have no age or guardian check."
+- "Live: lib/screens/community/micro_mentor_hub_screen.dart, lib/screens/community/micro_mentor_session_detail_screen.dart"
+- "test/screens/community/micro_mentor_honesty_test.dart"
+- "Next: Wrap MicroMentorHubScreen in AgePolicyRouteShell, hide its drawer entry when social is blocked, and list only verified mentors."
 size: M
 token_budget: 80000
 user_facing: true

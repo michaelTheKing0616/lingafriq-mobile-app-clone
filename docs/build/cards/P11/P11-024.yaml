@@ -64,7 +64,14 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-15
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: HANDOFF notes 50 probes per dossier, but no harness run is recorded"
+- "AC2 open: Harness lives in node-backend; no run record here"
+- "AC3 open: Harness lives in node-backend; no run record here"
+- "AC4 open: Harness lives in node-backend; no run record here"
+- "Next: Checklist in node-backend: build src/evals/persona/run.ts over the 50 probes per persona; wire CI failures; keep personas disabled until EXT-15 fidelity ratings."
 skills:
   worker:
   - adaptive/11-data-and-quantitative-work

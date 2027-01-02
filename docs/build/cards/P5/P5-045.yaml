@@ -61,7 +61,13 @@ risks: []
 gate: G5
 external_blockers:
 - EXT-11
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/calibration_kappa.py"
+- "test/content/calibration_kappa_test.py"
+- "commit f36627db [P5-045] Cohen kappa calibration for ~300-item linguist review sets."
+- "Record: Run 300-item calibration sets and compute Cohen kappa (calibration_kappa.py)"
 skills:
   worker:
   - adaptive/11-data-and-quantitative-work

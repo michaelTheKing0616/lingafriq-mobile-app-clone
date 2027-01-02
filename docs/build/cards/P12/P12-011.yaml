@@ -60,7 +60,13 @@ dod_evidence:
 risks: []
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/providers"
+- "test/perf/rebuild_count_test.dart"
+- "commit 7bd8b430 [P12-011] review fix: preserve rebuild assertion semantics"
+- "Record: GamificationState + rebuild_slice_providers + rebuild_count_test (P12-011)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

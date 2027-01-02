@@ -6,6 +6,15 @@ epic: E-P9-SAFETY
 hub: Village
 gate: G9
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Validation is optional and the details screen calls off-contract ugc/validate with a placeholder id."
+- "AC2 open: B1 lock ignores learner level, offers Open anyway, and the drawer bypasses it."
+- "AC3 open: No native approval, creator credit or revenue share fields."
+- "AC4 open: Drawer, ugc route and Village create have no effective age gate."
+- "Live: lib/screens/ugc/ugc_hub_screen.dart, lib/screens/ugc/create_lesson_screen.dart, lib/screens/ugc/ugc_validation_feedback_screen.dart"
+- "test/screens/ugc/ugc_honesty_test.dart"
+- "Next: Gate every UGC entry on age and stored CEFR level, run validation on submit, and pass its result to the feedback screen."
 size: M
 token_budget: 80000
 user_facing: true

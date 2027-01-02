@@ -97,6 +97,13 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Certificate is a local progress note with no QR or verifiable badge metadata."
+- "AC2 open: LessonDetailScreen is unmounted and lacks can-dos and culture note."
+- "AC3 open: No badge backend call; screen shows a local note, and is unreachable while bundled content is hidden."
+- "test/screens/learning/learn_client_honesty_test.dart"
+- "Next: Extend LessonPreviewSheet on the live path with can-dos, word list, culture note and preview audio; certificate QR waits on backend."
 skills:
   worker:
   - prime/mobile-app-ui-design

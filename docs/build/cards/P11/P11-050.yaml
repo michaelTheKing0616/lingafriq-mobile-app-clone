@@ -62,7 +62,14 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/avatars/runtime/visibility_pause.dart"
+- "lib/avatars/runtime/chip_static.dart"
+- "test/avatars/runtime/p11_050_visibility_chip_test.dart"
+- "commit 00a55c3a [P11-050] Mark card Done in plan and handoff"
+- "Record: Pause offscreen avatars and use static chips in lists (visibility_pause.dart, chip_static.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

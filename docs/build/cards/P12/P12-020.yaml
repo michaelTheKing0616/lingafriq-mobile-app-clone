@@ -57,7 +57,15 @@ risks:
 - Run before every release that changes a local schema
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/db/p12_020_migration_drill_test.dart"
+- "test/release/local_migration_drill_test.py"
+- "lib/db/local_migration_drill_harness.dart"
+- "scripts/release/local_migration_drill.py"
+- "commit a6bdcb26 [P12-020] Rehearse Drift/Hive schema upgrades with a release drill harness."
+- "Record: Rehearse schema-versioned local migrations drill (local_migration_drill_harness.dart, local_migration_drill.py)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

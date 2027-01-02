@@ -92,7 +92,16 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/lens/lens_clip_service.dart"
+- "lib/services/lens/face_blur.dart"
+- "lib/screens/lens/lens_share_sheet.dart"
+- "test/content/test_p13_007_grandma_mode.py"
+- "test/services/lens/face_blur_test.dart"
+- "commit 8ae047d2 [P7-911] review fix: stop LensShareSheet switch fall-through"
+- "Record: Lens Clip share: ML Kit face blur, minor gate, lens_share_sheet (P7-911)"
 skills:
   worker:
   - prime/mobile-app-ui-design

@@ -78,7 +78,14 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/tutorials/minimal_pair_demo.dart"
+- "assets/tutorials/minimal_pairs.json"
+- "test/content/minimal_pairs_test.dart"
+- "commit 2cbccbff [P7-941] Minimal-pair tone demo for Yoruba ọkọ́ vs ọkọ̀"
+- "Record: Minimal-pair tone demo (minimal_pair_demo.dart, assets/tutorials/minimal_pairs.json)"
 skills:
   worker:
   - prime/mobile-app-ui-design

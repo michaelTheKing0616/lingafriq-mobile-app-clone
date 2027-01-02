@@ -67,7 +67,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/routes/staff_auth.routes.ts, node-backend/src/services/staff_session.service.ts"
+- "commit b3c1492e [P4-166] Mark staff SSO/2FA card done and point handoff to P4-167."
+- "Record: Staff SSO, mandatory 2FA, httpOnly cookie sessions (`staff_auth.routes.ts`)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

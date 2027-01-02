@@ -97,6 +97,13 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: WordMatchGame prioritizes due words but nothing live constructs it."
+- "AC2 open: Tone-twin rounds exist only in unmounted WordMatchGame."
+- "AC3 open: Vocabulary skill writeback exists only in unmounted WordMatchGame; live Matching Pairs shows no skills."
+- "test/screens/games/word_match_game_test.dart"
+- "Next: Add a word-match key to kPlayShelfGames and open WordMatchGame from PlayGameLaunchPage, resolving its Language argument from the stored language."
 user_facing: true
 risks: []
 external_blockers: []

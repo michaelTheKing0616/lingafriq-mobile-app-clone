@@ -72,7 +72,16 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/games/tone_trainer_game.dart"
+- "lib/services/offline/tone_trainer_queue_service.dart"
+- "lib/games/tone_forge/tone_forge_models.dart"
+- "test/screens/games/tone_trainer_game_test.dart"
+- "lib/games/tone_forge/tone_forge_scoring.dart"
+- "commit bb4a2b0a [P8-913] Per-language tone inventories for GameKit tone games."
+- "Record: GameKit per-language tone inventories in tone games (tone_forge_models, tone_trainer)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

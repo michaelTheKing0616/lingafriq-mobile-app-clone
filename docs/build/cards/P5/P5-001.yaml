@@ -53,7 +53,12 @@ risks:
 - Counts come from a prior audit; deltas are recorded, not hidden
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/plan/legacy_curriculum_audit.py"
+- "commit 2a494530 [P5-001] Add legacy curriculum audit script with reference sizing checks."
+- "Record: Reproduce legacy curriculum audit counts by script (legacy_curriculum_audit.py)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

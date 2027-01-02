@@ -69,7 +69,14 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/gamekit/game_difficulty.dart"
+- "lib/games/gamekit/game_engine.dart"
+- "lib/games/gamekit/game_session.dart"
+- "commit 9ef08538 [P8-905] GameKit adaptive difficulty targets 80–85% success"
+- "Record: GameKit adaptive difficulty 80–85% (game_difficulty.dart, resolveWithSession)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

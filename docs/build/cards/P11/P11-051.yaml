@@ -73,7 +73,14 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/avatars/a11y/avatar_semantics.dart"
+- "lib/l10n/app_en.arb"
+- "test/avatars/a11y/avatar_semantics_test.dart"
+- "commit fd5bd3e8 [P11-051] Avatar reduced motion and screen-reader semantics."
+- "Record: Avatar reduced motion VM + screen-reader semantics (avatar_semantics.dart)"
 skills:
   worker:
   - prime/motion-system

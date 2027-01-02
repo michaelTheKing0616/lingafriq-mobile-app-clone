@@ -55,7 +55,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: evals/metrics/personaFidelity.ts"
+- "commit b6987612 [P6-069] Mark persona fidelity eval card done and point handoff to P6-071."
+- "Record: Add persona fidelity metric (evals/metrics/personaFidelity.ts)"
 skills:
   worker:
   - adaptive/11-data-and-quantitative-work

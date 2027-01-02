@@ -111,6 +111,14 @@ gate: HUB
 external_blockers:
 - EXT-16
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC3"
+- "AC1 open: Results layout shared, but events are queued for user \"local\" with repeating tf_N ids and never flushed."
+- "AC2 open: Lexemes without recordings are served; prompt, Check tone, Next word and Finish are hard-coded English."
+- "Live: lib/games/tone_forge/tone_forge_screen.dart, lib/games/tone_forge/tone_forge_models.dart, lib/screens/games/game_mastery_results_screen.dart"
+- "test/screens/games/tone_forge_honesty_test.dart"
+- "test/games/tone_forge/tone_forge_revive_test.dart"
+- "Next: In Tone Forge use the real user id, session-prefixed turn ids and queueOnly false; move hard-coded labels to ARB."
 skills:
   worker:
   - prime/mobile-app-ui-design

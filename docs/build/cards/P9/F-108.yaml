@@ -109,6 +109,15 @@ risks: []
 gate: G9
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC4"
+- "AC1 open: Speaking flag is read once; setup passes no room id; LiveKit room shows no speaker turns."
+- "AC2 open: Practice routes have no minor or teacher-supervision gate."
+- "AC3 open: Summary shows only stored vocab, no corrections, and nothing writes session data."
+- "Live: lib/screens/village/practice_session_screen.dart, lib/screens/village/practice_room_setup_screen.dart, lib/screens/village/practice_room_collaborative_screen.dart, lib/screens/village/session_summary_screen.dart"
+- "test/screens/village/practice_session_safety_test.dart"
+- "test/screens/village/session_summary_honesty_test.dart"
+- "Next: Wrap the three practice routes in AgePolicyRouteShell, pass a real roomId from setup, and show LiveKit active speakers."
 skills:
   worker:
   - prime/mobile-app-ui-design

@@ -98,6 +98,12 @@ risks: []
 gate: G9
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC1, AC3"
+- "AC2 open: No opt-in call transcript or save-phrases-to-collection action."
+- "Live: lib/screens/chat/call_history_screen.dart, lib/screens/home_screen.dart"
+- "test/screens/chat/call_history_honesty_test.dart"
+- "Next: Checklist: backend adds opt-in call transcripts to /api/calls; then add a save-phrase action on CallHistoryScreen writing to the saved-words store."
 skills:
   worker:
   - prime/mobile-app-ui-design

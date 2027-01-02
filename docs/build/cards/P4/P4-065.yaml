@@ -63,7 +63,14 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/pipeline/highrisk.py"
+- "tools/content_engine/tests/test_highrisk.py"
+- "tools/content_engine/pipeline/publish.py"
+- "commit f2bdf242 [P4-065] Enforce high-risk tags as never AI-only in the pipeline."
+- "Record: Enforce high-risk tags as never AI-only (highrisk.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

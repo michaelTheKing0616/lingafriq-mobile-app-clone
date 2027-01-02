@@ -37,6 +37,8 @@ acceptance_criteria:
 tags: []
 gate: HUB
 status: Draft
+evidence:
+- "Members 2027-01-02: 36 Done, 46 Draft"
 skills:
   worker:
   - adaptive/13-agent-teams

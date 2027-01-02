@@ -41,6 +41,8 @@ tags:
 - tone_accuracy_gate
 gate: G8
 status: Draft
+evidence:
+- "Members 2027-01-02: 6 Draft"
 skills:
   worker:
   - adaptive/13-agent-teams

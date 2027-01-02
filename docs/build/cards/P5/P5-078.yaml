@@ -45,7 +45,14 @@ risks: []
 gate: G6
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/phase2_a2_promotion_exit_test.py"
+- "assets/content/phase2_a2_promotion_ledger.json"
+- "tools/content/phase2_a2_promotion_exit.py"
+- "commit b5276bb8 [P5-078] Add G6 Phase 2 A2 and promotion exit measured checklist."
+- "Record: Verify Phase 2 A2 and promotion exit (phase2_a2_promotion_exit.py)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

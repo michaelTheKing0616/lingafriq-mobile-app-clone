@@ -55,7 +55,12 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/test_adr_036.py"
+- "docs/build/adr/ADR-036-flagship-game-consolidation.md"
+- "Record: ADR-036 flagship harvest pairs (six legacy→flagship, No-Cut)"
 harvest_list:
 - Talking Drum ← Drum Word (lib/screens/games/cultural/drum_word_game.dart), Drum Rhythm (lib/games/drum_rhythm/*)
 - Market Haggle ← Market Bargaining (lib/screens/games/market_bargaining_screen.dart)

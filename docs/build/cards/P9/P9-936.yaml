@@ -81,7 +81,14 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/external/G9_gate_packet.md"
+- "test/safety/test_p9_936_g9_gate.py"
+- "scripts/safety/g9_gate_check.py"
+- "commit 12e6b9b4 [P9-936] G9 safety gate packet with automated policy-matrix verification."
+- "Record: G9 gate packet NO-GO (EXT-17/EXT-25 open); g9_gate_check.py policy matrix"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

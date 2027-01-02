@@ -93,7 +93,16 @@ risks:
 - "Do not build this ahead of the open P2 cards."
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/widgets/learning_path/path_section_banner.dart"
+- "lib/widgets/learning_path/lesson_preview_sheet.dart"
+- "lib/screens/learning/learning_path_screen.dart"
+- "test/screens/learning/learning_path_screen_test.dart"
+- "lib/providers/learning_path_provider.dart"
+- "commit 7e4b610e [P7-952] Path unit banners, lesson preview, and Drift-first lazy scroll."
+- "Record: Path banners, preview sheet, Drift-first lazy path (path_section_banner.dart, P7-952)"
 skills:
   worker:
   - prime/mobile-app-ui-design

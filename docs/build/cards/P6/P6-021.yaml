@@ -64,7 +64,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: speech-service/asr/omnilingual/, speech-service/asr/finetune/"
+- "commit aea50ebf [P6-021] Mark Omnilingual ASR worker card done in plan handoff."
+- "Record: Self-host Omnilingual ASR worker + gateway primary flag (speech-service)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

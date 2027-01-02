@@ -51,7 +51,15 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "integration_test/p7_944_ml_kit_ocr_capture_test.dart"
+- "test/services/lens/diacritic_restorer_test.dart"
+- "assets/data/lens/ml_kit_latin_ocr_ledger.json"
+- "assets/data/lens/ocr_diacritic_fixtures.json"
+- "commit 94a7a4eb [P7-944] review fix: assert OCR capture outputs"
+- "Record: ML Kit Latin OCR diacritic verify (ocr_diacritic_metrics, ledger, verify.py)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

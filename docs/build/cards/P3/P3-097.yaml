@@ -84,7 +84,17 @@ risks: []
 gate: G3
 external_blockers:
 - EXT-24
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: ARB files exist but are unreviewed and mostly hold about 62 of 3616 keys"
+- "AC2 open: English fallback works; no CI missing-key report or visible fallback log"
+- "AC3 open: No import script, NFC enforcement or per-locale reviewer sign-off"
+- "AC4 open: Picker lists every AppLanguage regardless of sign-off"
+- "Live: lib/l10n/app_fr.arb, lib/services/localization/dynamic_localization_service.dart"
+- "test/l10n/arb_parity_test.dart"
+- "test/screens/settings/settings_app_language_honesty_test.dart"
+- "Next: Checklist: commission translations (EXT-24); record named reviewer per locale (D18); then add import_translations.py with NFC, missing-key CI report and sign-off-gated picker."
 skills:
   worker:
   - prime/ux-writing

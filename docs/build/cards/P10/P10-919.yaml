@@ -61,7 +61,14 @@ risks:
 gate: G12
 external_blockers:
 - EXT-18
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/privacy/DPIA.md"
+- "test/scripts/test_dpia_check.py"
+- "scripts/privacy/dpia_check.py"
+- "commit 5c865a1b [P10-919] Draft DPIA for voice data and minors with CI structure gate."
+- "Record: DPIA draft (docs/privacy/DPIA.md, dpia_check.py); counsel pending EXT-18"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

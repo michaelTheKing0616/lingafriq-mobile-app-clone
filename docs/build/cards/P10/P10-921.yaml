@@ -63,7 +63,12 @@ dod_evidence:
 risks: []
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/privacy/RETENTION.yaml"
+- "commit 7a3a59fe [P10-921] Register purge_logs retention and mark card Done."
+- "Record: Run logged purge jobs per RETENTION.yaml (retention-purge.job.ts, PurgeLog)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

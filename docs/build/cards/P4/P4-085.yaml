@@ -58,7 +58,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/legacy/dialogues.py"
+- "tools/content_engine/tests/test_legacy_dialogues.py"
+- "commit 92ada895 [P4-085] review fix: clear stale parked dialogue queue file"
 skills:
   worker:
   - prime/conversational-ux

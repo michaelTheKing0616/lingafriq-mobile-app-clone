@@ -114,7 +114,17 @@ risks:
 - §18.5 elevation cards are written elsewhere; link by id only
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/games/games_screen.dart"
+- "lib/screens/games/games_screen_enhanced_with_all_games.dart"
+- "lib/games/gamekit/all_games_registry.dart"
+- "test/games/arcade_shelf_coverage_test.dart"
+- "test/games/all_games_registry_test.dart"
+- "docs/build/adr/ADR-036-flagship-game-consolidation.md"
+- "commit da14aa5e [P8-917] Put every game on one Arcade skill shelf with CI coverage."
+- "Record: Play hub skill shelves: AllGamesRegistry coverage, GamesScreenEnhanced lazy shelves, arcade_shelf_coverage_test"
 skills:
   worker:
   - prime/navigation-patterns

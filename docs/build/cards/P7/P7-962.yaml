@@ -71,6 +71,16 @@ risks:
 gate: G7
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC2"
+- "AC1 open: Live screen rejects images; OCR import service is unmounted"
+- "AC3 open: Video uploads, but no explicit missing-audio-track state"
+- "AC4 open: Live screen accepts no pasted text or text files"
+- "AC5 open: Translation shown untagged; missing translation is silently omitted"
+- "AC6 open: media_learning_pipeline.dart is unmounted and its lesson has no translation field"
+- "Live: lib/screens/media/import_media_screen_enhanced.dart"
+- "test/content/import_media_lesson_test.dart"
+- "Next: Wire media_learning_pipeline.dart into import_media_screen_enhanced.dart with pasted-text and OCR image intake, a tagged translation beside the model sentence, and an unavailable state."
 skills:
   worker:
   - adaptive/08-coding-and-debugging

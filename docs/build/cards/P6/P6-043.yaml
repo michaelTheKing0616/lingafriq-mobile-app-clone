@@ -65,7 +65,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: speech-service/scorer/quality.py, speech-service/scorer/honesty.py"
+- "commit bfa980ab [P6-043] Mark honesty scorer card done and point handoff to P6-044."
+- "Record: Enforce honesty rules: quality.py clipping/SNR, honesty.py unsure/retry, fuzz gate"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

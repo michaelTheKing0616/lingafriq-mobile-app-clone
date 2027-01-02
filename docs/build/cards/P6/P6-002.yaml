@@ -71,7 +71,15 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/index.ts, node-backend/src/ai-gateway/modes.ts"
+- "test/content/test_adr_007.py"
+- "docs/build/adr/ADR-007-ai-gateway.md"
+- "lib/services/ai_gateway_client.dart"
+- "commit 306f8d6a [P6-002] Mark gateway core card Done and point handoff to P6-003."
+- "Record: Gateway core: mode enum, authN/Z, client_prompt_forbidden (src/ai-gateway/)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

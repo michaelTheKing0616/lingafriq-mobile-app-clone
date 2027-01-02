@@ -63,7 +63,13 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/analytics_service.dart"
+- "test/services/analytics_service_test.dart"
+- "commit 44fcf11b [P10-932] Speech and AI turn analytics on device"
+- "Record: Emit speech and AI turn events (analytics_service, ai-gateway.analytics)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -58,6 +58,11 @@ risks: []
 gate: G1
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No rotation calendar exists"
+- "AC2 open: No scheduled rotation-reminder workflow"
+- "Next: Add docs/security/ROTATION_CALENDAR.md with 90-day entries and a scheduled rotation-reminder.yml that opens one issue per due secret, plus a test."
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

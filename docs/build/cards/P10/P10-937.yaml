@@ -43,7 +43,12 @@ dod_evidence:
 risks: []
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/test_adr_023.py"
+- "commit 4616a06b [P10-937] Lock efficacy study languages to Yoruba and isiZulu"
+- "Record: ADR-023: yo tonal WA + zu Bantu efficacy pair"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

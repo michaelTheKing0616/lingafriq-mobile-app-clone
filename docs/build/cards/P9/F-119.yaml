@@ -107,6 +107,15 @@ risks: []
 gate: G9
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: FriendQuestsScreen and CircleQuestScreen are both unreachable from the live app."
+- "AC2 open: ChallengeFriendScreen only creates challenges; no scored outcome flow."
+- "AC3 open: No score submission handling or honest failure state for faked scores."
+- "AC4 open: Play hub opens ChallengeFriendScreen without an age gate."
+- "Live: lib/screens/social/challenge_friend_screen.dart"
+- "test/screens/social/friend_quests_honesty_test.dart"
+- "Next: Wrap ChallengeFriendScreen in AgePolicyRouteShell inside play_game_launch.dart and open the server-verified CircleQuestScreen from CirclesScreen."
 skills:
   worker:
   - prime/mobile-app-ui-design

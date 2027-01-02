@@ -61,7 +61,15 @@ risks:
 - Budget numbers other than the 300 KB Rive figure are not in the source; Tope sets them
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/images"
+- "assets/rive"
+- "scripts/ci/asset_budget_check.py"
+- "test/content/test_asset_budget_check.py"
+- "commit cdd631cc [P12-009] CI gate for image and Rive asset byte budgets."
+- "Record: Enforce image and Rive asset budgets in CI (asset_budget_check.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

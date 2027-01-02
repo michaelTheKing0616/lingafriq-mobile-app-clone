@@ -86,7 +86,16 @@ gate: G4
 external_blockers:
 - EXT-01
 - EXT-12
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/content/stage1_coverage.json"
+- "schemas/v2/vendor_coverage.schema.json"
+- "tools/content_pipeline/coverage_check.py"
+- "test/content/test_ai_bootstrap.py"
+- "test/content/test_coverage.py"
+- "commit f433bb0d [P4-113] Encode Stage 1 vendor coverage, feature lookup, and L1/L2 overdue gates."
+- "Record: Encode Stage 1 vendor coverage and level targets (coverage_check.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

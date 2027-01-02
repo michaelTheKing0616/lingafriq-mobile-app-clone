@@ -71,7 +71,13 @@ risks:
 - inbound links from other docs to moved files; manifest enables a link rewrite later
 gate: G0
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/plan/archive_status_md.py"
+- "docs/archive/status/MANIFEST.csv"
+- ".githooks/pre-commit"
+- "Record: Archive root status Markdown files with manifest (archive_status_md.py, pre-commit --check)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

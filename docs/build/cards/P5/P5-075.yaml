@@ -54,7 +54,14 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/tts/dynamic_tts_label.dart"
+- "test/audio/dynamic_tts_label_test.dart"
+- "lib/screens/story/story_tts_policy.dart"
+- "commit e5677151 [P5-075] Label Polie and persona speech as permanent server TTS."
+- "Record: Keep and label TTS for dynamic content (dynamic_tts_label.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

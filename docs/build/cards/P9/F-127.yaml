@@ -6,6 +6,13 @@ epic: E-P9-SAFETY
 hub: Village
 gate: G9
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1"
+- "AC2 open: Village hub always assumes adult, so minors can join live rooms ungated."
+- "AC3 open: Ended rooms have no replay or captioned listening lesson."
+- "Live: lib/screens/social_audio/room_discovery_screen.dart, lib/screens/social_audio/following_screen.dart, lib/screens/social_audio/scheduled_sessions_screen.dart, lib/screens/social_audio/room_detail_screen.dart"
+- "test/screens/social_audio/social_audio_rooms_honesty_test.dart"
+- "Next: Derive VillageAudience from agePolicyProvider in VillagesHubScreen and wrap RoomDiscoveryScreen and RoomDetailScreen in AgePolicyRouteShell."
 size: M
 token_budget: 80000
 user_facing: true

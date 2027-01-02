@@ -61,7 +61,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/tts/providers/zu.ts, node-backend/src/ai-gateway/tts/voiceGate.ts"
+- "commit 48e60b76 [P6-054] Mark isiZulu gateway TTS card done in plan handoff."
+- "Record: Ship isiZulu TTS voice behind tone-accuracy gate (providers/zu.ts, voiceGate)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

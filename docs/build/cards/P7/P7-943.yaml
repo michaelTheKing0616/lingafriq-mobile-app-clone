@@ -84,7 +84,15 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/tutorials/jit_coaching_service.dart"
+- "lib/widgets/coaching_tip.dart"
+- "lib/models/coaching_pattern.dart"
+- "test/services/tutorials/jit_coaching_service_test.dart"
+- "commit 3604678c [P7-943] JIT coaching tips on first grammar pattern hit"
+- "Record: JIT coaching on first pattern hit (jit_coaching_service.dart, coaching_tip.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

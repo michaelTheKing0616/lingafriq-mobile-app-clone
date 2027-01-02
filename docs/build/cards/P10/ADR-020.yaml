@@ -45,7 +45,12 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/adr/ADR-020-soft-currency-cowries.md"
+- "commit 745410b6 [P10-912] Monetisation CI lint and ADR-020 Cowries currency decision."
+- "Record: Cowries only soft currency; ADR-020-soft-currency-cowries.md"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

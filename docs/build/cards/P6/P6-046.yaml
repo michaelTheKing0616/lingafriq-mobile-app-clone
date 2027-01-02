@@ -70,7 +70,13 @@ gate: G8
 external_blockers:
 - EXT-11
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/tts/voiceGate.ts, release-gates/tone_accuracy.yaml"
+- "docs/build/adr/ADR-008-tts-vendors.md"
+- "commit 41660b1f [P6-046] Mark tone-accuracy voice gate card done and update handoff."
+- "Record: Gate each voice on native tone-accuracy threshold (voiceGate.ts, tone_accuracy.yaml)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

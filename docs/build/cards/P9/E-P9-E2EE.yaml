@@ -36,7 +36,10 @@ acceptance_criteria:
   text: LEDGER.csv shows the epic within budget
 tags: []
 gate: G9
-status: Draft
+status: Ready
+evidence:
+- "Members 2027-01-02: 6 Done"
+- "Open: cross-card integration test and T4 epic review (AC2)"
 skills:
   worker:
   - adaptive/13-agent-teams

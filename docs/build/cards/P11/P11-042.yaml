@@ -72,7 +72,15 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/avatars/lipsync/phoneme_viseme_map.dart"
+- "lib/avatars/lipsync/timing_sidecar.dart"
+- "test/avatars/lipsync/p11_042_phoneme_viseme_map_test.dart"
+- "test/avatars/lipsync/p11_042_timing_sidecar_test.dart"
+- "commit e51f1fb0 [P11-042] Viseme enum, timing sidecar, and per-language phoneme maps."
+- "Record: Viseme enum, timing sidecar JSON, per-language phoneme maps (lipsync/)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

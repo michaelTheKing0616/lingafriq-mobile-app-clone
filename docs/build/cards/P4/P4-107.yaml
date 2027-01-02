@@ -70,7 +70,15 @@ risks:
 - legacy bundles contain placeholders; rejects expected
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/migrate_legacy_bundles.py"
+- "tools/export_backend_content_packs.py"
+- "curriculum_bundle"
+- "test/content/test_migration.py"
+- "commit 03b0377c [P4-107] Migrate legacy bundles to signed v2 packs with reject accounting."
+- "Record: Migrate four legacy bundles into v2 schema (migrate_legacy_bundles.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

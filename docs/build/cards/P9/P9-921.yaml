@@ -75,7 +75,12 @@ risks:
 - three social styles triple the surface; the registry check is the control
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/moderation/pipeline.ts, node-backend/src/services/moderation/verdict.ts"
+- "commit 55ea98e0 [P9-921] Mark moderation pipeline card Done; next P9-922."
+- "Record: Moderation pipeline orchestrator (pipeline.ts, verdict.ts, moderationCase.model.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

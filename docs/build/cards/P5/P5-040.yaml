@@ -59,7 +59,13 @@ risks: []
 gate: G5
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/pidgin_anglicisation.py"
+- "test/content/pidgin_test.py"
+- "commit 927eee43 [P5-040] Pidgin UD-Naija anchoring and anglicisation lint."
+- "Record: Add Pidgin corpus anchoring and anglicisation detector (pidgin_anglicisation.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

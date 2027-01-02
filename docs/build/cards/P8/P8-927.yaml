@@ -114,7 +114,17 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/script_sprint/script_sprint_game.dart"
+- "lib/games/script_sprint/script_sprint_screen.dart"
+- "lib/games/script_sprint/handwriting_recognizer.dart"
+- "test/games/script_sprint/p8_927_script_sprint_test.dart"
+- "lib/games/gamekit/all_games_registry.dart"
+- "lib/games/script_sprint/script_sets.dart"
+- "commit 192ae2c4 [P8-927] Fidel Flight on-device script tracing game"
+- "Record: 'Flagship: Fidel Flight / Script Sprint' (script_sprint/*)"
 skills:
   worker:
   - prime/mobile-app-ui-design

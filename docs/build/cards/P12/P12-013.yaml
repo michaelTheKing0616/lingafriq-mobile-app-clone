@@ -65,7 +65,15 @@ risks:
 - Needs a physical reference device
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "integration_test/frame_cost_test.dart"
+- "scripts/perf/frame_budget.sh"
+- "lib/avatars"
+- "lib/avatars/runtime/frame_cost_harness.dart"
+- "commit 7f47b2f8 [P12-013] Enforce avatar frame-cost budget on reference Android."
+- "Record: Frame-cost harness: frame_cost_harness.dart, frame_budget.sh, frame_cost_test"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -49,6 +49,13 @@ risks: []
 gate: G10
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1"
+- "AC2 open: Opt-out exists only on unmounted LeaguesScreen."
+- "AC3 open: Own row is pinned, but the ladder defaults to global ranking with no beginner cohort."
+- "Live: lib/screens/gamification/leaderboard_screen.dart, lib/screens/tabs_view/standings/standings_tab_material3.dart, lib/providers/leaderboard_provider.dart"
+- "test/screens/gamification/leaderboard_honesty_test.dart"
+- "Next: Open LeaguesScreen from LeaderboardScreen and StandingsTabMaterial3 and make the opt-in cohort league the default view."
 test_plan:
   unit:
   - league bucket logic

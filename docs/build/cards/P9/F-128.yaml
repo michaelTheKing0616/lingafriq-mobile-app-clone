@@ -6,6 +6,14 @@ epic: E-P9-SAFETY
 hub: Village
 gate: G9
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1"
+- "AC2 open: Create supports text, photo and video only; no voice or WOTD sticker."
+- "AC3 open: Reply is local-only; no correction or learned reactions."
+- "AC4 open: Village status and wa-status routes have no age gate."
+- "Live: lib/screens/wa/wa_status_list_screen.dart, lib/screens/wa/wa_status_create_screen.dart, lib/screens/wa/wa_status_view_screen.dart"
+- "test/screens/wa/wa_status_honesty_test.dart"
+- "Next: Wrap all wa-status routes and the Village status page in AgePolicyRouteShell."
 size: M
 token_budget: 80000
 user_facing: true

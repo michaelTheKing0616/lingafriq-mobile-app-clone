@@ -87,7 +87,14 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/widgets/gamification/gamification_widgets.dart"
+- "lib/screens/passport/cando_badge_screen.dart"
+- "test/screens/passport/cando_badge_screen_test.dart"
+- "commit e7087d1f [P10-910] Can-do badge share screen and verified-status banner."
+- "Record: Shareable can-do badges after checkpoints (cando-badges.service.ts, cando_badge_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

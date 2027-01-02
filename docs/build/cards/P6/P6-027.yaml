@@ -89,7 +89,14 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/story/"
+- "lib/screens/story/story_library.dart"
+- "lib/screens/story/story_mode_screen.dart"
+- "commit c960b903 [P6-027] Story mode UI with AI label, shared-library gate, and TTS routing policy."
+- "Record: Story mode: story.ts, story.md, lib/screens/story (lexicon, approval gate, AI label)"
 skills:
   worker:
   - prime/mobile-app-ui-design

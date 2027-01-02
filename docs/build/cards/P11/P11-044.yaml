@@ -45,7 +45,13 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-13
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No native viewer ratings of 20 clips per language"
+- "AC2 open: No per-language lip-sync disable flag"
+- "Live: lib/avatars/lipsync/viseme_scheduler.dart"
+- "Next: Checklist (EXT-13): produce 20 clips per Stage-1 language; collect native ratings; store raw ratings; disable lip-sync for languages under 80% natural."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

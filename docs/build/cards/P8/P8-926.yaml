@@ -107,7 +107,16 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/word_forge/word_forge_game.dart"
+- "lib/games/word_forge/word_forge_screen.dart"
+- "lib/games/word_forge/morphology_slots.dart"
+- "test/games/word_forge/p8_926_word_forge_test.dart"
+- "lib/games/gamekit/all_games_registry.dart"
+- "commit b4cbfae9 [P8-926] Word Forge morphology game for Swahili and Zulu"
+- "Record: Word Forge morphology sw/zu (word_forge/*, grammar_jam route)"
 skills:
   worker:
   - prime/mobile-app-ui-design

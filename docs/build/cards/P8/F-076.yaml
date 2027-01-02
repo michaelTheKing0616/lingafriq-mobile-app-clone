@@ -98,6 +98,14 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No reviewed emoji pack or lexicon-backed sentence builder; only single-item playback exists."
+- "AC2 open: No send-to-chat action or under-18 sticker-share gate."
+- "AC3 open: No sticker send path or payload exists."
+- "Live: lib/screens/games/emoji_translator_screen.dart"
+- "test/screens/games/emoji_translator_screen_test.dart"
+- "Next: Add a results share action modeled on story_builder_circle_share.dart: block under-18/unknown with a reason and send only sticker id plus avatar token."
 user_facing: true
 risks: []
 external_blockers: []

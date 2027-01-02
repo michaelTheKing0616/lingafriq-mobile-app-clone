@@ -78,7 +78,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: lingafriq-admin/src/pages/PersonaConsole.tsx, node-backend/src/services/persona_admin.service.ts"
+- "commit a1b1a895 [P4-162] Mark persona console card done and point handoff to P4-163."
+- "Record: Admin persona console: dossiers, claims audit, evals, kill switch (persona_admin.service.ts)"
 skills:
   worker:
   - prime/mobile-app-ui-design

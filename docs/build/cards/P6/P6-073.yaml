@@ -61,7 +61,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: ml/finetune/llm/train.py, ml/finetune/llm/data_manifest.py"
+- "commit 1bcfb565 [P6-073] Mark card Done and point handoff to P6-074."
+- "Record: Licensed open LLM finetune: manifest gate, diacritic promotion, route artefact (ml/finetune/llm)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

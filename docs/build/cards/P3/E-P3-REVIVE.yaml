@@ -36,6 +36,8 @@ acceptance_criteria:
 tags: []
 gate: G3
 status: Draft
+evidence:
+- "Members 2027-01-02: 17 Done, 3 Draft"
 skills:
   worker:
   - adaptive/13-agent-teams

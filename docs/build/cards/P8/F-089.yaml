@@ -110,6 +110,14 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1"
+- "AC2 open: No reviewed pack or bundled audio exists, and the screen has no per-item audio playback."
+- "AC3 open: No client age gate in buildGameScreen or PlayGameLaunchPage; server-side enforcement unverified."
+- "Live: lib/screens/games/cultural/liar_liar_game.dart, lib/screens/games/base_game_screen.dart, lib/screens/games/game_mastery_results_screen.dart"
+- "test/screens/games/liar_liar_game_test.dart"
+- "test/games/verified_play_event_writeback_test.dart"
+- "Next: Wrap GameType.liarLiar in AgePolicyRouteShell inside buildGameScreen and hide it on Play shelves for under-18 or unknown age."
 skills:
   worker:
   - prime/mobile-app-ui-design

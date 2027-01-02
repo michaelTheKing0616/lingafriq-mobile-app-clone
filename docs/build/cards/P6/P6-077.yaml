@@ -56,7 +56,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/realtime/streamingStt.ts"
+- "commit 7cb9e860 [P6-077] Mark streaming STT card done and point handoff to P6-078."
+- "Record: Stream STT inside realtime pipeline (streamingStt.ts, partials + fallback)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

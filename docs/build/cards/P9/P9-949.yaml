@@ -88,7 +88,15 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/village/clip_templates_screen.dart"
+- "lib/models/clip_template.dart"
+- "test/screens/village/clip_templates_screen_test.dart"
+- "test/models/clip_template_test.dart"
+- "commit 1c7dfb26 [P9-949] Village clip templates bound to verified content with camera presets."
+- "Record: Clip templates: verified phrase/proverb/twister + camera preset (clip_templates_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

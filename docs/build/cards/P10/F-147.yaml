@@ -48,7 +48,14 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Audited 2027-01-02: all ACs met in live code"
+- "lib/screens/onboarding/v2/journey_controller.dart"
+- "lib/screens/auth/world_class_login_screen.dart"
+- "test/services/p1_033_schema_migrator_test.dart"
+- "test/screens/auth/sign_in_options_test.dart"
+- "test/onboarding_v2/recovery_test.dart"
 test_plan:
   unit:
   - lockout counter

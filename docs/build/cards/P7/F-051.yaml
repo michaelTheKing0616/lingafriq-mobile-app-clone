@@ -6,6 +6,14 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No voice preview; one language-agnostic list filtered by an MMS/XTTS/Coqui blocklist, not a licensed allowlist."
+- "AC2 open: Chosen style is saved server-side, but Polie never reads it and no Speak settings entry exists."
+- "AC3 open: No sample audio playback and no tonal QA validation hook."
+- "Live: lib/screens/settings/synthetic_voice_styles_screen.dart, lib/services/learning/synthetic_voice_style_service.dart"
+- "test/screens/settings/settings_voice_styles_language_honesty_test.dart"
+- "Next: Replace the blocklist with a licensed-provider allowlist, add per-style preview, and apply resolveForText in Polie TTS with a shared Polie settings entry."
 user_facing: true
 p0_area: true
 external_blockers: []

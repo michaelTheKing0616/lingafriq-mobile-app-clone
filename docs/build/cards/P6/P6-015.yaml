@@ -60,7 +60,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/pii/scrub.ts, node-backend/src/ai-gateway/logging.ts"
+- "commit 1ea575f7 [P6-015] Mark card Done and point handoff to P6-016."
+- "Record: Scrub PII and log without PII (pii/scrub.ts, logging.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

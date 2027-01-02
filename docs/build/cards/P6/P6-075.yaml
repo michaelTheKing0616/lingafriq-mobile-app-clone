@@ -63,7 +63,15 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/realtime_voice_client.dart"
+- "test/content/test_adr_007.py"
+- "test/services/realtime_voice_client_test.dart"
+- "docs/build/adr/ADR-007-ai-gateway.md"
+- "commit e4b6064b [P6-075] Mobile realtime voice client for gateway LiveKit sessions."
+- "Record: LiveKit cascaded turn agent + session mint (realtime/agent.ts, session.ts, realtime_voice_client.dart)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

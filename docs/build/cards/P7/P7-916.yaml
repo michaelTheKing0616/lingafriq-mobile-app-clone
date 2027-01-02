@@ -82,7 +82,15 @@ risks:
 - fixes the shared-name-private-product mismatch and the missing audio, tone, dialect and example fields
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "schemas/verified_lexicon.schema.json"
+- "lib/models/verified_lexeme.dart"
+- "test/models/verified_lexeme_test.dart"
+- "docs/build/adr/ADR-013-two-layer-living-lexicon.md"
+- "commit 1548112c [P7-916] Verified lexicon schema alias and mobile VerifiedLexeme model."
+- "Record: Verified Lexicon v2 lexeme schema, `/api/v2/verified-lexicon`, `verified_lexeme.dart`"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

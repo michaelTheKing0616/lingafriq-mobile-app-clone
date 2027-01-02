@@ -69,7 +69,15 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/gamekit/game_engine.dart"
+- "lib/games/gamekit/game_turn_context.dart"
+- "lib/games/gamekit/game_session.dart"
+- "scripts/plan/_gen_p8_play_a_features.py"
+- "commit 20949f7f [P8-900] Handoff: P8-900 done, next P8-901; log skipped P11 externals"
+- "Record: GameKit due-first turn queue, manifest gate, fallback/retry (game_engine.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

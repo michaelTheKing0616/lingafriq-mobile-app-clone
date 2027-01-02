@@ -102,6 +102,14 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Chat saves reach VocabularyStore, but FSRS review is unreachable: VocabularyScreen gets no language and WordsTab is unmounted."
+- "AC2 open: No Insights view; review dashboard has no forecast or retention charts."
+- "AC3 open: Legacy VocabularyScreen, review and vocabulary dashboards, and VocabularyFlashcardScreen remain reachable."
+- "Live: lib/services/offline/vocabulary_store.dart, lib/services/chat/chat_room_learning_service.dart, lib/screens/vocabulary/vocabulary_screen.dart"
+- "test/screens/vocabulary/my_words_review_srs_test.dart"
+- "Next: Point /my-vocabulary and /flashcard-review at WordsTab, add it to the live drawer, and redirect legacy SRS routes there."
 skills:
   worker:
   - prime/mobile-app-ui-design

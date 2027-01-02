@@ -98,7 +98,14 @@ risks:
 - "Do not build this ahead of the open P2 cards. P7-949 is a dependency."
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/widgets/learning_path/learning_path_painter.dart"
+- "lib/widgets/learning_path/path_node_widget.dart"
+- "lib/widgets/learning_path/path_node_state.dart"
+- "commit 4ec8c460 [P7-951] review fix: log missing runtime pacing overlay and frame gate"
+- "Record: Draw the winding lesson path and its node states (path_node_state.dart, learning_path_widget.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

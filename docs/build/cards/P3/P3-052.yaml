@@ -92,6 +92,13 @@ risks: []
 gate: G3
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1, AC3, AC4, AC5"
+- "AC2 open: VillagesHubScreen always opens as adult, so Village locked states never show; feed entry is only hidden"
+- "Live: lib/providers/age_policy_provider.dart, lib/navigation/hub_village.dart, lib/screens/village/circles_screen.dart, lib/screens/tabs_view/app_drawer/app_drawer_material3.dart"
+- "test/navigation/hub_village_test.dart"
+- "test/screens/p1_022_age_policy_test.dart"
+- "Next: Derive VillagesHubScreen audience from agePolicyProvider so minors get guardian-locked states, keep School open for them, and add a widget test."
 skills:
   worker:
   - prime/mobile-app-ui-design

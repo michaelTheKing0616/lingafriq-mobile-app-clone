@@ -59,6 +59,14 @@ risks: []
 gate: G4
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: none"
+- "AC1 open: No HONORIFIC_MISMATCH linter; kit honorific forms are not enumerated"
+- "AC2 open: highrisk.py routes honorific-tagged items only; respect_sensitive_unit is ignored"
+- "Live: tools/content_engine/pipeline/highrisk.py"
+- "tools/content_engine/tests/matrix/fixtures.yaml"
+- "tools/content_engine/tests/test_highrisk.py"
+- "Next: Add a kit-driven linters/honorifics.py that fails closed on missing forms, and tag every respect_sensitive_unit item in highrisk.py for linguist review."
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -51,7 +51,13 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/personas/voice_casting_brief.md"
+- "test/content/test_voice_casting_brief.py"
+- "commit 035a3938 [P11-022] HANDOFF: mark voice casting brief Done."
+- "Record: Specify persona voice casting, consent and labelling (voice_casting_brief.md)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

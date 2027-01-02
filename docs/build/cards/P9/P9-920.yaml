@@ -87,7 +87,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/guardian/messaging_explainer_screen.dart"
+- "test/guardian/messaging_explainer_screen_test.dart"
+- "commit f48ce5b3 [P9-920] Guardian messaging explainer for moderated child chats."
+- "Record: Minor moderated messaging policy + guardian E2EE explainer (messagingPolicy.service.ts, messaging_explainer_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

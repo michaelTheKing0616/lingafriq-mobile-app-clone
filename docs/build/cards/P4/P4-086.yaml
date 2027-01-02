@@ -57,7 +57,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/legacy/structure.py"
+- "tools/content_engine/tests/test_legacy_structure.py"
+- "commit 8e49f9fe [P4-086] Rebuild units with CEFR can-do targets and signed unit packs."
 skills:
   worker:
   - adaptive/08-coding-and-debugging

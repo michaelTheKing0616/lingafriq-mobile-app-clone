@@ -55,7 +55,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: evals/metrics/cultureFactuality.ts"
+- "commit 934389ec [P6-067] Mark card Done and point handoff to P6-068."
+- "Record: Culture factuality eval metric (cultureFactuality.ts, per-language accuracy)"
 skills:
   worker:
   - adaptive/11-data-and-quantitative-work

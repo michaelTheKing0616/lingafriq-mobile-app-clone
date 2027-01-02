@@ -70,7 +70,12 @@ risks:
 - Human scenario authors have no EXT item; ownership to confirm
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/modes/roleplay.ts, node-backend/src/ai-gateway/scenarios/"
+- "commit 1192f859 [P6-024] Mark scenario roleplay card Done and point handoff to P6-025."
+- "Record: Scenario roleplay: roleplay.ts, scenarios/catalog, scenario_unapproved gate (P6-024)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

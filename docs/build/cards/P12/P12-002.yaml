@@ -67,7 +67,16 @@ dod_evidence:
 risks: []
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "pubspec.yaml"
+- "assets/fonts"
+- "dev"
+- "test/content/test_asset_audit.py"
+- "scripts/ci/asset_audit.py"
+- "commit f8379ce2 [P12-002] Strip dev examples from lib, trim fonts, and gate release assets."
+- "Record: asset_audit.py, dev/examples, Dosis trim (golden Regular+Bold only)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

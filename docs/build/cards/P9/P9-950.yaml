@@ -87,7 +87,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/village/clip_duet_screen.dart"
+- "test/screens/village/clip_duet_screen_test.dart"
+- "commit 0050d1fe [P9-950] Split-screen duet recorder wired to clip reply API."
+- "Record: Clip duets + native stitch (clipDuet.service.ts, clip_duet_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

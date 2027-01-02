@@ -67,7 +67,14 @@ risks: []
 gate: G4
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/review_assignment.py"
+- "tools/content_pipeline/review_agreement.py"
+- "test/content/test_review_agreement.py"
+- "commit 04055c12 [P4-132] Two-reviewer assignment with regional diversity and Cohen kappa tracking."
+- "Record: Two-reviewer assignment, κ per language, dialect-note resolution (review_assignment.py, review_agreement.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

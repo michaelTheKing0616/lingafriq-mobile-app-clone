@@ -100,6 +100,14 @@ risks: []
 gate: G9
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Solo board only; no shared board, alternating turns or audio cards."
+- "AC2 open: Both entry points open the solo screen; no multiplayer session contract."
+- "AC3 open: Neither matching-pairs entry point has an age gate."
+- "Live: lib/screens/village/matching_pairs_screen.dart"
+- "test/screens/village/matching_pairs_honesty_test.dart"
+- "Next: Wrap MatchingPairsScreen in AgePolicyRouteShell in my_app.dart and PlayGameLaunchPage; multiplayer board then needs a backend session contract."
 skills:
   worker:
   - prime/mobile-app-ui-design

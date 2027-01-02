@@ -56,7 +56,13 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/irt_stats.py"
+- "test/content/irt_stats_test.py"
+- "commit 74f4aca7 [P5-048] IRT item stats with 2PL estimates and review flags."
+- "Record: Compute IRT item statistics and flag abnormal items (irt_stats.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

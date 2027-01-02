@@ -85,7 +85,13 @@ dod_evidence:
 risks: []
 gate: G0
 external_blockers: []
-status: Ready
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/adr/ADR-001.md"
+- "docs/build/DECISIONS.md"
+- "docs/build/CONFLICTS.md"
+- "commit b935a8ad [ADR-001] Record D1 three-label interim content policy in ADR-001."
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

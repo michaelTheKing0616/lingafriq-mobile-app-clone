@@ -85,7 +85,14 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/design/text/target_text.dart"
+- "lib/design/text/diacritic_keyboard.dart"
+- "scripts/lint/target_text_only.py"
+- "test/design/target_text_test.dart"
+- "test/design/diacritic_keyboard_test.dart"
 skills:
   worker:
   - prime/mobile-app-ui-design

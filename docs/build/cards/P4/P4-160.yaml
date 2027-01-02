@@ -80,7 +80,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: lingafriq-admin/src/pages/ModerationConsole.tsx, node-backend/src/services/moderation_actions.service.ts"
+- "commit 001ca44d [P4-160] Mark moderation console card done and advance handoff."
+- "Record: Moderation console queues, actions, appeals (moderation_actions.service.ts, ModerationConsole.tsx)"
 skills:
   worker:
   - prime/mobile-app-ui-design

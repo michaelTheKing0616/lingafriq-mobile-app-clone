@@ -63,7 +63,13 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/enhanced_tts_service.dart"
+- "test/services/enhanced_tts_service_test.dart"
+- "commit eea42401 [P6-047] Enhanced TTS plays recordings first and surfaces no-voice for tonal langs."
+- "Record: Route recorded audio first, gateway TTS for dynamic turns (policy.ts, tts.route.ts, enhanced_tts_service.dart)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

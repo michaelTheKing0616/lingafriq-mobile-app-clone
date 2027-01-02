@@ -58,7 +58,15 @@ dod_evidence:
 risks: []
 gate: G7
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/lexicon_select.py"
+- "test/content/lexicon_b1_test.py"
+- "assets/data/lexicon/b1/ig.json"
+- "assets/data/lexicon/b1/sw.json"
+- "commit 8616e4bf [P5-082] Build B1 cumulative lexicon manifests with licensed-source gates."
+- "Record: Select B1 lexicon to about 2,500-3,000 cumulative lexemes (lexicon_select.py, assets/data/lexicon/b1/)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

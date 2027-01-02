@@ -61,7 +61,13 @@ risks:
 - Lanfrica API terms unverified; check before automating
 gate: G13
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/content/lanfrica_discovery.py"
+- "test/content/lanfrica_discovery_test.py"
+- "commit 6f7e0d48 [P13-002] Lanfrica discovery worksheet with FSI and Peace Corps cross-check."
+- "Record: Lanfrica discovery worksheet + FSI/Peace Corps cross-check (lanfrica_discovery.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -90,7 +90,14 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/lens/lens_word_card.dart"
+- "lib/widgets/tone_contour_line.dart"
+- "test/screens/lens/lens_word_card_test.dart"
+- "commit 86b399ab [P7-907] Lens Word Card flip with tone contour and practice mic."
+- "Record: Lens Word Card flip, tone contour line, 48dp mic (lens_word_card.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

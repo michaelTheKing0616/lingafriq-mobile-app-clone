@@ -57,7 +57,13 @@ risks:
 - content needs native review
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/tutorials/p7_938.json"
+- "test/content/p7_938_test.dart"
+- "commit ab0f4b83 [P7-938] Amharic ejective and gemination sound tutorial pack."
+- "Record: Amharic ejective/gemination tutorial (p7_938.json, game_content+manifest anchors)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

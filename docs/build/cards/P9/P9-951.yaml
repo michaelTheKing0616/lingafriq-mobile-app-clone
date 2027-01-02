@@ -95,7 +95,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/social/community_corrections_screen.dart"
+- "test/screens/social/p9_951_community_corrections_test.dart"
+- "commit 348010a6 [P9-951] Native corrections feed wired to verified-native API"
+- "Record: Native corrections queue, reputation, QA routing (nativeCorrections.service.ts, community_corrections_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

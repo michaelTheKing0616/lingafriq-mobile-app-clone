@@ -64,7 +64,12 @@ risks:
 - legal process needs counsel input
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/escalation.service.ts, node-backend/src/middleware/csam_access.middleware.ts"
+- "commit ffd7d94e [P4-161] Mark escalation card Done and point handoff to P4-162."
+- "Record: Law-enforcement escalation workflow, CSAM trained-staff gate, encrypted evidence"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

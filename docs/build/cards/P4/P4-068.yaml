@@ -68,7 +68,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/tests/matrix/test_what_catches_what.py"
+- "tools/content_engine/tests/matrix/fixtures.yaml"
+- "commit dc465766 [P4-068] Add §3.2 what-catches-what matrix tests with seeded faults."
+- "Record: Write what-catches-what matrix test plan (matrix/fixtures.yaml)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

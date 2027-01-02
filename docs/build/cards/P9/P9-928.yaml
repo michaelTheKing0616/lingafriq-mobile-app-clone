@@ -72,7 +72,14 @@ risks:
 gate: G9
 external_blockers:
 - EXT-25
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: Escalation service lives in node-backend; no record here"
+- "AC2 open: No escalation record fields evidenced"
+- "AC3 open: No ESCALATION_BLOCKED_NO_SAFETY_LEAD path evidenced"
+- "AC4 open: ESCALATION_RUNBOOK.md missing; INCIDENT_RESPONSE.md lists no per-country contacts"
+- "Next: Checklist: provision hotline accounts (EXT-25); build escalation.service.ts in node-backend; draft docs/safety/ESCALATION_RUNBOOK.md with per-country contacts marked unverified."
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

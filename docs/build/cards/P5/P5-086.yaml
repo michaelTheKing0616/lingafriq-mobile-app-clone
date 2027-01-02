@@ -46,7 +46,12 @@ risks: []
 gate: G5
 external_blockers:
 - EXT-11
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No linguist hired; no weekly throughput measured"
+- "AC2 open: No review log for items per hour by type"
+- "Next: Checklist (EXT-11): contract a part-time linguist; log items cleared per week and items per hour by type against the estimates."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

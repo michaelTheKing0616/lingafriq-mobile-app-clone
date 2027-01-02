@@ -74,7 +74,15 @@ risks:
 - fixes the no-native-audio defect; depends on audio store
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/lens/word_card_builder.dart"
+- "lib/models/lens_word_card.dart"
+- "test/services/lens/word_card_builder_test.dart"
+- "test/screens/lens/lens_word_card_test.dart"
+- "commit 254d8385 [P7-906] Lens word cards from verified lexeme with honest native or TTS audio."
+- "Record: Build Word Card content for Lens tags with native audio (word_card_builder.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

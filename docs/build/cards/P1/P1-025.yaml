@@ -68,7 +68,12 @@ dod_evidence:
 risks: []
 gate: G1
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/controllers/snap.controller.ts, node-backend/src/services/snapStorage.service.ts"
+- "commit 976e165c [P1-025] Plan status: snap signed uploads and hard expiry done."
+- "Record: Hard-delete expired snaps, signed upload URLs, external URL reject (snapStorage, snapExpiry.worker)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

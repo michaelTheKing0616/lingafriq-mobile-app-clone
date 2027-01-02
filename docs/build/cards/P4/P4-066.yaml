@@ -56,7 +56,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/pipeline/calibration.py"
+- "tools/content_engine/tests/test_calibration.py"
+- "commit 90343de1 [P4-066] Calibrate routing thresholds on the linguist pilot set."
+- "Record: Calibrate thresholds against pilot error rate (calibration.py)"
 skills:
   worker:
   - adaptive/11-data-and-quantitative-work

@@ -104,7 +104,16 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/word_forge/yoruba_serial_verbs.dart"
+- "lib/games/word_forge/word_forge_screen.dart"
+- "lib/games/word_forge/morphology_slots.dart"
+- "test/games/word_forge/p8_930_word_forge_yoruba_test.dart"
+- "lib/games/gamekit/all_games_registry.dart"
+- "commit 2b11303c [P8-930] Yoruba Word Forge serial-verb variant with reviewed grammar pairs."
+- "Record: Word Forge Yoruba serial verbs (yoruba_serial_verbs.dart, grammar records, goldens)"
 skills:
   worker:
   - prime/mobile-app-ui-design

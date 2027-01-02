@@ -79,7 +79,13 @@ gate: G3
 external_blockers:
 - EXT-14
 - EXT-16
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No commissioned patterns, credit metadata or About credits screen"
+- "AC2 open: No pattern library or placement lint"
+- "AC3 open: No feature flag or Blocked-External build report"
+- "Next: Checklist: commission patterns (EXT-16); obtain consultant sign-off (EXT-14); then add assets/patterns/, pattern_library.dart, credits screen, placement lint and flag."
 skills:
   worker:
   - prime/mobile-app-ui-design

@@ -90,7 +90,13 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/utils/diacritics_enforcer.dart"
+- "test/utils/diacritics_enforcer_test.dart"
+- "commit ec4de789 [P6-026] Lexicon-only diacritics for tutor correct; plan handoff."
+- "Record: Build Tutor Correct-my-writing hybrid with uncertainty (tutorCorrect.ts, tutor_correct.md, diacritics patchModelOutput)"
 skills:
   worker:
   - prime/mobile-app-ui-design

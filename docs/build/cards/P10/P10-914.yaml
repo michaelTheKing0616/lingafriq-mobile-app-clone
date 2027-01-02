@@ -81,7 +81,13 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/passport/METHODOLOGY.md"
+- "lib/screens/passport/passport_credential_screen.dart"
+- "commit c8a65589 [P10-914] UI review fix: log missing UI gate rescoring"
+- "Record: Publish Passport CEFR methodology (METHODOLOGY.md, passport-methodology.service.ts, credential screen)"
 skills:
   worker:
   - prime/mobile-app-ui-design

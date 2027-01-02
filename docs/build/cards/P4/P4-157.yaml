@@ -76,7 +76,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/preview_contract.json"
+- "commit 726cbde6 [P4-157] Shared preview contract for studio–app renderer parity."
+- "Record: Studio item preview parity via preview_contract.json + ItemPreview.tsx"
 skills:
   worker:
   - prime/mobile-app-ui-design

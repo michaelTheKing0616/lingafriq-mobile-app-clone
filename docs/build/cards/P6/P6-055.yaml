@@ -64,7 +64,12 @@ risks: []
 gate: G8
 external_blockers:
 - EXT-12
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC2"
+- "AC1 open: No commissioned isiXhosa voice or providers/xh.ts"
+- "AC3 open: No isiXhosa synthesis returning audio and alignments"
+- "Next: Checklist: commission voice (EXT-12); pass tone gate; add providers/xh.ts in node-backend behind voiceGate.ts; verify audio and alignments on tone-marked sentences."
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -68,7 +68,12 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-15
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/personas/dossiers/shaka_kasenzangakhona.json"
+- "commit 7837bb32 [P11-012] Shaka kaSenzangakhona persona dossier JSON"
+- "Record: shaka_kasenzangakhona.json + personas/index.ts (zu narrated_as_told_by, 50 probes; EXT-15 gates learner enable)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

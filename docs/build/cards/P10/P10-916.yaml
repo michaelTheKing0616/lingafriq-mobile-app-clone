@@ -94,7 +94,13 @@ risks:
 - Proctoring depends on voice consent and DPIA outcomes
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/passport/passport_proctored_session_screen.dart"
+- "lib/services/passport/passport_service.dart"
+- "commit e3ea85b1 [P10-916] Proctored Passport CAT rules, session flow, and resume"
+- "Record: Proctored adaptive CAT (passport-cat.service.ts, proctored session UI)"
 skills:
   worker:
   - prime/mobile-app-ui-design

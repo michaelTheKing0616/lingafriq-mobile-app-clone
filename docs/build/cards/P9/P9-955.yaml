@@ -88,7 +88,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/village/events_screen.dart"
+- "test/screens/events_screen_test.dart"
+- "commit 62c80b3c [P9-955] Village festival calendar screen wired to cultural sessions."
+- "Record: Festival calendar + live/replay Practice Rooms (events.service.ts, events_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

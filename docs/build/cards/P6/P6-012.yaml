@@ -62,7 +62,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/licence_register.csv"
+- "commit c1270f82 [P6-012] Add gateway licence register CSV and mark card Done."
+- "Record: Enforce model licence allowlist in router (`licenceAllowlist.ts`, `licence_register.csv`)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -94,6 +94,13 @@ risks: []
 gate: G9
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Market only lists injected catalog rows; no haggle or number drills or progress."
+- "AC2 open: No Magic Items or purchase flow in the Market."
+- "Live: lib/screens/village/village_market_screen.dart"
+- "test/screens/village/village_market_honesty_test.dart"
+- "Next: In Village Market, launch MarketBargainingGame with learner-model writeback and list cosmetic-only Cowries shop items via purchaseCowriesShopItem."
 skills:
   worker:
   - prime/mobile-app-ui-design

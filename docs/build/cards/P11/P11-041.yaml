@@ -69,7 +69,15 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-16
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/rive/avatars/lingafriq_cast.riv"
+- "test/avatars/state_transition_test.dart"
+- "test/avatars/p11_041_hallway_record.json"
+- "lib/ai/personas/quests/yaa_asantewaa/scene_chapter1.dart"
+- "commit 8403306e [P11-041] Polie activity states, idle motion, and transition tests."
+- "Record: Polie activity states, idle micro-motion, ≤300 ms transitions (state_transition_test.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

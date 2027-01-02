@@ -63,7 +63,12 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/aiGateway/minorPolicy.ts, node-backend/src/services/aiGateway/memory.ts"
+- "commit eee96a88 [P9-919] Stricter AI chat policy for minors with no persistent memory"
+- "Record: Apply stricter AI conversation policy and no memory for children (minorPolicy.ts, memory.ts, gateway stack)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -97,6 +97,13 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC3"
+- "AC1 open: Dashboard and drawer open the track for any level; no A2 gate or unlock message."
+- "AC2 open: No licensed media items; lesson flow has no transcript, Tone Lens or gloss."
+- "Live: lib/screens/curriculum/authentic_curriculum_entry_screen.dart, lib/screens/curriculum/curriculum_screen_material3.dart"
+- "test/screens/curriculum/p1_029_coming_soon_widget_test.dart"
+- "Next: Gate AuthenticCurriculumEntryScreen below A2 using the placed level with an honest unlock message; add transcript, Tone Lens and gloss support."
 skills:
   worker:
   - prime/mobile-app-ui-design

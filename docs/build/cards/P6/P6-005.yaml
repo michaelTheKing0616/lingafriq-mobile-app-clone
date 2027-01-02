@@ -63,7 +63,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/quota.ts, node-backend/src/ai-gateway/tiers.ts"
+- "commit 3e304926 [P6-005] Mark card Done and update handoff next step."
+- "Record: Tier daily budgets in ai-gateway/quota.ts; gateway reads tier from entitlement"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

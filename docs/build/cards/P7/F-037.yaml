@@ -6,6 +6,14 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1"
+- "AC2 open: Mic only prefills the answer field; no feedback drawer updates from voice input."
+- "AC3 open: Tutor cards are freely generated with no citations; dedicated grammar screen admits no approved curriculum."
+- "Live: lib/features/polie_workspace/mode_surface/polie_workspace_mode_tutor.dart, lib/features/polie_workspace/mode_surface/polie_workspace_mode_tutor_practice.dart, lib/features/polie_workspace/build_host/polie_workspace_host_handlers_2.dart"
+- "test/screens/tutor/speak_honesty_test.dart"
+- "test/features/polie_workspace/polie_tutor_difficulty_honesty_test.dart"
+- "Next: Auto-submit voice answers in toggleTutorVoiceInput into a feedback sheet; ground loadTutorLesson in existing grammar patterns with citations once reviewed patterns exist."
 user_facing: true
 p0_area: true
 external_blockers: []

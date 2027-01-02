@@ -6,6 +6,14 @@ epic: E-P9-SAFETY
 hub: Village
 gate: G9
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No add-relative form; screen only lists mentor and mentee rows."
+- "AC2 open: No owner-only privacy or invite acceptance flow."
+- "AC3 open: No link between kinship study and tree nodes."
+- "AC4 open: ancestral_tree route has no age gate and no live entry."
+- "test/screens/social/ancestral_tree_honesty_test.dart"
+- "Next: Checklist: backend adds family-tree nodes with kinship, tone-marked names, owner-only visibility and invites; then build the client tree."
 size: M
 token_budget: 80000
 user_facing: true

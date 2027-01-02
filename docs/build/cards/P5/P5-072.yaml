@@ -57,7 +57,15 @@ dod_evidence:
 risks: []
 gate: G6
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/audio/exposure_rank.py"
+- "test/audio/exposure_rank_test.py"
+- "test/content/test_phase4_scale_plan_decision.py"
+- "assets/content/phase4_scale_plan_decision.json"
+- "commit 581fe610 [P5-072] Rank items by exposure for native re-recording order."
+- "Record: Rank items by exposure to order native re-recording (exposure_rank.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

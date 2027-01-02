@@ -106,6 +106,14 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: none"
+- "AC1 open: Results layout shared, but events are queued for user \"local\" with repeating td_N ids and never flushed."
+- "AC2 open: Only synthesized drum contours play; no per-item spoken recording playback."
+- "Live: lib/games/talking_drum/talking_drum_screen.dart, lib/games/talking_drum/talking_drum_game.dart, lib/screens/games/game_mastery_results_screen.dart"
+- "test/games/talking_drum_test.dart"
+- "test/screens/games/drum_word_game_test.dart"
+- "Next: In Talking Drum use the real user id, session-prefixed turn ids and queueOnly false; play each lexeme audioUri."
 skills:
   worker:
   - prime/mobile-app-ui-design

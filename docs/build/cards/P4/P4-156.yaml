@@ -73,7 +73,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: lingafriq-admin/src/components/MinimalPairLinker.tsx, lingafriq-admin/src/components/CanDoMapper.tsx"
+- "commit e9b4055a [P4-156] Mark card done and point handoff to P4-157."
+- "Record: Minimal-pair linker and can-do mapper (MinimalPairLinker.tsx, CanDoMapper.tsx)"
 skills:
   worker:
   - prime/mobile-app-ui-design

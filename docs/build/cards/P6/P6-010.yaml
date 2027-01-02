@@ -60,7 +60,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/lexiconConstraint.ts, node-backend/src/ai-gateway/outputValidator.ts"
+- "commit 5d9b11ce [P6-010] Handoff and card status for lexicon-bound gateway validation."
+- "Record: lexiconConstraint.ts + outputValidator.ts: L0–L1 prompt constraint, out_of_level after 1 regen"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

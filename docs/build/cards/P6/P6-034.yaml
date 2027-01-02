@@ -63,7 +63,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: speech-service/scorer/f0.py, speech-service/scorer/normalise.py"
+- "commit 3540bd05 [P6-034] Mark F0 extraction card done in plan handoff."
+- "Record: Extract F0 and normalise per speaker in semitones (f0.py, normalise.py, test_f0.py)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -48,7 +48,14 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/phase1_a1_beta_exit_test.py"
+- "assets/content/phase1_a1_beta_ledger.json"
+- "assets/content/phase1_machine_pipeline_throughput_ledger.json"
+- "commit b06a89ec [P5-077] Phase 1 A1 Beta exit measured checklist gate."
+- "Record: Phase 1 A1 Beta exit checklist (phase1_a1_beta_exit.py; lexicon anchor, TTS, blind ledger)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

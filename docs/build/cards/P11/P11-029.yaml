@@ -60,7 +60,13 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: docs/build/adr/ADR-030.md"
+- "test/content/test_adr_030.py"
+- "docs/build/adr/ADR-030-character-vm.md"
+- "Record: ADR-030 CharacterVM expression enum + Rive VM contract"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

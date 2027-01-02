@@ -66,7 +66,15 @@ risks:
 - Content must stay reachable via the item bank in E-P4-CONTENT-ENGINE before removal
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "pubspec.yaml"
+- "assets/data/lingafriq_authentic_curriculum_a1.json"
+- "assets/data/lingafriq_authentic_curriculum_a1_a2_b1.json"
+- "test/content/test_dedupe_assets_check.py"
+- "commit 669ad7a4 [P12-001] Drop duplicate bundled curriculum JSONs"
+- "Record: Remove duplicated curriculum JSONs from the bundle (dedupe_assets_check.py, pubspec)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

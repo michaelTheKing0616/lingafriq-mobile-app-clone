@@ -55,7 +55,13 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/data/patterns/yo.json"
+- "test/content/pattern_yo_test.py"
+- "commit 53dce347 [P5-021] Add Yoruba A1 aspect pattern library entries for ń, ti, and máa."
+- "Record: Yoruba A1 aspect patterns ń/ti/máa in assets/data/patterns/yo.json (P5-021)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -107,6 +107,13 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC1, AC3"
+- "AC2 open: No reviewed pack or bundled audio; audio_path is parsed but never played."
+- "Live: lib/screens/games/traditional/suwe_hopscotch_screen.dart, lib/screens/games/base_game_screen.dart, lib/screens/games/game_mastery_results_screen.dart"
+- "test/screens/games/suwe_honesty_test.dart"
+- "test/games/verified_play_event_writeback_test.dart"
+- "Next: Checklist: obtain expert-reviewed Suwe pack with licensed recordings; register assets/data/suwe/ in pubspec; play each item audioPath."
 skills:
   worker:
   - prime/mobile-app-ui-design

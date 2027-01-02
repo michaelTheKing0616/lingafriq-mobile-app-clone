@@ -66,7 +66,15 @@ risks:
 gate: HUB
 external_blockers:
 - EXT-14
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/tutorials/culture_greetings.json"
+- "assets/tutorials/culture_naming.json"
+- "assets/tutorials/culture_taboo.json"
+- "test/content/culture_tutorials_test.dart"
+- "commit 62700ae0 [P7-942] Stage-1 culture tutorial packs gated on EXT-14 sign-off"
+- "Record: Culture greeting/naming/taboo tutorial packs (culture_*.json, EXT-14 draft gate)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -93,7 +93,12 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: admin/moderation/console/queue.tsx, node-backend/src/routes/moderation.routes.ts"
+- "commit 4ad6879d [P9-931] Mark moderator console card Done and point queue to P9-932."
+- "Record: Moderator console severity queues, SLAs, evidence audit (sla.service.ts, moderation.routes.ts, queue.tsx)"
 skills:
   worker:
   - prime/mobile-app-ui-design

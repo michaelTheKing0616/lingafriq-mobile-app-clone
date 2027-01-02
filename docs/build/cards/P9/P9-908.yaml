@@ -70,7 +70,12 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/chat/wa_private_chat_service.dart"
+- "commit b81139ed [P9-908] review fix: reject unrelated private room IDs in peer parser"
+- "Record: Build durable message log with per-device cursors and idempotent ids (messageLog.ts, messageSync.service.ts, P9-908.messageSync.test.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -115,7 +115,7 @@ F-021	Partial	Elevate Tonal Lesson (Village)	P7/F-021.yaml
 F-022	Partial	Elevate Language Quiz	P7/F-022.yaml
 F-023	Partial	Elevate History & History Quiz	P7/F-023.yaml
 F-024	Partial	Elevate Mannerisms & etiquette	P7/F-024.yaml
-F-025	Partial	Elevate Cultural Hub	P7/F-025.yaml
+F-025	Done	Elevate Cultural Hub	P7/F-025.yaml
 F-026	Partial	Elevate Culture Magazine	P7/F-026.yaml
 F-027	Partial	Elevate Heritage Milestones	P7/F-027.yaml
 F-028	Partial	Elevate FLB Heritage Archive	P7/F-028.yaml
@@ -140,7 +140,7 @@ F-046	Partial	Elevate Speak Engine Lab coaches	P7/F-046.yaml
 F-047	Partial	Elevate Speak Missions	P7/F-047.yaml
 F-048	Partial	Elevate Historical Personas	P7/F-048.yaml
 F-049	Partial	Elevate Persona Missions	P7/F-049.yaml
-F-050	Partial	Elevate LingChat AI conversation entry	P7/F-050.yaml
+F-050	Done	Elevate LingChat AI conversation entry	P7/F-050.yaml
 F-051	Partial	Elevate Synthetic Voice Styles	P7/F-051.yaml
 F-052	Partial	Elevate Point and Say Lens	P7/F-052.yaml
 F-053	Partial	Elevate Live Translate Bridge	P7/F-053.yaml
@@ -152,8 +152,8 @@ F-058	Partial	Elevate Word Match (audio)	P8/F-058.yaml
 F-059	Partial	Elevate Fill in the Blank	P8/F-059.yaml
 F-060	Partial	Elevate Picture–Word Association	P8/F-060.yaml
 F-061	Partial	Elevate Memory Map	P8/F-061.yaml
-F-062	Partial	Elevate Speed Challenge	P8/F-062.yaml
-F-063	Partial	Elevate Speed Round	P8/F-063.yaml
+F-062	Done	Elevate Speed Challenge	P8/F-062.yaml
+F-063	Done	Elevate Speed Round	P8/F-063.yaml
 F-064	Partial	Elevate Story Builder	P8/F-064.yaml
 F-065	Partial	Elevate Grammar Detective	P8/F-065.yaml
 F-066	Partial	Elevate Grammar Jam	P8/F-066.yaml
@@ -203,10 +203,10 @@ F-109	Partial	Elevate Flashcard Focus (group)	P9/F-109.yaml
 F-110	Partial	Elevate Matching Pairs (group)	P9/F-110.yaml
 F-111	Partial	Elevate Tribes as Circles	P9/F-111.yaml
 F-112	Partial	Elevate Circle Clash competitions	P9/F-112.yaml
-F-113	Partial	Elevate Global Chat as Language Squares	P9/F-113.yaml
+F-113	Done	Elevate Global Chat as Language Squares	P9/F-113.yaml
 F-114	Done	Elevate private chat: learning tools + voice transcript + contact report/block (private_chat_screen.dart)	P9/F-114.yaml
 F-115	Partial	Elevate Call History	P9/F-115.yaml
-F-116	Partial	Elevate Chat Welcome and Community Guidelines	P9/F-116.yaml
+F-116	Done	Elevate Chat Welcome and Community Guidelines	P9/F-116.yaml
 F-117	Partial	Elevate Moderation Tools for Community Stewards	P9/F-117.yaml
 F-118	Partial	Elevate Social Hub and Connections	P9/F-118.yaml
 F-119	Partial	Elevate Friend Quests and Challenge a Friend	P9/F-119.yaml
@@ -233,15 +233,15 @@ F-139	Partial	Elevate Progress Dashboard	P10/F-139.yaml
 F-140	Partial	Elevate Achievements & Badges	P10/F-140.yaml
 F-141	Partial	Elevate Leaderboards	P10/F-141.yaml
 F-142	Partial	Elevate Magic Items	P10/F-142.yaml
-F-143	Partial	Elevate Settings, Privacy & Appearance	P10/F-143.yaml
+F-143	Done	Elevate Settings, Privacy & Appearance	P10/F-143.yaml
 F-144	Partial	Elevate Subscription & Plans	P10/F-144.yaml
 F-145	Partial	Elevate Family / Guardian Dashboard	P10/F-145.yaml
 F-146	Partial	Elevate About & Policy	P10/F-146.yaml
-F-147	Partial	Elevate Sign in, Sign up & Email Verification	P10/F-147.yaml
+F-147	Done	Elevate Sign in, Sign up & Email Verification	P10/F-147.yaml
 F-148	Done	Elevate Onboarding & Placement	P10/F-148.yaml
-F-149	Partial	Elevate Splash	P10/F-149.yaml
+F-149	Done	Elevate Splash	P10/F-149.yaml
 F-150	Done	Elevate Features Guide & First-use Tips	P10/F-150.yaml
-F-151	Partial	Elevate Staff & Micro-mentor Reports	P10/F-151.yaml
+F-151	Done	Elevate Staff & Micro-mentor Reports	P10/F-151.yaml
 P0-INT-01	Done	Install token-economy charter rule and root AGENTS.md	P0/P0-INT-01.yaml
 P0-INT-02	Done	Wire agent-file charter check into pre-commit and CI (.githooks, install_hooks.sh, agent-files.yml)	P0/P0-INT-02.yaml
 P0-INT-03	Done	Add charter prefixes to worker, tester, reviewer briefs	P0/P0-INT-03.yaml
@@ -272,20 +272,20 @@ P0-VER-17	Blocked-External	Verify BAKITA Kiswahili Sanifu citation	P0/P0-VER-17.
 P0-VER-18	Blocked-External	Purchase and confirm Emenanjo reference	P0/P0-VER-18.yaml
 P0-VER-19	Blocked-External	Purchase and confirm Zulu references and SADiLaR terms	P0/P0-VER-19.yaml
 P0-VER-20	Draft	Scan for a mature open Xhosa morphological analyser	P0/P0-VER-20.yaml
-P0-VER-21	Draft	Re-estimate Curriculum Studio effort from cards	P0/P0-VER-21.yaml
+P0-VER-21	Done	Re-estimate Curriculum Studio effort from cards	P0/P0-VER-21.yaml
 P0-VER-22	Blocked-External	Obtain isiXhosa custom voice quote	P0/P0-VER-22.yaml
 P0-VER-23	Blocked-External	Obtain data licence cost quotes	P0/P0-VER-23.yaml
 P1-001	Blocked-External	Write history-purge script and key revocation checklist	P1/P1-001.yaml
 P1-002	Blocked-External	Remove committed credentials and load Firebase key from secret store	P1/P1-002.yaml
-P1-003	Draft	Add gitleaks config, pre-commit hook and blocking CI gate	P1/P1-003.yaml
-P1-004	Draft	Decide secrets manager (Doppler, 1Password or GCP)	P1/P1-004.yaml
+P1-003	Partial	Add gitleaks config, pre-commit hook and blocking CI gate	P1/P1-003.yaml
+P1-004	Partial	Decide secrets manager (Doppler, 1Password or GCP)	P1/P1-004.yaml
 P1-005	Draft	Add quarterly secret-rotation calendar and reminder workflow	P1/P1-005.yaml
-P1-006	Draft	Strip AI provider keys from client builds and add guard	P1/P1-006.yaml
+P1-006	Partial	Strip AI provider keys from client builds and add guard	P1/P1-006.yaml
 P1-007	Done	Build authenticated AI gateway with server-owned prompt templates	P1/P1-007.yaml
 P1-008	Done	Enforce token clamps, per-user quotas and cost budgets in gateway	P1/P1-008.yaml
 P1-009	Draft	Move Groq, HF, Stability, Replicate and Leonardo calls server-side	P1/P1-009.yaml
 P1-010	Done	Play Integrity + App Attest gate (integrityVerify.service.ts, app_attest_service.dart, log/enforce, replay/outage)	P1/P1-010.yaml
-P1-011	Draft	Route client AI chat providers through the gateway	P1/P1-011.yaml
+P1-011	Done	Route client AI chat providers through the gateway	P1/P1-011.yaml
 P1-012	Done	Route persona missions through gateway with honest error state	P1/P1-012.yaml
 P1-013	Done	Add server-side room membership ACL and opaque room ids	P1/P1-013.yaml
 P1-014	Done	Derive socket identity only from verified JWT	P1/P1-014.yaml
@@ -313,9 +313,9 @@ P1-035	Done	Consolidate to one durable outbox and delete the stub	P1/P1-035.yaml
 P1-036	Done	Use authenticated encryption for cached data	P1/P1-036.yaml
 P1-037	Done	Run one leader-elected notification scheduler	P1/P1-037.yaml
 P1-038	Done	Send one reminder per day in local time with quiet hours (reminders.service.ts, P1-038.scheduler.test.ts)	P1/P1-038.yaml
-P1-039	Draft	Verify live scheduler count and RevenueCat key injection	P1/P1-039.yaml
+P1-039	Blocked-External	Verify live scheduler count and RevenueCat key injection	P1/P1-039.yaml
 P1-040	Done	Remove MMS-TTS, XTTS-v2 and NLLB client config; piper-only routing; 503 sidecars (P1-040)	P1/P1-040.yaml
-P1-041	Draft	Choose commercial TTS and MT replacements named in source	P1/P1-041.yaml
+P1-041	Partial	Choose commercial TTS and MT replacements named in source	P1/P1-041.yaml
 P1-042	Done	Remove unofficial Google Translate scraper	P1/P1-042.yaml
 P1-043	Done	Generic login errors + scrubbed logs (loginCredentials.ts, logger scrub, P1-043.login.test.ts)	P1/P1-043.yaml
 P1-044	Done	Add per-account progressive lockout and backoff	P1/P1-044.yaml
@@ -363,10 +363,10 @@ P10-922	Done	Voice storage opt-in, delete-after-scoring, guardian gate (voice-co
 P10-923	Done	Separate training-contribution consent (training-consent.service.ts, privacy_settings_screen.dart)	P10/P10-923.yaml
 P10-924	Done	ADR-022 benefit-sharing + contracted payment; test_adr_022.py	P10/P10-924.yaml
 P10-925	Done	Data export + account deletion (userExport.ts, deleteUserAccount.ts, data_export_screen.dart)	P10/P10-925.yaml
-P10-926	Draft	Verify NDPC data-controller registration need	P10/P10-926.yaml
+P10-926	Blocked-External	Verify NDPC data-controller registration need	P10/P10-926.yaml
 P10-927	Done	Plain-language PRIVACY_POLICY.md + in-app screen, ack on version bump	P10/P10-927.yaml
-P10-928	Draft	Verify POPIA and other jurisdiction duties with counsel	P10/P10-928.yaml
-P10-929	Draft	Label AI content and personas under EU AI Act Art. 50	P10/P10-929.yaml
+P10-928	Blocked-External	Verify POPIA and other jurisdiction duties with counsel	P10/P10-928.yaml
+P10-929	Partial	Label AI content and personas under EU AI Act Art. 50	P10/P10-929.yaml
 P10-930	Done	Define the versioned analytics event schema (events.v1.json, analytics-schema.service.ts, lint_schema.py)	P10/P10-930.yaml
 P10-931	Done	LearningAnalyticsService v1 envelopes, offline queue, exercise_answered/content_report	P10/P10-931.yaml
 P10-932	Done	Emit speech and AI turn events (analytics_service, ai-gateway.analytics)	P10/P10-932.yaml
@@ -400,12 +400,12 @@ P11-019	Done	Historian note gate, mini-quiz, primary source card, idempotent dec
 P11-020	Done	Authored v1 beat graphs (beats_schema.dart) + beatRunner guardrails/off_rails	P11/P11-020.yaml
 P11-021	Done	Teacher persona-chapter assign, can-do turn grades, debrief sheet (assignment.service.ts, teacher_assignment.dart)	P11/P11-021.yaml
 P11-022	Done	Specify persona voice casting, consent and labelling (voice_casting_brief.md)	P11/P11-022.yaml
-P11-023	Draft	Create era-accurate persona bust artboards	P11/P11-023.yaml
-P11-024	Draft	Build 50-probe scripted eval harness per persona	P11/P11-024.yaml
+P11-023	Blocked-External	Create era-accurate persona bust artboards	P11/P11-023.yaml
+P11-024	Blocked-External	Build 50-probe scripted eval harness per persona	P11/P11-024.yaml
 P11-025	Draft	Build adversarial persona suite with age-tier policy	P11/P11-025.yaml
-P11-026	Draft	Verify persona language quality with native reviewers	P11/P11-026.yaml
-P11-027	Draft	Verify historian review for all five personas	P11/P11-027.yaml
-P11-028	Draft	Write one-page character bible per v1 character	P11/P11-028.yaml
+P11-026	Blocked-External	Verify persona language quality with native reviewers	P11/P11-026.yaml
+P11-027	Blocked-External	Verify historian review for all five personas	P11/P11-027.yaml
+P11-028	Partial	Write one-page character bible per v1 character	P11/P11-028.yaml
 P11-029	Done	ADR-030 CharacterVM expression enum + Rive VM contract	P11/P11-029.yaml
 P11-030	Done	ADR-032 avatar economy: mastery vs Cowries vs adult fiat; no loot boxes	P11/P11-030.yaml
 P11-031	Done	ADR-033 forced aligner: Omnilingual CTC primary, MFA/Rhubarb/Azure fallbacks per lang	P11/P11-031.yaml
@@ -421,7 +421,7 @@ P11-040	Done	Golden CharacterChip renders at 32/48/64 px × five expressions (ch
 P11-041	Done	Polie activity states, idle micro-motion, ≤300 ms transitions (state_transition_test.dart)	P11/P11-041.yaml
 P11-042	Done	Viseme enum, timing sidecar JSON, per-language phoneme maps (lipsync/)	P11/P11-042.yaml
 P11-043	Done	Schedule visemes on audio clock with RMS jaw fallback (viseme_scheduler.dart, rms_jaw.dart)	P11/P11-043.yaml
-P11-044	Draft	Verify lip-sync rated natural by native viewers (Blocked-External EXT-13)	P11/P11-044.yaml
+P11-044	Blocked-External	Verify lip-sync rated natural by native viewers (Blocked-External EXT-13)	P11/P11-044.yaml
 P11-045	Done	Nested artboard slot_binding.dart: VM Artboard swaps, ≥6 hair/≥4 headwear, stream >10	P11/P11-045.yaml
 P11-046	Done	Build skin-tone and colour properties across ≥10 tones (palette.dart)	P11/P11-046.yaml
 P11-047	Done	Enforce avatar size, frame-cost and draw-call budgets (check_budgets.py, avatars_perf_test.dart)	P11/P11-047.yaml
@@ -429,7 +429,7 @@ P11-048	Done	Upgrade to rive 0.14.11 with rive_native and controller cache	P11/P
 P11-049	Done	AvatarDirector learning events → CharacterVM; retired engine scaffolding	P11/P11-049.yaml
 P11-050	Done	Pause offscreen avatars and use static chips in lists (visibility_pause.dart, chip_static.dart)	P11/P11-050.yaml
 P11-051	Done	Avatar reduced motion VM + screen-reader semantics (avatar_semantics.dart)	P11/P11-051.yaml
-P11-052	Draft	Expand cast to archetypes and per-language hosts	P11/P11-052.yaml
+P11-052	Blocked-External	Expand cast to archetypes and per-language hosts	P11/P11-052.yaml
 P11-053	Done	Learner avatar editor on shared rig (avatar_editor_screen.dart, slot parity tests)	P11/P11-053.yaml
 P11-054	Done	Server-verified avatar mastery entitlements (avatarEntitlements.service.ts, unlock_client.dart)	P11/P11-054.yaml
 P11-055	Done	Generate stickers, reactions and speaking share cards (sticker_generator.dart, speaking_card.dart)	P11/P11-055.yaml
@@ -548,7 +548,7 @@ P3-022	Done	Build error anatomy and offline state, stop swallowed errors	P3/P3-0
 P3-023	Done	Build AI-unavailable and content-under-review states	P3/P3-023.yaml
 P3-024	Done	Ship a custom icon set with no emoji icons	P3/P3-024.yaml
 P3-025	Draft	Specify the illustration system	P3/P3-025.yaml
-P3-026	Draft	Integrate credited culture pattern library	P3/P3-026.yaml
+P3-026	Blocked-External	Integrate credited culture pattern library	P3/P3-026.yaml
 P3-027	Done	Lint banned words and fake-precision chips	P3/P3-027.yaml
 P3-028	Done	Build answer feedback helper under 160 ms	P3/P3-028.yaml
 P3-029	Done	Specify motion, sound palette and haptic map	P3/P3-029.yaml
@@ -574,7 +574,7 @@ P3-048	Done	Replace drawer with All features directory	P3/P3-048.yaml
 P3-049	Done	'Add contextual surfacing rules: lesson, word, camera, tones'	P3/P3-049.yaml
 P3-050	Done	'Add contextual surfacing rules: scenarios, events, social, reminder'	P3/P3-050.yaml
 P3-051	Done	Implement progressive unlocking stages with open-anyway	P3/P3-051.yaml
-P3-052	Draft	Enforce minor safety gates in Village	P3/P3-052.yaml
+P3-052	Partial	Enforce minor safety gates in Village	P3/P3-052.yaml
 P3-053	Done	Revive Words & Review dashboards, Recap, Rush, Downloads	P3/P3-053.yaml
 P3-054	Done	Revive Daily Challenges and first-use tips	P3/P3-054.yaml
 P3-055	Done	Revive Conversation Analytics and Roleplay summaries	P3/P3-055.yaml
@@ -586,15 +586,15 @@ P3-060	Done	Revive Verification, Contribution and Teacher dashboard	P3/P3-060.ya
 P3-061	Done	Revive Global Handle edit and About Us	P3/P3-061.yaml
 P3-062	Done	Revive Subscription screen behind payments flag	P3/P3-062.yaml
 P3-063	Done	Revive Family and Guardian dashboard	P3/P3-063.yaml
-P3-064	Draft	Verify all 25 revived features are reachable	P3/P3-064.yaml
+P3-064	Partial	Verify all 25 revived features are reachable	P3/P3-064.yaml
 P3-065	Done	Consolidate five AI chat variants into Polie workspace	P3/P3-065.yaml
 P3-066	Done	Consolidate four classroom variants into live classroom	P3/P3-066.yaml
 P3-067	Done	Consolidate onboarding variants into unified onboarding	P3/P3-067.yaml
-P3-068	Draft	Consolidate game templates, loaders and results into GameKit	P3/P3-068.yaml
+P3-068	Partial	Consolidate game templates, loaders and results into GameKit	P3/P3-068.yaml
 P3-069	Done	Replace live proverb unlocker with the GameKit rewrite	P3/P3-069.yaml
 P3-070	Done	Fold enhanced variants into live counterparts	P3/P3-070.yaml
 P3-071	Done	Move developer examples to dev/ outside the app build	P3/P3-071.yaml
-P3-072	Draft	Verify consolidation harvest lists are complete	P3/P3-072.yaml
+P3-072	Partial	Verify consolidation harvest lists are complete	P3/P3-072.yaml
 P3-073	Done	Remove forced splash delay	P3/P3-073.yaml
 P3-074	Done	Persist onboarding steps with typed JSON	P3/P3-074.yaml
 P3-075	Done	'Build onboarding step 1: language tiles with greeting audio'	P3/P3-075.yaml
@@ -619,7 +619,7 @@ P3-093	Done	Offer a dyslexia-friendly reading option on Andika	P3/P3-093.yaml
 P3-094	Done	Extract 1,104 hard-coded strings to ARB	P3/P3-094.yaml
 P3-095	Done	Add pseudo-localisation to CI	P3/P3-095.yaml
 P3-096	Done	Support RTL layouts for Arabic and Ajami	P3/P3-096.yaml
-P3-097	Draft	Import reviewed UI translations in nine languages	P3/P3-097.yaml
+P3-097	Blocked-External	Import reviewed UI translations in nine languages	P3/P3-097.yaml
 P3-098	Draft	Deliver explanations in the learner's L1	P3/P3-098.yaml
 P3-099	Draft	Review G3 design gate with UX and UI Scorecards	P3/P3-099.yaml
 P4-001	Done	Define licence register schema and validator	P4/P4-001.yaml
@@ -657,13 +657,13 @@ P4-032	Done	Record isiZulu source stack in kit	P4/P4-032.yaml
 P4-033	Blocked-External	Verify Zulu dictionary licensor and purchase grammars	P4/P4-033.yaml
 P4-034	Done	Record isiXhosa source stack in kit	P4/P4-034.yaml
 P4-035	Blocked-External	Choose Xhosa reference grammar with linguist	P4/P4-035.yaml
-P4-036	Draft	Populate kits for yo, ig and ha	P4/P4-036.yaml
+P4-036	Blocked-External	Populate kits for yo, ig and ha	P4/P4-036.yaml
 P4-037	Done	Populate kits for pcm, sw, zu and xh	P4/P4-037.yaml
 P4-038	Blocked-External	Decide Igbo tone-marking convention once	P4/P4-038.yaml
 P4-039	Done	Build linter runner for CI and Studio	P4/P4-039.yaml
 P4-040	Done	Lint Unicode NFC, code points and look-alikes	P4/P4-040.yaml
 P4-041	Done	Lint Yoruba dot-below, tone and lexicon diacritics	P4/P4-041.yaml
-P4-042	Draft	Lint Igbo dotted vowels and lexicon tone	P4/P4-042.yaml
+P4-042	Blocked-External	Lint Igbo dotted vowels and lexicon tone	P4/P4-042.yaml
 P4-043	Done	Lint Hausa hooked letters, display versus teaching text	P4/P4-043.yaml
 P4-044	Done	Check Swahili noun-class concords	P4/P4-044.yaml
 P4-045	Done	Check Zulu and Xhosa concords and conjunctive writing	P4/P4-045.yaml
@@ -673,7 +673,7 @@ P4-048	Done	Detect anglicised Pidgin with LLM rating (anglicisation.py)	P4/P4-04
 P4-049	Done	Lint claims and banned generic grammar strings	P4/P4-049.yaml
 P4-050	Done	Lint placeholders, empty fields and broken JSON	P4/P4-050.yaml
 P4-051	Done	Detect near-identical dialogues and repeated lines	P4/P4-051.yaml
-P4-052	Draft	Check honorific register and respect-sensitive units	P4/P4-052.yaml
+P4-052	Partial	Check honorific register and respect-sensitive units	P4/P4-052.yaml
 P4-053	Done	Build lexicon store with frequency list	P4/P4-053.yaml
 P4-054	Done	Compute anchored and single-source lexeme status	P4/P4-054.yaml
 P4-055	Done	Generate grounded items with Gemini 3.1 Pro	P4/P4-055.yaml
@@ -831,7 +831,7 @@ P5-066	Done	Wire Swahili TTS and Common Voice audio (sw_tts.dart)	P5/P5-066.yaml
 P5-067	Done	Wire isiZulu TTS with Azure zu-ZA Thando and Themba (zu_tts.dart)	P5/P5-067.yaml
 P5-068	Done	Option B custom voice + Option A interim (xh_voice_decision.json, D3)	P5/P5-068.yaml
 P5-069	Done	Ship isiXhosa interim audio from FLEURS and WAXAL (xh_interim_match.py)	P5/P5-069.yaml
-P5-070	Draft	Commission isiXhosa custom voice and confirm quote	P5/P5-070.yaml
+P5-070	Blocked-External	Commission isiXhosa custom voice and confirm quote	P5/P5-070.yaml
 P5-071	Done	Intron TTS quote ledger pending; §3.5 vendor map cross-check (intron_tts_quote.py)	P5/P5-071.yaml
 P5-072	Done	Rank items by exposure to order native re-recording (exposure_rank.py)	P5/P5-072.yaml
 P5-073	Done	Export top 2,000 items per language as recording scripts (export_scripts.py)	P5/P5-073.yaml
@@ -847,11 +847,11 @@ P5-082	Done	Select B1 lexicon to about 2,500-3,000 cumulative lexemes (lexicon_s
 P5-083	Done	Script tracks catalog + Fidel lessons; N'Ko/Adlam/Tifinagh/Ajami coming-later (script_track.dart)	P5/P5-083.yaml
 P5-084	Done	Stroke-order view + on-device handwriting practice; Fidel glyphs unavailable until sourced fixtures	P5/P5-084.yaml
 P5-085	Done	Phase 1 machine pipeline throughput ledger (phase1_machine_pipeline_throughput.py; §9.3 2k–4k/wk)	P5/P5-085.yaml
-P5-086	Draft	Measure linguist review throughput (Blocked-External EXT-11)	P5/P5-086.yaml
+P5-086	Blocked-External	Measure linguist review throughput (Blocked-External EXT-11)	P5/P5-086.yaml
 P5-087	Done	phase1_publishable_throughput.py; weekly + A1/A1–B1 milestone ledger	P5/P5-087.yaml
 P5-088	Done	Verify LLM generation cost against AI-stack pricing (llm_generation_cost_verify.py)	P5/P5-088.yaml
-P5-089	Draft	Verify linguist review cost	P5/P5-089.yaml
-P5-090	Draft	Verify calibration and sampling cost	P5/P5-090.yaml
+P5-089	Blocked-External	Verify linguist review cost	P5/P5-089.yaml
+P5-090	Blocked-External	Verify calibration and sampling cost	P5/P5-090.yaml
 P5-091	Done	interim_tts_cost_verify.py; Azure $16/M + P5-071 Intron quote ledger (P5-091)	P5/P5-091.yaml
 P5-092	Done	data_licence_cost_verify.py; $15k–60k band vs EXT-04/05/06 quotes ledger (P5-092)	P5/P5-092.yaml
 P5-093	Done	reference_books_cost_verify.py; §9.4 $200–600/lang & 14–20 eng-wks; EXT-22 purchases pending (P5-093)	P5/P5-093.yaml
@@ -910,16 +910,16 @@ P6-051	Done	Hausa gateway TTS Intron→Spitch→ElevenLabs v3 behind voiceGate (
 P6-052	Done	Ship Nigerian Pidgin TTS voice behind tone-accuracy gate (providers/pcm.ts, voiceGate)	P6/P6-052.yaml
 P6-053	Done	Ship Swahili TTS voice behind tone-accuracy gate (providers/sw.ts, voiceGate)	P6/P6-053.yaml
 P6-054	Done	Ship isiZulu TTS voice behind tone-accuracy gate (providers/zu.ts, voiceGate)	P6/P6-054.yaml
-P6-055	Draft	Ship isiXhosa TTS voice behind tone-accuracy gate	P6/P6-055.yaml
+P6-055	Blocked-External	Ship isiXhosa TTS voice behind tone-accuracy gate	P6/P6-055.yaml
 P6-056	Done	Gateway eval harness: evals/harness/run.ts, thresholds.yaml, ai_eval.yml (P6-056)	P6/P6-056.yaml
 P6-057	Done	Define eval set schema requiring 300 items per language (evals/schema/item.schema.json, validate.ts)	P6/P6-057.yaml
-P6-058	Draft	Author Yoruba eval set of at least 300 items	P6/P6-058.yaml
-P6-059	Draft	Author Igbo eval set of at least 300 items	P6/P6-059.yaml
-P6-060	Draft	Author Hausa eval set of at least 300 items	P6/P6-060.yaml
-P6-061	Draft	Author Nigerian Pidgin eval set of at least 300 items	P6/P6-061.yaml
-P6-062	Draft	Author Swahili eval set of at least 300 items	P6/P6-062.yaml
-P6-063	Draft	Author isiZulu eval set of at least 300 items	P6/P6-063.yaml
-P6-064	Draft	Author isiXhosa eval set of at least 300 items	P6/P6-064.yaml
+P6-058	Blocked-External	Author Yoruba eval set of at least 300 items	P6/P6-058.yaml
+P6-059	Blocked-External	Author Igbo eval set of at least 300 items	P6/P6-059.yaml
+P6-060	Blocked-External	Author Hausa eval set of at least 300 items	P6/P6-060.yaml
+P6-061	Blocked-External	Author Nigerian Pidgin eval set of at least 300 items	P6/P6-061.yaml
+P6-062	Blocked-External	Author Swahili eval set of at least 300 items	P6/P6-062.yaml
+P6-063	Blocked-External	Author isiZulu eval set of at least 300 items	P6/P6-063.yaml
+P6-064	Blocked-External	Author isiXhosa eval set of at least 300 items	P6/P6-064.yaml
 P6-065	Done	Add diacritic completeness metric (evals/metrics/diacritics.ts)	P6/P6-065.yaml
 P6-066	Done	Add out-of-level vocabulary rate metric (evals/metrics/outOfLevel.ts)	P6/P6-066.yaml
 P6-067	Done	Culture factuality eval metric (cultureFactuality.ts, per-language accuracy)	P6/P6-067.yaml
@@ -1046,14 +1046,14 @@ P9-924	Done	Match word-boundary-aware moderator lexicons per language (lexicon.e
 P9-925	Done	Grooming heuristics: rule ledger, high-priority cases, evidence audit, precision stats (grooming.heuristics.ts)	P9/P9-925.yaml
 P9-926	Done	Classify images/video, perceptual hash + visibility gate (imageClassifier.ts, perceptualHash.ts)	P9/P9-926.yaml
 P9-927	Done	Integrate known-CSAM hash matching on unencrypted uploads (csamHash.adapter/provider)	P9/P9-927.yaml
-P9-928	Draft	Blocked-External EXT-25: law-enforcement escalation (hotline accounts)	P9/P9-928.yaml
+P9-928	Blocked-External	Blocked-External EXT-25: law-enforcement escalation (hotline accounts)	P9/P9-928.yaml
 P9-929	Done	newAccountLimits.ts, first_dm_prompt_sheet.dart, NEW_ACCOUNT_LIMIT + first-DM intro/accept	P9/P9-929.yaml
 P9-930	Done	Block/mute/report in two taps; userSafety.service + safety_actions_sheet	P9/P9-930.yaml
 P9-931	Done	Moderator console severity queues, SLAs, evidence audit (sla.service.ts, moderation.routes.ts, queue.tsx)	P9/P9-931.yaml
 P9-932	Done	Learner appeals API + transparency job + appeal_screen (appeals.service.ts, transparencyReport.job.ts)	P9/P9-932.yaml
 P9-933	Done	Publish plain-language community guidelines in supported UI languages	P9/P9-933.yaml
 P9-934	Done	Verify safety lead, incident response and moderator training exist (INCIDENT_RESPONSE.md, MODERATOR_TRAINING.md, safety_ops_check.py)	P9/P9-934.yaml
-P9-935	Draft	Remediate pen-test findings on sockets, auth and minors' surfaces	P9/P9-935.yaml
+P9-935	Blocked-External	Remediate pen-test findings on sockets, auth and minors' surfaces	P9/P9-935.yaml
 P9-936	Done	G9 gate packet NO-GO (EXT-17/EXT-25 open); g9_gate_check.py policy matrix	P9/P9-936.yaml
 P9-937	Done	ADR-039: MLS RFC 9420 (openmls 3.3.0, @wireapp/openmls-js 0.1.0); Signal/libsignal rejected	P9/P9-937.yaml
 P9-938	Done	MLS delivery: ciphertext/commits only, key packages, MLS_COMMIT_INVALID (deliveryService.ts, keyPackages.ts)	P9/P9-938.yaml
@@ -1094,5 +1094,5 @@ P7-952	Done	Path banners, preview sheet, Drift-first lazy path (path_section_ban
 P7-953	Done	Licensed path scenery lookup, parchment/dim, Polie still gate (path_scene_art.dart, P7-953)	P7/P7-953.yaml
 P7-960	Done	Build a structured lesson from Import Media	P7/P7-960.yaml
 P7-961	Done	Full Import Media lesson: glosses, single-word guided cloze, cited flashcards	P7/P7-961.yaml
-P7-962	Draft	Accept video, audio, text, and images, then transcribe and translate	P7/P7-962.yaml
+P7-962	Partial	Accept video, audio, text, and images, then transcribe and translate	P7/P7-962.yaml
 P8-934	Done	Word hunt on Point-and-Say classifier + dictionary gate (word_hunt_screen.dart)	P8/P8-934.yaml

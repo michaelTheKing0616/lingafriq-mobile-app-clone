@@ -3,7 +3,8 @@
 
 Usage:
   close_card.py CARD_ID STATUS --evidence "path or note" [--evidence ...] [--note "..."] [--role build]
-  close_card.py --batch FILE.json   # [{"id","status","evidence":[...],"note","role"}]
+  close_card.py --batch FILE.json   # [{"id","status","evidence":[...],"note","role","tsv"}]
+  `tsv` optionally overrides the CARD_STATUS.tsv value, e.g. "Partial".
   close_card.py --sync-rtm
 
 Only `status` and the `evidence` block of a card are rewritten, so comments
@@ -48,19 +49,27 @@ def sync_tsv(updates):
     lines = TSV.read_text(encoding="utf-8").splitlines()
     for i, line in enumerate(lines):
         cols = line.split("\t")
-        if cols[0] in updates:
+        if cols[0] in updates and len(cols) > 1:
             cols[1] = updates[cols[0]]
             lines[i] = "\t".join(cols)
     TSV.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def sync_rtm(cards):
-    """A row is Verified-Done when every owning card is Done."""
+    """A row is Verified-Done when every owning card is Done.
+
+    External cards stay Blocked-External in YAML by rule, so their real state
+    is read from EXTERNAL.md.
+    """
     status = {}
     for cid, p in cards.items():
         m = STATUS_RE.search(p.read_text(encoding="utf-8"))
         if m:
             status[cid] = m.group(1)
+    for line in (BUILD / "EXTERNAL.md").read_text(encoding="utf-8").splitlines():
+        cols = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cols[0] in status and cols[-1] in ("Done", "Resolved"):
+            status[cols[0]] = "Done"
     with RTM.open(encoding="utf-8", newline="") as fh:
         reader = csv.DictReader(fh)
         fields, rows = reader.fieldnames, list(reader)
@@ -69,7 +78,9 @@ def sync_rtm(cards):
         owners = [status.get(c) for c in r["card_ids"].split(";") if c]
         if not owners or r["status"] == "Waived-by-Tope":
             continue
-        new = r["status"]
+        if r["status"] not in ("Mapped", "Verified-Done", "Blocked-External"):
+            continue
+        new = "Mapped"
         if all(s == "Done" for s in owners):
             new = "Verified-Done"
         elif all(s in ("Done", "Blocked-External") for s in owners):
@@ -119,7 +130,8 @@ def main(argv):
             outcome = {"Done": "pass", "Blocked-External": "blocked"}.get(it["status"], it["status"].lower())
             note = it.get("note") or "; ".join(it.get("evidence", [])[:2])
             w.writerow([it["id"], it.get("role", "build"), "T4", MODEL, "n/a", "n/a", 1, outcome, note])
-    sync_tsv({it["id"]: it["status"] for it in items if it["status"] in ("Done", "Blocked-External")})
+    sync_tsv({it["id"]: it.get("tsv") or it["status"] for it in items
+              if it.get("tsv") or it["status"] in ("Done", "Blocked-External")})
     print(f"{len(items)} cards updated, {sync_rtm(cards)} RTM rows changed")
 
 

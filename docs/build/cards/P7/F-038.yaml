@@ -6,6 +6,13 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Gateway-backed story screen is unreachable; only the unmounted legacy AppDrawer opens TutorDashboardScreen."
+- "AC2 open: No live story mode; the unmounted story screen also has no mic or transcript."
+- "AC3 open: No approved curriculum grounding or citations; screen shows a curriculum-missing notice."
+- "test/screens/tutor/speak_honesty_test.dart"
+- "Next: Register a tutor-dashboard route, add it to the live drawer and directory, and map story failures to AiGatewayClient.userMessageFor."
 user_facing: true
 p0_area: true
 external_blockers: []

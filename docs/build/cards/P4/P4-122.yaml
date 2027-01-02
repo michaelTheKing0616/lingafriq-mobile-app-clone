@@ -75,7 +75,16 @@ gate: G4
 external_blockers:
 - EXT-11
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/native_validation.py"
+- "schemas/v2/review_record.schema.json"
+- "test/content/test_native_validation.py"
+- "assets/content/phase4_scale_plan_decision.json"
+- "lib/services/native_verification/REMOVAL_DECISION.md"
+- "commit 9854b74f [P4-122] Enforce two-native plus linguist validation stage."
+- "Record: Enforce two-native plus linguist validation stage (native_validation.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

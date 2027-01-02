@@ -85,7 +85,15 @@ risks:
 gate: HUB
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/tutorials/sound_tutorials_screen.dart"
+- "lib/services/tutorials/sound_tutorial_repo.dart"
+- "lib/widgets/mouth_video_player.dart"
+- "test/screens/tutorials/sound_tutorials_screen_test.dart"
+- "commit b07bf988 [P7-933] review fix: log UI below-bar wiring gaps"
+- "Record: Sound tutorial catalogue, mouth player, coming-soon gate (no stand-in)"
 skills:
   worker:
   - prime/mobile-app-ui-design

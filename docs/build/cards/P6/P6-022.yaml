@@ -59,7 +59,13 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: speech-service/align/forced_aligner.py, speech-service/align/api.py"
+- "docs/build/adr/ADR-033.md"
+- "commit d971480b [P6-022] Mark forced aligner card Done and update handoff next step."
+- "Record: Forced aligner POST /v1/align, phone/syllable schema, low_confidence gate (speech-service)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

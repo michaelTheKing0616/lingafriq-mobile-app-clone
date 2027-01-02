@@ -105,6 +105,12 @@ risks: []
 gate: G9
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1, AC3, AC4"
+- "AC2 open: Actions post to server, but no chat UI surfaces steward mute, timeout or slow mode."
+- "Live: lib/screens/social/revived_social_screens.dart, lib/services/social/revived_social.dart"
+- "test/screens/social/moderation_tools_honesty_test.dart"
+- "Next: Read steward mute, timeout and slow-mode state in GlobalChatController and show a banner that disables the composer."
 skills:
   worker:
   - prime/mobile-app-ui-design

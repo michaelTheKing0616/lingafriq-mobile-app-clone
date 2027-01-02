@@ -6,6 +6,13 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC3"
+- "AC1 open: Scorecard shows goals and phrases only; no corrections or saveable words. Scenario exit opens an empty summary."
+- "AC2 open: Progress reads local storage with no passport stamps; live roleplay records no sessions."
+- "Live: lib/features/polie_workspace/mode_surface/polie_workspace_mode_roleplay_parts.dart, lib/features/polie_workspace/build_host/polie_workspace_host_handlers_2.dart, lib/screens/ai_chat/roleplay_progress_dashboard_screen.dart"
+- "test/screens/ai_chat/conversation_analytics_test.dart"
+- "Next: Add session corrections and save-to-Review actions to LingAiRoleplayScorecardBody, and pass session data to the summary after scenarios."
 user_facing: true
 p0_area: true
 external_blockers: []

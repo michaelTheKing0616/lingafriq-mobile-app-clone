@@ -42,7 +42,13 @@ dod_evidence:
 risks: []
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/test_adr_022.py"
+- "docs/build/adr/ADR-022-contributor-benefit-sharing.md"
+- "commit f33d3f50 [P10-924] ADR-022: benefit-sharing for training opt-in, payment for contractors"
+- "Record: ADR-022 benefit-sharing + contracted payment; test_adr_022.py"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

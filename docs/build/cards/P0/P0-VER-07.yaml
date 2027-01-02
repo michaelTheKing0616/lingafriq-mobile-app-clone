@@ -47,6 +47,12 @@ gate: G8
 external_blockers: []
 owner: agent
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC2"
+- "AC1 open: Only 6 printed placeholder fixtures; no handwritten samples or device capture"
+- "Live: tools/lens/ocr_diacritic_verify.py, integration_test/p7_944_ml_kit_ocr_capture_test.dart"
+- "test/tools/test_ocr_diacritic_verify.py"
+- "Next: Checklist: collect 20 printed and handwritten samples; run p7_944_ml_kit_ocr_capture_test.dart on a reference device; replace fixture rows; store per-sample accuracy."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

@@ -82,7 +82,13 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/lessons/tone_production_drill.dart"
+- "test/lessons/tone_production_test.dart"
+- "commit 5a0b4535 [P5-029] Tone production drills use the real tone scorer with actionable feedback and unsure retry."
+- "Record: tone_production_drill.dart: /api/voice/pronunciation/tone, actionable feedback, unsure retry, RandomScoreForbidden"
 skills:
   worker:
   - prime/mobile-app-ui-design

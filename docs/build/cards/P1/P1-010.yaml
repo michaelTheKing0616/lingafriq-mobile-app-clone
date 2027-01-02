@@ -67,7 +67,14 @@ risks:
 - Needs Play and Apple developer config; staged monitor-then-enforce rollout
 gate: G1
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/integrity/app_attest_service.dart"
+- "android/app/build.gradle"
+- "test/services/app_attest_service_test.dart"
+- "commit 75bf8d5e [P1-010] Attach device attestation headers on gateway and reward API calls."
+- "Record: Play Integrity + App Attest gate (integrityVerify.service.ts, app_attest_service.dart, log/enforce, replay/outage)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

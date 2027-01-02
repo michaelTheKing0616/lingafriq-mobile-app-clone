@@ -81,7 +81,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/guardian/limits_progress_screen.dart"
+- "test/guardian/limits_progress_screen_test.dart"
+- "commit a64d5917 [P9-915] Guardian time limits screen and child session gate."
+- "Record: Guardian daily limits + child progress (guardianLimits.service.ts, limits_progress_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

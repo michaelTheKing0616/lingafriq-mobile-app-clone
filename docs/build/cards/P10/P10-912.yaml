@@ -67,7 +67,14 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/guardrails/monetisation_guard_test.dart"
+- "docs/build/adr/ADR-020-soft-currency-cowries.md"
+- "docs/build/adr/ADR-032-avatar-economy-identity.md"
+- "commit 745410b6 [P10-912] Monetisation CI lint and ADR-020 Cowries currency decision."
+- "Record: Monetisation guardrails (purchase-guard.service.ts, sinks.service.ts, monetisation_guard_test.dart)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

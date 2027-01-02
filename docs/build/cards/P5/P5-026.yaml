@@ -86,7 +86,15 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/lessons/tone_perception_drill.dart"
+- "assets/data/tone/minimal_pairs.json"
+- "test/lessons/tone_perception_test.dart"
+- "test/content/minimal_pairs_test.dart"
+- "commit c43179ee [P5-026] Tone perception drills from sourced minimal pairs."
+- "Record: Tone perception drills: minimal_pairs.json, tone_perception_drill.dart, sourced ọkọ́/ọkọ̀"
 skills:
   worker:
   - prime/mobile-app-ui-design

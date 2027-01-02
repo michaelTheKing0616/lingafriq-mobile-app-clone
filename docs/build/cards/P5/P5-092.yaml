@@ -48,7 +48,14 @@ external_blockers:
 - EXT-06
 - EXT-08
 - EXT-09
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/data_licence_cost_verify_test.py"
+- "assets/content/data_licence_cost_ledger.json"
+- "assets/content/data_licence_quotes.json"
+- "commit 759b1021 [P5-092] Verify Stage 1 data licence costs against the §9.4 band."
+- "Record: data_licence_cost_verify.py; $15k–60k band vs EXT-04/05/06 quotes ledger (P5-092)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

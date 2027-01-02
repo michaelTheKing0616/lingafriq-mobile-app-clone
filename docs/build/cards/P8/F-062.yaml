@@ -96,7 +96,12 @@ p0_area: false
 charter: v2
 inherits: FEATURE_BASE
 gate: HUB
-status: Draft
+status: Done
+evidence:
+- "Audited 2027-01-02: all ACs met in live code"
+- "lib/screens/games/speed_challenge_game.dart"
+- "lib/screens/games/game_mastery_results_screen.dart"
+- "test/screens/games/speed_challenge_game_test.dart"
 user_facing: true
 risks: []
 external_blockers: []

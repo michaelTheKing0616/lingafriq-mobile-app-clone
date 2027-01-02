@@ -78,7 +78,14 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/today/word_of_the_day_card.dart"
+- "lib/services/word_of_the_day_service.dart"
+- "test/services/word_of_the_day_service_test.dart"
+- "commit 556c2eeb [P7-926] Daily verified lexicon word with curator story for Today."
+- "Record: Word of the day card + deterministic verified-lexicon story picker (P7-926)"
 skills:
   worker:
   - prime/mobile-app-ui-design

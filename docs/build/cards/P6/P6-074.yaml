@@ -64,7 +64,12 @@ risks:
 gate: G8
 external_blockers:
 - EXT-01
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/asr_eval_report.md"
+- "commit 4886ada7 [P6-074] ASR eval report and handoff status."
+- "Record: ASR eval: evals/asr/run.ts, 300-utt sets, stt_routing.json, asr_eval_report.md"
 skills:
   worker:
   - adaptive/11-data-and-quantitative-work

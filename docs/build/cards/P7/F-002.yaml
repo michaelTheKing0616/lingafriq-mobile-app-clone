@@ -108,6 +108,15 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Ring mixes client-incremented local progress; server read hits the challenges endpoint."
+- "AC2 open: No AI suggestion or rationale on the goals screen."
+- "AC3 open: No preset or custom intent picker or save path."
+- "AC4 open: No travel or exam mode and no weekly target."
+- "Live: lib/screens/goals/daily_goals_screen.dart, lib/providers/daily_goals_provider.dart"
+- "test/screens/goals/daily_goals_screen_golden_test.dart"
+- "Next: Add preset/custom intent picker plus travel and exam modes to DailyGoalsProvider, shared by dashboard ring and Settings, with gateway suggestions."
 skills:
   worker:
   - prime/mobile-app-ui-design

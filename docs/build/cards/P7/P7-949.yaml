@@ -91,7 +91,15 @@ risks:
 - "The 80 to 85 percent band matches P8-905. This P7 card does not depend on that later card."
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/learner/lesson_pacing.dart"
+- "lib/screens/learn/lesson_session_screen.dart"
+- "test/services/learner/lesson_pacing_test.dart"
+- "lib/widgets/learning_path/path_node_state.dart"
+- "commit 4c728b9b [P7-949] review fix: log unwired pacing screen and realtime policy gaps"
+- "Record: lesson_pacing.dart, lesson_session_screen.dart, pacing replay harness (P7-949)"
 skills:
   worker:
   - prime/mobile-app-ui-design

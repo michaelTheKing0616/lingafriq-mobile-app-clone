@@ -112,7 +112,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Audited 2027-01-02: all ACs met in live code"
+- "lib/screens/chat/global_chat_screen_material3.dart"
+- "lib/features/global_chat/global_chat_policy.dart"
+- "test/features/global_chat/global_chat_policy_test.dart"
+- "test/features/global_chat/global_chat_controller_test.dart"
 skills:
   worker:
   - prime/mobile-app-ui-design

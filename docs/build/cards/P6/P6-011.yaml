@@ -71,7 +71,11 @@ risks:
 gate: G8
 external_blockers:
 - EXT-01
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/router.ts, node-backend/src/ai-gateway/routes.config.ts"
+- "commit 81b44435 [P6-011] Mark gateway router card done and update handoff."
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

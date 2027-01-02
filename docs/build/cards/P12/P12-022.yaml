@@ -68,7 +68,13 @@ risks:
 - Includes external items EXT-18 (DPIA) and EXT-20 (efficacy) as read-only blockers
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/release/release_readiness_checklist_test.py"
+- "scripts/release/release_readiness_checklist.py"
+- "commit 54cf0c12 [P12-022] Release readiness checklist from CI evidence only."
+- "Record: Release readiness from CI evidence only (release_readiness_checklist.py, items yaml)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

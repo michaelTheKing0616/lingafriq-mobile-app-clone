@@ -66,7 +66,15 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/pipeline/routing.py"
+- "tools/content_engine/tests/test_routing.py"
+- "docs/build/adr/ADR-002.md"
+- "tools/content_engine/pipeline/highrisk.py"
+- "commit fd2679f4 [P4-064] Route items by confidence threshold with regenerate cap and park."
+- "Record: Route items by threshold and regeneration cap (routing.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

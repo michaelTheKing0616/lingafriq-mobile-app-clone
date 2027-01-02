@@ -32,7 +32,10 @@ acceptance_criteria:
   text: No fabricated score or placeholder content ships; persona disclosure visible; 503 path green
 tags: []
 gate: G1
-status: Draft
+status: Ready
+evidence:
+- "Members 2027-01-02: 7 Done"
+- "Open: cross-card integration test and T4 epic review (AC2)"
 skills:
   worker:
   - adaptive/13-agent-teams

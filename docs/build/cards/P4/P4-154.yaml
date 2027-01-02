@@ -82,7 +82,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: lingafriq-admin/src/components/ToneTextField.tsx, lingafriq-admin/src/components/DiacriticPalette.tsx"
+- "commit 686a5dec [P4-154] Mark studio tone text field card Done and point handoff to P4-155."
+- "Record: ToneTextField + DiacriticPalette + ToneLensPreview, NFC, studio tone validation"
 skills:
   worker:
   - prime/mobile-app-ui-design

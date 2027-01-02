@@ -69,7 +69,14 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-15
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/ai/personas/quests/yaa_asantewaa/quest.json"
+- "lib/ai/personas/quest_runner.dart"
+- "test/ai/quest_runner_test.dart"
+- "commit fe1c1e42 [P11-016] Yaa Asantewaa four-chapter quest structure and replay runner."
+- "Record: Yaa Golden Stool quest.json (4 ch, A2–B1, 25m) + quest_runner.dart replay vocab"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -116,7 +116,18 @@ risks: []
 gate: HUB
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/danfo_rush/danfo_rush_game.dart"
+- "lib/games/danfo_rush/danfo_rush_screen.dart"
+- "lib/games/danfo_rush/speed_curve.dart"
+- "test/content/test_adr_036.py"
+- "test/games/p8_923_danfo_rush_test.dart"
+- "docs/build/adr/ADR-036-flagship-game-consolidation.md"
+- "lib/games/gamekit/all_games_registry.dart"
+- "commit a718336e [P8-923] Danfo/Matatu Rush listening game with human-audio gate"
+- "Record: Danfo/Matatu Rush listening game (danfo_rush/*, taxi_survival harvest; recordings pending EXT-13)"
 harvest_list:
 - 'Taxi Survival: lib/screens/games/taxi_survival_screen.dart'
 skills:

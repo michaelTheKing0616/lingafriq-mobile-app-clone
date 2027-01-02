@@ -58,7 +58,15 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-14
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/avatars/cultural_design_bible.md"
+- "test/content/test_cultural_design_bible.py"
+- "docs/build/adr/ADR-035.md"
+- "lib/avatars/customisation/avatar_editor_screen.dart"
+- "commit b6f7b2cb [P11-034] Avatar cultural design bible with review gates."
+- "Record: Avatar cultural design bible: hair/headwear/textiles, 12 skin tones, disability, EXT-14 review gates"
 skills:
   worker:
   - prime/rive

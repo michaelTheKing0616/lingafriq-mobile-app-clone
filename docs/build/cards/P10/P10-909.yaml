@@ -93,7 +93,16 @@ risks:
 - Family-link consent flow depends on P9 safety work
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/village/circle_quest_screen.dart"
+- "lib/screens/village/heritage_tree_screen.dart"
+- "lib/providers/gamification_provider.dart"
+- "test/screens/circle_quest_screen_test.dart"
+- "test/screens/heritage_tree_screen_test.dart"
+- "commit 5ab2db1c [P10-909] Circle quest and Heritage Tree village screens."
+- "Record: Circle quests, family phrase teach-back, Heritage Tree (quests.service.ts, circle_quest_screen.dart, heritage_tree_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

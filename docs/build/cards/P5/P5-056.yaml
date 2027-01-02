@@ -58,7 +58,13 @@ risks: []
 gate: G6
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/promotion.service.ts, test/content/promotion_test.ts"
+- "assets/content/phase2_a2_promotion_ledger.json"
+- "commit dec6593d [P5-056] Mark promotion card Done and refresh handoff pointer."
+- "Record: Promote high-exposure A1 items to Expert-reviewed (promotion.service.ts)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

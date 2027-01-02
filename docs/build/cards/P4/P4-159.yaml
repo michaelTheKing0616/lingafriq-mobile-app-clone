@@ -79,7 +79,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: lingafriq-admin/src/pages/ProblemQueue.tsx, lingafriq-admin/src/pages/PlaceholderDetector.tsx"
+- "commit 5e13eab3 [P4-159] Mark card Done and point handoff to P4-160."
+- "Record: Problem queue, placeholder scan, ARB i18n coverage (ProblemQueue.tsx, i18n_coverage.service.ts)"
 skills:
   worker:
   - prime/ux-writing

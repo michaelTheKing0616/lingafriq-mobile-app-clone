@@ -49,7 +49,14 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/stage1_all_in_cost_rollup_test.py"
+- "assets/content/stage1_all_in_cost_ledger.json"
+- "tools/content/stage1_all_in_cost_rollup.py"
+- "commit bcefe82a [P5-094] Roll up Stage 1 all-in content cost against §9.4 bands."
+- "Record: stage1_all_in_cost_rollup.py; §9.4 $65k–195k all-in + $4k–15k later-lang bands (P5-094)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

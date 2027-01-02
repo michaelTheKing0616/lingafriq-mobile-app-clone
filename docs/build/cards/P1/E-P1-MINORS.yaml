@@ -32,7 +32,10 @@ acceptance_criteria:
   text: 403 matrix for under-18 and unknown age green; moderation and hard-delete tests green
 tags: []
 gate: G1
-status: Draft
+status: Ready
+evidence:
+- "Members 2027-01-02: 6 Done"
+- "Open: cross-card integration test and T4 epic review (AC2)"
 skills:
   worker:
   - adaptive/13-agent-teams

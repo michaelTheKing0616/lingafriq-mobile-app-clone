@@ -57,7 +57,14 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/avatar/lip_sync_driver.dart"
+- "test/avatar/lip_sync_driver_test.dart"
+- "docs/build/adr/ADR-033.md"
+- "commit d830d388 [P6-081] review fix: log unwired realtime lip-sync/PTT flows"
+- "Record: Drive avatar lip-sync from TTS alignments (alignments.ts, lip_sync_driver.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

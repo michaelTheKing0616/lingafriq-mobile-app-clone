@@ -69,7 +69,14 @@ risks:
 - "No African-objects image set is in the repo. The card waits on a commercial or newly collected set with a register row. It does not scrape one."
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/point_say/finetune.py"
+- "tools/point_say/eval_heldout.py"
+- "tools/point_say/tests/test_dataset_licence.py"
+- "commit 9066051e [P7-947] Licensed Point-and-Say fine-tune pipeline with held-out eval gates."
+- "Record: Licensed fine-tune gates + held-out eval (tools/point_say/finetune.py; no corpus in repo)"
 skills:
   worker:
   - adaptive/11-data-and-quantitative-work

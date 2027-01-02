@@ -58,7 +58,16 @@ external_blockers:
 - EXT-07
 - EXT-08
 - EXT-11
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/phase0_foundations_exit.py"
+- "test/content/phase0_foundations_exit_test.py"
+- "assets/content/phase0_foundations_ledger.json"
+- "assets/content/data_licence_cost_ledger.json"
+- "assets/content/reference_books_cost_ledger.json"
+- "commit 736b628e [P5-076] Add Phase 0 foundations exit checklist verifier."
+- "Record: Phase 0 exit checklist (phase0_foundations_exit.py; gate fails on EXT-03/04–07, yo/ig/ha kits)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

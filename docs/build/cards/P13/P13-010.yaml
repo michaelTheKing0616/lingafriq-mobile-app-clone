@@ -62,6 +62,13 @@ risks:
 gate: G13
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No Heritage Fund ADR exists"
+- "AC2 open: No Heritage Fund ADR exists"
+- "AC3 open: No Heritage Fund ADR exists"
+- "AC4 open: No Heritage Fund ADR exists"
+- "Next: Draft a Heritage Fund ADR with blank share config (D17), selection and reporting rules, verified-only display and legal/tax prerequisite, plus a test."
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

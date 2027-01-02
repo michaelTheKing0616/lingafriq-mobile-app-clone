@@ -98,6 +98,13 @@ gate: G9
 external_blockers:
 - EXT-16
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC3"
+- "AC1 open: Only a fixed Swahili map exists; no shared engine or layouts for other languages."
+- "AC2 open: No map content metadata or consultant review status."
+- "Live: lib/screens/village/swahili_village_map_screen.dart, lib/navigation/village_navigation.dart"
+- "test/screens/village/swahili_village_map_honesty_test.dart"
+- "Next: Extract a data-driven village map engine keyed by language, with a review_status field shown in metadata, and open it from the Village tab."
 skills:
   worker:
   - prime/mobile-app-ui-design

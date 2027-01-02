@@ -69,7 +69,12 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-15
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/personas/dossiers/thomas_mofolo.json"
+- "commit 0a0920ad [P11-014] Grounded Thomas Mofolo dossier with sources and retrieval cards."
+- "Record: Author Thomas Mofolo persona dossier and prompts (thomas_mofolo.json, index.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

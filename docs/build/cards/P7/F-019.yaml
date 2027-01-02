@@ -99,6 +99,13 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC3"
+- "AC1 open: Only typed submissions are graded; no speech capture or pronunciation scorer."
+- "AC2 open: No Tone Lens or contextual sandhi tone shifts on the built phrase."
+- "Live: lib/screens/learning/phrase_dna/phrase_dna_session_screen.dart, lib/screens/learning/phrase_dna/phrase_dna_templates_screen.dart, lib/services/learning/phrase_dna_service.dart"
+- "test/screens/learning/practice_rest_honesty_test.dart"
+- "Next: Add record-and-score for the built phrase via the tone trainer endpoint and wrap it in Tone Lens using template tone data."
 skills:
   worker:
   - prime/mobile-app-ui-design

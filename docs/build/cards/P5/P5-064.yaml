@@ -58,7 +58,13 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/tts/pcm_tts.dart"
+- "test/audio/pcm_tts_test.dart"
+- "assets/content/phase1_a1_beta_ledger.json"
+- "commit 76f4e64c [P5-064] Refresh HANDOFF next step to P5-065."
 skills:
   worker:
   - adaptive/08-coding-and-debugging

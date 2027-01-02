@@ -100,6 +100,14 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No Living Archive source or reviewed tales; reorder only reads a missing asset folder."
+- "AC2 open: No narration phase, recording, or practice-mode state."
+- "AC3 open: No narration recording or scorer integration."
+- "Live: lib/screens/games/folktale_reconstruction_screen.dart"
+- "test/screens/games/folktale_reconstruction_screen_test.dart"
+- "Next: Add a narration step after reordering: record with AudioRecordingService, score via LensScoringClient, show practice mode when the scorer is unavailable."
 user_facing: true
 risks: []
 external_blockers: []

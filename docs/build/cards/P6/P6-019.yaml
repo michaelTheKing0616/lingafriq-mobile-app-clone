@@ -70,7 +70,17 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/providers/ai_chat_provider_groq.dart"
+- "lib/screens/ai_chat/polie_workspace_screen.dart"
+- "lib/services/ai_gateway_client.dart"
+- "test/ai/p6_019_gateway_migration_test.dart"
+- "docs/build/adr/ADR-007-ai-gateway.md"
+- "lib/features/ai_chat/providers/groq_chat_fields.dart"
+- "commit ca49e221 [P6-019] Route Polie chat through the AI gateway and drop client provider keys."
+- "Record: Migrate client to gateway and remove keys and mode logic (ai_gateway_client.dart, groq provider, polie_workspace)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

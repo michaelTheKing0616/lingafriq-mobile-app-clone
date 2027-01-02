@@ -57,6 +57,13 @@ external_blockers:
 - EXT-14
 - EXT-16
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC2"
+- "AC1 open: Only Polie has a full page; other characters lack personality and voice"
+- "AC3 open: EXT-14 consultant sign-off and reviewer approval pending"
+- "Live: assets/rive/lingafriq/CHARACTER_BIBLE.md"
+- "test/content/test_cultural_design_bible.py"
+- "Next: Add personality and voice pages for each cast member in CHARACTER_BIBLE.md, commit the referenced silhouette files, then send for EXT-14 sign-off."
 skills:
   worker:
   - prime/illustration-style

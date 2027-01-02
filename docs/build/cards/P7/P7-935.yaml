@@ -58,7 +58,13 @@ risks:
 - content needs native review
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/tutorials/p7_935.json"
+- "test/content/p7_935_test.dart"
+- "commit ba3cb6bf [P7-935] Igbo vowel harmony and dotted-vowel sound tutorial pack."
+- "Record: Igbo vowel harmony tutorial (p7_935.json, lexicon/pattern cited)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

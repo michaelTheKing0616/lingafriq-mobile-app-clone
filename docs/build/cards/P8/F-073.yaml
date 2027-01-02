@@ -105,6 +105,14 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC1, AC4"
+- "AC2 open: Solo practice only; no two-player duel flow or backend endpoint compares verified scores."
+- "AC3 open: No friend-duel invite or matchmaking flow exists to gate with under-18 safety policy."
+- "Live: lib/screens/games/pronunciation_duel_game.dart, lib/screens/pronunciation/tone_overlay_view.dart"
+- "test/games/f073_duel_scoring_test.dart"
+- "test/games/p143_duel_writeback_test.dart"
+- "Next: Checklist: backend adds async pronunciation-duel invites; enforces under-18 matchmaking policy; scores both takes server-side; returns winner; then wire client invite, gate and result."
 user_facing: true
 risks: []
 external_blockers: []

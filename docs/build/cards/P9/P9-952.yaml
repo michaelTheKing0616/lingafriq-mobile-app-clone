@@ -90,7 +90,16 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "web/teacher/dashboard.tsx"
+- "lib/screens/classroom/classroom_roster_screen.dart"
+- "test/screens/classroom/p9_952_classroom_roster_test.dart"
+- "lib/services/classroom/classroom_service.dart"
+- "lib/utils/roster_import_feedback.dart"
+- "commit 49403af1 [P9-952] Mobile roster CSV import and teacher web dashboard shell."
+- "Record: Teacher dashboard + CSV roster import (classroom.service.ts, rosterImport.service.ts, dashboard.tsx, classroom_roster_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

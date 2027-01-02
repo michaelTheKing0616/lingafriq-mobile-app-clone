@@ -67,7 +67,16 @@ risks:
 - AI gateway and auth paths touched; reviewer at least T2
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/providers/ai_chat_provider_groq.dart"
+- "lib/providers/api_provider.dart"
+- "lib/features/ai_chat/providers"
+- "test/providers/p12_006_provider_split_test.dart"
+- "test/providers/api_provider_test.dart"
+- "commit 712fba93 [P12-006] review fix: retarget gateway security checks after provider split"
+- "Record: Split ai_chat_provider_groq and api_provider (feature mixins ≤500 lines)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

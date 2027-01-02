@@ -54,6 +54,14 @@ risks: []
 gate: G3
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: none"
+- "AC1 open: 11 harvest rows are Unresolved and 14 are Kept"
+- "AC2 open: All 54 dropped rows have approver Unrecorded"
+- "AC3 open: harvest_check.py fails on stale imports but no CI workflow runs it"
+- "Live: docs/build/design/HARVEST_REPORT.md, scripts/nav/harvest_check.py"
+- "test/scripts/harvest_check_test.py"
+- "Next: Run harvest_check.py --no-write and its test in audit.yml, resolve the 11 Unresolved rows, then get Tope to approve dropped rows."
 harvest_note: |
   Verification only. The ledger is docs/build/design/HARVEST_REPORT.md.
   scripts/nav/harvest_check.py writes that report and scans lib/ for imports

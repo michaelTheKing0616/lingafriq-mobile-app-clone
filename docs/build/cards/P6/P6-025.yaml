@@ -69,7 +69,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/modes/tutorExplain.ts, node-backend/src/ai-gateway/prompts/templates/tutor_explain.md"
+- "commit 386c943e [P6-025] Mark card Done and point handoff to P6-026."
+- "Record: Tutor Explain mode: pattern-library RAG, L1 answer, pattern id citation (tutorExplain.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -38,6 +38,8 @@ acceptance_criteria:
 tags: []
 gate: G9
 status: Draft
+evidence:
+- "Members 2027-01-02: 1 Blocked-External, 12 Done"
 skills:
   worker:
   - adaptive/13-agent-teams

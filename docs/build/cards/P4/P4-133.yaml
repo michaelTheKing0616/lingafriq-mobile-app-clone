@@ -70,7 +70,13 @@ risks: []
 gate: G4
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/voice_coverage.py"
+- "tools/content_pipeline/listen_qa.py"
+- "test/content/test_voice_coverage.py"
+- "commit 1d708b34 [P4-133] Voice-count gates and QA listen-through for human audio."
 skills:
   worker:
   - adaptive/08-coding-and-debugging

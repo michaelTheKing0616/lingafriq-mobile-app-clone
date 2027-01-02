@@ -96,7 +96,14 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "web/teacher/assignments.tsx"
+- "lib/screens/classroom/classroom_assignments_screen.dart"
+- "test/screens/classroom/p9_953_assignments_test.dart"
+- "commit 0e70621f [P9-953] Teacher assign UI and learner grade states on classroom work"
+- "Record: Assign work, auto-grade speaking, teacher override, can-do progress"
 skills:
   worker:
   - prime/mobile-app-ui-design

@@ -65,7 +65,14 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/tests/job_service.test.ts"
+- "tools/content_engine/tests/studio_core.test.ts"
+- "docs/build/verification/P4-080-2026-10-25.md"
+- "tools/content_engine/studio/studioEffortEstimate.ts"
+- "commit 3bf52f02 [P4-070] review fix: run job-service test against backend dist modules"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

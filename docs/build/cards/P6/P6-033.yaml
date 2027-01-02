@@ -68,7 +68,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: speech-service/scorer/gop.py, speech-service/scorer/advice_map.py"
+- "commit f3f91753 [P6-033] Mark card Done and point next build to P6-034."
+- "Record: Compute GOP segmental scores with learner advice (gop.py, advice_map.py, test_gop.py)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

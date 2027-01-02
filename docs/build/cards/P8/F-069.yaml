@@ -96,6 +96,13 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC1, AC2"
+- "AC3 open: Shared writeback records one generic event per step id; no distinct culture and listening skills update."
+- "Live: lib/screens/games/quiz_chef_screen.dart, lib/screens/games/base_game_screen.dart"
+- "test/screens/games/quiz_chef_screen_test.dart"
+- "test/games/verified_play_event_writeback_test.dart"
+- "Next: Checklist: expert-reviewed recipe packs with step recordings in assets/data/quiz_chef/<code>.json; bundle that folder in pubspec; then add culture and listening writeback."
 user_facing: true
 risks: []
 external_blockers: []

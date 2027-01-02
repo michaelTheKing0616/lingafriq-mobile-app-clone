@@ -43,7 +43,14 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-14
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/adr/ADR-035.md"
+- "test/content/test_adr_035.py"
+- "test/content/test_cultural_design_bible.py"
+- "commit 644f40e8 [P11-033] ADR-035: opt-in adult learner marks, not in v1, EXT-14 per pattern"
+- "Record: ADR-035 scarification/tribal marks: opt-in 18+, not v1, EXT-14 per pattern"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

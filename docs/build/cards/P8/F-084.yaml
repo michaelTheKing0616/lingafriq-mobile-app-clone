@@ -112,6 +112,14 @@ gate: HUB
 external_blockers:
 - EXT-13
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC3"
+- "AC1 open: Scorer flag hardcoded off, so _selectResponse returns before completeTurn and no learner events post."
+- "AC2 open: No reviewed pack or bundled audio; resolveMediaUrl rewrites assets/ paths, so setAsset is never reached."
+- "Live: lib/screens/games/cultural/call_response_game.dart, lib/screens/games/base_game_screen.dart, lib/screens/games/game_mastery_results_screen.dart"
+- "test/screens/games/call_response_game_test.dart"
+- "test/games/verified_play_event_writeback_test.dart"
+- "Next: Record the stored-choice answer with completeTurn even when the speaking scorer is off, keeping the honest unavailable banner."
 skills:
   worker:
   - prime/mobile-app-ui-design

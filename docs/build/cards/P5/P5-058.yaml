@@ -57,7 +57,14 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/audio_coverage_gate.py"
+- "test/content/audio_coverage_test.py"
+- "lib/services/tts/dynamic_tts_label.dart"
+- "commit 00818e96 [P5-058] Publish gate for item audio coverage and synthetic labelling."
+- "Record: Gate every item on audio and labelled synthetic voice (audio_coverage_gate.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

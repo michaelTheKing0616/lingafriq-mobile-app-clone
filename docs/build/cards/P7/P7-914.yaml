@@ -72,7 +72,14 @@ risks:
 - age source of truth from the safety epic
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/lens/lens_privacy_policy.dart"
+- "lib/services/lens/lens_photo_store.dart"
+- "test/services/lens/lens_privacy_policy_test.dart"
+- "commit d278d9ae [P7-914] Lens photo privacy, minor consent gates, and temp retention."
+- "Record: Enforce Lens photo privacy and minor consent (lens_privacy_policy.dart, retention.service.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

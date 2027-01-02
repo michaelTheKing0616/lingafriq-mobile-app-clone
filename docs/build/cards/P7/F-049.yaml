@@ -6,6 +6,12 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1, AC3"
+- "AC2 open: Completion shows only a snackbar; no debrief, reward, or sources in bundled missions."
+- "Live: lib/screens/persona_missions/persona_mission_session_screen.dart, lib/services/content/persona_mission_service.dart"
+- "test/persona/p1_012_mission_gateway_test.dart"
+- "Next: Add a mission debrief showing culturalFocus, sources from the matching backend persona record, and the existing persona completion reward."
 user_facing: true
 p0_area: true
 external_blockers: []

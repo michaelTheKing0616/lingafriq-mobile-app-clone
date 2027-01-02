@@ -82,7 +82,15 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/readiness.py"
+- "schemas/v2/language_readiness.schema.json"
+- "test/content/test_readiness.py"
+- "tools/content_pipeline/voice_coverage.py"
+- "commit 2d3f68be [P4-110] Add L0–L3 readiness gates and one-step promotion."
+- "Record: Implement readiness levels L0-L3 with promotion gates (readiness.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

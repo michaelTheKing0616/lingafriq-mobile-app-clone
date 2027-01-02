@@ -6,6 +6,17 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Live import accepts only audio and video; no image OCR or low-confidence state."
+- "AC2 open: Preview lists raw generated sections; no Tone Lens, span shadowing, or capped transcript-checked flashcards."
+- "AC3 open: No share flow or copyright confirmation; saved lessons go to UGC without a private setting."
+- "AC4 open: Only a generic AI-generated label; no unreviewed tag or Report a mistake, and sections are unchecked."
+- "AC5 open: No per-span check; missing audio shows raw 'Exception: audio_unavailable' because the error match fails."
+- "AC6 open: No interactive lesson step or feedback that repeats the verbatim sentence."
+- "Live: lib/screens/media/import_media_screen_enhanced.dart, lib/screens/media/media_clip_player_screen.dart"
+- "test/content/import_media_lesson_test.dart"
+- "Next: Render MediaLearningPipeline.buildLesson in ImportMediaScreenEnhanced with Tone Lens, span-bound shadowing, verbatim feedback, provenance labels, Report a mistake, and a copyright-gated share."
 user_facing: true
 p0_area: false
 external_blockers: []

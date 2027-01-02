@@ -63,7 +63,15 @@ risks: []
 gate: G4
 external_blockers:
 - EXT-01
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/linters/anglicisation.py"
+- "tools/content_engine/tests/test_anglicisation.py"
+- "tools/content_engine/tests/test_stack_pcm.py"
+- "tools/content_engine/kits/pcm/sources.yaml"
+- "commit 3612d61f [P4-048] Pidgin anglicisation linter with cross-check naturalness and review routing."
+- "Record: Detect anglicised Pidgin with LLM rating (anglicisation.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

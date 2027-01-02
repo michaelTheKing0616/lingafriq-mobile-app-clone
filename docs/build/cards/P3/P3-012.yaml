@@ -59,7 +59,12 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "design/tokens/tokens.json"
+- "lib/design/typography.dart"
+- "test/design/type_scale_test.dart"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

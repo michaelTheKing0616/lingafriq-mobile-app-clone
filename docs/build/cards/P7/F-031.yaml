@@ -92,6 +92,14 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: offline_content_screen is unrouted; Settings Downloads lists only completed packs with no sync status."
+- "AC2 open: Path units have no download action; only the legacy lesson list downloads single lessons."
+- "Live: lib/screens/settings/downloads_screen.dart, lib/providers/offline_download_provider.dart, lib/services/offline/lesson_download_service.dart"
+- "test/offline/download_policy_test.dart"
+- "test/providers/offline_download_test.dart"
+- "Next: Add a per-unit download action on PathSectionBanner using offlineDownloadProvider and show live progress and outbox sync status in DownloadsPage."
 skills:
   worker:
   - prime/mobile-app-ui-design

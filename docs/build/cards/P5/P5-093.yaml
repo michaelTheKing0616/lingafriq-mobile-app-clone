@@ -44,7 +44,14 @@ risks: []
 gate: G5
 external_blockers:
 - EXT-22
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/reference_books_cost_verify_test.py"
+- "assets/content/reference_books_cost_ledger.json"
+- "assets/content/reference_books_engineering.json"
+- "commit 067234bf [P5-093] Verify reference-book cost band and planned engineering weeks."
+- "Record: reference_books_cost_verify.py; §9.4 $200–600/lang & 14–20 eng-wks; EXT-22 purchases pending (P5-093)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

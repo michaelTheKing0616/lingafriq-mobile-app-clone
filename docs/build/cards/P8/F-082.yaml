@@ -105,6 +105,14 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: none"
+- "AC1 open: Most member games write events; Talking Drum and Call & Response do not persist learner events."
+- "AC2 open: No member game has bundled audio; several lack playback; collection launcher sits off the live Play hub."
+- "Live: lib/navigation/hub_play.dart, lib/games/gamekit/play_shelves.dart, lib/screens/games/base_game_screen.dart"
+- "test/screens/games/cultural_games_collection_test.dart"
+- "test/games/verified_play_event_writeback_test.dart"
+- "Next: Fix learner-event writes in Talking Drum and Call & Response, and add one shared per-item audio player for cultural games."
 skills:
   worker:
   - prime/mobile-app-ui-design

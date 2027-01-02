@@ -6,6 +6,13 @@ epic: E-P9-SAFETY
 hub: Me
 gate: G9
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Card has no avatar phrase clip or stamps; share-progress route is unreachable."
+- "AC2 open: Age gate exists on the route, but no live entry opens Share."
+- "AC3 open: No light/dark goldens at 100% and 200% text for the story card."
+- "test/navigation/share_progress_age_gate_route_test.dart"
+- "Next: Add a Share entry on ProfileScreenMaterial3 that pushes /share-progress, add phrase and stamp fields to the card, and record theme/scale goldens."
 size: M
 token_budget: 80000
 user_facing: true

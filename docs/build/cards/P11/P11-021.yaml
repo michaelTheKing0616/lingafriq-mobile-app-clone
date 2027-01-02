@@ -68,7 +68,13 @@ risks:
 - classroom surfaces owned by E-P7-HUBS
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/ai/personas/teacher_assignment.dart"
+- "test/ai/teacher_assignment_test.dart"
+- "commit 96cc9e3e [P11-021] Mobile teacher persona-chapter assignment and debrief helpers."
+- "Record: Teacher persona-chapter assign, can-do turn grades, debrief sheet (assignment.service.ts, teacher_assignment.dart)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

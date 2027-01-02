@@ -69,7 +69,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "schemas/v2/content/item.schema.json"
+- "test/content/test_item_schema.py"
+- "commit f3022e7b [P4-103] Add v2 exercise item schema with matching rules and IRT status."
+- "Record: Exercise item v2 schema: answer_spec matching, IRT status, pack beta gate"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -99,7 +99,15 @@ risks:
 - verification method for guardians needs a vendor or card-based check; decide with counsel
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/guardian/guardian_link_screen.dart"
+- "lib/screens/guardian/consent_screen.dart"
+- "test/guardian/guardian_link_screen_test.dart"
+- "lib/services/guardian_link_service.dart"
+- "commit 5c68e269 [P9-913] Family hub links guardians and records consent"
+- "Record: Link guardian accounts and collect verifiable consent (guardianLink.service.ts, guardian screens)"
 skills:
   worker:
   - prime/mobile-app-ui-design

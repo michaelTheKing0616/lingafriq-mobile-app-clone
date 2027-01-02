@@ -105,7 +105,18 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/tone_forge/tone_forge_game.dart"
+- "lib/games/tone_forge/tone_forge_screen.dart"
+- "lib/games/tone_forge/tone_forge_audio.dart"
+- "test/games/all_games_registry_test.dart"
+- "test/games/arcade_shelf_coverage_test.dart"
+- "lib/games/gamekit/all_games_registry.dart"
+- "test/games/tone_forge_p8_914_test.dart"
+- "commit 23824137 fix(games): registry tests follow P8-914 (Tone Forge standalone); standalone flagships explicit for shelf cover"
+- "Record: Featured Tone Forge on tone shelf; P8-913 pool + P8-901 graph; practice gate"
 skills:
   worker:
   - prime/mobile-app-ui-design

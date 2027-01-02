@@ -62,7 +62,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "evals/thresholds.yaml"
+- "commit 59cde5b3 [P6-056] Mark gateway eval harness done; next build P6-023."
+- "Record: Gateway eval harness: evals/harness/run.ts, thresholds.yaml, ai_eval.yml (P6-056)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

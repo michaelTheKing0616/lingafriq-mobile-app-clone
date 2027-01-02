@@ -86,6 +86,15 @@ gate: G12
 external_blockers:
 - EXT-18
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC2"
+- "AC1 open: Games using the AI gateway and non-persona realtime voice lack an AI label"
+- "AC3 open: No machine-readable AI marker on exported or shared media"
+- "AC4 open: Gateway client reads no disclosure flag and never blocks rendering"
+- "Live: lib/widgets/ai/ai_disclosure.dart, lib/screens/personalities/personality_chat_screen.dart, lib/screens/voice/realtime_voice_chat_screen.dart"
+- "test/compliance/ai_disclosure_test.dart"
+- "test/screens/voice/realtime_voice_chat_screen_test.dart"
+- "Next: Add AiDisclosureBar to realtime voice and AI-backed games, extend the surface guard test, and tag shared AI media with an ai_generated marker."
 skills:
   worker:
   - prime/mobile-app-ui-design

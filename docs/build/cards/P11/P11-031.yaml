@@ -48,7 +48,13 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-01
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/adr/ADR-033.md"
+- "test/content/test_adr_033.py"
+- "commit a3bedd24 [P11-031] ADR-033 picks Omnilingual CTC plus per-language aligner fallbacks."
+- "Record: ADR-033 forced aligner: Omnilingual CTC primary, MFA/Rhubarb/Azure fallbacks per lang"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

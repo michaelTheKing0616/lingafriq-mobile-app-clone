@@ -6,6 +6,14 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC3"
+- "AC1 open: Coach only starts a session; no learner input is evaluated for naturalness."
+- "AC2 open: Language is free text defaulting to yoruba; output is a raw dump without honorific rules."
+- "AC4 open: Unverified scores are hidden, but no confidence threshold gates real_scorer scores."
+- "Live: lib/screens/learning/speak_engine_lab_screen.dart, lib/services/learning/code_switch_session_service.dart, lib/services/learning/register_coach_service.dart"
+- "test/screens/tutor/speak_honesty_test.dart"
+- "Next: Use the stored learner language, render rewrite and honorific-rule fields explicitly, and apply the shared scorer confidence gate."
 user_facing: true
 p0_area: false
 external_blockers: []

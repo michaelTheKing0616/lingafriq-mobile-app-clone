@@ -61,7 +61,14 @@ risks:
 - content needs native review
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/tutorials/p7_934.json"
+- "test/content/p7_934_test.dart"
+- "lib/services/tutorials/sound_tutorial_repo.dart"
+- "commit bb29fc87 [P7-934] Author Yoruba tone and subdot tutorial content pack with publish gates."
+- "Record: Author Yoruba tone and subdot tutorials (p7_934.json, kp gated)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

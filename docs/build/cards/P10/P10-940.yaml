@@ -60,7 +60,17 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/l10n/app_en.arb"
+- "scripts/copy/error_copy_check.py"
+- "docs/analytics/COPY_RULES.md"
+- "test/content/test_error_copy_check.py"
+- "test/screens/heritage/flb_heritage_missing_content_route_test.dart"
+- "scripts/copy/village_voice_markers.txt"
+- "commit e5c917bb [P10-940] Standardise three-part error copy and village-voice scope."
+- "Record: error_copy_check.py, COPY_RULES.md, app_en.arb three-part errors + character voice scope"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

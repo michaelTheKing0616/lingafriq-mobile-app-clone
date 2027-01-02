@@ -92,6 +92,12 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Rush only lists due words; no 90-second timer, grading or FSRS update."
+- "AC2 open: Only entries are the unmounted LearnHub and WordsTab; no live review screen links to it."
+- "test/screens/review/review_rush_language_test.dart"
+- "Next: Add a 90-second graded round to GamifiedReviewScreen calling VocabularyStore.reviewWord, and link it from the live review screen."
 skills:
   worker:
   - prime/mobile-app-ui-design

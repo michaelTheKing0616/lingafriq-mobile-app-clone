@@ -68,7 +68,14 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/avatars/director/avatar_director.dart"
+- "test/avatars/director/avatar_director_test.dart"
+- "docs/build/adr/ADR-030-character-vm.md"
+- "commit b029c07e [P11-049] Centralize avatar learning events in AvatarDirector and remove legacy engines."
+- "Record: AvatarDirector learning events → CharacterVM; retired engine scaffolding"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

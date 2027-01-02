@@ -96,6 +96,13 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Examples and common mistakes render, but examples have no audio and no five-example set."
+- "AC2 open: No lesson links to a grammar pattern; GrammarLessonScreen is opened only from the hub."
+- "Live: lib/screens/grammar/grammar_hub_screen.dart, lib/screens/grammar/grammar_lesson_screen.dart"
+- "test/screens/grammar_hub_mastery_honesty_test.dart"
+- "Next: Add audio playback per example in GrammarLessonScreen and accept a topic id on /grammar-lesson so lessons can deep-link to it."
 skills:
   worker:
   - prime/mobile-app-ui-design

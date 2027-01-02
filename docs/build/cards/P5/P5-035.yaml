@@ -60,7 +60,14 @@ risks: []
 gate: G5
 external_blockers:
 - EXT-11
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/proverb_gate.py"
+- "test/content/proverb_gate_test.py"
+- "lib/games/proverb_weaver/proverb_weaver_game.dart"
+- "commit 39139c7f [P5-035] Gate published proverbs on cited sources and linguist sign-off."
+- "Record: Publish proverbs only after linguist review (proverb_gate.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

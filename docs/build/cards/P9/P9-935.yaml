@@ -62,7 +62,15 @@ risks: []
 gate: G9
 external_blockers:
 - EXT-17
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No third-party report or PENTEST_REMEDIATION.md"
+- "AC2 open: G9 stays closed, but no per-finding fix and retest tracking"
+- "AC3 open: Scope doc exists; no received report to verify coverage"
+- "Live: scripts/safety/g9_gate_check.py"
+- "test/safety/test_p9_936_g9_gate.py"
+- "Next: Checklist (EXT-17): commission pen test per PENTEST_SCOPE.md; log findings in PENTEST_REMEDIATION.md; fix and retest high/critical; verify scope coverage."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

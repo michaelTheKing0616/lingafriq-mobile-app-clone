@@ -103,7 +103,14 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/chat/private_chat_screen.dart"
+- "lib/services/chat/wa_private_chat_service.dart"
+- "lib/widgets/chat/voice_note_recorder.dart"
+- "commit 5e59fe4f [P9-944] Wire private chat to validated sockets, DM outbox, and data-push sync."
+- "Record: Chat engine: voice notes, reactions/reply sync, read-receipt policy, minor moderation banner, WA menu (private_chat_screen.dart, wa_private_chat_service.dart, v"
 harvest_list:
 - status
 - starred messages

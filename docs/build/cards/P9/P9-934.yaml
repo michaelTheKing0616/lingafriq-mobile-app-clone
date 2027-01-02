@@ -62,7 +62,15 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/safety/INCIDENT_RESPONSE.md"
+- "docs/safety/MODERATOR_TRAINING.md"
+- "test/safety/test_p9_934_safety_ops.py"
+- "scripts/safety/safety_ops_check.py"
+- "commit c7c109b7 [P9-934] Document safety lead, IR plan, and moderator grooming training."
+- "Record: Verify safety lead, incident response and moderator training exist (INCIDENT_RESPONSE.md, MODERATOR_TRAINING.md, safety_ops_check.py)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

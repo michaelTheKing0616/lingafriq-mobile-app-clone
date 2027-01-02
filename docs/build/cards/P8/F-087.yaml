@@ -105,6 +105,13 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC1"
+- "AC2 open: No reviewed pack or bundled audio; resolveMediaUrl rewrites assets/ paths, so setAsset is never reached."
+- "Live: lib/screens/games/cultural/flashcard_safari_game.dart, lib/screens/games/base_game_screen.dart, lib/screens/games/game_mastery_results_screen.dart"
+- "test/screens/games/flashcard_safari_game_test.dart"
+- "test/games/verified_play_event_writeback_test.dart"
+- "Next: Checklist: obtain expert-reviewed Flashcard Safari pack with licensed recordings; add assets/data/flashcard_safari/ to pubspec; pass assets/ paths straight to setAsset."
 skills:
   worker:
   - prime/mobile-app-ui-design

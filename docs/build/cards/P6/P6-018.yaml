@@ -64,7 +64,14 @@ risks:
 - Persona enablement stays gated by containment epic
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/ai/persona_cognition/"
+- "lib/ai/persona_cognition/groq_two_pass_orchestrator.dart"
+- "lib/ai/persona_cognition/self_critique.dart"
+- "commit 1a5a74b0 [P6-018] Call server persona cognition instead of on-device LLM."
+- "Record: Server two-pass persona cognition + mobile gateway client (P6-018)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -99,6 +99,14 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC3"
+- "AC1 open: No licensed beat assets, beat loader, or syllable-aligned slot timing in Word Forge."
+- "AC2 open: Only a rhythm-unavailable notice shows; no offline rhythm fallback plays."
+- "Live: lib/screens/games/grammar_jam_screen.dart, lib/games/word_forge/word_forge_screen.dart"
+- "test/screens/games/grammar_jam_screen_test.dart"
+- "test/games/word_forge/word_forge_writeback_test.dart"
+- "Next: Add a labeled offline metronome fallback in Grammar Jam that advances Word Forge slots on a syllable-paced beat, with a hook for licensed beds."
 user_facing: true
 risks: []
 dod_evidence:

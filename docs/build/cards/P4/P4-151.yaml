@@ -81,7 +81,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/content_workflow.service.ts, node-backend/src/models/content_item_state.model.ts"
+- "commit a8b0db84 [P4-151] Mark content review workflow card done and update handoff."
+- "Record: Content review workflow state machine (content_workflow.service.ts, ReviewQueue.tsx)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

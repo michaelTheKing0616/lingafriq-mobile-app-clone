@@ -106,6 +106,13 @@ risks:
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1, AC3"
+- "AC2 open: No Today festival banner; detail page lacks culture explainer and labeled activities. festival_banner.dart is unmounted."
+- "AC4 open: No review label or report-a-mistake entry on event activities."
+- "Live: lib/screens/gamification/seasonal_events_screen.dart, lib/models/seasonal_event_model.dart"
+- "test/screens/gamification/seasonal_events_fallback_test.dart"
+- "Next: Mount a festival banner on DashboardScreenMaterial3 and render API-supplied explainer, activities, review label and SuggestFixSheet entry on the event page."
 skills:
   worker:
   - prime/mobile-app-ui-design

@@ -75,7 +75,12 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/socket.service.ts, node-backend/src/socket/roomAuthz.ts"
+- "commit 86ef1909 [P9-904] Mark card Done and update handoff next step."
+- "Record: Authorise every room join and emit per room (roomAuthz.ts, subscriptions.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

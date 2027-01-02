@@ -70,7 +70,12 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/moderation/imageClassifier.ts, node-backend/src/services/moderation/perceptualHash.ts"
+- "commit c360a0cd [P9-926] Mark card Done and point handoff to P9-927"
+- "Record: Classify images/video, perceptual hash + visibility gate (imageClassifier.ts, perceptualHash.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

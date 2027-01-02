@@ -84,7 +84,13 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/village/flashcard_focus_screen.dart"
+- "test/screens/flashcard_focus_screen_test.dart"
+- "commit 95cbaa30 [P10-911] review fix: log UI below-bar scores for P8/P10 cards"
+- "Record: Replace fake co-learners and friend pushes (flashcard roster, friend-waiting push gate)"
 skills:
   worker:
   - prime/mobile-app-ui-design

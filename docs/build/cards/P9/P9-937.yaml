@@ -53,7 +53,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/test_adr_039.py"
+- "docs/build/adr/ADR-039-e2ee-protocol.md"
+- "commit 366de4c9 [P9-937] Adopt MLS RFC 9420 for adult E2EE (ADR-039)"
+- "Record: ADR-039: MLS RFC 9420 (openmls 3.3.0, @wireapp/openmls-js 0.1.0); Signal/libsignal rejected"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

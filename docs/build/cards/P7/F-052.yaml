@@ -6,6 +6,16 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC4"
+- "AC1 open: Labels show hardcoded 12/8/5% confidence; coarse ML Kit labels never map and no camera frame reaches the classifier."
+- "AC2 open: LensSpeakController hold-to-speak, GOP+tone scoring and offline queue exist but are not mounted."
+- "AC3 open: Live Lens has no OCR mode; LensOcrModeService and audio playback are unwired."
+- "AC5 open: No live unsure state; the unsure handling sits in the unmounted LensSpeakController."
+- "Live: lib/screens/ar/point_and_say_screen.dart, lib/screens/lens/lens_screen.dart, lib/screens/lens/lens_language_chip.dart, lib/services/lens/point_say_dictionary.dart"
+- "test/services/lens/point_say_dictionary_test.dart"
+- "test/services/lens/point_say_audio_test.dart"
+- "Next: Feed real camera frames to the classifier for genuine confidence, then mount LensSpeakPracticeLayer and LensOcrModeService in LensScreen with wired audio playback."
 user_facing: true
 p0_area: true
 external_blockers:

@@ -37,6 +37,8 @@ tags:
 - licence_register
 gate: G4
 status: Draft
+evidence:
+- "Members 2027-01-02: 2 Blocked-External, 51 Done, 6 Draft"
 skills:
   worker:
   - adaptive/13-agent-teams

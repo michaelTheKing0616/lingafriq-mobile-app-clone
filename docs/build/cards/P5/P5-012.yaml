@@ -92,7 +92,13 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/widgets/report_mistake_sheet.dart"
+- "test/widgets/report_mistake_sheet_test.dart"
+- "commit 2e89bed2 [P5-012] Learner report sheet with five mistake categories and offline queue."
+- "Record: Report a mistake sheet + POST /api/v2/content-flags (five categories)"
 skills:
   worker:
   - prime/mobile-app-ui-design

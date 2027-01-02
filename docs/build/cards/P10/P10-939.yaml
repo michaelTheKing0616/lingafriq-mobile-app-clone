@@ -66,7 +66,15 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/copy/readability_gate.py"
+- "scripts/copy/name_continuity.py"
+- "lib/l10n/app_en.arb"
+- "test/content/test_readability_gate.py"
+- "commit 6d66cbeb [P10-939] Grade-7 English copy gate and action name continuity"
+- "Record: Grade-7 readability + name continuity gates (readability_gate.py, name_continuity.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

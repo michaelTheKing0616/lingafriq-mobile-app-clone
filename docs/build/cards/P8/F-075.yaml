@@ -101,6 +101,13 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1, AC3"
+- "AC2 open: Compares semitone learner means clamped to 0-1 against synthetic tone contour; scorer nativeContour ignored."
+- "Live: lib/games/echo_karaoke/echo_karaoke_screen.dart, lib/games/echo_karaoke/echo_karaoke_game.dart, lib/games/echo_karaoke/pitch_line_view.dart, lib/games/echo_karaoke/song_catalog.dart"
+- "test/games/p145_echo_karaoke_honesty_test.dart"
+- "test/games/p8_929_echo_karaoke_test.dart"
+- "Next: In Echo Karaoke, plot scorer nativeContour and learnerContour per syllable on one shared semitone scale instead of clamping means to 0-1."
 user_facing: true
 risks: []
 dod_evidence:

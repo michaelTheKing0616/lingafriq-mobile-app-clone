@@ -62,7 +62,15 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/copy/lint_ui_strings.py"
+- "scripts/copy/banned_words.txt"
+- "lib/l10n/app_en.arb"
+- "test/content/test_lint_ui_strings.py"
+- "commit 45c89d82 [P10-938] Lint English UI copy for dashes, banned words, and verb-first buttons."
+- "Record: Lint UI strings for dashes, banned words and verbs (lint_ui_strings.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -96,7 +96,17 @@ risks:
 - fixes lexicon not linked from lessons, chat or games
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/widgets/lexicon_selectable_text.dart"
+- "lib/services/lexicon_lookup_service.dart"
+- "lib/screens/chat/message_bubble.dart"
+- "test/widgets/lexicon_selectable_text_test.dart"
+- "docs/build/adr/ADR-013-two-layer-living-lexicon.md"
+- "lib/screens/feed/feed_text.dart"
+- "commit a8b80eb1 [P7-923] Long-press Word Card on shared lesson, chat, feed, and game text surfaces."
+- "Record: Build long-press Word Card on every text surface (lexicon_selectable_text.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

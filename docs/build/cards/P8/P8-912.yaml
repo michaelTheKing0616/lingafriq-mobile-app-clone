@@ -74,7 +74,16 @@ risks:
 - pool depth depends on E-P4-CONTENT-ENGINE output
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/gamekit/game_factory_helper.dart"
+- "lib/games/gamekit/batch_game_factory.dart"
+- "lib/models/game/game_content_models.dart"
+- "lib/games/learning_game_adapter.dart"
+- "lib/games/tone_forge/tone_forge_models.dart"
+- "commit fa62d2cb [P8-912] GameKit draws word pools from verified lexicon with audio gates."
+- "Record: GameKit lexicon word pools via verified-lexicon API, audio filter, GameContentFailure"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

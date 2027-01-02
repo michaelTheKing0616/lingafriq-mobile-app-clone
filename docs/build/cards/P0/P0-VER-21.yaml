@@ -45,7 +45,12 @@ risks: []
 gate: G4
 external_blockers: []
 owner: agent
-status: Draft
+status: Done
+evidence:
+- "Audited 2027-01-02: all ACs met in live code"
+- "docs/build/UNVERIFIED.md"
+- "docs/build/verification/P4-080-2026-10-25.md"
+- "tools/content_engine/tests/studio_effortEstimate.test.ts"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

@@ -58,7 +58,12 @@ risks: []
 gate: G8
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/realtime/nativeModelGate.ts, release-gates/realtime_native.yaml"
+- "commit e0d8ea6b [P6-082] Mark card Done and point handoff to P6-083."
+- "Record: Allow speech-native realtime models only after blind tests (nativeModelGate.ts, realtime_native.yaml)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -64,7 +64,15 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/avatars/lipsync/viseme_scheduler.dart"
+- "lib/avatars/lipsync/rms_jaw.dart"
+- "test/avatars/lipsync/viseme_scheduler_test.dart"
+- "test/avatars/lipsync/rms_jaw_test.dart"
+- "commit 7ef0948d [P11-043] Viseme audio-clock scheduler and RMS jaw driver."
+- "Record: Schedule visemes on audio clock with RMS jaw fallback (viseme_scheduler.dart, rms_jaw.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

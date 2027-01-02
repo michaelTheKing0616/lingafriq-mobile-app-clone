@@ -79,7 +79,15 @@ dod_evidence:
 risks: []
 gate: G7
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/lessons/stroke_order_view.dart"
+- "lib/lessons/handwriting_practice.dart"
+- "test/lessons/stroke_order_test.dart"
+- "docs/build/design/JOB_MAP.csv"
+- "commit 50f6c96e [P5-084] Stroke-order animation and on-device handwriting practice for script lessons."
+- "Record: Stroke-order view + on-device handwriting practice; Fidel glyphs unavailable until sourced fixtures"
 skills:
   worker:
   - prime/motion-system

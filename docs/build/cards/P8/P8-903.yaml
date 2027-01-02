@@ -102,7 +102,14 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/gamekit/game_feedback.dart"
+- "lib/games/gamekit/game_animation_bridge.dart"
+- "lib/games/gamekit/universal_game_screen.dart"
+- "commit 29ddb9c9 [P8-903] review fix: log UI-below-bar rescoring for P8 cards"
+- "Record: GameKit 160ms tap feedback, pending slot, streak celebration (game_feedback.dart)"
 skills:
   worker:
   - prime/motion-system

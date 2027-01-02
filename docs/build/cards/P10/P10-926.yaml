@@ -52,7 +52,12 @@ risks: []
 gate: G12
 external_blockers:
 - EXT-18
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No counsel yes/no on major-importance registration"
+- "AC2 open: Depends on counsel answer; no registration task or deadline"
+- "Next: Checklist (EXT-18): send DPIA.md to counsel; store written yes/no on NDPC major-importance registration; if yes, add task and deadline to EXTERNAL.md."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

@@ -60,7 +60,13 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/realtime_voice_client.dart"
+- "test/services/realtime_voice_client_test.dart"
+- "commit 03e61f4a [P6-079] Client barge-in controls and VAD-gated interrupt during agent TTS."
+- "Record: Support barge-in during agent speech (bargeIn.ts, realtime_voice_client.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

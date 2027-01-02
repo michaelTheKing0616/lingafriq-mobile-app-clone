@@ -80,7 +80,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/tests/studio_paymentsExport.test.ts"
+- "docs/build/verification/P4-080-2026-10-25.md"
+- "tools/content_engine/studio/studioEffortEstimate.ts"
+- "commit aa1a58e2 [P4-079] review fix: document one-command studio test run"
 skills:
   worker:
   - prime/mobile-app-ui-design

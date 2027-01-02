@@ -132,7 +132,18 @@ risks:
 - AI gateway is a P0 area
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/market_haggle/market_haggle_game.dart"
+- "lib/games/market_haggle/market_haggle_screen.dart"
+- "lib/games/market_haggle/trader_personalities.dart"
+- "test/content/test_adr_036.py"
+- "test/games/p8_922_market_haggle_test.dart"
+- "docs/build/adr/ADR-036-flagship-game-consolidation.md"
+- "lib/games/gamekit/all_games_registry.dart"
+- "commit 11b92a7e [P8-922] HANDOFF: next card P8-923"
+- "Record: Market Haggle flagship: register rubric, gateway AI trader, scorer gate (market_haggle/*)"
 harvest_list:
 - 'Market Bargaining: lib/screens/games/market_bargaining_screen.dart'
 skills:

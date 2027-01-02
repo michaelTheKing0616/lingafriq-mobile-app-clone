@@ -65,7 +65,15 @@ risks: []
 gate: G12
 external_blockers:
 - EXT-18
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/privacy/DATA_MAP.md"
+- "docs/privacy/RETENTION.yaml"
+- "scripts/privacy/data_map_check.py"
+- "test/scripts/test_data_map_check.py"
+- "commit b5ce7e16 [P10-920] review fix: normalize retention coverage matching"
+- "Record: RETENTION.yaml + DATA_MAP.md + data_map_check.py (137 collections, CI --gate)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

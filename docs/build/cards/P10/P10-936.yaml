@@ -63,7 +63,14 @@ risks: []
 gate: G12
 external_blockers:
 - EXT-20
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/analytics/EFFICACY_STUDY_BRIEF.md"
+- "test/content/test_efficacy_study_brief.py"
+- "docs/build/adr/ADR-023-efficacy-study-languages.md"
+- "commit 8e7e37a6 [P10-936] Efficacy study design brief for yo/zu OPI arms"
+- "Record: EFFICACY_STUDY_BRIEF.md: OPI pre/post, blinded raters yo/zu, EXT-20 open"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

@@ -102,6 +102,13 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1, AC2"
+- "AC3 open: Reads undocumented top-level score fields; the known scorer payload carries syllable verdicts and a nested tone score."
+- "Live: lib/screens/games/picture_word_association_screen.dart"
+- "test/screens/games/picture_word_association_screen_test.dart"
+- "test/screens/games/picture_word_say_it_test.dart"
+- "Next: Score the say-it bonus through RealScorerSpeakingEngine so it uses the documented syllable payload and shared confidence gate."
 user_facing: true
 risks: []
 dod_evidence:

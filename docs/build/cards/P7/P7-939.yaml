@@ -59,7 +59,14 @@ risks:
 - content needs native review
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/tutorials/p7_939.json"
+- "test/content/p7_939_test.dart"
+- "lib/services/tutorials/sound_tutorial_repo.dart"
+- "commit e9baecc4 [P7-939] Swahili noun-class wheel tutorial pack (m/wa and ki/vi only)."
+- "Record: Swahili noun class wheel tutorial pack (p7_939.json, class_wheel m/wa ki/vi)"
 skills:
   worker:
   - prime/conversational-ux

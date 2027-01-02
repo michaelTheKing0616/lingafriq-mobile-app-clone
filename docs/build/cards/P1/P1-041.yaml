@@ -57,6 +57,12 @@ external_blockers:
 - EXT-01
 - EXT-03
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: none"
+- "AC1 open: ADR-008 covers TTS only; no accepted ADR names MT providers with licence terms"
+- "Live: docs/build/adr/ADR-008-tts-vendors.md"
+- "test/content/test_adr_008.py"
+- "Next: Add an MT section to ADR-008 naming Google/Azure MT or MADLAD-400 per need with licence terms from the companion doc; extend test_adr_008.py."
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

@@ -46,7 +46,12 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/adr/ADR-021-analytics-north-star.md"
+- "commit 48fe29fb [P10-934] ADR-021 north-star metric and plan status for analytics dashboard."
+- "Record: North-star + guardrails in ADR-021-analytics-north-star.md"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

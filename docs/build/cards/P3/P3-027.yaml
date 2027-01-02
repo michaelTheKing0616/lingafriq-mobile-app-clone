@@ -60,7 +60,11 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/lint/honest_copy.py"
+- "test/scripts/honest_copy_test.py"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

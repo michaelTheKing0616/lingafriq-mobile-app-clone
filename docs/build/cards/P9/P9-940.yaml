@@ -86,7 +86,15 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/chat/on_device_overlay_service.dart"
+- "lib/widgets/chat/server_assist_consent_sheet.dart"
+- "test/services/chat/on_device_overlay_service_test.dart"
+- "test/widgets/chat/server_assist_consent_sheet_test.dart"
+- "commit cb7f7e39 [P9-940] E2EE chat learning overlays stay on-device; server AI needs per-message consent."
+- "Record: E2EE on-device gloss/Tone Lens + per-message server assist consent (on_device_overlay_service.dart, server_assist_consent_sheet.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

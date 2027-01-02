@@ -100,6 +100,14 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Downloads drop lesson metadata and exercises, so no stories load; selection also ignores learner level."
+- "AC2 open: Gated circle share is coded but unreachable live because no story content can load."
+- "AC3 open: Policy-block message is coded but unreachable live because no story content can load."
+- "Live: lib/screens/games/story_builder_game.dart, lib/screens/games/story_builder_circle_share.dart, lib/screens/games/game_mastery_results_screen.dart"
+- "test/screens/games/story_builder_game_test.dart"
+- "Next: Persist pack metadata, exercises and real level in LessonDownloadService; filter storyBuilderItemsFromLessons by widget.level and prefer items with audio."
 user_facing: true
 risks: []
 external_blockers: []

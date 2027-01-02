@@ -77,7 +77,14 @@ risks:
 - Beta/TTS interim allowed only with labels (D1/D6)
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "schemas/v2/content/common.schema.json"
+- "tools/content_pipeline/schema_loader.py"
+- "test/content/test_common_schema.py"
+- "tools/content_pipeline/ai_bootstrap.py"
+- "commit 9cb81bb4 [P4-100] Shared content envelope schema and validator with typed gate errors."
 skills:
   worker:
   - adaptive/08-coding-and-debugging

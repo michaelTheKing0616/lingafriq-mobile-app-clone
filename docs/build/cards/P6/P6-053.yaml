@@ -61,7 +61,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/tts/providers/sw.ts, node-backend/src/ai-gateway/tts/voiceGate.ts"
+- "commit a1c98d56 [P6-053] Mark Swahili gateway TTS card done and point handoff to P6-054."
+- "Record: Ship Swahili TTS voice behind tone-accuracy gate (providers/sw.ts, voiceGate)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

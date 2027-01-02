@@ -79,7 +79,14 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/tutorials/keyboard_bar_tutorial.dart"
+- "lib/widgets/lingafriq_keyboard_bar.dart"
+- "test/screens/tutorials/keyboard_bar_tutorial_test.dart"
+- "commit 645207cf [P7-940] Diacritic keyboard bar typing tutorial"
+- "Record: Keyboard bar typing tutorial (keyboard_bar_tutorial.dart, lingafriq_keyboard_bar.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

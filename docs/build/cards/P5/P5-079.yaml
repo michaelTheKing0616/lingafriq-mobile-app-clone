@@ -43,7 +43,14 @@ dod_evidence:
 risks: []
 gate: G7
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/phase3_b1_wave2_l0_exit_test.py"
+- "assets/content/phase3_b1_wave2_l0_ledger.json"
+- "assets/content/phase4_scale_plan_decision.json"
+- "commit 5e8d15bb [P5-079] Add measured G7 Phase 3 B1 and Wave 2 L0 exit checklist."
+- "Record: Verify Phase 3 B1 and Wave 2 L0 exit (phase3_b1_wave2_l0_exit.py)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

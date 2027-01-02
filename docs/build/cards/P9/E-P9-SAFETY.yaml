@@ -39,6 +39,8 @@ tags:
 - guardian_moderation
 gate: G9
 status: Draft
+evidence:
+- "Members 2027-01-02: 3 Done, 34 Draft"
 skills:
   worker:
   - adaptive/13-agent-teams

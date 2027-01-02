@@ -65,7 +65,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/curriculum/import_packs.py"
+- "tools/content_engine/tests/test_import_packs.py"
+- "commit cb55325f [P4-169] Import canonical curriculum packs with fail-closed gates."
+- "Record: Import course items only from the canonical curriculum packs (import_packs.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

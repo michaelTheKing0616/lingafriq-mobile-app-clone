@@ -59,7 +59,14 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/external/village_practice_audit.md"
+- "test/safety/test_p9_959_village_practice.py"
+- "scripts/safety/village_practice_audit_check.py"
+- "commit efc1df86 [P9-959] HANDOFF: mark Done, next P9-942"
+- "Record: Village practice audit EP-§9.2 (village_practice_audit.md, village_practice_audit_check.py)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

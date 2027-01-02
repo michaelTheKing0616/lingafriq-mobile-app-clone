@@ -60,7 +60,15 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/data/patterns/ig.json"
+- "assets/data/patterns/ha.json"
+- "assets/data/patterns/pcm.json"
+- "test/content/pattern_p5_024_test.py"
+- "commit dda74fdd [P5-024] Add A1 pattern libraries for Igbo, Hausa, Pidgin, and isiXhosa."
+- "Record: A1 pattern libraries ig/ha/pcm/xh + pattern_p5_024_test.py (P5-024)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

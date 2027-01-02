@@ -121,7 +121,12 @@ external_blockers:
 harvest_list:
 - CP-§1-01…11 are implemented by P4/P5 content-engine cards; this card records audit rows only
 - CP-§pre-12 companion AI model stack awaits EXT-01 / D9
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/plan/containment_index.py"
+- "docs/build/CONTAINMENT_EVIDENCE.md"
+- "Record: Containment evidence index (containment_index.py, CONTAINMENT_EVIDENCE.md)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

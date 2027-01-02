@@ -58,7 +58,13 @@ dod_evidence:
 risks: []
 gate: G7
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/wave_label_rules.py"
+- "test/content/wave_label_rules_test.py"
+- "commit ae0bd6a7 [P5-055] Enforce Waves 2–4 label rules and Expert L0 gates."
+- "Record: Enforce Waves 2-4 label rules and Expert L0 (wave_label_rules.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

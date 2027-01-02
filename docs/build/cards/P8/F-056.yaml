@@ -105,6 +105,14 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC2"
+- "AC1 open: Live how-to is GameTutorialHelper; GameKitStartGuideView is unmounted and standalone games like Speed Challenge skip guides."
+- "AC3 open: BaseGameScreen writes events; Danfo Rush, Market Haggle and Matching Pairs skip writeback, Word Forge discards failures."
+- "Live: lib/screens/games/base_game_screen.dart, lib/screens/games/game_mastery_results_screen.dart, lib/games/gamekit/game_result.dart, lib/services/game_tutorial_helper.dart"
+- "test/games/mastery_results_session_words_test.dart"
+- "test/games/verified_play_event_writeback_test.dart"
+- "Next: Show GameKitStartGuideView once per game from PlayGameLaunchPage, and route standalone games (Danfo Rush, Market Haggle, Matching Pairs, Word Forge) through shared writeback with reported failures."
 user_facing: true
 risks: []
 external_blockers: []

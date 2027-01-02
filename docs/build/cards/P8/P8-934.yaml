@@ -79,7 +79,14 @@ risks:
 - "The hunt uses the same classifier as Point and Say. It does not add a second model."
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/word_hunt/word_hunt_screen.dart"
+- "lib/games/word_hunt/word_hunt_session.dart"
+- "test/games/word_hunt/word_hunt_session_test.dart"
+- "commit d581cb1d [P8-934] Camera word hunt on Point-and-Say pipeline"
+- "Record: Word hunt on Point-and-Say classifier + dictionary gate (word_hunt_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

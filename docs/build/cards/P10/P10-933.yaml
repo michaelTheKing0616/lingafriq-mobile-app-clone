@@ -59,7 +59,15 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/analytics_aggregator.dart"
+- "lib/services/analytics_service.dart"
+- "test/services/analytics_aggregator_test.dart"
+- "test/services/analytics_service_test.dart"
+- "commit cc5b950c [P10-933] Buffer learning analytics per UTC day and send one rollup envelope."
+- "Record: Send on-device aggregates where possible (analytics_aggregator.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

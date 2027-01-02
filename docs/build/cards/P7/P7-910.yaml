@@ -88,7 +88,14 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/lens/home_safari_service.dart"
+- "lib/screens/today/home_safari_card.dart"
+- "test/services/lens/home_safari_service_test.dart"
+- "commit 7a5daa05 [P7-910] Weekly Home Safari quest service and Today card."
+- "Record: Weekly Home Safari quests (`home_safari_service.dart`, `home_safari_card.dart`)"
 skills:
   worker:
   - prime/mobile-app-ui-design

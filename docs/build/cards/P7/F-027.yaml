@@ -90,6 +90,12 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No capture flow or visibility control; screen only marks server milestones done."
+- "Live: lib/screens/learning/heritage_milestones_screen.dart, lib/services/learning/heritage_milestone_service.dart"
+- "test/services/learning/heritage_milestone_service_test.dart"
+- "Next: Add a milestone capture sheet to HeritageMilestonesScreen that stores memories locally as private, with an explicit opt-in to share."
 skills:
   worker:
   - prime/mobile-app-ui-design

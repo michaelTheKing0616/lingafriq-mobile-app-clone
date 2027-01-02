@@ -63,7 +63,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: speech-service/scorer/api.py, speech-service/scorer/schema.py"
+- "commit 3326eb25 [P6-031] Mark server-side scorer card Done and refresh handoff next step."
+- "Record: Stand up server-side scorer service (scorer/api.py, score.route.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

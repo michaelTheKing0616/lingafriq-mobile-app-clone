@@ -72,7 +72,12 @@ risks:
 - colour shifts on legacy screens until each is rebuilt
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/utils/african_theme.dart"
+- "lib/utils/app_colors.dart"
+- "lib/utils/design_system.dart"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

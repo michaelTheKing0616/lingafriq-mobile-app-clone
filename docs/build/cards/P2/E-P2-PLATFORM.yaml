@@ -38,6 +38,8 @@ tags:
 - placeholder_linter
 gate: G2
 status: Draft
+evidence:
+- "Members 2027-01-02: 1 Blocked-External, 59 Done"
 skills:
   worker:
   - adaptive/13-agent-teams

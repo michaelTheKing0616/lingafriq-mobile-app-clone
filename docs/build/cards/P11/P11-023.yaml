@@ -66,7 +66,15 @@ gate: G11
 external_blockers:
 - EXT-16
 - EXT-15
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No bust reference sheets or per-persona bust art"
+- "AC2 open: No reviewer approval gate for busts"
+- "AC3 open: PersonaDisclosureBadge is unmounted; gallery and profile show no AI badge"
+- "Live: assets/rive/lingafriq_cast.riv"
+- "test/persona/p11_007_disclosure_test.dart"
+- "Next: Checklist: write bust_reference_sheets.md from dossiers; historian (EXT-15) and artist (EXT-16) approve and draw busts; mount PersonaDisclosureBadge on persona gallery, profile and chat."
 skills:
   worker:
   - prime/conversational-ux

@@ -108,6 +108,14 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Board is unreachable from the live dashboard and only reads local rows; nothing populates them."
+- "AC2 open: Challenge cards have no Do it action or navigation."
+- "AC3 open: Progress is incremented locally; board never refreshes from server confirmation."
+- "AC4 open: No weak-skill personalisation of challenge copy."
+- "test/screens/goals/daily_challenges_test.dart"
+- "Next: Load DailyChallengesScreen from Api.dailyChallenges, link it from DashboardScreenMaterial3, and add Do it navigation per challenge type."
 skills:
   worker:
   - prime/mobile-app-ui-design

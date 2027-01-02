@@ -81,7 +81,16 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/ai/personas/persona_claim_chip.dart"
+- "lib/l10n/app_en.arb"
+- "test/persona/p11_005_persona_claim_chip_test.dart"
+- "test/golden/persona_claim_chip_test.dart"
+- "docs/build/adr/ADR-031-persona-delivery-modes.md"
+- "commit 44a7d1fb [P11-005] review fix: log UI below-bar rescoring"
+- "Record: Show Source and Inferred chips on persona claims (persona_claim_chip.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

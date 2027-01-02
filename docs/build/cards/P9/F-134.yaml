@@ -6,6 +6,13 @@ epic: E-P9-SAFETY
 hub: Village
 gate: G9
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC1"
+- "AC2 open: Upload has no quality threshold, contributor credit or content-engine handoff."
+- "AC3 open: No payout rules or server-calculated contribution rewards."
+- "Live: lib/screens/contribute/native_speaker_contribution_screen.dart"
+- "test/screens/contribute/voice_contribution_honesty_test.dart"
+- "Next: Checklist: settle contributor licence and payment terms (P4-128); backend adds quality scoring, credit and server rewards; then add a client quality gate."
 size: M
 token_budget: 80000
 user_facing: true

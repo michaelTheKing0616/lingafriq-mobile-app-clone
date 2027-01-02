@@ -67,7 +67,14 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/gamekit/game_session.dart"
+- "lib/games/gamekit/game_engine.dart"
+- "lib/games/gamekit/game.dart"
+- "commit f6231bf9 [P8-902] Enforce GameKit session length and one core verb per game."
+- "Record: GameKit 60–180s session clock, core verb manifest, nightly median flag (game_engine.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -63,7 +63,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/tts/providers/ig.ts, node-backend/src/ai-gateway/tts/voiceGate.ts"
+- "commit 99695ee7 [P6-050] Mark card Done and update handoff next step."
+- "Record: Igbo gateway TTS Intron→Spitch behind voiceGate (providers/ig.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

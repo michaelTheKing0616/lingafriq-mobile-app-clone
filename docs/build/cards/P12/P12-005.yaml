@@ -65,7 +65,17 @@ dod_evidence:
 risks: []
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/ai_chat/polie_workspace_screen.dart"
+- "lib/features/polie_workspace"
+- "test/features/polie_workspace"
+- "test/features/polie_workspace/polie_workspace_module_test.dart"
+- "lib/features/polie_workspace/build_host/polie_workspace_host_runtime.dart"
+- "lib/features/polie_workspace/build_host/polie_workspace_host_state.dart"
+- "commit b35a9879 [P12-005] Split Polie workspace build host into sub-500-line modules."
+- "Record: Split polie_workspace into modules ≤500 lines (build_host mixins + scaffold)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

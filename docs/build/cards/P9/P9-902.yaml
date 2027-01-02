@@ -68,7 +68,12 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/socket.service.ts, node-backend/src/services/presence.service.ts"
+- "commit 0d26984e [P9-902] Mark card done in plan handoff."
+- "Record: Redis TTL presence (45s), heartbeat, scoped fan-out, minor lookup gate (P9-902.presenceRedis.test.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

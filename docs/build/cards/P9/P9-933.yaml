@@ -81,7 +81,15 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/safety/community_guidelines_screen.dart"
+- "docs/safety/community_guidelines.md"
+- "test/l10n/community_guidelines_parity_test.dart"
+- "test/screens/safety/community_guidelines_screen_test.dart"
+- "scripts/safety/community_guidelines_readability.py"
+- "commit 613e5717 [P9-933] Publish plain-language community guidelines in all UI locales."
 skills:
   worker:
   - prime/mobile-app-ui-design

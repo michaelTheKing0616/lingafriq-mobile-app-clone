@@ -74,7 +74,15 @@ risks:
 gate: G4
 external_blockers:
 - EXT-01
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/ai_bootstrap.py"
+- "tools/content_pipeline/tone_suggest.py"
+- "test/content/test_ai_bootstrap.py"
+- "assets/content/kits/README.md"
+- "commit e51d06c6 [P4-121] review fix: assert incomplete-kit gate in bootstrap request test"
+- "Record: Build AI bootstrap stage with grounding and flags (ai_bootstrap.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

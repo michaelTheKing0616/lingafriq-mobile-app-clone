@@ -6,6 +6,15 @@ epic: E-P9-SAFETY
 hub: Village
 gate: G9
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: isTeacher is never set in the live app, so every teacher is denied."
+- "AC2 open: No per-student weak-skill heatmap."
+- "AC3 open: No live game launch from the dashboard."
+- "AC4 open: No age gate on the teacher route."
+- "Live: lib/screens/gamification/classroom_dashboard_screen.dart"
+- "test/screens/classroom/teacher_dashboard_honesty_test.dart"
+- "Next: Resolve teacher role and owned class from the classroom API, pass them to ClassroomDashboardScreen, and wrap it in AgePolicyRouteShell."
 size: M
 token_budget: 80000
 user_facing: true

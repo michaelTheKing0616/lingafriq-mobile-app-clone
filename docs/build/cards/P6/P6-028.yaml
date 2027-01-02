@@ -93,7 +93,13 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/tutor/tutor_pronunciation_mode_screen.dart"
+- "test/tutor/p6_028_shadowing_scorer_test.dart"
+- "commit 411fded0 [P6-028] Pronunciation tutor uses gateway scorer and pitch overlay."
+- "Record: Shadowing coach on gateway scorer + pitch overlay (shadowing.ts, tutor_pronunciation_mode_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

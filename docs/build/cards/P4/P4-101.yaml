@@ -80,7 +80,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "schemas/v2/content/lexeme.schema.json"
+- "test/content/test_lexeme_schema.py"
+- "test/content/fixtures/lexeme_yo_oko.json"
+- "commit d7cc3f16 [P4-101] Lexeme v2 schema with tone, audio, and review validation."
 skills:
   worker:
   - adaptive/08-coding-and-debugging

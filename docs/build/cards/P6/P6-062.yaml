@@ -59,7 +59,13 @@ risks:
 gate: G8
 external_blockers:
 - EXT-11
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: evals/sets/sw.jsonl does not exist"
+- "AC2 open: No native linguist signatures"
+- "AC3 open: No items or provenance to audit"
+- "Next: Checklist (EXT-11): contract Swahili linguists; author 300+ licensed items in evals/sets/sw.jsonl; collect per-item sign-off; validate with P6-057 schema."
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

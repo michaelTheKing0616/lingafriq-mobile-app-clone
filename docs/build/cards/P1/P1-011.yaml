@@ -81,7 +81,14 @@ dod_evidence:
 risks: []
 gate: G1
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Audited 2027-01-02: all ACs met in live code"
+- "lib/services/ai_gateway_client.dart"
+- "test/ai/p6_019_gateway_migration_test.dart"
+- "test/features/polie_workspace/polie_tutor_difficulty_honesty_test.dart"
+- "test/security/no_client_secrets_test.dart"
+- "Residual: unused lib/services/enhanced_voice_service.dart still names a Hugging Face host; nothing imports it."
 skills:
   worker:
   - prime/navigation-patterns

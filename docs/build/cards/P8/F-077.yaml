@@ -97,6 +97,13 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC3"
+- "AC1 open: No elder avatar animation or animation label field; no reviewed blessing pack with audio."
+- "AC2 open: cultural_note is optional and shown before answering; post-answer feedback is generic."
+- "Live: lib/screens/games/elders_blessings_screen.dart"
+- "test/screens/games/elders_blessings_screen_test.dart"
+- "Next: Require cultural_note per reviewed scenario and show it as post-answer feedback; add an animation label field mapped to an avatar state."
 user_facing: true
 risks: []
 external_blockers: []

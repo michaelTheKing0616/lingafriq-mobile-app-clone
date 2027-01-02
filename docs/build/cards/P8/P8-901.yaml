@@ -74,7 +74,16 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/gamekit/game_session.dart"
+- "lib/games/gamekit/game_result.dart"
+- "lib/games/gamekit/game_engine_service.dart"
+- "lib/learning/learner_model/learner_model_service.dart"
+- "lib/services/learning/spaced_repetition_service.dart"
+- "commit 5bb1c701 [P8-901] GameKit turns write learner graph and FSRS"
+- "Record: GameKit learner-graph writer + FSRS parity, offline dedupe (game_result.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

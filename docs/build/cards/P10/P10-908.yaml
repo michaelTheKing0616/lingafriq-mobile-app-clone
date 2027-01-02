@@ -88,7 +88,14 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/providers/leaderboard_provider.dart"
+- "lib/screens/village/leagues_screen.dart"
+- "test/screens/leagues_screen_test.dart"
+- "commit 74a38a61 [P10-908] Opt-in leagues UI and membership API wiring."
+- "Record: Opt-in leagues, learning-XP ranks, minor circle-only (leagues.service.ts, leagues_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

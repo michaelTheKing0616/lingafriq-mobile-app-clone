@@ -69,7 +69,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/pipeline/tone_agreement.py"
+- "tools/content_engine/tests/test_tone_agreement.py"
+- "commit 495b67fb [P4-061] Gate tone and diacritics by three-way lexicon agreement."
+- "Record: Gate tone and diacritics by three-way agreement (tone_agreement.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

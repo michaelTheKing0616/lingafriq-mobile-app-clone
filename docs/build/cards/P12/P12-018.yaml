@@ -55,7 +55,14 @@ risks:
 - Atlas access is human-held; Tope runs or delegates
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/release/mongo_pit_restore_drill_test.py"
+- ".github/workflows/mongo-pit-restore-drill.yml"
+- "scripts/release/mongo_pit_restore_drill.py"
+- "commit 762542d0 [P12-018] Quarterly Mongo PIT restore drill with count checks and P0 on failure."
+- "Record: Quarterly Mongo PIT restore drill (mongo_pit_restore_drill.py, mongo-pit-restore-drill.yml)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

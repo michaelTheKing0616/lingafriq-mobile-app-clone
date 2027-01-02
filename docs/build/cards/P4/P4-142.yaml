@@ -62,7 +62,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/learning/answer_matcher.dart"
+- "test/answer_matcher_test.dart"
+- "commit 46883ab1 [P4-142] Level-aware lenient diacritic grading for v2 answer specs."
+- "Record: Level-aware diacritic grading (answer_matcher.dart, learner level policy)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

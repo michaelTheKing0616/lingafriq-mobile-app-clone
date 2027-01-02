@@ -49,6 +49,12 @@ gate: G3
 external_blockers:
 - EXT-16
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No ILLUSTRATION.md; only one Night Study frame exists"
+- "AC2 open: No artist brief with chip sizes and file budgets"
+- "AC3 open: ADR-010 has sparing-use rules, but no illustration spec cites them"
+- "Next: Write docs/build/design/ILLUSTRATION.md for Night Study with line, palette and subject rules, three light/dark frames, an EXT-16 artist brief and ADR-010 citations."
 skills:
   worker:
   - prime/illustration-style

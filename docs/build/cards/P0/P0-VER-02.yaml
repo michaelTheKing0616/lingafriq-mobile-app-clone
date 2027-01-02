@@ -46,6 +46,13 @@ gate: G9
 external_blockers: []
 owner: agent
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No staging trace recorded"
+- "AC2 open: UNV-E02 row still lacks route and event names"
+- "Live: lib/services/social_audio/social_audio_service.dart, lib/screens/social_audio/moderation_screen.dart"
+- "test/screens/social_audio/social_audio_rooms_honesty_test.dart"
+- "Next: Checklist: on staging, start a social-audio room; record join rules and moderation hooks; write P0-VER-02.md; add route and event names to UNV-E02."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

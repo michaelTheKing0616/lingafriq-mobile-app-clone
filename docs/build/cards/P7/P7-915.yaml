@@ -88,7 +88,15 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/widgets/app_top_bar.dart"
+- "lib/screens/learn/object_lessons.dart"
+- "lib/screens/games/flashcard_safari.dart"
+- "lib/screens/lens/see_it_in_the_wild.dart"
+- "commit 0be43556 [P7-915] Wire Lens entry points across tabs, lessons, Safari, and Word Card."
+- "Record: Wire Lens entry points (app_top_bar, see_it_in_the_wild, object_lessons, flashcard_safari)"
 skills:
   worker:
   - prime/navigation-patterns

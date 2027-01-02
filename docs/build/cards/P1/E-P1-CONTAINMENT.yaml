@@ -49,6 +49,8 @@ tags:
 - ai_disclosure
 gate: G1
 status: Draft
+evidence:
+- "Members 2027-01-02: 10 Draft"
 skills:
   worker:
   - adaptive/13-agent-teams

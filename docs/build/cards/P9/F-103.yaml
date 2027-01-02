@@ -109,6 +109,14 @@ gate: G9
 external_blockers:
 - EXT-16
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC2, AC4"
+- "AC1 open: One shared gradient layout with icon nodes for every language; no per-language illustrated map."
+- "AC3 open: Griot Stage, The Market, Sun Café and Enter are hard-coded English."
+- "Live: lib/screens/social/language_villages_screen.dart, lib/screens/village/language_village_place_screen.dart, lib/services/village/village_presence_api.dart"
+- "test/screens/village/language_villages_honesty_test.dart"
+- "test/screens/settings/village_presence_sharing_settings_test.dart"
+- "Next: Move remaining place labels to ARB and give each language its kLanguageArtAssets backdrop plus a distinct node layout."
 skills:
   worker:
   - prime/mobile-app-ui-design

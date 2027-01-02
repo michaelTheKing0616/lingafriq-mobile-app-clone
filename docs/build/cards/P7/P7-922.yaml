@@ -101,7 +101,16 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/widgets/word_card_sheet.dart"
+- "lib/widgets/tone_lens_contour.dart"
+- "lib/widgets/dialect_chips.dart"
+- "test/widgets/word_card_sheet_test.dart"
+- "lib/services/lens/lexicon_label_resolver.dart"
+- "commit 69880304 [P7-922] Word Card bottom sheet for verified lexicon entries"
+- "Record: Word Card bottom sheet (word_card_sheet.dart, dialect_chips, tone_lens_contour)"
 skills:
   worker:
   - prime/mobile-app-ui-design

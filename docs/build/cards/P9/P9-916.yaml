@@ -83,7 +83,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/classroom/school_provisioning_screen.dart"
+- "test/classroom/school_provisioning_screen_test.dart"
+- "commit c06ee406 [P9-916] Teacher school provisioning screen with consent gate."
+- "Record: School consent + teacher provisioning (schoolAccount.service.ts, school_provisioning_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

@@ -112,6 +112,14 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1, AC3"
+- "AC2 open: No reviewed pack or bundled audio; audio_path is parsed but never played."
+- "AC4 open: No client age gate in buildGameScreen or PlayGameLaunchPage; server-side enforcement unverified."
+- "Live: lib/screens/games/traditional/whot_card_screen.dart, lib/screens/games/base_game_screen.dart, lib/screens/games/game_mastery_results_screen.dart"
+- "test/screens/games/whot_honesty_test.dart"
+- "test/games/verified_play_event_writeback_test.dart"
+- "Next: Wrap GameType.whotCardGame in AgePolicyRouteShell inside buildGameScreen and hide it on Play shelves for under-18 or unknown age."
 skills:
   worker:
   - prime/mobile-app-ui-design

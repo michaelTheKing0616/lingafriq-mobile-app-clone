@@ -74,6 +74,12 @@ risks: []
 gate: G3
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Explanations have no L1 locale resolution"
+- "AC2 open: No labelled English fallback for explanations"
+- "AC3 open: No L1 setting that switches explanations live"
+- "Next: Add explanation_locale_service.dart resolving explanation text by L1 with a labelled English fallback, backed by a Riverpod provider set from Settings."
 skills:
   worker:
   - prime/mobile-app-ui-design

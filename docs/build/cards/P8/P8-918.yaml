@@ -95,7 +95,16 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/games/games_screen.dart"
+- "lib/games/gamekit/all_games_registry.dart"
+- "test/games/arcade_headliners_test.dart"
+- "test/games/all_games_registry_test.dart"
+- "docs/build/adr/ADR-036-flagship-game-consolidation.md"
+- "commit 8e47e6a7 [P8-918] review fix: log UI below-bar rescoring for P8 flagship cards"
+- "Record: Play hub headliners row: kArcadeHeadlinerOrder, ArcadeHeadlinersSection, Coming soon gate"
 skills:
   worker:
   - prime/navigation-patterns

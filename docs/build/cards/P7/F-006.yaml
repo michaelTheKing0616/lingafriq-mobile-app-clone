@@ -109,6 +109,16 @@ risks:
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Dashboard streak is computed locally in gamification_provider check-in."
+- "AC2 open: One-a-day cap exists, but delivered copy is generic English, not character-written target-language copy."
+- "AC3 open: Weekly cadence, freeze and repair logic exists, but the only toggle (StreakDisplayWidget) is unmounted."
+- "AC4 open: No calabash or streak history view."
+- "Live: lib/providers/gamification_provider.dart, lib/models/game_streak.dart, lib/learning/reminders/reminder_policy.dart, lib/screens/settings/reminder_settings_screen.dart"
+- "test/streak/p10_905_ethical_streak_test.dart"
+- "test/reminders/reminder_policy_test.dart"
+- "Next: Mount StreakDisplayWidget with its weekly toggle and repair offer from the dashboard streak chip, plus a neutral history view."
 skills:
   worker:
   - prime/mobile-app-ui-design

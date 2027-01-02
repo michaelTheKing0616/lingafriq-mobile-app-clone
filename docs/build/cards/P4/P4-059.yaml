@@ -62,7 +62,13 @@ risks: []
 gate: G4
 external_blockers:
 - EXT-01
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/pipeline/backtranslate.py"
+- "tools/content_engine/tests/test_backtranslate.py"
+- "commit 27c5ded6 [P4-059] Back-translate stage with Google MT, MADLAD routing, and similarity flags."
+- "Record: Back-translate with Google Cloud Translation and MADLAD-400 (backtranslate.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

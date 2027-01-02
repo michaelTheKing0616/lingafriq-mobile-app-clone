@@ -68,7 +68,13 @@ risks:
 - sockets are a P0 area
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/gamekit/game_engine_service.dart"
+- "lib/games/gamekit/game_session.dart"
+- "commit 0be76611 [P8-906] Wire GameKit duel match metadata on the client"
+- "Record: GameKit level-band duel matchmaking (game_matchmaking.service.ts, socket)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

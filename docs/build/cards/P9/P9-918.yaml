@@ -86,7 +86,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/capability_gate.dart"
+- "test/services/capability_gate_test.dart"
+- "commit ff25489a [P9-918] Gate minor snaps, ads, and purchases in the client capability matrix."
+- "Record: Child capability policy: capabilities.service.ts, capability_gate.dart, DM/snap/ads/purchase gates"
 skills:
   worker:
   - prime/mobile-app-ui-design

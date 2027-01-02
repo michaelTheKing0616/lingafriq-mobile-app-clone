@@ -48,7 +48,13 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Audited 2027-01-02: all ACs met in live code"
+- "lib/screens/settings/settings_screen_material3.dart"
+- "lib/screens/settings/privacy_settings_screen.dart"
+- "test/screens/profile/privacy_minor_defaults_test.dart"
+- "test/screens/settings/data_export_screen_test.dart"
 test_plan:
   unit:
   - settings section routing

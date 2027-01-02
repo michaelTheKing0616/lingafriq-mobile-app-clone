@@ -113,6 +113,15 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1"
+- "AC2 open: No reviewed pack or bundled audio; sowing uses AfricanTtsService speech."
+- "AC3 open: Capture MCQ uses only pack items; no due-word lookup or P8-912 lexicon pool."
+- "AC4 open: No online matchmaking, chat or invites in Ayo, so no safety gating."
+- "Live: lib/screens/games/traditional/ayo_mancala_screen.dart, lib/screens/games/base_game_screen.dart, lib/screens/games/game_mastery_results_screen.dart, lib/games/traditional/ayo_engine.dart"
+- "test/screens/games/ayo_mancala_honesty_test.dart"
+- "test/games/verified_play_event_writeback_test.dart"
+- "Next: Fill Ayo capture MCQs from due SRS words first, then BatchGameFactory.buildLexiconWordPool, and play each item audioUri."
 skills:
   worker:
   - prime/mobile-app-ui-design

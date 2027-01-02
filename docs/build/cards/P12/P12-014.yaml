@@ -62,7 +62,13 @@ risks:
 - Socket capacity (10k per node) is tested in P9, not here
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/loadtest/api_read_p95.js"
+- "scripts/loadtest/profiles/reads.json"
+- ".github/workflows/loadtest.yml"
+- "commit ede8d98b [P12-014] Staging API read load test with p95 under 300 ms."
 skills:
   worker:
   - adaptive/08-coding-and-debugging

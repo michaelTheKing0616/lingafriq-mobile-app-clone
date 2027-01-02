@@ -106,7 +106,17 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/games/game_mastery_map_screen.dart"
+- "lib/learning/learner_model/learner_skill_state.dart"
+- "lib/providers/learner_model_provider.dart"
+- "test/games/game_mastery_map_screen_test.dart"
+- "lib/games/gamekit/game_result.dart"
+- "lib/l10n/app_en.arb"
+- "commit 711852cd [P8-932] review fix: log UI-BELOW-BAR rescoring gaps"
+- "Record: Mastery map from learner-model events (game_mastery_map_screen.dart, game_result archive)"
 skills:
   worker:
   - prime/mobile-app-ui-design

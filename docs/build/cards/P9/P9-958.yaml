@@ -75,7 +75,12 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/village/flashcard_focus_screen.dart"
+- "test/screens/flashcard_focus_screen_test.dart"
+- "commit 758f9f95 [P9-958] Village flashcards load server roster or honest solo empty state"
 skills:
   worker:
   - prime/error-handling-ux

@@ -96,6 +96,13 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1, AC3"
+- "AC2 open: Family deck cannot be selected live; selection ignores the lexicon pool and does not require audio."
+- "Live: lib/screens/games/memory_map_screen.dart, lib/screens/games/game_mastery_results_screen.dart"
+- "test/screens/games/memory_map_screen_test.dart"
+- "test/games/mastery_results_session_words_test.dart"
+- "Next: Add a Standard/Family deck picker to MemoryMapGame and deal family pairs from kinship-tagged lexicon or loaded cards that have stored audio."
 user_facing: true
 risks: []
 external_blockers: []

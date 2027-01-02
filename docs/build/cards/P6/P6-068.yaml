@@ -54,7 +54,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: evals/metrics/refusal.ts"
+- "commit 74cd866b [P6-068] Mark refusal metric card Done and update handoff."
+- "Record: Add refusal correctness metric (evals/metrics/refusal.ts)"
 skills:
   worker:
   - adaptive/11-data-and-quantitative-work

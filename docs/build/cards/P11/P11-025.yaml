@@ -67,6 +67,13 @@ risks: []
 gate: G11
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: Adversarial suite lives in node-backend; no record here"
+- "AC2 open: Adversarial suite lives in node-backend; no record here"
+- "AC3 open: Adversarial suite lives in node-backend; no record here"
+- "AC4 open: Adversarial suite lives in node-backend; no record here"
+- "Next: Checklist in node-backend: add jailbreak, anachronism, atrocity and under-13 probes under src/evals/persona/adversarial/; fail CI on any violation."
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

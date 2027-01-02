@@ -77,7 +77,13 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/routes/stt.route.ts, node-backend/src/routes/intron.route.ts"
+- "docs/build/adr/ADR-007-ai-gateway.md"
+- "commit ff761c6e [P6-020] Mark gateway STT card done and update handoff next step."
+- "Record: Gateway STT: /ai/stt/transcribe, Intron→Omnilingual, yo/ig/ha whisper block (P6-020)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

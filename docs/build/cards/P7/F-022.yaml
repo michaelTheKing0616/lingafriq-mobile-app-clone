@@ -96,6 +96,12 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC2"
+- "AC1 open: Quiz is scored on the client and only marks completion; no can-do update from server scoring."
+- "Live: lib/language_quiz/screens/language_quiz_sections_screen.dart, lib/screens/tabs_view/home/take_quiz_screen.dart, lib/detail_types/quiz_screen.dart"
+- "test/screens/learning/practice_rest_honesty_test.dart"
+- "Next: Submit checkpoint answers for server scoring and show the returned can-do update; requires a server scoring endpoint if absent."
 skills:
   worker:
   - prime/mobile-app-ui-design

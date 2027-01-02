@@ -56,7 +56,12 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/avatars/goldens/chip_golden_test.dart"
+- "commit 35a7f263 [P11-040] Golden chip renders at 32/48/64 for five expressions"
+- "Record: Golden CharacterChip renders at 32/48/64 px × five expressions (chip_golden_test.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

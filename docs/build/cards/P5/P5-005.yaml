@@ -72,7 +72,15 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/audio_manifest_build.py"
+- "pubspec.yaml"
+- "assets/data/audio_manifest.json"
+- "test/content/audio_manifest_test.py"
+- "commit 05dfd5fd [P5-005] Hash-key audio manifest with NFC keys and AU-001 lint."
+- "Record: Rebuild audio manifest NFC-normalised, hash-keyed and deduplicated (audio_manifest_build.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

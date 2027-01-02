@@ -69,7 +69,12 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-15
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/personas/dossiers/ahmed_baba.json"
+- "commit c2ea2709 [P11-013] Complete Ahmed Baba persona dossier for historian review"
+- "Record: Author Ahmed Baba persona dossier and prompts (ahmed_baba.json, index.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

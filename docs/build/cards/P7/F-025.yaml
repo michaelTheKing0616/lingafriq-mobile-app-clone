@@ -89,7 +89,11 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Audited 2027-01-02: all ACs met in live code"
+- "lib/screens/content/cultural_hub_screen.dart"
+- "test/screens/content/cultural_hub_shelf_test.dart"
 skills:
   worker:
   - prime/mobile-app-ui-design

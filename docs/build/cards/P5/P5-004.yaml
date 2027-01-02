@@ -62,7 +62,13 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/wordcard_rebuild.py"
+- "test/content/wordcard_rebuild_test.py"
+- "commit 489a094c [P5-004] Word Card rebuild with WC-001/002 lint and P0-17 tone cleanup."
+- "Record: Word Card rebuild + WC-001/002 lint (wordcard_rebuild.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

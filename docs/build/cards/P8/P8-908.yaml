@@ -100,7 +100,14 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/gamekit/game_engine_service.dart"
+- "lib/games/gamekit/game_meta_layer.dart"
+- "lib/games/widgets/progress_meter.dart"
+- "commit 31b31485 [P8-908] UI review fix: wire duel opponent strip in game screen"
+- "Record: GameKit bot labels, server isBot, leaderboard exclude (game_engine_service, progress_meter, game_matchmaking)"
 skills:
   worker:
   - prime/mobile-app-ui-design

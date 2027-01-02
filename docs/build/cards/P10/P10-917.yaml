@@ -96,7 +96,12 @@ risks:
 - Key rotation plan needed before launch
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/passport/passport_credential_screen.dart"
+- "commit 7a011ccb [P10-917] Share Open Badge from Passport credential screen"
+- "Record: OB3 VC issue/verify (credential-issuer.service.ts, credentials.routes.ts, passport_credential_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

@@ -126,7 +126,17 @@ risks: []
 gate: HUB
 external_blockers:
 - EXT-16
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/echo_karaoke/echo_karaoke_game.dart"
+- "lib/games/echo_karaoke/echo_karaoke_screen.dart"
+- "lib/games/echo_karaoke/pitch_line_view.dart"
+- "test/content/test_adr_036.py"
+- "docs/build/adr/ADR-036-flagship-game-consolidation.md"
+- "lib/games/echo_karaoke/song_catalog.dart"
+- "commit 3ca19f7b [P8-929] Echo Karaoke flagship with live pitch line and licensed phrase catalog."
+- "Record: Echo Karaoke flagship: pitch line, licence catalog, legacy karaoke harvest (echo_karaoke/*)"
 harvest_list:
 - 'Pronunciation Karaoke: lib/screens/games/pronunciation_karaoke_screen.dart'
 skills:

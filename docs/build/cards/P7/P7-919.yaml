@@ -96,7 +96,16 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/vocabulary/living_dictionary_screen.dart"
+- "lib/services/learning/living_dictionary_service.dart"
+- "lib/screens/vocabulary/my_words_screen.dart"
+- "test/services/learning/living_dictionary_service_test.dart"
+- "docs/build/adr/ADR-013-two-layer-living-lexicon.md"
+- "commit d950ecd9 [P7-919] My Words links personal saves to verified lexicon ids."
+- "Record: My Words screen, verified link badges, offline banner (living_dictionary)"
 skills:
   worker:
   - prime/mobile-app-ui-design

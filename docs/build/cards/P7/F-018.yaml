@@ -97,6 +97,13 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC3"
+- "AC1 open: Client key removed, but free writing gets no feedback; nothing calls the AI gateway."
+- "AC2 open: No uncertainty copy; mismatches always show a fixed 60/100 and unavailable feedback shows 0/100."
+- "Live: lib/screens/content/writing_practice_screen.dart"
+- "test/screens/content/writing_practice_diacritics_test.dart"
+- "Next: Send free writing through the existing backend AI gateway, hide numeric scores when unsure, and attach DiacriticKeyboardBar to the answer field."
 skills:
   worker:
   - prime/mobile-app-ui-design

@@ -65,7 +65,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: speech-service/scorer/fluency.py"
+- "commit abfc6263 [P6-040] Mark fluency scorer card done and update handoff."
+- "Record: Fluency rate, pauses, self-repairs (fluency.py)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

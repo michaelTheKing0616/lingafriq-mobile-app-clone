@@ -66,7 +66,14 @@ risks:
 - "Counsel sign-off of the register remains EXT-03."
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/vision/siglipMatch.service.ts, node-backend/src/routes/vision.route.ts"
+- "docs/build/adr/ADR-007-ai-gateway.md"
+- "docs/build/adr/ADR-009-lens-point-and-say.md"
+- "commit 363a4f13 [P6-086] Mark card Done and update handoff next step."
+- "Record: Match a Point and Say frame with SigLIP behind the gateway (siglipMatch.service.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

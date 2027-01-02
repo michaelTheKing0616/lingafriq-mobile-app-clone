@@ -78,7 +78,14 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/pack_builder.py"
+- "tools/content_pipeline/pack_signing.py"
+- "schemas/v2/content/pack_manifest.schema.json"
+- "test/content/test_pack_builder.py"
+- "commit 6306db01 [P4-105] Signed v2 content packs with hash filenames and ed25519 manifests."
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

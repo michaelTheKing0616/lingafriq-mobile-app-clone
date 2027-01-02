@@ -34,6 +34,8 @@ acceptance_criteria:
 tags: []
 gate: G8
 status: Draft
+evidence:
+- "Members 2027-01-02: 1 Blocked-External, 10 Done"
 skills:
   worker:
   - adaptive/13-agent-teams

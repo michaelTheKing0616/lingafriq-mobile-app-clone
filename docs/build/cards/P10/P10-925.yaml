@@ -89,7 +89,14 @@ risks:
 - Deletion must cover every collection in the data map
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/settings/privacy_settings_screen.dart"
+- "lib/screens/settings/data_export_screen.dart"
+- "test/screens/settings/data_export_screen_test.dart"
+- "commit 87e3f19b [P10-925] In-app data export and account deletion screens."
+- "Record: Data export + account deletion (userExport.ts, deleteUserAccount.ts, data_export_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

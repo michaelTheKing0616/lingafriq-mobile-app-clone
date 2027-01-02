@@ -98,6 +98,14 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No suggest-for-verification flow or contributor credit; only a Verified badge."
+- "AC2 open: Verified rows open no Word Card; word_card_sheet and lexicon_entry_screen are unmounted."
+- "AC3 open: Only cached search responses work offline; LexiconPackService and LexiconSearchService are not wired here."
+- "Live: lib/screens/vocabulary/living_dictionary_screen.dart, lib/services/learning/living_dictionary_service.dart"
+- "test/screens/vocabulary/living_dictionary_language_test.dart"
+- "Next: Open WordCardSheet from verified Living Dictionary rows and back offline search with LexiconSearchService over an installed LexiconPackService."
 skills:
   worker:
   - prime/mobile-app-ui-design

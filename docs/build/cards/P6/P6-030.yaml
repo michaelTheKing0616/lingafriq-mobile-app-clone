@@ -80,7 +80,15 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/translate/"
+- "test/translate/live_translate_confidence_test.dart"
+- "lib/screens/translate/confidence_indicator.dart"
+- "lib/screens/translate/live_translate_confidence.dart"
+- "commit 59a2a21e [P6-030] review fix: wire live translate route to confidence screen"
+- "Record: Live translate confidence mapping + voice/camera UI (liveTranslate.ts, screens/translate/)"
 skills:
   worker:
   - prime/ux-writing

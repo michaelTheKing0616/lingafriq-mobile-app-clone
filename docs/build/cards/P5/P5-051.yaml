@@ -47,7 +47,13 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/tier_c_beta_verification_test.py"
+- "tools/content/tier_c_beta_verification.py"
+- "commit 8ff03698 [P5-051] Tier C yo/ig Beta error gate on lexicon-anchored blind samples only."
+- "Record: Verify Tier C Beta error ≤5% for yo/ig anchored tokens (tier_c_beta_verification.py)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

@@ -86,7 +86,13 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-16
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/ai/personas/quests/yaa_asantewaa/scene_chapter1.dart"
+- "test/ai/quest_chapter1_kneel_test.dart"
+- "commit 23abbcf4 [P11-017] Yaa quest chapter 1 scene with ambience, Tone Lens, and kneel choice"
+- "Record: Chapter 1 scene: ambience manifest, Tone Lens scorer, kneel mapping (scene_chapter1.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

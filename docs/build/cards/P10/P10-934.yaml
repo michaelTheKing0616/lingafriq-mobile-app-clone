@@ -70,7 +70,14 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: admin_dashboard/metrics/northstar.ts, node-backend/src/services/metrics.service.ts"
+- "test/content/test_adr_021.py"
+- "docs/build/adr/ADR-021-analytics-north-star.md"
+- "commit 48fe29fb [P10-934] ADR-021 north-star metric and plan status for analytics dashboard."
+- "Record: North-star dashboard (northstar.ts, metrics.service.ts, GET /admin/analytics/northstar)"
 skills:
   worker:
   - adaptive/11-data-and-quantitative-work

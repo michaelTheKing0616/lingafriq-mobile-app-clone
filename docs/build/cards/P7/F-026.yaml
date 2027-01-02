@@ -99,6 +99,13 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No draft or review label on AI-assisted articles."
+- "AC2 open: Vocabulary drawer is read-only; no save action to My Words."
+- "Live: lib/screens/magazine/culture_magazine_screen_enhanced.dart, lib/screens/magazine/culture_magazine_enhanced_features.dart"
+- "test/screens/magazine/culture_magazine_honesty_test.dart"
+- "Next: Add a save-word action writing to VocabularyStore and a review-status label above the body in culture_magazine_enhanced_features.dart."
 skills:
   worker:
   - prime/mobile-app-ui-design

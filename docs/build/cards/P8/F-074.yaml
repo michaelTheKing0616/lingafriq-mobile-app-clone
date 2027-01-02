@@ -101,6 +101,13 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: pronunciation_game.dart and the Learn hub Tone Gym entry are unmounted; no ladder or pronunciation mode exists."
+- "AC2 open: Honest unscored-round handling exists only in the unmounted PronunciationGame."
+- "AC3 open: No ladder tiers and no server tier-progress events."
+- "test/screens/games/pronunciation_game_test.dart"
+- "Next: Mount a Tone Gym ladder from the live drawer with a pronunciation mode reusing PronunciationGame rounds, scored through /api/ai/score/utterance."
 user_facing: true
 risks: []
 external_blockers: []

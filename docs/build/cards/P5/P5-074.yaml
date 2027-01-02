@@ -57,7 +57,13 @@ dod_evidence:
 risks: []
 gate: G6
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/audio_replace.service.ts, test/audio/audio_replace_test.ts"
+- "assets/content/phase4_scale_plan_decision.json"
+- "commit 31c7a9e6 [P5-074] Mark card Done and point handoff queue at P5-075."
+- "Record: Bump item version and drop Synthetic tag on replacement (audio_replace.service.ts)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

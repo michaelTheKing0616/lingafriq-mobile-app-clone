@@ -63,7 +63,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/grounding/curriculumKg.ts, node-backend/src/ai-gateway/grounding/learnerModel.ts"
+- "commit 96cf5246 [P6-008] Mark card Done and update handoff next step."
+- "Record: Ground prompts in curriculum KG and learner model (curriculumKg.ts, learnerModel.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

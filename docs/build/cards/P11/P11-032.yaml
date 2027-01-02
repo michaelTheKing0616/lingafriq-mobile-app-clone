@@ -42,7 +42,14 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/adr/ADR-034.md"
+- "test/content/test_adr_034.py"
+- "docs/build/adr/ADR-033.md"
+- "commit f047c8ce [P11-032] Accept Rive Renderer for avatars with 2 ms/frame budget math."
+- "Record: ADR-034 Rive Renderer on Impeller; 2 ms/frame budget math"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

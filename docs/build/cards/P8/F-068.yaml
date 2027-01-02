@@ -101,6 +101,14 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC2"
+- "AC1 open: Mic only records a greeting; price step is closed and the dormant offer path accepts taps without speech."
+- "AC3 open: Scorer output is discarded; no verified politeness or numeric accuracy scores are read or shown."
+- "Live: lib/screens/games/market_bargaining_screen.dart, lib/games/market_haggle/market_haggle_screen.dart, lib/games/market_haggle/market_haggle_game.dart"
+- "test/games/p8_922_market_haggle_test.dart"
+- "test/screens/games/market_bargaining_screen_test.dart"
+- "Next: Checklist: reviewed market price list per language; backend scorer returns verified politeness and numeric accuracy; then wire spoken-offer capture and acceptance."
 user_facing: true
 risks: []
 external_blockers: []

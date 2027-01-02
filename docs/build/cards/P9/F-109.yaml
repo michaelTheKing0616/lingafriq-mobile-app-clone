@@ -98,6 +98,13 @@ risks: []
 gate: G9
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC1, AC3"
+- "AC2 open: No shared deck, race, or cross-client progress sync; no known sync endpoint."
+- "Live: lib/screens/village/flashcard_focus_screen.dart"
+- "test/screens/flashcard_focus_screen_test.dart"
+- "test/screens/flashcard_focus_honesty_test.dart"
+- "Next: Checklist: backend shared-deck session and progress-sync contract; reviewed deck; then client race UI passing sessionId to FlashcardFocusScreen."
 skills:
   worker:
   - prime/mobile-app-ui-design

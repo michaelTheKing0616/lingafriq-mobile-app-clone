@@ -64,7 +64,15 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/dialogue_linter.py"
+- "test/content/dialogue_test.py"
+- "assets/data/dialogues/ha.json"
+- "assets/data/dialogues/ig.json"
+- "commit 81bf8dab [P5-030] Stage-1 dialogue libraries with repeat, i+1, and content-graph linting."
+- "Record: dialogue_linter.py DL-001/i+1/content-graph; assets/data/dialogues stage-1 A1 u1–u6 pilot"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

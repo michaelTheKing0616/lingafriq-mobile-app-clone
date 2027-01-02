@@ -65,7 +65,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "schemas/v2/content/culture_card.schema.json"
+- "test/content/test_culture_card_schema.py"
+- "commit 51efaa4b [P4-104] Culture card v2 schema with cited claims and publish review gates."
+- "Record: Define culture card schema with claims and review gate (culture_card.schema.json)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -61,7 +61,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/pipeline/entailment.py"
+- "tools/content_engine/tests/test_entailment.py"
+- "commit 1830329d [P4-058] Citation entailment checks claims against retrieved passages."
+- "Record: Check each citation entails its claim (entailment.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

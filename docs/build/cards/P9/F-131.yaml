@@ -6,6 +6,14 @@ epic: E-P9-SAFETY
 hub: Village
 gate: G9
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC4"
+- "AC1 open: No report action on live feed posts or threads."
+- "AC2 open: No how-do-you-say threads, accepted answers or Living Dictionary links."
+- "AC3 open: Live feed opens FeedPostThreadScreen; XPostDetailScreen is unreachable."
+- "Live: lib/screens/feed/x_feed_home_screen.dart, lib/screens/feed/feed_post_thread_screen.dart, lib/screens/home_screen.dart"
+- "test/screens/feed/community_feed_honesty_test.dart"
+- "Next: Add the shared safety report sheet to feed posts and threads, and route post taps through one unified detail screen."
 size: M
 token_budget: 80000
 user_facing: true

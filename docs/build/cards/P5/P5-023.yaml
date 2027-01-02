@@ -55,7 +55,13 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/data/patterns/zu.json"
+- "test/content/pattern_zu_test.py"
+- "commit c3bd3ae8 [P5-023] Add isiZulu A1 subject-concord pattern library for noun classes 1–15."
+- "Record: isiZulu A1 subject concords classes 1–15 (zu.json, pattern_zu_test.py)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

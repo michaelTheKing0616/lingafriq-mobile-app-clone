@@ -85,7 +85,16 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/lens/lens_collection_service.dart"
+- "lib/screens/lens/lens_collection_screen.dart"
+- "test/services/lens/lens_collection_service_test.dart"
+- "docs/build/adr/ADR-009-lens-point-and-say.md"
+- "docs/build/adr/ADR-013-two-layer-living-lexicon.md"
+- "commit 04b70dab [P7-909] Lens collection saves words to FSRS with offline sync queue."
+- "Record: Build Lens personal collection feeding FSRS review (lens_collection_service.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

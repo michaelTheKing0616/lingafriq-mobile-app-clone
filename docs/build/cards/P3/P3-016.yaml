@@ -65,7 +65,11 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/design/screens/tone_wordcard_lens.md"
+- "test/design/tone_wordcard_lens_frames_test.dart"
 skills:
   worker:
   - prime/mobile-app-ui-design

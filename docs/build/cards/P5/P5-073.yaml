@@ -57,7 +57,13 @@ risks: []
 gate: G6
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/audio/export_scripts.py"
+- "test/audio/export_scripts_test.py"
+- "commit 15d83141 [P5-073] Export top 2,000 exposure-ranked recording scripts per language with validator consent/IP templates."
+- "Record: Export top 2,000 items per language as recording scripts (export_scripts.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

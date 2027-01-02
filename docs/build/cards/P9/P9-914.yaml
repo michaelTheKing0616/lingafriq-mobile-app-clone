@@ -86,7 +86,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/guardian/approvals_screen.dart"
+- "test/guardian/approvals_screen_test.dart"
+- "commit 881fc3de [P9-914] Guardian hub screen to approve learner circle and classroom joins."
+- "Record: Guardian group join approvals (guardianApproval.service.ts, approvals_screen.dart, P9-914 tests)"
 skills:
   worker:
   - prime/mobile-app-ui-design

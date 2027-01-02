@@ -83,7 +83,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/safety/appeal_screen.dart"
+- "test/widgets/safety/appeal_screen_test.dart"
+- "commit 292dfb6e [P9-932] Appeal screen for moderation decisions"
+- "Record: Learner appeals API + transparency job + appeal_screen (appeals.service.ts, transparencyReport.job.ts)"
 skills:
   worker:
   - prime/mobile-app-ui-design

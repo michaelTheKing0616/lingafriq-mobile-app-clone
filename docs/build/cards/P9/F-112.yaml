@@ -106,6 +106,15 @@ risks: []
 gate: G9
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No Circle Clash surface is reachable from Circles; no verified-learning scoring."
+- "AC2 open: No self-award rejection handling or zero-gain UI on a live surface."
+- "AC3 open: No end-of-event highlights reel."
+- "AC4 open: tribe_vs_tribe route, opened by push notifications, has no age gate."
+- "Live: lib/screens/village/circles_screen.dart"
+- "test/screens/village/circles_sections_honesty_test.dart"
+- "Next: Wrap tribe_vs_tribe and inter-tribe-leaderboard in AgePolicyRouteShell, link them from CirclesScreen, and add an end-event summary from /api/competitions/{id}/results."
 skills:
   worker:
   - prime/mobile-app-ui-design

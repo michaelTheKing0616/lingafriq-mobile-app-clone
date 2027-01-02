@@ -59,7 +59,14 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/spiral_planner.py"
+- "lib/learning/scheduling/exposure_plan.dart"
+- "test/content/spiral_test.py"
+- "commit 54f01400 [P5-018] Plan A1 spiral exposures with six touches per lexeme across units."
+- "Record: Plan spiral exposures: 6/unit spread, phase order, SpiralShortfall lint (spiral_planner.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

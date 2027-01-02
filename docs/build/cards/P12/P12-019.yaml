@@ -66,7 +66,16 @@ risks:
 - Outbox implementation owned by earlier phases
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "integration_test/chaos_offline_test.dart"
+- "test/chaos/network_fault_injector.dart"
+- "lib/services/offline"
+- "test/chaos/p12_019_resilience_test.dart"
+- "lib/services/offline/offline_resilience_harness.dart"
+- "commit d67e6b55 [P12-019] Chaos and offline resilience test suite"
+- "Record: Chaos/offline resilience: fault injector, harness, AC1–AC4 tests"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

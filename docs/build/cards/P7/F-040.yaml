@@ -6,6 +6,14 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Tutor pronunciation mode is unreachable live; LingAI renders nothing for PolieMode.pronunciation."
+- "AC2 open: No live tutor pronunciation session with transcript and feedback drawer."
+- "AC3 open: Scorer-backed pronunciation screen exists but only opens from the unmounted legacy AppDrawer."
+- "AC4 open: Unsure handling exists only in the unreachable tutor pronunciation screen."
+- "test/tutor/p022_p023_pronunciation_score_honesty_test.dart"
+- "Next: Mount TutorPronunciationModeScreen for PolieMode.pronunciation in the LingAI mode rail, or register a live tutor-dashboard route."
 user_facing: true
 p0_area: true
 external_blockers:

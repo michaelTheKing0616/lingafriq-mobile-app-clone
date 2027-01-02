@@ -93,6 +93,12 @@ gate: HUB
 external_blockers:
 - EXT-16
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC2"
+- "AC1 open: Cards open a generic tutorial with optional media; no practice step or regional variant label."
+- "Live: lib/mannerisms/screens/mannerism_list_screen.dart, lib/games/greeting_gauntlet/greeting_gauntlet_screen.dart"
+- "test/games/p8_928_greeting_gauntlet_test.dart"
+- "Next: Add a Practice action on mannerism cards that opens Greeting Gauntlet and shows media with a regional variant label when supplied."
 skills:
   worker:
   - prime/mobile-app-ui-design

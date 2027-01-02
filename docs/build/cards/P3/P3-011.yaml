@@ -76,7 +76,12 @@ risks:
 - font bytes raise app size; report delta
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "pubspec.yaml"
+- "lib/design/typography.dart"
+- "test/design/font_coverage_test.dart"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

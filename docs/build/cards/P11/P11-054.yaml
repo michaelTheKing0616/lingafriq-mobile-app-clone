@@ -67,7 +67,14 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/avatars/customisation/unlock_client.dart"
+- "test/avatars/customisation/unlock_client_test.dart"
+- "docs/build/adr/ADR-032-avatar-economy-identity.md"
+- "commit c4b6532f [P11-054] Fetch server-verified avatar mastery entitlements on mobile."
+- "Record: Server-verified avatar mastery entitlements (avatarEntitlements.service.ts, unlock_client.dart)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -83,7 +83,14 @@ risks:
 - Impact data source must exist before launch
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/village/preservation_fund_screen.dart"
+- "test/screens/preservation_fund_screen_test.dart"
+- "docs/build/adr/ADR-022-contributor-benefit-sharing.md"
+- "commit 6a6fb3d0 [P10-904] review fix: log UI below-bar rescoring"
+- "Record: Heritage Fund donate API + screen (preservation-fund.service.ts, preservation_fund_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

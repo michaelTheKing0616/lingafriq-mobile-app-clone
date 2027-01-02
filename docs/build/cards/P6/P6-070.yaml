@@ -57,7 +57,13 @@ risks: []
 gate: G8
 external_blockers:
 - EXT-11
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/rating_console/"
+- "tools/rating_console/index.html"
+- "commit a5ccafc3 [P6-070] Track eval rater queue card and console handoff."
+- "Record: Build native-rater scoring workflow for evals (evals/native/rater_queue.ts, tools/rating_console)"
 skills:
   worker:
   - adaptive/11-data-and-quantitative-work

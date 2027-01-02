@@ -96,6 +96,13 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC1, AC3"
+- "AC2 open: No speaker-region rotation; each word has one recording without speaker or region metadata."
+- "Live: lib/screens/games/word_match_audio_game.dart, lib/screens/games/base_game_screen.dart"
+- "test/screens/games/word_match_audio_game_test.dart"
+- "test/games/mastery_results_session_words_test.dart"
+- "Next: Checklist: record each word with speakers from several regions; tag recordings with speaker and region; expose variants in the content API; then add client rotation."
 user_facing: true
 risks: []
 external_blockers: []

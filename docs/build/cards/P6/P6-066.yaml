@@ -54,7 +54,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: evals/metrics/outOfLevel.ts"
+- "commit 12b00e54 [P6-066] Mark card Done and point next build to P6-067."
+- "Record: Add out-of-level vocabulary rate metric (evals/metrics/outOfLevel.ts)"
 skills:
   worker:
   - adaptive/11-data-and-quantitative-work

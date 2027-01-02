@@ -97,6 +97,14 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No context chips; scene card shows only the prompt, and time and setting are assigned arbitrarily."
+- "AC2 open: No answer audio plays; gestures map to generic emotions or a wave plus a text label."
+- "AC3 open: Peer and child rounds reuse the elder prompt, so feedback calls the respectful greeting overly formal."
+- "Live: lib/screens/games/greeting_diplomacy_screen.dart, lib/games/greeting_gauntlet/greeting_gauntlet_screen.dart, lib/games/greeting_gauntlet/scenario_matrix.dart"
+- "test/games/p8_928_greeting_gauntlet_test.dart"
+- "Next: Build rounds only for the reviewed addressee, show time, addressee and setting chips, and animate distinct avatar gestures on answer selection."
 user_facing: true
 risks: []
 external_blockers: []

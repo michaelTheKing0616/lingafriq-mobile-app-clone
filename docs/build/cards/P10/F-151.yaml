@@ -48,7 +48,12 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Audited 2027-01-02: all ACs met in live code"
+- "lib/screens/staff/micro_mentor_reports_screen.dart"
+- "lib/screens/tabs_view/app_drawer/app_drawer_material3.dart"
+- "test/screens/staff/staff_reports_honesty_test.dart"
 test_plan:
   unit:
   - role gate from token claims

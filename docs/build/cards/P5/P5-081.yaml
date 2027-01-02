@@ -58,7 +58,15 @@ dod_evidence:
 risks: []
 gate: G6
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/lexicon_select.py"
+- "test/content/lexicon_a2_test.py"
+- "assets/data/lexicon/a2/ig.json"
+- "assets/data/lexicon/a2/pcm.json"
+- "commit e74981d5 [P5-081] Build A2 cumulative lexicon manifests with licence and tone gates."
+- "Record: A2 cumulative lexicon (~1500) via lexicon_select.py; ha shortfall gates at 940"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -6,6 +6,13 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1"
+- "AC2 open: No weekly refresh or single actionable suggestion on coach insights."
+- "AC3 open: Profile and progress screens do not show conversation analytics metrics."
+- "Live: lib/screens/ai_chat/conversation_analytics_screen.dart, lib/services/conversation_analytics_service.dart"
+- "test/screens/ai_chat/conversation_analytics_test.dart"
+- "Next: Add one weekly suggestion derived from stored corrections to ConversationAnalyticsScreen and link the same screen from ProgressDashboardScreen."
 user_facing: true
 p0_area: false
 external_blockers: []

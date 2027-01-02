@@ -87,7 +87,17 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/models/user_gamification_model.dart"
+- "lib/providers/gamification_provider.dart"
+- "lib/widgets/gamification/gamification_widgets.dart"
+- "test/guardrails/p10_902_cowries_migration_test.dart"
+- "test/providers/gamification_provider_test.dart"
+- "docs/build/adr/ADR-020-soft-currency-cowries.md"
+- "commit 5752c9da [P10-902] Fold legacy balances into Cowries on the client."
+- "Record: Migrate legacy balances to Cowries (migrate-currencies.ts, ADR-020 1:1 ledger)"
 skills:
   worker:
   - prime/mobile-app-ui-design

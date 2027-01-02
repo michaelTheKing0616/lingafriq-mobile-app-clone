@@ -69,7 +69,13 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "pubspec.yaml"
+- "lib/main.dart"
+- "lib/avatars/runtime/rive_file_cache.dart"
+- "commit fe15a6d4 [P11-048] Rive 0.14 runtime cache and per-character controller"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

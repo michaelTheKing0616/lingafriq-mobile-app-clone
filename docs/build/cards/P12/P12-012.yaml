@@ -63,7 +63,14 @@ risks:
 - Needs a physical reference device; model and OS recorded in the ledger
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/main.dart"
+- "integration_test/cold_start_test.dart"
+- "scripts/perf/cold_start_trace.sh"
+- "commit 3342172b [P12-012] Cold-start perf gate with trace harness and meaningful-frame telemetry."
+- "Record: Cold-start trace harness: first/meaningful frame logs, median gate (cold_start_trace.sh)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

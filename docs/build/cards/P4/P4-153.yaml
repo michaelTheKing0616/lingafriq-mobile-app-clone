@@ -65,7 +65,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/native_verification"
+- "lib/services/native_verification/REMOVAL_DECISION.md"
+- "commit 95546e1e [P4-153] Log native-verification removal decision and mark card Done in handoff."
+- "Record: Lesson drafts on server (draft.routes.ts, LessonBuilder autosave, native_verification REMOVAL_DECISION)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

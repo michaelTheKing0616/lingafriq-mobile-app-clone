@@ -71,7 +71,16 @@ risks:
 - 'P0-24 licence: NLLB-200 is CC-BY-NC'
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/hybrid_polie/translation_service.dart"
+- "lib/services/lens/lexicon_label_resolver.dart"
+- "test/services/lens/lexicon_label_resolver_test.dart"
+- "docs/build/adr/ADR-013-two-layer-living-lexicon.md"
+- "lib/services/lens/point_say_dictionary.dart"
+- "commit 32f0e1e6 fix(lens): Point-and-Say wires the Verified Lexicon resolver and verify queue directly, no TranslationService i"
+- "Record: Replace NLLB/MyMemory in Lens with verified lexicon resolver (lexicon_label_resolver.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

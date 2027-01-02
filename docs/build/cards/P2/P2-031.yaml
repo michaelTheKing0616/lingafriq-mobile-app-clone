@@ -68,7 +68,12 @@ risks:
 gate: G2
 external_blockers:
 - "The live host has not been checked for two API instances."
-status: Ready
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/controllers/health.controller.ts, node-backend/src/app.ts"
+- "commit 18bcfeb8 [P2-031] Mark health probes card Done and refresh handoff."
+- "Record: Health/readiness probes, SIGTERM drain (`health.controller.ts`, `health.probes.test.ts`, `infra/lb/README.md`)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

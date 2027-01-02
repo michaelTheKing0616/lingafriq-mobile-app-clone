@@ -93,6 +93,12 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: History model and detail screen have no sources or citations."
+- "AC2 open: Quiz shows only optional hint or fun fact; no rationale tied to a story segment."
+- "Live: lib/history/screens/history_list_screen.dart, lib/history_quiz/screens/history_quiz_sections_screen.dart"
+- "Next: Checklist: historian-reviewed stories with citations; quiz rationales keyed to story segments; backend fields exposing both."
 skills:
   worker:
   - prime/mobile-app-ui-design

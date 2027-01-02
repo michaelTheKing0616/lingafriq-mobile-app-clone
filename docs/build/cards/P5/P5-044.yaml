@@ -67,7 +67,13 @@ risks: []
 gate: G5
 external_blockers:
 - EXT-11
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/review_router.py"
+- "test/content/review_router_test.py"
+- "commit 33959d57 [P5-044] Route high-risk, core lexicon, and Auto-Beta samples to paid linguist review."
+- "Record: Route items to paid linguist review by risk (review_router.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

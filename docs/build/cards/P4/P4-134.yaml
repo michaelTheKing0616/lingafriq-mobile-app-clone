@@ -61,7 +61,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/item_stats.py"
+- "test/content/test_item_stats.py"
+- "commit 42f6a35a [P4-134] Aggregate pilot item stats with revision flags and tests."
+- "Record: Compute pilot item statistics (item_stats.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

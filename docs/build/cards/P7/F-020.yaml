@@ -104,6 +104,15 @@ gate: HUB
 external_blockers:
 - EXT-13
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Trainer shows no contour; ToneDrillScreen compares after recording and can pass user pitch as native."
+- "AC2 open: No language-specific inventory; /tone-drill always opens one hardcoded Yoruba item."
+- "AC3 open: No reduced-motion handling or static contour alternative."
+- "AC4 open: Trainer gates unsure results, but live ToneDrillScreen always shows an ungated accuracy percentage."
+- "Live: lib/screens/learning/tone_rhythm/tone_rhythm_trainer_screen.dart, lib/screens/practice/tone_drill_screen.dart, lib/screens/practice/practice_lesson.dart"
+- "test/navigation/my_app_route_language_honesty_test.dart"
+- "Next: Route /tone-drill to ToneRhythmTrainerScreen and add a contour overlay against the scorer reference with a static reduced-motion mode."
 skills:
   worker:
   - prime/mobile-app-ui-design

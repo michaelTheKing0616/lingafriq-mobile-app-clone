@@ -98,6 +98,14 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No reviewed tone story lesson exists; only an empty state linking to the trainer."
+- "AC2 open: No dialogue lines to wrap in Tone Lens."
+- "AC3 open: No tone units exist to place as nodes on the path."
+- "Live: lib/screens/village/tonal_lesson_screen.dart"
+- "test/screens/learning/practice_rest_honesty_test.dart"
+- "Next: Checklist: commission reviewed tone story lessons; supply tone-marked dialogue and drill ids; map each to a path unit."
 skills:
   worker:
   - prime/mobile-app-ui-design

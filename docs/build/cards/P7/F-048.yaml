@@ -6,6 +6,14 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC2"
+- "AC1 open: AI recreation label shows, but chat has no sources drawer; sources appear only on the profile."
+- "AC3 open: No evidence of historian review or filtering of unverified catalog records."
+- "Live: lib/screens/personalities/personality_chat_screen.dart, lib/screens/personalities/personality_selection_screen.dart, lib/services/ai/historical_personality_service.dart"
+- "test/persona/p1_026_disclosure_test.dart"
+- "test/screens/personalities/historical_personas_test.dart"
+- "Next: Add a sources sheet to PersonalityChatScreen listing per-reply metadata citations or personality.sources, with an honest empty state."
 user_facing: true
 p0_area: true
 external_blockers:

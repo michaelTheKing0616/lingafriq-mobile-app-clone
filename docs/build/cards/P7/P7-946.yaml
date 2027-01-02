@@ -87,7 +87,18 @@ risks:
 - "A label with no entry stays honest. It is not filled with a generated translation."
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/lens/point_say_dictionary.dart"
+- "lib/screens/ar/point_and_say_screen.dart"
+- "lib/services/lens/lens_collection_service.dart"
+- "test/content/test_p7_900.py"
+- "test/services/lens/point_say_dictionary_test.dart"
+- "docs/build/adr/ADR-009-lens-point-and-say.md"
+- "docs/build/adr/ADR-013-two-layer-living-lexicon.md"
+- "commit 3062431d [P7-946] Map Point-and-Say labels to verified lexicon entries."
+- "Record: Map Point and Say labels to dictionary entries (point_say_dictionary.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

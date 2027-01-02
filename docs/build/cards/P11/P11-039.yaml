@@ -54,7 +54,13 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-16
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/avatars/chip_artboard_spec.md"
+- "test/avatars/test_chip_artboard_spec.py"
+- "commit d75dcdc8 [P11-039] CharacterChip artboard spec for 32/48/64 px legibility."
+- "Record: chip_artboard_spec.md: 128 canvas, ≥2px@64, silhouette gate, contract-aligned"
 skills:
   worker:
   - prime/illustration-style

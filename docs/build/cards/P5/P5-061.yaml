@@ -63,7 +63,15 @@ risks: []
 gate: G5
 external_blockers:
 - EXT-01
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/tts/ig_tts.dart"
+- "tools/audio/ig_listen_check.py"
+- "test/audio/ig_tts_test.dart"
+- "assets/content/phase1_a1_beta_ledger.json"
+- "commit d32c6ac5 [P5-061] Igbo TTS via Intron with Spitch fallback and 200-sample listen gate."
+- "Record: Wire Igbo TTS with 200-sample linguist check (ig_tts.dart, ig_listen_check.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

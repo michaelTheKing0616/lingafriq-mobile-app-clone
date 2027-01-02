@@ -49,6 +49,13 @@ risks: []
 gate: G10
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: AboutUsScreen is unreachable and has no story source; profile opens the website."
+- "AC2 open: No consented contributor photos or credit labels."
+- "AC3 open: No AI transparency section naming models and data use."
+- "test/screens/profile/about_policy_honesty_test.dart"
+- "Next: Checklist: owner supplies reviewed mission story, consented contributor photos with credits, and AI model/data-use statement; then load them in AboutUsScreen from Settings."
 test_plan:
   unit:
   - content sections present

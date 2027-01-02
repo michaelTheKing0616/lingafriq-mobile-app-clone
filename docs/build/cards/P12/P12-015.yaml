@@ -62,7 +62,14 @@ risks:
 - Socket concurrency ceiling belongs to P9; reuse its harness if present
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/loadtest/chat_delivery_p95.js"
+- "scripts/loadtest/profiles/chat.json"
+- ".github/workflows/loadtest.yml"
+- "commit f31acef8 [P12-015] Chat delivery load test with p95 under 500 ms"
+- "Record: Chat delivery socket load test p95 under 500 ms (chat_delivery_p95.js)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

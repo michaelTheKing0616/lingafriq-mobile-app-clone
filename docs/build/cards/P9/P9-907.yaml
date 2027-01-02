@@ -65,7 +65,13 @@ risks:
 - load generator may need several machines
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/loadtest/socket_10k.js"
+- "docs/build/external/loadtest_report.md"
+- "commit 16435489 [P9-907] Add 10k socket soak load-test harness and report template."
+- "Record: 10k socket soak harness (socket_10k.js, loadtest_report.md, --self-test)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -79,7 +79,15 @@ risks:
 - rewards are a P0 area; replaces client-side XP
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/gamekit/game_result.dart"
+- "lib/games/gamekit/game_scoring.dart"
+- "lib/providers/gamification_provider.dart"
+- "test/providers/gamification_provider_test.dart"
+- "commit b21bcf2a [P8-909] Claim GameKit XP from server-verified session rewards."
+- "Record: GameKit server-verified rewards (game_rewards.service, claim-reward, gamification_provider)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

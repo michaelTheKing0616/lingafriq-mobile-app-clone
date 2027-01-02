@@ -6,6 +6,15 @@ epic: E-P9-SAFETY
 hub: Village
 gate: G9
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Save to My Words stores text only and drops linked audio."
+- "AC2 open: Voice notes in the gallery show only a mic icon."
+- "AC3 open: No offline cache or sync state; failed loads clear the list."
+- "AC4 open: Starred and gallery routes lack an age gate; reachable via ungated Village status."
+- "Live: lib/screens/wa/wa_starred_messages_screen.dart, lib/screens/wa/wa_media_gallery_screen.dart"
+- "test/screens/wa/wa_starred_media_honesty_test.dart"
+- "Next: Pass audio into LocalVocabulary.audioPath, cache starred rows with a sync label, show voice-note transcripts in the gallery, and age-gate both routes."
 size: M
 token_budget: 80000
 user_facing: true

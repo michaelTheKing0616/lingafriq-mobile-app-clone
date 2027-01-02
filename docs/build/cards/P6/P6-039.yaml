@@ -77,7 +77,15 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/pronunciation/tone_overlay_view.dart"
+- "lib/widgets/pitch_contour_painter.dart"
+- "test/pronunciation/tone_overlay_view_test.dart"
+- "test/pronunciation/pitch_contour_painter_test.dart"
+- "commit fe39887f [P6-039] Learner vs native pitch overlay with unsure hatch and screen-reader summary."
+- "Record: Show learner contour overlaid on native contour (tone_overlay_view.dart, pitch_contour_painter.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

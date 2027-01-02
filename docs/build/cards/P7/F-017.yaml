@@ -97,6 +97,13 @@ gate: HUB
 external_blockers:
 - EXT-13
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Audio URL streams when supplied, but no accent or licence metadata is parsed or shown."
+- "AC2 open: No quiz mode; listening_quiz_screen.dart remains a separate unrouted screen."
+- "Live: lib/screens/content/listening_practice_screen.dart"
+- "test/screens/content/content_language_honesty_test.dart"
+- "Next: Fold a quiz mode into ListeningPracticeScreen on its audio player, delete the unrouted quiz screen, and show accent metadata when supplied."
 skills:
   worker:
   - prime/mobile-app-ui-design

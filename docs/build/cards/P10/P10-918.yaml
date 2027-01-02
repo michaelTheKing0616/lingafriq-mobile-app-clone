@@ -85,7 +85,12 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/passport/passport_credential_screen.dart"
+- "commit b05a32ef [P10-918] review fix: log UI below-bar rescoring"
+- "Record: Revoke credentials and publish status (credential-status.service.ts, passport_credential_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

@@ -6,6 +6,13 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1, AC3"
+- "AC2 open: No weekly speak mission or shared completion state between Speak and Today."
+- "AC4 open: Unavailable results are hidden, but no confidence threshold or unsure state."
+- "Live: lib/screens/content/speak_mission_evaluate_screen.dart, lib/services/learning/speak_mission_service.dart"
+- "test/screens/speak_rest_honesty_test.dart"
+- "Next: Record mission completion in dailyChallengesProvider, show that shared challenge on Home and Speak, and gate low-confidence scores as unsure."
 user_facing: true
 p0_area: true
 external_blockers: []

@@ -43,7 +43,14 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/audio/xh_voice_decision_test.py"
+- "assets/data/audio/xh_voice_decision.json"
+- "docs/build/adr/ADR-008-tts-vendors.md"
+- "commit 753b17d2 [P5-068] Record isiXhosa custom voice now with FLEURS/WAXAL interim path."
+- "Record: Option B custom voice + Option A interim (xh_voice_decision.json, D3)"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

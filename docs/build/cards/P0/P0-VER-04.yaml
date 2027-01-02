@@ -47,6 +47,11 @@ gate: G0
 external_blockers: []
 owner: agent
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: pubspec.yaml line 222 lists assets/audio/ but no record exists"
+- "AC2 open: UNV-E04 not marked Verified or Not-verified"
+- "Next: Check pubspec.yaml line 222 and the built asset manifest, write docs/build/verification/P0-VER-04.md, and mark UNV-E04."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

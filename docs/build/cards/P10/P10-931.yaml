@@ -69,7 +69,15 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/analytics_service.dart"
+- "lib/services/monitoring/performance_analytics.dart"
+- "lib/services/offline/offline_analytics.dart"
+- "test/services/analytics_service_test.dart"
+- "commit cace6af3 [P10-931] Emit versioned learning analytics from the mobile app."
+- "Record: LearningAnalyticsService v1 envelopes, offline queue, exercise_answered/content_report"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -64,7 +64,13 @@ risks: []
 gate: G8
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: speech-service/tts/finetune/, speech-service/tts/licence_manifest.py"
+- "docs/build/adr/ADR-008-tts-vendors.md"
+- "commit ca433556 [P6-048] Mark commissioned-voice TTS fine-tune pipeline Done in plan."
+- "Record: Build commissioned-voice fine-tune pipeline (tts/licence_manifest.py, tts/finetune/)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

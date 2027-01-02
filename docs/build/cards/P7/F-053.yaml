@@ -6,6 +6,13 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC3"
+- "AC1 open: Non-English sources only show speech unavailable; no server ASR path is called."
+- "AC2 open: Captions have no Tone Lens or learn-this-phrase actions and cannot be saved as a lesson."
+- "Live: lib/screens/translate/live_translate_screen.dart, lib/services/live_translate/live_translate_client.dart, lib/services/live_translate/live_translate_stt_support.dart"
+- "test/services/live_translate/live_translate_client_test.dart"
+- "Next: In LiveTranslateWithConfidenceScreen, send Yoruba/Igbo turns to /api/voice/stt/transcribe and add Tone Lens, learn-this-phrase, and save-as-lesson actions per final turn."
 user_facing: true
 p0_area: true
 external_blockers:

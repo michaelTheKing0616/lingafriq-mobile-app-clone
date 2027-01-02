@@ -104,7 +104,17 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/gamekit/game_scoring.dart"
+- "lib/games/gamekit/universal_game_screen.dart"
+- "lib/games/gamekit/game_session.dart"
+- "test/games/gamekit_practice_mode_test.dart"
+- "lib/l10n/app_en.arb"
+- "lib/l10n/generated/app_localizations.dart"
+- "commit c26325b6 [P8-911] Speaking games show practice-not-scored until real scorer flag and adapter pass."
+- "Record: GameKit practice-not-scored for speaking games until flag+adapter (universal_game_screen)"
 skills:
   worker:
   - prime/mobile-app-ui-design

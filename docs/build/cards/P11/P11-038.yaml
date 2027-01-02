@@ -56,7 +56,13 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/avatars/check_layer_isolation.py"
+- "test/avatars/layer_isolation_test.dart"
+- "commit 1b9931f2 [P11-038] Add L1–L5 layer isolation CI gate for lingafriq_cast.riv"
+- "Record: Layer isolation gate L1–L5 (check_layer_isolation.py, layer_isolation_test.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

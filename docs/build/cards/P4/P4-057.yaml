@@ -62,7 +62,12 @@ risks: []
 gate: G4
 external_blockers:
 - EXT-01
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/pipeline/crosscheck.py"
+- "tools/content_engine/tests/test_crosscheck.py"
+- "commit aa12c85f [P4-057] Second-model cross-check with tie-break and publish gate."
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

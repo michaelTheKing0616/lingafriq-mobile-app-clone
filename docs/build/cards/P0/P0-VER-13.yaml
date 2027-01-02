@@ -46,6 +46,13 @@ gate: G9
 external_blockers: []
 owner: agent
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No non-staff authz test against staff routes"
+- "AC2 open: No route-by-role matrix with status codes"
+- "Live: lib/services/staff/micro_mentor_moderation_service.dart"
+- "test/screens/staff/staff_reports_honesty_test.dart"
+- "Next: Checklist: with a non-staff account call each staff route; log status codes in a route-by-role matrix; file defects for successes; update UNV-E13."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

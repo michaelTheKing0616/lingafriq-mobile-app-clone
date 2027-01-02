@@ -98,6 +98,14 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC2"
+- "AC1 open: No native-speed conductor recordings exist (EXT-13) and calls have no route tag."
+- "AC3 open: Danfo Rush ends on a local results view with no GameKit listening writeback."
+- "Live: lib/screens/games/taxi_survival_screen.dart, lib/games/danfo_rush/danfo_rush_screen.dart, lib/games/danfo_rush/danfo_rush_game.dart"
+- "test/games/p8_f071_taxi_survival_honesty_test.dart"
+- "test/games/p8_923_danfo_rush_test.dart"
+- "Next: Checklist: expert-reviewed native-speed conductor calls tagged by route with licensed recordings (EXT-13); load them in Danfo Rush; then add listening writeback."
 user_facing: true
 risks: []
 dod_evidence:

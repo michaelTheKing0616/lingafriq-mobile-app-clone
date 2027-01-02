@@ -131,7 +131,16 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/talking_drum/talking_drum_game.dart"
+- "lib/games/talking_drum/talking_drum_screen.dart"
+- "lib/games/talking_drum/drum_timbre_synth.dart"
+- "docs/build/adr/ADR-036-flagship-game-consolidation.md"
+- "lib/games/drum_rhythm/drum_rhythm_game.dart"
+- "commit 79bc0464 [P8-920] Ship Talking Drum flagship with lexicon contours and real scorer overlay."
+- "Record: Flagship Talking Drum (talking_drum/*, lexicon contours, real scorer overlay)"
 harvest_list:
 - 'Drum Word: lib/screens/games/cultural/drum_word_game.dart'
 - 'Drum Rhythm: lib/games/drum_rhythm/*'

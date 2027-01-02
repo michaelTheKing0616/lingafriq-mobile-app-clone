@@ -69,7 +69,14 @@ risks:
 - Priority MS; design and ADR only, no build before P13-004 gate passes
 gate: G13
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/test_p13_007_grandma_mode.py"
+- "docs/build/adr/ADR-037-moonshot-start-gate.md"
+- "scripts/plan/moonshot_start_gate.py"
+- "commit edd42218 [P13-007] Grandma Mode family-recording design with consent and purge rules."
+- "Record: Grandma Mode design: consent, family_sourced label, purge SLA (grandma_mode_design.md)"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

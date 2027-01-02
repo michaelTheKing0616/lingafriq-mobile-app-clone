@@ -60,7 +60,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/cache.ts"
+- "commit 94cdc5d1 [P6-013] Mark gateway deterministic cache card done in plan handoff."
+- "Record: Cache deterministic outputs in gateway (`cache.ts`, tutor_explain/story)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

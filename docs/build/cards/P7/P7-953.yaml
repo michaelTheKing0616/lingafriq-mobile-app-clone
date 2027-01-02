@@ -97,7 +97,15 @@ risks:
 - "Do not build this ahead of the open P2 cards."
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/widgets/learning_path/path_scene_art.dart"
+- "lib/widgets/learning_path/polie_path_mascot.dart"
+- "curriculum/sources/licence_register.md"
+- "test/widgets/learning_path/path_scene_art_test.dart"
+- "commit 00d4687d [P7-953] Licensed path scenery lookup, parchment dimming, and Polie still mascot gate."
+- "Record: Licensed path scenery lookup, parchment/dim, Polie still gate (path_scene_art.dart, P7-953)"
 skills:
   worker:
   - prime/mobile-app-ui-design

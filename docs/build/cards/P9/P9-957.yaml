@@ -84,7 +84,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/village/circle_stories_screen.dart"
+- "test/screens/village/circle_stories_screen_test.dart"
+- "commit b4e5b681 [P9-957] Circle stories screen with copy warning and circle-scoped feed."
+- "Record: Circle stories 24h + member scope (stories.service.ts, circle_stories_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

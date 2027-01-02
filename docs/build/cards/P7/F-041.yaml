@@ -6,6 +6,15 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Assess mode is unreachable live; it opens only from the unmounted legacy AppDrawer."
+- "AC2 open: Unmounted assess screen has no mic, transcript, or feedback drawer."
+- "AC3 open: Scores come from an LLM completion, not E-P6-SCORER output."
+- "AC4 open: No can-do ratings or portfolio evidence from a server rubric."
+- "AC5 open: No unsure state or confidence gate on assess results."
+- "test/screens/tutor/tutor_assess_cefr_honesty_test.dart"
+- "Next: Expose TutorAssessModeScreen from the live app and add mic capture scored through RealScorerSpeakingEngine with its unsure state."
 user_facing: true
 p0_area: true
 external_blockers: []

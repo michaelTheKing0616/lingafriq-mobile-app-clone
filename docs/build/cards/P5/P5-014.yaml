@@ -65,7 +65,15 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "schemas/v2/cando.schema.json"
+- "assets/data/cando_map.json"
+- "tools/content/cando_linter.py"
+- "test/content/cando_test.py"
+- "commit 8cc3bb80 [P5-014] Map curriculum units to CEFR and ACTFL can-dos with linter."
+- "Record: Map every unit to CEFR and ACTFL can-dos (cando_map.json, cando_linter.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

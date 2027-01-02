@@ -67,7 +67,14 @@ risks:
 - Elevation plan §6.5 text is the companion doc already superseded by _3.pdf (EXT-02 resolved)
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "schemas/v2/item.schema.json"
+- "tools/content/item_validator.py"
+- "test/content/item_schema_test.py"
+- "commit be9346ee [P5-008] Add CURRICULUM item schema v2 with publish gates and version bumps."
+- "Record: CURRICULUM item schema v2: provenance, claims, label, audio kind"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

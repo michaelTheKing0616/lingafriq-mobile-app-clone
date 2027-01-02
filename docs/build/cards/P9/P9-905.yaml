@@ -65,7 +65,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/socket/socket_event_schemas.dart"
+- "test/services/socket/socket_event_schemas_test.dart"
+- "commit e2217455 [P9-905] Dart socket event schemas and inbound validation diagnostics."
+- "Record: Versioned zod socket events (events.schema.ts, socket_event_schemas.dart, P9-905 tests)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -62,7 +62,17 @@ risks:
 - Depends on screen consolidation owned by feature phases; run per consolidation
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens"
+- "scripts/ci/dead_screen_report.py"
+- "test/navigation"
+- "test/navigation/dead_screen_report_test.py"
+- "test/navigation/router_smoke_test.dart"
+- "scripts/ci/screen_consolidation_ledger.json"
+- "commit 514e70e1 [P12-008] Remove superseded chat screens after consolidation"
+- "Record: Delete superseded duplicate screens; dead_screen_report.py (P12-008)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

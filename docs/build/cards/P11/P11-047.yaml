@@ -72,7 +72,14 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/avatars/check_budgets.py"
+- "integration_test/avatars_perf_test.dart"
+- "docs/build/adr/ADR-034.md"
+- "commit 35b05ba3 [P11-047] CI gates avatar .riv size and advance-time budgets."
+- "Record: Enforce avatar size, frame-cost and draw-call budgets (check_budgets.py, avatars_perf_test.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

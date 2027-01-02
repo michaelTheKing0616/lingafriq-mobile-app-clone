@@ -65,7 +65,15 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/lexicon_select.py"
+- "test/content/lexicon_a1_test.py"
+- "assets/data/lexicon/a1/ha.json"
+- "assets/data/lexicon/a1/ig.json"
+- "commit 65ac0e48 [P5-016] Build frequency-ranked A1 lexicon manifests from canonical packs."
+- "Record: Select frequency-ranked A1 lexicon (`lexicon_select.py`, `assets/data/lexicon/a1/`)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

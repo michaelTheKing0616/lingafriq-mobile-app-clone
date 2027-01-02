@@ -58,7 +58,15 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/audio/xh_interim_match.py"
+- "test/audio/xh_interim_test.py"
+- "assets/content/phase1_a1_beta_ledger.json"
+- "assets/data/audio/intron_tts_quote.json"
+- "commit f95981ce [P5-069] Wire isiXhosa interim audio from licensed FLEURS/WAXAL sentence matches only."
+- "Record: Ship isiXhosa interim audio from FLEURS and WAXAL (xh_interim_match.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

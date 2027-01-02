@@ -65,7 +65,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: lingafriq-admin/playwright.config.ts, lingafriq-admin/e2e/review_flow.spec.ts"
+- "commit 90ed4ec2 [P4-167] Mark admin Playwright e2e card done and advance handoff to P4-168."
+- "Record: Playwright e2e: staff 2FA, draft/workflow mocks, 33-page smoke, CI traces (lingafriq-admin)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

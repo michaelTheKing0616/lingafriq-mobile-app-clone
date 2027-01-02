@@ -53,7 +53,11 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "commit 725fc1d8 [P6-044] Mark Omnilingual offline verification done in plan and decisions."
+- "Record: Verify Omnilingual 300M offline (offline_omnilingual_verify.py, omnilingual_offline ledger, no-go raw ship)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

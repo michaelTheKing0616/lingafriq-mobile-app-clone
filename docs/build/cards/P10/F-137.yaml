@@ -49,6 +49,14 @@ risks: []
 gate: G10
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1"
+- "AC2 open: No passport stamp shelf on either live profile screen."
+- "AC3 open: No shelf exists, so there is no honest empty state."
+- "AC4 open: Profile avatar does not use the persona system or Tone Lens labels."
+- "Live: lib/screens/tabs_view/profile/profile_tab_material3.dart, lib/screens/profile/profile_screen_material3.dart, lib/screens/tabs_view/profile/profile_edit_screen.dart"
+- "test/screens/profile/profile_edit_single_flow_test.dart"
+- "Next: Add a stamp shelf to ProfileTabMaterial3 fed by /api/v2/passport/portfolio and credential status, with an empty state when none exist."
 test_plan:
   unit:
   - profile merge field mapping

@@ -71,6 +71,12 @@ risks: []
 gate: G1
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: Lives in node-backend; no record here"
+- "AC2 open: Lives in node-backend; no record here"
+- "AC3 open: Lives in node-backend; no record here"
+- "Next: Checklist in node-backend: confirm five provider adapters, 502 provider_unavailable on timeout/5xx, and a log redaction test; record evidence in HANDOFF.md."
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

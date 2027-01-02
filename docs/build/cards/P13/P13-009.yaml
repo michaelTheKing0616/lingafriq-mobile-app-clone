@@ -62,6 +62,13 @@ risks:
 gate: G13
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No design doc exists"
+- "AC2 open: No design doc exists"
+- "AC3 open: No design doc exists"
+- "AC4 open: No design doc exists"
+- "Next: Write docs/build/moonshot/script_journeys_design.md and a build-cards JSON per script, building on lib/lessons/script_track.dart, plus a test."
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

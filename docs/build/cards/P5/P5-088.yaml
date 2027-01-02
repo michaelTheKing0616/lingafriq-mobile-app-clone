@@ -44,7 +44,14 @@ risks: []
 gate: G5
 external_blockers:
 - EXT-01
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/llm_generation_cost_verify_test.py"
+- "assets/content/llm_generation_cost_ledger.json"
+- "assets/content/stage1_all_in_cost_ledger.json"
+- "commit 7d470dc8 [P5-088] Verify Stage-1 LLM generation cost against EXT-01 pricing and §9.4 bands."
+- "Record: Verify LLM generation cost against AI-stack pricing (llm_generation_cost_verify.py)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

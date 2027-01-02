@@ -68,7 +68,13 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/ai/personas/quests/beats_schema.dart"
+- "test/ai/beats_schema_test.dart"
+- "commit 3443e5dc [P11-020] Authored v1 persona beat graphs and off-rails helpers."
+- "Record: Authored v1 beat graphs (beats_schema.dart) + beatRunner guardrails/off_rails"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

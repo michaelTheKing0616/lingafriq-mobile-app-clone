@@ -49,7 +49,12 @@ risks: []
 gate: G10
 external_blockers:
 - EXT-16
-status: Draft
+status: Done
+evidence:
+- "Audited 2027-01-02: all ACs met in live code"
+- "lib/screens/splash/splash_screen_material3.dart"
+- "lib/screens/splash/splash_greeting.dart"
+- "test/screens/splash/splash_greeting_honesty_test.dart"
 test_plan:
   unit:
   - greeting cache read

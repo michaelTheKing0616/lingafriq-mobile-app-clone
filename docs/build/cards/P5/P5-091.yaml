@@ -42,7 +42,14 @@ risks: []
 gate: G5
 external_blockers:
 - EXT-01
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/audio/interim_tts_cost_verify_test.py"
+- "assets/content/interim_tts_cost_ledger.json"
+- "assets/content/stage1_all_in_cost_ledger.json"
+- "commit 462b8b7e [P5-091] Verify interim TTS cost against Azure rate and Intron quote ledger."
+- "Record: interim_tts_cost_verify.py; Azure $16/M + P5-071 Intron quote ledger (P5-091)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

@@ -60,7 +60,15 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/learning/skill_graph/can_do_mastery.dart"
+- "test/learning/can_do_mastery_test.dart"
+- "docs/build/specs/P5-037-motivation-sdt.md"
+- "lib/learning/motivation/sdt_motivation_policy.dart"
+- "commit 6d75e234 [P5-015] Unit mastery and unlock from can-do evidence instead of lesson completion."
+- "Record: Mark units mastered by can-do evidence and fix unlock rule (can_do_mastery.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

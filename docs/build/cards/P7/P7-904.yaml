@@ -75,7 +75,13 @@ risks:
 gate: HUB
 external_blockers:
 - EXT-01
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/lens/server_recognizer.dart"
+- "test/services/lens/server_recognizer_test.dart"
+- "commit e5281dd4 [P7-904] Wire mobile server recognizer client for curated Lens vision API."
+- "Record: Server SigLIP recognize via POST /api/ai/lens/recognize; server_recognizer.dart (P7-904)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

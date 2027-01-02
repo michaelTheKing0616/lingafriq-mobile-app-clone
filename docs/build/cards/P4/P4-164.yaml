@@ -77,7 +77,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: lingafriq-admin/src/pages/AiOps.tsx, node-backend/src/services/ai_routing_admin.service.ts"
+- "docs/build/adr/ADR-007-ai-gateway.md"
+- "commit c67af532 [P4-164] Mark card done and point handoff to P4-165."
+- "Record: AI ops cost report, versioned routing table, incident switches (ai_routing_admin.service.ts, AiOps.tsx)"
 skills:
   worker:
   - prime/navigation-patterns

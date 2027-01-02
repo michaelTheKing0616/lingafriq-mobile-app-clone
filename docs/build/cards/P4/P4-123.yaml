@@ -71,7 +71,16 @@ risks:
 gate: G4
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/audio_ingest.py"
+- "tools/content_pipeline/forced_align.py"
+- "tools/content_pipeline/audio_manifest.py"
+- "test/content/test_audio_ingest.py"
+- "test/content/audio_manifest_test.py"
+- "commit 19764825 [P4-123] Native recording ingest, forced alignment, and coverage gaps."
+- "Record: Native recording ingest and forced alignment (audio_ingest.py, forced_align.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

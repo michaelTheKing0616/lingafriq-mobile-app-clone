@@ -118,7 +118,15 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/chat/private_chat_list_screen.dart"
+- "lib/screens/chat/private_chat_screen.dart"
+- "lib/screens/chat/private_chat_screen_material3.dart"
+- "docs/build/design/JOB_MAP.csv"
+- "commit 2613368b [F-114] Wire private chat learning tools, voice transcripts, and contact safety."
+- "Record: Elevate private chat: learning tools + voice transcript + contact report/block (private_chat_screen.dart)"
 security_dsp_crypto: true
 skills:
   worker:

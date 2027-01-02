@@ -99,7 +99,13 @@ external_blockers:
 - EXT-04
 - EXT-05
 - EXT-06
-status: Ready
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/adr/ADR-002.md"
+- "docs/build/DECISIONS.md"
+- "docs/build/CONFLICTS.md"
+- "commit 91a1451f [ADR-002] Record lexicon-anchored tone Beta rule and verification principles (C2)."
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

@@ -98,6 +98,14 @@ risks: []
 gate: G9
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Default loader reads route args only; no tables with level, topic or join."
+- "AC2 open: No tables or pre-join small-talk prompt."
+- "AC3 open: village-cafe route has no age gate."
+- "Live: lib/screens/village/village_cafe_screen.dart"
+- "test/screens/village/village_cafe_honesty_test.dart"
+- "Next: Gate village-cafe with AgePolicyRouteShell; list social-audio practice rooms as tables using cefrLevel and practiceTopic, with a prompt before join."
 skills:
   worker:
   - prime/mobile-app-ui-design

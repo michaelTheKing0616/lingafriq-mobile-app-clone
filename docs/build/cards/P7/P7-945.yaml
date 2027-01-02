@@ -89,7 +89,17 @@ risks:
 - "Official TensorFlow MobileNetV4 checkpoints are unreleased. A third-party TFLite file is not a substitute for the named safetensors revision."
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/ar/point_and_say_screen.dart"
+- "lib/services/lens/on_device_object_classifier.dart"
+- "assets/models/point_say_mobilenetv4.tflite"
+- "test/content/test_p7_900.py"
+- "test/services/lens/on_device_object_classifier_test.dart"
+- "docs/build/adr/ADR-009-lens-point-and-say.md"
+- "commit 6d28fb38 [P7-945] Bundle on-device MobileNetV4 Point-and-Say classifier."
+- "Record: On-device MobileNetV4 TFLite classifier (on_device_object_classifier.dart, point_say_mobilenetv4.tflite)"
 skills:
   worker:
   - prime/mobile-app-ui-design

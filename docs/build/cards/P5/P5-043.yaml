@@ -57,7 +57,13 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/learning/grading/diacritic_grader.dart"
+- "test/learning/diacritic_grader_test.dart"
+- "commit 8fe40f09 [P5-043] HANDOFF: mark P5-043 Done, queue P5-044."
+- "Record: Level-aware lenient tone grading (`diacritic_grader.dart`, kDiacriticGradingBands)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

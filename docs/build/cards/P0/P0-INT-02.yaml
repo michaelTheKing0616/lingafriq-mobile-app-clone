@@ -68,7 +68,13 @@ risks:
 - no pre-commit framework in repo; dependency-free .githooks chosen
 gate: G0
 external_blockers: []
-status: Ready
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- ".githooks/pre-commit"
+- "scripts/install_hooks.sh"
+- ".github/workflows/agent-files.yml"
+- "Record: Wire agent-file charter check into pre-commit and CI (.githooks, install_hooks.sh, agent-files.yml)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

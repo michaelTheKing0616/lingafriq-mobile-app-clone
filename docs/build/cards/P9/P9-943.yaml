@@ -99,7 +99,14 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/village/circles_screen.dart"
+- "lib/screens/chat/tribe_chat_screen.dart"
+- "test/screens/circles_screen_test.dart"
+- "commit e9b931ea [P9-943] Village circles list and circle-scoped chat rooms."
+- "Record: Circles engine: caps, tribe migration, guardian/teacher adult join, /api/v2/circles (circles.service.ts, circles_screen.dart)"
 harvest_list:
 - tribes
 - villages

@@ -65,7 +65,14 @@ risks:
 - Teaching the generic English-order grammar is actively harmful; failures are visible, never silent
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/grammar_template_blocker.py"
+- "test/content/grammar_template_blocker_test.py"
+- "assets/data/language_typology.json"
+- "commit 19fb8e9d [P5-003] Block generic grammar templates and record language typology."
+- "Record: Block generic grammar templates; record per-language word order (grammar_template_blocker.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

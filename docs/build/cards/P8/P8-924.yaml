@@ -119,7 +119,18 @@ risks: []
 gate: HUB
 external_blockers:
 - EXT-11
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/proverb_weaver/proverb_weaver_game.dart"
+- "lib/games/proverb_weaver/proverb_weaver_screen.dart"
+- "lib/games/proverb_unlocker/proverb_unlocker_game.dart"
+- "test/content/test_adr_036.py"
+- "test/games/p8_924_proverb_weaver_test.dart"
+- "docs/build/adr/ADR-036-flagship-game-consolidation.md"
+- "lib/games/gamekit/all_games_registry.dart"
+- "commit 86645b69 [P8-924] review fix: enforce proverb audio gate in playable pool"
+- "Record: Proverb Weaver flagship: fragment weave, situation match, B1 gate, legacy unlocker link"
 harvest_list:
 - 'Proverb Unlocker: lib/games/proverb_unlocker/*, lib/screens/games/cultural/proverb_unlocker_game.dart'
 skills:

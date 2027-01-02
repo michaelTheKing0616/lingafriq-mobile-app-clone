@@ -61,7 +61,15 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/data/audio/licensed_human.json"
+- "tools/audio/licensed_audio_register.py"
+- "test/audio/licensed_audio_test.py"
+- "lib/screens/tutorials/minimal_pair_demo.dart"
+- "commit 771a3e79 [P5-063] Register licensed human audio pools for Yoruba, Igbo, and Hausa."
+- "Record: Register licensed human audio for yo, ig, ha (licensed_audio_register.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

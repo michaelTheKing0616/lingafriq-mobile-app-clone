@@ -72,7 +72,15 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/avatars/share/sticker_generator.dart"
+- "lib/avatars/share/speaking_card.dart"
+- "test/avatars/share/sticker_generator_test.dart"
+- "test/avatars/share/speaking_card_test.dart"
+- "commit be647f31 handoff: P11-055 Done, next P11-056"
+- "Record: Generate stickers, reactions and speaking share cards (sticker_generator.dart, speaking_card.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

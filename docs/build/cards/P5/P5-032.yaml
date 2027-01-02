@@ -68,7 +68,14 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/content_graph_features.yaml"
+- "tools/content/graph_map_check.py"
+- "test/content/graph_map_test.py"
+- "commit 92e80fb3 [P5-032] Map content graph nodes to feature surfaces with silo and IRT checks."
+- "Record: content_graph_features.yaml, graph_map_check.py, graph_map_test.py"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -77,7 +77,15 @@ dod_evidence:
 risks: []
 gate: G7
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/lessons/script_track.dart"
+- "test/lessons/script_track_test.dart"
+- "assets/data/scripts/fidel_geez_lessons.json"
+- "assets/data/scripts/tracks_catalog.json"
+- "commit 1055a20f [P5-083] review fix: wire script and stroke practice routes"
+- "Record: Script tracks catalog + Fidel lessons; N'Ko/Adlam/Tifinagh/Ajami coming-later (script_track.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

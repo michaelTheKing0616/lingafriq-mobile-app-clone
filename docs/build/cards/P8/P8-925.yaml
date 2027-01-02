@@ -126,7 +126,16 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/griot_story_chain/story_chain_game.dart"
+- "lib/games/griot_story_chain/story_chain_screen.dart"
+- "lib/games/griot_story_chain/story_playback.dart"
+- "test/games/p8_925_griot_story_chain_test.dart"
+- "lib/games/gamekit/all_games_registry.dart"
+- "commit a16c9448 [P8-925] Griot Story Chain flagship for circle turns and playback"
+- "Record: Griot Story Chain flagship: turns, grammar gate, playback, story_chain.service (P8-925)"
 skills:
   worker:
   - prime/mobile-app-ui-design

@@ -6,6 +6,14 @@ epic: E-P9-SAFETY
 hub: Village
 gate: G9
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Local checklist only; no reviewer role or verify pipeline counts."
+- "AC2 open: No disagreement flagging, linguist escalation or audit trail."
+- "AC3 open: Review and Verify are separate, unlinked entries."
+- "Live: lib/screens/content/native_content_review_screen.dart"
+- "test/screens/content/native_content_review_honesty_test.dart"
+- "Next: Show /api/v1/lesson-items/stats counts on NativeContentReviewScreen for reviewers and link from it to the Verify queue."
 size: M
 token_budget: 80000
 user_facing: true

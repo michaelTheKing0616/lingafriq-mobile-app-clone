@@ -97,6 +97,14 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: Scenes advance linearly; no branching and no Scenario Theatre state exists in the client."
+- "AC2 open: Per-scene audio reloads, but scenes carry no location metadata."
+- "AC3 open: Tap-only multiple choice; no speaking performance is captured or written to speaking skills."
+- "Live: lib/screens/games/roleplay_adventure_game.dart"
+- "test/screens/games/roleplay_adventure_game_test.dart"
+- "Next: Checklist: expert-reviewed branching multi-scene packs with locations and recordings in assets/data/roleplay_adventure/<code>.json; define Scenario Theatre state; then build branching and speaking scoring."
 user_facing: true
 risks: []
 external_blockers: []

@@ -64,7 +64,15 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-16
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: Archetype presets exist, but step 4 native lip-sync rating and hallway tests are missing"
+- "AC2 open: Host presets exist without voice or personality pages or steps 3-6 sign-off"
+- "AC3 open: Contract test runs in CI; check_budgets.py is not wired and no per-character tests"
+- "Live: assets/rive/lingafriq_cast.riv, assets/rive/lingafriq_cast.contract.json, lib/avatars/director/avatar_director.dart"
+- "test/avatar/contract_test.dart"
+- "Next: Checklist: write host voice and personality pages; run hallway and native lip-sync tests (EXT-13); artist fixes (EXT-16); add per-preset contract and budget checks to CI."
 skills:
   worker:
   - adaptive/08-coding-and-debugging

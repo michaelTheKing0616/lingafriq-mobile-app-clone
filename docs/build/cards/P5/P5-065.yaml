@@ -43,7 +43,15 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/audio/sw_tts_decision_test.py"
+- "test/audio/sw_tts_test.dart"
+- "assets/data/audio/intron_tts_quote.json"
+- "assets/data/audio/sw_tts_decision.json"
+- "commit 54c20355 [P5-066] Wire Swahili TTS from P5-065 routing with licensed-audio gates."
+- "Record: Swahili TTS blind-test ADR (sw_tts_decision.json, sw_tts_decision.py)"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

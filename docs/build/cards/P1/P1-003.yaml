@@ -68,6 +68,12 @@ risks: []
 gate: G1
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1, AC4"
+- "AC2 open: Gitleaks runs in build-and-release.yml, but main has no required status checks"
+- "AC3 open: No recorded clean full-tree scan; hygiene check still exempts known findings"
+- "Live: .gitleaks.toml, .pre-commit-config.yaml, .github/workflows/build-and-release.yml, scripts/secrets-hygiene-check.mjs"
+- "Next: Run gitleaks detect --no-git, clear remaining findings, and add a seeded-violation test for secrets-hygiene-check.mjs; owner then marks the scan job required."
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

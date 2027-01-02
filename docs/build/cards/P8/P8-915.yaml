@@ -100,7 +100,16 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/games/game_mastery_results_screen.dart"
+- "lib/games/gamekit/game_result.dart"
+- "lib/games/gamekit/universal_game_screen.dart"
+- "lib/l10n/app_en.arb"
+- "lib/l10n/generated/app_localizations.dart"
+- "commit 8cd2cedd [P8-915] GameKit sessions open a learner-model mastery results screen."
+- "Record: Revive game mastery results from learner-model snapshots (game_mastery_results_screen.dart, universal_game_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

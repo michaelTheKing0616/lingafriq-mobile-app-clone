@@ -85,7 +85,14 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/search/global_search_screen.dart"
+- "lib/services/lexicon_search_service.dart"
+- "test/services/lexicon_search_service_test.dart"
+- "commit 78f21ca5 [P7-925] Global Search lists lexicon words first with offline and diacritic-insensitive match."
+- "Record: Global Search lexicon-first (lexicon_search_service.dart, global_search_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

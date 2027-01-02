@@ -47,7 +47,12 @@ risks: []
 gate: G8
 external_blockers:
 - EXT-12
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No vendor quote recorded"
+- "AC2 open: No signed consent or IP buy-out terms"
+- "Next: Checklist (EXT-12): send RFQ for 2 actors, 5-10 h each; record [quote] against $10k-25k; file signed consent and IP buy-out terms."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

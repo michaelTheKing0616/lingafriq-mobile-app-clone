@@ -75,7 +75,12 @@ risks:
 - Redis single point of failure; document failover
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/socket.service.ts, node-backend/src/config/redis.ts"
+- "commit 04486104 [P9-901] Mark socket horizontal scale card Done in plan tracking."
+- "Record: Redis Socket.IO adapter, Redis online registry, PM2 cluster, nginx sticky doc (P9-901.socketCluster.test.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

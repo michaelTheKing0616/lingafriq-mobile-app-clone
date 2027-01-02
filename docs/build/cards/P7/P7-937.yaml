@@ -61,7 +61,13 @@ risks:
 - content needs native review
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/tutorials/p7_937.json"
+- "test/content/p7_937_test.dart"
+- "commit fbf6c4ff [P7-937] Zulu and Xhosa click tutorial JSON with lexicon-anchored c/q/x."
+- "Record: Zulu/Xhosa click tutorials (p7_937.json, WAXAL drills, EXT-13 mouth gate)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

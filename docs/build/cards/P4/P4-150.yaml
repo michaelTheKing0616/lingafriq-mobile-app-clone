@@ -80,7 +80,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/middleware/rbac.middleware.ts, node-backend/src/models/staff_role.model.ts"
+- "commit 78bcf783 [P4-150] Mark studio RBAC card done and update handoff queue."
+- "Record: Studio RBAC: ten roles, language-scoped leads, server 403, SELF_APPROVAL_FORBIDDEN"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

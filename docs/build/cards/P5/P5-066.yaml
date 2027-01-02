@@ -55,7 +55,14 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/tts/sw_tts.dart"
+- "test/audio/sw_tts_test.dart"
+- "assets/content/phase1_a1_beta_ledger.json"
+- "commit 54c20355 [P5-066] Wire Swahili TTS from P5-065 routing with licensed-audio gates."
+- "Record: Wire Swahili TTS and Common Voice audio (sw_tts.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

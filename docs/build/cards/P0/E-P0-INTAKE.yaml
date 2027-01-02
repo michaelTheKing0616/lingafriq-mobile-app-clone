@@ -42,6 +42,8 @@ acceptance_criteria:
 tags: []
 gate: G0
 status: Draft
+evidence:
+- "Members 2027-01-02: 40 Blocked-External, 14 Done, 11 Draft"
 skills:
   worker:
   - adaptive/13-agent-teams

@@ -87,7 +87,15 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/learn/words_tab.dart"
+- "lib/screens/lens/lens_results_lexicon_link.dart"
+- "lib/screens/village/contribute_hub.dart"
+- "test/screens/learn/words_tab_test.dart"
+- "commit 16afedf7 [P7-929] Wire lexicon entry points in Learn, Lens, and Village."
+- "Record: Wire lexicon entry points (words_tab, lens_results_lexicon_link, contribute_hub)"
 skills:
   worker:
   - prime/mobile-app-ui-design

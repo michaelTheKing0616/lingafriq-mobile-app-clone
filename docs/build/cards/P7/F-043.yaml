@@ -6,6 +6,13 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Route has no live entry and is built without clip loader or mic capture, so always empty."
+- "AC2 open: Only an overall percent; no word highlight or tone contour scores."
+- "AC3 open: No shadowing entry in the Today daily slot."
+- "test/screens/tutor/shadowing_exercise_test.dart"
+- "Next: Give /speak/shadowing a default clip loader from stored recordings, real mic capture, and an entry in the live drawer."
 user_facing: true
 p0_area: true
 external_blockers:

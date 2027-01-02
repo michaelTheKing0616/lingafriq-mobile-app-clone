@@ -87,7 +87,16 @@ risks:
 - depends on ADR-030 enum for emotion field
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/ai/validation/response_validator.dart"
+- "lib/ai/personas/historical_roleplay_controller.dart"
+- "test/persona/p11_003_answer_contract_test.dart"
+- "docs/build/adr/ADR-030-character-vm.md"
+- "docs/build/adr/ADR-031-persona-delivery-modes.md"
+- "commit 3084785b [P11-003] review fix: require teaching points in client contract validator"
+- "Record: Validate persona answer contract server-side (answerContract.ts, answerValidator.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

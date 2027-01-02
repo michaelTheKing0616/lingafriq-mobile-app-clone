@@ -116,6 +116,15 @@ risks: []
 gate: G9
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1"
+- "AC2 open: Client still sends userId in user_connected; server room ACL and scoped emits unverified."
+- "AC3 open: tribe-selection routes and the drawer \"My Tribes\" entry still open TribeSelectionScreen."
+- "AC4 open: Circles routes and drawer entry are ungated; VillageHub always defaults to adult."
+- "Live: lib/screens/village/circles_screen.dart, lib/screens/chat/tribe_chat_screen.dart, lib/providers/chat_socket_provider.dart"
+- "test/navigation/legacy_tribe_routes_circles_test.dart"
+- "test/screens/village/circles_ui_pass_test.dart"
+- "Next: Point tribe-selection routes and the drawer entry to CirclesScreen, and wrap every Circles entry in AgePolicyRouteShell."
 skills:
   worker:
   - prime/mobile-app-ui-design

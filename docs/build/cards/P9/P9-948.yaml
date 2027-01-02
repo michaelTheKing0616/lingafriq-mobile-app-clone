@@ -96,7 +96,15 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/village/clip_camera_screen.dart"
+- "lib/services/clips/clip_upload_service.dart"
+- "test/screens/village/clip_camera_screen_test.dart"
+- "test/services/clips/clip_upload_service_test.dart"
+- "commit 23bc1a14 [P9-948] Clip capture screen and upload client for moderated Village posts."
+- "Record: Clips capture/post 15–60s, moderation + minor circle scope (clip_camera_screen.dart, clips.service.ts)"
 harvest_list:
 - snap camera
 - stories

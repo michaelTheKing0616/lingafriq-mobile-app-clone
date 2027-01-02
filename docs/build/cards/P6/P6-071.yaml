@@ -56,7 +56,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: release-gates/l2_language_gate.yaml, evals/gates/l2.ts"
+- "commit 3835e16c [P6-071] Gate L2 content per language until native eval thresholds pass."
+- "Record: L2 content gate: l2_language_gate.yaml, evals/gates/l2.ts, language_not_gated"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -6,6 +6,13 @@ epic: E-P9-SAFETY
 hub: Village
 gate: G9
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1"
+- "AC2 open: Village clips bypasses the age gate; circle-scoped ClipCameraScreen is unmounted."
+- "AC3 open: No evidence streaks require verified target-language use by both sides."
+- "Live: lib/screens/snap/snap_story_feed_screen.dart, lib/screens/snap/snap_camera_screen.dart, lib/screens/snap/snap_streaks_screen.dart, lib/providers/snap_provider.dart"
+- "test/screens/snap/snaps_honesty_test.dart"
+- "Next: Replace the Village clips target with ClipCameraScreen(loadCirclesOnInit: true) so minors post only to approved circles."
 size: M
 token_budget: 80000
 user_facing: true

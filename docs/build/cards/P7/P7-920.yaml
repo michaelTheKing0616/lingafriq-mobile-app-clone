@@ -107,7 +107,16 @@ risks:
 - fixes the unverified-learner-words risk; sources stay licence-registered
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/village/verify_queue_screen.dart"
+- "lib/services/lexicon_suggest_client.dart"
+- "test/content/test_adr_013.py"
+- "docs/build/adr/ADR-013-two-layer-living-lexicon.md"
+- "scripts/plan/_gen_p7_learn_features.py"
+- "commit 7a7983d6 [P7-920] Village verify queue UI and lexicon suggestion client."
+- "Record: Build suggest-and-verify loop with native approvals (lexiconSuggestion.service.ts, verify_queue_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

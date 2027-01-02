@@ -69,6 +69,13 @@ risks:
 gate: G3
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC2, AC4"
+- "AC1 open: Seventh template and legacy universal game screen remain Unresolved"
+- "AC3 open: Six template files and universal_loading_screen.dart remain under lib/"
+- "Live: lib/games/gamekit/harvested_frame.dart, lib/games/gamekit/universal_game_screen.dart, lib/screens/games/base_game_screen.dart"
+- "test/games/gamekit/gamekit_consolidation_test.dart"
+- "Next: Move the six unused templates and universal_loading_screen.dart to legacy/, retarget their tests, and record the two absent variants as dropped with reasons."
 harvest_audit:
   templates:
     moved:

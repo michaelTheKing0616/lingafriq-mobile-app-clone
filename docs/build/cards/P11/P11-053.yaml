@@ -73,7 +73,15 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/avatars/customisation/avatar_editor_screen.dart"
+- "lib/l10n/app_en.arb"
+- "test/avatars/customisation/avatar_editor_screen_test.dart"
+- "lib/l10n/generated/app_localizations.dart"
+- "commit 6c958c4e [P11-053] review fix: log UI below-bar rescoring for recent avatar UI cards"
+- "Record: Learner avatar editor on shared rig (avatar_editor_screen.dart, slot parity tests)"
 skills:
   worker:
   - prime/motion-system

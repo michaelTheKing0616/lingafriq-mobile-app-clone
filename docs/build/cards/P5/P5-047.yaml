@@ -78,7 +78,14 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/quality_report_screen.dart"
+- "test/screens/quality_report_test.dart"
+- "docs/build/design/JOB_MAP.csv"
+- "commit 8ab83633 [P5-047] review fix: wire quality report route and live API loader"
+- "Record: Publish error rate per language and label (quality.routes.ts, quality_report_screen.dart)"
 skills:
   worker:
   - prime/error-handling-ux

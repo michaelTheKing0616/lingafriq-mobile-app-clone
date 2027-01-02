@@ -50,6 +50,14 @@ risks: []
 gate: G10
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Only under-13 gates open /family-hub; child cards show no progress."
+- "AC2 open: No guardian circles-only setting; server limits minor DMs to approved circles regardless."
+- "AC3 open: Empty state explains linking, but adult guardians cannot reach the hub."
+- "Live: lib/screens/guardian/guardian_link_screen.dart, lib/screens/guardian/family_tools_section.dart"
+- "test/guardian/guardian_link_screen_test.dart"
+- "Next: Add a Family entry for adults in the drawer or Settings opening /family-hub, and link each child card to GuardianLimitsProgressScreen."
 test_plan:
   unit:
   - guardian-child link model

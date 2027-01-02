@@ -69,7 +69,15 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-16
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/rive/avatars/lingafriq_cast.riv"
+- "lib/avatars/customisation/slot_binding.dart"
+- "test/avatars/customisation/slot_binding_test.dart"
+- "docs/build/adr/ADR-035.md"
+- "commit 2d237474 [P11-045] HANDOFF: P11-045 Done; skip P11-044 EXT-13; next P11-046."
+- "Record: Nested artboard slot_binding.dart: VM Artboard swaps, ≥6 hair/≥4 headwear, stream >10"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

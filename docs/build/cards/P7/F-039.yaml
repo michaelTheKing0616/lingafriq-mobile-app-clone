@@ -6,6 +6,14 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Gateway failure is swallowed; fallback can call MyMemory directly and shows an untyped error string."
+- "AC2 open: Translation mic transcript is sent to Conversation mode instead of filling the translation input."
+- "AC3 open: Free-form client prompt; no grounding constraints or citations of approved content."
+- "Live: lib/features/polie_workspace/mode_surface/polie_workspace_mode_translation.dart, lib/features/polie_workspace/build_host/polie_workspace_host_handlers_1.dart"
+- "test/features/polie_workspace/polie_workspace_module_test.dart"
+- "Next: Route translation mic transcripts into translationInput and runTranslation; keep the typed AiGatewayException message instead of the MyMemory fallback."
 user_facing: true
 p0_area: true
 external_blockers: []

@@ -6,6 +6,15 @@ epic: E-P9-SAFETY
 hub: Village
 gate: G9
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Live Village corrections page is read-only; no publish path or verification check."
+- "AC2 open: No inline diff or audio reply; only plain original and corrected text."
+- "AC3 open: No consented promotion of corrections into Living Dictionary."
+- "AC4 open: Village corrections is ungated; the access-checked v2 screen is unmounted."
+- "Live: lib/navigation/village_corrections_page.dart"
+- "test/screens/village/village_corrections_honesty_test.dart"
+- "Next: Open CommunityCorrectionsScreen (v2 access check) from Village corrections behind AgePolicyRouteShell and render an inline word diff."
 size: M
 token_budget: 80000
 user_facing: true

@@ -66,7 +66,12 @@ risks:
 - rules must be reviewed by the safety lead before enabling
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/moderation/grooming.heuristics.ts, node-backend/src/services/moderation/groomingRules.json"
+- "commit c7f5d2ed [P9-925] Plan status: grooming heuristics Done"
+- "Record: Grooming heuristics: rule ledger, high-priority cases, evidence audit, precision stats (grooming.heuristics.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

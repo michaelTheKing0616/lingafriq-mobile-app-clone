@@ -89,7 +89,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: lib/screens/classroom/classroom_session_screen.dart, node-backend/src/services/livekit/classSession.service.ts"
+- "test/screens/classroom/p9_954_session_test.dart"
+- "commit 67e4b158 [P9-954] Live class lobby, consent, and recording UI on LiveKit."
+- "Record: LiveKit class sessions with recording consent (classSession.service.ts, recordingConsent.ts, classroom_session_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

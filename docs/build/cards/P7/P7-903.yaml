@@ -71,7 +71,16 @@ risks:
 - ML Kit labels are best effort; boxes are instant hints only
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/lens/on_device_detector.dart"
+- "lib/services/lens/object_set_mapper.dart"
+- "assets/lens/african_object_set.json"
+- "test/services/lens/on_device_detector_test.dart"
+- "docs/build/adr/ADR-009-lens-point-and-say.md"
+- "commit f91718ab [P7-903] review fix: replace placeholder lens lexeme links"
+- "Record: Build on-device detection mapped to a curated African object set (on_device_detector.dart, object_set_mapper.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

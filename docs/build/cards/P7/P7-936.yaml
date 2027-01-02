@@ -58,7 +58,13 @@ risks:
 - content needs native review
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/tutorials/p7_936.json"
+- "test/content/p7_936_test.dart"
+- "commit b76e7655 [P7-936] Hausa implosive and ejective sound tutorial pack (draft)."
+- "Record: Hausa ɓ ɗ ƙ tutorial (p7_936.json, lexicon-cited, draft until native sign-off)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

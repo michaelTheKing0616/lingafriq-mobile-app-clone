@@ -68,6 +68,14 @@ gate: G1
 external_blockers:
 - EXT-21
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC3"
+- "AC1 open: build.yml lines 191-201 still pass REPLICATE_API_KEY and LEONARDO_API_KEY"
+- "AC2 open: No strings scan of a built release APK/IPA recorded"
+- "AC4 open: EXT-21 still Open; no revocation date"
+- "Live: .github/workflows/build-and-release.yml, lib/services/env_config.dart, lib/services/secrets_manager.dart"
+- "test/security/no_client_secrets_test.dart"
+- "Next: Drop REPLICATE/LEONARDO defines from build.yml, add both to no_client_secrets_test.dart, and add a release APK strings scan in build-and-release.yml."
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

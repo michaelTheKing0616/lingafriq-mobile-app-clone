@@ -6,6 +6,14 @@ epic: E-P9-SAFETY
 hub: Village
 gate: G9
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC4"
+- "AC1 open: Drawer opens LiveClassroomScreenMaterial3 while Village School opens LiveClassroomScreen."
+- "AC2 open: Teens enter open live rooms with no participation limits while the G9 gate is closed."
+- "AC3 open: Notes are manual only; class assignments never appear in Review."
+- "Live: lib/screens/classroom/live_classroom_screen.dart, lib/screens/chat/live_classroom_screen_material3.dart, lib/screens/classroom/classroom_notes_screen.dart"
+- "test/screens/classroom/live_classroom_honesty_test.dart"
+- "Next: Point the drawer and live-classroom route at LiveClassroomScreen, restrict open rooms for teens, and list classroom assignments in Review."
 size: L
 token_budget: 200000
 user_facing: true

@@ -48,7 +48,14 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/phase1_publishable_throughput_test.py"
+- "assets/content/phase1_publishable_throughput_ledger.json"
+- "tools/content/phase1_publishable_throughput.py"
+- "commit ee080cd9 [P5-087] Handoff: P5-087 Done; P5-086 skipped (EXT-11); next P5-088."
+- "Record: phase1_publishable_throughput.py; weekly + A1/A1–B1 milestone ledger"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

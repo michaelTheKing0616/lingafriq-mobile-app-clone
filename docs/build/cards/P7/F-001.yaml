@@ -116,6 +116,15 @@ risks:
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1"
+- "AC2 open: No learner-model playlist; Start opens the lessons map. Today hub plan is unmounted and has no source."
+- "AC3 open: Ring averages daily goals; there is no per-step session progress."
+- "AC4 open: Modern dashboard widgets were never consolidated; the duplicate file remains unrouted."
+- "AC5 open: Empty state says nothing is queued; no six-minute first-session copy."
+- "Live: lib/screens/dashboard/dashboard_screen_material3.dart"
+- "test/screens/dashboard/continue_learning_honesty_test.dart"
+- "Next: Add a 10–15 min ordered session (review, input, speaking, culture, game) to DashboardScreenMaterial3 with a per-step ring and six-minute day-one copy."
 skills:
   worker:
   - prime/mobile-app-ui-design

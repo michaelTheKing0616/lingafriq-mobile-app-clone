@@ -62,7 +62,11 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/design/screens/village_arcade_polie.md"
+- "test/design/village_arcade_polie_frames_test.dart"
 skills:
   worker:
   - prime/mobile-app-ui-design

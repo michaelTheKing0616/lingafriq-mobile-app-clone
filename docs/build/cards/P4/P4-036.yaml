@@ -66,7 +66,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: yo, ig and ha have only sources.yaml; no kit.yaml"
+- "AC2 open: No Hausa kit defining display and teaching code-point sets"
+- "AC3 open: Igbo tone convention (P4-038) undecided pending EXT-11"
+- "Next: Checklist: hire Igbo linguist (EXT-11); decide P4-038 tone convention; then write yo/ig/ha kit.yaml files and test_kits_a.py."
 skills:
   worker:
   - adaptive/08-coding-and-debugging

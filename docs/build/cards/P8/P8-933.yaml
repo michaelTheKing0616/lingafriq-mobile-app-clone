@@ -110,7 +110,16 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/circles/circle_goal_service.dart"
+- "lib/games/circles/circle_goal_screen.dart"
+- "lib/games/gamekit/game_meta_layer.dart"
+- "test/games/p8_933_circle_goals_honesty_test.dart"
+- "test/games/p8_933_circle_goals_test.dart"
+- "commit 9979cf8d [P8-933] review fix: log circle goals UI-below-bar gap"
+- "Record: Circle co-op word goals (circle_goals.service.ts, circle_goal_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

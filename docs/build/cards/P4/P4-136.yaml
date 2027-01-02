@@ -66,7 +66,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/content/pack_updater.dart"
+- "test/pack_updater_test.dart"
+- "commit 748b98fc [P4-136] Signed pack diff apply on mobile with verify-before-merge."
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

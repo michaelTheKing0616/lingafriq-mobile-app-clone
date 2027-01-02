@@ -64,7 +64,15 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/pilot_gate.py"
+- "tools/content_pipeline/readiness.py"
+- "test/content/test_pilot_gate.py"
+- "test/content/test_readiness.py"
+- "commit d58b2c20 [P4-125] Pilot cohort window and readiness promotion runner with gate reporting."
+- "Record: Build pilot cohort and promotion gate runner (pilot_gate.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

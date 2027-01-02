@@ -5,7 +5,13 @@ phase: P7
 epic: E-P7-HUBS
 hub: Village
 gate: HUB
-status: Draft
+status: Done
+evidence:
+- "Audited 2027-01-02: all ACs met in live code"
+- "lib/screens/chat/lingchat_ai_conversation_screen.dart"
+- "lib/screens/chat/global_chat_screen_material3.dart"
+- "test/screens/speak_rest_honesty_test.dart"
+- "test/screens/ai_chat/polie_consolidation_test.dart"
 user_facing: true
 p0_area: true
 external_blockers: []

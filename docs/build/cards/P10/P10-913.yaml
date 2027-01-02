@@ -71,7 +71,13 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/guardrails/p10_913_guardrails_test.dart"
+- "lib/gamification/gamification_guardrails.dart"
+- "commit 24295dc0 [P10-913] Client guardrail checks for Cowries, hearts, and solo flashcards."
+- "Record: Verify gamification guardrails AC1–AC7 (gamificationGuardrails.service.ts, p10_913_guardrails_test.dart, ledger)"
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

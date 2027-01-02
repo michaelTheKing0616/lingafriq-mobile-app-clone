@@ -66,7 +66,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/socket.service.ts, node-backend/src/socket/handlers.ts"
+- "docs/build/adr/ADR-038-realtime-stack.md"
+- "commit 1a0fe7a1 [P9-903] Mark socket handshake card Done in plan ledger."
+- "Record: Socket handshake: production origin allowlist, TOKEN_TRANSPORT_INVALID, single init path (cors.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

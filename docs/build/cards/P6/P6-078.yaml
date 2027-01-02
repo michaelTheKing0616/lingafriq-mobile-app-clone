@@ -57,7 +57,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/realtime/llmTtsPipe.ts"
+- "commit 8b207bee [P6-078] Mark card Done and update handoff next step."
+- "Record: Stream LLM output into streaming TTS to client (llmTtsPipe.ts)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

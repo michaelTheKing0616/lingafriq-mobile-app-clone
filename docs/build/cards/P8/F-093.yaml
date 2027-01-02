@@ -105,6 +105,13 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC1"
+- "AC2 open: No reviewed pack or bundled audio exists, and the screen has no per-item audio playback."
+- "Live: lib/screens/games/cultural/rhythm_typing_game.dart, lib/screens/games/base_game_screen.dart, lib/screens/games/game_mastery_results_screen.dart"
+- "test/screens/games/rhythm_typing_game_test.dart"
+- "test/games/verified_play_event_writeback_test.dart"
+- "Next: Checklist: obtain expert-reviewed Rhythm Typing pack with licensed recordings; register assets/data/rhythm_typing/ in pubspec; parse audio_path and play it per item."
 skills:
   worker:
   - prime/mobile-app-ui-design

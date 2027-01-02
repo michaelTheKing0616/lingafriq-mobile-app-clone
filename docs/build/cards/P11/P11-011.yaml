@@ -70,7 +70,12 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-15
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/personas/dossiers/kwame_nkrumah.json"
+- "commit aebb90ee [P11-011] Kwame Nkrumah grounded dossier JSON for persona pipeline."
+- "Record: kwame_nkrumah.json dossier + personas/index.ts (en/nzi, 50 probes; EXT-15 gates learner enable)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

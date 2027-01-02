@@ -69,7 +69,16 @@ risks:
 - Must register with the licence register owned by E-P4-CONTENT-ENGINE
 gate: G13
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/content/later_wave_admission.py"
+- "content/templates/later_wave_language.yaml"
+- "test/content/later_wave_admission_test.py"
+- "test/content/lexicon_gate_test.py"
+- "test/content/test_p13_005_living_archive_path.py"
+- "commit ad037edb [P13-001] Later-wave language admission template and validator."
+- "Record: Later-wave admission YAML template + validator (later_wave_admission.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

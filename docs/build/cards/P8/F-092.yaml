@@ -109,6 +109,13 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC1"
+- "AC2 open: No reviewed pack or audio playback; Correct, Incorrect, Next and Finish are hard-coded English."
+- "Live: lib/games/proverb_unlocker/proverb_unlocker_screen.dart, lib/screens/games/base_game_screen.dart, lib/screens/games/game_mastery_results_screen.dart, lib/games/proverb_unlocker/proverb_unlocker_catalog.dart"
+- "test/games/four_games_progress_test.dart"
+- "test/games/verified_play_event_writeback_test.dart"
+- "Next: Checklist: obtain reviewed proverb pack with recordings; register assets/data/proverb_unlocker/; add audio playback; move hard-coded feedback and button labels to ARB."
 skills:
   worker:
   - prime/mobile-app-ui-design

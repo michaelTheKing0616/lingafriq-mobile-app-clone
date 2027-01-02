@@ -49,6 +49,13 @@ risks: []
 gate: G10
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC2"
+- "AC1 open: gamification_provider still unlocks badges locally and adds XP and cowries on the client."
+- "AC3 open: Badge tap is a no-op; no detail, cultural story or verification label."
+- "Live: lib/screens/gamification/badge_collection_screen_material3.dart, lib/screens/gamification/badge_collection_screen.dart, lib/providers/gamification_provider.dart"
+- "test/screens/achievements/achievements_honesty_test.dart"
+- "Next: Remove local unlocks in _checkBadges and the awardXP fallback, then add a badge detail sheet with story and verification label."
 test_plan:
   unit:
   - badge eligibility from verified events

@@ -55,7 +55,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: evals/metrics/diacritics.ts"
+- "commit 190a28ef [P6-065] Mark diacritic metric done and refresh handoff queue."
+- "Record: Add diacritic completeness metric (evals/metrics/diacritics.ts)"
 skills:
   worker:
   - adaptive/11-data-and-quantitative-work

@@ -47,6 +47,12 @@ gate: G3
 external_blockers: []
 owner: agent
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No device screenshots with bundled font off and on"
+- "AC2 open: No defect or not-reproduced result recorded"
+- "test/goldens/target_text_diacritics_test.dart"
+- "Next: Checklist: render ọ̀ and ẹ́ on a reference Android with bundled font off and on; store and compare screenshots; record result in P0-VER-03.md and UNV-E03."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

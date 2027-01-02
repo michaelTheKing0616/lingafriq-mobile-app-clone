@@ -66,6 +66,13 @@ gate: G13
 external_blockers:
 - EXT-29
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No design doc exists"
+- "AC2 open: No design doc exists"
+- "AC3 open: No design doc exists"
+- "AC4 open: No design doc exists"
+- "Next: Write docs/build/moonshot/living_history_design.md covering archive sources, refusal state, optional AR fallbacks and EXT-29 partners owned by Tope, plus a test."
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

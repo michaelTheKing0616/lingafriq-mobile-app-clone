@@ -97,6 +97,14 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Diacritic-exact typed vs expected check exists only in unmounted FillInTheBlankGame."
+- "AC2 open: Hint audio with hidden blank exists only in unmounted FillInTheBlankGame."
+- "AC3 open: Source-tagged grammar skill writeback exists only in unmounted FillInTheBlankGame."
+- "test/screens/games/fill_in_the_blank_game_test.dart"
+- "test/screens/games/fill_in_the_blank_content_test.dart"
+- "Next: Add a fill-in-the-blank key on the grammar shelf in kPlayShelfGames and open FillInTheBlankGame from PlayGameLaunchPage, resolving its Language argument."
 user_facing: true
 risks: []
 external_blockers: []

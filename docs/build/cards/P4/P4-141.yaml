@@ -82,7 +82,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/widgets/diacritic_keyboard_bar.dart"
+- "assets/content/keyboard_layouts.json"
+- "commit af68b617 [P4-141] Per-language diacritic keyboard bar with NFC insert and layout tests."
+- "Record: Per-language diacritic keyboard bar (diacritic_keyboard_bar.dart, keyboard_layouts.json)"
 skills:
   worker:
   - prime/mobile-app-ui-design

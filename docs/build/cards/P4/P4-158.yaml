@@ -77,7 +77,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: lingafriq-admin/src/pages/QualityDashboard.tsx, node-backend/src/services/quality_metrics.service.ts"
+- "commit 37c9f1dc [P4-158] Mark item quality metrics dashboard done; handoff points to P4-159."
+- "Record: Item/agreement/audio metrics dashboard (quality_metrics.service.ts, QualityDashboard.tsx)"
 skills:
   worker:
   - prime/mobile-app-ui-design

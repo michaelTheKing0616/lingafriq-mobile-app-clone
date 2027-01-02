@@ -141,6 +141,20 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC4, AC7, AC8, AC9, AC10, AC11"
+- "AC1 open: Can-dos come from auto-generated cando_map.json with no native-verification filter."
+- "AC2 open: Only a list toggle; no outline mode, and separate list and bundled maps remain."
+- "AC3 open: Offline tick reflects Drift cache source, not per-unit download state."
+- "AC5 open: FSRS review-due set is always empty in live path; done is gold and pill says Begin."
+- "AC6 open: Live path passes an empty PathPacingOverlay, so adaptive pacing never opens or skips nodes."
+- "AC12 open: Tone units and village maps neither link to this path nor reuse its props."
+- "AC13 open: assets/rive/path is not declared in pubspec and path_contract_test.dart is missing."
+- "AC14 open: PathNodeRiveBinding is unused; node and banner Rive files are never driven."
+- "Live: lib/screens/learning/learning_path_screen.dart, lib/providers/learning_path_provider.dart, lib/widgets/learning_path/path_node_state.dart, lib/widgets/learning_path/path_node_widget.dart"
+- "test/widgets/learning_path/path_nodes_test.dart"
+- "test/screens/learning/learning_path_screen_test.dart"
+- "Next: Feed FSRS due items and adaptive pacing into PathPacingOverlay in LearningPathScreen, and drive the offline tick from offlineDownloadProvider."
 skills:
   worker:
   - prime/mobile-app-ui-design

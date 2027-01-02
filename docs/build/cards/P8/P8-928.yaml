@@ -115,7 +115,16 @@ risks:
 - gesture animations need EXT-14 review; no card owns it here
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/greeting_gauntlet/greeting_gauntlet_game.dart"
+- "lib/games/greeting_gauntlet/greeting_gauntlet_screen.dart"
+- "lib/games/greeting_gauntlet/scenario_matrix.dart"
+- "docs/build/adr/ADR-036-flagship-game-consolidation.md"
+- "lib/avatars/games/game_avatar_widget.dart"
+- "commit 5ab52fe4 [P8-928] Flagship Greeting Gauntlet from verified register scenarios"
+- "Record: Flagship Greeting Gauntlet (scenario_matrix, greeting_gauntlet_*, ADR-036 harvest)"
 harvest_list:
 - 'Greeting Diplomacy: lib/screens/games/greeting_diplomacy_screen.dart'
 skills:

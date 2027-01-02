@@ -61,6 +61,14 @@ risks: []
 gate: G3
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: none"
+- "AC1 open: Revived screens are imported from main, but no scan confirms 25 REV items or the net drop"
+- "AC2 open: REPO_MAP.md maps most REV ids to wrong files with no route or hub"
+- "AC3 open: No CI gate names unreachable REV items"
+- "Live: lib/screens/social/revived_social_screens.dart, lib/navigation/hub_village.dart"
+- "test/screens/social/revived_social_test.dart"
+- "Next: Add scripts/nav/reachability_scan.py with an explicit REV-01..25 file/route/hub table and run it in .github/workflows/audit.yml."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

@@ -78,7 +78,15 @@ risks:
 - Existing balances need a one-time audit before migration
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/providers/gamification_provider.dart"
+- "lib/models/user_gamification_model.dart"
+- "lib/utils/gamification_integration.dart"
+- "test/providers/gamification_provider_test.dart"
+- "commit 3331959f [P10-900] Mobile reads server ledger; sync omits client balances."
+- "Record: Server reward ledger; CLIENT_REWARD_REJECTED; /api/rewards/*"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

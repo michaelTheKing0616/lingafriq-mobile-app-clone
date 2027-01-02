@@ -96,7 +96,14 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/social_audio/create_room_screen.dart"
+- "lib/screens/social_audio/room_detail_screen.dart"
+- "test/screens/social_audio/p9_947_create_room_test.dart"
+- "commit f6c2b741 [P9-947] Practice room create/detail UI wired to server gates."
+- "Record: Practice Rooms host/topic/level, turn order, AI facilitator (practiceRoom.service.ts)"
 harvest_list:
 - Village Radio audio rooms
 skills:

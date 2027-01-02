@@ -94,7 +94,12 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/profile/privacy_settings_screen.dart"
+- "commit 937839cd [P9-917] Lock minor privacy controls in settings with server policy"
+- "Record: Minor privacy defaults: privacyDefaults.service.ts, minorPolicy.ts, locked privacy UI"
 skills:
   worker:
   - prime/mobile-app-ui-design

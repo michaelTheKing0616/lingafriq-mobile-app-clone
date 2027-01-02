@@ -80,7 +80,12 @@ risks: []
 gate: G6
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/suggest_fix_sheet.dart"
+- "commit c16d409e [P5-057] review fix: wire suggest-fix route to sheet"
+- "Record: Route community fixes into the Verify queue (verify_queue.service.ts, suggest_fix_sheet.dart)"
 skills:
   worker:
   - prime/navigation-patterns

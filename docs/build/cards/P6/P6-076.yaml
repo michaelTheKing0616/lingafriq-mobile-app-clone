@@ -59,7 +59,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/realtime/vad.ts, node-backend/src/ai-gateway/realtime/endOfTurn.ts"
+- "commit 5d50348e [P6-076] Mark card Done and point handoff to P6-077."
+- "Record: Per-language VAD thresholds + tonal pitch-drop gate (vad.ts, endOfTurn.ts)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

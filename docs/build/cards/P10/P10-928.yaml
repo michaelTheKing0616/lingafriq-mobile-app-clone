@@ -61,7 +61,14 @@ risks: []
 gate: G12
 external_blockers:
 - EXT-18
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC4"
+- "AC1 open: No counsel-reviewed POPIA duty map"
+- "AC2 open: Kenya DPA 2019 and Ghana DPA 2012 duties unmarked"
+- "AC3 open: COPPA and UK AADC scope and triggers unrecorded"
+- "test/scripts/test_dpia_check.py"
+- "Next: Checklist (EXT-18): counsel maps POPIA duties, marks Kenya and Ghana registration/transfer duties, and scopes COPPA and UK AADC with triggers; store results."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

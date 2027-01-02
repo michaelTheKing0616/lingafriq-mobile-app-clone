@@ -72,7 +72,12 @@ risks:
 - Gate needs real rater data
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: speech-service/scorer/calibration.py, docs/methodology/scorer_calibration.md"
+- "commit 151af4f8 [P6-042] Mark scorer calibration card done and update handoff."
+- "Record: Calibrate scorer to native ratings (calibration.py, scorer_real.yaml)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

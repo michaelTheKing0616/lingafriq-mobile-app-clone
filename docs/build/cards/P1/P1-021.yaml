@@ -73,7 +73,13 @@ dod_evidence:
 risks: []
 gate: G1
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Audited 2027-01-02: all ACs met in live code"
+- "HANDOFF.md"
+- "lib/providers/age_policy_provider.dart"
+- "test/providers/age_policy_provider_test.dart"
+- "test/screens/p1_022_age_policy_test.dart"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

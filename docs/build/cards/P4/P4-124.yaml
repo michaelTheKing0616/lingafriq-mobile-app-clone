@@ -72,7 +72,14 @@ risks:
 - thresholds set by P6 scorer cards
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/speech_eval.py"
+- "assets/content/eval/README.md"
+- "test/content/test_speech_eval.py"
+- "commit 02724e25 [P4-124] Speech enablement eval gates for ASR, TTS, and tone scoring."
+- "Record: Build speech enablement evaluation gates (speech_eval.py)"
 skills:
   worker:
   - adaptive/11-data-and-quantitative-work

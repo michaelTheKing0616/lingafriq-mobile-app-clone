@@ -6,6 +6,16 @@ epic: E-P7-HUBS
 hub: Speak
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1"
+- "AC2 open: Roleplay mic sends the transcript to conversation mode instead of the roleplay turn."
+- "AC3 open: No scorer runs on roleplay; the fallback summary is opened with no results."
+- "AC4 open: Summary shows self-checked goals and turn counts; no server goal, politeness, or accuracy scores."
+- "AC5 open: In-scene summary has no unsure state; parse failures create a zero-accuracy placeholder turn."
+- "Live: lib/features/polie_workspace/mode_surface/polie_workspace_mode_roleplay.dart, lib/features/polie_workspace/mode_surface/polie_workspace_mode_roleplay_parts.dart, lib/features/polie_workspace/build_host/polie_workspace_host_handlers_2.dart"
+- "test/screens/ai_chat/conversation_analytics_test.dart"
+- "test/screens/tutor/speak_honesty_test.dart"
+- "Next: Route roleplay mic transcripts to sendRoleplayTurn, drop the placeholder turn, and render server scores or speakScoreLines unsure state in LingAiRoleplayScorecardBody."
 user_facing: true
 p0_area: true
 external_blockers: []

@@ -77,7 +77,16 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/avatars/contract/character_vm.dart"
+- "lib/avatars/contract/character_vm.schema.json"
+- "test/avatars/character_vm_contract_test.dart"
+- "docs/build/adr/ADR-030-character-vm.md"
+- "docs/build/adr/ADR-034.md"
+- "commit eaa4327b [P11-035] CharacterVM Dart bindings and CI riv contract test"
+- "Record: CharacterVM schema, Dart bindings, .riv CI contract test"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

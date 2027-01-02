@@ -66,7 +66,13 @@ risks: []
 gate: G8
 external_blockers:
 - EXT-01
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/test_adr_008.py"
+- "docs/build/adr/ADR-008-tts-vendors.md"
+- "commit 3e5aadac [P6-045] Record Stage-1 TTS vendors and non-commercial exclusions in ADR-008."
+- "Record: ADR-008: Stage-1 TTS vendors, licence exclusions, xh commissioned voice"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

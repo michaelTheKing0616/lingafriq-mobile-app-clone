@@ -35,6 +35,8 @@ acceptance_criteria:
 tags: []
 gate: G12
 status: Draft
+evidence:
+- "Members 2027-01-02: 2 Blocked-External, 8 Done, 1 Draft"
 skills:
   worker:
   - adaptive/13-agent-teams

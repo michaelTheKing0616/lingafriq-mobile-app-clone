@@ -85,7 +85,14 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/chat/first_dm_prompt_sheet.dart"
+- "test/screens/chat/first_dm_prompt_sheet_test.dart"
+- "lib/services/chat/wa_private_chat_service.dart"
+- "commit 18708a34 [P9-929] First-DM friction sheet and wiring for new-account chat limits."
+- "Record: newAccountLimits.ts, first_dm_prompt_sheet.dart, NEW_ACCOUNT_LIMIT + first-DM intro/accept"
 skills:
   worker:
   - prime/mobile-app-ui-design

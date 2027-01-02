@@ -209,3 +209,778 @@ P3-018,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled from CARD_STATUS.tsv; visua
 P3-001,build,T4,grok-5,n/a,n/a,1,pass,13 sourced baselines within the 12-search cap.
 P12-021,build,T4,grok-5,n/a,n/a,1,blocked,Blocked on EXT-27 human audit.
 P3-099,triage,T4,grok-5,n/a,n/a,1,draft,G3 gate stays open for the phase review.
+ADR-001,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-001.md; docs/build/DECISIONS.md
+ADR-002,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-002.md; docs/build/DECISIONS.md
+ADR-020,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-020-soft-currency-cowries.md; commit 745410b6 [P10-912] Monetisation CI lint and ADR-020 Cowries currency decision.
+ADR-021,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-021-analytics-north-star.md; commit 48fe29fb [P10-934] ADR-021 north-star metric and plan status for analytics dashboard.
+F-114,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/chat/private_chat_list_screen.dart; lib/screens/chat/private_chat_screen.dart
+P0-INT-02,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: .githooks/pre-commit; scripts/install_hooks.sh
+P0-INT-09,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/plan/archive_status_md.py; docs/archive/status/MANIFEST.csv
+P0-INT-10,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/plan/containment_index.py; docs/build/CONTAINMENT_EVIDENCE.md
+P1-010,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/integrity/app_attest_service.dart; android/app/build.gradle
+P1-022,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/home_screen.dart; lib/providers/age_policy_provider.dart
+P1-025,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 976e165c [P1-025] Plan status: snap signed uploads and hard expiry done.; Record: Hard-delete expired snaps, signed upload URLs, external URL reject (sna"
+P10-900,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/providers/gamification_provider.dart; lib/models/user_gamification_model.dart
+P10-901,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/gamification/competence_gamification.dart; docs/build/adr/ADR-032-avatar-economy-identity.md
+P10-902,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/models/user_gamification_model.dart; lib/providers/gamification_provider.dart
+P10-903,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/village/cowries_shop_screen.dart; lib/providers/gamification_provider.dart
+P10-904,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/village/preservation_fund_screen.dart; test/screens/preservation_fund_screen_test.dart
+P10-905,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/models/game_streak.dart; lib/widgets/gamification/streak_display_widget.dart
+P10-907,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/providers/hearts_provider.dart; lib/models/hearts_system_model.dart
+P10-908,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/providers/leaderboard_provider.dart; lib/screens/village/leagues_screen.dart
+P10-909,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/village/circle_quest_screen.dart; lib/screens/village/heritage_tree_screen.dart
+P10-910,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/gamification/gamification_widgets.dart; lib/screens/passport/cando_badge_screen.dart
+P10-911,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/village/flashcard_focus_screen.dart; test/screens/flashcard_focus_screen_test.dart
+P10-912,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/guardrails/monetisation_guard_test.dart; docs/build/adr/ADR-020-soft-currency-cowries.md
+P10-913,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/guardrails/p10_913_guardrails_test.dart; lib/gamification/gamification_guardrails.dart
+P10-914,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/passport/METHODOLOGY.md; lib/screens/passport/passport_credential_screen.dart
+P10-915,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/passport/passport_service.dart; lib/screens/passport/passport_credential_screen.dart
+P10-916,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/passport/passport_proctored_session_screen.dart; lib/services/passport/passport_service.dart
+P10-917,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/passport/passport_credential_screen.dart; commit 7a011ccb [P10-917] Share Open Badge from Passport credential screen
+P10-918,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/passport/passport_credential_screen.dart; commit b05a32ef [P10-918] review fix: log UI below-bar rescoring
+P10-919,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/privacy/DPIA.md; test/scripts/test_dpia_check.py
+P10-920,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/privacy/DATA_MAP.md; docs/privacy/RETENTION.yaml
+P10-921,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/privacy/RETENTION.yaml; commit 7a3a59fe [P10-921] Register purge_logs retention and mark card Done.
+P10-922,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/settings/privacy_settings_screen.dart; docs/build/adr/ADR-022-contributor-benefit-sharing.md
+P10-923,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/settings/privacy_settings_screen.dart; test/content/test_adr_022.py
+P10-924,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_adr_022.py; docs/build/adr/ADR-022-contributor-benefit-sharing.md
+P10-925,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/settings/privacy_settings_screen.dart; lib/screens/settings/data_export_screen.dart
+P10-927,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/privacy/PRIVACY_POLICY.md; lib/screens/settings/privacy_policy_screen.dart
+P10-930,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: schemas/analytics/events.v1.json; scripts/analytics/lint_schema.py
+P10-931,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/analytics_service.dart; lib/services/monitoring/performance_analytics.dart
+P10-932,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/analytics_service.dart; test/services/analytics_service_test.dart
+P10-933,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/analytics_aggregator.dart; lib/services/analytics_service.dart
+P10-934,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_adr_021.py; docs/build/adr/ADR-021-analytics-north-star.md
+P10-935,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-021-analytics-north-star.md; commit f5f8854d [P10-935] Mark card Done and update handoff next step
+P10-936,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/analytics/EFFICACY_STUDY_BRIEF.md; test/content/test_efficacy_study_brief.py
+P10-937,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_adr_023.py; commit 4616a06b [P10-937] Lock efficacy study languages to Yoruba and isiZulu
+P10-938,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/copy/lint_ui_strings.py; scripts/copy/banned_words.txt
+P10-939,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/copy/readability_gate.py; scripts/copy/name_continuity.py
+P10-940,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/l10n/app_en.arb; scripts/copy/error_copy_check.py
+P11-001,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_adr_031.py; docs/build/adr/ADR-031-persona-delivery-modes.md
+P11-002,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/personas/historical_persona_registry.dart; docs/build/personas/dossier_template.md
+P11-003,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/validation/response_validator.dart; lib/ai/personas/historical_roleplay_controller.dart
+P11-004,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/persona_cognition/epistemic_classifier.dart; commit 14c8fb8a [P11-004] Route persona epistemic checks through gateway horizon classifier.
+P11-005,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/personas/persona_claim_chip.dart; lib/l10n/app_en.arb
+P11-006,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/personas/roleplay_safety_filter.dart; docs/build/personas/sensitivity_rules.md
+P11-007,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/personas/persona_disclosure_badge.dart; lib/ai/personas/historical_roleplay_controller.dart
+P11-008,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/personas/historical_roleplay_controller.dart; lib/ai/persona_cognition/groq_two_pass_orchestrator.dart
+P11-009,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/providers/persona_providers.dart; test/persona/p11_009_kill_switch_test.dart
+P11-010,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/personas/dossiers/yaa_asantewaa.json; docs/build/adr/ADR-031-persona-delivery-modes.md
+P11-011,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/personas/dossiers/kwame_nkrumah.json; commit aebb90ee [P11-011] Kwame Nkrumah grounded dossier JSON for persona pipeline.
+P11-012,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/personas/dossiers/shaka_kasenzangakhona.json; commit 7837bb32 [P11-012] Shaka kaSenzangakhona persona dossier JSON
+P11-013,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/personas/dossiers/ahmed_baba.json; commit c2ea2709 [P11-013] Complete Ahmed Baba persona dossier for historian review
+P11-014,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/personas/dossiers/thomas_mofolo.json; commit 0a0920ad [P11-014] Grounded Thomas Mofolo dossier with sources and retrieval cards.
+P11-015,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/personas/personas.dart; test/ai/persona_packs_test.dart
+P11-016,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/personas/quests/yaa_asantewaa/quest.json; lib/ai/personas/quest_runner.dart
+P11-017,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/personas/quests/yaa_asantewaa/scene_chapter1.dart; test/ai/quest_chapter1_kneel_test.dart
+P11-018,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/personas/quests/yaa_asantewaa/chapter3.dart; lib/ai/personas/quests/yaa_asantewaa/sentence_builder.dart
+P11-019,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/personas/quests/yaa_asantewaa/debrief.dart; lib/ai/personas/quests/yaa_asantewaa/primary_source.json
+P11-020,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/personas/quests/beats_schema.dart; test/ai/beats_schema_test.dart
+P11-021,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/personas/teacher_assignment.dart; test/ai/teacher_assignment_test.dart
+P11-022,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/personas/voice_casting_brief.md; test/content/test_voice_casting_brief.py
+P11-029,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_adr_030.py; docs/build/adr/ADR-030-character-vm.md
+P11-030,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_adr_032.py; docs/build/adr/ADR-032-avatar-economy-identity.md
+P11-031,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-033.md; test/content/test_adr_033.py
+P11-032,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-034.md; test/content/test_adr_034.py
+P11-033,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-035.md; test/content/test_adr_035.py
+P11-034,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/avatars/cultural_design_bible.md; test/content/test_cultural_design_bible.py
+P11-035,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/avatars/contract/character_vm.dart; lib/avatars/contract/character_vm.schema.json
+P11-036,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/rive/avatars/CHANGELOG.md; scripts/avatars/check_riv_version.py
+P11-037,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/rive/avatars/lingafriq_cast.riv; test/avatar/contract_test.dart
+P11-038,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/avatars/check_layer_isolation.py; test/avatars/layer_isolation_test.dart
+P11-039,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/avatars/chip_artboard_spec.md; test/avatars/test_chip_artboard_spec.py
+P11-040,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/avatars/goldens/chip_golden_test.dart; commit 35a7f263 [P11-040] Golden chip renders at 32/48/64 for five expressions
+P11-041,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/rive/avatars/lingafriq_cast.riv; test/avatars/state_transition_test.dart
+P11-042,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/avatars/lipsync/phoneme_viseme_map.dart; lib/avatars/lipsync/timing_sidecar.dart
+P11-043,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/avatars/lipsync/viseme_scheduler.dart; lib/avatars/lipsync/rms_jaw.dart
+P11-045,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/rive/avatars/lingafriq_cast.riv; lib/avatars/customisation/slot_binding.dart
+P11-046,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/avatars/customisation/palette.dart; test/avatars/skin_tone_golden_test.dart
+P11-047,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/avatars/check_budgets.py; integration_test/avatars_perf_test.dart
+P11-048,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: pubspec.yaml; lib/main.dart
+P11-049,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/avatars/director/avatar_director.dart; test/avatars/director/avatar_director_test.dart
+P11-050,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/avatars/runtime/visibility_pause.dart; lib/avatars/runtime/chip_static.dart
+P11-051,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/avatars/a11y/avatar_semantics.dart; lib/l10n/app_en.arb
+P11-053,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/avatars/customisation/avatar_editor_screen.dart; lib/l10n/app_en.arb
+P11-054,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/avatars/customisation/unlock_client.dart; test/avatars/customisation/unlock_client_test.dart
+P11-055,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/avatars/share/sticker_generator.dart; lib/avatars/share/speaking_card.dart
+P12-001,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: pubspec.yaml; assets/data/lingafriq_authentic_curriculum_a1.json
+P12-002,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: pubspec.yaml; assets/fonts
+P12-003,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: pubspec.yaml; lib/content
+P12-005,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/ai_chat/polie_workspace_screen.dart; lib/features/polie_workspace
+P12-006,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/providers/ai_chat_provider_groq.dart; lib/providers/api_provider.dart
+P12-007,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/providers/game_provider.dart; lib/features/games/providers
+P12-008,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens; scripts/ci/dead_screen_report.py
+P12-009,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/images; assets/rive
+P12-010,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: analysis_options.yaml; scripts/ci/list_virtualisation_check.py
+P12-011,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/providers; test/perf/rebuild_count_test.dart
+P12-012,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/main.dart; integration_test/cold_start_test.dart
+P12-013,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: integration_test/frame_cost_test.dart; scripts/perf/frame_budget.sh
+P12-014,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/loadtest/api_read_p95.js; scripts/loadtest/profiles/reads.json
+P12-015,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/loadtest/chat_delivery_p95.js; scripts/loadtest/profiles/chat.json
+P12-016,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: .github/workflows/staged-rollout.yml; .github/workflows/build-and-release.yml
+P12-018,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/release/mongo_pit_restore_drill_test.py; .github/workflows/mongo-pit-restore-drill.yml
+P12-019,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: integration_test/chaos_offline_test.dart; test/chaos/network_fault_injector.dart
+P12-020,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/db/p12_020_migration_drill_test.dart; test/release/local_migration_drill_test.py
+P12-022,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/release/release_readiness_checklist_test.py; scripts/release/release_readiness_checklist.py
+P13-001,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/content/later_wave_admission.py; content/templates/later_wave_language.yaml
+P13-002,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/content/lanfrica_discovery.py; test/content/lanfrica_discovery_test.py
+P13-003,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/content/lexicon_gate.py; test/content/lexicon_gate_test.py
+P13-004,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_p13_004_moonshot_start_gate.py; docs/build/adr/ADR-037-moonshot-start-gate.md
+P13-005,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_p13_004_moonshot_start_gate.py; test/content/test_p13_005_living_archive_path.py
+P13-007,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_p13_007_grandma_mode.py; docs/build/adr/ADR-037-moonshot-start-gate.md
+P2-031,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 18bcfeb8 [P2-031] Mark health probes card Done and refresh handoff.; Record: Health/readiness probes, SIGTERM drain (`health.controller.ts`, `health.prob"
+P3-005,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/design/ADR-012.md
+P3-007,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: design/tokens/tokens.json; tool/design/gen_tokens.dart
+P3-008,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: design/tokens/tokens.json; design/tokens/color_roles.md
+P3-009,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: design/tokens/tokens.json; test/design/spacing_scale_test.dart
+P3-010,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: design/tokens/tokens.json; test/design/motion_tokens_test.dart
+P3-011,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: pubspec.yaml; lib/design/typography.dart
+P3-012,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: design/tokens/tokens.json; lib/design/typography.dart
+P3-013,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/lint/token_compliance.py; scripts/lint/token_baseline.json
+P3-014,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/utils/african_theme.dart; lib/utils/app_colors.dart
+P3-015,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/design/screens/today_path_lesson.md; test/design/today_path_lesson_frames_test.dart
+P3-016,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/design/screens/tone_wordcard_lens.md; test/design/tone_wordcard_lens_frames_test.dart
+P3-017,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/design/screens/village_arcade_polie.md; test/design/village_arcade_polie_frames_test.dart
+P3-027,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/lint/honest_copy.py; test/scripts/honest_copy_test.py
+P3-035,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/design/text/target_text.dart; lib/design/text/diacritic_keyboard.dart
+P3-089,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/lint/contrast_check.py; test/design/color_contrast_test.dart
+P3-093,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/design/a11y/reading_option.dart; lib/design/typography.dart
+P4-048,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/linters/anglicisation.py; tools/content_engine/tests/test_anglicisation.py
+P4-056,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/pipeline/generation_guard.py; tools/content_engine/tests/test_generation_guard.py
+P4-057,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/pipeline/crosscheck.py; tools/content_engine/tests/test_crosscheck.py
+P4-058,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/pipeline/entailment.py; tools/content_engine/tests/test_entailment.py
+P4-059,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/pipeline/backtranslate.py; tools/content_engine/tests/test_backtranslate.py
+P4-060,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/pipeline/stage_lint.py; tools/content_engine/tests/test_stage_lint.py
+P4-061,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/pipeline/tone_agreement.py; tools/content_engine/tests/test_tone_agreement.py
+P4-063,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/pipeline/scoring.py; tools/content_engine/tests/test_scoring.py
+P4-064,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/pipeline/routing.py; tools/content_engine/tests/test_routing.py
+P4-065,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/pipeline/highrisk.py; tools/content_engine/tests/test_highrisk.py
+P4-066,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/pipeline/calibration.py; tools/content_engine/tests/test_calibration.py
+P4-068,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/tests/matrix/test_what_catches_what.py; tools/content_engine/tests/matrix/fixtures.yaml
+P4-070,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/tests/job_service.test.ts; tools/content_engine/tests/studio_core.test.ts
+P4-072,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/tests/studio_lexiconEditor.test.ts; docs/build/verification/P4-080-2026-10-25.md
+P4-073,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/tests/studio_generationJobs.test.ts; docs/build/verification/P4-080-2026-10-25.md
+P4-074,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/tests/studio_verificationReport.test.ts; docs/build/verification/P4-080-2026-10-25.md
+P4-075,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/tests/studio_reviewQueues.test.ts; docs/build/verification/P4-080-2026-10-25.md
+P4-076,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/tests/studio_contentPacks.test.ts; docs/build/verification/P4-080-2026-10-25.md
+P4-077,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/tests/studio_packRollout.test.ts; docs/build/verification/P4-080-2026-10-25.md
+P4-078,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/tests/studio_qualityDashboard.test.ts; docs/build/verification/P4-080-2026-10-25.md
+P4-079,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/tests/studio_paymentsExport.test.ts; docs/build/verification/P4-080-2026-10-25.md
+P4-081,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/legacy/quarantine.py; tools/content_engine/tests/test_legacy_quarantine.py
+P4-084,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/legacy/tone_claims.py; tools/content_engine/tests/test_legacy_tone_claims.py
+P4-085,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/legacy/dialogues.py; tools/content_engine/tests/test_legacy_dialogues.py
+P4-086,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/legacy/structure.py; tools/content_engine/tests/test_legacy_structure.py
+P4-087,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/legacy/ui_strings.py; tools/content_engine/tests/test_legacy_ui_strings.py
+P4-100,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: schemas/v2/content/common.schema.json; tools/content_pipeline/schema_loader.py
+P4-101,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: schemas/v2/content/lexeme.schema.json; test/content/test_lexeme_schema.py
+P4-102,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: schemas/v2/content/pattern.schema.json; schemas/v2/content/dialogue.schema.json
+P4-103,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: schemas/v2/content/item.schema.json; test/content/test_item_schema.py
+P4-104,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: schemas/v2/content/culture_card.schema.json; test/content/test_culture_card_schema.py
+P4-105,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/pack_builder.py; tools/content_pipeline/pack_signing.py
+P4-106,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/validate_content.py; tools/content_pipeline/placeholder_patterns.py
+P4-107,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/migrate_legacy_bundles.py; tools/export_backend_content_packs.py
+P4-110,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/readiness.py; schemas/v2/language_readiness.schema.json
+P4-112,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/language_registry.py; schemas/v2/language_registry.schema.json
+P4-113,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/content/stage1_coverage.json; schemas/v2/vendor_coverage.schema.json
+P4-116,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: schemas/v2/content/lexeme.schema.json; schemas/v2/content/common.schema.json
+P4-120,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/language_kit.py; schemas/v2/language_kit.schema.json
+P4-121,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/ai_bootstrap.py; tools/content_pipeline/tone_suggest.py
+P4-122,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/native_validation.py; schemas/v2/review_record.schema.json
+P4-123,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/audio_ingest.py; tools/content_pipeline/forced_align.py
+P4-124,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/speech_eval.py; assets/content/eval/README.md
+P4-125,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/pilot_gate.py; tools/content_pipeline/readiness.py
+P4-126,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/squad_capacity.py; test/content/test_squad_capacity.py
+P4-130,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/syllabus_spec.py; schemas/v2/syllabus.schema.json
+P4-131,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/drafting_policy.py; tools/content_pipeline/grounded_prompt.py
+P4-132,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/review_assignment.py; tools/content_pipeline/review_agreement.py
+P4-133,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/voice_coverage.py; tools/content_pipeline/listen_qa.py
+P4-134,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/item_stats.py; test/content/test_item_stats.py
+P4-135,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/report_item_button.dart; lib/services/content/item_report_service.dart
+P4-136,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/content/pack_updater.dart; test/pack_updater_test.dart
+P4-140,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/target_text.dart; lib/widgets/tone_lens.dart
+P4-141,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/diacritic_keyboard_bar.dart; assets/content/keyboard_layouts.json
+P4-142,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/learning/answer_matcher.dart; test/answer_matcher_test.dart
+P4-150,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 78bcf783 [P4-150] Mark studio RBAC card done and update handoff queue.; Record: Studio RBAC: ten roles, language-scoped leads, server 403, SELF_APPROVAL_"
+P4-151,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit a8b0db84 [P4-151] Mark content review workflow card done and update handoff.; Record: Content review workflow state machine (content_workflow.service.ts,"
+P4-152,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 5e9a158a [P4-152] Mark workflow audit trail card done and point handoff to P4-153.; Record: Append-only workflow audit events + admin AuditTrail viewer (
+P4-153,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/native_verification; lib/services/native_verification/REMOVAL_DECISION.md
+P4-154,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 686a5dec [P4-154] Mark studio tone text field card Done and point handoff to P4-155.; Record: ToneTextField + DiacriticPalette + ToneLensPreview, NFC, st"
+P4-155,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 7663d868 [P4-155] Mark card Done and point handoff to P4-156.; Record: AlignmentView waveform seek + DialogueEditor turns/audio/tone (admin)
+P4-156,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit e9b4055a [P4-156] Mark card done and point handoff to P4-157.; Record: Minimal-pair linker and can-do mapper (MinimalPairLinker.tsx, CanDoMapper.tsx)"
+P4-157,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_pipeline/preview_contract.json; commit 726cbde6 [P4-157] Shared preview contract for studio–app renderer parity.
+P4-158,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 37c9f1dc [P4-158] Mark item quality metrics dashboard done; handoff points to P4-159.; Record: Item/agreement/audio metrics dashboard (quality_metrics.se
+P4-159,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 5e13eab3 [P4-159] Mark card Done and point handoff to P4-160.; Record: Problem queue, placeholder scan, ARB i18n coverage (ProblemQueue.tsx, i18n_coverag"
+P4-160,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 001ca44d [P4-160] Mark moderation console card done and advance handoff.; Record: Moderation console queues, actions, appeals (moderation_actions.service"
+P4-161,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit ffd7d94e [P4-161] Mark escalation card Done and point handoff to P4-162.; Record: Law-enforcement escalation workflow, CSAM trained-staff gate, encrypted"
+P4-162,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit a1b1a895 [P4-162] Mark persona console card done and point handoff to P4-163.; Record: Admin persona console: dossiers, claims audit, evals, kill switch "
+P4-163,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-007-ai-gateway.md; commit c83f56e1 [P4-163] Mark prompt registry card done and point handoff to P4-164.
+P4-164,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-007-ai-gateway.md; commit c67af532 [P4-164] Mark card done and point handoff to P4-165.
+P4-165,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 9164c19d [P4-165] Mark studio React/Vite upgrade and typed OpenAPI client done.; Record: React 19.3.1/Vite 8.3.5; OpenAPI typed client + CI stale check (
+P4-166,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit b3c1492e [P4-166] Mark staff SSO/2FA card done and point handoff to P4-167.; Record: Staff SSO, mandatory 2FA, httpOnly cookie sessions (`staff_auth.rout"
+P4-167,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 90ed4ec2 [P4-167] Mark admin Playwright e2e card done and advance handoff to P4-168.; Record: Playwright e2e: staff 2FA, draft/workflow mocks, 33-page sm"
+P4-169,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content_engine/curriculum/import_packs.py; tools/content_engine/tests/test_import_packs.py
+P5-001,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/plan/legacy_curriculum_audit.py; commit 2a494530 [P5-001] Add legacy curriculum audit script with reference sizing checks.
+P5-002,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/placeholder_linter.py; test/content/placeholder_linter_test.py
+P5-003,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/grammar_template_blocker.py; test/content/grammar_template_blocker_test.py
+P5-004,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/wordcard_rebuild.py; test/content/wordcard_rebuild_test.py
+P5-005,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/audio_manifest_build.py; pubspec.yaml
+P5-006,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/l10n/app_yo.arb; test/l10n/arb_parity_test.dart
+P5-008,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: schemas/v2/item.schema.json; tools/content/item_validator.py
+P5-009,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/content/label_state.dart; test/content/label_state_test.dart
+P5-010,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/content_label_badge.dart; lib/l10n/app_en.arb
+P5-011,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/label_rules_test.py; tools/content/label_rules.py
+P5-012,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/report_mistake_sheet.dart; test/widgets/report_mistake_sheet_test.dart
+P5-013,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/content/under_review.dart; test/content/autohide_test.dart
+P5-014,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: schemas/v2/cando.schema.json; assets/data/cando_map.json
+P5-015,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/learning/skill_graph/can_do_mastery.dart; test/learning/can_do_mastery_test.dart
+P5-016,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/lexicon_select.py; test/content/lexicon_a1_test.py
+P5-017,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/tone_anchor_check.py; test/content/tone_anchor_test.py
+P5-018,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/spiral_planner.py; lib/learning/scheduling/exposure_plan.dart
+P5-019,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/learning/scheduling/fsrs6_scheduler.dart; test/learning/fsrs6_test.dart
+P5-020,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: schemas/v2/pattern.schema.json; tools/content/pattern_linter.py
+P5-021,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/data/patterns/yo.json; test/content/pattern_yo_test.py
+P5-022,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/data/patterns/sw.json; test/content/pattern_sw_test.py
+P5-023,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/data/patterns/zu.json; test/content/pattern_zu_test.py
+P5-024,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/data/patterns/ig.json; assets/data/patterns/ha.json
+P5-025,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/lessons/grammar_aha_card.dart; test/lessons/grammar_aha_card_test.dart
+P5-026,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/lessons/tone_perception_drill.dart; assets/data/tone/minimal_pairs.json
+P5-027,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/learning/pronunciation/tone_models.dart; assets/data/tone/models.json
+P5-028,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/lessons/sound_drill.dart; assets/data/sound/clicks_vowels.json
+P5-029,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/lessons/tone_production_drill.dart; test/lessons/tone_production_test.dart
+P5-030,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/dialogue_linter.py; test/content/dialogue_test.py
+P5-031,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/learning/adaptive/difficulty_controller.dart; test/learning/difficulty_test.dart
+P5-032,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/content_graph_features.yaml; tools/content/graph_map_check.py
+P5-033,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/persona_grounding.dart; test/ai/persona_grounding_test.dart
+P5-034,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/culture_linter.py; test/content/culture_test.py
+P5-035,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/proverb_gate.py; test/content/proverb_gate_test.py
+P5-036,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/register_gate.py; test/content/register_test.py
+P5-039,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: schemas/v2/item.schema.json; tools/content/dialect_check.py
+P5-040,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/pidgin_anglicisation.py; test/content/pidgin_test.py
+P5-041,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/target_text.dart; lib/widgets/tone_lens.dart
+P5-042,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/diacritic_keyboard_bar.dart; assets/data/keyboard/layouts.json
+P5-043,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/learning/grading/diacritic_grader.dart; test/learning/diacritic_grader_test.dart
+P5-044,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/review_router.py; test/content/review_router_test.py
+P5-045,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/calibration_kappa.py; test/content/calibration_kappa_test.py
+P5-046,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/blind_sampler.py; test/content/blind_sampler_test.py
+P5-047,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/quality_report_screen.dart; test/screens/quality_report_test.dart
+P5-048,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/irt_stats.py; test/content/irt_stats_test.py
+P5-051,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/tier_c_beta_verification_test.py; tools/content/tier_c_beta_verification.py
+P5-055,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/wave_label_rules.py; test/content/wave_label_rules_test.py
+P5-056,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/content/phase2_a2_promotion_ledger.json; commit dec6593d [P5-056] Mark promotion card Done and refresh handoff pointer.
+P5-057,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/suggest_fix_sheet.dart; commit c16d409e [P5-057] review fix: wire suggest-fix route to sheet
+P5-058,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/audio_coverage_gate.py; test/content/audio_coverage_test.py
+P5-059,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/audio/gate_runner.py; tools/audio/f0_tone_proxy.py
+P5-060,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/tts/yo_tts.dart; tools/audio/yo_listen_check.py
+P5-061,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/tts/ig_tts.dart; tools/audio/ig_listen_check.py
+P5-063,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/data/audio/licensed_human.json; tools/audio/licensed_audio_register.py
+P5-064,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/tts/pcm_tts.dart; test/audio/pcm_tts_test.dart
+P5-065,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/audio/sw_tts_decision_test.py; test/audio/sw_tts_test.dart
+P5-066,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/tts/sw_tts.dart; test/audio/sw_tts_test.dart
+P5-068,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/audio/xh_voice_decision_test.py; assets/data/audio/xh_voice_decision.json
+P5-069,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/audio/xh_interim_match.py; test/audio/xh_interim_test.py
+P5-071,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/audio/interim_tts_cost_verify_test.py; test/audio/intron_tts_quote_test.py
+P5-072,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/audio/exposure_rank.py; test/audio/exposure_rank_test.py
+P5-073,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/audio/export_scripts.py; test/audio/export_scripts_test.py
+P5-074,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/content/phase4_scale_plan_decision.json; commit 31c7a9e6 [P5-074] Mark card Done and point handoff queue at P5-075.
+P5-075,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/tts/dynamic_tts_label.dart; test/audio/dynamic_tts_label_test.dart
+P5-076,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/phase0_foundations_exit.py; test/content/phase0_foundations_exit_test.py
+P5-077,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/phase1_a1_beta_exit_test.py; assets/content/phase1_a1_beta_ledger.json
+P5-078,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/phase2_a2_promotion_exit_test.py; assets/content/phase2_a2_promotion_ledger.json
+P5-079,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/phase3_b1_wave2_l0_exit_test.py; assets/content/phase3_b1_wave2_l0_ledger.json
+P5-081,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/lexicon_select.py; test/content/lexicon_a2_test.py
+P5-082,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/content/lexicon_select.py; test/content/lexicon_b1_test.py
+P5-083,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/lessons/script_track.dart; test/lessons/script_track_test.dart
+P5-084,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/lessons/stroke_order_view.dart; lib/lessons/handwriting_practice.dart
+P5-085,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/phase1_machine_pipeline_throughput_test.py; assets/content/llm_generation_cost_ledger.json
+P5-087,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/phase1_publishable_throughput_test.py; assets/content/phase1_publishable_throughput_ledger.json
+P5-088,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/llm_generation_cost_verify_test.py; assets/content/llm_generation_cost_ledger.json
+P5-091,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/audio/interim_tts_cost_verify_test.py; assets/content/interim_tts_cost_ledger.json
+P5-092,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/data_licence_cost_verify_test.py; assets/content/data_licence_cost_ledger.json
+P5-093,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/reference_books_cost_verify_test.py; assets/content/reference_books_cost_ledger.json
+P5-094,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/stage1_all_in_cost_rollup_test.py; assets/content/stage1_all_in_cost_ledger.json
+P6-001,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_adr_007.py; docs/build/adr/ADR-007-ai-gateway.md
+P6-002,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_adr_007.py; docs/build/adr/ADR-007-ai-gateway.md
+P6-003,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit affd1ba5 [P6-003] Mark prompt registry card done and point handoff to P6-004.; Record: Server-owned versioned prompt registry (ai-gateway/prompts)
+P6-004,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 6c30e223 [P6-004] Mark card Done and point handoff to P6-005.; Record: JSON-schema structured output with retries (structured.ts, mode schemas)"
+P6-005,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 3e304926 [P6-005] Mark card Done and update handoff next step.; Record: Tier daily budgets in ai-gateway/quota.ts; gateway reads tier from entitlement
+P6-006,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 583d9d66 [P6-006] Mark card Done and point handoff to P6-007.; Record: Per-mode monthly cost budgets with 80% alert and economy degrade (costBudget.ts, p"
+P6-007,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 37a34fd5 [P6-007] Mark card Done and update handoff next step.; Record: Kill switches + per-mode flags (killSwitch.ts, flags.ts, admin-ai.route.ts)"
+P6-008,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 96cf5246 [P6-008] Mark card Done and update handoff next step.; Record: Ground prompts in curriculum KG and learner model (curriculumKg.ts, learnerModel."
+P6-009,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit faeb58b9 [P6-009] Mark card Done and point handoff to P6-010.; Record: Build persona source index retrieval (personaIndex.ts)
+P6-010,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 5d9b11ce [P6-010] Handoff and card status for lexicon-bound gateway validation.; Record: lexiconConstraint.ts + outputValidator.ts: L0–L1 prompt constrai
+P6-011,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 81b44435 [P6-011] Mark gateway router card done and update handoff.
+P6-012,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/licence_register.csv; commit c1270f82 [P6-012] Add gateway licence register CSV and mark card Done.
+P6-013,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 94cdc5d1 [P6-013] Mark gateway deterministic cache card done in plan handoff.; Record: Cache deterministic outputs in gateway (`cache.ts`, tutor_explain/"
+P6-014,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit f3b37dd4 [P6-014] Mark gateway safety card Done and point handoff to P6-015.; Record: Input/output safety classifiers, age-tier policy, fail-closed (safe"
+P6-015,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 1ea575f7 [P6-015] Mark card Done and point handoff to P6-016.; Record: Scrub PII and log without PII (pii/scrub.ts, logging.ts)"
+P6-016,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 06087411 [P6-016] Mark gateway telemetry card done in plan handoff.; Record: Emit traces, token cost, latency and eval samples (telemetry.ts, evalSampler"
+P6-017,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/ai_gateway_client.dart; commit 2eb09f8b [P6-017] Mark gateway SSE streaming card done in plan handoff.
+P6-018,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/ai/persona_cognition/; lib/ai/persona_cognition/groq_two_pass_orchestrator.dart
+P6-019,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/providers/ai_chat_provider_groq.dart; lib/screens/ai_chat/polie_workspace_screen.dart
+P6-020,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-007-ai-gateway.md; commit ff761c6e [P6-020] Mark gateway STT card done and update handoff next step.
+P6-021,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit aea50ebf [P6-021] Mark Omnilingual ASR worker card done in plan handoff.; Record: Self-host Omnilingual ASR worker + gateway primary flag (speech-service
+P6-022,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-033.md; commit d971480b [P6-022] Mark forced aligner card Done and update handoff next step.
+P6-023,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 11d5bf48 [P6-023] Mark card Done and point handoff to P6-024.; Record: Build Polie Conversation mode with level grounding (modes/conversation.ts, convers"
+P6-024,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 1192f859 [P6-024] Mark scenario roleplay card Done and point handoff to P6-025.; Record: Scenario roleplay: roleplay.ts, scenarios/catalog, scenario_unap"
+P6-025,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 386c943e [P6-025] Mark card Done and point handoff to P6-026.; Record: Tutor Explain mode: pattern-library RAG, L1 answer, pattern id citation (tutorExpl"
+P6-026,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/utils/diacritics_enforcer.dart; test/utils/diacritics_enforcer_test.dart
+P6-027,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/story/; lib/screens/story/story_library.dart
+P6-028,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/tutor/tutor_pronunciation_mode_screen.dart; test/tutor/p6_028_shadowing_scorer_test.dart
+P6-029,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 0107f569 [P6-029] Mark card Done and point handoff to P6-030.; Record: Translator-with-teaching: pair gate, translate.md, meaning_preservation eval (tran"
+P6-030,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/translate/; test/translate/live_translate_confidence_test.dart
+P6-031,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 3326eb25 [P6-031] Mark server-side scorer card Done and refresh handoff next step.; Record: Stand up server-side scorer service (scorer/api.py, score.rou"
+P6-032,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 3335a7f0 [P6-032] Mark card Done and point handoff to P6-033.; Record: Fine-tune Omnilingual CTC per language (finetune.py, licence_check.py; fixture tra"
+P6-033,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit f3f91753 [P6-033] Mark card Done and point next build to P6-034.; Record: Compute GOP segmental scores with learner advice (gop.py, advice_map.py, test_g"
+P6-034,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 3540bd05 [P6-034] Mark F0 extraction card done in plan handoff.; Record: Extract F0 and normalise per speaker in semitones (f0.py, normalise.py, test_f0."
+P6-035,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 1ff1a139 [P6-035] Mark card Done and refresh handoff next step.; Record: Compare per-syllable contour to native reference (syllable_contour.py, tone_clas"
+P6-036,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 3fa4ec9c [P6-036] Mark card Done and point handoff to P6-037.; Record: Support Yoruba H/M/L with glides and Twi H/L (tones/yoruba.py, tones/twi.py)"
+P6-037,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit f9cd2cc7 [P6-037] Mark card Done and point handoff at P6-038.; Record: Support Igbo downstep, Hausa falling and Zulu depressors (igbo.py, hausa.py, zulu."
+P6-038,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/games/gamekit_speaking_scorer_test.dart; test/games/tone_forge/tone_forge_score_lang_test.dart
+P6-039,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/pronunciation/tone_overlay_view.dart; lib/widgets/pitch_contour_painter.dart
+P6-040,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit abfc6263 [P6-040] Mark fluency scorer card done and update handoff.; Record: Fluency rate, pauses, self-repairs (fluency.py)"
+P6-041,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/rating_console/; tools/rating_console/index.html
+P6-042,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 151af4f8 [P6-042] Mark scorer calibration card done and update handoff.; Record: Calibrate scorer to native ratings (calibration.py, scorer_real.yaml)"
+P6-043,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit bfa980ab [P6-043] Mark honesty scorer card done and point handoff to P6-044.; Record: Enforce honesty rules: quality.py clipping/SNR, honesty.py unsure/r"
+P6-044,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 725fc1d8 [P6-044] Mark Omnilingual offline verification done in plan and decisions.; Record: Verify Omnilingual 300M offline (offline_omnilingual_verify.
+P6-045,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_adr_008.py; docs/build/adr/ADR-008-tts-vendors.md
+P6-046,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-008-tts-vendors.md; commit 41660b1f [P6-046] Mark tone-accuracy voice gate card done and update handoff.
+P6-047,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/enhanced_tts_service.dart; test/services/enhanced_tts_service_test.dart
+P6-048,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-008-tts-vendors.md; commit ca433556 [P6-048] Mark commissioned-voice TTS fine-tune pipeline Done in plan.
+P6-049,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 6d1ce62c [P6-049] Mark Yoruba gateway TTS card done and point handoff to P6-050.; Record: Yoruba gateway TTS Intron→Spitch behind voiceGate (providers/yo
+P6-050,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 99695ee7 [P6-050] Mark card Done and update handoff next step.; Record: Igbo gateway TTS Intron→Spitch behind voiceGate (providers/ig.ts)
+P6-051,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 99690a41 [P6-051] Mark Hausa gateway TTS card Done in plan handoff.; Record: Hausa gateway TTS Intron→Spitch→ElevenLabs v3 behind voiceGate (providers/ha
+P6-052,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 96de67c2 [P6-052] Mark card Done and point handoff to P6-053.; Record: Ship Nigerian Pidgin TTS voice behind tone-accuracy gate (providers/pcm.ts, voiceG"
+P6-053,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit a1c98d56 [P6-053] Mark Swahili gateway TTS card done and point handoff to P6-054.; Record: Ship Swahili TTS voice behind tone-accuracy gate (providers/sw
+P6-054,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 48e60b76 [P6-054] Mark isiZulu gateway TTS card done in plan handoff.; Record: Ship isiZulu TTS voice behind tone-accuracy gate (providers/zu.ts, voiceGa"
+P6-056,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: evals/thresholds.yaml; commit 59cde5b3 [P6-056] Mark gateway eval harness done; next build P6-023.
+P6-057,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 41e0c93e [P6-057] Mark card Done and refresh HANDOFF next backend step.; Record: Define eval set schema requiring 300 items per language (evals/schema/it
+P6-065,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 190a28ef [P6-065] Mark diacritic metric done and refresh handoff queue.; Record: Add diacritic completeness metric (evals/metrics/diacritics.ts)
+P6-066,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 12b00e54 [P6-066] Mark card Done and point next build to P6-067.; Record: Add out-of-level vocabulary rate metric (evals/metrics/outOfLevel.ts)
+P6-067,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 934389ec [P6-067] Mark card Done and point handoff to P6-068.; Record: Culture factuality eval metric (cultureFactuality.ts, per-language accuracy)"
+P6-068,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 74cd866b [P6-068] Mark refusal metric card Done and update handoff.; Record: Add refusal correctness metric (evals/metrics/refusal.ts)
+P6-069,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit b6987612 [P6-069] Mark persona fidelity eval card done and point handoff to P6-071.; Record: Add persona fidelity metric (evals/metrics/personaFidelity.t
+P6-070,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/rating_console/; tools/rating_console/index.html
+P6-071,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 3835e16c [P6-071] Gate L2 content per language until native eval thresholds pass.; Record: L2 content gate: l2_language_gate.yaml, evals/gates/l2.ts, lan"
+P6-072,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/bakeoff_report.md; commit d83eca4f [P6-072] Mark bakeoff card done and refresh handoff next step.
+P6-073,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 1bcfb565 [P6-073] Mark card Done and point handoff to P6-074.; Record: Licensed open LLM finetune: manifest gate, diacritic promotion, route artefact (ml"
+P6-074,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/asr_eval_report.md; commit 4886ada7 [P6-074] ASR eval report and handoff status.
+P6-075,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/realtime_voice_client.dart; test/content/test_adr_007.py
+P6-076,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 5d50348e [P6-076] Mark card Done and point handoff to P6-077.; Record: Per-language VAD thresholds + tonal pitch-drop gate (vad.ts, endOfTurn.ts)"
+P6-077,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 7cb9e860 [P6-077] Mark streaming STT card done and point handoff to P6-078.; Record: Stream STT inside realtime pipeline (streamingStt.ts, partials + fal"
+P6-078,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 8b207bee [P6-078] Mark card Done and update handoff next step.; Record: Stream LLM output into streaming TTS to client (llmTtsPipe.ts)
+P6-079,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/realtime_voice_client.dart; test/services/realtime_voice_client_test.dart
+P6-081,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/avatar/lip_sync_driver.dart; test/avatar/lip_sync_driver_test.dart
+P6-082,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit e0d8ea6b [P6-082] Mark card Done and point handoff to P6-083.; Record: Allow speech-native realtime models only after blind tests (nativeModelGate.ts, re"
+P6-083,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/realtime_voice_client.dart; lib/screens/voice/ptt_button.dart
+P6-084,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/realtime_voice_client.dart; test/services/realtime_voice_client_test.dart
+P6-085,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/lens/point_say_audio.dart; lib/services/voice/tts_service.dart
+P6-086,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-007-ai-gateway.md; docs/build/adr/ADR-009-lens-point-and-say.md
+P7-900,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_p7_900.py; docs/build/adr/ADR-009-lens-point-and-say.md
+P7-901,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_adr_013.py; docs/build/adr/ADR-013-two-layer-living-lexicon.md
+P7-902,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/ar/point_and_say_screen.dart; lib/screens/lens/lens_screen.dart
+P7-903,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/lens/on_device_detector.dart; lib/services/lens/object_set_mapper.dart
+P7-904,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/lens/server_recognizer.dart; test/services/lens/server_recognizer_test.dart
+P7-905,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/hybrid_polie/translation_service.dart; lib/services/lens/lexicon_label_resolver.dart
+P7-906,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/lens/word_card_builder.dart; lib/models/lens_word_card.dart
+P7-907,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/lens/lens_word_card.dart; lib/widgets/tone_contour_line.dart
+P7-908,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/lens/lens_speak_controller.dart; lib/services/lens/lens_scoring_client.dart
+P7-909,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/lens/lens_collection_service.dart; lib/screens/lens/lens_collection_screen.dart
+P7-910,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/lens/home_safari_service.dart; lib/screens/today/home_safari_card.dart
+P7-911,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/lens/lens_clip_service.dart; lib/services/lens/face_blur.dart
+P7-913,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/offline/point_and_say_queue_service.dart; lib/services/lens/lens_offline_pack_service.dart
+P7-914,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/lens/lens_privacy_policy.dart; lib/services/lens/lens_photo_store.dart
+P7-915,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/app_top_bar.dart; lib/screens/learn/object_lessons.dart
+P7-916,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: schemas/verified_lexicon.schema.json; lib/models/verified_lexeme.dart
+P7-917,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/lexicon_audio_client.dart; test/services/lexicon_audio_client_test.dart
+P7-918,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit d38f9e3b [P7-918] Mark two-layer lexicon migration card done in plan handoff.; Record: Merge admin lexicon and user entries (lexiconMigration.service.ts,"
+P7-919,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/vocabulary/living_dictionary_screen.dart; lib/services/learning/living_dictionary_service.dart
+P7-920,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/village/verify_queue_screen.dart; lib/services/lexicon_suggest_client.dart
+P7-921,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/lexicon_correction_client.dart; test/services/lexicon_correction_client_test.dart
+P7-922,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/word_card_sheet.dart; lib/widgets/tone_lens_contour.dart
+P7-923,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/lexicon_selectable_text.dart; lib/services/lexicon_lookup_service.dart
+P7-924,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/vocabulary/lexicon_entry_screen.dart; test/screens/vocabulary/lexicon_entry_screen_test.dart
+P7-925,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/search/global_search_screen.dart; lib/services/lexicon_search_service.dart
+P7-926,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/today/word_of_the_day_card.dart; lib/services/word_of_the_day_service.dart
+P7-927,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/same_idea_view.dart; lib/services/multilingual_relay_lexicon.dart
+P7-928,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/offline/lexicon_pack_service.dart; test/services/offline/lexicon_pack_service_test.dart
+P7-929,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/learn/words_tab.dart; lib/screens/lens/lens_results_lexicon_link.dart
+P7-931,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/tutorials/perception_check.dart; test/screens/tutorials/perception_check_test.dart
+P7-933,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/tutorials/sound_tutorials_screen.dart; lib/services/tutorials/sound_tutorial_repo.dart
+P7-934,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/tutorials/p7_934.json; test/content/p7_934_test.dart
+P7-935,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/tutorials/p7_935.json; test/content/p7_935_test.dart
+P7-936,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/tutorials/p7_936.json; test/content/p7_936_test.dart
+P7-937,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/tutorials/p7_937.json; test/content/p7_937_test.dart
+P7-938,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/tutorials/p7_938.json; test/content/p7_938_test.dart
+P7-939,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/tutorials/p7_939.json; test/content/p7_939_test.dart
+P7-940,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/tutorials/keyboard_bar_tutorial.dart; lib/widgets/lingafriq_keyboard_bar.dart
+P7-941,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/tutorials/minimal_pair_demo.dart; assets/tutorials/minimal_pairs.json
+P7-942,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: assets/tutorials/culture_greetings.json; assets/tutorials/culture_naming.json
+P7-943,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/tutorials/jit_coaching_service.dart; lib/widgets/coaching_tip.dart
+P7-944,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: integration_test/p7_944_ml_kit_ocr_capture_test.dart; test/services/lens/diacritic_restorer_test.dart
+P7-945,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/ar/point_and_say_screen.dart; lib/services/lens/on_device_object_classifier.dart
+P7-946,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/lens/point_say_dictionary.dart; lib/screens/ar/point_and_say_screen.dart
+P7-947,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: tools/point_say/finetune.py; tools/point_say/eval_heldout.py
+P7-949,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/learner/lesson_pacing.dart; lib/screens/learn/lesson_session_screen.dart
+P7-950,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/ar/point_and_say_screen.dart; lib/services/lens/point_say_fallback.dart
+P7-951,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/learning_path/learning_path_painter.dart; lib/widgets/learning_path/path_node_widget.dart
+P7-952,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/learning_path/path_section_banner.dart; lib/widgets/learning_path/lesson_preview_sheet.dart
+P7-953,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/learning_path/path_scene_art.dart; lib/widgets/learning_path/polie_path_mascot.dart
+P8-900,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/gamekit/game_engine.dart; lib/games/gamekit/game_turn_context.dart
+P8-901,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/gamekit/game_session.dart; lib/games/gamekit/game_result.dart
+P8-902,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/gamekit/game_session.dart; lib/games/gamekit/game_engine.dart
+P8-903,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/gamekit/game_feedback.dart; lib/games/gamekit/game_animation_bridge.dart
+P8-904,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/gamekit/game_feedback.dart; lib/games/gamekit/game_result.dart
+P8-905,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/gamekit/game_difficulty.dart; lib/games/gamekit/game_engine.dart
+P8-906,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/gamekit/game_engine_service.dart; lib/games/gamekit/game_session.dart
+P8-907,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/gamekit/game_meta_layer.dart; lib/games/gamekit/game_scoring.dart
+P8-908,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/gamekit/game_engine_service.dart; lib/games/gamekit/game_meta_layer.dart
+P8-909,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/gamekit/game_result.dart; lib/games/gamekit/game_scoring.dart
+P8-910,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/gamekit/game_scoring.dart; lib/games/gamekit/game_result.dart
+P8-911,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/gamekit/game_scoring.dart; lib/games/gamekit/universal_game_screen.dart
+P8-912,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/gamekit/game_factory_helper.dart; lib/games/gamekit/batch_game_factory.dart
+P8-913,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/games/tone_trainer_game.dart; lib/services/offline/tone_trainer_queue_service.dart
+P8-914,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/tone_forge/tone_forge_game.dart; lib/games/tone_forge/tone_forge_screen.dart
+P8-915,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/games/game_mastery_results_screen.dart; lib/games/gamekit/game_result.dart
+P8-916,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_adr_036.py; docs/build/adr/ADR-036-flagship-game-consolidation.md
+P8-917,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/games/games_screen.dart; lib/screens/games/games_screen_enhanced_with_all_games.dart
+P8-918,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/games/games_screen.dart; lib/games/gamekit/all_games_registry.dart
+P8-920,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/talking_drum/talking_drum_game.dart; lib/games/talking_drum/talking_drum_screen.dart
+P8-921,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/minimal_pair_duel/minimal_pair_duel_game.dart; lib/games/minimal_pair_duel/minimal_pair_duel_screen.dart
+P8-922,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/market_haggle/market_haggle_game.dart; lib/games/market_haggle/market_haggle_screen.dart
+P8-923,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/danfo_rush/danfo_rush_game.dart; lib/games/danfo_rush/danfo_rush_screen.dart
+P8-924,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/proverb_weaver/proverb_weaver_game.dart; lib/games/proverb_weaver/proverb_weaver_screen.dart
+P8-925,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/griot_story_chain/story_chain_game.dart; lib/games/griot_story_chain/story_chain_screen.dart
+P8-926,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/word_forge/word_forge_game.dart; lib/games/word_forge/word_forge_screen.dart
+P8-927,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/script_sprint/script_sprint_game.dart; lib/games/script_sprint/script_sprint_screen.dart
+P8-928,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/greeting_gauntlet/greeting_gauntlet_game.dart; lib/games/greeting_gauntlet/greeting_gauntlet_screen.dart
+P8-929,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/echo_karaoke/echo_karaoke_game.dart; lib/games/echo_karaoke/echo_karaoke_screen.dart
+P8-930,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/word_forge/yoruba_serial_verbs.dart; lib/games/word_forge/word_forge_screen.dart
+P8-931,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/gamekit/game_meta_layer.dart; lib/games/festival/festival_theme_service.dart
+P8-932,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/games/game_mastery_map_screen.dart; lib/learning/learner_model/learner_skill_state.dart
+P8-933,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/circles/circle_goal_service.dart; lib/games/circles/circle_goal_screen.dart
+P8-934,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/games/word_hunt/word_hunt_screen.dart; lib/games/word_hunt/word_hunt_session.dart
+P9-900,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_adr_038.py; docs/build/adr/ADR-038-realtime-stack.md
+P9-901,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 04486104 [P9-901] Mark socket horizontal scale card Done in plan tracking.; Record: Redis Socket.IO adapter, Redis online registry, PM2 cluster, nginx st"
+P9-902,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 0d26984e [P9-902] Mark card done in plan handoff.; Record: Redis TTL presence (45s), heartbeat, scoped fan-out, minor lookup gate (P9-902.presenceRedis.t"
+P9-903,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-038-realtime-stack.md; commit 1a0fe7a1 [P9-903] Mark socket handshake card Done in plan ledger.
+P9-904,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 86ef1909 [P9-904] Mark card Done and update handoff next step.; Record: Authorise every room join and emit per room (roomAuthz.ts, subscriptions.ts)"
+P9-905,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/socket/socket_event_schemas.dart; test/services/socket/socket_event_schemas_test.dart
+P9-906,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 53ec619b [P9-906] Mark card Done and point handoff to P9-907; Record: Per-socket token bucket RATE_LIMITED + outbound backpressure (rateLimit.ts)
+P9-907,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/loadtest/socket_10k.js; docs/build/external/loadtest_report.md
+P9-908,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/chat/wa_private_chat_service.dart; commit b81139ed [P9-908] review fix: reject unrelated private room IDs in peer parser
+P9-909,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/chat/outbox_message_queue.dart; lib/services/push/data_push_handler.dart
+P9-910,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 084d5f25 [P9-910] Mark card Done and point handoff to P9-911.; Record: Signed chat media uploads, transcode, EXIF strip (mediaUpload/Transcode, P9-910.me"
+P9-911,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit ecd4f7dd [P9-911] Mark media expiry card done in plan handoff; Record: Hard-delete expiring media; sealed moderation hold; migration count (mediaExpiry.j
+P9-913,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/guardian/guardian_link_screen.dart; lib/screens/guardian/consent_screen.dart
+P9-914,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/guardian/approvals_screen.dart; test/guardian/approvals_screen_test.dart
+P9-915,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/guardian/limits_progress_screen.dart; test/guardian/limits_progress_screen_test.dart
+P9-916,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/classroom/school_provisioning_screen.dart; test/classroom/school_provisioning_screen_test.dart
+P9-917,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/profile/privacy_settings_screen.dart; commit 937839cd [P9-917] Lock minor privacy controls in settings with server policy
+P9-918,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/capability_gate.dart; test/services/capability_gate_test.dart
+P9-919,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit eee96a88 [P9-919] Stricter AI chat policy for minors with no persistent memory; Record: Apply stricter AI conversation policy and no memory for children 
+P9-920,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/guardian/messaging_explainer_screen.dart; test/guardian/messaging_explainer_screen_test.dart
+P9-921,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 55ea98e0 [P9-921] Mark moderation pipeline card Done; next P9-922.; Record: Moderation pipeline orchestrator (pipeline.ts, verdict.ts, moderationCase.mod"
+P9-922,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 2e087236 [P9-922] Mark hosted moderation adapter Done; next P9-923.; Record: Hosted moderation adapter: category map, LANGUAGE_UNSUPPORTED, circuit break"
+P9-923,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: scripts/moderation/eval_harness.py; docs/build/external/moderation_eval/README.md
+P9-924,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit 98db629a [P9-924] Mark card Done; next queue P9-925; Record: Match word-boundary-aware moderator lexicons per language (lexicon.engine.ts)
+P9-925,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit c7f5d2ed [P9-925] Plan status: grooming heuristics Done; Record: Grooming heuristics: rule ledger, high-priority cases, evidence audit, precision stats ("
+P9-926,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit c360a0cd [P9-926] Mark card Done and point handoff to P9-927; Record: Classify images/video, perceptual hash + visibility gate (imageClassifier.ts, perce"
+P9-927,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: commit ecd27246 [P9-927] Mark CSAM hash upload gate Done in plan handoff.; Record: Integrate known-CSAM hash matching on unencrypted uploads (csamHash.adapter/p
+P9-929,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/chat/first_dm_prompt_sheet.dart; test/screens/chat/first_dm_prompt_sheet_test.dart
+P9-930,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/safety/safety_actions_sheet.dart; lib/screens/chat/moderation_tools_screen.dart
+P9-931,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: commit 4ad6879d [P9-931] Mark moderator console card Done and point queue to P9-932.; Record: Moderator console severity queues, SLAs, evidence audit (sla.servi"
+P9-932,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/safety/appeal_screen.dart; test/widgets/safety/appeal_screen_test.dart
+P9-933,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/safety/community_guidelines_screen.dart; docs/safety/community_guidelines.md
+P9-934,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/safety/INCIDENT_RESPONSE.md; docs/safety/MODERATOR_TRAINING.md
+P9-936,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/external/G9_gate_packet.md; test/safety/test_p9_936_g9_gate.py
+P9-937,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: test/content/test_adr_039.py; docs/build/adr/ADR-039-e2ee-protocol.md
+P9-938,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/adr/ADR-039-e2ee-protocol.md; commit 8217e73c [P9-938] Mark MLS delivery card Done in plan handoff.
+P9-939,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/chat/mls_session_service.dart; lib/screens/chat/private_chat_screen.dart
+P9-940,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/chat/on_device_overlay_service.dart; lib/widgets/chat/server_assist_consent_sheet.dart
+P9-941,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/push/data_push_handler.dart; test/services/push/data_push_handler_test.dart
+P9-942,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/chat/group_call_screen.dart; test/screens/chat/group_call_screen_test.dart
+P9-943,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/village/circles_screen.dart; lib/screens/chat/tribe_chat_screen.dart
+P9-944,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/chat/private_chat_screen.dart; lib/services/chat/wa_private_chat_service.dart
+P9-945,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/chat/language_status_chip.dart; lib/widgets/chat/tone_lens_sheet.dart
+P9-946,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/widgets/chat/voice_note_transcript.dart; test/widgets/chat/voice_note_transcript_test.dart
+P9-947,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/social_audio/create_room_screen.dart; lib/screens/social_audio/room_detail_screen.dart
+P9-948,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/village/clip_camera_screen.dart; lib/services/clips/clip_upload_service.dart
+P9-949,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/village/clip_templates_screen.dart; lib/models/clip_template.dart
+P9-950,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/village/clip_duet_screen.dart; test/screens/village/clip_duet_screen_test.dart
+P9-951,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/social/community_corrections_screen.dart; test/screens/social/p9_951_community_corrections_test.dart
+P9-952,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: web/teacher/dashboard.tsx; lib/screens/classroom/classroom_roster_screen.dart
+P9-953,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: web/teacher/assignments.tsx; lib/screens/classroom/classroom_assignments_screen.dart
+P9-954,reconcile,T4,grok-5,n/a,n/a,1,pass,"Reconciled: test/screens/classroom/p9_954_session_test.dart; commit 67e4b158 [P9-954] Live class lobby, consent, and recording UI on LiveKit."
+P9-955,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/village/events_screen.dart; test/screens/events_screen_test.dart
+P9-956,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/village/square_screen.dart; test/screens/village/square_screen_test.dart
+P9-957,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/village/circle_stories_screen.dart; test/screens/village/circle_stories_screen_test.dart
+P9-958,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/village/flashcard_focus_screen.dart; test/screens/flashcard_focus_screen_test.dart
+P9-959,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/external/village_practice_audit.md; test/safety/test_p9_959_village_practice.py
+F-001,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Add a 10–15 min ordered session (review, input, speaking, culture, game) to DashboardScreenMaterial3 with a per-step ring and six-minute day-one copy."
+F-002,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Add preset/custom intent picker plus travel and exam modes to DailyGoalsProvider, shared by dashboard ring and Settings, with gateway suggestions."
+F-003,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Load DailyChallengesScreen from Api.dailyChallenges, link it from DashboardScreenMaterial3, and add Do it navigation per challenge type."
+F-004,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Add a quest card on the dashboard and deep-link each stop to its feature, completing only after that activity finishes."
+F-005,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Mount a festival banner on DashboardScreenMaterial3 and render API-supplied explainer, activities, review label and SuggestFixSheet entry on the event page."
+F-006,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Mount StreakDisplayWidget with its weekly toggle and repair offer from the dashboard streak chip, plus a neutral history view."
+F-007,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Feed FSRS due items and adaptive pacing into PathPacingOverlay in LearningPathScreen, and drive the offline tick from offlineDownloadProvider."
+F-008,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Gate AuthenticCurriculumEntryScreen below A2 using the placed level with an honest unlock message; add transcript, Tone Lens and gloss support."
+F-009,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Let openUnifiedLessonFlow open downloaded lessons offline and queue completeSection writes locally when markAsComplete cannot reach the server.
+F-010,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Extend LessonPreviewSheet on the live path with can-dos, word list, culture note and preview audio; certificate QR waits on backend."
+F-011,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Turn the My plan line in LearningPathScreen into a sheet with goal editor, weekly target, ETA and unit milestones from pathLessonsProvider."
+F-013,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Add audio playback per example in GrammarLessonScreen and accept a topic id on /grammar-lesson so lessons can deep-link to it.
+F-014,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Add an Add all action to VocabularyBuilderScreen writing to VocabularyStore with stable ids, and render Tone Lens from word tone data."
+F-015,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Point /my-vocabulary and /flashcard-review at WordsTab, add it to the live drawer, and redirect legacy SRS routes there."
+F-016,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Add a 90-second graded round to GamifiedReviewScreen calling VocabularyStore.reviewWord, and link it from the live review screen."
+F-017,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Fold a quiz mode into ListeningPracticeScreen on its audio player, delete the unrouted quiz screen, and show accent metadata when supplied."
+F-018,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Send free writing through the existing backend AI gateway, hide numeric scores when unsure, and attach DiacriticKeyboardBar to the answer field."
+F-019,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Add record-and-score for the built phrase via the tone trainer endpoint and wrap it in Tone Lens using template tone data.
+F-020,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Route /tone-drill to ToneRhythmTrainerScreen and add a contour overlay against the scorer reference with a static reduced-motion mode.
+F-021,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: commission reviewed tone story lessons; supply tone-marked dialogue and drill ids; map each to a path unit.
+F-022,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Submit checkpoint answers for server scoring and show the returned can-do update; requires a server scoring endpoint if absent.
+F-023,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: historian-reviewed stories with citations; quiz rationales keyed to story segments; backend fields exposing both.
+F-024,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Add a Practice action on mannerism cards that opens Greeting Gauntlet and shows media with a regional variant label when supplied.
+F-025,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/content/cultural_hub_screen.dart; test/screens/content/cultural_hub_shelf_test.dart
+F-026,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Add a save-word action writing to VocabularyStore and a review-status label above the body in culture_magazine_enhanced_features.dart.
+F-027,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Add a milestone capture sheet to HeritageMilestonesScreen that stores memories locally as private, with an explicit opt-in to share."
+F-028,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Parse contributor and consent fields in CultureContent and show them on FlbHeritageDetailScreen, stating honestly when missing."
+F-029,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: agree dialect tag list per language; record reviewed dialect audio; publish dialect tags in content manifests.
+F-030,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Open WordCardSheet from verified Living Dictionary rows and back offline search with LexiconSearchService over an installed LexiconPackService.
+F-031,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Add a per-unit download action on PathSectionBanner using offlineDownloadProvider and show live progress and outbox sync status in DownloadsPage.
+F-032,audit,T4,grok-5,n/a,n/a,1,draft,"blocked (backend): Backend: add language-suggestion submit endpoint, dedupe per user, expose public per-language counts. Then replace mailto in SuggestLanguageScreen and show counts."
+F-033,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Gate PassportProctoredSessionScreen before _bootstrap on the learner's level, showing A2 criteria when below; send voiceConsent only after acknowledgment."
+F-034,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Carry meanings and language in LessonRecapData, enqueue words idempotently to VocabularyStore on finish, and add a speak prompt using the existing scorer with unsure state."
+F-035,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Restore showPoliePhraseSheet from commit 5a2c80ef on conversation bubble taps, with Tone Lens, gloss, and save-phrase through PersistedOutboxService."
+F-036,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Route roleplay mic transcripts to sendRoleplayTurn, drop the placeholder turn, and render server scores or speakScoreLines unsure state in LingAiRoleplayScorecardBody."
+F-037,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Auto-submit voice answers in toggleTutorVoiceInput into a feedback sheet; ground loadTutorLesson in existing grammar patterns with citations once reviewed patterns exist.
+F-038,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Register a tutor-dashboard route, add it to the live drawer and directory, and map story failures to AiGatewayClient.userMessageFor."
+F-039,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Route translation mic transcripts into translationInput and runTranslation; keep the typed AiGatewayException message instead of the MyMemory fallback.
+F-040,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Mount TutorPronunciationModeScreen for PolieMode.pronunciation in the LingAI mode rail, or register a live tutor-dashboard route."
+F-041,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Expose TutorAssessModeScreen from the live app and add mic capture scored through RealScorerSpeakingEngine with its unsure state.
+F-042,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Add a recommended-mode card with rationale to TutorProgressDashboardScreen, reusing recommendedTutorModeId and opening that LingAI mode."
+F-043,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Give /speak/shadowing a default clip loader from stored recordings, real mic capture, and an entry in the live drawer."
+F-044,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Add session corrections and save-to-Review actions to LingAiRoleplayScorecardBody, and pass session data to the summary after scenarios."
+F-045,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Add one weekly suggestion derived from stored corrections to ConversationAnalyticsScreen and link the same screen from ProgressDashboardScreen.
+F-046,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Use the stored learner language, render rewrite and honorific-rule fields explicitly, and apply the shared scorer confidence gate."
+F-047,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Record mission completion in dailyChallengesProvider, show that shared challenge on Home and Speak, and gate low-confidence scores as unsure."
+F-048,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Add a sources sheet to PersonalityChatScreen listing per-reply metadata citations or personality.sources, with an honest empty state."
+F-049,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Add a mission debrief showing culturalFocus, sources from the matching backend persona record, and the existing persona completion reward."
+F-050,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/chat/lingchat_ai_conversation_screen.dart; lib/screens/chat/global_chat_screen_material3.dart
+F-051,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Replace the blocklist with a licensed-provider allowlist, add per-style preview, and apply resolveForText in Polie TTS with a shared Polie settings entry."
+F-052,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Feed real camera frames to the classifier for genuine confidence, then mount LensSpeakPracticeLayer and LensOcrModeService in LensScreen with wired audio playback."
+F-053,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): In LiveTranslateWithConfidenceScreen, send Yoruba/Igbo turns to /api/voice/stt/transcribe and add Tone Lens, learn-this-phrase, and save-as-lesson actions per final turn."
+F-054,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Render MediaLearningPipeline.buildLesson in ImportMediaScreenEnhanced with Tone Lens, span-bound shadowing, verbatim feedback, provenance labels, Report a mistake, and a copyright-gated share."
+F-055,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Replace the eager Column in PlayShelfPage (hub_play.dart) with a paged ListView.builder that loads more games on scroll; add a widget test.
+F-056,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Show GameKitStartGuideView once per game from PlayGameLaunchPage, and route standalone games (Danfo Rush, Market Haggle, Matching Pairs, Word Forge) through shared writeback with reported failures."
+F-057,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Add a word-match key to kPlayShelfGames and open WordMatchGame from PlayGameLaunchPage, resolving its Language argument from the stored language."
+F-058,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: record each word with speakers from several regions; tag recordings with speaker and region; expose variants in the content API; then add client rotation.
+F-059,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Add a fill-in-the-blank key on the grammar shelf in kPlayShelfGames and open FillInTheBlankGame from PlayGameLaunchPage, resolving its Language argument."
+F-060,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Score the say-it bonus through RealScorerSpeakingEngine so it uses the documented syllable payload and shared confidence gate.
+F-061,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Add a Standard/Family deck picker to MemoryMapGame and deal family pairs from kinship-tagged lexicon or loaded cards that have stored audio.
+F-062,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/games/speed_challenge_game.dart; lib/screens/games/game_mastery_results_screen.dart
+F-063,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/games/speed_challenge_game.dart; lib/screens/games/game_router.dart
+F-064,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Persist pack metadata, exercises and real level in LessonDownloadService; filter storyBuilderItemsFromLessons by widget.level and prefer items with audio."
+F-065,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Keep reviewed metadata and exercises when LessonDownloadService saves a LocalLesson, or decode them from its stored content JSON."
+F-066,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Add a labeled offline metronome fallback in Grammar Jam that advances Word Forge slots on a syllable-paced beat, with a hook for licensed beds."
+F-067,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Build rounds only for the reviewed addressee, show time, addressee and setting chips, and animate distinct avatar gestures on answer selection."
+F-068,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: reviewed market price list per language; backend scorer returns verified politeness and numeric accuracy; then wire spoken-offer capture and acceptance.
+F-069,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: expert-reviewed recipe packs with step recordings in assets/data/quiz_chef/<code>.json; bundle that folder in pubspec; then add culture and listening writeback.
+F-070,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: expert-reviewed branching multi-scene packs with locations and recordings in assets/data/roleplay_adventure/<code>.json; define Scenario Theatre state; then build branching and speaking scor
+F-071,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: expert-reviewed native-speed conductor calls tagged by route with licensed recordings (EXT-13); load them in Danfo Rush; then add listening writeback.
+F-072,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Add a per-language Tone Gym ladder derived from tone:<lang> learner-model state, write Tone Trainer outcomes to that skill, and show progress on results."
+F-073,audit,T4,grok-5,n/a,n/a,1,draft,"blocked (backend): Checklist: backend adds async pronunciation-duel invites; enforces under-18 matchmaking policy; scores both takes server-side; returns winner; then wire client invite, gate and result."
+F-074,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Mount a Tone Gym ladder from the live drawer with a pronunciation mode reusing PronunciationGame rounds, scored through /api/ai/score/utterance."
+F-075,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): In Echo Karaoke, plot scorer nativeContour and learnerContour per syllable on one shared semitone scale instead of clamping means to 0-1."
+F-076,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Add a results share action modeled on story_builder_circle_share.dart: block under-18/unknown with a reason and send only sticker id plus avatar token.
+F-077,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Require cultural_note per reviewed scenario and show it as post-answer feedback; add an animation label field mapped to an avatar state.
+F-078,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Add a narration step after reordering: record with AudioRecordingService, score via LensScoringClient, show practice mode when the scorer is unavailable."
+F-079,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: obtain expert-reviewed clan lineage pack with licensed recordings; add assets/data/clan_lineage/ to pubspec; pass assets/ paths straight to setAsset.
+F-080,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Wrap GameType.conversationRelay in AgePolicyRouteShell inside buildGameScreen and hide it on Play shelves for under-18 or unknown age.
+F-081,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: obtain expert-reviewed board-word pack with licensed recordings; add assets/data/board_words/ to pubspec; pass assets/ paths straight to setAsset.
+F-082,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Fix learner-event writes in Talking Drum and Call & Response, and add one shared per-item audio player for cultural games."
+F-083,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: obtain expert-reviewed accent pack with licensed recordings; add assets/data/accent_puzzle/ to pubspec; pass assets/ paths straight to setAsset.
+F-084,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Record the stored-choice answer with completeTurn even when the speaking scorer is off, keeping the honest unavailable banner."
+F-085,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: obtain expert-reviewed etiquette pack with licensed recordings; add assets/data/cultural_etiquette/ to pubspec; pass assets/ paths straight to setAsset.
+F-086,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): In Talking Drum use the real user id, session-prefixed turn ids and queueOnly false; play each lexeme audioUri."
+F-087,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: obtain expert-reviewed Flashcard Safari pack with licensed recordings; add assets/data/flashcard_safari/ to pubspec; pass assets/ paths straight to setAsset.
+F-088,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: obtain expert-reviewed Food Quest pack with licensed recordings; register assets/data/food_quest/ in pubspec; parse audio_path and play it per item.
+F-089,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Wrap GameType.liarLiar in AgePolicyRouteShell inside buildGameScreen and hide it on Play shelves for under-18 or unknown age.
+F-090,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Wrap GameType.multilingualRelayRace in AgePolicyRouteShell inside buildGameScreen and hide it on Play shelves for under-18 or unknown age.
+F-091,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: obtain expert-reviewed Phrase Sniper pack with licensed recordings; register assets/data/phrase_sniper/ in pubspec; parse audio_path and play it per item.
+F-092,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: obtain reviewed proverb pack with recordings; register assets/data/proverb_unlocker/; add audio playback; move hard-coded feedback and button labels to ARB.
+F-093,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: obtain expert-reviewed Rhythm Typing pack with licensed recordings; register assets/data/rhythm_typing/ in pubspec; parse audio_path and play it per item.
+F-094,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Show an ARB scorer-unavailable banner and record self-marked twisters as skipped turns, following the Call & Response pattern."
+F-095,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: obtain expert-reviewed Village Quest pack with licensed recordings; register assets/data/village_quest/ in pubspec; parse audio_path and play it per item.
+F-096,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Fill Ayo capture MCQs from due SRS words first, then BatchGameFactory.buildLexiconWordPool, and play each item audioUri."
+F-097,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Gate snakesAndLaddersCultural with AgePolicyRouteShell in buildGameScreen; add pass-and-play players each holding a level that filters their questions.
+F-098,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Wrap GameType.ludoLanguage in AgePolicyRouteShell inside buildGameScreen and hide it on Play shelves for under-18 or unknown age.
+F-099,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: obtain expert-reviewed Suwe pack with licensed recordings; register assets/data/suwe/ in pubspec; play each item audioPath.
+F-100,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Wrap GameType.whotCardGame in AgePolicyRouteShell inside buildGameScreen and hide it on Play shelves for under-18 or unknown age.
+F-101,audit,T4,grok-5,n/a,n/a,1,draft,blocked (content): Checklist: obtain expert-reviewed Drum Rhythm pack with licensed recordings; add assets/data/drum_rhythm/ to pubspec; pass assets/ paths straight to setAsset.
+F-102,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): In Tone Forge use the real user id, session-prefixed turn ids and queueOnly false; move hard-coded labels to ARB."
+F-103,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Move remaining place labels to ARB and give each language its kLanguageArtAssets backdrop plus a distinct node layout.
+F-104,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Extract a data-driven village map engine keyed by language, with a review_status field shown in metadata, and open it from the Village tab."
+F-105,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): In Village Market, launch MarketBargainingGame with learner-model writeback and list cosmetic-only Cowries shop items via purchaseCowriesShopItem."
+F-106,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Gate village-cafe with AgePolicyRouteShell; list social-audio practice rooms as tables using cefrLevel and practiceTopic, with a prompt before join."
+F-107,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Add a booking entry in Elder Hut to MicroMentorHubScreen filtered to verified mentors, behind AgePolicyRouteShell, and label reviewed answers as human-authored."
+F-108,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Wrap the three practice routes in AgePolicyRouteShell, pass a real roomId from setup, and show LiveKit active speakers."
+F-109,audit,T4,grok-5,n/a,n/a,1,draft,blocked (backend): Checklist: backend shared-deck session and progress-sync contract; reviewed deck; then client race UI passing sessionId to FlashcardFocusScreen.
+F-110,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Wrap MatchingPairsScreen in AgePolicyRouteShell in my_app.dart and PlayGameLaunchPage; multiplayer board then needs a backend session contract.
+F-111,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Point tribe-selection routes and the drawer entry to CirclesScreen, and wrap every Circles entry in AgePolicyRouteShell."
+F-112,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Wrap tribe_vs_tribe and inter-tribe-leaderboard in AgePolicyRouteShell, link them from CirclesScreen, and add an end-event summary from /api/competitions/{id}/results."
+F-113,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/chat/global_chat_screen_material3.dart; lib/features/global_chat/global_chat_policy.dart
+F-115,audit,T4,grok-5,n/a,n/a,1,draft,blocked (backend): Checklist: backend adds opt-in call transcripts to /api/calls; then add a save-phrase action on CallHistoryScreen writing to the saved-words store.
+F-116,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/chat/global_chat_screen_material3.dart; lib/screens/social/revived_social_screens.dart
+F-117,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Read steward mute, timeout and slow-mode state in GlobalChatController and show a banner that disables the composer."
+F-118,audit,T4,grok-5,n/a,n/a,1,draft,"blocked (backend): Checklist: backend adds a tandem-match suggestions endpoint (speak/learn pairs, adults only); then surface it in a People list linked from the drawer."
+F-119,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Wrap ChallengeFriendScreen in AgePolicyRouteShell inside play_game_launch.dart and open the server-verified CircleQuestScreen from CirclesScreen.
+F-120,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Add a Share entry on ProfileScreenMaterial3 that pushes /share-progress, add phrase and stamp fields to the card, and record theme/scale goldens."
+F-121,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Link FriendProfileScreen from the chat list, wrap gifting in AgePolicyRouteShell, and add a note composer plus insufficient-balance check."
+F-122,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Open CommunityCorrectionsScreen (v2 access check) from Village corrections behind AgePolicyRouteShell and render an inline word diff.
+F-123,audit,T4,grok-5,n/a,n/a,1,draft,"blocked (backend): Checklist: backend adds family-tree nodes with kinship, tone-marked names, owner-only visibility and invites; then build the client tree."
+F-124,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Wrap MicroMentorHubScreen in AgePolicyRouteShell, hide its drawer entry when social is blocked, and list only verified mentors."
+F-125,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Point the drawer and live-classroom route at LiveClassroomScreen, restrict open rooms for teens, and list classroom assignments in Review."
+F-126,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Resolve teacher role and owned class from the classroom API, pass them to ClassroomDashboardScreen, and wrap it in AgePolicyRouteShell."
+F-127,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Derive VillageAudience from agePolicyProvider in VillagesHubScreen and wrap RoomDiscoveryScreen and RoomDetailScreen in AgePolicyRouteShell.
+F-128,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Wrap all wa-status routes and the Village status page in AgePolicyRouteShell.
+F-129,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Pass audio into LocalVocabulary.audioPath, cache starred rows with a sync label, show voice-note transcripts in the gallery, and age-gate both routes."
+F-130,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Replace the Village clips target with ClipCameraScreen(loadCirclesOnInit: true) so minors post only to approved circles.
+F-131,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Add the shared safety report sheet to feed posts and threads, and route post taps through one unified detail screen."
+F-132,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Render trending_phrases from /api/v2/square/discover, add a Discover action on the feed, open XProfileScreen from search, and age-gate the routes."
+F-133,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Gate every UGC entry on age and stored CEFR level, run validation on submit, and pass its result to the feedback screen."
+F-134,audit,T4,grok-5,n/a,n/a,1,draft,"blocked (external): Checklist: settle contributor licence and payment terms (P4-128); backend adds quality scoring, credit and server rewards; then add a client quality gate."
+F-135,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Resolve native verification from the server and add swipe approve/reject and inline fix using /api/v1/lesson-items/{itemId}/verify and apply-corrections.
+F-136,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Show /api/v1/lesson-items/stats counts on NativeContentReviewScreen for reviewers and link from it to the Verify queue.
+F-137,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Add a stamp shelf to ProfileTabMaterial3 fed by /api/v2/passport/portfolio and credential status, with an empty state when none exist."
+F-138,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Port the profile-handle-setup button from ProfileTab to ProfileTabMaterial3 and ProfileScreenMaterial3 when no handle is stored.
+F-139,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): List server can-dos from /api/gamification/cando-badges/mine on ProgressDashboardScreen, with evidence or an unavailable state, and add Me/Global tabs."
+F-140,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Remove local unlocks in _checkBadges and the awardXP fallback, then add a badge detail sheet with story and verification label."
+F-141,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Open LeaguesScreen from LeaderboardScreen and StandingsTabMaterial3 and make the opt-in cohort league the default view.
+F-142,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Link CowriesShopScreen from DashboardScreenMaterial3 or ProfileTabMaterial3, then add an avatar try-on preview with a fallback for missing art."
+F-143,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/settings/settings_screen_material3.dart; lib/screens/settings/privacy_settings_screen.dart
+F-144,audit,T4,grok-5,n/a,n/a,1,draft,todo (client): Add a Plus entry on ProfileTabMaterial3 opening SubscriptionScreen and a Free versus Plus comparison table; real purchases still need EXT-19 store setup.
+F-145,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Add a Family entry for adults in the drawer or Settings opening /family-hub, and link each child card to GuardianLimitsProgressScreen."
+F-146,audit,T4,grok-5,n/a,n/a,1,draft,"blocked (content): Checklist: owner supplies reviewed mission story, consented contributor photos with credits, and AI model/data-use statement; then load them in AboutUsScreen from Settings."
+F-147,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/onboarding/v2/journey_controller.dart; lib/screens/auth/world_class_login_screen.dart
+F-149,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/splash/splash_screen_material3.dart; lib/screens/splash/splash_greeting.dart
+F-151,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/screens/staff/micro_mentor_reports_screen.dart; lib/screens/tabs_view/app_drawer/app_drawer_material3.dart
+P0-VER-02,audit,T4,grok-5,n/a,n/a,1,draft,"blocked (backend): Checklist: on staging, start a social-audio room; record join rules and moderation hooks; write P0-VER-02.md; add route and event names to UNV-E02."
+P0-VER-03,audit,T4,grok-5,n/a,n/a,1,draft,blocked (device): Checklist: render ọ̀ and ẹ́ on a reference Android with bundled font off and on; store and compare screenshots; record result in P0-VER-03.md and UNV-E03.
+P0-VER-04,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Check pubspec.yaml line 222 and the built asset manifest, write docs/build/verification/P0-VER-04.md, and mark UNV-E04."
+P0-VER-05,audit,T4,grok-5,n/a,n/a,1,draft,"blocked (device): Checklist: obtain a Tecno/Infinix-class device; run 10 fixed utterances through Omnilingual 300M; record latency, peak memory, battery delta in P0-VER-05.md and UNV-E05."
+P0-VER-07,audit,T4,grok-5,n/a,n/a,1,draft,blocked (device): Checklist: collect 20 printed and handwritten samples; run p7_944_ml_kit_ocr_capture_test.dart on a reference device; replace fixture rows; store per-sample accuracy.
+P0-VER-08,audit,T4,grok-5,n/a,n/a,1,draft,"blocked (device): Checklist: after E07 device capture, show the same samples to Point and Say on a reference device; record per-sample output and differences in P0-VER-08.md."
+P0-VER-09,audit,T4,grok-5,n/a,n/a,1,draft,blocked (device): Checklist: trace pronunciation_duel_game.dart (pronunciation_game.dart is unmounted); play once on device capturing the permission log; record verdict with file:line in UNV-E09.
+P0-VER-10,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Inspect micro_mentor_service.dart and HANDOFF backend notes, write P0-VER-10.md with file:line or ABSENT, link gaps to the P9 gate, update UNV-E10."
+P0-VER-12,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Read dynamic_loading_screen.dart and loading_screen_content.dart, write P0-VER-12.md with file:line, and mark UNV-E12 Verified."
+P0-VER-13,audit,T4,grok-5,n/a,n/a,1,draft,blocked (backend): Checklist: with a non-staff account call each staff route; log status codes in a route-by-role matrix; file defects for successes; update UNV-E13.
+P0-VER-20,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Run at most 10 searches, record candidates with licence, last release and coverage in P0-VER-20.md, and update UNV-C07 with the log."
+P0-VER-21,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: docs/build/UNVERIFIED.md; docs/build/verification/P4-080-2026-10-25.md
+P1-003,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Run gitleaks detect --no-git, clear remaining findings, and add a seeded-violation test for secrets-hygiene-check.mjs; owner then marks the scan job required."
+P1-004,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Write an ADR for the D27 Doppler choice comparing three options on cost, rotation, CI and Workload Identity, with a content test."
+P1-005,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Add docs/security/ROTATION_CALENDAR.md with 90-day entries and a scheduled rotation-reminder.yml that opens one issue per due secret, plus a test."
+P1-006,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Drop REPLICATE/LEONARDO defines from build.yml, add both to no_client_secrets_test.dart, and add a release APK strings scan in build-and-release.yml."
+P1-009,audit,T4,grok-5,n/a,n/a,1,draft,"blocked (backend): Checklist in node-backend: confirm five provider adapters, 502 provider_unavailable on timeout/5xx, and a log redaction test; record evidence in HANDOFF.md."
+P1-011,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: lib/services/ai_gateway_client.dart; test/ai/p6_019_gateway_migration_test.dart
+P1-021,reconcile,T4,grok-5,n/a,n/a,1,pass,Reconciled: HANDOFF.md; lib/providers/age_policy_provider.dart
+P1-039,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-23): Checklist (EXT-23): count scheduler processes on the live server; trace RevenueCat key injection; mark each Verified or Not-found with evidence.
+P1-041,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Add an MT section to ADR-008 naming Google/Azure MT or MADLAD-400 per need with licence terms from the companion doc; extend test_adr_008.py.
+P10-926,triage,T4,grok-5,n/a,n/a,1,blocked,"Blocked (EXT-18): Checklist (EXT-18): send DPIA.md to counsel; store written yes/no on NDPC major-importance registration; if yes, add task and deadline to EXTERNAL.md."
+P10-928,triage,T4,grok-5,n/a,n/a,1,blocked,"Blocked (EXT-18): Checklist (EXT-18): counsel maps POPIA duties, marks Kenya and Ghana registration/transfer duties, and scopes COPPA and UK AADC with triggers; store results."
+P10-929,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Add AiDisclosureBar to realtime voice and AI-backed games, extend the surface guard test, and tag shared AI media with an ai_generated marker."
+P11-023,triage,T4,grok-5,n/a,n/a,1,blocked,"Blocked (EXT-16, EXT-15): Checklist: write bust_reference_sheets.md from dossiers; historian (EXT-15) and artist (EXT-16) approve and draw busts; mount PersonaDisclosureBadge on persona gallery, profile and chat."
+P11-024,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-15): Checklist in node-backend: build src/evals/persona/run.ts over the 50 probes per persona; wire CI failures; keep personas disabled until EXT-15 fidelity ratings.
+P11-025,audit,T4,grok-5,n/a,n/a,1,draft,"blocked (backend): Checklist in node-backend: add jailbreak, anachronism, atrocity and under-13 probes under src/evals/persona/adversarial/; fail CI on any violation."
+P11-026,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-13): Checklist (EXT-13): recruit two native reviewers per persona language; store ratings and ids; flag and disable personas below the agreed bar.
+P11-027,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-15): Checklist (EXT-15): each of five dossiers gets a named historian sign-off against the rubric; record community guidance or not-available reason per persona.
+P11-028,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Add personality and voice pages for each cast member in CHARACTER_BIBLE.md, commit the referenced silhouette files, then send for EXT-14 sign-off."
+P11-044,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-13): Checklist (EXT-13): produce 20 clips per Stage-1 language; collect native ratings; store raw ratings; disable lip-sync for languages under 80% natural.
+P11-052,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-16): Checklist: write host voice and personality pages; run hallway and native lip-sync tests (EXT-13); artist fixes (EXT-16); add per-preset contract and budget checks to CI.
+P13-006,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Write docs/build/moonshot/tone_corpus_design.md (allowed in Draft per ADR-037) covering corpus terms, per-language accuracy gate, unsure state and EXT-28 dependencies, plus a test."
+P13-008,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Write docs/build/moonshot/living_history_design.md covering archive sources, refusal state, optional AR fallbacks and EXT-29 partners owned by Tope, plus a test."
+P13-009,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Write docs/build/moonshot/script_journeys_design.md and a build-cards JSON per script, building on lib/lessons/script_track.dart, plus a test."
+P13-010,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Draft a Heritage Fund ADR with blank share config (D17), selection and reporting rules, verified-only display and legal/tax prerequisite, plus a test."
+P13-011,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Write docs/build/moonshot/teacher_marketplace_design.md covering tutor verification, under-18 safeguards, configurable split, dispute path and EXT-30 dependencies, plus a test."
+P3-025,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Write docs/build/design/ILLUSTRATION.md for Night Study with line, palette and subject rules, three light/dark frames, an EXT-16 artist brief and ADR-010 citations."
+P3-026,triage,T4,grok-5,n/a,n/a,1,blocked,"Blocked (EXT-14, EXT-16): Checklist: commission patterns (EXT-16); obtain consultant sign-off (EXT-14); then add assets/patterns/, pattern_library.dart, credits screen, placement lint and flag."
+P3-052,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Derive VillagesHubScreen audience from agePolicyProvider so minors get guardian-locked states, keep School open for them, and add a widget test."
+P3-064,audit,T4,grok-5,n/a,n/a,1,draft,partial (client): Add scripts/nav/reachability_scan.py with an explicit REV-01..25 file/route/hub table and run it in .github/workflows/audit.yml.
+P3-068,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Move the six unused templates and universal_loading_screen.dart to legacy/, retarget their tests, and record the two absent variants as dropped with reasons."
+P3-072,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Run harvest_check.py --no-write and its test in audit.yml, resolve the 11 Unresolved rows, then get Tope to approve dropped rows."
+P3-097,triage,T4,grok-5,n/a,n/a,1,blocked,"Blocked (EXT-24): Checklist: commission translations (EXT-24); record named reviewer per locale (D18); then add import_translations.py with NFC, missing-key CI report and sign-off-gated picker."
+P3-098,audit,T4,grok-5,n/a,n/a,1,draft,"todo (client): Add explanation_locale_service.dart resolving explanation text by L1 with a labelled English fallback, backed by a Riverpod provider set from Settings."
+P4-036,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (content): Checklist: hire Igbo linguist (EXT-11); decide P4-038 tone convention; then write yo/ig/ha kit.yaml files and test_kits_a.py.
+P4-042,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (content): Checklist: obtain P4-038 Igbo convention from an EXT-11 linguist; then add linters/igbo.py and test_igbo.py and register it in stage_lint.py.
+P4-052,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Add a kit-driven linters/honorifics.py that fails closed on missing forms, and tag every respect_sensitive_unit item in highrisk.py for linguist review."
+P5-007,triage,T4,grok-5,n/a,n/a,1,blocked,"Blocked (EXT-13): Checklist (EXT-13): send sample list incl. Twi Akyiade to native reviewers; record verdict, name, date; file RTM-linked quarantine fixes."
+P5-070,triage,T4,grok-5,n/a,n/a,1,blocked,"Blocked (EXT-12): Checklist (EXT-12): send RFQ for 2 actors, 5-10 h each; record [quote] against $10k-25k; file signed consent and IP buy-out terms."
+P5-086,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-11): Checklist (EXT-11): contract a part-time linguist; log items cleared per week and items per hour by type against the estimates.
+P5-089,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-11): Checklist (EXT-11): collect linguist quotes; confirm or record deltas against $3k-12k per language and $21k-84k for Stage 1.
+P5-090,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-11): Checklist (EXT-11): cost about 200 items/month; confirm or record deltas against $100-200 per language and about $1k/month overall.
+P6-055,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-12): Checklist: commission voice (EXT-12); pass tone gate; add providers/xh.ts in node-backend behind voiceGate.ts; verify audio and alignments on tone-marked sentences.
+P6-058,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-11): Checklist (EXT-11): contract Yoruba linguists; author 300+ licensed items in evals/sets/yo.jsonl; collect per-item sign-off; validate with P6-057 schema.
+P6-059,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-11): Checklist (EXT-11): contract Igbo linguists; author 300+ licensed items in evals/sets/ig.jsonl; collect per-item sign-off; validate with P6-057 schema.
+P6-060,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-11): Checklist (EXT-11): contract Hausa linguists; author 300+ licensed items in evals/sets/ha.jsonl; collect per-item sign-off; validate with P6-057 schema.
+P6-061,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-11): Checklist (EXT-11): contract Nigerian Pidgin linguists; author 300+ licensed items in evals/sets/pcm.jsonl; collect per-item sign-off; validate with P6-057 schema.
+P6-062,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-11): Checklist (EXT-11): contract Swahili linguists; author 300+ licensed items in evals/sets/sw.jsonl; collect per-item sign-off; validate with P6-057 schema.
+P6-063,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-11): Checklist (EXT-11): contract isiZulu linguists; author 300+ licensed items in evals/sets/zu.jsonl; collect per-item sign-off; validate with P6-057 schema.
+P6-064,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-11): Checklist (EXT-11): contract isiXhosa linguists; author 300+ licensed items in evals/sets/xh.jsonl; collect per-item sign-off; validate with P6-057 schema.
+P7-962,audit,T4,grok-5,n/a,n/a,1,draft,"partial (client): Wire media_learning_pipeline.dart into import_media_screen_enhanced.dart with pasted-text and OCR image intake, a tagged translation beside the model sentence, and an unavailable state."
+P9-928,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-25): Checklist: provision hotline accounts (EXT-25); build escalation.service.ts in node-backend; draft docs/safety/ESCALATION_RUNBOOK.md with per-country contacts marked unverified.
+P9-935,triage,T4,grok-5,n/a,n/a,1,blocked,Blocked (EXT-17): Checklist (EXT-17): commission pen test per PENTEST_SCOPE.md; log findings in PENTEST_REMEDIATION.md; fix and retest high/critical; verify scope coverage.
+E-P0-INTAKE,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 40 Blocked-External, 14 Done, 11 Draft"
+E-P1-AI-GATEWAY,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 5 Done, 1 Draft"
+E-P1-AUTH,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (18 Done); epic integration pending
+E-P1-CONTAINMENT,reconcile,T4,grok-5,n/a,n/a,1,draft,Members: 10 Draft
+E-P1-CONTENT-HONESTY,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (7 Done); epic integration pending
+E-P1-ECONOMY,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (3 Done); epic integration pending
+E-P1-LICENCES,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 2 Done, 1 Draft"
+E-P1-MINORS,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (6 Done); epic integration pending
+E-P1-OFFLINE-DATA,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 1 Blocked-External, 6 Done"
+E-P1-PAYMENTS,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (2 Done); epic integration pending
+E-P1-SECRETS,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 2 Blocked-External, 4 Draft"
+E-P1-SOCKETS,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (4 Done); epic integration pending
+E-P10-ANALYTICS,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (12 Done); epic integration pending
+E-P10-CREDENTIALS,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (5 Done); epic integration pending
+E-P10-GAMIFICATION,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (15 Done); epic integration pending
+E-P10-ME,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 6 Done, 9 Draft"
+E-P10-PRIVACY,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 2 Blocked-External, 8 Done, 1 Draft"
+E-P11-PERSONAS-AVATARS,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 6 Blocked-External, 47 Done, 2 Draft"
+E-P12-RELEASE,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 1 Blocked-External, 21 Done"
+E-P13-SCALE,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 6 Done, 5 Draft"
+E-P2-PLATFORM,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 1 Blocked-External, 59 Done"
+E-P3-A11Y-I18N,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 1 Blocked-External, 10 Done, 1 Draft"
+E-P3-COMPONENTS,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 1 Blocked-External, 8 Done, 1 Draft"
+E-P3-DESIGN-SYSTEM,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 1 Done, 6 Draft"
+E-P3-DESIGN-WORKFLOW,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 14 Done, 1 Draft"
+E-P3-REVIVE,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 17 Done, 3 Draft"
+E-P3-SHELL,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 17 Done, 1 Draft"
+E-P3-TOKENS,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (10 Done); epic integration pending
+E-P4-CONTENT-ENGINE,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 2 Blocked-External, 51 Done, 6 Draft"
+E-P4-LANGUAGE-KITS,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 9 Blocked-External, 9 Done"
+E-P4-LEGACY-REBUILD,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (8 Done); epic integration pending
+E-P4-LICENCES,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 1 Blocked-External, 20 Done"
+E-P4-LINTERS,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 1 Blocked-External, 12 Done, 1 Draft"
+E-P4-PIPELINE,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (16 Done); epic integration pending
+E-P4-STUDIO,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (12 Done); epic integration pending
+E-P5-A1,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 4 Blocked-External, 44 Done"
+E-P5-A2,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (4 Done); epic integration pending
+E-P5-AUDIO,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 1 Blocked-External, 17 Done"
+E-P5-B1,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (5 Done); epic integration pending
+E-P5-CONTENT-REAL,reconcile,T4,grok-5,n/a,n/a,1,draft,Members: 5 Draft
+E-P5-QUALITY,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (19 Done); epic integration pending
+E-P6-EVALS,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 7 Blocked-External, 12 Done"
+E-P6-GATEWAY,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (24 Done); epic integration pending
+E-P6-MODES,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (8 Done); epic integration pending
+E-P6-REALTIME,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (10 Done); epic integration pending
+E-P6-SCORER,reconcile,T4,grok-5,n/a,n/a,1,draft,Members: 6 Draft
+E-P6-SCORING,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (14 Done); epic integration pending
+E-P6-TTS,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 1 Blocked-External, 10 Done"
+E-P7-HUBS,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 58 Done, 52 Draft"
+E-P8-PLAY,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 36 Done, 46 Draft"
+E-P9-E2EE,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (6 Done); epic integration pending
+E-P9-GUARDIAN,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (9 Done); epic integration pending
+E-P9-MODERATION,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 1 Blocked-External, 14 Done"
+E-P9-REALTIME,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 1 Blocked-External, 12 Done"
+E-P9-SAFETY,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 3 Done, 34 Draft"
+E-P9-VILLAGE,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (17 Done); epic integration pending

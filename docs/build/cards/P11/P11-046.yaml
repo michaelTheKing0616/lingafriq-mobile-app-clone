@@ -61,7 +61,13 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-14
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/avatars/customisation/palette.dart"
+- "test/avatars/skin_tone_golden_test.dart"
+- "commit 4e7b8aae [P11-046] Twelve-tone avatar palette with VM colour binding and goldens"
+- "Record: Build skin-tone and colour properties across ≥10 tones (palette.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

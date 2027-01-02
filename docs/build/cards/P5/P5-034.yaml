@@ -61,7 +61,15 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content/culture_linter.py"
+- "test/content/culture_test.py"
+- "assets/data/culture/ha.json"
+- "assets/data/culture/ig.json"
+- "commit a84e03c0 [P5-034] Cited culture card libraries with CU-001 linter and tests."
+- "Record: Cited culture cards per lang, culture_linter CU-001..003, culture_test"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

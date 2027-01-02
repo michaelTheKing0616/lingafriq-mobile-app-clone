@@ -80,7 +80,15 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/ai/personas/historical_persona_registry.dart"
+- "docs/build/personas/dossier_template.md"
+- "test/ai/persona_cognition_test.dart"
+- "docs/build/adr/ADR-031-persona-delivery-modes.md"
+- "commit 524e4a57 [P11-002] Dossier-backed v1 persona roster and sample dossiers."
+- "Record: Define persona dossier schema and retrieval index (dossier.schema.ts, retrieval.service.ts, v1 dossiers, dossierRoster)"
 skills:
   worker:
   - adaptive/11-data-and-quantitative-work

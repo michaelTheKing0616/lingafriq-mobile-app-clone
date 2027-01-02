@@ -96,6 +96,15 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Pattern feedback is coded, but lesson downloads drop the metadata and exercises that carry cases."
+- "AC2 open: Pattern Library unlock is coded but unreachable live; no case can load."
+- "AC3 open: Mistake audio replay is coded but unreachable live; no case can load."
+- "Live: lib/screens/games/grammar_detective_game.dart, lib/services/learning/pattern_library_store.dart, lib/screens/grammar/pattern_library_section.dart"
+- "test/services/pattern_library_store_test.dart"
+- "test/screens/games/grammar_detective_game_test.dart"
+- "Next: Keep reviewed metadata and exercises when LessonDownloadService saves a LocalLesson, or decode them from its stored content JSON."
 user_facing: true
 risks: []
 external_blockers: []

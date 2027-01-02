@@ -45,7 +45,14 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: docs/build/adr/ADR-032.md"
+- "test/content/test_adr_032.py"
+- "docs/build/adr/ADR-032-avatar-economy-identity.md"
+- "commit 3912cf30 [P11-030] ADR-032 defines avatar mastery vs Cowries vs adult fiat cosmetics."
+- "Record: ADR-032 avatar economy: mastery vs Cowries vs adult fiat; no loot boxes"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

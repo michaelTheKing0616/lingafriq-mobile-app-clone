@@ -62,7 +62,14 @@ gate: G4
 external_blockers:
 - EXT-11
 - EXT-03
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/syllabus_spec.py"
+- "schemas/v2/syllabus.schema.json"
+- "test/content/test_syllabus_spec.py"
+- "commit cef8907c [P4-130] Syllabus spec with corpora licence gate and can-do map."
+- "Record: Per-language syllabus spec and corpora licence check (syllabus_spec.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

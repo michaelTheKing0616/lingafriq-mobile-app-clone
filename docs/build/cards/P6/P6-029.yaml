@@ -68,7 +68,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/modes/translate.ts, node-backend/src/ai-gateway/prompts/templates/translate.md"
+- "commit 0107f569 [P6-029] Mark card Done and point handoff to P6-030."
+- "Record: Translator-with-teaching: pair gate, translate.md, meaning_preservation eval (translate.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

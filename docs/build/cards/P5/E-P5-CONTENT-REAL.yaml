@@ -41,6 +41,8 @@ tags:
 - native_verified_rule
 gate: G5
 status: Draft
+evidence:
+- "Members 2027-01-02: 5 Draft"
 skills:
   worker:
   - adaptive/13-agent-teams

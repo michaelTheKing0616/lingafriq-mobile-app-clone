@@ -49,7 +49,13 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/test_p7_900.py"
+- "docs/build/adr/ADR-009-lens-point-and-say.md"
+- "commit 9e7d2f79 [P7-900] Refresh HANDOFF next-build pointer for Lens chain."
+- "Record: ADR-009 Lens hub + Point & Say pipeline; route point-and-say retained"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

@@ -83,7 +83,14 @@ dod_evidence:
 risks: []
 gate: G11
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/ai/personas/personas.dart"
+- "test/ai/persona_packs_test.dart"
+- "lib/ai/personas/persona_packs.dart"
+- "commit e944d15c [P11-015] Four persona packs pair figures with teaching languages."
+- "Record: Four persona packs with language pairings (packs.ts, persona_packs.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

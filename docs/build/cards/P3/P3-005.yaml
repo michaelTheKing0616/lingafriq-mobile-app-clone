@@ -48,7 +48,10 @@ dod_evidence:
 risks: []
 gate: G3
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/design/ADR-012.md"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

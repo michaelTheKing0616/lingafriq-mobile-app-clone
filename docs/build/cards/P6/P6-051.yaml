@@ -63,7 +63,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/ai-gateway/tts/providers/ha.ts, node-backend/src/ai-gateway/tts/voiceGate.ts"
+- "commit 99690a41 [P6-051] Mark Hausa gateway TTS card Done in plan handoff."
+- "Record: Hausa gateway TTS Intron→Spitch→ElevenLabs v3 behind voiceGate (providers/ha.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

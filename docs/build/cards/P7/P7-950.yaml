@@ -85,7 +85,16 @@ risks:
 - "SigLIP stays on the server. A quantized phone build is not part of this card until an official weight file for it is registered."
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/ar/point_and_say_screen.dart"
+- "lib/services/lens/point_say_fallback.dart"
+- "test/services/lens/point_say_fallback_test.dart"
+- "test/content/test_p7_900.py"
+- "docs/build/adr/ADR-009-lens-point-and-say.md"
+- "commit c4c52dad [P7-950] review fix: log UI below-bar scores for in-scope cards"
+- "Record: MobileNetV4 low-confidence → SigLIP gateway with image opt-in (point_say_fallback.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

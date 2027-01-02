@@ -50,6 +50,13 @@ gate: G10
 external_blockers:
 - EXT-16
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Server-receipt purchase exists only in unmounted CowriesShopScreen and unreachable Magic Items."
+- "AC2 open: No shop is reachable from the live app."
+- "AC3 open: No outfit try-on or persona wardrobe preview."
+- "test/screens/gamification/magic_items_honesty_test.dart"
+- "Next: Link CowriesShopScreen from DashboardScreenMaterial3 or ProfileTabMaterial3, then add an avatar try-on preview with a fallback for missing art."
 test_plan:
   unit:
   - purchase flow events

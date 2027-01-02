@@ -70,7 +70,14 @@ risks:
 - labelled data depends on native moderators; coverage may force 'unsure' for several languages at launch
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/moderation/eval_harness.py"
+- "docs/build/external/moderation_eval/README.md"
+- "test/scripts/test_eval_harness.py"
+- "commit 74d22262 [P9-923] Python moderation eval harness wired to backend manifest export."
+- "Record: Multilingual moderation eval harness (evalSets.ts, eval_harness.py, severe recall gate)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

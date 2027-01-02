@@ -77,7 +77,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: lingafriq-admin/src/components/AlignmentView.tsx, lingafriq-admin/src/pages/DialogueEditor.tsx"
+- "commit 7663d868 [P4-155] Mark card Done and point handoff to P4-156."
+- "Record: AlignmentView waveform seek + DialogueEditor turns/audio/tone (admin)"
 skills:
   worker:
   - prime/mobile-app-ui-design

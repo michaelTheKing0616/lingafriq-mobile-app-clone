@@ -49,6 +49,15 @@ risks: []
 gate: G10
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Progress shows words, hours and streak only; no server can-do ticks."
+- "AC2 open: No can-do items or evidence links."
+- "AC3 open: Global duplicate is unrouted, but Progress has no Me and Global tabs."
+- "AC4 open: No forecast or uncertainty copy."
+- "Live: lib/screens/progress/progress_dashboard_screen.dart"
+- "test/screens/progress/progress_dashboard_honesty_test.dart"
+- "Next: List server can-dos from /api/gamification/cando-badges/mine on ProgressDashboardScreen, with evidence or an unavailable state, and add Me/Global tabs."
 test_plan:
   unit:
   - radar mapping from scorer payload

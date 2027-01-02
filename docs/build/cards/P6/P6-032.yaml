@@ -63,7 +63,12 @@ risks:
 gate: G8
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: speech-service/scorer/acoustic/finetune.py, speech-service/scorer/acoustic/licence_check.py"
+- "commit 3335a7f0 [P6-032] Mark card Done and point handoff to P6-033."
+- "Record: Fine-tune Omnilingual CTC per language (finetune.py, licence_check.py; fixture train)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

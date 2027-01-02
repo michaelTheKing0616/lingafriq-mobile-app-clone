@@ -55,7 +55,13 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/test_adr_038.py"
+- "docs/build/adr/ADR-038-realtime-stack.md"
+- "commit 28c2f373 [P9-900] ADR picks self-hosted Socket.IO and Redis for realtime"
+- "Record: ADR-038 self-hosted Socket.IO+Redis vs Ably/Pusher/Stream (ADR-038-realtime-stack.md)"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

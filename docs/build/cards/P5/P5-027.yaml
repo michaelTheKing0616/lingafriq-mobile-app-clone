@@ -57,7 +57,17 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/learning/pronunciation/tone_models.dart"
+- "assets/data/tone/models.json"
+- "test/learning/tone_models_test.dart"
+- "test/lessons/tone_production_test.dart"
+- "lib/lessons/tone_production_drill.dart"
+- "tools/audio/ig_listen_check.py"
+- "commit a82c9717 [P5-027] Per-language tone models replace global H/M/L default."
+- "Record: Per-language tone models (tone_models.dart, models.json)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -69,7 +69,13 @@ risks:
 gate: G11
 external_blockers:
 - EXT-15
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/build/personas/dossiers/yaa_asantewaa.json"
+- "docs/build/adr/ADR-031-persona-delivery-modes.md"
+- "commit d0a377c2 [P11-010] Expand Yaa Asantewaa historian dossier for grounding."
+- "Record: Yaa Asantewaa dossier + personas/index.ts prompts/probes; EXT-15 gates learner enable"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

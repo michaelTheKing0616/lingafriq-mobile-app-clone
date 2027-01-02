@@ -67,7 +67,13 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/content/label_state.dart"
+- "test/content/label_state_test.dart"
+- "commit 8455bcec [P5-009] Enforce content label state machine with two-native rule."
+- "Record: Enforce label state machine with two-native rule (label_state.dart, label.service.ts)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

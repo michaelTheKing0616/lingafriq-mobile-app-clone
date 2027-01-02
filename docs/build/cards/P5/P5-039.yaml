@@ -59,7 +59,14 @@ dod_evidence:
 risks: []
 gate: G5
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "schemas/v2/item.schema.json"
+- "tools/content/dialect_check.py"
+- "test/content/dialect_test.py"
+- "commit 0cabe9d6 [P5-039] Yo/Igbo dialect tags and kit standard checks"
+- "Record: Add declared standard and per-item dialect tags (dialect_check.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

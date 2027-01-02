@@ -64,7 +64,12 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/socket.service.ts, node-backend/src/socket/rateLimit.ts"
+- "commit 53ec619b [P9-906] Mark card Done and point handoff to P9-907"
+- "Record: Per-socket token bucket RATE_LIMITED + outbound backpressure (rateLimit.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -52,7 +52,14 @@ risks:
 gate: G11
 external_blockers:
 - EXT-15
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: docs/build/adr/ADR-031.md"
+- "test/content/test_adr_031.py"
+- "docs/build/adr/ADR-031-persona-delivery-modes.md"
+- "commit 65860873 [P11-001] Lock v1 persona roster and first-person vs narrated delivery modes."
+- "Record: ADR-031 persona delivery modes + v1 roster; test_adr_031.py"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

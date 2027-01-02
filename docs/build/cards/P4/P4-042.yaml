@@ -60,7 +60,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No Igbo linter; stage_lint.py registers none for ig"
+- "AC2 open: No IG_TONE_NO_LEXICON check"
+- "AC3 open: No decided Igbo marking convention (P4-038)"
+- "Next: Checklist: obtain P4-038 Igbo convention from an EXT-11 linguist; then add linters/igbo.py and test_igbo.py and register it in stage_lint.py."
 skills:
   worker:
   - adaptive/08-coding-and-debugging

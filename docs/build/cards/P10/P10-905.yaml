@@ -91,7 +91,16 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/models/game_streak.dart"
+- "lib/widgets/gamification/streak_display_widget.dart"
+- "lib/providers/gamification_provider.dart"
+- "test/streak/p10_905_ethical_streak_test.dart"
+- "test/providers/gamification_provider_test.dart"
+- "commit 75f4fc6f [P10-905] Weekly streak option, freeze tokens, and repair window in app."
+- "Record: Ethical streaks: weekly/daily cadence, freezes, repair window (streak.service.ts, game_streak.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

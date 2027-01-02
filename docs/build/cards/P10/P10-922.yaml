@@ -87,7 +87,13 @@ dod_evidence:
 risks: []
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/settings/privacy_settings_screen.dart"
+- "docs/build/adr/ADR-022-contributor-benefit-sharing.md"
+- "commit d5a24a65 [P10-922] review fix: log privacy UI below-bar rescoring"
+- "Record: Voice storage opt-in, delete-after-scoring, guardian gate (voice-consent, audio-retention)"
 skills:
   worker:
   - prime/mobile-app-ui-design

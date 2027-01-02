@@ -46,6 +46,14 @@ gate: G1
 external_blockers: []
 owner: agent
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No code trace or device permission log recorded"
+- "AC2 open: UNV-E09 lacks a verdict with file and line"
+- "Live: lib/screens/games/pronunciation_duel_game.dart"
+- "test/screens/games/pronunciation_duel_game_test.dart"
+- "test/screens/games/pronunciation_game_test.dart"
+- "Next: Checklist: trace pronunciation_duel_game.dart (pronunciation_game.dart is unmounted); play once on device capturing the permission log; record verdict with file:line in UNV-E09."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

@@ -77,7 +77,13 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/tutorials/perception_check.dart"
+- "test/screens/tutorials/perception_check_test.dart"
+- "commit a260bff0 [P7-931] Add 30-second tutorial perception check with learner-only results."
+- "Record: 30-second tutorial perception check (perception_check.dart, in-memory session)"
 skills:
   worker:
   - prime/mobile-app-ui-design

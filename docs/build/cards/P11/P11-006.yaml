@@ -86,7 +86,13 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-15
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/ai/personas/roleplay_safety_filter.dart"
+- "docs/build/personas/sensitivity_rules.md"
+- "commit 38b966b7 [P11-006] Classifier-driven roleplay safety on mobile"
+- "Record: Replace persona blocklist with sensitivity classifier and age tiers (sensitivityPolicy.ts, roleplay_safety_filter.dart)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

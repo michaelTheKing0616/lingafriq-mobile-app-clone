@@ -81,7 +81,15 @@ dod_evidence:
 risks: []
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "docs/privacy/PRIVACY_POLICY.md"
+- "lib/screens/settings/privacy_policy_screen.dart"
+- "test/screens/settings/privacy_policy_screen_test.dart"
+- "scripts/privacy/privacy_policy_check.py"
+- "commit 590b330c [P10-927] Plain-language privacy policy with in-app version and re-ack."
+- "Record: Plain-language PRIVACY_POLICY.md + in-app screen, ack on version bump"
 skills:
   worker:
   - prime/mobile-app-ui-design

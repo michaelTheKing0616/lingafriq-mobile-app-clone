@@ -73,7 +73,13 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/gamification/competence_gamification.dart"
+- "docs/build/adr/ADR-032-avatar-economy-identity.md"
+- "commit f0864d30 [P10-901] Mirror server evidence XP rules on the client for preview."
+- "Record: Compute XP from evidence with diminishing returns (xp.rules.ts, xp.service.ts, competence_gamification.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

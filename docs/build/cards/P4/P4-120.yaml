@@ -76,7 +76,17 @@ risks:
 gate: G4
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/language_kit.py"
+- "schemas/v2/language_kit.schema.json"
+- "assets/content/kits/README.md"
+- "test/content/test_language_kit.py"
+- "assets/content/phase3_b1_wave2_l0_ledger.json"
+- "assets/content/phase4_scale_plan_decision.json"
+- "commit ab0acfe1 [P4-120] Add week 0–1 language kit generator with licence-checked seed lexicon."
+- "Record: Build language kit generator (week 0-1) (language_kit.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

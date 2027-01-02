@@ -105,7 +105,17 @@ risks:
 - fixes the placeholder tone endpoint dependency (P0-18/19)
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/lens/lens_speak_controller.dart"
+- "lib/services/lens/lens_scoring_client.dart"
+- "lib/services/offline/point_and_say_queue_service.dart"
+- "test/services/lens/lens_scoring_client_test.dart"
+- "docs/build/adr/ADR-009-lens-point-and-say.md"
+- "scripts/plan/_gen_p7_speak_features.py"
+- "commit 2d97ac6d [P7-908] Lens hold-to-speak uses real GOP/tone scorer via gateway."
+- "Record: Build Lens hold-to-speak with GOP and tone scoring (lens_speak_controller.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

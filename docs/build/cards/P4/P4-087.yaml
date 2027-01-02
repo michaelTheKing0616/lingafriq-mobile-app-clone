@@ -57,7 +57,13 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/legacy/ui_strings.py"
+- "tools/content_engine/tests/test_legacy_ui_strings.py"
+- "commit bd4badcf [P4-087] Lint UI ARB and phrase packs via stage linters without mutating ARBs."
+- "Record: Run UI strings and phrase packs through pipeline (ui_strings.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

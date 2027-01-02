@@ -61,7 +61,16 @@ dod_evidence:
 risks: []
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/providers/game_provider.dart"
+- "lib/features/games/providers"
+- "analysis_options.yaml"
+- "test/providers/game_provider_test.dart"
+- "lib/features/games/providers/game_mode_certification.dart"
+- "commit 10aa2d2b [P12-007] Split game provider into feature modules with boundary tests."
+- "Record: Split game_provider into games mixins + barrel; boundary test (P12-007)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

@@ -47,6 +47,11 @@ gate: G8
 external_blockers: []
 owner: agent
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: No Tecno/Infinix benchmark of latency, memory and battery"
+- "AC2 open: No Blocked record naming the missing device"
+- "Next: Checklist: obtain a Tecno/Infinix-class device; run 10 fixed utterances through Omnilingual 300M; record latency, peak memory, battery delta in P0-VER-05.md and UNV-E05."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

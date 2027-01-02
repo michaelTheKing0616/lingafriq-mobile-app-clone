@@ -69,7 +69,12 @@ risks: []
 gate: G9
 external_blockers:
 - EXT-26
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/moderation/lexicon.engine.ts, node-backend/src/services/moderation/lexicons/README.md"
+- "commit 98db629a [P9-924] Mark card Done; next queue P9-925"
+- "Record: Match word-boundary-aware moderator lexicons per language (lexicon.engine.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

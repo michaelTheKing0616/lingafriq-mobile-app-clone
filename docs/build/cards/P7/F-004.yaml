@@ -110,6 +110,15 @@ gate: HUB
 external_blockers:
 - EXT-16
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Client Groq is gone, but steps are hardcoded in QuestDefinitions, not from gateway or server."
+- "AC2 open: A bare tap completes a stop; the server response is discarded and no verified events are used."
+- "AC3 open: No Today quest card, illustrated map, or deep links to hub features."
+- "AC4 open: Chapters unlock sequentially with hardcoded copy; no weekly unlock or reviewed village labels."
+- "Live: lib/screens/gamification/quest_screen.dart, lib/providers/quest_provider.dart"
+- "test/services/polie_story_language_honesty_test.dart"
+- "Next: Add a quest card on the dashboard and deep-link each stop to its feature, completing only after that activity finishes."
 skills:
   worker:
   - prime/mobile-app-ui-design

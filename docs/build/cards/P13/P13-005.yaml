@@ -65,7 +65,15 @@ risks:
 - Priority MS; design and ADR only, no build before P13-004 gate passes
 gate: G13
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/test_p13_004_moonshot_start_gate.py"
+- "test/content/test_p13_005_living_archive_path.py"
+- "docs/build/adr/ADR-037-moonshot-start-gate.md"
+- "scripts/plan/moonshot_start_gate.py"
+- "commit 88ba5d3c [P13-005] Living Archive design for Wave 4 community L0 path to 95+ languages (goal, not claim)."
+- "Record: Living Archive path design (living_archive_path.md, build_cards.json)"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

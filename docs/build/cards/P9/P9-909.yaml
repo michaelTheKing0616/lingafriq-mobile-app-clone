@@ -66,7 +66,16 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/chat/outbox_message_queue.dart"
+- "lib/services/push/data_push_handler.dart"
+- "test/services/chat/outbox_message_queue_test.dart"
+- "test/services/push/data_push_handler_test.dart"
+- "lib/services/chat/wa_private_chat_service.dart"
+- "commit a40f3bdd [P9-909] review fix: log pending mobile runtime wiring gaps"
+- "Record: Offline chat outbox + data-only FCM push (outbox_message_queue, data_push_handler, push.service)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

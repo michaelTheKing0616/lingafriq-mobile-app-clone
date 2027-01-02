@@ -78,7 +78,16 @@ dod_evidence:
 risks: []
 gate: G1
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/home_screen.dart"
+- "lib/providers/age_policy_provider.dart"
+- "lib/screens/chat/chat_list_screen.dart"
+- "test/screens/p1_022_age_policy_test.dart"
+- "test/providers/age_policy_provider_test.dart"
+- "commit 97a71cf4 [P1-022] Hide social surfaces for minors and unknown age bands"
+- "Record: Hide social for under-18/unknown: age_policy_provider, home_screen, chat_list_screen"
 skills:
   worker:
   - prime/mobile-app-ui-design

@@ -62,7 +62,16 @@ dod_evidence:
 risks: []
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "analysis_options.yaml"
+- "scripts/ci/list_virtualisation_check.py"
+- "lib/screens"
+- "test/content/test_list_virtualisation_check.py"
+- "scripts/ci/p12_010_prefer_const_baseline.tsv"
+- "commit 98d254d5 [P12-010] review fix: log UI-BELOW-BAR for touched UI cards"
+- "Record: Const lints + list virtualisation CI (list_virtualisation_check.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

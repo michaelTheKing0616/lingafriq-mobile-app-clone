@@ -60,7 +60,14 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/drafting_policy.py"
+- "tools/content_pipeline/grounded_prompt.py"
+- "test/content/test_drafting_policy.py"
+- "commit b5545328 [P4-131] Human drafting only; LLM grounded variants and distractors."
+- "Record: Enforce human drafting with grounded LLM variants only (drafting_policy.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

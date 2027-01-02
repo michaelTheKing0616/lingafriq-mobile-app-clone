@@ -82,7 +82,15 @@ risks:
 - rosters depend on ADR P4-111
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/language_registry.py"
+- "schemas/v2/language_registry.schema.json"
+- "assets/content/language_registry.json"
+- "test/content/test_language_registry.py"
+- "commit a789755d [P4-112] Language registry with waves, scripts, consent and wave gates."
+- "Record: Build language registry with waves, scripts and consent flags (language_registry.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

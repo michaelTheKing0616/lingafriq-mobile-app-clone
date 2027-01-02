@@ -74,7 +74,14 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-16
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "assets/rive/avatars/lingafriq_cast.riv"
+- "test/avatar/contract_test.dart"
+- "test/avatars/test_p11_037_polie_cast_integration.py"
+- "commit 3eba4f60 [P11-037] Gate Polie cast rig on Character and chip artboards."
+- "Record: Polie rig in lingafriq_cast.riv: Character/Chip/Bust, L1–L5 SM, contract tests"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

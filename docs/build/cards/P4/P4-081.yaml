@@ -56,7 +56,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_engine/legacy/quarantine.py"
+- "tools/content_engine/tests/test_legacy_quarantine.py"
+- "commit f2af179a [P4-081] Quarantine placeholder legacy bundles with idempotent manifest."
 skills:
   worker:
   - adaptive/08-coding-and-debugging

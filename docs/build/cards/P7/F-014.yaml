@@ -94,6 +94,13 @@ gate: HUB
 external_blockers:
 - EXT-13
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Audio URL plays when present, but no Tone Lens data is parsed or shown."
+- "AC2 open: No add-all action and no write to VocabularyStore."
+- "Live: lib/screens/content/vocabulary_builder_screen.dart"
+- "test/screens/content/vocabulary_stats_honesty_test.dart"
+- "Next: Add an Add all action to VocabularyBuilderScreen writing to VocabularyStore with stable ids, and render Tone Lens from word tone data."
 skills:
   worker:
   - prime/mobile-app-ui-design

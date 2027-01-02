@@ -71,7 +71,15 @@ risks:
 - Threshold values are not in the source; Tope supplies them in release/gates.yaml
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- ".github/workflows/staged-rollout.yml"
+- ".github/workflows/build-and-release.yml"
+- "scripts/release/rollout_gate.py"
+- "test/release/rollout_gate_test.py"
+- "commit 50155602 [P12-016] Automate staged store rollout with crash-free and ANR gates."
+- "Record: Staged rollout gate + staged-rollout.yml (rollout_gate.py, release/gates.yaml)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

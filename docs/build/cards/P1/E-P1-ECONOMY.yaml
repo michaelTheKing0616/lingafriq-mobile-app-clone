@@ -31,7 +31,10 @@ acceptance_criteria:
   text: Reward 403 and idempotency tests green; reconciliation dry-run reviewed
 tags: []
 gate: G1
-status: Draft
+status: Ready
+evidence:
+- "Members 2027-01-02: 3 Done"
+- "Open: cross-card integration test and T4 epic review (AC2)"
 skills:
   worker:
   - adaptive/13-agent-teams

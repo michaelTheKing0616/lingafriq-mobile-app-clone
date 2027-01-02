@@ -92,6 +92,11 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: none"
+- "AC1 open: Suggestions only open an email draft; no waitlist endpoint or public counter exists."
+- "Live: lib/screens/tabs_view/profile/suggest_language_screen.dart"
+- "Next: Backend: add language-suggestion submit endpoint, dedupe per user, expose public per-language counts. Then replace mailto in SuggestLanguageScreen and show counts."
 skills:
   worker:
   - prime/mobile-app-ui-design

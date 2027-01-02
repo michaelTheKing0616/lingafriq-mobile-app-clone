@@ -95,7 +95,16 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/village/cowries_shop_screen.dart"
+- "lib/providers/gamification_provider.dart"
+- "test/screens/cowries_shop_screen_test.dart"
+- "test/providers/gamification_provider_test.dart"
+- "docs/build/adr/ADR-020-soft-currency-cowries.md"
+- "commit 36a0fbb7 [P10-903] UI review fix: prevent Cowries chip overflow"
+- "Record: Cowries shop sinks: sinks.service.ts, cowries_shop_screen.dart, ledger debit"
 skills:
   worker:
   - prime/mobile-app-ui-design

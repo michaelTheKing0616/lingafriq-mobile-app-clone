@@ -61,7 +61,14 @@ dod_evidence:
 risks: []
 gate: G13
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "scripts/content/lexicon_gate.py"
+- "test/content/lexicon_gate_test.py"
+- "test/content/test_p13_005_living_archive_path.py"
+- "commit 61c8145e [P13-003] Gate later-wave promotion above L0 on admission lexicon"
+- "Record: Block later-wave languages beyond L0 without a lexicon (lexicon_gate.py)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

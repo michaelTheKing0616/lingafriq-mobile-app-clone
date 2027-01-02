@@ -64,7 +64,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: speech-service/scorer/tones/igbo.py, speech-service/scorer/tones/hausa.py"
+- "commit f9cd2cc7 [P6-037] Mark card Done and point handoff at P6-038."
+- "Record: Support Igbo downstep, Hausa falling and Zulu depressors (igbo.py, hausa.py, zulu.py)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

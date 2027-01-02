@@ -52,7 +52,12 @@ risks: []
 gate: G11
 external_blockers:
 - EXT-15
-status: Draft
+status: Blocked-External
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC3"
+- "AC1 open: Dossiers carry historian_id ext-15-pending; no named sign-offs"
+- "AC2 open: No descendant or community guidance recorded"
+- "Next: Checklist (EXT-15): each of five dossiers gets a named historian sign-off against the rubric; record community guidance or not-available reason per persona."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

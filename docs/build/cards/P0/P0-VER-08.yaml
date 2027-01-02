@@ -46,6 +46,11 @@ gate: G8
 external_blockers: []
 owner: agent
 status: Draft
+evidence:
+- "Audited 2027-01-02: blocked. Met: AC2"
+- "AC1 open: No per-sample Point and Say output from a reference device"
+- "Live: lib/screens/ar/point_and_say_screen.dart"
+- "Next: Checklist: after E07 device capture, show the same samples to Point and Say on a reference device; record per-sample output and differences in P0-VER-08.md."
 skills:
   worker:
   - adaptive/07-research-and-fact-checking

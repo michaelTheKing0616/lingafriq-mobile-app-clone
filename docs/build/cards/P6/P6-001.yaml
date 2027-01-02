@@ -54,7 +54,13 @@ risks:
 - Choice constrains P6 file paths; allowlists here are provisional until accepted
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "test/content/test_adr_007.py"
+- "docs/build/adr/ADR-007-ai-gateway.md"
+- "commit 33cd3771 [P6-001] Record AI Gateway as TypeScript in node-backend with transport split in ADR-007."
+- "Record: ADR-007: TypeScript gateway in node-backend; Python GPU workers; HTTPS/SSE + LiveKit"
 skills:
   worker:
   - adaptive/10-analysis-and-decision-support

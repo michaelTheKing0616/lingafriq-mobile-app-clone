@@ -70,7 +70,14 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/realtime_voice_client.dart"
+- "lib/screens/voice/ptt_button.dart"
+- "test/services/realtime_voice_client_test.dart"
+- "commit 65a4380a [P6-083] Push-to-talk fallback for noisy or low-bandwidth realtime voice."
+- "Record: Push-to-talk fallback: hold capture, VAD bypass, low-bandwidth auto-offer (ptt_button.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

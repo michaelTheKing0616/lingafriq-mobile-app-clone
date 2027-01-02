@@ -72,7 +72,14 @@ risks:
 - P0-22 queue fix must land first
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/offline/point_and_say_queue_service.dart"
+- "lib/services/lens/lens_offline_pack_service.dart"
+- "test/services/lens/lens_offline_pack_service_test.dart"
+- "commit 13ad6443 [P7-913] Offline Lens pack integrity and Point-and-Say queue sync states."
+- "Record: Offline Lens pack manifest + cached audio; PointAndSay queue sync states (P7-913)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

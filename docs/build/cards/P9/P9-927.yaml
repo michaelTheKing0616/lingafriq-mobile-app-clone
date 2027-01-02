@@ -72,7 +72,12 @@ risks:
 gate: G9
 external_blockers:
 - EXT-25
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/services/moderation/csamHash.adapter.ts, node-backend/src/services/moderation/csamHash.provider.ts"
+- "commit ecd27246 [P9-927] Mark CSAM hash upload gate Done in plan handoff."
+- "Record: Integrate known-CSAM hash matching on unencrypted uploads (csamHash.adapter/provider)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -97,6 +97,14 @@ risks: []
 gate: HUB
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: Live lesson flow plays every section; no mastery-based stage skipping."
+- "AC2 open: Why text appears only on some quiz feedback; no Why sheet or native audio per item."
+- "AC3 open: Offline loader is unreachable (empty sections rejected) and completion requires a successful network call."
+- "Live: lib/screens/lesson/lesson_flow_screen.dart, lib/screens/lesson/lesson_provider.dart"
+- "test/screens/lesson/lesson_flow_screen_completion_test.dart"
+- "Next: Let openUnifiedLessonFlow open downloaded lessons offline and queue completeSection writes locally when markAsComplete cannot reach the server."
 skills:
   worker:
   - prime/mobile-app-ui-design

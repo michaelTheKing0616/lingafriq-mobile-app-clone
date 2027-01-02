@@ -104,6 +104,13 @@ charter: v2
 inherits: FEATURE_BASE
 gate: HUB
 status: Draft
+evidence:
+- "Audited 2027-01-02: partial. Met: AC1, AC2, AC4"
+- "AC3 open: No Tone Gym ladder exists; results only write generic per-lexeme learner events."
+- "Live: lib/screens/games/tone_trainer_game.dart, lib/games/tone_forge/tone_forge_models.dart, lib/learning/pronunciation/tone_models.dart"
+- "test/screens/games/tone_trainer_game_test.dart"
+- "test/games/gamekit_tone_inventory_test.dart"
+- "Next: Add a per-language Tone Gym ladder derived from tone:<lang> learner-model state, write Tone Trainer outcomes to that skill, and show progress on results."
 user_facing: true
 risks: []
 external_blockers: []

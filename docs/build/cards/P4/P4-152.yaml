@@ -77,7 +77,12 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/models/audit_event.model.ts, node-backend/src/services/audit.service.ts"
+- "commit 5e9a158a [P4-152] Mark workflow audit trail card done and point handoff to P4-153."
+- "Record: Append-only workflow audit events + admin AuditTrail viewer (audit.service.ts)"
 skills:
   worker:
   - prime/error-handling-ux

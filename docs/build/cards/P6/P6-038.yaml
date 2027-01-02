@@ -58,7 +58,14 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: speech-service/scorer/tone_result.py, node-backend/src/ai-gateway/routes/score.route.ts"
+- "test/games/gamekit_speaking_scorer_test.dart"
+- "test/games/tone_forge/tone_forge_score_lang_test.dart"
+- "commit 7d34e783 [P6-038] Mark card Done and point handoff to P6-039."
+- "Record: Per-syllable tone correctness with confidence (tone_result.py, score.route.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

@@ -63,7 +63,13 @@ dod_evidence:
 risks: []
 gate: G10
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "schemas/analytics/events.v1.json"
+- "scripts/analytics/lint_schema.py"
+- "commit 2aaa4017 [P10-930] Versioned analytics event schema with PII lint."
+- "Record: Define the versioned analytics event schema (events.v1.json, analytics-schema.service.ts, lint_schema.py)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

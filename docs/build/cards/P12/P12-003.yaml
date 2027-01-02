@@ -68,7 +68,16 @@ risks:
 - Pack signing and staged rollout of content packs are specified by CP-§9.1-07; keep manifest format compatible
 gate: G12
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "pubspec.yaml"
+- "lib/content"
+- "assets/data/cms_manifests"
+- "lib/content/language_pack_access.dart"
+- "lib/services/pack_download_service.dart"
+- "commit cf13f0a6 [P12-003] Downloadable CMS language packs with resume and checksum verify"
+- "Record: Downloadable CMS language packs: pack_catalog, PackDownloadService, core Yo bundled"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

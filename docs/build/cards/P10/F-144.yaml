@@ -50,6 +50,13 @@ risks: []
 gate: G10
 external_blockers: []
 status: Draft
+evidence:
+- "Audited 2027-01-02: todo. Met: none"
+- "AC1 open: No live entry opens a paywall and SubscriptionScreen has no comparison table."
+- "AC2 open: Server-verified entitlement logic exists only behind unmounted SubscriptionScreen."
+- "AC3 open: Pending state exists only on unmounted SubscriptionScreen."
+- "test/screens/subscription/subscription_honesty_test.dart"
+- "Next: Add a Plus entry on ProfileTabMaterial3 opening SubscriptionScreen and a Free versus Plus comparison table; real purchases still need EXT-19 store setup."
 test_plan:
   unit:
   - entitlement mapping from server

@@ -76,7 +76,15 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/games/gamekit/game_scoring.dart"
+- "lib/games/gamekit/game_result.dart"
+- "lib/games/gamekit/game_turn_context.dart"
+- "lib/models/game/game_content_models.dart"
+- "commit f11c8327 [P8-910] Wire GameKit speaking turns to the real E-P6 scorer gateway."
+- "Record: RealScorerSpeakingEngine, unsure/honest-practice, learner_scorer_traces (game_scoring.dart)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

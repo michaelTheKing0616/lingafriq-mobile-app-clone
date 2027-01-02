@@ -97,7 +97,16 @@ risks:
 - font choice per D10 (Andika for target-language text)
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/widgets/target_text.dart"
+- "lib/widgets/tone_lens.dart"
+- "lib/services/content/gloss_lookup.dart"
+- "test/design/target_text_test.dart"
+- "test/design/tone_lens_test.dart"
+- "commit 3a5c40ac [P4-140] Add TargetText renderer with Tone Lens and gloss sheet."
+- "Record: TargetText + Tone Lens, gloss lookup, diacritic goldens (P4-140)"
 skills:
   worker:
   - prime/mobile-app-ui-design

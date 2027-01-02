@@ -63,7 +63,12 @@ dod_evidence:
 risks: []
 gate: G8
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: speech-service/scorer/syllable_contour.py, speech-service/scorer/reference_contours/"
+- "commit 1ff1a139 [P6-035] Mark card Done and refresh handoff next step."
+- "Record: Compare per-syllable contour to native reference (syllable_contour.py, tone_classifier.py)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

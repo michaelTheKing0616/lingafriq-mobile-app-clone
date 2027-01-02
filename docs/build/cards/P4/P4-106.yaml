@@ -74,7 +74,16 @@ dod_evidence:
 risks: []
 gate: G4
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "tools/content_pipeline/validate_content.py"
+- "tools/content_pipeline/placeholder_patterns.py"
+- ".github/workflows/content-validate.yml"
+- "test/content/test_validate_content.py"
+- "scripts/plan/containment_index.py"
+- "commit fc11f92a [P4-106] Add v2 content validator, placeholder lint, and CI workflow."
+- "Record: Content validator and CI linters (validate_content.py, content-validate.yml)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging

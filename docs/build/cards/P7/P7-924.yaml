@@ -81,7 +81,13 @@ dod_evidence:
 risks: []
 gate: HUB
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/screens/vocabulary/lexicon_entry_screen.dart"
+- "test/screens/vocabulary/lexicon_entry_screen_test.dart"
+- "commit d1d2246f [P7-924] Full lexicon entry page with proverbs, culture, and same-idea sections."
+- "Record: Build full lexicon entry page (lexicon_entry_screen.dart)"
 skills:
   worker:
   - prime/mobile-app-ui-design

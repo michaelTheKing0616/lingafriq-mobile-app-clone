@@ -66,7 +66,12 @@ dod_evidence:
 risks: []
 gate: G9
 external_blockers: []
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "Outside this repo: node-backend/src/jobs/mediaExpiry.job.ts, node-backend/src/services/mediaUpload.service.ts"
+- "commit ecd4f7dd [P9-911] Mark media expiry card done in plan handoff"
+- "Record: Hard-delete expiring media; sealed moderation hold; migration count (mediaExpiry.job.ts)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

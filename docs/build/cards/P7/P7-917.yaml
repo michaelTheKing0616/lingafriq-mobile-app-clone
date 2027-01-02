@@ -65,7 +65,13 @@ risks:
 gate: HUB
 external_blockers:
 - EXT-13
-status: Draft
+status: Done
+evidence:
+- "Reconciled 2027-01-02 from docs/plan/CARD_STATUS.tsv"
+- "lib/services/lexicon_audio_client.dart"
+- "test/services/lexicon_audio_client_test.dart"
+- "commit 3ca416be [P7-917] Gate lexicon native audio at 2–3 voices with consent metadata."
+- "Record: Attach 2-3 native recordings per lexicon entry (lexiconAudio.service.ts, lexicon_audio_client.dart)"
 skills:
   worker:
   - adaptive/08-coding-and-debugging
