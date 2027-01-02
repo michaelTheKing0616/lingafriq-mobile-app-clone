@@ -27,10 +27,12 @@ typedef JourneyPlacementFetch = Future<Object?> Function(String language);
 class ApiJourneyPlacementSource implements JourneyPlacementSource {
   const ApiJourneyPlacementSource(
     this._fetch, {
-    this.timeout = const Duration(seconds: 8),
+    this.timeout = const Duration(seconds: 3),
   });
 
   final JourneyPlacementFetch _fetch;
+
+  /// Kept short: the bundled warm-up is ready and the learner is waiting.
   final Duration timeout;
 
   @override
