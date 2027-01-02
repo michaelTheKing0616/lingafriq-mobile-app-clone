@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/navigation/stored_learner_language.dart';
 import 'package:lingafriq/providers/onboarding_provider.dart';
 import 'package:lingafriq/screens/onboarding/placement_test_screen.dart';
+import 'package:lingafriq/services/journey_progress_store.dart';
 
 /// Trimmed onboarding language for placement retake, or null when missing or blank.
 /// Does not invent swahili.
@@ -26,6 +29,9 @@ class PlacementQuizScreen extends HookConsumerWidget {
   /// Test seam. Production uses [resolveNamedRouteStoredLearnerLanguage].
   final Future<String?> Function()? loadStoredLanguage;
 
+  /// Language of the path the retake was opened from.
+  final String? language;
+
   const PlacementQuizScreen({
     super.key,
     required this.onComplete,
@@ -33,6 +39,7 @@ class PlacementQuizScreen extends HookConsumerWidget {
     this.hasInternet,
     this.submitResults,
     this.loadStoredLanguage,
+    this.language,
   });
 
   Widget _retakeForLanguage(WidgetRef ref, String languageCode) {
@@ -48,6 +55,12 @@ class PlacementQuizScreen extends HookConsumerWidget {
         if (outcome.serverValidated &&
             outcome.level != null &&
             outcome.level != 'unsure') {
+          unawaited(
+            JourneyProgressStore.noteValidatedLevel(
+              outcome.level!,
+              languageCode,
+            ),
+          );
           final notifier = ref.read(onboardingProvider.notifier);
           notifier.updatePlacementTest({
             'completed': true,
@@ -64,7 +77,7 @@ class PlacementQuizScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final onboarding = ref.watch(onboardingProvider);
     final String? onboardingLanguage = placementQuizOnboardingLanguage(
-      onboarding.selectedLanguage,
+      language ?? onboarding.selectedLanguage,
     );
     if (onboardingLanguage != null) {
       return _retakeForLanguage(ref, onboardingLanguage);

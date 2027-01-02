@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:lingafriq/navigation/unlock_stages.dart';
 import 'package:lingafriq/utils/structured_logger.dart';
+import 'package:lingafriq/utils/supported_languages.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Lessons finished on this device and the one-time prompts tied to them.
@@ -14,6 +16,7 @@ class JourneyRecord {
     this.avatarOffered = false,
     this.avatarChosen = false,
     this.validatedLevel,
+    this.validatedLanguage,
     this.reports = const [],
   });
 
@@ -27,6 +30,16 @@ class JourneyRecord {
 
   /// Server-validated level from a retake (F-012 AC3).
   final String? validatedLevel;
+  final String? validatedLanguage;
+
+  /// The validated level when it belongs to [language].
+  String? levelFor(String? language) {
+    if (validatedLanguage == null || language == null) return validatedLevel;
+    return journeyLanguageCode(language) == validatedLanguage
+        ? validatedLevel
+        : null;
+  }
+
   final List<String> reports;
 
   int get lessonsDone => lessons.length;
@@ -49,6 +62,7 @@ class JourneyRecord {
     bool? avatarOffered,
     bool? avatarChosen,
     String? validatedLevel,
+    String? validatedLanguage,
     List<String>? reports,
   }) => JourneyRecord(
     joined: joined ?? this.joined,
@@ -58,6 +72,7 @@ class JourneyRecord {
     avatarOffered: avatarOffered ?? this.avatarOffered,
     avatarChosen: avatarChosen ?? this.avatarChosen,
     validatedLevel: validatedLevel ?? this.validatedLevel,
+    validatedLanguage: validatedLanguage ?? this.validatedLanguage,
     reports: reports ?? this.reports,
   );
 
@@ -69,6 +84,7 @@ class JourneyRecord {
     'avatar_offered': avatarOffered,
     'avatar_chosen': avatarChosen,
     if (validatedLevel != null) 'validated_level': validatedLevel,
+    if (validatedLanguage != null) 'validated_language': validatedLanguage,
     'reports': reports,
   };
 
@@ -89,9 +105,25 @@ class JourneyRecord {
       validatedLevel: j['validated_level'] is String
           ? j['validated_level'] as String
           : null,
+      validatedLanguage: j['validated_language'] is String
+          ? j['validated_language'] as String
+          : null,
       reports: list(j['reports']),
     );
   }
+}
+
+/// ISO code for a code or a curriculum name such as `yoruba`.
+String journeyLanguageCode(String raw) {
+  final v = raw.trim().toLowerCase();
+  if (v == 'nigerian_pidgin' || v == 'nigerian pidgin') return 'pcm';
+  return SupportedLanguages.getLanguageCode(v);
+}
+
+/// Server-validated level for the path of [language], if any.
+Future<String?> readPathLevel(String? language) async {
+  final prefs = await SharedPreferences.getInstance();
+  return JourneyProgressStore(prefs).read().levelFor(language);
 }
 
 class JourneyProgressStore {
@@ -99,6 +131,9 @@ class JourneyProgressStore {
   static const key = 'onboarding_v2_progress';
   static const _maxReports = 50;
   final SharedPreferences _prefs;
+
+  /// Ticks after every write, so open screens can refresh.
+  static final changes = ValueNotifier<int>(0);
 
   JourneyRecord read() {
     final raw = _prefs.get(key);
@@ -119,6 +154,7 @@ class JourneyProgressStore {
     if (!await _prefs.setString(key, jsonEncode(next.toJson()))) {
       throw StateError('progress_not_saved');
     }
+    changes.value++;
     return next;
   }
 
@@ -148,10 +184,26 @@ class JourneyProgressStore {
     }
   }
 
-  static Future<void> noteValidatedLevel(String level) async {
+  /// Counts each server lesson once, from its completion endpoint.
+  static Future<void> noteCompletedEndpoint(String endpoint) async {
+    final m = RegExp(r'lessons/([^/]+)/lessons/').firstMatch(endpoint);
+    if (m != null) await noteAppLesson(m[1]!);
+  }
+
+  static Future<void> noteValidatedLevel(
+    String level, [
+    String? language,
+  ]) async {
     try {
       final store = JourneyProgressStore(await SharedPreferences.getInstance());
-      await store.update((p) => p.copyWith(validatedLevel: level));
+      await store.update(
+        (p) => p.copyWith(
+          validatedLevel: level.trim().toUpperCase(),
+          validatedLanguage: language == null
+              ? null
+              : journeyLanguageCode(language),
+        ),
+      );
     } catch (e) {
       logger.warn('level not saved', tag: 'onboarding_v2', error: e);
     }

@@ -24,6 +24,10 @@ import 'package:lingafriq/providers/auth_provider.dart';
 import 'package:lingafriq/providers/dialog_provider.dart';
 import 'package:lingafriq/avatars/avatars.dart';
 import 'delete_account_dialogue.dart';
+import 'package:lingafriq/screens/onboarding/v2/journey_in_app.dart';
+import 'package:lingafriq/screens/tabs_view/all_features_screen.dart';
+import 'package:lingafriq/features/global_chat/global_chat_policy.dart';
+import 'package:lingafriq/navigation/feature_directory.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/screens/tabs_view/profile/profile_tab.dart';
 import 'package:lingafriq/utils/modern_griot_design_system.dart';
@@ -389,6 +393,14 @@ class ProfileTabMaterial3 extends HookConsumerWidget {
                           SizedBox(height: PanAfricanSpacing.md),
 
                           // Menu Items
+                          JourneyProfileMenu(
+                            openFeatures: () => AllFeaturesScreen.open(
+                              context,
+                              hiddenKeys: ref.read(globalChatEntryVisibleProvider)
+                                  ? const <String>{}
+                                  : kGlobalChatFeatureKeys,
+                            ),
+                          ),
                           _ProfileCard(
                             isDark: isDark,
                             child: PanAfricanListTile(

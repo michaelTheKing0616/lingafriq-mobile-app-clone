@@ -12738,4 +12738,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String journeySaveProgress(int count) {
     return 'الكلمات على هذا الهاتف: $count';
   }
+
+  @override
+  String get journeyFeaturesTitle => 'كل الميزات';
+
+  @override
+  String get journeyNudgeTitle => 'تذكير يومي';
+
+  @override
+  String get journeyRetakeHint => 'اختبار قصير يحدد من أين تبدأ.';
+
+  @override
+  String get journeyPathHere => 'أنت هنا';
 }

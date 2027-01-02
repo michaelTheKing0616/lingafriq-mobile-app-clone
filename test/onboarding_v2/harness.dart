@@ -208,6 +208,7 @@ class Rig {
   final events = <(String, Map<String, Object?>)>[];
   final outbox = <Map<String, Object?>>[];
   final locales = <String>[];
+  JourneyOutbox? queue;
   int entered = 0, signIns = 0, retakes = 0;
   late ProviderContainer container;
 
@@ -264,7 +265,9 @@ class Rig {
     journeyTelemetryProvider.overrideWithValue((e, p) => events.add((e, p))),
     journeyOnlineProvider.overrideWith((ref) async => online),
     journeyAgeSyncProvider.overrideWithValue((_) async => true),
-    journeyOutboxProvider.overrideWithValue((p) async => outbox.add(p)),
+    journeyOutboxProvider.overrideWithValue(
+      queue ?? (p) async => outbox.add(p),
+    ),
     journeyLocaleProvider.overrideWithValue((c) async => locales.add(c)),
     journeyDeviceCountriesProvider.overrideWithValue(const ['NG']),
     journeyAudioProvider.overrideWithValue(audio),

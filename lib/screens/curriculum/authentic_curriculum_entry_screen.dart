@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lingafriq/screens/onboarding/v2/journey_in_app.dart';
+import 'package:lingafriq/services/journey_progress_store.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lingafriq/navigation/stored_learner_language.dart';
@@ -113,16 +115,21 @@ class AuthenticCurriculumEntryScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+                      SizedBox(height: PanAfricanSpacing.lg),
+                      PathRetakeCard(language: honestInitial),
                       SizedBox(height: PanAfricanSpacing.xl),
                       FilledButton.icon(
-                        onPressed: () {
+                        onPressed: () async {
                           HapticFeedback.mediumImpact();
+                          // A validated retake moves the path position.
+                          final placed = await readPathLevel(honestInitial);
+                          if (!context.mounted) return;
                           Navigator.push(
                             context,
                             SmoothPageRoute(
                               child: CurriculumScreenMaterial3(
                                 initialLanguage: honestInitial,
-                                initialLevel: initialLevel,
+                                initialLevel: placed ?? initialLevel,
                               ),
                             ),
                           );

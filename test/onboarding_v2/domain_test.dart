@@ -122,9 +122,9 @@ void main() {
     });
 
     test('drops invalid stored values', () {
-      final p = LearnerProfile.fromJson({
+      final p = LearnerProfile.fromJson(const {
         'age_band': 'teen',
-        'goals': ['partner', 'nope', 'work'],
+        'goals': const ['partner', 'nope', 'work'],
         'minutes': 99,
       });
       expect(p.goals, [Goal.work]);

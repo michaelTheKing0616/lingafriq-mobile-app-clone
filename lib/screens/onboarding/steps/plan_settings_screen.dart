@@ -103,7 +103,7 @@ class _PlanSettingsState extends ConsumerState<PlanSettingsScreen> {
     }
     final state = ref.watch(journeyControllerProvider);
     final p = state.profile;
-    final level = state.progress.validatedLevel;
+    final level = state.progress.levelFor(p.language);
     final reminders = ref.watch(notificationPermissionServiceProvider);
     final retake = ref.watch(journeyExitsProvider).retake;
     return JourneyPage(

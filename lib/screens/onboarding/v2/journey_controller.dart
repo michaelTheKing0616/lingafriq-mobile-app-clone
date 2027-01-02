@@ -309,7 +309,32 @@ class JourneyController extends Notifier<JourneyState> {
       metrics.track(OnboardingEvent.savePromptShown);
       _queue(_link.markPrompted);
     }
-    if (target == JourneyStep.home) _arriveHome();
+    if (target == JourneyStep.home) {
+      if (_inApp) {
+        _set(state.copyWith(fromHome: false, manual: false));
+        _queue(_writeLegacy);
+      } else {
+        _arriveHome();
+      }
+    }
+  }
+
+  /// True while a prompt is shown over the main app.
+  bool _inApp = false;
+
+  /// Opens one prompt over the main app for a learner who already joined.
+  void openInApp(JourneyStep step) {
+    _inApp = true;
+    state = state.copyWith(progress: _store.read(), manual: true);
+    _go(step, fromHome: true);
+  }
+
+  /// Returns to rest when that prompt is dismissed without an answer.
+  void leaveInApp() {
+    if (_inApp && ref.mounted && state.step != JourneyStep.home) {
+      skip(state.step);
+    }
+    _inApp = false;
   }
 
   /// Leaves [from] for the next step. Stale calls from a step that is
@@ -613,6 +638,8 @@ class JourneyController extends Notifier<JourneyState> {
     if (!state.progress.joined) return settled;
     _queue(_writeLegacy);
     await settled;
+    if (!ref.mounted) return;
+    ref.invalidate(onboardingProvider);
     if (isSignedIn) unawaited(_link.mergeProgress(syncPayload()));
   }
 

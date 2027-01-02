@@ -9,6 +9,7 @@ import 'package:lingafriq/l10n/l10n_of.dart';
 import 'package:lingafriq/models/lesson_item_model.dart';
 import 'package:lingafriq/navigation/hub_learn.dart';
 import 'package:lingafriq/screens/onboarding/placement_quiz_screen.dart';
+import 'package:lingafriq/screens/onboarding/v2/journey_in_app.dart';
 import 'package:lingafriq/screens/content/cultural_hub_screen.dart';
 import 'package:lingafriq/screens/content/listening_practice_screen.dart';
 import 'package:lingafriq/screens/content/writing_practice_screen.dart';
@@ -262,14 +263,23 @@ class LearnRootPage extends StatelessWidget {
   }
 }
 
-class LearnPathPage extends StatelessWidget {
+class LearnPathPage extends StatefulWidget {
   const LearnPathPage({required this.units, required this.onRetry, super.key});
 
   final List<LearnUnit> units;
   final VoidCallback? onRetry;
 
   @override
+  State<LearnPathPage> createState() => _LearnPathPageState();
+}
+
+class _LearnPathPageState extends State<LearnPathPage> {
+  String? _placed;
+
+  @override
   Widget build(BuildContext context) {
+    final List<LearnUnit> units = widget.units;
+    final VoidCallback? onRetry = widget.onRetry;
     final AppLocalizations l10n = l10nOf(context);
     final LingPalette palette = LingPalette.of(Theme.of(context).brightness);
     final List<Widget> children = <Widget>[const LearnBackButton()];
@@ -287,10 +297,17 @@ class LearnPathPage extends StatelessWidget {
         ),
       );
     } else {
+      children.add(
+        PathRetakeCard(onLevel: (String? v) => setState(() => _placed = v)),
+      );
       for (final LearnCefrGroup group in groupLearnUnitsByCefr(units)) {
-        final String levelLabel = group.level.isEmpty
+        final String named = group.level.isEmpty
             ? l10n.hubLearnLevelNotSet
             : l10n.hubLearnLevel(group.level);
+        final String levelLabel =
+            _placed != null && group.level.toUpperCase() == _placed
+            ? '$named · ${l10n.journeyPathHere}'
+            : named;
         children.add(
           Semantics(
             key: LearnHubKeys.level(group.level),

@@ -21853,6 +21853,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} words on this phone'**
   String journeySaveProgress(int count);
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'All features'**
+  String get journeyFeaturesTitle;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder'**
+  String get journeyNudgeTitle;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'A short check finds where you start.'**
+  String get journeyRetakeHint;
+
+  /// Onboarding v2.
+  ///
+  /// In en, this message translates to:
+  /// **'You are here'**
+  String get journeyPathHere;
 }
 
 class _AppLocalizationsDelegate

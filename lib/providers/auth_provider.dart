@@ -15,6 +15,7 @@ import 'package:lingafriq/utils/structured_logger.dart';
 import '../screens/auth/world_class_login_screen.dart';
 import '../screens/auth/email_verification_screen.dart';
 import '../screens/onboarding/unified_onboarding_screen.dart';
+import 'package:lingafriq/screens/onboarding/v2/onboarding_entry.dart';
 import 'api_provider.dart';
 import 'base_provider.dart';
 import 'dialog_provider.dart';
@@ -80,7 +81,7 @@ class AuthProvider extends Notifier<BaseProviderState> with BaseProviderMixin {
       await prefs.setBool('onboarding_seen', false);
       await prefs.remove('onboarding_complete');
       await prefs.remove('onboarding_data');
-      ref.read(navigationProvider).navigateOffAll(const UnifiedOnboardingScreen());
+      ref.read(navigationProvider).navigateOffAll(onboardingEntry(prefs));
       return;
     }
 
@@ -121,7 +122,9 @@ class AuthProvider extends Notifier<BaseProviderState> with BaseProviderMixin {
       }
       
       // Already logged in and verified, navigate to tabs view
-      ref.read(navigationProvider).navigateOffAll(const HomeScreen());
+      ref.read(navigationProvider).navigateOffAll(
+        afterSignIn(prefs, seen: true, home: const HomeScreen()),
+      );
       return;
     }
 
@@ -146,7 +149,9 @@ class AuthProvider extends Notifier<BaseProviderState> with BaseProviderMixin {
             );
             return;
           }
-          ref.read(navigationProvider).navigateOffAll(const HomeScreen());
+          ref.read(navigationProvider).navigateOffAll(
+        afterSignIn(prefs, seen: true, home: const HomeScreen()),
+      );
           return;
         }
       }
@@ -174,12 +179,19 @@ class AuthProvider extends Notifier<BaseProviderState> with BaseProviderMixin {
             );
             return;
           }
-          ref.read(navigationProvider).navigateOffAll(const HomeScreen());
+          ref.read(navigationProvider).navigateOffAll(
+        afterSignIn(prefs, seen: true, home: const HomeScreen()),
+      );
           return;
         }
       } catch (e) {
         logger.warn('Stored session could not be hydrated', error: e);
       }
+    }
+
+    if (hasGuestJourney(prefs)) {
+      ref.read(navigationProvider).navigateOffAll(onboardingEntry(prefs));
+      return;
     }
 
     // Navigate to login screen (either no credentials or login failed)
@@ -248,7 +260,11 @@ class AuthProvider extends Notifier<BaseProviderState> with BaseProviderMixin {
         } else {
           final isOnboardingSeen = ref.read(sharedPreferencesProvider).isOnboardingSeen;
           ref.read(navigationProvider).navigateOffAll(
-            isOnboardingSeen ? const HomeScreen() : const UnifiedOnboardingScreen(),
+            afterSignIn(
+              ref.read(sharedPreferencesProvider).prefs,
+              seen: isOnboardingSeen,
+              home: const HomeScreen(),
+            ),
           );
         }
       }

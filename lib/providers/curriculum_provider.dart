@@ -1,3 +1,4 @@
+import 'package:lingafriq/services/journey_progress_store.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -222,6 +223,9 @@ class CurriculumProvider extends Notifier<BaseProviderState> with BaseProviderMi
     }
     _completionStatus[language]![level]![lessonId] = true;
     _saveCompletionStatus();
+  unawaited(
+    JourneyProgressStore.noteAppLesson('$language/$level/$lessonId'),
+  );
     state = state.copyWith();
   }
 

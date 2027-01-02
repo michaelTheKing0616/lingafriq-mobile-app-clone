@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lingafriq/providers/age_policy_provider.dart';
 import 'package:lingafriq/screens/tabs_view/tabs_view_material3.dart';
+import 'package:lingafriq/screens/onboarding/v2/journey_in_app.dart';
 import 'package:lingafriq/utils/pan_african_design_system.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
 
@@ -21,7 +22,7 @@ class HomeScreen extends ConsumerWidget {
         }
       });
     });
-    return const TabsViewMaterial3();
+    return const JourneyAppHost(child: TabsViewMaterial3());
   }
 }
 

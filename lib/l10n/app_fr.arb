@@ -1273,5 +1273,9 @@
   "journeyMe": "Moi",
   "journeyFeaturesHint": "Trouver un outil dans l’appli",
   "journeyWelcomeQuiet": "Bienvenue. Découvrez une salutation, puis dites-la.",
-  "journeySaveProgress": "{count} mots sur ce téléphone"
+  "journeySaveProgress": "{count} mots sur ce téléphone",
+  "journeyFeaturesTitle": "Toutes les fonctions",
+  "journeyNudgeTitle": "Rappel du jour",
+  "journeyRetakeHint": "Un court test trouve où commencer.",
+  "journeyPathHere": "Vous êtes ici"
 }

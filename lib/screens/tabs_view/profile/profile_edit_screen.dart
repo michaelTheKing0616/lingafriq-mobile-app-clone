@@ -1,3 +1,5 @@
+import 'package:lingafriq/services/journey_progress_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingafriq/design/brand_fill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -141,7 +143,16 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     }
   }
 
-  void _editAvatar() {
+  Future<void> _editAvatar() async {
+    final store = JourneyProgressStore(await SharedPreferences.getInstance());
+    if (!mounted) return;
+    // P3-085: v2 learners unlock avatar creation after lesson 2.
+    if (!store.read().avatarOpen) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10nOf(context).journeyAvatarLocked)),
+      );
+      return;
+    }
     final config = ref.read(userAvatarConfigProvider);
     showModalBottomSheet(
       context: context,

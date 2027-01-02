@@ -52,11 +52,12 @@ class AllFeaturesScreen extends StatefulWidget {
       ValueKey<String>('directory-preview-$key');
 
   /// Pushes this page. Me calls this from [AllFeaturesButton].
-  static Future<void> open(BuildContext context) {
+  static Future<void> open(BuildContext context, {Set<String>? hiddenKeys}) {
     return Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: routeName),
-        builder: (BuildContext context) => const AllFeaturesScreen(),
+        builder: (BuildContext context) =>
+            AllFeaturesScreen(hiddenKeys: hiddenKeys),
       ),
     );
   }

@@ -210,9 +210,17 @@ Future<String> _deviceKey(SharedPreferences prefs) async {
 final journeyOutboxProvider = Provider<JourneyOutbox>((ref) {
   guardJourneyGuestRequests(ref.read(client));
   return (payload) async {
-    await PersistedOutboxService.instance.enqueue(
+    final outbox = PersistedOutboxService.instance;
+    await outbox.enqueue(
       type: _outboxType,
       data: Map<String, dynamic>.of(payload),
+    );
+    // The app flushes only on start and resume, so deliver now.
+    unawaited(
+      outbox.flushPending().catchError((Object error) {
+        logger.warn('outbox flush deferred', tag: _logTag, error: error);
+        return 0;
+      }),
     );
   };
 });

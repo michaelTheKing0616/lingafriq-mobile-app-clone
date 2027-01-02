@@ -12681,4 +12681,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String journeySaveProgress(int count) {
     return '$count words on this phone';
   }
+
+  @override
+  String get journeyFeaturesTitle => 'All features';
+
+  @override
+  String get journeyNudgeTitle => 'Daily reminder';
+
+  @override
+  String get journeyRetakeHint => 'A short check finds where you start.';
+
+  @override
+  String get journeyPathHere => 'You are here';
 }

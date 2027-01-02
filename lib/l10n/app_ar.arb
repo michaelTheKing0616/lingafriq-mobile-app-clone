@@ -1273,5 +1273,9 @@
   "journeyMe": "أنا",
   "journeyFeaturesHint": "البحث عن أي أداة في التطبيق",
   "journeyWelcomeQuiet": "أهلًا بك. ستتعرّف على تحية أولًا، ثم تردّدها.",
-  "journeySaveProgress": "الكلمات على هذا الهاتف: {count}"
+  "journeySaveProgress": "الكلمات على هذا الهاتف: {count}",
+  "journeyFeaturesTitle": "كل الميزات",
+  "journeyNudgeTitle": "تذكير يومي",
+  "journeyRetakeHint": "اختبار قصير يحدد من أين تبدأ.",
+  "journeyPathHere": "أنت هنا"
 }

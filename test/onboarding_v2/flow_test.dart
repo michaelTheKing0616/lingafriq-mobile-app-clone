@@ -10,9 +10,7 @@ import 'harness.dart';
 void main() {
   setUpAll(() => loadJourneyFonts('test/onboarding_v2/flow_test.dart'));
 
-  testWidgets('F-148: first word in few taps, then lesson and sync', (
-    t,
-  ) async {
+  testWidgets('F-148: first word in few taps, then lesson and sync', (t) async {
     final rig = await Rig.create();
     rig.mic.now = MicAccess.unavailable;
     await rig.pump(t);

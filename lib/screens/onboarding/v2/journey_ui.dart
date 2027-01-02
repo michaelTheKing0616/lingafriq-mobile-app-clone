@@ -6,6 +6,7 @@ import 'package:lingafriq/design/journey/journey.dart';
 import 'package:lingafriq/design/tone_lens/tone_contour.dart';
 import 'package:lingafriq/l10n/generated/app_localizations.dart';
 import 'package:lingafriq/l10n/l10n_of.dart';
+import 'package:lingafriq/screens/onboarding/v2/journey_app_exits.dart';
 import 'package:lingafriq/screens/onboarding/v2/journey_controller.dart';
 import 'package:lingafriq/screens/onboarding/v2/journey_flow.dart';
 import 'package:lingafriq/screens/onboarding/v2/learner_profile.dart';
@@ -54,9 +55,7 @@ class JourneyExits {
   final Future<void> Function(BuildContext)? retake;
 }
 
-final journeyExitsProvider = Provider<JourneyExits>(
-  (ref) => JourneyExits(signIn: (_) {}, enterApp: (_) {}),
-);
+final journeyExitsProvider = Provider<JourneyExits>(appJourneyExits);
 
 String themeName(AppLocalizations l, StarterTheme t) => switch (t) {
   StarterTheme.greeting => l.journeyThemeGreeting,

@@ -10,8 +10,8 @@ import 'package:lingafriq/providers/shared_preferences_provider.dart';
 import 'package:lingafriq/providers/user_provider.dart';
 import 'package:lingafriq/screens/auth/email_verification_screen.dart';
 import 'package:lingafriq/screens/auth/passkey_prompt.dart';
-import 'package:lingafriq/screens/onboarding/unified_onboarding_screen.dart';
-import 'package:lingafriq/screens/tabs_view/tabs_view_material3.dart';
+import 'package:lingafriq/screens/onboarding/v2/onboarding_entry.dart';
+import 'package:lingafriq/screens/home_screen.dart';
 import 'package:lingafriq/services/passkey_codec.dart';
 import 'package:lingafriq/utils/api.dart';
 import 'package:passkeys/authenticator.dart';
@@ -170,7 +170,11 @@ class _PasskeyAccountScreenState extends ConsumerState<PasskeyAccountScreen> {
       }
       final seen = ref.read(sharedPreferencesProvider).isOnboardingSeen;
       ref.read(navigationProvider).navigateOffAll(
-        seen ? const TabsViewMaterial3() : const UnifiedOnboardingScreen(),
+        afterSignIn(
+        ref.read(sharedPreferencesProvider).prefs,
+        seen: seen,
+        home: const HomeScreen(),
+      ),
       );
     } catch (error) {
       if (!mounted) return;

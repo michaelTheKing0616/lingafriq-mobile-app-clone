@@ -135,13 +135,19 @@ Future<void> main() async {
         expect(banned.hasMatch(text), isFalse, reason: entity.path);
       }
 
+      expect(
+        File('lib/screens/onboarding/v2/onboarding_entry.dart')
+            .readAsStringSync(),
+        contains('UnifiedOnboardingScreen'),
+      );
       for (final path in const [
         'lib/providers/auth_provider.dart',
         'lib/screens/auth/sign_in_options.dart',
         'lib/services/passkey_service.dart',
       ]) {
         final text = File(path).readAsStringSync();
-        expect(text, contains('UnifiedOnboardingScreen'), reason: path);
+        // Entry points go through onboarding_entry, which picks v2 or v1.
+        expect(text, contains('onboarding_entry.dart'), reason: path);
         expect(
           text.contains('OnboardingScreenMaterial3'),
           isFalse,

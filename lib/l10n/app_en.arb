@@ -15845,5 +15845,13 @@
   "journeyWelcomeQuiet": "Welcome. You will meet a greeting, then say it.",
   "@journeyWelcomeQuiet": {"description": "Onboarding v2."},
   "journeySaveProgress": "{count} words on this phone",
-  "@journeySaveProgress": {"description": "Onboarding v2.", "placeholders": {"count": {"type": "int"}}}
+  "@journeySaveProgress": {"description": "Onboarding v2.", "placeholders": {"count": {"type": "int"}}},
+  "journeyFeaturesTitle": "All features",
+  "@journeyFeaturesTitle": {"description": "Onboarding v2."},
+  "journeyNudgeTitle": "Daily reminder",
+  "@journeyNudgeTitle": {"description": "Onboarding v2."},
+  "journeyRetakeHint": "A short check finds where you start.",
+  "@journeyRetakeHint": {"description": "Onboarding v2."},
+  "journeyPathHere": "You are here",
+  "@journeyPathHere": {"description": "Onboarding v2."}
 }

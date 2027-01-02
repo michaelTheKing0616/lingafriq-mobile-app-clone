@@ -1,5 +1,6 @@
 import 'package:lingafriq/features/api/providers/api_provider_helpers.dart';
 import 'dart:async';
+import 'package:lingafriq/services/journey_progress_store.dart';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -142,6 +143,7 @@ mixin ApiProviderMixin3 on ApiProviderMixin2 {
         }
       }
       if (res == null) throw lastError ?? 'Failed to mark completion';
+      unawaited(JourneyProgressStore.noteCompletedEndpoint(raw));
       
       // CRITICAL FIX: Use async/await instead of chained promises for proper error handling
       try {
