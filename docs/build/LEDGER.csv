@@ -984,3 +984,4 @@ E-P9-MODERATION,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 1 Blocked-External
 E-P9-REALTIME,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 1 Blocked-External, 12 Done"
 E-P9-SAFETY,reconcile,T4,grok-5,n/a,n/a,1,draft,"Members: 3 Done, 34 Draft"
 E-P9-VILLAGE,reconcile,T4,grok-5,n/a,n/a,1,ready,All members Done (17 Done); epic integration pending
+P1-006,build,T4,grok-5,n/a,n/a,1,blocked,AC1 and AC3 met; needs EXT-21 revocation and a release binary scan
