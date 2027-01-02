@@ -69,9 +69,9 @@ external_blockers:
 - EXT-21
 status: Blocked-External
 evidence:
-- "AC1 met: .github/workflows/build.yml passes no AI keys"
-- "AC3 met: test/security/no_client_secrets_test.dart"
-- "Checklist: 1 revoke the five provider keys and date EXT-21; 2 build a release APK and IPA; 3 scan strings for gsk_, hf_, sk-, r8_ prefixes and record 0 matches"
+- "AC1, AC3 met: scripts/ci/check_no_client_keys.mjs in .github/workflows/secrets-scan.yml, test/security/secret_guards.test.mjs, test/security/no_client_secrets_test.dart"
+- "AC2 wired in build-and-release.yml; web build scan clean"
+- "Checklist for Tope: 1 run build-and-release and confirm the APK scan step passes; 2 revoke the five AI keys and date docs/security/REVOCATION_CHECKLIST.md (EXT-21)"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes

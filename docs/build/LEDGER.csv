@@ -988,3 +988,5 @@ P1-006,build,T4,grok-5,n/a,n/a,1,blocked,AC1 and AC3 met; needs EXT-21 revocatio
 P1-001,build,T4,grok-5,n/a,n/a,1,blocked,Tooling built; revocation and purge are human-run
 P1-004,build,T4,grok-5,n/a,n/a,1,pass,docs/build/adr/ADR-041-secrets-manager.md (sign-off D27); test/security/test_adr_041.py
 P1-005,build,T4,grok-5,n/a,n/a,1,pass,Schedule starts once merged to the default branch
+P1-003,build,T4,grok-5,n/a,n/a,1,blocked,Only the required-check setting remains
+P1-006,build,T4,grok-5,n/a,n/a,1,blocked,Needs a release run and EXT-21

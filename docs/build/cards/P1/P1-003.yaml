@@ -67,13 +67,10 @@ dod_evidence:
 risks: []
 gate: G1
 external_blockers: []
-status: Draft
+status: Blocked-External
 evidence:
-- "Audited 2027-01-02: partial. Met: AC1, AC4"
-- "AC2 open: Gitleaks runs in build-and-release.yml, but main has no required status checks"
-- "AC3 open: No recorded clean full-tree scan; hygiene check still exempts known findings"
-- "Live: .gitleaks.toml, .pre-commit-config.yaml, .github/workflows/build-and-release.yml, scripts/secrets-hygiene-check.mjs"
-- "Next: Run gitleaks detect --no-git, clear remaining findings, and add a seeded-violation test for secrets-hygiene-check.mjs; owner then marks the scan job required."
+- "AC1, AC3, AC4 met: .github/workflows/secrets-scan.yml, test/security/secret_guards.test.mjs; gitleaks dir on tracked tree reported 0 findings on 2027-01-02"
+- "Checklist for Tope (AC2): 1 merge secrets-scan.yml to main; 2 in Settings, Rules, add a branch ruleset for main; 3 require status check secrets-scan"
 skills:
   worker:
   - adaptive/14-safety-and-high-stakes
