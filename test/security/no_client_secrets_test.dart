@@ -11,6 +11,7 @@ final _forbidden = <String, RegExp>{
     r'api\.stability\.ai|api\.replicate\.com|api\.anthropic\.com|api\.x\.ai',
   ),
   'AI key define': RegExp(
+    r'REPLICATE_API_KEY|LEONARDO_API_KEY|'
     r'GROQ_API_KEY|OPENAI_API_KEY|HUGGINGFACE_TOKEN|STABILITY_AI_KEY|'
     r'GOOGLE_CLOUD_API_KEY|GEMINI_API_KEY|ANTHROPIC_API_KEY|XAI_API_KEY',
   ),
@@ -28,6 +29,18 @@ List<String> _tracked() {
 }
 
 void main() {
+  test('no workflow passes an AI provider key into a client build', () {
+    final define = RegExp(
+      r'dart-define=(GROQ_API_KEY|HUGGINGFACE_TOKEN|STABILITY_AI_KEY|'
+      r'REPLICATE_API_KEY|LEONARDO_API_KEY|OPENAI_API_KEY)',
+    );
+    final hits = [
+      for (final f in Directory('.github/workflows').listSync())
+        if (f is File && define.hasMatch(f.readAsStringSync())) f.path,
+    ];
+    expect(hits, isEmpty);
+  });
+
   test('lib/ has no AI provider endpoints, AI key defines or literal keys', () {
     final hits = <String>[];
     for (final f in Directory('lib').listSync(recursive: true)) {

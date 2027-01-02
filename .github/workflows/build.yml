@@ -187,18 +187,14 @@ jobs:
         run: |
           flutter build apk --release \
             --dart-define=FIREBASE_API_KEY_ANDROID="${{ secrets.FIREBASE_API_KEY_ANDROID }}" \
-            --dart-define=FIREBASE_API_KEY_IOS="${{ secrets.FIREBASE_API_KEY_IOS }}" \
-            --dart-define=REPLICATE_API_KEY=${{ secrets.REPLICATE_API_KEY }} \
-            --dart-define=LEONARDO_API_KEY=${{ secrets.LEONARDO_API_KEY }}
+            --dart-define=FIREBASE_API_KEY_IOS="${{ secrets.FIREBASE_API_KEY_IOS }}"
         continue-on-error: true # Build will work even if some secrets are missing
       
       - name: Build App Bundle (for Play Store)
         run: |
           flutter build appbundle --release \
             --dart-define=FIREBASE_API_KEY_ANDROID="${{ secrets.FIREBASE_API_KEY_ANDROID }}" \
-            --dart-define=FIREBASE_API_KEY_IOS="${{ secrets.FIREBASE_API_KEY_IOS }}" \
-            --dart-define=REPLICATE_API_KEY=${{ secrets.REPLICATE_API_KEY }} \
-            --dart-define=LEONARDO_API_KEY=${{ secrets.LEONARDO_API_KEY }}
+            --dart-define=FIREBASE_API_KEY_IOS="${{ secrets.FIREBASE_API_KEY_IOS }}"
         continue-on-error: true
       
       - name: Upload APK
