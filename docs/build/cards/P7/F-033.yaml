@@ -100,12 +100,16 @@ gate: HUB
 external_blockers: []
 status: Draft
 evidence:
-- "Audited 2027-01-02: partial. Met: AC2, AC3"
-- "AC1 open: No level check in Passport; the navigation hub opens the proctored session for any learner."
-- "Live: lib/screens/passport/passport_proctored_session_screen.dart, lib/screens/passport/passport_credential_screen.dart, lib/services/passport/passport_service.dart"
-- "test/screens/passport/passport_route_args_test.dart"
-- "test/screens/passport/passport_credential_methodology_test.dart"
-- "Next: Gate PassportProctoredSessionScreen before _bootstrap on the learner's level, showing A2 criteria when below; send voiceConsent only after acknowledgment."
+- "lib/my_app.dart"
+- "lib/screens/passport/passport_availability.dart"
+- "lib/screens/passport/passport_gate.dart"
+- "lib/screens/passport/passport_proctored_session_screen.dart"
+- "lib/services/passport/passport_service.dart"
+- "lib/screens/help/stitch_navigation_hub_screen.dart"
+- "test/screens/passport/passport_credential_gate_test.dart"
+- "test/screens/passport/passport_gate_test.dart"
+- "Independent review: PASS"
+- "Open: Hard stop H2: Passport stays off until E-P5-CONTENT-REAL and E-P6-SCORER are done, then needs a build with --dart-define=ENABLE_PASSPORT=true."
 skills:
   worker:
   - prime/mobile-app-ui-design

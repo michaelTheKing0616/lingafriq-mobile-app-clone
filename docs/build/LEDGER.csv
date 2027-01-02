@@ -1025,3 +1025,4 @@ F-129,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
 F-130,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
 F-132,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
 F-133,build,T4,grok-5,n/a,n/a,1,draft,Client age gate added
+F-033,build,T4,grok-5,n/a,n/a,1,draft,"The credential route and the post-test credential both sit behind the Passport availability check, and the demo credential entry is gone."
